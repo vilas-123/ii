@@ -73,7 +73,7 @@ def geographyFeature(geography_json, query, comp_data, proactive_flag=False):
                 btn_htm = ""
                 if c in count_dict:
                     cc = count_dict[c]
-                    btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
+                    btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                 final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
         if final_answer:
             final_answer = "Here is the geographical presence"
@@ -126,7 +126,7 @@ def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
                     catched_keywords.append(heading)
                     output = list(map(lambda x: generate_html(x, heading), swot_json["swot"][heading]))
                     if output:
-                        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
+                        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                         init_string = "<b>" + heading.capitalize() +"&nbsp;"+ button_htm  +"</b><br>"
                         output.insert(0,init_string)
                         result.extend(output)
@@ -141,7 +141,7 @@ def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
                 if swot_json["summary"]:
                     catched_keywords.append("summary")
                     init_string = "<b>" + "SWOT SUMMARY" +"</b><br>"
-                    button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
+                    button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                     output=[init_string,swot_json["summary"], button_htm]
                 resp = "<br>".join(result)
                 return resp, attributes, catched_keywords
@@ -152,7 +152,7 @@ def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
                 catched_keywords.append(heading)
                 output = list(map(lambda x: generate_html(x, heading), swot_json["swot"][heading]))
                 if output:
-                    button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
+                    button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                     init_string = "<b>" + heading +"&nbsp;&nbsp;&nbsp;"+ button_htm  +"</b><br>"
                     output.insert(0,init_string)
                     result.extend(output)
@@ -332,7 +332,7 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
 
         for pkey, p in ptrn_dct.items():
             # button_htm = ""
-            button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
+            button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
             response_text += p +"&nbsp;"+button_htm +"<br>"
 
         if response_text:
@@ -491,7 +491,7 @@ def financeFeature11(finance_json, user_query, comp_data):
 
                                             data_k = period+"_"+finance_key
                                             button_htm = """
-                                            <div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +data_k+"""' data-type='""" +data_k+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +data_k+"""' data-type='""" +data_k+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>
+                                            <div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +data_k+"""' data-type='""" +data_k+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +data_k+"""' data-type='""" +data_k+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>
                                             """
 
                                             response_text = dct["text"] + "&nbsp;&nbsp;" + button_htm
@@ -514,7 +514,7 @@ def financeFeature11(finance_json, user_query, comp_data):
         # print "\n",return_val
         for pkey, p in ptrn_dct.items():
             alice_res = callAlice(p, topic = "FINANCE")
-            button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
+            button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
             if alice_res not in  ["0", 0] and "unknown" not in response_text:
 
                 response_text += alice_res +"&nbsp;"+button_htm +"<br>"
@@ -755,7 +755,7 @@ def ictExtractor(ict_json, query, comp_data, ctype, proactive_flag):
             print traceback.format_exc()
         button_htm = ""
         if ctype:
-                button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
+                button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
 
         if return_value:
             if len(return_value) > 1:
@@ -874,7 +874,7 @@ def handle_element(elem, output):
     for each in elem:
 
             if "title" in each and each["title"]:
-                button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
+                button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
 
                 output.append(dict(title = each["title"],fullName = each["fullName"],email = each["email"],
                                    people_id=each["id"], button_html = button_htm, geography = each["geography"],
@@ -1030,7 +1030,7 @@ def overviewFeature(overview_json, user_query, comp_data, proactive_flag= False)
         response_text = "These are the subsidiaries"
     
     for pkey, p in ptrn_dct.items():
-        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
+        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
         response_text += p +"&nbsp;"+button_htm + "<br>"
 
     try:
@@ -1202,7 +1202,7 @@ def recentDevFeatures(recent_json, user_query, comp_data, proactive_flag=False):
                     if news in returnvalue:
                         index_val = news_list.index(news)
                         recent_id = year+"_"+str(index_val)
-                        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""''><img style = "height:20px;width:20px" src='images/upvote.png'/ ></a><a href="" class="down-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
+                        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""''><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                         news = handleSourceLink(news)
                         response_text = response_text + "<br>"+ news+ "&nbsp; "+ button_htm
         if response_text:
@@ -1583,7 +1583,7 @@ def feedbackPattern(product_list,cat_index,ven_index):
     for prod_index,each_str in enumerate(product_list):
         if each_str:
             pkey = str(cat_index)+"vendorList__"+str(ven_index)+"product_list__"+str(prod_index)
-            button_htm = """<div class="like-btn" style = "display: inline-block;line-height: 20px;"><a href="" class="up-btn" data-value="vendor" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div><div>"""
+            button_htm = """<div class="like-btn" style = "display: inline-block;line-height: 20px;"><a href="" class="up-btn" data-value="vendor" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div><div>"""
             temp_list.append(each_str.strip()+button_htm)
     return temp_list
 

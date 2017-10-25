@@ -63,11 +63,11 @@ def geographyFeature(geography_json, query, comp_data, proactive_flag=False):
                     if country_code in country_db[country]:
                         count_dict[country] = country_code
                         country_list.append(country)
-    
+
         if country_list:
             country_list = list(set(country_list))
-    
-    
+
+
             final_answer = company_name + " is located in: <br>"
             for c in country_list:
                 btn_htm = ""
@@ -84,7 +84,7 @@ def geographyFeature(geography_json, query, comp_data, proactive_flag=False):
     return final_answer, attributes, country_list
 
 def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
-    
+
     all_keys = []
     result = []
     catched_keywords = []
@@ -130,7 +130,7 @@ def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
                         init_string = "<b>" + heading.capitalize() +"&nbsp;"+ button_htm  +"</b><br>"
                         output.insert(0,init_string)
                         result.extend(output)
-                
+
                 resp_data = "<br>".join(result)
                 if resp_data:
                     attributes["attributes_data"]["inner_keys"] = ["strengths", "weaknesses", "opportunities", "threats"]
@@ -263,7 +263,7 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
                     ptrn_dct["insights"] = random.choice(insights_pattern) +"<br>".join(finance_json["insights"]["insights"])
                     pre_fix = True
             elif re.findall(r"(country wise|region wise|countrywise|regionwise)" , user_query):
-                
+
                if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
                    found_outer_keys.append("country_pie_dict")
                    country_wise_pattern = ""
@@ -541,7 +541,7 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
 
     if each_dic["name"] not in all_names:
         all_names.append(each_dic["name"])
-        value = "<b>" + each_dic["name"] + "</b> is "+ str(each_dic[key]) + " dollars"
+        value = "<b>" + each_dic["name"] + "</b> is "+ str(each_dic[key]) + " million dollars"
         if value not in return_value: return_value.append(value)
         # print all_names,"-----------------------------------------"
     return return_value
@@ -972,7 +972,7 @@ def subsidiaryfeature(subsidiary,sequence,steps,lenght):
 
 
 def overviewFeature(overview_json, user_query, comp_data, proactive_flag= False):
-    
+
     inner_key  = []
 
     response_text = ""
@@ -1016,7 +1016,7 @@ def overviewFeature(overview_json, user_query, comp_data, proactive_flag= False)
         data_string = overview_data.get("description","")
         if data_string:
             if isinstance(data_string, int):
-                data_string = str(data_string)      
+                data_string = str(data_string)
             ptrn_dct["description"] = overviewResp(company_name, "description", data_string)
 
     response_text = ""
@@ -1028,7 +1028,7 @@ def overviewFeature(overview_json, user_query, comp_data, proactive_flag= False)
         del ptrn_dct["subsidiary"]
         inner_key.append("subsidiary")
         response_text = "These are the subsidiaries"
-    
+
     for pkey, p in ptrn_dct.items():
         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
         response_text += p +"&nbsp;"+button_htm + "<br>"
@@ -1091,7 +1091,7 @@ def strategyResp(word):
 
 
 def strategyFeature(strategy_data, query , comp_data, proactive_flag=False):
-    
+
     response_text = ""
     catched_keywords = []
     attributes = {
@@ -1225,7 +1225,7 @@ def recentDevFeatures(recent_json, user_query, comp_data, proactive_flag=False):
         response_text = "These are the recent developments"
     elif attr_inner_key == ["intent_data"] and response_text:
         response_text = "These are the focus areas of the company"
-        
+
     return response_text,attributes, returnvalue
 
 def handleSourceLink(data):
@@ -1429,7 +1429,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
                         if emp_dct["geography"] not in new_dct:
                             new_dct[emp_dct["geography"]] = []
                         new_dct[emp_dct["geography"]].append(emp_dct)
-                
+
                 html_resp_right += container_html
                 for region, each_list in new_dct.items():
                     response_text += "<b>"+region+"</b><br><br>"
@@ -1439,18 +1439,18 @@ def personQueries(result_json, redis_data, user_query, session_id):
                         title_html = "Title : "+each["title"]
                         btn_html = "&nbsp;"+ each["button_html"]
                         break_html = "<br>"
-                        
+
                         name_html_right = '<div class="keyPeople"><ul><li><h3 class="keyperson">Name : '+ each["fullName"] + + "</h3>"
                         title_html_right = '<p class="keyperson_title">Title : '+each["title"] + + "</p></li>"
                         btn_html_right = "<li>"+ each["button_html"] + '</li></ul><div class="clear"></div></div>'
-                        
+
                         response_text += name_html+break_html+title_html+ btn_html+ break_html
                         html_resp_right += name_html_right + title_html_right + btn_html_right
                 html_resp_right += "</div>"
                 if response_text:
                     response_text = "These are region wise key people"
                     result_json["key_people_html_response"] = html_resp_right
-                    
+
             else:
                 dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
 
@@ -1462,12 +1462,12 @@ def personQueries(result_json, redis_data, user_query, session_id):
                 for dept in dept_order_list:
                     if dept in dept_wise_people_json:
                         emp_list = dept_wise_people_json[dept]
-                        
+
                         dept_show = ""
                         dept_html = ""
                         if dept != "people": dept_show = "<b>" + str(dept).replace("_"," ").title() +":</b>"
                         if dept_html != "people": dept_show = "<h4>" + str(dept).replace("_"," ").title() +":</h4>"
-                        
+
                         if not contact_list_flag: response_text += dept_show+"<br><br>"
                         if not contact_list_flag: html_resp_right += dept_show
                         for each in emp_list[:10]:
@@ -1476,7 +1476,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
                             btn_html = "&nbsp;"+ each["button_html"]
                             contact_html = "Contact : "+str(each["contact"])
                             break_html = "<br>"
-                            
+
                             name_html_right = '<div class="keyPeople"><ul><li><h3 class="keyperson">Name : '+ each["fullName"] + "</h3>"
                             title_html_right = '<p class="keyperson_title">Title : '+each["title"] + "</p>"
                             contact_html_right = "<p class='keyContact'>Contact : "+str(each["contact"])+ '<p>'

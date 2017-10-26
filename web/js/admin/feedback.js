@@ -35,7 +35,8 @@ function submitFilters() {
     }
     filter["timezone"] = getTimeZone();
     socket.emit("get_feedback_dashboard",filter);
-    $('#feedback_table').siblings(".loaderOverlay").show();
+    // $('#feedback_table').siblings(".loaderOverlay").show();
+    $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").show();
 
 }
 
@@ -75,12 +76,12 @@ $(document).ready(function(){
       //console.log("got feedback from server",data);
 
 
-
+      $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").show();
+      clearData();
+      //console.log("ttttttttttt",data);
       if (checkObject(data)) {
 
-
-
-          //console.log("ttttttttttt",data);
+          // console.log("ttttttttttt",data);
           var old_offset = offset;
           offset = offset + data.length;
           var html = createTable(data , 'feedback_table', old_offset);
@@ -96,17 +97,22 @@ $(document).ready(function(){
 
 
           setTimeout(function(){
-        $("#feedback_table").siblings(".loaderOverlay").hide();
-        $("#feedback_table").siblings(".errorOverlay").hide();
+        // $("#feedback_table").siblings(".loaderOverlay").hide();
+        // $("#feedback_table").siblings(".errorOverlay").hide();
+        $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").hide();
+        $("#feedback_table").parents('.col-xs-12').find(".errorOverlay").hide();
+
       }, 1000);
 
       } else {
 
+        //console.log("ttttttttttt",data);
+
           setTimeout(function(){
-              $("#feedback_table").siblings(".loaderOverlay").hide();
+              $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").hide();
                 if (offset<=0) {
                     $('#feedback_table').html("");
-                    $("#feedback_table").siblings(".errorOverlay").show();
+                    $("#feedback_table").parents('.col-xs-12').find(".errorOverlay").show();
                 }
             } , 1000);
       }

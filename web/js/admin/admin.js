@@ -87,7 +87,9 @@ function createTopUserList(data, key, divId){
   var html = "";
 
 
-
+    $("#" + divId).siblings(".loaderOverlay").show();
+    $("#" + divId).siblings(".errorOverlay").hide();
+    
     if (checkObject(data[key])) {
 
       setTimeout(function(){

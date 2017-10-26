@@ -491,7 +491,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   height: 37px;
   width: 37px;
   border-radius: 50%;
-  background: #fefefe url(../../images/bot/icon1.png)  center 4px no-repeat!important;
+  background: #fefefe url(../../images/bot/icon1.png)  center center no-repeat!important;
   box-shadow: 1px 2px 5px 0px rgba(50, 50, 50, 0.6);
   position: relative;
 }
@@ -1068,7 +1068,7 @@ svg {margin 0 auto;}
 .comp_logo {    font-weight: 700;
     color: #fff;
     float: left;
-    padding: 18px 50px;}
+    padding: 18px 20px 18px 50px;}
 .me .rightCorner {background: url(../../images/bot/corner_right.png) left bottom no-repeat!important; background: url(../../images/bot/corner_right.png) left bottom no-repeat;
     width: 20px;
     height: 20px;
@@ -1191,9 +1191,9 @@ background-repeat: no-repeat!important;}
     float: left;
     margin-bottom: 10px;
     position: relative;
-    background: #fefefe url(../../images/bot/icon1.png)  center 4px no-repeat!important;
+    background: #fefefe url(../../images/bot/icon1.png)  center center no-repeat!important;
 }
-.typingBot img {width: 33px; margin-top: 2px;}
+.typingBot img {width: 33px;}
 .typingBot .online {background: #0ae23d;}
 /*********pdf style start *************/
 #pdf_show {width: 100%; float: left; position: relative;}
@@ -1296,6 +1296,12 @@ z-index: 9999; display: none;}
     font-weight: lighter;
     cursor: pointer;
     display: inline-block;}
+
+    .beta {float: left;
+    padding: 19px 0 0 0;
+    color: #fff;
+    font-weight: 400;
+    font-size: 13px;}
 
 /*********key people************/
 .keyPeopleContainer {

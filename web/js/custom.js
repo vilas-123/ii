@@ -1275,7 +1275,7 @@ function createICTchart(type, data, title)
 
     var browserData = [];
     var dataLen = data.length;
-    var total = 0.0;
+    var total = "0.0 US$M";
     var main_title = '';
     var act_width = $( '#'+type).actual( 'outerWidth' );
     var gtitle = ''
@@ -1289,7 +1289,7 @@ function createICTchart(type, data, title)
     createSvg(type, '300px', act_width);
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
-        total =  data[i].y;
+        total =  data[i].y + " US$M";
         main_title = data[i].name;
         continue;
     }

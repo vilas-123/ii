@@ -156,8 +156,8 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
     socket.on("download_ppt_person", function(data){
         data = JSON.parse(data);
         console.log("got socket call to download person ppt..");
-        MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
-
+        //MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+        MongoClient.connect("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@localhost:27017/tata_company_data?authSource=users_db", function (err, db) {
                 db.collection('person_ppt', function (err, collection) {
                     console.log({name:data.name, company:data.company});
                      collection.find({name:data.name, company:data.company}).toArray(function(err, items) {
@@ -406,7 +406,8 @@ io = require('socket.io').listen(serverPort).sockets.on('connection', function (
         console.log("got socket call to download person ppt..");
         //if (data && data.profile_data && data.profile_data.name) {
         //    console.log(data.profile_data);
-        //    MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+        ////    MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+        //    MongoClient.connect("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@localhost:27017/tata_company_data?authSource=users_db", function (err, db) {
         //        db.collection('person_ppt', function (err, collection) {
         //            var name_value = data.profile_data.name.replace(/[^A-Za-z0-9]/g,"");
         //            var company_value = data.profile_data.company_id;

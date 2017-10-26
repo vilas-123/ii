@@ -27,7 +27,7 @@ class DBQuery(object):
         self.aws_server_ip = self.config["person_linkedin_ip"]
         self.server_flag = self.serverMongoCheck()
         self.debug = 1
-        self.mongo_client = pymongo.MongoClient("localhost", 27017)
+        self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.mongo_db = self.mongo_client[self.MONGO_DB]
         self.collection = "tata_people_profile"
         self.collection_blank = "tata_people_profile_blank"
@@ -69,12 +69,15 @@ class DBQuery(object):
                 company = data["company"]
                 result = self.checkPersonExistsByName(name, company)
                 count = result["count"]
+                url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
+
                 if not count:
                     if self.server_flag:
                         print "starting remote server ..."
                         self.server.start()
                         print "started remote server ..."
-                        client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
+                        # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
+                        client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
                         server_db = client[self.MONGO_DB]
                         server_db[self.collection].insert(data)
                         print "stopping remote server ..."
@@ -89,7 +92,8 @@ class DBQuery(object):
                         print "starting remote server ..."
                         self.server.start()
                         print "started remote server ..."
-                        client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
+                        client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
+                        # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
                         server_db = client[self.MONGO_DB]
                         server_db[self.collection].update({"_id" : mongo_id},data)
                         print "stopping remote server ..."
@@ -146,12 +150,15 @@ class DBQuery(object):
         profile = {}
         count = 0
         try:
+            url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
             if name and company:
                 if self.server_flag:
                     print "starting remote server ..."
                     self.server.start()
                     print "started remote server ..."
-                    client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
+                    # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
+                    client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
+
                     print self.MONGO_DB
                     server_db = client[self.MONGO_DB]
                     cursor = server_db[self.collection].find({
@@ -204,11 +211,13 @@ class DBQuery(object):
         count = 0
         try:
             print linkedIn_handle
+            url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
             if self.server_flag:
                     print "starting remote server ..."
                     self.server.start()
                     print "started remote server ..."
-                    client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
+                    # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
+                    client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
                     server_db = client[self.MONGO_DB]
                     cursor = server_db[self.collection].find({"info.contact.linkedin" : linkedIn_handle})
                     print "stopping remote server ..."

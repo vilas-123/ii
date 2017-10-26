@@ -181,7 +181,10 @@ class TataChatProcessor(object):
                     data_for_sharepoint["company"] = redis_data["company_dict"][0].get("stripped_name","")
                 else:
                     data_for_sharepoint["company"] = user_query
+
                 if not called_alice_flag and (sharepoint_query or not redis_data['company_dict'] or (comp_search_flag and redis_data["company_name"].strip().lower() and (redis_data["company_name"].strip().lower() != previous_company_name.strip().lower()))):
+                    
+                    
                     self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
                     print "--"*10,"\nbackground call to Sharepoint..!!\n","--"*10
 
@@ -238,7 +241,7 @@ class TataChatProcessor(object):
             if company_name: redis_data["company_name"] = company_name
             if user_query: redis_data["query_context"] = user_query
             if query_id : redis_data["query_context_id"] = query_id
-
+            self.logoToUI(deepcopy(redis_data), session_id)
             response["response_text"] = self.patternCleaner(response)
             response["query"] = redis_data["query_details"].get("query","")
             # response["query_id"] = redis_data["query_details"].get("query_id","")
@@ -254,7 +257,7 @@ class TataChatProcessor(object):
             response["person_name"] = person_name
             response["company_name"] = company_name
             response["user_id"] = redis_data["query_details"].get("user_id",0)
-            
+
             if redis_data["show_not_this_company"] and channel != "sharepointbot":
                 not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
                 not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
@@ -263,15 +266,7 @@ class TataChatProcessor(object):
                     response["response_text"] = not_this_comp_btn_resp + response["response_text"]
 
             redis_data["query_details"] = response
-            try:
-                company_domain = redis_data["company_dict"][0]["company_url"] if "company_dict" in redis_data and redis_data["company_dict"] and redis_data["company_dict"][0] and redis_data["company_dict"][0]["company_url"] else ""
-                company_domain = re.search(r'www.(.+)',company_domain).groups()[0] if re.search(r'www.(.+)',company_domain) else ""
-                redis_data["logo_path"] =  self.logo_crawler.image_link(company_domain) if company_domain else ""
-            except Exception as e :
-                print "exception in logo ", e
-                redis_data["logo_path"] = ""
 
-            print redis_data["logo_path"]
             # print "Response ==>", response["response_text"]
             if response["response_text"] == self.no_response:
                 redis_data = self.getRecentRedisData(session_id, redis_data)
@@ -283,11 +278,21 @@ class TataChatProcessor(object):
         except Exception as e:
             print "Exception type in worker is ", e
             print traceback.format_exc()
+        
         if response["channel"] == "Calendar":
             socketIO.emit('resp_message_outlook', response)
-        socketIO.emit("contexts_name_to_ui_processor", redis_data, session_id)
         return json.dumps({})
 
+    def logoToUI(self, redis_data, session_id):
+        try:
+            company_domain = redis_data["company_dict"][0]["company_url"] if "company_dict" in redis_data and redis_data["company_dict"] and redis_data["company_dict"][0] and redis_data["company_dict"][0]["company_url"] else ""
+            company_domain = re.search(r'www.(.+)',company_domain).groups()[0] if re.search(r'www.(.+)',company_domain) else ""
+            redis_data["logo_path"] =  self.logo_crawler.image_link(company_domain) if company_domain else ""
+        except Exception as e :
+            print "exception in logo ", e
+            redis_data["logo_path"] = ""
+        socketIO.emit("contexts_name_to_ui_processor", redis_data, session_id)
+        
     def getRecentRedisData(self, session_id, redis_data):
         updated_redis = self.common_scripts.getRedisData(session_id)
         updated_company_name = updated_redis["company_name"]
@@ -599,7 +604,7 @@ class TataChatProcessor(object):
     def pptExistenceVerifier(self, company_id):
         found_ppt = False
         ppt_name = ""
-        mongo_obj = MongoClient()
+        mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
         mongo_doc = db.find_one({"company_id":company_id})
         mongo_obj.close()
@@ -620,7 +625,7 @@ class TataChatProcessor(object):
         flag = False
         ppt_link = ""
         try:
-            mongo_obj = MongoClient()
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
             name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
             return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
@@ -773,7 +778,7 @@ class TataChatProcessor(object):
                 }
             }
         try:
-            mongo_obj = MongoClient()
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             people_db = mongo_obj["tata_comm"]
             people_collection = people_db["tata_people_profile"]
             check_keys = ["email", "mobile","phone","fax","address"]

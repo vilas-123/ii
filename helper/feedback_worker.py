@@ -6,7 +6,7 @@ class FeedBackCollection(object):
     
     def __init__(self):
         self.gm_worker = GearmanWorker(["localhost:4730"])
-        self.client = MongoClient()
+        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.source_db = self.client["tata_feedback_data"]
         self.gm_worker.register_task("push_feedback", self.run)
     

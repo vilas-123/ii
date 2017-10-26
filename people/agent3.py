@@ -13,7 +13,7 @@ class Agent3(object):
 	def __init__(self):
 		self.agent3_obj = Agent3Functions()
 		self.proxy_dict = GetProxyClass().getProxy()
-		self.mongo_client = MongoClient("localhost", 27017)
+		self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 		self.emp_collection = self.mongo_client["tata_company_data"]["agent3employees"]
 		self.redis_session_db = redis.StrictRedis(host='localhost', port=6379, db=9)
 	

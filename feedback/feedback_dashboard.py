@@ -13,7 +13,7 @@ class FeedbackDashboard(object):
         print "\n Inside FeedbackDashboard Worker....."
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        client = MongoClient()
+        client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         source_db = client[str(self.config["mongo_data_dump_db"])]
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])

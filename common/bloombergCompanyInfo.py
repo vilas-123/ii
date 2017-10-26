@@ -36,7 +36,7 @@ class BloombergCrawl(object):
     def keyPeopleExecutives(self,ticker, country_code, company_name):
         
         print "in key people executives"
-        obj = MongoClient()
+        obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         rsp_json = {}
         collection_info_person = obj["tata_company_data"]["bloomberg_person_data"]
         key_people_executives = []
@@ -221,7 +221,7 @@ class BloombergCrawl(object):
         try:
             ticker = ticker.upper()
             country_code = country_code.upper()
-            obj = MongoClient()
+            obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             collection_info = obj["tata_company_data"]["bloomberg_company_data"]
             company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
             blmbrg_link = ""

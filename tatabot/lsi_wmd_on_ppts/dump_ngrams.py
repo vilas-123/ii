@@ -16,7 +16,7 @@ class DBQuery(object):
         self.stop_words.extend(digits)
         self.stemmer = PorterStemmer()
         self.snow_stemmer = snowballstemmer.stemmer('english')
-        self.mongo_client = pymongo.MongoClient()
+        self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.mongo_db = self.mongo_client["tata_company_data"]
         self.collection = "sharepoint_feedback"
         self.max_ngram = 3

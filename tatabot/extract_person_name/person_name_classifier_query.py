@@ -14,7 +14,7 @@ import re
 class ClassifierQueryPerson(object):
 
     def __init__(self, comp_identifier_obj):
-        self.client = MongoClient()
+        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.source_db = self.client["tata_company_data"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
@@ -73,10 +73,10 @@ class ClassifierQueryPerson(object):
                 return_val.append(abbreviation_dict[value])
         return return_val
 
-    def run(self, query):
+    def run(self, query, redis_data):
         person_name = []
         name_dict = self.getPeopleData()
-        person_from_ppl_db = self.get_person_obj.getPersonName(query)
+        person_from_ppl_db = self.get_person_obj.getPersonName(query, redis_data)
         if person_from_ppl_db.strip():
             person_name.append(person_from_ppl_db)
         if not person_name and name_dict:

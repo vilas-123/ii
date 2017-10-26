@@ -7,7 +7,7 @@ from people.constructTree import ConstructTree
 class MongoConvert(object):
     def __init__(self):
         self.tree_obj = ConstructTree()
-        self.mongo_client = pymongo.MongoClient("localhost", 27017)
+        self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         MONGO_DB = "tata_company_data"
         self.mongo_db = self.mongo_client[MONGO_DB]
         # self.collection = "tata_people_profile"

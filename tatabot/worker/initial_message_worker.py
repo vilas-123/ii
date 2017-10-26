@@ -18,7 +18,7 @@ class RandomMessage(object):
         self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]) , "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
-        client = MongoClient()
+        client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
     
     def generateMessage(self, data):
         last_context_company = ""
@@ -89,9 +89,9 @@ class RandomMessage(object):
             text_str = random.choice(text_str_list)
         elif hour >= 4 and hour < 12:
             text_str = "<span>Good Morning.</span><br>" + random.choice(text_str_list)
-        elif hour >= 12 and hour < 20:
+        elif hour >= 12 and hour < 16:
             text_str = "<span>Good Afternoon. </span><br>" + random.choice(text_str_list)
-        elif (hour >= 20 and hour < 24) or (hour >= 0 and hour < 4) :
+        elif (hour >= 16 and hour < 24) or (hour >= 0 and hour < 4) :
             text_str = "<span>Good Evening. </span><br>" + random.choice(text_str_list)
         
         data["response_text"] = text_str

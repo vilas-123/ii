@@ -1019,8 +1019,8 @@ socket.on("connected", function(data) {
   socket.on("download_ppt_person", function(data){
       data = JSON.parse(data);
       console.log("got socket call to download person ppt..");
-      MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
-
+      //MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+      MongoClient.connect("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@localhost:27017/tata_company_data?authSource=users_db", function (err, db) {
               db.collection('person_ppt', function (err, collection) {
                   // console.log({name:data.name, company:data.company});
                    collection.find({name:data.name, company:data.company}).toArray(function(err, items) {
@@ -1070,11 +1070,6 @@ socket.on("connected", function(data) {
           sendCallToPlatform(query_obj);
            });
         }
-
-
-
-
-
 
   });
 
@@ -1269,7 +1264,8 @@ socket.on("connected", function(data) {
       console.log("got socket call to download person ppt..");
       if (data && data.profile_data && data.profile_data.name) {
           // console.log(data.profile_data);
-          MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+          //MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+          MongoClient.connect("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@localhost:27017/tata_company_data?authSource=users_db", function (err, db) {
               db.collection('person_ppt', function (err, collection) {
                   var name_value = data.profile_data.name.replace(/[^A-Za-z0-9]/g,"");
                   var company_value = data.profile_data.company.replace(/[^A-Za-z0-9]/g,"");
@@ -1524,12 +1520,13 @@ socket.on("connected", function(data) {
 
     socket.on("contexts_name_to_ui_processor", function(redis_data, session_id){
          //console.log("contexts=======>",redis_data.query_details.user_id, session_id)
+		io.to(session_id).emit("contexts_name_to_ui", {redis_data:redis_data, session_id:session_id});
         emitToAllSockets(session_id, redis_data.query_details.user_id, 'normal', {redis_data:redis_data, session_id:session_id}, "contexts_name_to_ui");
-        io.to(session_id).emit("contexts_name_to_ui", {redis_data:redis_data, session_id:session_id});
+        
     });
 
       socket.on('remove_context_name', function(sId, context_name){
-          // console.log("remove_context_name: ", sId);
+           //console.log("remove_context_name: ", sId);
           redisclient.get(sId, function(err, reply) {
               redis_data = reply;
               //console.log("====contexts: ", context_name)
@@ -1538,6 +1535,7 @@ socket.on("connected", function(data) {
                   redis_obj[context_name] = "";
               }
               if ( redis_obj.hasOwnProperty("company_name") && context_name == "company_name") {
+				  //console.log("====contexts company removal:-=-=-=-=-=- ", context_name)
                   redis_obj.company_name = "";
                   redis_obj.company_dict = [];
                   redis_obj.fetched_data.person_profile = {};
@@ -1545,11 +1543,15 @@ socket.on("connected", function(data) {
                   redis_obj.person_name = "";
                   redis_obj.proactive_selected = [];
                   redis_obj.proactive_questions = {};
+				  
+				  //console.log("redis_obj.company_name", redis_obj.company_name)
               }
               if ( redis_obj.hasOwnProperty("person_name") && context_name == "person_name") {
                   redis_obj.fetched_data.person_profile = {};
                   redis_obj.person_name = "";
               }
+			  
+			  //console.log("\n\n\n after:::::::", redis_obj)
               redisclient.set(sId, JSON.stringify(redis_obj));
               emitToAllSockets(sId, redis_obj.query_details.user_id, 'normal', {redis_data:redis_obj, session_id:sId}, "contexts_name_to_ui");
           });
@@ -1565,9 +1567,12 @@ socket.on("connected", function(data) {
 
       socket.on("bot_feedback_data_from_ui", function(data){
           // console.log("bot_feedback_data_from_ui",data);
-          data['socket_id'] = socket.id
-          dataToSend = JSON.stringify(data);
-          gearman_client.submitJob(bot_feedback_data, dataToSend, background=true);
+		  if (socket.request.session.user_id){
+			data['user_id'] = socket.request.session.user_id;
+			data['socket_id'] = socket.id;
+			dataToSend = JSON.stringify(data);
+			gearman_client.submitJob(bot_feedback_data, dataToSend, background=true);
+		  }
 
       });
 
@@ -1606,10 +1611,9 @@ socket.on("connected", function(data) {
   /** dashboard events starts here*-------------------------------------------------------------------------------------------*/
   socket.on('get_feedback_dashboard', function(data){
       var user_ids = [];
-
       common.getUserListBytype(data['type'],getStore,function(err, ids){
           if (err) {
-
+			console.log("dashboard feedback error: ", err)
           } else {
               if (!common.isEmpty(ids)) {
                   data['userIds'] = ids;
@@ -1621,7 +1625,7 @@ socket.on("connected", function(data) {
                      job.on("end", function(){
                        try {
                           data = JSON.parse(data);
-                          // console.log("reply from feedback",data);
+                           //console.log("reply from feedback",data);
                           if (!common.isEmpty(data)) {
                               var socketId = data.socketId;
                               if (!common.isEmpty(data.data)) {

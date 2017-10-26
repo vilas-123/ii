@@ -4,10 +4,9 @@ import re
 from decimal import Decimal
 import traceback
 import random
-from cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
+from financial.cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
 from common.mongo_get_store import MongoGetStore
 from pymongo import MongoClient
-
 class GeneratePattern():
     def __init__(self):
         # with open("main.json","r") as main:
@@ -23,6 +22,7 @@ class GeneratePattern():
         self.key_mapper_dict = {}
         self.org_dict = {}
         self.mongo_obj = MongoGetStore()
+        
         
     def selectKey(self, key_list):
         key = random.choice(key_list)
@@ -42,6 +42,7 @@ class GeneratePattern():
         except Exception,e :
             print "Exception Occurred", e
             print traceback.format_exc()
+        # print json.dumps(merged_dict,indent = 4)
         return merged_dict
         
     def generate_template(self, select_key):
@@ -99,7 +100,7 @@ class GeneratePattern():
                     max_year = max(self.data[self.selected_key][key])
                     template = template.replace('[' + key + ']', str(self.data[self.selected_key][key][max_year]))
                     template = template.replace('[this_year]', str(max_year))
-            template = template.replace('[currency]', str(self.data['currency']))
+            template = template.replace('[currency]', str(self.data['format'].lower() +" "+ self.data['currency']))
         return template
             
     def quarterly(self, template, template_key):
@@ -132,7 +133,7 @@ class GeneratePattern():
                 if self.quarter_list and quarters:
                     template = template.replace('[' + key + ']', str(self.data[self.selected_key][key][quarters[-1]]))
                     template = template.replace('[this_quarter]', str(quarters[-1]))
-            template = template.replace('[currency]', str(self.data['currency']))
+            template = template.replace('[currency]', str(self.data['format'].lower() +" "+ self.data['currency']))
             template = template.replace('-', '')
         return template
             
@@ -246,9 +247,10 @@ class GeneratePattern():
                     year_flag = 0
                     # currency = self.data['currency']
                     currency =""
+                    if self.data['format']:
+                        currency = self.data['format'].lower()+" "
                     if self.data['currency']:
-                        currency = self.data['currency']+" "
-                    currency +=  self.data['format'].lower() 
+                        currency +=  self.data['currency'] 
                     if key in selected_key['yearly'].keys():
                         flag = 1
                         data_list = selected_key['yearly'][key]
@@ -340,6 +342,48 @@ if __name__ == '__main__':
     obj = GeneratePattern()
     json_data = {
         "yearly" : {
+            "Operating Income@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_6" : {
+                "2017" : "2959.00",
+                "2016" : "2641.00",
+                "2016" : "3968.00",
+                "2016" : "3037.00"
+            },
+            "Income Before Tax@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_2" : {
+                "2017" : "2698.00",
+                "2016" : "2373.00",
+                "2016" : "3732.00",
+                "2016" : "2685.00"
+            },
+            "Total Revenue@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_1" : {
+                "2017" : "9205.00",
+                "2016" : "8595.00",
+                "2016" : "10594.00",
+                "2016" : "9035.00"
+            },
+            "Net Income@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_5" : {
+                "2017" : "2239.00",
+                "2016" : "1832.00",
+                "2016" : "2814.00",
+                "2016" : "2032.00"
+            },
+            "Gross Profit@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_4" : {
+                "2017" : "7313.00",
+                "2016" : "6819.00",
+                "2016" : "8658.00",
+                "2016" : "7238.00"
+            },
+            "Income After Tax@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_0" : {
+                "2017" : "2239.00",
+                "2016" : "1832.00",
+                "2016" : "2814.00",
+                "2016" : "2032.00"
+            },
+            "Cost of Revenue@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1500474259_3" : {
+                "2017" : "1892.00",
+                "2016" : "1776.00",
+                "2016" : "1936.00",
+                "2016" : "1797.00"
+            }
         },
         "source_name" : [ 
             "kable", 

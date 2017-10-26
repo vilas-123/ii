@@ -132,17 +132,17 @@ $(document).ready(function() {
     // });
 
 
-    
+
     $(document).on('click', '.readMoreBtn' , function(e){
-      e.preventDefault();      
+      e.preventDefault();
       if($(this).text() == "Read More.."){
         $(this).text('Read Less..');
         $(this).parents('.bot-chat').find('.well').css({'height':'auto'});
-       
+
       }else if($(this).text() == "Read Less.."){
         $(this).text('Read More..');
         $(this).parents('.bot-chat').find('.well').css({'height':'200px'});
-       
+
       }
 
     });
@@ -203,7 +203,7 @@ $(document).ready(function() {
 
     //   setTimeout(function(){
     //     $('.fireworksContainer4 , .fireworksContainer3 , .fireworksContainer2 , .fireworksContainer1').html('');
-    //   }, 2000);      
+    //   }, 2000);
 
     // });
 
@@ -1361,7 +1361,7 @@ function createICTchart(type, data, title)
     $('.right_sec').show();
     var browserData = [];
     var dataLen = data.length;
-    var total = 0;
+    var total = "0 US$M";
     var main_title = '';
     var sub_total = 0;
     var act_width = $( '#'+type).actual( 'outerWidth' ) - 40;
@@ -1385,7 +1385,7 @@ function createICTchart(type, data, title)
       }
 
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
-        total =  data[i].y;
+        total =  data[i].y + " US$M";
         main_title = data[i].name;
         continue;
     }

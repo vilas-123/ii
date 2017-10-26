@@ -77,7 +77,7 @@ class PersonProfile(object):
 
     def checkMongo(self, name, company_id):
         ppt_link = ""
-        mongo_obj = MongoClient()
+        mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
         name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
         return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
@@ -89,7 +89,7 @@ class PersonProfile(object):
         return ppt_link
 
     def saveMongo(self,name, company, company_id, link):
-        mongo_obj = MongoClient()
+        mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
         name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
         company = re.sub("[^A-Za-z0-9 ]","",company)

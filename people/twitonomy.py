@@ -7,15 +7,18 @@ import subprocess
 from pyvirtualdisplay import Display
 from unidecode import unidecode
 import time
+from time import sleep
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
+from common.get_proxy import GetProxyClass
 
 class twit(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         self.login_time = 0
+        self.proxy_dict = GetProxyClass().getProxy()
         self.login()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task('twitter_analysis',self.extract)
@@ -26,13 +29,16 @@ class twit(object):
             self.display = Display(visible=0, size=(1024, 768))
             self.display.start()
             # chromedriver = '/usr/local/bin/chromedriver'
+            proxy = self.proxy_dict["http"]
             chrome_options = webdriver.ChromeOptions()
+            chrome_options.add_argument('--proxy-server=%s' % proxy)
             chrome_options.add_argument('--no-sandbox')
             self.browser = webdriver.Chrome("/usr/local/bin/chromedriver", chrome_options = chrome_options)
             # print ("please wait for 30 seconds")
             # browser.implicitly_wait(30) # seconds
             # actions = webdriver.ActionChains(browser)
             self.browser.get("http://www.twitonomy.com/auth.php")
+            sleep(5)
             WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,"//*[@id='btnSignIn']/img")))
             sign = self.browser.find_element_by_xpath("//*[@id='btnSignIn']/img")
             sign.click()

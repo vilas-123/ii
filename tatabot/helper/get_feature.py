@@ -231,7 +231,6 @@ def getCurrentQuareter():
 
 
 def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
-
     response_text = ""
     company_name = ""
     # print finance_json
@@ -250,8 +249,11 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
     if finance_json:
         try:
             crncy = finance_json.get("currency", "")
-            if crncy.startswith("STATEMENT") :
-                crncy = ""
+            if crncy.startswith("STATEMENT") : crncy = ""
+            if finance_json.get("format","") and crncy:
+                if str(finance_json["format"]).lower().endswith("s"):
+                    finance_json["format"] = str(str(finance_json["format"])[:-1])
+                crncy = str("{0} {1}").format(str(finance_json["format"]).lower(),str(crncy))
             company_name = comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
             insights_pattern = [
                 "<b>Financial Insights for "+company_name+ " are as follows: </b><br><br>",
@@ -263,12 +265,17 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
                     ptrn_dct["insights"] = random.choice(insights_pattern) +"<br>".join(finance_json["insights"]["insights"])
                     pre_fix = True
             elif re.findall(r"(country wise|region wise|countrywise|regionwise)" , user_query):
-
-               if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
-                   found_outer_keys.append("country_pie_dict")
-                   country_wise_pattern = ""
-                   for cntry_dct in finance_json["country_pie_dict"]: country_wise_pattern += cntry_dct["country_name"] + " : " + str(crncy) + " " +str(cntry_dct["revenue"]) + "<br>"
-                   ptrn_dct["country_pie_dict"] = country_wise_pattern
+                if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
+                    country_pie_dict_format = "million" +" "+ finance_json["currency"] if crncy else ""
+                    found_outer_keys.append("country_pie_dict")
+                    country_wise_pattern = ""
+                    for cntry_dct in finance_json["country_pie_dict"]:
+                        value = cntry_dct["revenue"]
+                        if value and not (isinstance(value,str) or isinstance(value,unicode)):
+                            value =  float(value)/1000000
+                            if (str(value).startswith("0.000") or "e" in str(value).lower()): value = float(cntry_dct["revenue"])/1000
+                        country_wise_pattern += cntry_dct["country_name"] + " : " + str(value) +" "+country_pie_dict_format + "<br>"
+                    ptrn_dct["country_pie_dict"] = country_wise_pattern
             else:
                 all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""
                 all_keys.extend(outer_keys)
@@ -307,21 +314,21 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
                                             full_key =  quarter+"'"+year
                                             for dct in finance_json[outer_key][inner_key]:
                                                 if full_key in dct:
-                                                    qrtr_resp.append(full_key +" : "+crncy+ " " +dct[full_key])
+                                                    qrtr_resp.append(full_key +" : " + dct[full_key]+" "+str(crncy))
 
                                     if qrtr_resp:
                                         ptrn_dct[outer_key+"_"+inner_key] = inner_key +" "+ ", ".join(qrtr_resp)
                                 elif year:
                                     for dct in finance_json[outer_key][inner_key]:
                                         if year in dct:
-                                            ptrn_dct[outer_key+"_"+inner_key] = inner_key+ "(Yearly) : "+crncy+ " " +dct[year]
+                                            ptrn_dct[outer_key+"_"+inner_key] = inner_key+ "(Yearly) : "+dct[year] +" "+str(crncy)
                                             break
                                     else:
                                         if "text" in dct:
                                             if crncy.lower() not in dct["text"].lower():
                                                 float_val = re.findall("\d+\.\d+", dct["text"])
                                                 if float_val:
-                                                    dct["text"] = dct["text"].replace(float_val[0], str(crncy)+str(float_val[0]) )
+                                                    dct["text"] = dct["text"].replace(float_val[0], str(float_val[0])+" "+str(crncy) )
                                             ptrn_dct[outer_key+"_"+inner_key] = dct["text"]
 
 

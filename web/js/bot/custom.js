@@ -1403,7 +1403,7 @@ function createICTchart(type, data, title)
 
   }
   if (type == "bySegment") {
-      total = sub_total;
+      total = sub_total + " US$M";
   }
 
 // Create the chart

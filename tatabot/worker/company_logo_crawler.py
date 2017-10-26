@@ -9,7 +9,6 @@ class LogoCrawler():
     def exists_locally(self,company_domain):
         image_link = ""
         try:
-
             image_link = "logo_images/"+company_domain+".png" if glob.glob("./web/logo_images/"+company_domain+".png") else ""
         except Exception:
             print "Error while check in Local"
@@ -17,15 +16,17 @@ class LogoCrawler():
 
     def store_locally(self,logo_dict):
         image_path = "./web/logo_images"
-
+        pummelled_status = False
         try:
             if "logo" in logo_dict and logo_dict["logo"]:
                 image = requests.get(logo_dict["logo"], proxies = self.proxy_dict)
                 if image.status_code == 200:
                     download_path = image_path + '/' + str(logo_dict["domain"])+".png"
                     with open(download_path, 'wb') as imageFile:imageFile.write(image.content)
+                    pummelled_status = True
         except Exception as e:
             print "SF,DNFDSF",e
+        return pummelled_status
 
 
     def postman(self,company_domain):
@@ -43,9 +44,9 @@ class LogoCrawler():
         # if not response_list : "need to use logic"
         if response_list:
             for logo_dict in response_list:
-                self.store_locally(logo_dict)
                 if logo_dict["domain"] == company_domain:
-                    image_link = "logo_images/"+str(logo_dict["domain"])+".png"
+                    if self.store_locally(logo_dict):
+                        image_link = "logo_images/"+str(logo_dict["domain"])+".png"
                     break
         return image_link
 

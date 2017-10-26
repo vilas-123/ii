@@ -88,7 +88,7 @@ class IctSender(object):
                         if pivotal_key:
                             pivotal_key = pivotal_key[0]
                             empty_keys = filter(lambda key : key in data_dict[pivotal_key] and not data_dict[pivotal_key][key],['byFunction','bySegment', 'byChannel'])
-                            data_dict[pivotal_key].update(dict(map(lambda key:(key,di["kable"].values()[0][key]) if key in di["kable"].values()[0] else (key, di["pivotal"].values()[0][key]),empty_keys)))
+                            # data_dict[pivotal_key].update(dict(map(lambda key:(key,di["kable"].values()[0][key]) if key in di["kable"].values()[0] else (key, di["pivotal"].values()[0][key]),empty_keys)))
             # print json.dumps(di, indent = 4)
             # for key in di:
 
@@ -106,11 +106,63 @@ class IctSender(object):
             print "\n Error in sort Data : ", traceback.format_exc()
         return source_name, data_dict
 
+    def onSourceChanges(self,data_dict,source_name):
+        print "INSIDE onSourceChanges"
+        try:
+            data_key = filter(lambda key : "ict@#@upvote:" in key , data_dict.keys())
+            diff_proc = ["country_segment_list"]
+            ignore_it = ["source_link","country_segment_list"]
+            if data_key:
+                data_key = data_key[0]
+                for key in data_dict[data_key]:
+                    if key not in ignore_it:
+                        data_dict[data_key][key] = self.changeFormat(data_dict[data_key][key])
+                    # elif key in diff_proc:
+                    #     for index,each_dict in enumerate(data_dict[data_key][key]):
+                    #         if "company_data" in each_dict:
+                    #             for each_key in each_dict["company_data"]:
+                    #                 data_dict[data_key][key][index]["company_data"][each_key] = self.changeFormat(each_dict["company_data"][each_key]) if each_key not in ignore_it else each_dict["company_data"][each_key]
+        except Exception:
+            print "EXCEPTION IN ON SELECTED SOURCES CHANGES REQUIRED",traceback.format_exc()
+        return data_dict
+
+    def desidedict(self,td):
+        sel_dict = td
+        try:
+            if "y" in td:
+                value = td["y"]
+                if td["y"] and not (isinstance(td["y"],str) or isinstance(td["y"],unicode)):
+                    value =  float(td["y"])/1000000
+                    if (str(value).startswith("0.000") or "e" in str(value).lower()) and td["y"]: value = float(td["y"])/1000
+                sel_dict = {"y": value ,"name": td["name"]}
+            elif "value" in td:
+                value = td["value"]
+                # if td["value"] and not (isinstance(td["value"],str) or isinstance(td["value"],unicode)):
+                #     value = float(td["value"])/1000000
+                #     if (str(value).startswith("0.000") or "e" in str(value).lower() ) and td["value"]: value = float(td["value"])/1000
+                sel_dict =  {"value": value ,"name": td["name"]}
+        except Exception:
+            print "EXCEPTION IN DESIDE DICT", traceback.format_exc()
+        return sel_dict
+
+    def changeFormat(self,key_data):
+        try:
+            ignore_it = ["source_link","country_segment_list"]
+            if isinstance(key_data,dict):
+                sel_keys = filter(lambda key : key not in ignore_it , key_data)
+                if sel_keys:
+                    for each_key in sel_keys:
+                        if "value" in key_data[each_key] and key_data[each_key]["value"]: key_data[each_key]["value"] =  key_data[each_key]["value"] #key_data[each_key]["value"]/1000000
+                        if "subSegment" in key_data[each_key] and key_data[each_key]["subSegment"]: key_data[each_key]["subSegment"] = self.changeFormat(key_data[each_key]["subSegment"])
+            if isinstance(key_data,list):
+                key_data =  map(lambda td: self.desidedict(td) if "name" in td and (td["name"] in ["Total ICT Expenditure"] or "value" in td) else td , key_data)
+        except Exception:
+            print "EXCEPTION IN CHANGE FORMAT",traceback.format_exc()
+        return key_data
 
     def main(self, job, gearman_job):
         print "working................"
         try:
-
             data_changed = []
             json_data = json.loads(gearman_job.data)
 
@@ -139,15 +191,15 @@ class IctSender(object):
                         json_data[unique_id], data_changed = self.data_analyzer_obj.analyzer(json_data["stored_data"], json_data[unique_id])
                     crawled_timestamp_dict = self.getCrawledTimestamp(json_data[unique_id], crawled_timestamp_dict)
                     if "kable" in json_data[unique_id] and "pivotal" in json_data[unique_id]:
-                        source_name, data_dict = self.sortData(json_data[unique_id])
-                        if source_name and source_name in json_data[unique_id]:
-                            kable_data = json_data[unique_id][source_name]
-                            data_Visualize_dict, replica_dict  = self.cleanData(json_data[unique_id][source_name], source_name)
+                        source_name, source_data = self.sortData(json_data[unique_id])
+                        if source_name and source_data:
+                            source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] else source_data
+                            data_Visualize_dict, replica_dict  = self.cleanData(source_data, source_name)
                     elif "kable" in json_data[unique_id] or "pivotal" in json_data[unique_id]:
-                        source_name, data_dict = ("kable",json_data[unique_id]["kable"]) if "kable" in json_data[unique_id] else ("pivotal" ,json_data[unique_id]["pivotal"])
-                        if source_name and source_name in json_data[unique_id]:
-                            kable_data = json_data[unique_id][source_name]
-                            data_Visualize_dict, replica_dict  = self.cleanData(json_data[unique_id][source_name], source_name)
+                        source_name, source_data = ("kable",json_data[unique_id]["kable"]) if "kable" in json_data[unique_id] else ("pivotal" ,json_data[unique_id]["pivotal"])
+                        if source_name and source_data:
+                            source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] else source_data
+                            data_Visualize_dict, replica_dict  = self.cleanData(source_data, source_name)
                     # if "pivotal" in json_data[unique_id]:
                     #     pivotal = json_data[unique_id]["pivotal"]
                     #     pivotal_data_Visualize_dict, pivotal_replica_dict = self.cleanData(json_data[unique_id]["pivotal"], "pivotal")

@@ -81,7 +81,11 @@ $(document).ready(function(){
       //console.log("ttttttttttt",data);
       if (checkObject(data)) {
 
-          // console.log("ttttttttttt",data);
+          setTimeout(function(){            
+            $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").hide();
+            $("#feedback_table").parents('.col-xs-12').find(".errorOverlay").hide();
+          }, 1000);
+
           var old_offset = offset;
           offset = offset + data.length;
           var html = createTable(data , 'feedback_table', old_offset);
@@ -93,29 +97,21 @@ $(document).ready(function(){
           } else {
 
              $('#feedback_table').append(html);
-          }
+         }
 
 
-          setTimeout(function(){
-        // $("#feedback_table").siblings(".loaderOverlay").hide();
-        // $("#feedback_table").siblings(".errorOverlay").hide();
-        $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").hide();
-        $("#feedback_table").parents('.col-xs-12').find(".errorOverlay").hide();
+    }else {
+      setTimeout(function(){
 
-      }, 1000);
-
-      } else {
-
-        //console.log("ttttttttttt",data);
-
-          setTimeout(function(){
               $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").hide();
-                if (offset<=0) {
-                    $('#feedback_table').html("");
-                    $("#feedback_table").parents('.col-xs-12').find(".errorOverlay").show();
-                }
+              if (offset<=0) {
+                  $('#feedback_table').html("");
+                  $("#feedback_table").parents('.col-xs-12').find(".errorOverlay").show();
+              }
+
             } , 1000);
-      }
+    }
+
 
 
     });

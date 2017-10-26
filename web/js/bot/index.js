@@ -120,7 +120,7 @@ function clearHtml() {
     $('.keyPeople_wrapper').hide();
   }
 
-  
+
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
         console.log("tab_data", tab_data);
@@ -275,10 +275,11 @@ function botFeedback(feedback_val){
     }
 }
 
-function urlify(text) {
+function urlify(text, channel) {
+
 
   //console.log("\n urlify text = ",text);
-  var urlRegex = /(https?:\/\/[^\s]+)/g;
+  var urlRegex = /(https?:\/\/[^<\s]+)/g;
   if ( text.includes("<img src=")){
       return text;
   }else{
@@ -287,6 +288,9 @@ function urlify(text) {
               return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
           }else if (url.indexOf("get the Report") !== -1) {
               return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
+          }
+          else if (channel && channel == "light") {
+              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
           }
           else {
               return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
@@ -1044,11 +1048,19 @@ $(document).ready(function () {
                 if (received_obj.type && received_obj.type == "user") {
                     messenger.send(received_obj.answer_text);
                 } else {
-                    messenger.recieve(urlify(received_obj.answer_text));
+                    var channel;
+                    if (received_obj.channel) {
+                        channel = received_obj.channel;
+                    }
+                    messenger.recieve(urlify(received_obj.answer_text, channel));
                 }
 
             } else {
-                messenger.recieve(urlify(received_obj.response_text));
+                var channel;
+                if (received_obj.channel) {
+                    channel = received_obj.channel;
+                }
+                messenger.recieve(urlify(received_obj.response_text, channel));
             }
 
 

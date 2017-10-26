@@ -269,6 +269,12 @@ $(document).ready(function(){
 
 });
 
+function clearData(){
+  //$('#topAccount_searches_table').html('');
+  $('.errorOverlay').hide();
+  $('.loaderOverlay').show();
+}
+
 
 
 

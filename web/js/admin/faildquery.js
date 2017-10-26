@@ -10,13 +10,16 @@ var offset = 0;
 function setData(data){
 
 
-  $('#failedQuery_table').siblings(".loaderOverlay").show();
+  $("#failedQuery_table").parents('.col-xs-12').find(".loaderOverlay").show();
+  clearData();
 
   if (checkObject(data)) {
 
     setTimeout(function(){
-        $("#failedQuery_table").siblings(".loaderOverlay").hide();
-        $("#failedQuery_table").siblings(".errorOverlay").hide();
+        // $("#failedQuery_table").siblings(".loaderOverlay").hide();
+        // $("#failedQuery_table").siblings(".errorOverlay").hide();
+        $("#failedQuery_table").parents('.col-xs-12').find(".loaderOverlay").hide();
+        $("#failedQuery_table").parents('.col-xs-12').find(".errorOverlay").hide();
       }, 1000);
     var old_offset = offset;
     offset = offset + data.length;
@@ -37,10 +40,11 @@ function setData(data){
 
     setTimeout(function(){
 
-              $("#failedQuery_table").siblings(".loaderOverlay").hide();
+              $("#failedQuery_table").parents('.col-xs-12').find(".loaderOverlay").hide();
               if (offset<=0) {
                   $('#failedQuery_table').html("");
-                  $("#failedQuery_table").siblings(".errorOverlay").show();
+                  // $("#failedQuery_table").siblings(".errorOverlay").show();
+                  $("#failedQuery_table").parents('.col-xs-12').find(".errorOverlay").show();
               }
 
             } , 1000);

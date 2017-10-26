@@ -231,7 +231,6 @@ def getCurrentQuareter():
 
 
 def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
-
     response_text = ""
     company_name = ""
     # print finance_json
@@ -251,7 +250,10 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
         try:
             crncy = finance_json.get("currency", "")
             if crncy.startswith("STATEMENT") : crncy = ""
-            if finance_json.get("format","") and crncy: crncy = str("{0} {1}").format(str(finance_json["format"]),str(crncy))
+            if finance_json.get("format","") and crncy:
+                if str(finance_json["format"]).lower().endswith("s"):
+                    finance_json["format"] = str(str(finance_json["format"])[:-1])
+                crncy = str("{0} {1}").format(str(finance_json["format"]).lower(),str(crncy))
             company_name = comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
             insights_pattern = [
                 "<b>Financial Insights for "+company_name+ " are as follows: </b><br><br>",
@@ -263,8 +265,8 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
                     ptrn_dct["insights"] = random.choice(insights_pattern) +"<br>".join(finance_json["insights"]["insights"])
                     pre_fix = True
             elif re.findall(r"(country wise|region wise|countrywise|regionwise)" , user_query):
-
-               if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
+                if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
+                    country_pie_dict_format = "million" +" "+ finance_json["currency"] if crncy else ""
                     found_outer_keys.append("country_pie_dict")
                     country_wise_pattern = ""
                     for cntry_dct in finance_json["country_pie_dict"]:
@@ -272,7 +274,7 @@ def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
                         if value and not (isinstance(value,str) or isinstance(value,unicode)):
                             value =  float(value)/1000000
                             if (str(value).startswith("0.000") or "e" in str(value).lower()): value = float(cntry_dct["revenue"])/1000
-                        country_wise_pattern += cntry_dct["country_name"] + " : " + str(value) +" "+str(crncy) + "<br>"
+                        country_wise_pattern += cntry_dct["country_name"] + " : " + str(value) +" "+country_pie_dict_format + "<br>"
                     ptrn_dct["country_pie_dict"] = country_wise_pattern
             else:
                 all_keys,found_keys,outer_keys,return_val = [],[],["yearly", "quarterly"],""

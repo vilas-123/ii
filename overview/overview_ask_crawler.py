@@ -43,7 +43,7 @@ class ScrapOverview(object):
     def removeUnwantedPara(self, para = ""):
         after_removing_unwanted_data_list = []
         try:
-            unwanted_data_list = ["looks like you are using a browser" , "not fully supported" , "you download the newest version" ,"We detect you are using" ,"using an older browser" ,"upgrading to a modern browser" ,"your current browser Is Outdated" , "using an older version of Chrome" , "update to stay secure" , "We have detected that you are using"]
+            unwanted_data_list = ["he","she","his", "her","her team","his team" ,"her global team","his global team" ,"he has deep experience","she has deep experience","in his career he served", "in her career she served", "mr.", "ms.","he was also","he also leads","began his career","he founded", "he has served", "he is", "she was also", "she also leads","began her career","she founded", "she has served", "she is","looks like you are using a browser" , "not fully supported" , "you download the newest version" ,"We detect you are using" ,"using an older browser" ,"upgrading to a modern browser" ,"your current browser Is Outdated" , "using an older version of Chrome" , "update to stay secure" , "We have detected that you are using"]
 
             after_removing_unwanted_data_list = [el for el in para if not any(" "+ignore+" " in " "+el+" " for ignore in unwanted_data_list)]
 
@@ -105,6 +105,7 @@ class ScrapOverview(object):
                             count = 0
                             for stemmed_phrase in self.stemmed_phrase_list:
                                 if " " + stemmed_phrase + " " in  " " + stemmed_text_data + " " :
+                                    # print stemmed_phrase
                                     count+= 1
 
                             if count and len(text_data.split()) > 5: #change
@@ -205,7 +206,7 @@ class ScrapOverview(object):
                 for k,v in self.change.items():          #<---change
                     encoded_html_data = encoded_html_data.replace(k, v)
                 soup = BeautifulSoup(encoded_html_data)
-                for script in soup(["script", "style", "footer", "DOCTYPE", "head", "!--...--", "em", "img", "map", "area", "canvas", "figcaption", "figure", "picture", "audio", "source", "track", "video", "meta" , "base" , "basefont" , "script" , "noscript" , "applet" , "embed" ,"object" ,"param" ,"menu", "menuitem" , "nav"]): #"tr" , "td" , "table"   #>> Change
+                for script in soup(["script", "style", "footer", "DOCTYPE", "head", "!--...--", "em", "img", "map", "area", "canvas", "figcaption", "figure", "picture", "audio", "source", "track", "video", "meta" , "base" , "basefont" , "noscript" , "applet" , "embed" ,"object" ,"param" ,"menu", "menuitem" , "nav"]): #"tr" , "td" , "table"   #>> Change
                     script.extract()
                 # for script in soup(["script", "style"]):
                     # script.extract()

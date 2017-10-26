@@ -947,7 +947,7 @@ $(window).on('click', function(){
         var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
 
         socket.emit('message_bot', dataTosSend);
-        messenger.send(text);
+        //messenger.send(text);
         $input.val('');
 
         $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
@@ -1015,7 +1015,7 @@ $(window).on('click', function(){
             var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
 
             socket.emit('message_bot', dataTosSend);
-            messenger.send(text);
+            //messenger.send(text);
             $input.val('');
             $input.focus();
             $("input.company_list").attr("disabled", true);

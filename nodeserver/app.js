@@ -264,17 +264,21 @@ function emitToAllSockets(sid, id, type, data, event_name){
         } else {
           if (!common.isEmpty(sdata)) {
 
-              for (var id in sdata) {
-                if (sdata[id]) {
+              for (var id1 in sdata) {
+                if (sdata[id1]) {
 
-                    if (sdata[id] != sid) {
-
-                        io.to(sdata[id]).emit(event_name, data);
+                    if (sdata[id1] != sid) {
+                      //io.to("user_id"+id).emit(event_name, data);    
                     }
                 }
               }
+              // emit to room
+                io.to("user_id"+id).emit(event_name, data);
+              
+               
           } else {
             if (sid) {
+              console.log("user_id=====================");
                   io.to(sid).emit(event_name, data);
             }
           }
@@ -897,15 +901,17 @@ function getRefershToken(rf_token, cb){
 io.sockets.on("connection", function(socket) {
 
 socket.on("connected", function(data) {
-  console.log('socket.io connect');
-
+  console.log('socket.io connect',"user_id"+socket.request.session.user_id);
+  
   if (socket.request.session.admin_name && socket.request.session.user_id) {
     console.log("connected------------------", socket.request.session.admin_name);
+    // add all admin in one room
+    socket.join("user_id0");
     var starttime = socket.request.session.time_for_login;
     common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});
   } else if(socket.request.session.type){
-    console.log("connected------------------");
-
+    console.log("connected------------------","user_id"+socket.request.session.user_id);
+    socket.join("user_id"+socket.request.session.user_id);  
     var starttime = socket.request.session.time_for_login;
     common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, starttime ,0, redisclient, function(err,data){
 
@@ -1478,7 +1484,7 @@ socket.on("connected", function(data) {
                 //console.log("called here", sdata);
                 if (!sdata) { // user is offline so no need to send msgs
                   emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
-                    io.to(sid).emit('resp_message_bot', data);
+                    //io.to(sid).emit('resp_message_bot', data);
                 } else {
                     // send notification to bot
                     getStore.userDb.getUserListById([data.user_id],1, function(err, list){
@@ -1520,7 +1526,7 @@ socket.on("connected", function(data) {
 
     socket.on("contexts_name_to_ui_processor", function(redis_data, session_id){
          //console.log("contexts=======>",redis_data.query_details.user_id, session_id)
-		io.to(session_id).emit("contexts_name_to_ui", {redis_data:redis_data, session_id:session_id});
+		//io.to(session_id).emit("contexts_name_to_ui", {redis_data:redis_data, session_id:session_id});
         emitToAllSockets(session_id, redis_data.query_details.user_id, 'normal', {redis_data:redis_data, session_id:session_id}, "contexts_name_to_ui");
         
     });

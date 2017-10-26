@@ -211,6 +211,10 @@ function onlinechat(messages, type, flag){
              //console.log("user  " + messages["message"][row].username);
              if (flag) {
                  $('#chat_message_container').prepend(html);
+                 $('#chat_message_container').siblings(".loaderOverlay").show();
+                 setTimeout(function(){
+                    $("#chat_message_container").siblings(".loaderOverlay").hide();
+                  }, 500); 
              } else {
                 $('#chat_message_container').append(html);
              }
@@ -247,6 +251,10 @@ function onlinechat(messages, type, flag){
 
              if (flag) {
                  $('#chat_message_container').prepend(html);
+                  $('#chat_message_container').siblings(".loaderOverlay").show();
+                 setTimeout(function(){
+                    $("#chat_message_container").siblings(".loaderOverlay").hide();
+                  }, 500);
              } else {
                 $('#chat_message_container').append(html);
              }
@@ -504,6 +512,10 @@ onlinechat(msg1, "bot",0);
 
 $(document).ready(function(){
   // initiaze dates
+
+  //load all user list
+  // sendRequest("all", '');
+  // $('#allUsersList').addClass('selected');
 
 
   /***********EnScroller*****************/

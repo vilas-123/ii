@@ -70,7 +70,9 @@ class OverviewSender(object):
 
                     overview_dict, data_changed = self.data_analyzer_obj.overviewAnalyzer(data_dict["stored_data"], overview_dict)
                     old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
-
+                
+                
+                       
                     if fresh_data_keys:
                         for data_key, data_val in overview_dict.items():
                             if data_key in fresh_data_keys:
@@ -91,12 +93,27 @@ class OverviewSender(object):
             
         except Exception as e:
             print "Exception in overview sender", e
-      
+
         # print json.dumps(old_overview_json)
         source_link_list = old_overview_json.get('source_link',[])
         if source_link_list : old_overview_json['source_link'] = [SourceLink(link) for link in source_link_list]
         
         #print old_overview_json["overview"]["summarized_description"]
+
+        try:
+            modifing_old_overview_json = old_overview_json
+            if "overview" in modifing_old_overview_json and "description" in modifing_old_overview_json["overview"] and modifing_old_overview_json["overview"]["description"]:
+                tag_overview = modifing_old_overview_json["overview"]["description"]
+                modifing_old_overview_json["overview"]["description"] = re.sub('<br>', '', tag_overview)
+                #print old_overview_json["overview"]["description"]
+                if "summarized_description" in modifing_old_overview_json["overview"]:
+                    tag_description = modifing_old_overview_json["overview"]["summarized_description"]
+                    modifing_old_overview_json["overview"]["summarized_description"] = re.sub('<br>', '', tag_description)
+                old_overview_json = modifing_old_overview_json
+        #print old_overview_json["overview"]["summarized_description"]
+        except Exception as e:
+            print "Exception in overview_tag", e
+        
         if any(data_changed): update_flag = True
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:

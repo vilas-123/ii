@@ -117,11 +117,11 @@ class IctSender(object):
                 for key in data_dict[data_key]:
                     if key not in ignore_it:
                         data_dict[data_key][key] = self.changeFormat(data_dict[data_key][key])
-                    # elif key in diff_proc:
-                    #     for index,each_dict in enumerate(data_dict[data_key][key]):
-                    #         if "company_data" in each_dict:
-                    #             for each_key in each_dict["company_data"]:
-                    #                 data_dict[data_key][key][index]["company_data"][each_key] = self.changeFormat(each_dict["company_data"][each_key]) if each_key not in ignore_it else each_dict["company_data"][each_key]
+                    elif key in diff_proc:
+                        for index,each_dict in enumerate(data_dict[data_key][key]):
+                            if "company_data" in each_dict:
+                                for each_key in each_dict["company_data"]:
+                                    data_dict[data_key][key][index]["company_data"][each_key] = self.changeFormat(each_dict["company_data"][each_key]) if each_key not in ignore_it else each_dict["company_data"][each_key]
         except Exception:
             print "EXCEPTION IN ON SELECTED SOURCES CHANGES REQUIRED",traceback.format_exc()
         return data_dict
@@ -137,9 +137,9 @@ class IctSender(object):
                 sel_dict = {"y": value ,"name": td["name"]}
             elif "value" in td:
                 value = td["value"]
-                # if td["value"] and not (isinstance(td["value"],str) or isinstance(td["value"],unicode)):
-                #     value = float(td["value"])/1000000
-                #     if (str(value).startswith("0.000") or "e" in str(value).lower() ) and td["value"]: value = float(td["value"])/1000
+                if td["value"] and not (isinstance(td["value"],str) or isinstance(td["value"],unicode)):
+                    value = float(td["value"])/1000000
+                    if (str(value).startswith("0.000") or "e" in str(value).lower() ) and td["value"]: value = float(td["value"])/1000
                 sel_dict =  {"value": value ,"name": td["name"]}
         except Exception:
             print "EXCEPTION IN DESIDE DICT", traceback.format_exc()
@@ -152,7 +152,12 @@ class IctSender(object):
                 sel_keys = filter(lambda key : key not in ignore_it , key_data)
                 if sel_keys:
                     for each_key in sel_keys:
-                        if "value" in key_data[each_key] and key_data[each_key]["value"]: key_data[each_key]["value"] =  key_data[each_key]["value"] #key_data[each_key]["value"]/1000000
+                        if "value" in key_data[each_key] and key_data[each_key]["value"]:
+                            value = key_data[each_key]["value"]
+                            if not (isinstance(value,str) or isinstance(value,unicode)):
+                                value =  float(value)/1000000
+                                if (str(value).startswith("0.000") or "e" in str(value).lower()): value = float(key_data[each_key]["value"])/1000
+                            key_data[each_key]["value"] = value
                         if "subSegment" in key_data[each_key] and key_data[each_key]["subSegment"]: key_data[each_key]["subSegment"] = self.changeFormat(key_data[each_key]["subSegment"])
             if isinstance(key_data,list):
                 key_data =  map(lambda td: self.desidedict(td) if "name" in td and (td["name"] in ["Total ICT Expenditure"] or "value" in td) else td , key_data)

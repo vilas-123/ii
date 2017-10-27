@@ -100,7 +100,7 @@ class GeneratePattern():
                     max_year = max(self.data[self.selected_key][key])
                     template = template.replace('[' + key + ']', str(self.data[self.selected_key][key][max_year]))
                     template = template.replace('[this_year]', str(max_year))
-            template = template.replace('[currency]', str(self.data['format'].lower() +" "+ self.data['currency']))
+            template = template.replace('[currency]', str(str(str(self.data['format'].lower())[0:-1] if str(self.data['format']).lower().endswith("s") else self.data['format'].lower()) +" "+ self.data['currency']))
         return template
             
     def quarterly(self, template, template_key):
@@ -133,7 +133,7 @@ class GeneratePattern():
                 if self.quarter_list and quarters:
                     template = template.replace('[' + key + ']', str(self.data[self.selected_key][key][quarters[-1]]))
                     template = template.replace('[this_quarter]', str(quarters[-1]))
-            template = template.replace('[currency]', str(self.data['format'].lower() +" "+ self.data['currency']))
+            template = template.replace('[currency]', str(str(str(self.data['format'].lower())[0:-1] if str(self.data['format']).lower().endswith("s") else self.data['format'].lower()) +" "+ self.data['currency']))
             template = template.replace('-', '')
         return template
             
@@ -248,7 +248,7 @@ class GeneratePattern():
                     # currency = self.data['currency']
                     currency =""
                     if self.data['format']:
-                        currency = self.data['format'].lower()+" "
+                        currency = str(str(self.data['format'].lower())[0:-1] if str(self.data['format']).lower().endswith("s") else self.data['format'].lower()) +" "
                     if self.data['currency']:
                         currency +=  self.data['currency'] 
                     if key in selected_key['yearly'].keys():

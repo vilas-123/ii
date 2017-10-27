@@ -19,7 +19,7 @@ from common.platform_redis import PlatfromCacheDb
 from common.crawl_status_provider import cleanData
 # from common.data_analyzer import DataAnalyzer
 from ict.ict_analyzer import IctAnalyzer
-
+from common.update_sourcelink import SourceLink
 class SocketConnection(object):
     def connect(self):
         socketIO.emit('authenticate', {'token': 'bot'})
@@ -220,7 +220,11 @@ class IctSender(object):
 
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
-
+            
+            # print json.dumps(data_Visualize_dict)    
+            source_link_list = data_Visualize_dict.get('source_link',[])
+            if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]
+            
             update_flag = False
             if data_changed:
                 update_flag = data_changed[0]

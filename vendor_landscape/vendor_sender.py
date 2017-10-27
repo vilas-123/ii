@@ -14,6 +14,7 @@ import traceback
 from socketIO_client import SocketIO
 from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
+from common.update_sourcelink import SourceLink
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class OverviewSender(object):
@@ -164,7 +165,11 @@ class OverviewSender(object):
             self.cache_obj.storeTabData("vendor", company_id, final_data_dict, replica, crawled_timestamp_dict)
         except Exception as e:
             print "Exception in pivotal sender", traceback.format_exc()
-
+        
+        # print json.dumps(final_data_dict)    
+        source_link_list = final_data_dict.get('source_link',[])
+        if source_link_list : final_data_dict['source_link'] = [SourceLink(link) for link in source_link_list]
+        
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
 

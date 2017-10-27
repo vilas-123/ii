@@ -14,6 +14,7 @@ import traceback
 from socketIO_client import SocketIO
 from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
+from common.update_sourcelink import SourceLink
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class OverviewSender(object):
@@ -56,13 +57,14 @@ class OverviewSender(object):
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-
+        
         try:
             if not data_dict["platform_redis_data"]:
 
                 try:
+                    
                     crawled_timestamp_dict, overview_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
-
+                    
                     if fresh_data_keys:
                         overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
 
@@ -86,15 +88,22 @@ class OverviewSender(object):
                 old_overview_json = data_dict["platform_redis_data"]["company_data"]
                 replica_json = data_dict["platform_redis_data"]["replica"]
                 company_id = data_dict["platform_redis_data"]["company_id"]
+            
         except Exception as e:
             print "Exception in overview sender", e
-
+      
+        # print json.dumps(old_overview_json)
+        source_link_list = old_overview_json.get('source_link',[])
+        if source_link_list : old_overview_json['source_link'] = [SourceLink(link) for link in source_link_list]
+        
+        #print old_overview_json["overview"]["summarized_description"]
         if any(data_changed): update_flag = True
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
 
         if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
+            
             overviewToPpt = deepcopy(old_overview_json)
 
             if not ("overview" in old_overview_json and (old_overview_json["overview"] and any(value  for value in old_overview_json["overview"].values()))):
@@ -127,6 +136,7 @@ class OverviewSender(object):
 
 
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())) :
+            
             if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
                 # return json.dumps(old_overview_json)
 
@@ -136,7 +146,8 @@ class OverviewSender(object):
                         bot_data_dict["person_ppt_call"] = True
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
             elif data_dict["channel"] not in ["SFB"] and any(data_changed):
-
+               
+                
                 print "data", json.dumps(old_overview_json, indent=3)
                 socketIO.emit('tata_overview', {"company_data" : old_overview_json,
                                                 "replica" : {"company_data": replica_json, "company_name" : company_name } ,
@@ -187,8 +198,10 @@ class OverviewSender(object):
                 for k, v in total_data[data_key]["overview"].items():
                     i+=1
                     del total_data[data_key]["overview"][k]
+                    
                     k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(data_key)+"_"+str(i)
                     total_data[data_key]["overview"][k] = v
+        
 
         return total_data
 
@@ -201,7 +214,7 @@ class OverviewSender(object):
         old_overview_json = deepcopy(overview_json_format)
         replica_json = deepcopy(overview_json_format)
 
-
+      
         for k, v in overview_json_format["overview"].items():
 
             if k in ["summarized_description"]:

@@ -7,7 +7,7 @@ from common.platform_redis import PlatfromCacheDb
 from copy import deepcopy
 from socketIO_client import SocketIO
 from pprint import pprint
-
+from common.update_sourcelink import SourceLink
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class PeopleSender(object):
@@ -589,7 +589,13 @@ class PeopleSender(object):
 
 		except Exception:
 			print "ERROR in peopleSender", traceback.format_exc()
-
+		
+		if data_to_node.get('people_data',{}):
+			# print json.dumps(data_to_node['people_data'])	
+			source_link_list = data_to_node['people_data'].get('source_link',[])
+			# print [[SourceLink(link) for link in link_lists] for link_lists in source_link_list]
+			if source_link_list : data_to_node['people_data']['source_link'] = [[SourceLink(link) for link in link_lists] for link_lists in source_link_list]
+		
 		if channel.strip().lower() == "ui":
 			if (call_from == "receiver") or (call_from == "accumulator" and is_diff) or new_company_flag:
 				socketIO.emit('tata_people', json.dumps(data_to_node))

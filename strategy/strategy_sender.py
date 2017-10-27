@@ -15,6 +15,7 @@ from strategy.strategy_analyzer import StrategyAnalyzer
 # from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from common.crawl_status_provider import cleanData
+from common.update_sourcelink import SourceLink
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 
@@ -95,7 +96,11 @@ class StrategySender():
             except Exception as e:
                 print traceback.format_exc()
                 print "Exception in strategy", e
-
+            
+            # print json.dumps(clean_data)     
+            source_link_list = clean_data.get('source_link',[])
+            if source_link_list : clean_data['source_link'] = [SourceLink(link) for link in source_link_list]
+                 
             # data_changed = [ True ]
             update_flag = False
             if data_changed:

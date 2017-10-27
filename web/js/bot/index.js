@@ -11,7 +11,7 @@ var bot_id_name = "";
 var show_comp_name = ""
 var show_person_name = ""
 var logo_path = "";
-var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><img src="images/bot/icon1.png"></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
+var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><!--<img src="images/bot/icon1.png">--></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
 var replica_json = "";
 var company_id = "";
@@ -120,7 +120,7 @@ function clearHtml() {
     $('.keyPeople_wrapper').hide();
   }
 
-  
+
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
         console.log("tab_data", tab_data);
@@ -275,10 +275,11 @@ function botFeedback(feedback_val){
     }
 }
 
-function urlify(text) {
+function urlify(text, channel) {
+
 
   //console.log("\n urlify text = ",text);
-  var urlRegex = /(https?:\/\/[^\s]+)/g;
+  var urlRegex = /(https?:\/\/[^<\s]+)/g;
   if ( text.includes("<img src=")){
       return text;
   }else{
@@ -287,6 +288,9 @@ function urlify(text) {
               return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
           }else if (url.indexOf("get the Report") !== -1) {
               return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
+          }
+          else if (channel && channel == "light") {
+              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
           }
           else {
               return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
@@ -1010,7 +1014,7 @@ $(document).ready(function () {
         var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
 
         socket.emit('message_bot', dataTosSend);
-        messenger.send(text);
+        //messenger.send(text);
         $input.val('');
 
         $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
@@ -1044,11 +1048,19 @@ $(document).ready(function () {
                 if (received_obj.type && received_obj.type == "user") {
                     messenger.send(received_obj.answer_text);
                 } else {
-                    messenger.recieve(urlify(received_obj.answer_text));
+                    var channel;
+                    if (received_obj.channel) {
+                        channel = received_obj.channel;
+                    }
+                    messenger.recieve(urlify(received_obj.answer_text, channel));
                 }
 
             } else {
-                messenger.recieve(urlify(received_obj.response_text));
+                var channel;
+                if (received_obj.channel) {
+                    channel = received_obj.channel;
+                }
+                messenger.recieve(urlify(received_obj.response_text, channel));
             }
 
 
@@ -1078,7 +1090,7 @@ $(document).ready(function () {
             var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
 
             socket.emit('message_bot', dataTosSend);
-            messenger.send(text);
+            //messenger.send(text);
             $input.val('');
             $input.focus();
             $("input.company_list").attr("disabled", true);

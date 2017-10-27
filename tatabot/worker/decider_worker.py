@@ -34,7 +34,7 @@ class Decider():
         self.light_append = ["<b>I have found the following from an external source.</b><br>"]
         self.light_meanwhile = ["<b>Here you go. Meanwhile I've got following information from external sources:</b><br>",
                                 "<b>I found this on the internet</b><br>"]
-        
+
         self.sharepoint_append = ["<b>Please have a look at below document </b><br>",
                                   "<b>I found the following document in my knowledge base </b><br>",
                                   "<b>I think below document might be useful </b><br>",
@@ -43,7 +43,7 @@ class Decider():
                                   "<b>I have this document for you to check </b><br>",
                                   "<b>Have a quick glance at this </b><br>"]
         self.sharepoint_meanwhile = ["<b>Here you go. Meanwhile I've got following information from sharepoint:</b><br>"]
-        
+
 
     def getRedisData(self,key_in_redis):
         redis_data = {}
@@ -67,8 +67,8 @@ class Decider():
         # print "Response: ", response_text
         print json.dumps(log_data)
         data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json, "qid": unique_id, "user_id":log_data['user_id'], "company_id": company_id,
-        "replica_json": replica_json }
-        
+        "replica_json": replica_json, "channel": log_data.get("channel","")}
+
         socketIO.emit(self.emit_on, data_to_send)
         try:
             data_for_dashboard = {
@@ -127,7 +127,7 @@ class Decider():
             print traceback.format_exc()
 
     def decider(self, gjob,gdata):
-        
+
         data_dict = json.loads(gdata.data)
         print "call received", data_dict.get("channel","")
         log_data = {}
@@ -157,7 +157,7 @@ class Decider():
             send_answer_flag = False
             append_light_resp = random.choice(self.light_append)
             meanwhile_resp = random.choice(self.light_meanwhile)
-            
+
             append_sharepoint_resp = random.choice( self.sharepoint_append )
             meanwhile_resp_sharepoint = random.choice( self.sharepoint_meanwhile)
 
@@ -186,7 +186,7 @@ class Decider():
             self.db.commit()
             if sql_results and sql_results[0] and sql_results[0][0]:
                 sql_query_id = int(sql_results[0][0])
-            
+
             if channel == "SFB" and redis_data['data_to_ui'] and sql_query_id and sql_query_id == unique_id:
                 #for sending updated data from workers to ui when user is in same context
                 db_answer = ""
@@ -229,7 +229,7 @@ class Decider():
                     response_text = meanwhile_resp + response_text
                 if channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):
                     response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
-                    
+
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id, selection_type)
                 data_dict["response_text"] = ""
                 log_data["channel"] = channel
@@ -251,7 +251,7 @@ class Decider():
                                     send_answer_flag = True
                                     append_light_resp = redis_data["SFB"].get("not_this_comp_btn_resp", "") + append_light_resp
                                     response_text = append_light_resp + response_text
-                                
+
                                     log_data["channel"] = "light"
                                     log_data["response_text"] = response_text
 
@@ -276,7 +276,7 @@ class Decider():
                                         response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
                                         log_data["channel"] = "light"
                                     send_answer_flag = True
-                                    
+
                                     log_data["response_text"] = response_text
                     elif "SFB" not in redis_data:
                         if channel_response:
@@ -285,7 +285,7 @@ class Decider():
                             else:
                                 response_text = meanwhile_resp_sharepoint + channel_response
                                 send_flag_type = False
-    
+
                             send_answer_flag = True
                             log_data["channel"] = "sharepoint"
                             log_data["response_text"] = response_text

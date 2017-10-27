@@ -470,7 +470,7 @@ var Common = function () {};
                               socket_list = reply[ids]['socket'];
                               break;
                           } else if (id == 0){
-                            socket_list.push.apply(socket_list, reply[ids]['socket']);
+                            socket_list.push.apply(socket_list, reply[ids]['  socket']);
                           }
                       }
                       // console.log("found sockets",socket_list, type);
@@ -755,8 +755,9 @@ var Common = function () {};
               if (!isEmpty(data)) {
                   if (flag) {
                     // console.log("innnn",t_zone, data);
-                    var final_list = {};
+                    
                     for (var i = 0; i <data.length; i++) {
+                      var final_list = {};
                       final_list['queries'] = data[i].query;
                       final_list['name'] = data[i].name;
                       // final_list['qid'] = data[i].qid;

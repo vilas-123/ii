@@ -13,12 +13,16 @@ var offset = 0;
 
 function setData(data){
 
-  $('#topAccount_searches_table').siblings(".loaderOverlay").show();
+  // $('#topAccount_searches_table').siblings(".loaderOverlay").show();
+  $("#topAccount_searches_table").parents('.col-xs-12').find(".loaderOverlay").show();
+  clearData();
   if (checkObject(data)) {
 
     setTimeout(function(){
-        $("#topAccount_searches_table").siblings(".loaderOverlay").hide();
-        $("#topAccount_searches_table").siblings(".errorOverlay").hide();
+        // $("#topAccount_searches_table").siblings(".loaderOverlay").hide();
+        // $("#topAccount_searches_table").siblings(".errorOverlay").hide();
+        $("#topAccount_searches_table").parents('.col-xs-12').find(".loaderOverlay").hide();
+        $("#topAccount_searches_table").parents('.col-xs-12').find(".errorOverlay").hide();
       }, 1000);
 
     //console.log("ttttttttttt",data);
@@ -26,6 +30,7 @@ function setData(data){
     offset = offset + data.length;
     var html = createTable(data , 'topAccount_searches_table', old_offset);
     //console.log(html);
+    console.log("++++",old_offset);
 
 
     if (old_offset <= 0) {
@@ -33,15 +38,18 @@ function setData(data){
     } else {
 
        $('#topAccount_searches_table').append(html);
+
     }
   } else {
 
 
      setTimeout(function(){
-              $("#topAccount_searches_table").siblings(".loaderOverlay").hide();
+              // $("#topAccount_searches_table").siblings(".loaderOverlay").hide();
+              $("#topAccount_searches_table").parents('.col-xs-12').find(".loaderOverlay").hide();
               if (offset<=0) {
                 $('#topAccount_searches_table').html("");
-                $("#topAccount_searches_table").siblings(".errorOverlay").show();
+                // $("#topAccount_searches_table").siblings(".errorOverlay").show();
+                $("#topAccount_searches_table").parents('.col-xs-12').find(".errorOverlay").show();
               }
             } , 1000);
   }
@@ -69,6 +77,7 @@ function submitFilters() {
     filter["timezone"] = getTimeZone();
     //console.log("kjsddhff sddfkjsaddfhsd");
     socket.emit("get_topaccount_dashboard",filter);
+
 
 }
 

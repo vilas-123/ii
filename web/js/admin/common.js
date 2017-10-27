@@ -95,7 +95,7 @@ $(document).ready(function(){
     // TODO: add error msg here
   }
   try {
-      socket = io.connect(host + ':' + port);
+      socket = io.connect(host);
   } catch (e) {
     // TODO: handle error;
   }
@@ -268,6 +268,12 @@ $(document).ready(function(){
 
 
 });
+
+function clearData(){
+  //$('#topAccount_searches_table').html('');
+  $('.errorOverlay').hide();
+  $('.loaderOverlay').show();
+}
 
 
 

@@ -9,14 +9,21 @@ var offset = 0;
 
 function setData(data){
 
+
+  $("#fileDownloaded_table").parents('.col-xs-12').find(".loaderOverlay").show();
+  clearData();
   // setTimeout(function(){$("#fileDownloaded_table").find(".loader").hide();}, 1000);
   if (checkObject(data)) {
 
 
 
     setTimeout(function(){
-        $("#fileDownloaded_table").siblings(".loaderOverlay").hide();
-        $("#fileDownloaded_table").siblings(".errorOverlay").hide();
+        // $("#fileDownloaded_table").siblings(".loaderOverlay").hide();
+        // $("#fileDownloaded_table").siblings(".errorOverlay").hide();
+
+        $("#fileDownloaded_table").parents('.col-xs-12').find(".loaderOverlay").hide();
+        $("#fileDownloaded_table").parents('.col-xs-12').find(".errorOverlay").hide();
+
       }, 1000);
     var old_offset = offset;
     offset = offset + data.length;
@@ -35,11 +42,13 @@ function setData(data){
 
     setTimeout(function(){
 
-      $("#fileDownloaded_table").siblings(".loaderOverlay").hide();
+      // $("#fileDownloaded_table").siblings(".loaderOverlay").hide();
+      $("#fileDownloaded_table").parents('.col-xs-12').find(".loaderOverlay").hide();
 
       if (offset<=0) {
           $("#fileDownloaded_table").html("");
-          $("#fileDownloaded_table").siblings(".errorOverlay").show();
+          // $("#fileDownloaded_table").siblings(".errorOverlay").show();
+          $("#fileDownloaded_table").parents('.col-xs-12').find(".errorOverlay").show();
       }
 
     } , 1000);

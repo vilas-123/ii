@@ -87,7 +87,9 @@ function createTopUserList(data, key, divId){
   var html = "";
 
 
-
+    $("#" + divId).siblings(".loaderOverlay").show();
+    $("#" + divId).siblings(".errorOverlay").hide();
+    
     if (checkObject(data[key])) {
 
       setTimeout(function(){
@@ -290,42 +292,44 @@ $(document).ready(function(){
 
   // EVENT FOR GET FEEDBACK DATA FROM SERVER
   socket.on('receive_feedback_dashboard', function(data){
-    // TODO: process data here
-    //setTimeout(function(){$("#feedback_table").find(".loader").hide();}, 1000);
+    
+
+    $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").show();
+    clearData();
+
     if (checkObject(data)) {
 
-        // $('#feedback_table').html("");
-        // tableForGivenData({"feedbackData":data}, "feedbackData", "feedback_table", offset);
+
         setTimeout(function(){
-            $("#feedback_table").siblings(".loaderOverlay").hide();
-            $("#feedback_table").siblings(".errorOverlay").hide();
+            $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").hide();
+            $("#feedback_table").parents('.col-xs-12').find(".errorOverlay").hide();
           }, 1000);
 
-        //console.log("ttttttttttt",data);
+        
         var old_offset = offset;
         offset = offset + data.length;
         var html = createTable(data , 'feedback_table', old_offset);
-        //console.log(html);
+
 
 
         if (old_offset <= 0) {
             $('#feedback_table').html(html);
         } else {
 
-           $('#feedback_table').append(html);
+           //$('#feedback_table').append(html);
         }
+
     } else {
 
-      setTimeout(function(){
+     setTimeout(function(){
 
-                $("#feedback_table").siblings(".loaderOverlay").hide();
-                if (offset<=0) {
-                      $("#feedback_table").html("");
-                    $("#feedback_table").siblings(".errorOverlay").show();
-                }
-
-              } , 1000);
-    }
+              $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").hide();
+              if (offset<=0) {
+                $('#feedback_table').html("");
+                $("#feedback_table").parents('.col-xs-12').find(".errorOverlay").show();
+              }
+            } , 1000);
+  }
 
 
   });

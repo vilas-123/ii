@@ -46,6 +46,7 @@ class Model(object):
         self.db_query = DBQuery()
         self.gm = Grams()
         print("Model init")
+        self.build_date = "30_oct_2017"
 
 class Helper(object):
     def __init__(self):
@@ -118,16 +119,16 @@ class LsiWmd(Helper, Model):
         super(LsiWmd, self).__init__()
         self.model_data = self.load_w2v()
         self.all_trained_data = {}
-        self.companies_list = json.load(open("companies_list_11_oct_2017.json"))
+        self.companies_list = json.load(open("companies_list_" + self.build_date + ".json"))
         self.sharepoint_excel = json.load(open("sharepoint_excel.json"))
         self.companies = [comp_data["companies"] for comp_data in self.companies_list]
         files_stack = [comp_data["corpus"] for comp_data in self.companies_list if os.path.exists(comp_data["corpus"])]
-        if os.path.exists("all_trained_data_11_oct_2017.pkl"):
-            self.all_trained_data = dill.load(open("all_trained_data_11_oct_2017.pkl"))
+        if os.path.exists("all_trained_data_" + self.build_date + ".pkl"):
+            self.all_trained_data = dill.load(open("all_trained_data_" + self.build_date + ".pkl"))
         else:
             for file_name in files_stack:
                 self.load_data_set(file_name)
-            dill.dump(self.all_trained_data, open("all_trained_data_11_oct_2017.pkl", "w"))
+            dill.dump(self.all_trained_data, open("all_trained_data_" + self.build_date + ".pkl", "w"))
         # self.word_counter = dict(Counter(self.all_trained_data["all"]["word_corpus"]))
         print("LsiWmd init")
 

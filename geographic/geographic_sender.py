@@ -17,7 +17,7 @@ import re
 from common.data_analyzer import DataAnalyzer
 from common.crawl_status_provider import cleanData
 from common.platform_redis import PlatfromCacheDb
-
+from common.update_sourcelink import SourceLink
 class GeographicSender(object):
 
 
@@ -124,8 +124,11 @@ class GeographicSender(object):
 
         except Exception as e:
             print "Exception in geo sender", e
-
-
+        
+        # print json.dumps(old_geo) 
+        source_link_list = old_geo.get('source_link',[])
+        if source_link_list : old_geo['source_link'] = [SourceLink(link) for link in source_link_list]
+        
         if any(data_changed): update_flag = True
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
                 data_changed = [ True ]

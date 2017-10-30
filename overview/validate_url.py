@@ -108,10 +108,10 @@ class AskReport(object):
                 mod_company = self.cleaner(company)
                 stripped_name = re.sub(r'\s', '', mod_company)
                 for key, value_details in link_dict.items():
-                    check_each = each.split("/")[0]
+                    check_each = key.split("/")[0]
                     check_each = self.cleaner(check_each)
                     if " " + stripped_name + " " in " " + check_each + " ":
-                        stripped_dict[each] = link_dict[each]
+                        stripped_dict[key] = link_dict[key]
 
                 if stripped_dict: output_dict = self.keyWordChecker(stripped_dict)
 
@@ -122,7 +122,7 @@ class AskReport(object):
                     check_each = key.split("/")[0]  #>> Change
                     check_each = self.cleaner(check_each)
                     if filter(lambda x: " " + x + " " in " " + check_each + " ", split_names):
-                        output_dict[each] = link_dict[each]
+                        output_dict[key] = link_dict[key]
 
                 if output_dict: output_dict = self.keyWordChecker(output_dict)
 

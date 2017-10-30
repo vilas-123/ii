@@ -8,6 +8,7 @@ from financial.cleanDataOfKableInsideYahoo import cleanDataOfKableInsideYahoo
 from common.mongo_get_store import MongoGetStore
 from financial.financial_analyzer import FinancialAnalyser
 from common.platform_redis import PlatfromCacheDb
+from common.update_sourcelink import SourceLink
 import threading
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -427,6 +428,11 @@ class PriorityCallandCheck(object):
                             print "Socket Emitted"
                     else:
                         # print "replica :: mongo\n",json.dumps(dataToSend, indent=2)
+                        if dataToSend.get('company_data',{}):
+                            # print json.dumps(dataToSend['company_data'])
+                            source_link_list = dataToSend['company_data'].get('source_link',[])
+                            if source_link_list : dataToSend['company_data']['source_link'] = [SourceLink(link) for link in source_link_list]
+                        
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                         print "Socket Emitted"
 
@@ -474,6 +480,12 @@ class PriorityCallandCheck(object):
                                 print "Socket Emitted"
                         else:
                             # print "replica :: crawled\n",json.dumps(dataToSend, indent=2)
+                            
+                            if dataToSend.get('company_data',{}):
+                                # print json.dumps(dataToSend['company_data'])
+                                source_link_list = dataToSend['company_data'].get('source_link',[])
+                                if source_link_list : dataToSend['company_data']['source_link'] = [SourceLink(link) for link in source_link_list]
+                            
                             socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                             print "Socket Emitted"
                 elif not data_dict["recrawling"]:

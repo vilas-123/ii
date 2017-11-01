@@ -56,18 +56,21 @@ class GetReutersData(object):
             reuter_link = ""
             try:
                 for ticker_name in ticker_list:
+                    ticker_name = ticker_name.strip()
                     try:
                         company_overview_data = ""
                         reuter_link = "http://in.reuters.com/finance/stocks/overview/{}".format(ticker_name)
                         get_company_details_url = requests.get(reuter_link, proxies = self.proxy_dict)
                         new_soup = BeautifulSoup(get_company_details_url.text, "lxml")
                         try:
-                            for div in new_soup.find("div", {"id": "companyProfile"}):
-                                for tag in div.findAll('a', href=True):
-                                        link_read_more = tag['href']
+                            div_class = new_soup.find("div", {"id": "companyProfile"})
+                            if div_class:
+                                for div in div_class:
+                                    for tag in div.findAll('a', href=True):
+                                            link_read_more = tag['href']
+                                            break
+                                    if link_read_more:
                                         break
-                                if link_read_more:
-                                    break
                         except Exception as error:
                             print error,traceback.format_exc()
                         if link_read_more:

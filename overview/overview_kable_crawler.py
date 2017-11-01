@@ -27,7 +27,6 @@ class OverviewKableCrawler(object):
 
 
     def overviewKableCrawler(self, gjob, gdata):
-        
         data_dict = json.loads(gdata.data)
         data_dict["data"] = {}
         data_dict["crawler_type"] = "overview"
@@ -47,10 +46,7 @@ class OverviewKableCrawler(object):
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-            
         
-
-            
         if crawl_status:
             data_dict["fresh_data"] = True
             overview_json = json.load(open("./overview/overview.json", "r"))
@@ -100,15 +96,16 @@ class OverviewKableCrawler(object):
         
                 for overview_k, overview_val in overview_json["overview"].iteritems():
                     if isinstance(overview_val, str) or isinstance(overview_val, unicode) and overview_k in ["headquarter", "address"]:
+                        if isinstance(overview_val, unicode):
+                             overview_val = overview_val.encode('ascii', 'ignore')
                         overview_json["overview"][overview_k] = str(overview_val).strip().title()
-                        
                 if "description" in overview_json["overview"] and overview_json["overview"]["description"]:
                     overview_json["overview"]["description"] = overview_json["overview"]["description"].replace('"', '&quot;')
                     overview_json["overview"]["summarized_description"] = self.summarize_obj.run(overview_json["overview"]["description"])
             except:
                 print traceback.format_exc()
-                
             data_dict["data"] = overview_json
+            #print json.dumps(data_dict["data"], indent = 3) 
         else:
             data_dict["data"] = data_from_mongo
                 

@@ -394,6 +394,7 @@ function sendRequest(flag, name){
   var limit = 10;
   setSelected();
   $("#chatUserList").siblings(".loaderOverlay").show();
+  console.log("--",flag,"--",name,"--lim",limit,"---",offset);
   socket.emit("init_chat_page",{"t_zone":getTimeZone(),"flag":flag, "name":name,"limit":limit, "offset":offset});
 }
 
@@ -508,6 +509,24 @@ onlinechat(msg1, "bot",0);
 
 }
 
+/*
+ *  * load users on scroll
+ *   * params flag for online or offline users
+ *    * return null
+ *     */
+function loadUsers(){
+  var flag = "all";
+  if ($('#activeUserBtn').hasClass("selected")) {
+      flag = "online";
+  }
+  var name = "";
+  name = $("#name_search").val() ? $("#name_search").val() : "";
+  console.log("--",flag,"--",name);
+	
+  sendRequest(flag, name);
+
+}
+
 
 
 $(document).ready(function(){
@@ -570,7 +589,7 @@ $(document).ready(function(){
 
       if (checkObject(data)) {
 
-          //console.log("datta",data);
+          console.log("datta",data);
           setTimeout(function(){
             $("#chatUserList").siblings(".loaderOverlay").hide();
             $("#chatUserList").siblings(".errorOverlay").hide();

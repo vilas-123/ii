@@ -64,8 +64,8 @@ class SwotAnalyzer():
                     if not got_data:
                         target_data[source_data_key] = stored_data[source_data_key]
                         is_diff = True
-            elif source_stored_data and source_name:
-                target_dict[source_name] = source_stored_data
+            elif stored_data and source_name:
+                target_dict[source_name] = stored_data
                 is_diff = True
         print "Swot Data Changed : ", is_diff
         return target_dict,[is_diff]

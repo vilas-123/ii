@@ -73,9 +73,6 @@ class StrategyAnalyzer():
                     is_diff = True
                     crawled_list.append(each_stored)
         #print ">>>>>>>>",crawled_list
-        tag_strategy = crawled_list[0]["subtext"]["subtext"][0]["subtext"][0]
-        crawled_list[0]["subtext"]["subtext"][0]["subtext"][0] = re.sub('<br>', '', tag_strategy)
-        #print crawled_list[0]["subtext"]["subtext"][0]["subtext"][0]
         return crawled_list,is_diff
 
 if __name__ == '__main__':

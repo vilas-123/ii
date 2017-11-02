@@ -530,7 +530,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .message-wrapper.me .circle-wrapper {
     background: #ebecec url(../../images/mobile/icon2.png) center 5px no-repeat!important;
     position: absolute;
-    right: 0px;
+    right: 3px;
     bottom: 25px;
 }
 .message-wrapper.me .text-wrapper {
@@ -937,6 +937,7 @@ margin-right:8px;
     color:#337ab7!important;
     font-size: 12px;
     float: left;
+    line-height: 20px;
 }
 .right_sec .like-btn a i , .right_sec .like-btn1 a i {margin-top: 5px;}
 .like-btn a img , .like-btn1 a img {display: inline-block; float: none; margin-top: 2px;}
@@ -1154,7 +1155,7 @@ a.tataCommunicationLogo {
   font-weight: 300;
   font-size: 13px;
   text-align: left;
-  max-width: calc(100% - 60px);
+  max-width: calc(100% - 63px);
   position: relative;
   margin-bottom: 20px;
 }
@@ -1296,6 +1297,7 @@ background-repeat: no-repeat!important;}
     height: 2px;
     background-color: #FEFEFE;
     border-radius: 50px;
+    -webkit-border-radius: 50px;
     margin-bottom: 10px;
     position: absolute;
   -webkit-backface-visibility: hidden;}
@@ -1351,7 +1353,9 @@ display: none;}
     padding: 19px 0 0 0;
     color: #fff;
     font-weight: 400;
-    font-size: 13px;}
+    font-size: 13px;
+    position: relative;
+    z-index: 9}
 
 /*********pdf style start *************/
 #pdf_show {width: 100%; float: left; position: relative;}
@@ -1474,7 +1478,7 @@ display: none;}
 .keyPeople {padding: 10px 2% 5px 2%; width: 100%; border-bottom: 1px solid #fff; clear: both; background-color: #D8E7F4;}
 .keyPeople h3.keyperson {font-size: 13px; margin: 0px; padding: 0 0 5px 0;}
 .keyPeople p.keyperson_title {font-size: 12px; margin: 0px; padding: 0 0 5px 0;}
-.usr {width: 20px; height: 20px; position: fixed; z-index: 1; top:15px; right:90px; padding:0px;}
+.usr {width: 20px; height: 20px; position: fixed; z-index: 1; top:15px; right: 0px; padding:0px;}
 .keyPeople .like-btn {float:right!important; margin-top: 5px;}
 
 .keyPeople ul {list-style-type: none; margin: 0px; padding:0px;}

@@ -42,8 +42,10 @@ function setData(data){
     }
   } else {
 
-
-     setTimeout(function(){
+      if (offset>0) {
+      $('.dataOver').show();
+    }
+      setTimeout(function(){
               // $("#topAccount_searches_table").siblings(".loaderOverlay").hide();
               $("#topAccount_searches_table").parents('.col-xs-12').find(".loaderOverlay").hide();
               if (offset<=0) {

@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://asmiuat.com"
+//serverUrl = "wss://asmiuat.com"
 
 var socket = io.connect(serverUrl);
 
@@ -322,8 +322,23 @@ socket.on('disconnect', function(msg) { //disconnect event
 
 
 socket.on('download_selected_ppt_bot', function(data) { //disconnect event
-    if(data && data.link)
-        window.open(data.link, '_blank');
+        // if(data && data.link)
+        // window.open(data.link, '_blank');
+  if(data && data.link) {      
+      var popup = window.open(data.link, '_blank');        
+      setTimeout(function(){ popup.close()},1000);
+      $('#pdfIcon').hide();
+      $('#pdfContainer').hide();
+      count_f = 0;
+   
+
+   }else {
+      console.log("empty link");
+      $('#ppt_error').show();
+      setTimeout(function(){
+        $('#ppt_error').hide();
+      }, 2000);
+   }      
 
 });
 
@@ -691,9 +706,9 @@ $(window).on('click', function(){
 
       }
 
-      $('#pdfIcon').hide();
-      $('#pdfContainer').hide();
-      count_f = 0;
+      // $('#pdfIcon').hide();
+      // $('#pdfContainer').hide();
+      // count_f = 0;
 
 
   });

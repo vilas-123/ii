@@ -12,6 +12,7 @@ function setData(data){
 
   $("#failedQuery_table").parents('.col-xs-12').find(".loaderOverlay").show();
   clearData();
+  console.log("clearData");
 
   if (checkObject(data)) {
 
@@ -30,14 +31,17 @@ function setData(data){
         $('#failedQuery_table').html(html);
    } else {
 
-
       $('#failedQuery_table').append(html);
    }
 
 
       console.log("offset for adata", offset);
   } else {
+    
 
+    if (offset>0) {
+      $('.dataOver').show();
+    }
     setTimeout(function(){
 
               $("#failedQuery_table").parents('.col-xs-12').find(".loaderOverlay").hide();

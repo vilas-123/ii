@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://asmiuat.com"
+//serverUrl = "wss://asmiuat.com"
 
 
 var socket = io.connect(serverUrl);
@@ -363,10 +363,29 @@ socket.on('disconnect', function(msg) { //disconnect event
 
 
 socket.on('download_selected_ppt_bot', function(data) { //disconnect event
+  console.log("In event");
+  console.log("data.linkOutSide", data);
+
     if(data && data.link) {
-      var popup = window.open(data.link, '_blank');
-      setTimeout(function(){ popup.close()},1000);
-    }
+      console.log("data.link", data.link);
+
+  
+        console.log("ppt downloaded");
+        var popup = window.open(data.link, '_blank');        
+        setTimeout(function(){ popup.close()},1000);
+        $('#pdfIcon').hide();
+        $('#pdfContainer').hide();
+        count_f = 0;
+   
+
+   }else {
+        console.log("empty link");
+        $('#ppt_error').show();
+         setTimeout(function(){
+           $('#ppt_error').hide();
+         }, 2000);
+   }
+
 
 });
 
@@ -765,18 +784,12 @@ $(document).ready(function () {
   // added for demo only
   $('#pdfContainer').on('click','.download_pdf',function(event){
       var ppt = JSON.parse(localStorage.getItem("ppt_data"));
-      console.log('download');
 
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
           localStorage.removeItem("ppt_data");
-
-
       }
-
-      $('#pdfIcon').hide();
-      $('#pdfContainer').hide();
-      count_f = 0;
+      
 
 
   });

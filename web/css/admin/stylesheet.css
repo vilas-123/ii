@@ -214,7 +214,7 @@ button {outline: 0px!important;}
 #displayBord , #displayBord2 {display: none;}
 
 /***** table column width defined******/
-table tr td {overflow: hidden; text-overflow: ellipsis; word-break: break-all;}
+table tr td {overflow: hidden; text-overflow: ellipsis; word-break: normal;}
 /*#feedback_table tr td:nth-child(1){
     width:60%;
 }
@@ -240,6 +240,7 @@ table tr td {overflow: hidden; text-overflow: ellipsis; word-break: break-all;}
 .table>tbody>tr>td, .table>tbody>tr>th, .table>tfoot>tr>td, .table>tfoot>tr>th, .table>thead>tr>td, .table>thead>tr>th {
   /*padding: 8px 20px;*/
 }
+.dataOver {width: 100%; padding: 10px 0; text-align: center; color: red; display: none;}
 
 
 

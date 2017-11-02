@@ -95,7 +95,7 @@ $(document).ready(function(){
     // TODO: add error msg here
   }
   try {
-      socket = io.connect(host);
+      socket = io.connect(host+':'+port);
   } catch (e) {
     // TODO: handle error;
   }
@@ -273,6 +273,7 @@ function clearData(){
   //$('#topAccount_searches_table').html('');
   $('.errorOverlay').hide();
   $('.loaderOverlay').show();
+  $('.dataOver').hide();
 }
 
 
@@ -298,6 +299,7 @@ function createTable(data, divId, offset){
     setTimeout(function(){
         $("#" + divId).siblings(".loaderOverlay").hide();
         $("#" + divId).siblings(".errorOverlay").hide();
+        $('.dataOver').hide();
       }, 1000);
 
     if (offset <= 0) {
@@ -352,14 +354,18 @@ function createTable(data, divId, offset){
 }
 
 function createRow(data, sh_cnt){
+  console.log("OldData", data);
+  
   var html = '';
   html += '<tr><td style="padding-left: 20px;">'+sh_cnt+'</td>';
   var rw_class_name = "";
   var rw_html = '';
-  //console.log(data[row]);
+  
   for(sub_row in data){
 
+    //console.log("++++data",sub_row);
     if (data[sub_row]) {
+
       rw_html = data[sub_row];
       if (sub_row == "sentiment") {
           rw_class_name = "centiments";
@@ -370,6 +376,10 @@ function createRow(data, sh_cnt){
           }
 
       } else if (sub_row == "feedback") {
+        console.log("emptyRow");
+          if(data[sub_row] == ""){
+            rw_html = "--";
+          }
           rw_class_name = "feedbackRow";
       }
       else {
@@ -377,7 +387,10 @@ function createRow(data, sh_cnt){
       }
 
       html += '<td class="'+rw_class_name+'">'+rw_html+'</td>';
+    }else{
+      html += '<td class="'+rw_class_name+'">'+'--'+'</td>';
     }
+
   }
 
   html += '</tr>';

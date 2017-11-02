@@ -8,14 +8,13 @@ var offset = 0;
 */
 
 function setData(data){
-
+  console.log("clearData");
 
   $("#fileDownloaded_table").parents('.col-xs-12').find(".loaderOverlay").show();
   clearData();
   // setTimeout(function(){$("#fileDownloaded_table").find(".loader").hide();}, 1000);
+  console.log("downloadData", data);
   if (checkObject(data)) {
-
-
 
     setTimeout(function(){
         // $("#fileDownloaded_table").siblings(".loaderOverlay").hide();
@@ -40,10 +39,14 @@ function setData(data){
 
   } else {
 
+    if (offset>0) {
+      $('.dataOver').show();
+    }
     setTimeout(function(){
 
       // $("#fileDownloaded_table").siblings(".loaderOverlay").hide();
       $("#fileDownloaded_table").parents('.col-xs-12').find(".loaderOverlay").hide();
+      //$('.dataOver').hide();
 
       if (offset<=0) {
           $("#fileDownloaded_table").html("");

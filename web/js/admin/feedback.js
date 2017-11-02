@@ -101,6 +101,9 @@ $(document).ready(function(){
 
 
     }else {
+      if (offset>0) {
+      $('.dataOver').show();
+    }
       setTimeout(function(){
 
               $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").hide();

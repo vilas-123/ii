@@ -1404,6 +1404,15 @@ z-index: 9999; display: none;}
 
 /*************enscroller style ends *********/
 
+.starFeedback {  position: absolute;
+    color: #ffffff;
+    bottom: 14px;
+    right: 70px;
+    cursor: pointer;
+    z-index: 999;
+    width: 30px;
+    height: 30px;}
+
 
 /*==========  Mobile First Method  ==========*/
 

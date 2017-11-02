@@ -1490,7 +1490,8 @@ function orgChart(treeData, div_id){
 
     var company_name = $('#search_bar').attr('data-com_name');
     var company_id = $('#search_bar').attr('data-com_id');
-    var url = "/tata_bot/people?company="+encodeURIComponent(company_name)+"&id="+encodeURIComponent(company_id);
+    //var url = "/tata_bot/people?company="+encodeURIComponent(company_name)+"&id="+encodeURIComponent(company_id);
+    var url = "/people?company="+encodeURIComponent(company_name)+"&id="+encodeURIComponent(company_id);
 
     // *** Set up the SVG
 

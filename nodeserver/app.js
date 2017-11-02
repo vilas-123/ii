@@ -387,6 +387,7 @@ app.get('/device',function(req, res){
       req.session.deviceType = "web";
       status_value = "web@#@"+req.query.guid;
   }
+  req.session.status_value = status_value;
   // console.log("device id in request",status_value);
   passport.authenticate('azure_ad_oauth2',{
     state: status_value
@@ -450,7 +451,9 @@ app.post('/auth/openid/return',
         		    if(data.name){
         		          u_data["displayName"] = data.name;
                 }
-
+	      if (req.session.status_value) {
+                  data.uid = req.session.status_value;
+              }	
               if (data.uid) {
                   console.log("uiiiid",data.uid);
                   u_data["uid"] = data.uid;
@@ -548,8 +551,10 @@ app.post('/auth/openid/return',
 		           if(data.name){
 		               u_data["displayName"] = data.name;
                }
-
-
+	     	
+               if (req.session.status_value) {
+                  data.uid = req.session.status_value;
+              }
               if (data.uid) {
                 // console.log("uiiiid",data.uid);
                   u_data["uid"] = data.uid;
@@ -1808,7 +1813,7 @@ socket.on("connected", function(data) {
     var flag = data.flag;
     var name = data.name ? data.name : '';
     var time_stamp = data.time_stamp ? data.time_stamp : 0;
-
+    console.log("============",data)
     // TODO: add selected user on top
     if (flag == "online") {
       common.getOnlineUsers("normal", getStore ,limit,offset,redisclient,t_zone, function(err,data){
@@ -1816,7 +1821,7 @@ socket.on("connected", function(data) {
               console.log("error",err);
           } else{
 
-                // console.log("+++++online",data);
+                console.log("+++++online",data);
                  io.to(socket.id).emit("send_data_chat", {'online_users':data});
 
           }
@@ -2025,7 +2030,7 @@ socket.on("connected", function(data) {
         if (err) {
             console.log("error in get user email", err);
         } else {
-          // console.log("udata ",udata);
+          console.log("udata ",udata);
           if(!common.isEmpty(udata)){
             var user_list = [];
             // for(var user in udata){
@@ -2057,12 +2062,17 @@ socket.on("connected", function(data) {
                             if (err) {
                                 console.log("error in get notification", err);
                             } else{
-                                  // console.log("data",ndata);
+                                   console.log("data",ndata);
                               if (!common.isEmpty(ndata)) {
 
                                 if (udata[row].type == 'normal') {
-                                  var send_data = {"notification_data":{"data":final_list}, "type":"bot", user_id:udata[row].id }
-                                  emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
+				   for (var i = 0; i < ndata.data.length; i++) {
+                                    if (udata[row].fcmId) {
+                                        common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":ndata.data[i].notification })
+                                    }
+                                    var send_data = {"notification_data":ndata.data[i], "type":"bot", user_id:udata[row].id }
+                                    emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
+                                  }
                                 } else {
                                   var send_data = {"notification_data":{"data":ndata.data}, user_id:udata[row].id, flag:1 }
                                   emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
@@ -2072,7 +2082,7 @@ socket.on("connected", function(data) {
                                     emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
                                 }
 
-                                // common.sendAndroidNotification(list.fcmId, {"heading":"New message","notificatio":data.response_text })
+                                 //common.sendAndroidNotification(udata[row].fcmId, {"heading":"New message","notification":"test" })
                               }
                             }
 

@@ -1532,10 +1532,10 @@ $(document).ready(function () {
 
         //send required value of selected proactive question
         if (selection_type == "proactive_question" && value) {
-            messenger.send(value);
+        //    messenger.send(value);
         }
         else{
-            messenger.send(comp_name);
+        //    messenger.send(comp_name);
         }
         $("input.company_list").attr("disabled", true);
         //$(".typing").remove();

@@ -593,6 +593,8 @@ var Common = function () {};
                           }
                           cb(null,{"data":final_list,"total":total_count});
                       });
+                    }  else {
+                        cb(null,{});
                     }
 
                   } catch (e) {
@@ -1030,7 +1032,7 @@ var Common = function () {};
                               var name = data.firstName;
                               if ((!data.deviceId || !data.fcmId) && param.uid) {
                                   var uid = param.uid.split("@#@");
-
+				  console.log("-------",uid)	
                                   getStore.userDb.updateUser({"type":data.type, "id":data.id, "uid":uid}, function(err){});
                               }
                               var response = {"user_id":user_id, "type": type, "name":name};
@@ -1322,6 +1324,7 @@ var Common = function () {};
                        body: data.notification
                      }
                    };
+		 console.log("payload",payload);
                   // Send a message to the device corresponding to the provided
                   // registration token.
                   firebase.messaging()

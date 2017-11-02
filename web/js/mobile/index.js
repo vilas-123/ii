@@ -1,4 +1,4 @@
-'use strict';
+
 
 var serverIp = '';
 var serverPort = '';
@@ -127,7 +127,7 @@ function clearHtml() {
                 }
                 slink = prefix+slink;
             }
-            source_links += `<a href="` +slink+ `" target="_blank"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+            source_links += '<a href="' +slink+ '" target="_blank"> source'+ source_number +'</a>&nbsp;&nbsp;&nbsp;';
         }
 
         $(".source_links").html(source_links);
@@ -220,7 +220,8 @@ socket.on('connect', function(){
     var timestmp = new Date().getHours();
     socket.emit("connected",{});
     if (initial_flag != 1) {
-        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag});
+	var timezone = getTimeZone();
+        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone});
     }
 
     initial_flag = 1;
@@ -824,7 +825,7 @@ $(window).on('click', function(){
 
     //console.log("\n urlify text = ",text);
     var urlRegex = /(https?:\/\/[^\s]+)/g;
-    if ( text.includes("<img src=")){
+    if ( text.indexOf("<img src=") !== -1){
         return text;
     }else{
         return text.replace(urlRegex, function(url) {
@@ -966,7 +967,7 @@ $(window).on('click', function(){
         $input.val('');
 
         $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
-        $input.focus();
+        //$input.focus();
         $("input.company_list").attr("disabled", true);
         //$("#msgbox").append(typingHtml);
       }
@@ -975,7 +976,7 @@ $(window).on('click', function(){
       $input.val('');
 
       $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
-      $input.focus();
+      //$input.focus();
       console.log("\n Communication status is offline!!!");
       //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
     }
@@ -1338,10 +1339,10 @@ $(window).on('click', function(){
 
         //send required value of selected proactive question
         if (selection_type == "proactive_question" && value) {
-            messenger.send(value);
+            //messenger.send(value);
         }
         else{
-            messenger.send(comp_name);
+            //messenger.send(comp_name);
         }
         $("input.company_list").attr("disabled", true);
         //$(".typing").remove();

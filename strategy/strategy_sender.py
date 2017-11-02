@@ -7,6 +7,7 @@ from copy import deepcopy
 import pickle
 from socketIO_client import SocketIO
 import time
+import re
 from time import sleep
 import traceback
 from common.mongo_get_store import MongoGetStore
@@ -96,7 +97,7 @@ class StrategySender():
             except Exception as e:
                 print traceback.format_exc()
                 print "Exception in strategy", e
-            
+            clean_data = self.cleanBr(clean_data)
             # print json.dumps(clean_data)     
             source_link_list = clean_data.get('source_link',[])
             if source_link_list : clean_data['source_link'] = [SourceLink(link) for link in source_link_list]
@@ -170,7 +171,23 @@ class StrategySender():
                 crawled_timestamp_dict[temp_source] = source_val
         return crawled_timestamp_dict
 
-
+    def cleanBr(self,tag_dict):
+        try:
+            if tag_dict["data"]:
+                if isinstance(tag_dict["data"], list) and len(tag_dict["data"])!=0:
+                    if "subtext" in tag_dict["data"][0]:
+                       if "subtext" in tag_dict["data"][0]["subtext"]:
+                            sub_data1 =tag_dict["data"][0]["subtext"]["subtext"]
+                            if isinstance(sub_data1, list) and len(sub_data1)!=0:
+                                if "subtext" in sub_data1[0]:
+                                    sub_data2 = sub_data1[0]["subtext"]
+                                    if isinstance(sub_data2, list) and len(sub_data2)!=0:
+                                        tag_strategy = sub_data2[0]
+                                        sub_data2[0] = re.sub('<br>', '', tag_strategy)
+                                        # print sub_data2[0]
+        except Exception as e1:
+            print "\n Error in Clean br : ", traceback.format_exc()
+        return tag_dict
     def getTranformedData(self,record):
         record_0 = deepcopy(record)
         replica =  {

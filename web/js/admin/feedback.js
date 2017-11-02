@@ -20,7 +20,8 @@ function submitFilters() {
       "socketId":"",
       "limit":20,
       "offset":offset,
-      "flag":"by_all"
+      "flag":"by_all",
+      "feedbackOf": ""
     };
     if ($('#text_input').val()) {
         filter['company'] = $('#text_input').val();
@@ -33,7 +34,13 @@ function submitFilters() {
       filter['fromDate'] = $('#from_date').val();
       filter['toDate'] = $('#to_date').val();
     }
+    if ($('#overallFeedback_Btn').hasClass('selected')) {
+      filter['feedbackOf'] = "overall_feedback";      
+    }else{
+      filter['feedbackOf'] = "";      
+    }
     filter["timezone"] = getTimeZone();
+    console.log("filter1111" , filter);
     socket.emit("get_feedback_dashboard",filter);
     // $('#feedback_table').siblings(".loaderOverlay").show();
     $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").show();
@@ -50,6 +57,23 @@ $(document).ready(function(){
 
   // first call for the feedback
   submitFilters();
+
+
+  $(document).on('click', '#overallFeedback_Btn',function(){
+  $(this).addClass('selected');  
+  $('#feedback_Btn').removeClass('selected');
+  $('#text_input').attr('readonly', 'readonly');
+  $('#text_input').val('');
+  submitFilters();
+  });
+
+
+$(document).on('click', '#feedback_Btn',function(){
+  $(this).addClass('selected');
+  $('#overallFeedback_Btn').removeClass('selected');
+  $('#text_input').removeAttr('readonly');
+  submitFilters();
+  });
 
 
   // added for scroll to bottom for all apges

@@ -14,6 +14,10 @@ function heading_processor(key){
        return final_key;
    }
 
+   function overallFeedback(){
+
+   }
+
 
 
      // swot analysis
@@ -78,12 +82,6 @@ function heading_processor(key){
 
 
 
-
-
-
-
-
-
 $(document).ready(function() {
     // Configure/customize these variables.
     var showChar = 200;  // How many characters are shown by default
@@ -96,6 +94,9 @@ $(document).ready(function() {
     var chatHeader = $(".chatHeader").height();
     var Height =  (WindowHeight - chatHeader);
     //console.log("windowHe++", WindowHeight , headerHeight , Height);
+
+    //
+    $('[data-toggle="tooltip"]').tooltip();
 
 
       $(".chat-window").height(Height - 30);
@@ -417,6 +418,27 @@ $(document).on('click','.like-btn1 a',function(e){
         $('#feedback_text').attr('data_file',pptx);
         $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
     });
+
+
+      $('#Overall_feedback_submit').on('click',function(){
+        console.log("hdssgfsdgf shdfgsdhfg ");
+        $('#overallfeedback_form').find(':submit').click();
+      });
+
+      $('#overallfeedback_form').on('submit',function(e){
+        console.log("overallfeedback_formSubmited");
+        e.preventDefault();
+        var overallFeedback_val="";
+        overallFeedback_val = $('#overall_feedback_text').val();
+        $('#overall_feedback_text').val("");
+        var data = {"feedback" : overallFeedback_val, "channel" : "bot"}
+        
+        if (overallFeedback_val) {
+                    socket.emit('set_ovarall_feedback',data);
+                    $('.alert-success2').fadeIn("slow");
+                    console.log("++++____",data);
+                }        
+      });
 
 
     $('#feedback_submit').on('click',function(){

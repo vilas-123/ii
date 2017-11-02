@@ -1340,6 +1340,46 @@ var Common = function () {};
               };
 
 
+                /*
+             * function for get overall feedback
+             * params data
+             * return feedback data
+             */
+             Common.prototype.getOverallFeedback = function(getStore ,param,cb){
+               var final_list = [];
+                console.log("ids list", param);
+                 getStore.queryDb.getOverallFeedback(param,function(err, data){
+                     if(err){
+                       console.log("erro occured",err);
+                       return cb(err, null);
+                     } else {
+                       console.log("ids list", data);
+                       if (data) {
+                         for (var j = 0; j < data.length; j++) {
+                               var final_data = {};
+                               final_data['feedback'] = data[j].feedback;
+                               final_data['user_name'] = data[j].name;
+                               final_data['channel'] = data[j].channel;
+                               var time_login = moment.unix(Math.round(data[j].time)).tz(param.timezone).format('D-M-YYYY hh:mm A');
+                               var timestr = time_login.split(' ');
+                               final_data['date'] = timestr[0];;
+                               final_data['time'] = timestr[1]+' '+timestr[2];
+
+                               final_list.push(final_data);
+                           }
+
+                       // console.log("list",final_list);
+
+
+                       }
+                       return cb(null,final_list);;
+                     }
+                 });
+
+
+             };
+
+
 
 
 

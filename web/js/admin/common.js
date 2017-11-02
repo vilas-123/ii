@@ -87,7 +87,9 @@ $(document).ready(function(){
 
   var hdn_element = $("#host_port");
 
+
   var host = hdn_element.attr("data-host");
+  console.log(host);
 
   var port = hdn_element.attr("data-port");
 

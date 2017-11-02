@@ -1404,15 +1404,18 @@ z-index: 9999; display: none;}
 
 /*************enscroller style ends *********/
 
-.starFeedback {  position: absolute;
+.starFeedback {  
+    position: absolute;
     color: #ffffff;
-    bottom: 14px;
-    right: 70px;
+    bottom: 20px;
+    right: 80px;
     cursor: pointer;
     z-index: 999;
-    width: 30px;
-    height: 30px;}
-
+    width: 20px;
+    height: 20px;
+  }
+.tooltip-arrow,
+.red-tooltip + .tooltip > .tooltip-inner {background-color: ;}
 
 /*==========  Mobile First Method  ==========*/
 

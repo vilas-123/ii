@@ -1622,6 +1622,7 @@ socket.on("connected", function(data) {
   /** dashboard events starts here*-------------------------------------------------------------------------------------------*/
   socket.on('get_feedback_dashboard', function(data){
       var user_ids = [];
+    
       common.getUserListBytype(data['type'],getStore,function(err, ids){
           if (err) {
 			console.log("dashboard feedback error: ", err)
@@ -1629,6 +1630,17 @@ socket.on("connected", function(data) {
               if (!common.isEmpty(ids)) {
                   data['userIds'] = ids;
                   data['socketId'] = socket.id;
+                  if (data["feedbackOf"] && data["feedbackOf"] == "overall_feedback") {
+                    console.log("filter2222" ,ids);
+                     common.getOverallFeedback(getStore, data, function(err, fdata){
+                         if (err) {
+                             console.log("error in get overall feedback");
+                         } else {
+                          
+                             io.to(socket.id).emit("receive_feedback_dashboard",fdata);
+                         }
+                     });
+                 } else {
                   var time_zone = data.timezone;
                   dataToSend = JSON.stringify(data);
                   var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
@@ -1670,6 +1682,7 @@ socket.on("connected", function(data) {
                   job.on("error", function(error){
                      console.log(error.message);
                   });
+                }  
               } else {
                   io.to(socket.id).emit("receive_feedback_dashboard",{});
               }
@@ -2206,6 +2219,20 @@ socket.on("connected", function(data) {
       // });
 
   });
+
+
+  //set overall feedback
+ socket.on('set_ovarall_feedback', function(data){
+     if (socket.request.session && socket.request.session.user_id) {
+       data['userId'] = socket.request.session.user_id;
+       data['sessionId'] = socket.request.session.id;
+       getStore.queryDb.setOverallFeedback(data,function(err, sdata) {
+           if (err) {
+               console.log("error in set overall feedback");
+           }
+       });
+     }
+ });
 
 
 

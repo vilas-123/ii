@@ -47,6 +47,44 @@
 <body>
 <div class="hiddenDiv"></div>
 <div class="page-wrapper">
+
+
+
+  <!-- /modal- for overall feed back -->
+  <div class="modal fade" id="overall_feedbackModal" tabindex="-1" role="dialog">            
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+        <h4 class="modal-title" modal-type= "">Modal title</h4>
+
+      </div>
+      <div class="modal-body">
+        <form class="form-horizontal" id="overallfeedback_form">
+          <div class="form-group">
+            <label for="inputEmail3" class="col-sm-2 control-label">Feedback</label>
+            <div class="col-sm-10 textareaContainer">
+              <textarea class="form-control"  id="overall_feedback_text" rows="5" required></textarea>              
+            </div>
+          </div>
+
+          <div class="alert alert-success2 alert-dismissible" role="alert" style="display: none;color:green;">
+            <span id="msg_overallfeedback">Feedback sent successfully.</span>
+          </div>
+          <input type="submit" style="opacity: 0;"></input>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="Overall_feedback_submit">Submit</button>
+      </div>
+      </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+  </div><!-- /.modal -->
+
+
+
 <!-- /modal- for get feed back -->
 	<!-- /modal- for get feed back -->
   <div class="modal fade" id="feedback_modal" tabindex="-1" role="dialog">
@@ -147,6 +185,11 @@
           <div class="bottom" id="bottom">
                   <div class="filter-wrap"></div>
                   <textarea class="input" id="input" rows='2' cols="1" placeholder="Type in any company name and I will fetch awesome information for you!"></textarea>
+                  <a class="starFeedback" data-toggle="modal" data-target="#overall_feedbackModal">
+                      <span data-toggle="tooltip" data-placement="top" title="Help us to improve ourself.">
+                        <img src="images/bot/reviews-over.png">
+                      </span>
+                    </a>
                   <div class="mic" id="mic">
                     <div class="circleMic animated infinite"></div>
                     <img src="images/cHidSVu.gif"></div>

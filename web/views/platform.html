@@ -23,6 +23,48 @@
 <a href="#" class="fixed_notification" id="news_notification">
 	<img src="images/bell-icon.png"></img><span id="notification_no">0</span></a>
 
+
+<a data-toggle="modal" data-target="#overall_feedbackModal" class="feedbackicon" title="Help us to improve ourself.">
+	<img src="images/reviews-over.png"></img>
+</a>
+
+
+
+
+       <!-- /modal- for overall feed back -->
+  <div class="modal fade" id="overall_feedbackModal" tabindex="-1" role="dialog">            
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+        <h4 class="modal-title" modal-type= "">Modal title</h4>
+
+      </div>
+      <div class="modal-body">
+        <form class="form-horizontal" id="overallfeedback_form">
+          <div class="form-group">
+            <label for="inputEmail3" class="col-sm-2 control-label">Feedback</label>
+            <div class="col-sm-10 textareaContainer">
+              <textarea class="form-control"  id="overall_feedback_text" rows="5" required></textarea>              
+            </div>
+          </div>
+
+          <div class="alert alert-success2 alert-dismissible" role="alert" style="display: none;color:green;">
+            <span id="msg_overallfeedback">Feedback sent successfully.</span>
+          </div>
+          <input type="submit" style="opacity: 0;"></input>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="Overall_feedback_submit">Submit</button>
+      </div>
+      </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+  </div><!-- /.modal -->
+
+
 <div class="newsMainContainer" id="newsContainer">
 
 	<div class="newsContaier">

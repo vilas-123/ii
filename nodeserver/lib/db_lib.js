@@ -490,7 +490,50 @@ module.exports = function(connection) {
 
             getResult(sql, params,0, cb);
 
-          }
+          },
+           setOverallFeedback: function(data,type,cb){
+           var ins_time;
+
+           ins_time = moment().utc().unix();
+           var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?)';
+           var params = [ "feedbackDb", "channel", "feedback", "sessionId", "userId", "createdOn" , data.channel, data.feedback, data.sessionId, data.userId, ins_time ];
+           getquery(sql, params, function(err, data){
+                if(err){
+                   return cb && cb(error);
+                }
+                cb && cb(null, data.insertId);
+           },"insert");
+         },
+
+         getOverallFeedback: function(data,cb){
+           if (data.fromDate && data.toDate) {
+             var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
+             //get the timestamp till the day
+             var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
+             var sql = 'SELECT  feedbackDb.id as fid, feedbackDb.feedback, CONCAT(userDb.firstName) as name, feedbackDb.createdOn as time, feedbackDb.channel FROM feedbackDb, userDb WHERE feedbackDb.userId = userDb.id AND userDb.id IN(?) AND feedbackDb.createdOn BETWEEN ? AND ?  ORDER BY fid DESC LIMIT ? OFFSET ?';
+
+             var params = [
+                   //data.type,
+                   data.userIds,
+                   from_ts,
+                   to_ts,
+                   data.limit,
+                   data.offset
+             ];
+           } else {
+             var sql = 'SELECT  feedbackDb.id as fid, feedbackDb.feedback, CONCAT(userDb.firstName) as name, feedbackDb.createdOn as time, feedbackDb.channel FROM feedbackDb, userDb WHERE feedbackDb.userId = userDb.id AND userDb.id IN(?)  ORDER BY fid DESC LIMIT ? OFFSET ?';
+console.log(sql);
+             var params = [
+                   //data.type,
+                   data.userIds,
+                   data.limit,
+                   data.offset
+             ];
+           }
+           getResult(sql, params,0, cb);
+         },
+
+
 
       }
 

@@ -436,8 +436,15 @@ $(document).on('click','.like-btn1 a',function(e){
         if (overallFeedback_val) {
                     socket.emit('set_ovarall_feedback',data);
                     $('.alert-success2').fadeIn("slow");
+                    setTimeout(function(){
+                      $('.alert-success2').hide();
+                    }, 1500);
                     console.log("++++____",data);
                 }        
+      });
+
+       $(document).on('click', '.close', function(){
+        $('.alert-success2').hide();
       });
 
 

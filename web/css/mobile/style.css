@@ -1515,3 +1515,13 @@ ul.overviewDescription {list-style-type: none; padding: 0px;}
 ul.overviewDescription li {display: block; border-bottom: 1px solid #fff; padding: 10px;}
 ul.overviewDescription li:nth-child(even) {background-color: #D8E7F4;} {background-color: #D8E7F4;}
 ul.overviewDescription li .like-btn {float: left; margin: 10px 0;}
+.starFeedback {  
+    position: absolute;
+    color: #ffffff;
+    bottom: 20px;
+    right: 80px;
+    cursor: pointer;
+    z-index: 999;
+    width: 20px;
+    height: 20px;
+  }

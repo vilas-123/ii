@@ -46,6 +46,7 @@ class SearchListProvider(object):
                 
             json_data["results"] = results
             if not json_data["results"]:
+                
                 print "Calling workers: "
                 self.gm_client.submit_job(str(self.config["iv_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["kable_login"]), json.dumps(json_data), background= True)
@@ -55,6 +56,8 @@ class SearchListProvider(object):
                 self.gm_client.submit_job(str(self.config["reuters_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["zauba_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["mbaskool_login"]), json.dumps(json_data), background= True)
+                self.gm_client.submit_job(str(self.config["yahoo_finance_login"]), json.dumps(json_data), background= True)
+                
             else:
                 print "Sending directly to finalizer"
                 self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(json_data), background= True)

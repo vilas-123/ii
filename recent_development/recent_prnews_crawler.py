@@ -139,9 +139,12 @@ class PrnewsCrawler(object):
             news_list = []
             prnews_data = {}
             # print "\n get company related news based on company name : "
-            url = "http://www.prnewswire.com/search-results/news/" + company +"-dateScore-all-Show%20All-page-0-pagesize-100"
-            response_data = requests.get(url, proxies = self.proxy_dict, timeout = 5)
-            html_data = response_data.text
+            try:
+                url = "http://www.prnewswire.com/search-results/news/" + company +"-dateScore-all-Show%20All-page-0-pagesize-100"
+                response_data = requests.get(url, proxies = self.proxy_dict, timeout = 5)
+                html_data = response_data.text
+            except Exception as e:
+                print "\n Error in connection", traceback.format_exc()
             html_data= re.sub("<!--.*?-->", "", html_data)
             encoded_html_data = html_data.strip().encode('utf8')
             soup = BeautifulSoup(encoded_html_data)
@@ -234,9 +237,10 @@ class PrnewsCrawler(object):
                             data_dict[str(final_date.split("/")[-1].strip())].append(list_element)
                     else:
                         list_element = dict_element["heading"] + " Source : " + dict_element["link"]
+                        now = datetime.datetime.now()
+                        year = now.year
                         if list_element:
-                            data_dict["2017"].append(list_element)
-
+                            data_dict[year].append(list_element)
         except Exception as e:
             print "heading : ", dict_element["heading"]
             print "date : ", final_date

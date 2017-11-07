@@ -92,7 +92,7 @@ class FinancialDetailsYahoo(object):
             if not flag:
                 company_name = original_company_name
                 company_url = "https://in.finance.yahoo.com/quote/" + company_id + "/financials?p=" + company_id
-                # print "******************",company_url
+                # # print "******************",company_url
                 try:
                     data = yahoo_finance.yql.urlopen(company_url)
                     soup = BeautifulSoup(data.read(), "lxml")

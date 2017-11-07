@@ -69,6 +69,7 @@ class RecentDevelopmentReceiver():
             self.gm_client.submit_job(str(self.worker_names["recent_development_prnews"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_agent3"]), json.dumps(data_dict), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_press_release"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_economic_times"]), json.dumps(data_dict), background= True)
             print ":::-----CALL TO CRAWLERS------::::"
 
         if data_dict[unique_id] or data_dict["platform_redis_data"]:

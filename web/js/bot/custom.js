@@ -96,7 +96,11 @@ $(document).ready(function() {
     //console.log("windowHe++", WindowHeight , headerHeight , Height);
 
     //
-    $('[data-toggle="tooltip"]').tooltip();
+    // $('[data-toggle="tooltip"]').tooltip();
+    $('[data-toggle="popover"]').popover({
+        placement : 'top',
+        trigger : 'hover'
+    });
 
 
       $(".chat-window").height(Height - 30);

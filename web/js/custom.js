@@ -19,6 +19,12 @@ $(document).ready(function() {
       });
 
 
+      $('[data-toggle="popover"]').popover({
+        placement : 'right',
+        trigger : 'hover'
+      });
+
+
 
       $(document).on('click', '#deselect_Company', function(e){
       e.preventDefault();

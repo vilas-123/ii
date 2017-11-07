@@ -107,6 +107,11 @@ $(document).ready(function() {
       $('.rightCol').height(WindowHeight);
     });
 
+    // $('[data-toggle="popover"]').popover({
+    //     placement : 'top',
+    //     trigger : 'hover'
+    // });
+
 
   // replace cloud images respective to time(on day/night)
   var time = new Date();

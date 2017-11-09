@@ -9,8 +9,9 @@ class CityCompResolution(object):
     def __init__(self):
         self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.db = self.mongo_obj["tata_company_data"]
+        self.comp_identifier_db = self.mongo_obj["tata_compname_resolution"]
         self.city_comp_collection = self.db["tata_comp_city_resolution"]
-        self.mca_all_data_collection = self.db["mca_companies_all"]
+        self.mca_all_data_collection = self.comp_identifier_db["mca_companies_all"]
         with open("tatabot/helper/big_population_cities.json") as fr:
             self.big_cities = json.load(fr)
         with codecs.open('geographic/country_city.json', "r",encoding='utf-8', errors='ignore') as f:
@@ -18,20 +19,17 @@ class CityCompResolution(object):
             self.all_cities = map(lambda x: x.strip().lower(), list(itertools.chain.from_iterable(all_city_dict.values())))
         self.city_resolved_as_companies = self.city_comp_collection.distinct("name",{"company":1})
 
-    def saveCityComp(self, json_data, redis_data):
-        city_comp_resp = json_data["query"].strip().lower()
-        common_names = list(set(redis_data["resolved_company_names"]).intersection(self.all_cities))
-        redis_data["asked_city_comp_question"] = False
-        user_query = redis_data["query_context"]
-        query_id = redis_data["query_context_id"]
+    def saveCityComp(self, city_comp_resp, user_query):
+        remove_city_list = []
+        common_names = city_comp_resp.keys()
         data_to_save = {"query": user_query, "name": common_names[0], "city": 0,"company":0}
-        if city_comp_resp == "city":
-            json_data['remove_city_names'] = common_names
+        if "city" in city_comp_resp.values():
+            remove_city_list = deepcopy(common_names)
             data_to_save["city"] = 1
-        elif city_comp_resp == "company":
+        elif "company" in city_comp_resp.values():
             data_to_save["company"] = 1
         self.city_comp_collection.insert(data_to_save)
-        return user_query, query_id, json_data
+        return remove_city_list
 
     def checkCityComp(self, json_data, response, redis_data):
         removed_options = []
@@ -44,9 +42,10 @@ class CityCompResolution(object):
                 resp = "Help me to learn by cliking on appropriate option."
                 button_html = ""
                 for entity in ["city", "company"]:
-                    button_html += '''<input class= 'company_list' comp-data= ' '''+str(entity)+ ''' ' selection-type= 'city_company_question'  comp-name= ' ''' +str(entity) + ''' ' type="button" value = ' ''' +entity.title()+ ''' ' /> '''
+                    button_html += '''<input class= 'company_list' comp-data= ' '''+json.dumps({common_entity:entity})+ ''' ' selection-type= 'city_company_question'  comp-name= ' ''' +str(entity) + ''' ' type="button" value = ' ''' +entity.title()+ ''' ' /> '''
                 resp += "<br>What do you mean by <b>" + common_entity + "</b>?" + button_html
                 response["response_text"] = resp
+                response["suggestions"] = True
                 redis_data["asked_city_comp_question"] = True
             elif matched_document["city"]:
                 removed_options = [i for i in json_data["searched_results"] if i["search_term"].strip().lower() != common_entity]

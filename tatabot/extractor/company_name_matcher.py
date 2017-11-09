@@ -17,7 +17,8 @@ class CompanyNameFinder(object):
         self.wn = WordNetLemmatizer()
         self.city_comp_obj = CityCompResolution()
         self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        self.modified_company_db = self.mongo_client["tata_company_data"]["tata_modified_companies"]
+        
+        self.modified_company_db = self.mongo_client["tata_compname_resolution"]["tata_modified_companies"]
         self.city_comp_collection = self.mongo_client["tata_company_data"]["tata_comp_city_resolution"]
         # self.company_variations_list = self.readJson("tatabot/extractor/modified_company_db.json")
         # self.all_company_names = [each['company_name'] for each in self.company_variations_list]

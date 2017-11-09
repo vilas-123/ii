@@ -35,7 +35,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         self.stopwords = set(stopwords.words('english'))
         self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
-        self.comp_resolution_collection = self.mongo_client["tata_company_data"]["tata_all_companies"]
+        self.comp_resolution_collection = self.mongo_client["tata_compname_resolution"]["tata_modified_companies"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
         with open('tatabot/extractor/company_abbreviations.json') as fr:

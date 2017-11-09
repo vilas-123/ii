@@ -134,6 +134,8 @@ class TataChatClass(object):
             redis_data["session_id"] = session_id
             if "proactive_selected" not in redis_data:
                 redis_data["proactive_selected"] = []
+            if "asked_city_comp_question" not in redis_data:
+                redis_data["asked_city_comp_question"] = False
             call_crore_extraction = False
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             print "Session id: ", session_id
@@ -211,11 +213,16 @@ class TataChatClass(object):
                     self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], company_name, True)
             elif redis_data["asked_city_comp_question"]:
                 call_crore_extraction = True
-                city_comp_resp = json_data["query"].strip().lower()
-                if city_comp_resp in ["company","city"]:
-                    user_query, query_id, json_data = self.city_comp_obj.saveCityComp(json_data,redis_data)
-                else:
-                    user_query = city_comp_resp
+                try:
+                    city_comp_resp = json.loads(json_data["query"].strip().lower())
+                    redis_data["asked_city_comp_question"] = False
+                    user_query = redis_data["query_context"]
+                    query_id = redis_data["query_context_id"]
+                    redis_data["classifier_user_query"] = user_query
+                    redis_data["classifier_label"] = ""
+                    json_data["remove_city_names"] = self.city_comp_obj.saveCityComp(city_comp_resp, user_query)
+                except:
+                    user_query = json_data["query"]
             elif redis_data["ask_classifier_label"]:
                 if self.debug: print "\n-=-=-=-=-=-=-=-In ask_classifier_label Block-=-=-=-=-=-=-=-"
                 redis_data["show_not_this_company"] = False

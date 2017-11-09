@@ -269,10 +269,11 @@ class PeopleSender(object):
 		return dept_data
 
 	def prepareDeptwiseData(self, crawled_data, company_name):
+
 		dept_people = {}
 		try:
 			print "data received from these sources : \n", crawled_data.keys()
-			source_priority = ["discover", "insideview", "kable", "agent3", "bloomberg", "zaubacorp"]
+			source_priority = ["discover", "insideview", "kable", "agent3", "bloomberg", "zaubacorp" , "economics_times"]
 			# print json.dumps(crawled_data["insideview"]["company_data"], indent=4)
 			roots = []
 			for key in source_priority:
@@ -519,8 +520,9 @@ class PeopleSender(object):
 					if new_source_data:
 						crawled_data.update(new_source_data)
 						is_diff = True
-
 					if is_diff or new_company_flag:
+						
+
 						for source,data in crawled_data.iteritems():
 							# if data_dict["call_from"] != "receiver":
 							if "fresh_data" in data:
@@ -553,10 +555,12 @@ class PeopleSender(object):
 			# try:
 				
 				company_data = []
+
 				if crawled_data:
 					source_link = self.fetchLinks(crawled_data)
 					data_to_node['people_data']['source_link'] = source_link
 					people_list = []
+					
 					for source, emp_list in crawled_data.iteritems():
 						data = emp_list.get("company_data", [])
 						people_list.extend(data)

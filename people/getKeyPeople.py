@@ -87,13 +87,13 @@ class KeyPeople(object):
         discover_session = ""
         iv_session = ""
         kable_session = ""
+        ecotimes_session = ""
         print "in getKeyPeople worker run"
         data_dict = json.loads(job.data)
         print "*"*30
         print json.dumps(data_dict, indent = 4)
         print "*"*30
         mongo_recrawl_flag = False
-        
         try:
             company_dict = []
             country_code = ""
@@ -113,6 +113,8 @@ class KeyPeople(object):
                 kable_session = pickle.loads(data_dict["req_obj_kable"])
             if "req_obj_agent3" in data_dict:
                 agent3_session = pickle.loads(data_dict["req_obj_agent3"])
+            if "req_obj_agent3" in data_dict:
+                agent3_session = pickle.loads(data_dict["req_obj_agent3"])
             
             if company_dict:
                 if "stripped_country" in company_dict[0] and company_dict[0]["stripped_country"]:
@@ -127,8 +129,12 @@ class KeyPeople(object):
                 #     iv_url = company_dict[0]["site_link"]["iv"]
                 if "kable" in company_dict[0]["site_link"]:
                     kable_url = company_dict[0]["site_link"]["kable"]
+                    
+                if "company_name" in company_dict[0]:
+                    company_name = company_dict[0]["company_name"]
+                    
                 ppt_found_flag = data_dict.get("ppt_found", False)
-                total_calls = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session)
+                total_calls = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session ,ecotimes_session,company_name )
                 data_to_send = {
                         "company_dict" : company_dict,
                         "socket_id": socket_id,
@@ -209,12 +215,16 @@ class KeyPeople(object):
                         print "submitting request to agent 3"
                         data_to_send["session"] =  pickle.dumps(agent3_session)
                         self.gm_client.submit_job(str(self.worker_config["people_agent3"]), json.dumps(data_to_send), background = True)
+                    if company_name:
+                        print "submitting request to people_ecotimes"
+                        data_to_send["session"] =  pickle.dumps(ecotimes_session)
+                        self.gm_client.submit_job(str(self.worker_config["people_ecotimes"]), json.dumps(data_to_send), background = True)
                         
         except Exception:
             print "Error in getKey People:\n", traceback.format_exc()
         return json.dumps({})
 
-    def getTotalCalls(self,country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session):
+    def getTotalCalls(self,country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session , ecotimes_session,company_name):
         counter = 1 #iv call is fixed
         if country_code == "IN":
             counter +=1
@@ -225,6 +235,8 @@ class KeyPeople(object):
         if kable_url and kable_session:
             counter +=1
         if agent3_session:
+            counter +=1
+        if company_name:
             counter +=1
         return counter
 

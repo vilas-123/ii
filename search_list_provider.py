@@ -4,12 +4,13 @@ import gearman
 from common.mongo_get_store import MongoGetStore
 from helper.multijob import Multitasker
 from helper.cleaner import Cleaner
+from copy import deepcopy
 import base64
 import re
 import pickle
 
 class SearchListProvider(object):
-    
+
     def __init__(self, ):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -30,23 +31,33 @@ class SearchListProvider(object):
             self.check_company_dict = json.load(check_company_file)
         with open("helper/companylist.json") as check_company_file2:
             self.check_company_uk = json.load(check_company_file2)
-    
-        
+
+
     def searchListCreater(self, gjob, gdata):
         json_data = json.loads(gdata.data)
+        print "-----"*25
         query = json_data["query"]
-        company_name_list = json_data["company_name"]
-        
-        
+        company_name_list = deepcopy(json_data["company_name"])
+        mongo_data_found = []
         results = []
         json_data["search_resources"] = {}
         try:
+
             for company_name in company_name_list:
-                results.extend(self.mongo_obj.getCompanyList(company_name))
-                
-            json_data["results"] = results
-            if not json_data["results"]:
-                print "Calling workers: "
+                search_data = self.mongo_obj.getCompanyList(company_name)
+                if search_data:
+                    mongo_data_found.append(True)
+                    json_data["company_name"].remove(company_name)
+                    results.extend(search_data)
+                else:
+                    mongo_data_found.append(False)
+
+            json_data["intermediate_results"] = results
+            if not all(mongo_data_found) and json_data["company_name"]:
+            # if not json_data["results"]:
+                json_data["results"] = []
+                print "Got data from Mongo: ", list(set(company_name_list) - set(json_data["company_name"]))
+                print "Calling workers for: ", json_data["company_name"]
                 self.gm_client.submit_job(str(self.config["iv_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["kable_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["discover_login"]), json.dumps(json_data), background= True)
@@ -55,17 +66,22 @@ class SearchListProvider(object):
                 self.gm_client.submit_job(str(self.config["reuters_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["zauba_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["mbaskool_login"]), json.dumps(json_data), background= True)
+                self.gm_client.submit_job(str(self.config["yahoo_finance_login"]), json.dumps(json_data), background= True)
+
             else:
                 print "Sending directly to finalizer"
+                json_data["results"] = deepcopy(json_data["intermediate_results"])
+                json_data["intermediate_results"] = []
+                json_data["company_name"] = deepcopy(company_name_list)
+                print json_data["company_name"]," ====> ", len(json_data["results"])
                 self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(json_data), background= True)
 
         except Exception as e:
             print "Exception in searchListProvider", e
-        
+
         return json.dumps({})
- 
+
 if __name__ == '__main__':
     obj = SearchListProvider()
     print "search list provider listening..."
     obj.gm_worker.work()
-

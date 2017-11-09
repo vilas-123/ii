@@ -31,18 +31,18 @@ class DBQuery(object):
         self.mongo_db = self.mongo_client[self.MONGO_DB]
         self.collection = "tata_people_profile"
         self.collection_blank = "tata_people_profile_blank"
-    
+
     def serverMongoCheck(self):
         server_db = False
-        try:
-            curr_ip = requests.get('http://ip.42.pl/raw', proxies = self.proxy_dict)
-            curr_ip = curr_ip.text
-            if curr_ip == self.aws_server_ip:
-                server_db = True
-        except Exception:
-            print traceback.format_exc()
+        # try:
+        #     curr_ip = requests.get('http://ip.42.pl/raw', proxies = self.proxy_dict)
+        #     curr_ip = curr_ip.text
+        #     if curr_ip == self.aws_server_ip:
+        #         server_db = True
+        # except Exception:
+        #     print traceback.format_exc()
         return server_db
-    
+
     def insertBlankProfile(self, data):
         try:
             profile = {}
@@ -61,7 +61,7 @@ class DBQuery(object):
                 self.mongo_db[self.collection_blank].update({"_id" : mongo_id},data)
         except Exception:
             print "ERROR in insertBlankProfile",traceback.format_exc()
-            
+
     def insert(self, data):
         try:
             if "info" in data and data["info"] and "profile" in data["info"] and data["info"]["profile"] and "name" in data["info"]["profile"] and data["info"]["profile"]["name"]:
@@ -74,6 +74,7 @@ class DBQuery(object):
                     if self.server_flag:
                         print "starting remote server ..."
                         self.server.start()
+                        url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                         print "started remote server ..."
                         # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
                         url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
@@ -91,6 +92,7 @@ class DBQuery(object):
                     if self.server_flag:
                         print "starting remote server ..."
                         self.server.start()
+                        url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                         print "started remote server ..."
                         url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                         client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
@@ -109,16 +111,16 @@ class DBQuery(object):
                 print "data not inserted due to inconsistency!!!\n added in blank collection ..."
         except Exception:
             print traceback.format_exc()
-            
+
     def checkDuplicate(self, data):
         cur_id = data["_id"]["$oid"]
         flag_duplicate_doc = self.mongo_db[self.collection].find({"_id" : ObjectId(cur_id)}).count()
         if flag_duplicate_doc:
             return True
         return False
-    
+
     def getProfile(self, profile, cursor, count):
-        
+
         print "search by name count :",count
         if count > 1:
             print "*"*30
@@ -132,7 +134,7 @@ class DBQuery(object):
                 profile = i
                 break
         return profile
-    
+
     def checkInBlankCollection(self, name, company):
         profile = {}
         # flag = False
@@ -146,7 +148,7 @@ class DBQuery(object):
             profile = self.getProfile(profile, cursor, count)
         print "Blank DB count : ",count
         return profile
-    
+
     def checkPersonExistsByName(self, name, company):
         profile = {}
         count = 0
@@ -155,6 +157,7 @@ class DBQuery(object):
                 if self.server_flag:
                     print "starting remote server ..."
                     self.server.start()
+                    url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                     print "started remote server ..."
                     url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                     # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
@@ -173,7 +176,7 @@ class DBQuery(object):
                                                             })
                         count = cursor.count()
                     profile = self.getProfile(profile, cursor, count)
-                    
+
                     print "stopping remote server ..."
                     self.server.stop()
                     print "stopp remote server ..."
@@ -195,7 +198,7 @@ class DBQuery(object):
                                                                 "company" : company
                                                             })
                         count = cursor.count()
-                    
+
                     profile = self.getProfile(profile, cursor, count)
         except Exception:
             print traceback.format_exc()
@@ -204,8 +207,8 @@ class DBQuery(object):
             "count" : count
         }
         return output
-        
-    
+
+
     def checkPersonExistsByLinkedIn(self, linkedIn_handle):
         profile = {}
         count = 0
@@ -214,6 +217,7 @@ class DBQuery(object):
             if self.server_flag:
                     print "starting remote server ..."
                     self.server.start()
+                    url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                     print "started remote server ..."
                     url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                     # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
@@ -225,7 +229,7 @@ class DBQuery(object):
                     print "stopp remote server ..."
             else:
                 cursor = self.mongo_db[self.collection].find({"info.contact.linkedin" : linkedIn_handle})
-            
+
             count = cursor.count()
             print "search by linkedin handle count :",count
             if count > 1:
@@ -246,16 +250,16 @@ class DBQuery(object):
             "count" : count
         }
         return output
-    
-    
-    
+
+
+
 if __name__ == '__main__':
     db_obj = DBQuery()
     # data = {"data" : {},
     #         "last_try_time" : time.time(),
     #         "sent_response" : "200 ok",
     #         "retry_count" : 0,
-    #         } 
+    #         }
     data = {"entered_time" : time.time(), "notified" : 0}
     data["chat_text"] = raw_input("enter text")
     collection = raw_input("enter collection name")

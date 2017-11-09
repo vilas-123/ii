@@ -17,6 +17,8 @@ class twit(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
+        with open("people/linkedin_twitter_login.json") as fr:
+            self.login_file = json.load(fr)
         self.login_time = 0
         self.proxy_dict = GetProxyClass().getProxy()
         self.login()
@@ -46,8 +48,8 @@ class twit(object):
             username = self.browser.find_element_by_xpath('//*[@id="username_or_email"]')
             WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,'//*[@id="password"]')))
             password = self.browser.find_element_by_xpath('//*[@id="password"]')
-            username.send_keys("saranyu55")
-            password.send_keys("surya2612")
+            username.send_keys(str(self.login_file["twitter"]["username"]))
+            password.send_keys(str(self.login_file["twitter"]["password"]))
             WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.XPATH,"//*[@id='allow']")))
             login_attempt = self.browser.find_element_by_xpath("//*[@id='allow']")
             login_attempt.submit()
@@ -74,7 +76,7 @@ class twit(object):
                 print "\nLogin challange thrown by twitonomy\n"
                 WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "challenge_response")))
                 ph_number = self.browser.find_element_by_id("challenge_response")
-                ph_number.send_keys("8275208848")
+                ph_number.send_keys(str(self.login_file["twitter"]["registered_mob_num"]))
                 WebDriverWait(self.browser, 25).until(EC.presence_of_element_located((By.ID, "email_challenge_submit")))
                 submit_button = self.browser.find_element_by_id("email_challenge_submit")
                 submit_button.submit()
@@ -104,7 +106,7 @@ class twit(object):
             print "===Error===\n"
             print traceback.format_exc()
             self.restartWorker()
-        
+
         self.browser.get("http://www.twitonomy.com/dashboard.php")
         print json.dumps(twit_analysis, indent=4)
         print "Processing Time: ", time.time() - current_time
@@ -120,4 +122,5 @@ class twit(object):
 
 
 if __name__ == '__main__':
+    # twit().extract("",{"screen_name":"sachin_rt"})
     twit().gm_worker.work()

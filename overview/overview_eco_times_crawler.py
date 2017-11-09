@@ -45,6 +45,7 @@ class GetEcoTimesData(object):
         company_url = ""
         site_link = ""
         ticker_list = []
+        company_overview = ""
         company_stripped_url = ""
         if company_dict:
             company_name = company_dict[0]["company_name"]

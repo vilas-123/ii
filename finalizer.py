@@ -18,12 +18,12 @@ from helper.cleaner import Cleaner
 from pymongo import MongoClient
 from copy import deepcopy
 import base64
-
+from pymongo import MongoClient
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class Finalizer(object):
-    
+
     def __init__(self, ):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -44,7 +44,7 @@ class Finalizer(object):
         self.req_obj_agent3 = ""
         self.cln_obj = Cleaner()
         self.multitask_obj = Multitasker()
-        
+
         self.default_company_obj = SetDefaultCompany()
         self.ttl = 88000
         self.mongo_obj = MongoGetStore()
@@ -52,8 +52,19 @@ class Finalizer(object):
             self.check_company_dict = json.load(check_company_file)
         with open("helper/companylist.json") as check_company_file2:
             self.check_company_uk = json.load(check_company_file2)
-        
-        
+
+        ###############testing################
+        # self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # self.mongo_db = self.mongo_client["tata_company_data"]
+        # self.testing_collection = self.mongo_db["new_algo_in_flow_1"]
+        # self.ref_dict = {
+        # "missed":0,
+        # "correct":0,
+        # "wrong":0,
+        # "bad-catch":0
+        # }
+
+
     def feedbackCall(self, gjob, gdata):
         try :
             json_data = json.loads(gdata.data)
@@ -79,38 +90,51 @@ class Finalizer(object):
         try:
             json_data =  json.loads(gdata.data)
             socket_ID = json_data["uId"]
+            print "====="*4
+            print json_data.get("query","COMPANY SELECTED")
+            # ####TESTING#########
+            # with open("changed_query_mapping.json","r") as fr:
+            #     query_mapping = json.load(fr)
+            # json_data["query"] = query_mapping.get(json_data["query"],json_data["query"])
+            # testing_flag = False
+            ####end#############
+            print "====="*4
             company_suggestions = json_data.get("company_suggestions",False)
             returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req" : False}
             returnvalue = []
             company_name_list = json_data.get("company_name",[])
             results = json_data["results"]
             returnResult = json_data["returnResult"]
-            
+
             self.req_obj_kable = pickle.loads(json_data["req_objects"]["req_obj_kable"])
             self.req_obj_iv = pickle.loads(json_data["req_objects"]["req_obj_iv"])
             self.req_obj_discover = pickle.loads(json_data["req_objects"]["req_obj_discover"])
             self.req_obj_agent3 = pickle.loads(json_data["req_objects"]["req_obj_agent3"])
-            
             if "_id" not in json_data:
                 if not company_suggestions:
                     if not results:
                         for company_name in company_name_list:
                             current_result = self.searchResults(company_name, json_data)
-                            current_result = [res for res in current_result if "city" in res]
+                            current_result = [res for res in current_result if "city" in res and res.get("search_term","") == company_name]
                             for comp_data in current_result:
                                 generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
                                 company_id = base64.b64encode(generate_id_string)
                                 comp_data["id"] = company_id
                             self.mongo_obj.storeCompanyList(company_name, current_result)
                             results.extend(current_result)
-    
+                    results.extend(json_data['intermediate_results'])
                     self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
-                    
+                    data = {}
                     if results:
                         data = {"company_dict":[], "company_name":"", "searched_company":[]}
                         data["searched_company"] = results
-                        data = self.default_company_obj.setDefaultCompany(company_name_list, company_name_list, data)
+                        # data = self.default_company_obj.setDefaultCompany(company_name_list, company_name_list, data)
+                        data = self.default_company_obj.setDefaultCompany([json_data['query']], company_name_list, data)
                         if data["company_dict"] and company_name_list:
+                            ########testing part#############
+                            # testing_flag = True
+                            # self.testing(json_data, data, company_name_list)
+                            ############ end ################
                             default_company = data["company_dict"][0]
                             json_data["_id"] = default_company["id"]
                             self.loadrunner(json_data)
@@ -118,17 +142,18 @@ class Finalizer(object):
                             returnResult["returnvalue"] = returnvalue
                             default_company["resolved_company_name"] = company_name_list[0]
                             self.sendSelectedCompany(default_company,socket_ID)
-                        
+                # if not testing_flag:
+                #     self.testing(json_data, {}, [])
                 req_obj_kable = pickle.dumps(self.req_obj_kable )
                 req_obj_iv = pickle.dumps(self.req_obj_iv)
                 req_obj_discover = pickle.dumps(self.req_obj_discover)
                 req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
-                
+
                 returnResult["req_objects"] = dict(kable = req_obj_kable,
                                                    discover = req_obj_discover,
                                                    iv = req_obj_iv,
                                                    agent3 = req_obj_agent3)
-                
+
             else:
                 resolved_company_name = json_data.get("resolved_company_name","")
                 redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
@@ -149,7 +174,7 @@ class Finalizer(object):
         else:
             socketIO.emit("platform_return_data", returnResult)
         return json.dumps({})
-    
+
     def mergeOtherSources(self, kable_iv, all_source_data, merged_sources, user_company_name):
         rest_keys = list(set(all_source_data.keys())-set(merged_sources))
         other_list = []
@@ -165,7 +190,6 @@ class Finalizer(object):
                 company_name = dct["company_name"]
                 site_link = dct["site_link"]
                 ticker_name = dct["ticker"]
-                
                 for searched_dct in kable_iv:
                     stripped_similarity = similarity_ratio(stripped_name.lower(), searched_dct["stripped_name"].lower())
                     company_name_similarity = similarity_ratio(company_name.lower(), searched_dct["company_name"].lower())
@@ -192,14 +216,14 @@ class Finalizer(object):
         stage_1_list = {
                 "kable": json_data["search_resources"].get("kable", {}),
                 "iv":  json_data["search_resources"].get("iv", {}),
-                "discover": json_data["search_resources"].get("discover", {})  
+                "discover": json_data["search_resources"].get("discover", {})
         }
-        
+
         kable_iv, input_list = merger( mergeCaller(stage_1_list))
         kable_iv = vascodafrog(kable_iv, input_list, type_value = "discover")
         kable_iv = vascodafrog(kable_iv, data_pivot, type_value = "pivotal")
-        
-        kable_iv = self.mergeOtherSources(kable_iv, json_data["search_resources"], ["kable", "iv", "discover", "pivotal"], query)        
+
+        kable_iv = self.mergeOtherSources(kable_iv, json_data["search_resources"], ["kable", "iv", "discover", "pivotal"], query)
         for each_index in range(len(kable_iv)):
             if "search_term" not in kable_iv[each_index]:
                 kable_iv[each_index]["search_term"] = query
@@ -217,7 +241,7 @@ class Finalizer(object):
             tmp_4 = filter(lambda each:not bool(re.search(r'\b' + each["search_term"].split()[0] + r'\b', each["stripped_name"])) ,tmp_2)
         kable_iv = tmp_1 + tmp_3 + tmp_4
         valz = self.inSpecialCase(original_query)
-        
+
         if valz:
             threshold = 80
             if not filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, kable_iv):
@@ -269,7 +293,7 @@ class Finalizer(object):
                     }
                     kable_iv.append(tmp_dict_company)
         # this code is used to assign id to each company for verification in next iteration.
-        
+
         for each in range(len(kable_iv)):
             kable_iv[each]["id"] = each
             for keys in data_template:
@@ -278,16 +302,17 @@ class Finalizer(object):
             if not kable_iv[each]["ticker"]:
                 kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each]["stripped_name"])
         print "leaving searchResults"
-        
+
         if not kable_iv:
             print "No search result found from structures sources. Generating default company dict..."
             kable_iv  = self.setDefaultCompanyDict(kable_iv, original_query, query)
             print "default company dict\n", kable_iv
-        return kable_iv
-            
-        
-        
 
+        #removing duplicate and filtering results that doesn't match with search term
+        kable_iv = {comp_dict['id']:comp_dict for comp_dict in kable_iv}.values()
+        pattern = r'\b'+r"\b|\b".join(json_data['company_name'])+r'\b'
+        kable_iv = [res for res in kable_iv if re.search(pattern,res["company_name"])]
+        return kable_iv
 
     def searchCompany(self, company_name):
         search_data = []
@@ -304,9 +329,9 @@ class Finalizer(object):
             except Exception:
                 print "Re-attempt in Pivotal Request :: "
         return search_data
-    
-    
-    
+
+
+
     def setDefaultCompanyDict(self, kable_iv, query, company_name):
         try:
             stripped_name = ""
@@ -315,13 +340,13 @@ class Finalizer(object):
                 stripped_name = self.cln_obj.synonymsMatch(str(company_name), True)
             except Exception as f:
                 print "Error in stripped name generation", f
-                
+
             try:
                 if stripped_name:
                     ticker = self.tickerFinder(stripped_name)
             except Exception as f:
                 print "Error in ticker generation", f
-                
+
             company_dict = {
                             "id": "",
                             "city": "",
@@ -384,8 +409,8 @@ class Finalizer(object):
         cond2 = dict1["company_url"] == dict2["company_url"] and dict1["company_url"]
         cond3 = dict1["ticker"] == dict2["ticker"] and dict1["ticker"]
         return  cond1 or cond2 or cond3
-    
-    
+
+
     def mould_Search_Data(self, search_data):
         try:
             if "address" in search_data:
@@ -424,27 +449,27 @@ class Finalizer(object):
             print "Country Not Found ::",e
         if country_details : country_name = country_details.name
         return country_name.lower()
-    
+
     def inSpecialCase(self, query):
-        print query
+        # print query
         print "inSpecialCase",
         company_list = filter(lambda x:x.lower() in query.lower(), self.check_company_uk)
         if not company_list:
             alpha_list = map(lambda x:x[0],query.split())
-            print alpha_list
+            # print alpha_list
             if alpha_list :
                 alpha_list = filter(lambda x:x in self.check_company_dict, alpha_list)
-                print alpha_list
+                # print alpha_list
             if alpha_list :
                 company_list = sum(map(lambda x:self.check_company_dict[x], alpha_list), [])
-                print company_list
+                # print company_list
                 company_list = filter(lambda x:x.lower() in query.lower(), company_list)
-                print company_list
+                # print company_list
         if company_list:
             company_list = company_list[0]
         else:
             company_list = ""
-        print company_list
+        # print company_list
         print "leaving inSpecialCase"
         return company_list
 
@@ -453,7 +478,6 @@ class Finalizer(object):
         selected_comp["socket_id"] = socket_ID
         socketIO.emit("set_default_company", selected_comp)
 
-    
     def loadrunner(self, json_data):
         print "*****"*10
         # print json_data
@@ -493,7 +517,7 @@ class Finalizer(object):
         #     db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
         # mongo_obj.close()
         channel = json_data.get("channel","")
-        if channel != "SFB":
+        if channel not in ["SFB","sfb_online"]:#channel != "SFB":
             self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
             self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
@@ -509,7 +533,7 @@ class Finalizer(object):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
         # pptName = re.sub(r'\s',r'',pptName)
         return pptName
-    
+
     def checkPptInFolder(self, comp_data):
         found_ppt = False
         ppt_name = ""
@@ -529,7 +553,86 @@ class Finalizer(object):
             if not os.listdir(ppt_path+"/"):
                 os.rmdir(ppt_path)
         return found_ppt, ppt_name
-    
+
+    # def testing(self,json_data, data, company_name_list):
+    #     with open("Accenture/query_list_with_company.json") as fr:
+    #         query_dict = json.load(fr)
+    #     with open("Accenture/queries_31Oct.json") as fr1:
+    #         query_dict_31Oct = json.load(fr1)
+    #     query_dict.update(query_dict_31Oct)
+    #     selected_comp =  [i["company_name"] for i in data.get("company_dict","")]
+    #     pattern = r'\b'+r"\b|\b".join(company_name_list)+r'\b'
+    #     print pattern
+    #     matched_comp_list =  [res["company_name"] for res in data.get("searched_company",[]) if re.search(pattern,res["company_name"])]
+    #     query_comp = query_dict[json_data["query"]]
+    #     org_query_comp = deepcopy(query_comp)
+    #     if matched_comp_list and query_comp:
+    #         for company in matched_comp_list:
+    #             # if query_comp:
+    #             query_comp = [i.split()[0].strip().lower() for i in query_comp if i.split()]
+    #             # if re.findall(r'\b' + '|'.join(query_comp) + r'\b',company):
+    #             company = company.lower().strip()
+    #             if company.startswith(tuple(query_comp)):
+    #                 result_value = "correct"
+    #                 break
+    #         if not result_value:
+    #             result_value = "wrong"
+    #             # else:
+    #             #     result_value = "bad-catch"
+    #     elif matched_comp_list and not query_comp:
+    #         result_value = "bad-catch"
+    #     elif query_comp and not matched_comp_list:
+    #         result_value = "missed"
+    #     else:
+    #         result_value = "correct"
+    #     if not company_name_list:
+    #         if query_comp:
+    #             result_value = "missed"
+    #         else:
+    #             result_value = "correct"
+    #     matched_data_without_filter = [i["company_name"] for i in data.get("searched_company",[]) ]
+    #     print json.dumps(matched_comp_list,indent=4)
+    #     result_dict = {
+    #         "query": json_data['query'],
+    #         "company": org_query_comp,
+    #         "matched_data": matched_comp_list,
+    #         "matched_data_without_filter": matched_data_without_filter,
+    #         "same_matched_list": len(matched_data_without_filter) == len(matched_comp_list),
+    #         "diff_matched_list": list(set(matched_data_without_filter) - set(matched_comp_list)),
+    #         "selected_comp": selected_comp,
+    #         "result_value": result_value
+    #         }
+    #     result_dict, removed_options = self.checkCityComp(json_data, result_dict)
+    #     print "===>", result_dict.get("asked_question",False), removed_options
+    #     # print json.dumps(result_dict, indent=4)
+    #     self.testing_collection.insert(result_dict)
+    #     self.ref_dict[result_dict["result_value"]] += 1
+    #     print json.dumps(self.ref_dict, indent=4)
+    # 
+    #     # with open("query_result.json","r") as fr:
+    #     #     query_res_log = json.load(fr)
+    #     # query_res_log.append(result_dict)
+    #     # with open("query_result.json","w") as fw:
+    #     #     json.dump(query_res_log, fw, indent=4)
+    #     print "---------"*15
+
+    # def checkCityComp(self, json_data, response):
+    #     with open("tatabot/helper/big_population_cities.json") as fr:
+    #         big_cities = json.load(fr)
+    #     mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+    #     db = mongo_obj["tata_company_data"]
+    #     city_comp_collection = db["tata_comp_city_resolution"]
+    #     removed_options = []
+    #     common_city_comp = list(set(json_data['company_name']).intersection(big_cities))
+    #     print "common_city_comp ==>", common_city_comp
+    #     if common_city_comp and len(common_city_comp) == 1:
+    #         common_entity = common_city_comp[0].strip().lower()
+    #         matched_document = city_comp_collection.find_one({"name":common_entity})
+    #         if not matched_document:
+    #             response["asked_question"] = True
+    #         elif matched_document["city"]:
+    #             removed_options = [i for i in json_data["searched_results"] if i["search_term"].strip().lower() != common_entity]
+    #     return response, removed_options
 
 if __name__ == '__main__':
     obj = Finalizer()

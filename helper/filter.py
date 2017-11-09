@@ -60,7 +60,7 @@ def inSpecialCase(query):
             if each_company_name in query:
                 return each_company_name
     return False
-        
+
 
 def merger(input_list):
     kable_iv = []
@@ -78,7 +78,7 @@ def merger(input_list):
                         tmp = copy.deepcopy(input_list["kable"][dicts])
                         tmp["site_link"] = dict(kable = input_list["kable"][dicts]["site_link"], iv = input_list["iv"][each]["site_link"])
                         kable_iv.append(tmp)
-    
+
     ###################################################################
     for each in range(len(removed_kable_index)):
         input_list["kable"].pop(removed_kable_index[each]-each)
@@ -116,11 +116,15 @@ def merger(input_list):
     return kable_iv, input_list
 
 def getAddress(address_dict):
-    line = address_dict.get("line1","").lower()
-    town = address_dict.get("town","").lower()
-    state = address_dict.get("state","").lower()
-    country_name = getCountryName(address_dict.get("country","").upper())
-    address = ",".join(filter(lambda add:add,[line,town,state,country_name]))
+    address,town,country_name = "", "", ""
+    if isinstance(address_dict, dict):
+        line = address_dict.get("line1","").lower()
+        town = address_dict.get("town","").lower()
+        state = address_dict.get("state","").lower()
+        country_name = getCountryName(address_dict.get("country","").upper())
+        address = ",".join(filter(lambda add:add,[line,town,state,country_name]))
+    elif isinstance(address_dict, str) or isinstance(address_dict, unicode):
+        address = address_dict
     return address,town,country_name
 
 def getCountryName(country_code):
@@ -216,7 +220,7 @@ def replaceSite_Link(new_data, old_data, company_data):
     type2 = cln_obj.synonymsMatch(old_data,True)
     type3 = cln_obj.synonymsMatch(new_data,True)
     return fuzz.ratio(type1, type2) < fuzz.ratio(type1, type3)
-    
+
 if __name__ == '__main__':
     sample = json.loads(str(open("test.json","r").read()))
     kable_iv, input_list = merger( mergeCaller(sample))

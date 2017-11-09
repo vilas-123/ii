@@ -8,15 +8,17 @@ import many_stop_words
 from nltk.corpus import stopwords
 
 class TwitterSearch():
-	
+
 	def __init__(self):
 		self.cleaner_obj = Cleaner()
 		self.proxy_url = GetProxyClass().getProxy()["https"]
 		print self.proxy_url
-		self.access_token = "514045233-AcBIY78lQEcTGB6Onfn6Kzx5bFwRipuGgzSgCYLG"
-		self.access_token_secret =	"K8Gbb6RBRPAryZL2wqq4Sb7YiSSOzpp8IBzCPBA1amc4K"
-		self.consumer_key = "pDQivIDhjLk2M8dr5Aw13EArN"
-		self.consumer_secret = "rXlos1fdkLVcevM43iHarSGG9nntrgsvaPQx1kVvMrhVVZmlKK"
+		with open("people/linkedin_twitter_login.json") as fr:
+			self.login_file = json.load(fr)
+		self.access_token = self.login_file["twitter"]["access_token"]
+		self.access_token_secret = self.login_file["twitter"]["access_token_secret"]
+		self.consumer_key = self.login_file["twitter"]["consumer_key"]
+		self.consumer_secret = self.login_file["twitter"]["consumer_secret"]
 		self.stopwords_list = list(set( list(many_stop_words.get_stop_words()) + stopwords.words() ))
 
 	def search_person(self, person_name, company):

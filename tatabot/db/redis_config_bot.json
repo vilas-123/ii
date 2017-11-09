@@ -19,6 +19,7 @@
     "classification" : true,
     "classifier_label": "",
     "query_context" : "",
+    "asked_city_comp_question": false,
     "ask_classifier_label": false,
     "fetched_multiple_companies": false,
     "classifier_user_query" : "",
@@ -33,5 +34,5 @@
     "proactive_questions" : {},
     "selection_type" : "",
     "proactive_selected":[]
-    
+
 }

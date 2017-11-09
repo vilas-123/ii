@@ -3,21 +3,23 @@ from tweepy.error import TweepError
 import json
 import re
 from unidecode import unidecode
-from WordCloudTata import GenerateWordCloud
+from people.WordCloudTata import GenerateWordCloud
 from datetime import datetime, timedelta
 from common.get_proxy import GetProxyClass
 from gearman import GearmanClient
 
 class Twitter(object):
-	
+
 	def __init__(self):
 		with open("./web/config.json") as filename:
 			self.config = json.load(filename)
+		with open("people/linkedin_twitter_login.json") as fr:
+			self.login_file = json.load(fr)
 		self.proxy_url = GetProxyClass().getProxy()["https"]
-		self.access_token = "514045233-AcBIY78lQEcTGB6Onfn6Kzx5bFwRipuGgzSgCYLG"
-		self.access_token_secret =	"K8Gbb6RBRPAryZL2wqq4Sb7YiSSOzpp8IBzCPBA1amc4K"
-		self.consumer_key = "pDQivIDhjLk2M8dr5Aw13EArN"
-		self.consumer_secret = "rXlos1fdkLVcevM43iHarSGG9nntrgsvaPQx1kVvMrhVVZmlKK"
+		self.access_token = self.login_file["twitter"]["access_token"]
+		self.access_token_secret = self.login_file["twitter"]["access_token_secret"]
+		self.consumer_key = self.login_file["twitter"]["consumer_key"]
+		self.consumer_secret = self.login_file["twitter"]["consumer_secret"]
 		self.to_check_date = datetime.now() - timedelta(days = 365)
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.word_clod_obj = GenerateWordCloud()
@@ -92,6 +94,6 @@ class Twitter(object):
 if __name__ == '__main__':
 	obj = Twitter()
 	a = datetime.now()
-	res = obj.get_all_tweets("billgates")
+	res = obj.get_all_tweets("billgates","bill gates","dummy_testing")
 	print json.dumps(res, indent=4)
 	print "Time taken: ",datetime.now()-a

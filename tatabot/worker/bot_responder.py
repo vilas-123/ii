@@ -50,12 +50,13 @@ class BotResponder(object):
 
 
 	def botResponder(self, gjob, gdata):
-
+		print "inside botResponder"
 		bot_json = json.loads(gdata.data)
 		send_to_ui = False
 		data = bot_json["data"]
 		tab_name = bot_json["tab_name"]
 		socket_id = bot_json["socket_id"]
+		channel = bot_json.get("channel","")
 		if bot_json.get("query", "") == "downvote_feedback_call":
 			send_to_ui = True
 		redis_data = self.getRedisData(socket_id)
@@ -83,7 +84,7 @@ class BotResponder(object):
 				"company_id" : comp_data[0].get("id",""),
 				"background" : True,
 				"person_ppt_call": True,
-				"channel": "SFB"
+				"channel": channel
 			}
 			print "Name: ", data_to_send["name"]
 			print "Company: ",data_to_send["company"]
@@ -92,14 +93,16 @@ class BotResponder(object):
 		else:
 			try:
 				if tab_name in self.callFeatureFunc:
+					addition_needs = {"channel":channel}
+					isProductive = False
 					if tab_name == "people":
 						if redis_data["company_dict"]:
-							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = personQueries(data, redis_data, user_query, socket_id)
-							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data)
+							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = personQueries(data, redis_data, user_query, socket_id,addition_needs)
+							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
 					else:
 						redis_data["fetched_data"][tab_name] = data
-						response_text, query_details["attributes"], catched_keywords = self.callFeatureFunc[tab_name](data, user_query, comp_data)
-						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data)
+						response_text, query_details["attributes"], catched_keywords = self.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
+						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 				
 				if tab_name == "geographic":
 					query_details["data_json"] = addCountryLatLong( query_details["data_json"] )

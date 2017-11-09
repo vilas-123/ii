@@ -1,5 +1,4 @@
 from gearman import GearmanWorker
-
 import random
 import MySQLdb
 import json
@@ -40,7 +39,6 @@ class RandomMessage(object):
             print "Exception in generateMessage ", e
         return last_context_company, last_context_person
     
-    
 
     def localTime(self, zone='Asia/Kolkata'):
         hour = ""
@@ -51,29 +49,44 @@ class RandomMessage(object):
         except Exception:
             print "UNEXPECTED TIME ZONE RECEIVED",zone
         return hour
-
+    
+    def addName(self,data):
+        try:
+            name = ""
+            user_id = data["user_id"]
+            if user_id:
+                query = self.cursor.execute ("select firstName from userDb where id ="+str(user_id))
+                results = self.cursor.fetchone()
+                if results:
+                    name = results[0]
+                    name = name.capitalize()
+                    print "user name: ",name
+        except Exception:
+            print "error in addName"
+        return name
+    
     def getString(self, gearman, user_data):
         data = json.loads(user_data.data)
         last_context_company, last_context_person = self.generateMessage(data)
+        user_name = self.addName(data)
         print "\n data inside initial msg => ",data
         zone = data['timezone']
-        
        
         text_str = ""
         text_str_list = []
         
         if last_context_company and last_context_person:
             # text_str_list = ["Do you have any more query related to "+last_context_person+" of "+ last_context_company+" ?" ]
-            text_str_list = ["Hi, As per our last conversation, you asked for "+last_context_person+" of "+ last_context_company+". You can continue to ask me information on any company that comes to mind." ]
+            text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_person+" of "+ last_context_company+". You can continue to ask me information on any company that comes to mind." ]
         elif last_context_company or last_context_person:
             if last_context_company:
                 # text_str_list = ["Are you looking for "+last_context_company+" ?"]
-                text_str_list = ["Hi, As per our last conversation, you asked for "+last_context_company+". You can continue to ask me information on any company that comes to mind."]
+                text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_company+". You can continue to ask me information on any company that comes to mind."]
             elif last_context_person:
                 # text_str_list = ["Do you want to know more about "+ last_context_person]
-                text_str_list = ["Hi, As per our last conversation, you asked for "+ last_context_person+". You can continue to ask me information on any company that comes to mind."]
+                text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+ last_context_person+". You can continue to ask me information on any company that comes to mind."]
         else:    
-            text_str_list = ["Hi, I am ASMI Bot. I'm here to help you with marketing insights. <br>You can ask me information on any company that comes to mind.",
+            text_str_list = ["Hi "+ user_name +", I am ASMI Bot. I'm here to help you with marketing insights. <br>You can ask me information on any company that comes to mind.",
                         "Hi there, I'm ASMI Bot. Welcome to Marketing Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
         
         # text_str_list_sharepoint = ["Hi, I am TATA Sharepoint Bot. I'm here to help you search documents on sharepoint. <br>You can ask me information on any company that comes to mind.",

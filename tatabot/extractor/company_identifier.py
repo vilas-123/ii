@@ -4,7 +4,7 @@
 import spacy
 import json
 from nltk import pos_tag, word_tokenize
-from terminaltables import AsciiTable
+# from terminaltables import AsciiTable
 from nltk.corpus import stopwords
 from pymongo import MongoClient
 import many_stop_words
@@ -89,7 +89,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             table_data.append(parse_list)
 
         table_data, focus_word = self.find_focus_words(table_data, org_query)
-        table = AsciiTable(table_data)
+        # table = AsciiTable(table_data)
         # print table.table.decode('utf-8')
         # print ("-+- " * 50) + "\n"
         return focus_word

@@ -1,11 +1,12 @@
-from pattern.en import singularize
+from gearman import GearmanClient
 from nltk.stem import PorterStemmer
-from nltk import word_tokenize, pos_tag, ne_chunk
 from tatabot.extract_person_name.person_name_classifier_query import ClassifierQueryPerson
-# from tatabot.extract_company_name.company_org_regex import CompanyExtractor
-import sys
-# import spacy
-import json, re
+import itertools
+from nltk import pos_tag, word_tokenize
+from copy import deepcopy
+import time
+import json
+import re
 # sentence = "Exl Pvt Ltd this Year Analysis"
 class Organisation(object):
     def __init__(self, comp_identifier):
@@ -27,55 +28,85 @@ class Organisation(object):
         # #patch.. need to remove this
         # query = re.sub(r'\b('+'|'.join(self.exclude_words)+')\b',' ', query)
         # query = re.sub(r'\s+', ' ', query)
-        # 
+        #
         # print "!!==!!==>",query
-        org_mapping = {}
         intermediate_org, intermediate_person = [],[]
-        found_org, company_mapped, found_person = self.comp_identifier.getCompany(query, "SFB")
+        found_org_dict = self.comp_identifier.getCompany(query, "SFB")
 
-        if found_org:
-            intermediate_org.append(found_org)
-        if found_person:
-            intermediate_person.append(found_person)
+        if found_org_dict:
+            intermediate_org.extend(list(itertools.chain.from_iterable(found_org_dict.values())))
 
         if not intermediate_person:
             redis_data["current_comp_found"] = intermediate_org
             intermediate_person = self.person_class_obj.run(query, redis_data)
-        if intermediate_org:
-            org_mapping = {company_mapped:intermediate_org[0]}
 
-        final_person, final_org = self.returnValidator(intermediate_person, org_mapping,query)
+        final_person, final_org = self.returnValidator(intermediate_person, found_org_dict,query)
         print "final_person ------>", final_person
         print "final_org-------------->", final_org
+
+        ############# TESTING ###############
+        # companylist = list(itertools.chain.from_iterable(final_org.values()))
+        # json_data = {'customer_info':"", 'query': query, 'user': 'customer', "qid":1, 'timestamp':time.time(), "uId": "QWERTYASDFGH", "channel": "SFB", "sessionId": "QWERTYASDFGH","remote_ip":"QWERTYUIOIP" ,"user_id":"4"}
+        # data_for_processor = {
+        #     "redis_data":redis_data,
+        #     "user_query": query,
+        #     "query_id": json_data["qid"],
+        #     "user_id": json_data["user_id"],
+        #     "response": {},
+        #     "company_name": "TESTING_COMPANY",
+        #     "current_person_name": "TESTING_PERSON",
+        #     "comp_search_flag": True
+        # }
+        # # import pdb; pdb.set_trace()
+        # new_json_data = deepcopy(json_data)
+        # previous_company_name = ""
+        # previous_company_dict = {}
+        # redis_data["resolved_company_names"] = companylist
+        # new_json_data["query"] = data_for_processor["user_query"]
+        # new_json_data["company_name"] = companylist
+        # data_for_processor["redis_data"] = redis_data
+        # data_for_processor["previous_company_name"] = previous_company_name
+        # data_for_processor["previous_company_dict"] = previous_company_dict
+        # new_json_data["processor_data"] = data_for_processor
+        # self.gm_client = GearmanClient(["localhost:4730"])
+        # company_results = self.gm_client.submit_job("tata_chat_worker", json.dumps(new_json_data), background= True)
+        # print "Calling platform worker...", companylist
+        # print "-------"*25
         return final_person, final_org
 
     def returnValidator(self,name_list,org_mapping,query):
         comp_remove_list = []
         name_found = "".join(name_list)
         matched_from_mapping = False
-        company_name = org_mapping.values()
+        company_name = list(itertools.chain.from_iterable(org_mapping.values()))
+        initial_company_names = deepcopy(company_name)
         company_mapped = org_mapping.keys()
         if name_found and company_name:
-            comp_remove_list = self.getCompNameToRemove(query, name_found, company_name)
+            comp_remove_list, name_found = self.getCompNameToRemove(query, name_found, company_name)
         if name_found and not comp_remove_list and company_mapped:
-            comp_remove_list = self.getCompNameToRemove(query, name_found, company_mapped)
+            comp_remove_list, name_found = self.getCompNameToRemove(query, name_found, company_mapped)
             matched_from_mapping = True
         # elif company_name:
             # company_name = [val for val in company_name if not self.nameValidator(query, company_name[0])]
         elif name_found and self.nameValidator(query, name_found):
-            name_list = []
+            name_found = ""
         company_name = filter(lambda x: x not in comp_remove_list, company_name)
         if company_name and company_mapped and matched_from_mapping:
             company_name = filter(lambda x: x not in comp_remove_list, company_mapped)
-            if company_name:
-                company_name = [org_mapping[company_name[0]]]
-            
+            # if company_name:
+            #     company_name = [org_mapping[company_name[0]]]
         if not company_name: company_name = []
         if not name_found: name_list = []
-        return name_list, company_name 
+        removed_comp_names = list(set(initial_company_names) - set(company_name))
+        for focus_word, companies in org_mapping.items():
+            common_comp = list(set(removed_comp_names).intersection(set(companies)))
+            if common_comp:
+                del org_mapping[focus_word]
+        return name_list, org_mapping
 
     def getCompNameToRemove(self, query, name_found, company_name):
         temp_remove_list = []
+        name_found = ""
         if len(company_name) > 1:
             for val in company_name:
                 if val in name_found or (val not in name_found and self.nameValidator(query, val)):
@@ -84,19 +115,19 @@ class Organisation(object):
             if company_name[0] in name_found and query.split().count(company_name[0]) > 1:
                 pass
             elif company_name[0] in name_found and len(name_found.split()) == 1:
-                name_list = []
+                name_found = ""
                 if self.nameValidator(query, company_name[0]):
                     company_name = []
             elif company_name[0] not in name_found and len(name_found.split()) == 1:
                 if self.nameValidator(query, company_name[0]):
                     company_name = []
                 if self.nameValidator(query, name_found):
-                    name_list = []
-            elif company_name[0] in name_found and query.split().count(company_name[0]) == 1:    
+                    name_found = ""
+            elif company_name[0] in name_found and query.split().count(company_name[0]) == 1:
                 temp_remove_list.append(company_name[0])
             elif company_name and name_found and company_name[0] == name_found:
-                temp_remove_list.append(company_name[0])         
-        return temp_remove_list
+                temp_remove_list.append(company_name[0])
+        return temp_remove_list, name_found
 
     def nameValidator(self, query, to_check_name):
         return_flag = False
@@ -121,7 +152,7 @@ class Organisation(object):
         return return_flag
 
 if __name__ == '__main__':
-    obj = Organisation()
+    obj = Organisation(CompanyIdentifier())
     # sentences = [
     #                 "want to know education details of mark zuckerberg from facebook",
     #                 "give me details of previous experience of mark zuckerberg from facebook",
@@ -165,7 +196,52 @@ if __name__ == '__main__':
     #                 "do you have information on strategies of genpact global"]
     # try:
     #     for sent in sentences[::-1]:
-
-    obj.findOrgPrsn("tell me details of ratan tata from broadcom india pvt ltd")
-    # except:
-    #     pass
+    # while True:
+    #     obj.findOrgPrsn(raw_input("Query: "),{})
+    from nltk.stem import WordNetLemmatizer
+    obj.lemmatizer = WordNetLemmatizer()
+    with open("tatabot/helper/pre_classifier_keys.json", "r") as fr1:
+        obj.pre_classifier_keys = json.load(fr1)
+    with open("tatabot/helper/syn2.json", "r") as fr2:
+        obj.designation_keys = json.load(fr2)
+    with open("Accenture/query_list_with_company.json") as fr:
+        query_dict = json.load(fr)
+    with open("Accenture/queries_31Oct.json") as fr1:
+        query_dict_31Oct = json.load(fr1)
+    query_dict.update(query_dict_31Oct)
+    counter = 0
+    while True:
+        query = raw_input("Query: ")
+    # for query in query_dict.keys():
+        counter += 1
+        print counter
+        redis_data = {}
+        redis_data["classifier_label"] = ""
+        user_query = re.sub('@sharepoint','',query.lower())
+        user_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', user_query))
+        to_check_query = " ".join([ obj.lemmatizer.lemmatize(word) for word in user_query.split() ])
+        matched_keyword = ""
+        to_check_desgn = [ each.strip().lower() for key in obj.designation_keys.keys() for each in obj.designation_keys[key] if key.strip().lower() != "president"]
+        if re.findall(r'\b(' + '|'.join(to_check_desgn) + r')\b', to_check_query):
+            redis_data["classifier_label"] = "people"
+        if not redis_data["classifier_label"]:
+            for topic, keywords in obj.pre_classifier_keys.items():
+                keywords = sorted(keywords, key = lambda x: len(x.split()), reverse = True)
+                if keywords:
+                    matched_keyword = re.search(r'(\b'+'|'.join(keywords)+r'\b)', to_check_query)
+                    if matched_keyword:
+                        matched_keyword = matched_keyword.groups()[0]
+                        redis_data["classifier_label"] = topic
+                        break
+        if redis_data["classifier_label"] != "people":
+            person_name_list, company_name_dict = obj.findOrgPrsn(user_query, redis_data)
+        elif redis_data["classifier_label"] == "people":
+            if matched_keyword:
+                user_query = re.sub(r'\b'+matched_keyword+r'\b',"PEOPLESECTIONKEYWORD")
+            person_name_list, company_name_dict = obj.findOrgPrsn(user_query, redis_data)
+        if user_query != query:
+            with open("changed_query_mapping.json","r") as fr:
+                query_mapping = json.load(fr)
+            query_mapping[user_query] = query
+            with open("changed_query_mapping.json","w") as fw:
+                json.dump(query_mapping, fw, indent=4)

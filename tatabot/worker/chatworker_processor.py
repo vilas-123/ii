@@ -10,6 +10,7 @@ import random
 import threading
 import pickle
 import traceback
+# import codecs
 from copy import deepcopy
 from unidecode import unidecode
 from pymongo import MongoClient
@@ -29,6 +30,7 @@ from tatabot.helper.spell_corrector import SpellCorrector
 from common.platform_redis import PlatfromCacheDb
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from tatabot.worker.set_default_company import SetDefaultCompany
+from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker.common_scripts import CommonScripts
 from socketIO_client import SocketIO
 from helper.getCountryLatLong import addCountryLatLong
@@ -46,9 +48,13 @@ class TataChatProcessor(object):
             self.pre_classifier_keys = json.load(fr1)
         with open("tatabot/helper/syn2.json", "r") as fr2:
             self.designation_keys = json.load(fr2)
+        # with codecs.open('geographic/country_city.json', "r",encoding='utf-8', errors='ignore') as fr3:
+        #     all_city_dict = json.load(fr3)
+        #     self.all_cities = map(lambda x: x.strip().lower(), list(itertools.chain.from_iterable(all_city_dict.values())))
         self.lemmatizer = WordNetLemmatizer()
         self.debug = 0
         self.default_company_obj = SetDefaultCompany()
+        self.city_comp_obj = CityCompResolution()
         self.proactive_obj = SuggestQuest()
         self.classifier_obj = LogisticClassifier()
         self.light_api_obj = CallLightAPI()
@@ -122,27 +128,30 @@ class TataChatProcessor(object):
             self.checkLoginObj()
             if comp_search_flag:
                 # all_options = json.loads(self.redis_obj_comp_list.get(json_data["uId"]))
-                all_options = json_data.get("searched_results")
+                all_options = self.sortCompanyOptions(json_data.get("searched_results"), redis_data['resolved_company_names'])
+                response, redis_data, removed_options = self.city_comp_obj.checkCityComp(json_data, response, redis_data)
+                # all_options
                 print "Tata Worker: ==>", len(all_options)
                 # company_options = self.validateCompanyOptions(company_options, each_company)
                 # all_options.extend(company_options)
-                if all_options and len(all_options)>1:
-                    redis_data["company_suggestion_asked"] = False
-                    # redis_data["show_not_this_company"] = True
-                    redis_data["searched_company"] = all_options
-                    redis_data = self.default_company_obj.setDefaultCompany([user_query], redis_data["resolved_company_names"], redis_data)
-                    if not previous_company_dict or (previous_company_dict and redis_data["company_dict"] and previous_company_dict[0].get("id") != redis_data["company_dict"][0].get("id") ):
-                        redis_data["show_not_this_company"] = True
-                elif all_options:
-                    redis_data["company_dict"] = all_options
-                    redis_data["company_name"] = all_options[0]["company_name"]
-                    redis_data["company_suggestion_asked"] = False
-                else:
-                    redis_data["company_suggestion_asked"] = False
-                if not current_person_name and previous_company_name and company_name and company_name != previous_company_name:
-                    redis_data = self.resetPersonContext(redis_data)
-                    person_name = redis_data["person_name"]
-            
+                if not response["response_text"]:
+                    if all_options and len(all_options)>1:
+                        redis_data["company_suggestion_asked"] = False
+                        # redis_data["show_not_this_company"] = True
+                        redis_data["searched_company"] = all_options
+                        redis_data = self.default_company_obj.setDefaultCompany([user_query], redis_data["resolved_company_names"], redis_data)
+                        if not previous_company_dict or (previous_company_dict and redis_data["company_dict"] and previous_company_dict[0].get("id") != redis_data["company_dict"][0].get("id") ):
+                            redis_data["show_not_this_company"] = True
+                    elif all_options:
+                        redis_data["company_dict"] = all_options
+                        redis_data["company_name"] = all_options[0]["company_name"]
+                        redis_data["company_suggestion_asked"] = False
+                    else:
+                        redis_data["company_suggestion_asked"] = False
+                    if not current_person_name and previous_company_name and company_name and company_name != previous_company_name:
+                        redis_data = self.resetPersonContext(redis_data)
+                        person_name = redis_data["person_name"]
+
             if not json_data["selection_type"] == "proactive_question":
                 if company_name and self.checkCompanyContactQuery(company_name, user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
                     response = self.getContacts(company_name, response)
@@ -153,7 +162,7 @@ class TataChatProcessor(object):
                     #     redis_data["company_dict"] = {}
                     #     # redis_data["company_name"] = company_name
                     #     redis_data["company_name"] = ""
-                
+
                 ############################## alice section ############################
                 alice_response = "0"
                 if not response["response_text"] and not sharepoint_query:
@@ -183,14 +192,17 @@ class TataChatProcessor(object):
                     data_for_sharepoint["company"] = user_query
 
                 if not called_alice_flag and (sharepoint_query or not redis_data['company_dict'] or (comp_search_flag and redis_data["company_name"].strip().lower() and (redis_data["company_name"].strip().lower() != previous_company_name.strip().lower()))):
-                    
-                    
+
+
                     self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
                     print "--"*10,"\nbackground call to Sharepoint..!!\n","--"*10
 
                 ##############################spell corrector############################
                 print "-"*100, "\nBefore : ",user_query
-                user_query = self.spell_correct.master(user_query, redis_data["company_name"], redis_data["person_name"])
+                current_query_companies = deepcopy(redis_data.get("resolved_company_names",[]))
+                current_query_companies.append(redis_data["company_name"])
+                current_query_companies = " ".join(filter(None, current_query_companies))
+                user_query = self.spell_correct.master(user_query, current_query_companies, redis_data["person_name"])
                 print "After : ",user_query, "\n","-"*100
                 #########################################################################
 
@@ -278,7 +290,7 @@ class TataChatProcessor(object):
         except Exception as e:
             print "Exception type in worker is ", e
             print traceback.format_exc()
-        
+
         if response["channel"] == "Calendar":
             socketIO.emit('resp_message_outlook', response)
         return json.dumps({})
@@ -292,7 +304,7 @@ class TataChatProcessor(object):
             print "exception in logo ", e
             redis_data["logo_path"] = ""
         socketIO.emit("contexts_name_to_ui_processor", redis_data, session_id)
-        
+
     def getRecentRedisData(self, session_id, redis_data):
         updated_redis = self.common_scripts.getRedisData(session_id)
         updated_company_name = updated_redis["company_name"]
@@ -323,7 +335,7 @@ class TataChatProcessor(object):
         if re.search(r'' + '|'.join(regex_pattern), query):
             report_flag = True
         return report_flag
-    
+
     def checkSharepoint(self, query):
         query = re.sub(r'\s+', ' ', query)
         query = query.strip()
@@ -332,10 +344,10 @@ class TataChatProcessor(object):
         regex_pattern = [ "@sharepoint", "#sharepoint"]
         if re.search(r'' + '|'.join(regex_pattern), query):
             report_flag = True
-            
+
         query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
         return report_flag, query
-    
+
 
     def handleClassifiedQuery(self, user_query, json_data, redis_data):
         response_text = ""
@@ -396,7 +408,7 @@ class TataChatProcessor(object):
         comp_data = redis_data["company_dict"]
         company_id = ""
         if comp_data: company_id = comp_data[0]["id"]
-    
+
         platform_cache = self.cache_obj.getTabData(classifier_label, company_id)
 
         # if classifier_label in redis_data["fetched_data"] and redis_data["fetched_data"][classifier_label] and classifier_label in self.callFeatureFunc:
@@ -413,7 +425,7 @@ class TataChatProcessor(object):
             redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = data
             redis_data["query_details"]["replica_data"] = replica_data
-            
+
             if classifier_label == "geographic":
                 redis_data["query_details"]["data_json"] = addCountryLatLong(data)
 
@@ -810,7 +822,7 @@ class TataChatProcessor(object):
                         if contact_value:
                             contacts_resp += "<br><b>" + str(contact_key).title() + "</b>: " + contact_value
                     contacts_resp += "<br>"
-    
+
                 excel_link = write_contacts(company_name, valid_profiles)
                 if excel_link:
                     # old_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/"
@@ -824,6 +836,25 @@ class TataChatProcessor(object):
         response["attributes"] = attributes
         response["data_json"] = data_json
         return response
+
+    def sortCompanyOptions(self, comp_options, resolved_comp_name):
+        all_options_names = []
+        comp_options = []
+        comp_options = {comp_dict['id']:comp_dict for comp_dict in comp_options}.values()
+        for each_comp in resolved_comp_name:
+            current_comp_options = [each["company_name"] for each in comp_options if each["search_term"] == each_comp]
+            print "COMPANY: ", each_comp, len(current_comp_options)
+            startswith_comp = [ i for i in current_comp_options if re.search(r'^\b'+each_comp+r'\b', i)]
+            startswith_comp.sort()
+            print "\tstartswith_comp: ", len(startswith_comp)
+            other_comp = list(set(current_comp_options) - set(startswith_comp))
+            other_comp.sort()
+            print "\tother_comp: ", len(other_comp)
+            all_options_names.extend(startswith_comp + other_comp)
+        all_options = []
+        for company_name in all_options_names:
+            all_options.extend(filter(lambda x: x["company_name"] == company_name, comp_options))
+        return all_options
 
     # def companyNameMatcher(self, searched_name, fetched_name):
     #     matched_flag = False

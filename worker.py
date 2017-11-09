@@ -44,7 +44,7 @@ class Runner(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["chat_worker"]),self.run)
-        
+
         self.sites_to_search = ["kable", "iv", "discover"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.cln_obj = Cleaner()
@@ -84,7 +84,7 @@ class Runner(object):
     def run(self, gearman_job, job):
         self.checkLoginObj()
         print "in chat_worker run"
-        
+
         json_data =  json.loads(job.data)
         print json_data
         socket_ID = json_data["uId"]
@@ -105,7 +105,7 @@ class Runner(object):
             if "_id" not in json_data:
                 if not company_suggestions:
                     if str(json_data["channel"]).lower() == "ui":
-                        company_name = [self.comp_extractor_obj.getCompany(json_data["query"], "ui")]
+                        company_name = self.comp_extractor_obj.getCompany(json_data["query"], "ui")
                     elif json_data["channel"] == "SFB":
                         company_name = json_data["company_name"]
                     company_name = list(filter(None,company_name))
@@ -128,22 +128,22 @@ class Runner(object):
                             returnResult["returnvalue"] = remaining_companies
                     json_data["returnResult"] = returnResult
                     self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(json_data), background= True)
-                    
+
             else:
                 self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(json_data), background= True)
 
             print json.dumps(returnResult)
         except Exception:
             print traceback.format_exc()
-            
-            
+
+
         return json.dumps(returnResult)
-    
+
     def getPickleDumpsVal(self, value):
         if not value:
             value = pickle.dumps("")
         return value
-    
+
     def checkLoginObj(self):
         login_obj = {}
         if "LOGIN_REQ_OBJECTS" in self.redis_obj.keys():

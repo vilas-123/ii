@@ -6,6 +6,7 @@ import redis
 import copy
 import traceback
 import time
+import codecs
 import random
 import threading
 import pickle
@@ -23,8 +24,10 @@ from nltk import word_tokenize, pos_tag
 from nltk.corpus import stopwords
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from nltk.stem import WordNetLemmatizer
+from pymongo import MongoClient
 import itertools
 from tatabot.worker.set_default_company import SetDefaultCompany
+from tatabot.worker.city_comp_resolution import CityCompResolution
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -44,6 +47,7 @@ class TataChatClass(object):
         self.lemmatizer = WordNetLemmatizer()
         self.debug = 0
         self.default_company_obj = SetDefaultCompany()
+        self.city_comp_obj = CityCompResolution()
         self.org_obj = Organisation(self.comp_identifier)
         self.proactive_obj = SuggestQuest()
         self.person_finder_obj = PersonFinder(self.comp_identifier)
@@ -96,7 +100,7 @@ class TataChatClass(object):
                 if user_query in redis_data["proactive_questions"]:
                     if user_query not in redis_data["proactive_selected"]:
                         redis_data["proactive_selected"].append(user_query)
-                        
+
                     response["response_text"] = redis_data["proactive_questions"][user_query]["answer_text"]
                     response["selection_type"] = "proactive_question"
                     redis_data["query_details"]["attributes"] = redis_data["proactive_questions"][user_query]["attributes"]
@@ -149,6 +153,13 @@ class TataChatClass(object):
                     company_name = redis_data["company_dict"][0]["company_name"]
                     redis_data["company_name"] = company_name
                     self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], company_name, True)
+            elif redis_data["asked_city_comp_question"]:
+                call_crore_extraction = True
+                city_comp_resp = json_data["query"].strip().lower()
+                if city_comp_resp in ["company","city"]:
+                    user_query, query_id, json_data = self.city_comp_obj.saveCityComp(json_data,redis_data)
+                else:
+                    user_query = city_comp_resp
             elif redis_data["ask_classifier_label"]:
                 if self.debug: print "\n-=-=-=-=-=-=-=-In ask_classifier_label Block-=-=-=-=-=-=-=-"
                 redis_data["show_not_this_company"] = False
@@ -172,7 +183,6 @@ class TataChatClass(object):
                 redis_data["classifier_user_query"] = user_query
                 redis_data["fetched_multiple_companies"] = False
                 call_crore_extraction = True
-
             else:
                 call_crore_extraction = True
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
@@ -207,17 +217,19 @@ class TataChatClass(object):
         company_name = redis_data["company_name"]
         redis_data["resolved_company_names"] = []
         current_query_person = ""
-        person_name_list, company_name_list, redis_data = self.orgPersonIdentifier(json_data['query'], redis_data)
+        to_remove_city = json_data.get("remove_city_names",[])
+        person_name_list, company_name_dict, redis_data = self.orgPersonIdentifier(user_query, redis_data)
 
         print "Name extraction completed"
-        
+
         # if redis_data["fetched_data"]["key_people_dict"]:
         #     match_name_list = self.getMatchedNames(redis_data, user_query)
         #     if match_name_list:
         #         person_name_list = match_name_list
         #         company_name = redis_data['company_name']
 
-        print "Company List ==> ", company_name_list
+        print "To remove city ==>", to_remove_city
+        company_name_list = list(set(itertools.chain.from_iterable(company_name_dict.values())) - set(to_remove_city))
         results = []
         if person_name_list:
             results = self.person_finder_obj.getCompany( person_name_list[0] )
@@ -228,7 +240,7 @@ class TataChatClass(object):
                 redis_data["fetched_data"]["person_profile"] = {}
                 # person_name = redis_data['person_name']
                 # redis_data["classification"] = False
-                
+
                 if redis_data["fetched_data"]['key_people_dict'] and person_name:
                     match_name_list = self.getMatchedNames(redis_data, person_name)
                     if match_name_list:
@@ -250,7 +262,7 @@ class TataChatClass(object):
                 company_name = company_name_list[0]
             elif list(set(company_name.split()) - set(company_name_list)):
                 company_name = company_name_list[0]
-            
+
             get_comp_search_flag = True
             # if redis_data["company_dict"] and company_name:
             #     get_comp_search_flag = False
@@ -292,19 +304,19 @@ class TataChatClass(object):
                         redis_data["classifier_label"] = topic
                         break
         if redis_data["classifier_label"] != "people":
-            person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query, redis_data)
+            person_name_list, company_name_dict = self.org_obj.findOrgPrsn(user_query, redis_data)
         elif redis_data["classifier_label"] == "people":
             if matched_keyword:
-                user_query = user_query.replace(matched_keyword,"keyword")
-            person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query, redis_data)
+                user_query = user_query.replace(matched_keyword,"PEOPLESECTIONKEYWORD")
+            person_name_list, company_name_dict = self.org_obj.findOrgPrsn(user_query, redis_data)
 
         classifier_user_query = user_query
         if person_name_list and person_name_list[0]:
             classifier_user_query = classifier_user_query.replace(person_name_list[0], 'person')
-        if company_name_list and company_name_list[0]:
-            classifier_user_query = classifier_user_query.replace(company_name_list[0], 'company')
+        # if company_name_dict and company_name_list[0]:
+        #     classifier_user_query = classifier_user_query.replace(company_name_list[0], 'company')
         redis_data['classifier_user_query'] = classifier_user_query
-        return person_name_list, company_name_list, redis_data
+        return person_name_list, company_name_dict, redis_data
 
     def getCompaniesList(self, redis_data, json_data, company_names, data_for_processor):
         new_json_data = deepcopy(json_data)

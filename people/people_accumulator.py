@@ -16,7 +16,7 @@ class PeopleAccumulator():
 			
 		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
 		self.all_calls_data = {}
-		self.total_sources = 5
+		self.total_sources = 6
 		self.ttl = 80000
 		self.redis_key = "tata_people"
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -37,6 +37,7 @@ class PeopleAccumulator():
 			socket_id = data_dict["socket_id"]
 			source = data["source_name"]
 			print "Call Received For ::: ",source
+			
 			timestamp = data_dict["timestamp"]
 			unique_id = str(socket_id) + "_" + str(timestamp)
 			

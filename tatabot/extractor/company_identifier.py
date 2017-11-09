@@ -31,7 +31,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         self.cleaner_obj = Cleaner()
         self.city_comp_obj = CityCompResolution()
         self.lemmatizer = WordNetLemmatizer()
-        self.nlp = spacy.load('en_md')
+        self.nlp = spacy.load('en_md', entity=False)
         self.stopwords = set(stopwords.words('english'))
         self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]

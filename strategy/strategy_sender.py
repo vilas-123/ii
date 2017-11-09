@@ -139,11 +139,11 @@ class StrategySender():
                                  }
                 socketIO.emit('tata_strategy', {'strategy_data': strategy_data_dct, "sId" : data_dict["socket_id"]})
 
-            elif data_dict["channel"] not in ["SFB"] and any(data_changed):
+            elif data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
                 socketIO.emit('tata_strategy', {'strategy_data': {}, "sId" : data_dict["socket_id"]})
 
 
-            if data_dict["channel"] in ["SFB"] and any(data_changed):
+            if data_dict["channel"] in ["SFB","sfb_online"] and any(data_changed):
                 if "ppt_flag" in data_dict: #and not "dependency_flag" in data_dict:
                     bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
@@ -153,7 +153,8 @@ class StrategySender():
                         "replica_data": replica,
                         "company_id": company_id,
                         "tab_name": "strategy",
-                        "company_dict": data_dict["company_data"] }
+                        "company_dict": data_dict["company_data"],
+                        "channel" : data_dict["channel"]}
                     # socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
                     # del socketIOBot

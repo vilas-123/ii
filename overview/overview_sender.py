@@ -149,12 +149,13 @@ class OverviewSender(object):
                     "replica_data": replica_json,
                     "company_id": company_id,
                     "tab_name": "overview",
-                    "company_dict": company_dict }
+                    "company_dict": company_dict,
+                    "channel" :data_dict["channel"]}
 
 
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())) :
             
-            if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
+            if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
                 # return json.dumps(old_overview_json)
 
                 if "ppt_flag" in data_dict:
@@ -162,7 +163,7 @@ class OverviewSender(object):
                     if "person_ppt_call" in data_dict:
                         bot_data_dict["person_ppt_call"] = True
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
-            elif data_dict["channel"] not in ["SFB"] and any(data_changed):
+            elif data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
                
                 
                 print "data", json.dumps(old_overview_json, indent=3)
@@ -174,10 +175,10 @@ class OverviewSender(object):
                                                 "sId" : socket_id,
                                                 "company_id" : company_id})
 
-        elif data_dict["channel"] not in ["SFB"]:
+        elif data_dict["channel"] not in ["SFB","sfb_online"]:
             socketIO.emit('tata_overview', {"company_data" : {}, "sId" : socket_id,"company_id" : company_id})
 
-        if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
+        if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
             # return json.dumps(old_overview_json)
             # socketIOBot = SocketIO('localhost', 8054, transports=['websocket'])
             if "ppt_flag" in data_dict:

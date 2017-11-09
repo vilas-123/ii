@@ -77,6 +77,7 @@ class DBQuery(object):
                         url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                         print "started remote server ..."
                         # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
+                        url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                         client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
                         server_db = client[self.MONGO_DB]
                         server_db[self.collection].insert(data)
@@ -93,6 +94,7 @@ class DBQuery(object):
                         self.server.start()
                         url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                         print "started remote server ..."
+                        url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                         client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
                         # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
                         server_db = client[self.MONGO_DB]
@@ -157,9 +159,9 @@ class DBQuery(object):
                     self.server.start()
                     url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                     print "started remote server ..."
+                    url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                     # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
                     client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
-
                     print self.MONGO_DB
                     server_db = client[self.MONGO_DB]
                     cursor = server_db[self.collection].find({
@@ -217,6 +219,7 @@ class DBQuery(object):
                     self.server.start()
                     url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                     print "started remote server ..."
+                    url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
                     # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
                     client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
                     server_db = client[self.MONGO_DB]

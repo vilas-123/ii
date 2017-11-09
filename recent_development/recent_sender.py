@@ -154,10 +154,11 @@ class RecentDevSender(object):
                         "replica_data": replica_json,
                         "company_id": company_id,
                         "tab_name": "recent_development",
-                        "company_dict": company_dict }
+                        "company_dict": company_dict,
+                        "channel": channel}
 
             if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
-                if channel in ["SFB"]:
+                if channel in ["SFB","sfb_online"]:
                     # return json.dumps(recent_development)
                     if "ppt_flag" in data_dict:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
@@ -170,7 +171,7 @@ class RecentDevSender(object):
                                                             "sId" : socket_id,
                                                             "company_id": company_id})
 
-            elif channel not in ["SFB"] and any(data_changed):
+            elif channel not in ["SFB","sfb_online"] and any(data_changed):
                 socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id,"company_id": company_id})
             elif any(data_changed):
                 # return json.dumps(recent_development)

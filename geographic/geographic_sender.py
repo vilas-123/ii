@@ -161,10 +161,11 @@ class GeographicSender(object):
                          "tab_name" : "geographic",
                          "replica_data": replica_geo,
                          "company_id": company_id,
-                         "socket_id" : socket_id}
+                         "socket_id" : socket_id,
+                         "channel" : channel}
 
         if old_geo and any(len(val)>0 for k, val in old_geo.iteritems()) and any(data_changed):
-            if channel in ["SFB"]:
+            if channel in ["SFB","sfb_online"]:
                 # return json.dumps(geographic_presence)
 
                 if "ppt_flag" in data_dict:
@@ -179,7 +180,7 @@ class GeographicSender(object):
                                                         "sId" : socket_id,
                                                         "company_id": company_id})
 
-        elif channel not in ["SFB"] and any(data_changed):
+        elif channel not in ["SFB","sfb_online"] and any(data_changed):
             socketIO.emit('tata_geographic_presence', {'geographic_presence_data': {}, "sId" : socket_id,"company_id": company_id})
         elif  any(data_changed):
             # return json.dumps(geographic_presence)

@@ -123,7 +123,7 @@ class SWOTSender(object):
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
         if old_swot :
-            if data_dict["channel"] not in ["SFB"] and any(data_changed):
+            if data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
                 socketIO.emit('tata_swot', {'swot_data': {"company_data" : old_swot},
                             "replica" : {"company_data": replica_swot, "company_name" : company_name },
                             "company_name": company_name,
@@ -132,10 +132,10 @@ class SWOTSender(object):
                             "sId" : socket_id,
                             "company_id": company_id})
 
-        elif data_dict["channel"] not in ["SFB"] and any(data_changed):
+        elif data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
             socketIO.emit('tata_swot', {"company_data" : {}, "sId" : socket_id})
 
-        if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["swot","strategy"] and any(data_changed):
+        if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["swot","strategy"] and any(data_changed):
             if "ppt_flag" in data_dict:
                 bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
@@ -145,7 +145,8 @@ class SWOTSender(object):
                         "replica_data": replica_swot,
                         "company_id": company_id,
                         "tab_name": "swot",
-                        "company_dict": company_dict }
+                        "company_dict": company_dict,
+                        "channel" : data_dict["channel"]}
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
             # return json.dumps(old_swot)

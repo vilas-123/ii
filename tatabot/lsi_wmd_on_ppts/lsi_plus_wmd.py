@@ -441,6 +441,7 @@ class LsiWmd(Helper, Model):
 
     def finalRespGen(self, sharepoint_result_list, data):
         print "sharepoint_result_list", sharepoint_result_list
+        data["source_caller"] =  data["channel"]
         data["response_text"] = ""
         data["channel"] = "sharepoint"
         query =  data["query"]
@@ -456,7 +457,12 @@ class LsiWmd(Helper, Model):
             wo_extension = os.path.splitext(pdf_file)[0]
             wo_extension = wo_extension + ".pdf#page=" + str(result[1][0] + 1)
             limit -= 1
-            if result[0] != 0:
+            if data["source_caller"] in ["sfb_online"]:
+                if result[0] != 0:
+                    data["response_text"] += "\n\n" + result[1][1] + "\n\n" + result[3] + '\n\n'
+                else:
+                    data["response_text"] += "\n"+ result[1][1] + "\n\n"
+            elif result[0] != 0:
                 hyper_link = 'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="'+data_type+'"data_file="' + wo_extension + '">'+prop_file+'</a>'
                 data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
             else:

@@ -45,7 +45,8 @@ def callAlice(query, topic = "unknown"):
         result = job_request.result
     return result
 
-def geographyFeature(geography_json, query, comp_data, proactive_flag=False):
+def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_flag=False):
+    channel = addition_needs["channel"]
     company_name = comp_data[0]['company_name'].title()
     country_list = []
     count_dict = {}
@@ -75,7 +76,7 @@ def geographyFeature(geography_json, query, comp_data, proactive_flag=False):
                     cc = count_dict[c]
                     btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                 final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
-        if final_answer:
+        if final_answer and channel in ["SFB"]:
             final_answer = "Here is the geographical presence"
             attributes["attributes_data"]["inner_keys"].append("geography")
             attributes["json_type"] = "geography"
@@ -83,8 +84,8 @@ def geographyFeature(geography_json, query, comp_data, proactive_flag=False):
         print "Exception in geography feature", e, traceback.format_exc()
     return final_answer, attributes, country_list
 
-def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
-
+def swotFeature(swot_json, user_query, comp_data, addition_needs,proactive_flag=False):
+    channel = addition_needs["channel"]
     all_keys = []
     result = []
     catched_keywords = []
@@ -117,9 +118,6 @@ def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
         found_inner_keys = list(set(found_keys)-set(outer_keys))
 
         if len(found_outer_keys)>0:
-
-
-
             if "swot" in swot_json:
                 catched_keywords.append("swot")
                 for heading in ["strengths", "weaknesses", "opportunities", "threats"]:
@@ -132,9 +130,10 @@ def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
                         result.extend(output)
 
                 resp_data = "<br>".join(result)
-                if resp_data:
+                if resp_data and channel in ["SFB"]:
                     attributes["attributes_data"]["inner_keys"] = ["strengths", "weaknesses", "opportunities", "threats"]
                     resp = "Here is the SWOT information"
+                elif resp_data and channel in ["sfb_online"]: resp = resp_data
                 return resp, attributes, catched_keywords
             else:
                 output = []
@@ -157,10 +156,11 @@ def swotFeature(swot_json, user_query, comp_data, proactive_flag=False):
                     output.insert(0,init_string)
                     result.extend(output)
             resp_data = "<br>".join(result)
-            if resp_data:
+            if resp_data and channel in ["SFB"]:
                 attributes["attributes_data"]["inner_keys"] = found_inner_keys
                 fetched_keys = ", ".join(found_inner_keys) if found_inner_keys else ""
                 resp = "Here are the {}".format(fetched_keys) if fetched_keys else ""
+            elif resp_data and channel in ["sfb_online"]: resp = resp_data
             return resp, attributes, catched_keywords
 
     except Exception as e:
@@ -230,7 +230,7 @@ def getCurrentQuareter():
 
 
 
-def financeFeature(finance_json, user_query, comp_data, proactive_flag=False):
+def financeFeature(finance_json, user_query, comp_data,addition_needs,proactive_flag=False):
     response_text = ""
     company_name = ""
     # print finance_json
@@ -796,8 +796,7 @@ def ictExtractor(ict_json, query, comp_data, ctype, proactive_flag):
 
     return response_text, attributes, catched_keywords
 
-def ictFeature(ict_json, query, comp_data, proactive_flag=False):
-
+def ictFeature(ict_json, query, comp_data,addition_needs, proactive_flag=False):
         if re.findall(r"(country wise|nation wise|region wise)", query):
                 catched_keywords = []
                 response_text = ""
@@ -821,7 +820,7 @@ def ictFeature(ict_json, query, comp_data, proactive_flag=False):
 
 
 
-def peopleFeature(people_json, user_query, comp_data, person_name_in_query = ""):
+def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "",addition_needs = {}):
     with open("tatabot/helper/syn2.json", "r") as fr:
         desg_syn = json.load(fr)
     conj_list = ["&","and",","]
@@ -978,10 +977,10 @@ def subsidiaryfeature(subsidiary,sequence,steps,lenght):
     return sequence
 
 
-def overviewFeature(overview_json, user_query, comp_data, proactive_flag= False):
+def overviewFeature(overview_json, user_query, comp_data,addition_needs,proactive_flag= False):
 
     inner_key  = []
-
+    channel = addition_needs["channel"]
     response_text = ""
     print "call to overview feature :::"
     company_name = comp_data[0].get("company_name", "")
@@ -1025,16 +1024,16 @@ def overviewFeature(overview_json, user_query, comp_data, proactive_flag= False)
             if isinstance(data_string, int):
                 data_string = str(data_string)
             ptrn_dct["description"] = overviewResp(company_name, "description", data_string)
-
-    response_text = ""
-    if "description" in ptrn_dct:
-        del ptrn_dct["description"]
-        inner_key.append("description")
-        response_text = "Here is the description"
-    elif "subsidiary" in ptrn_dct:
-        del ptrn_dct["subsidiary"]
-        inner_key.append("subsidiary")
-        response_text = "These are the subsidiaries"
+    if channel in ["SFB"]:
+        response_text = ""
+        if "description" in ptrn_dct:
+            del ptrn_dct["description"]
+            inner_key.append("description")
+            response_text = "Here is the description"
+        elif "subsidiary" in ptrn_dct:
+            del ptrn_dct["subsidiary"]
+            inner_key.append("subsidiary")
+            response_text = "These are the subsidiaries"
 
     for pkey, p in ptrn_dct.items():
         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
@@ -1097,8 +1096,8 @@ def strategyResp(word):
     return resp_prefix
 
 
-def strategyFeature(strategy_data, query , comp_data, proactive_flag=False):
-
+def strategyFeature(strategy_data, query , comp_data,addition_needs,proactive_flag=False):
+    channel = addition_needs["channel"]
     response_text = ""
     catched_keywords = []
     attributes = {
@@ -1111,23 +1110,23 @@ def strategyFeature(strategy_data, query , comp_data, proactive_flag=False):
         strategy_list = strategy_data.get("data", [])
         strategy_obj = StrategyFeatureExtractor()
         response_text, catched_keywords  = strategy_obj.fetch_feature(strategy_list, query)
-        if strategy_list and response_text:
+        if strategy_list and response_text and channel in ["SFB"]:
             response_text = "Here is the Strategy"
             attributes["attributes_data"]["inner_keys"] = catched_keywords
-        # if response_text:
-            # response_and_query_token = response_text.split(">>>")
-            # strategy_response = response_and_query_token[0]
-            # query_token = response_and_query_token[1].split("$$")
-            # modi_query_token = [data for data in query_token if data != "strategi"]
-            # if len(modi_query_token)>1:
-            #     pattern_to_ask = "GENERAL"
-            # elif "onlystrategy" in modi_query_token:
-            #     pattern_to_ask = "STRATEGI"
-            # else:
-            #     pattern_to_ask = modi_query_token[0].upper()
+        elif response_text and channel in ["sfb_online"]:
+            response_and_query_token = response_text.split(">>>")
+            strategy_response = response_and_query_token[0]
+            query_token = response_and_query_token[1].split("$$")
+            modi_query_token = [data for data in query_token if data != "strategi"]
+            if len(modi_query_token)>1:
+                pattern_to_ask = "GENERAL"
+            elif "onlystrategy" in modi_query_token:
+                pattern_to_ask = "STRATEGI"
+            else:
+                pattern_to_ask = modi_query_token[0].upper()
 
-            # response_text = callAlice(pattern_to_ask, topic = "STRATEGY") + strategy_response
-            # response_text = strategyResp(pattern_to_ask) + strategy_response
+            response_text = callAlice(pattern_to_ask, topic = "STRATEGY") + strategy_response
+            response_text = strategyResp(pattern_to_ask) + strategy_response
         # else:
         #     response_text = "Sorry we don't have infomation for strategy"
     except Exception as e:
@@ -1144,8 +1143,8 @@ def modifyRecentDevKey(recent_dev_json):
     for to_be_change in filter(lambda x: not x.isdigit(), recent_dev_json.keys()):recent_dev_json[str(datetime.now().year)] = recent_dev_json.pop(to_be_change)
     return recent_dev_json
 
-def recentDevFeatures(recent_json, user_query, comp_data, proactive_flag=False):
-
+def recentDevFeatures(recent_json, user_query, comp_data,addition_needs,proactive_flag=False):
+    channel = addition_needs["channel"]
     original_json = deepcopy(recent_json)
     recent_dev_json = deepcopy(recent_json)
     response_text = ""
@@ -1228,10 +1227,11 @@ def recentDevFeatures(recent_json, user_query, comp_data, proactive_flag=False):
             "inner_keys": attr_inner_key
         }
     }
-    if attr_inner_key == ["recent_development"] and response_text:
-        response_text = "These are the recent developments"
-    elif attr_inner_key == ["intent_data"] and response_text:
-        response_text = "These are the focus areas of the company"
+    if channel in ["SFB"]:
+        if attr_inner_key == ["recent_development"] and response_text:
+            response_text = "These are the recent developments"
+        elif attr_inner_key == ["intent_data"] and response_text:
+            response_text = "These are the focus areas of the company"
 
     return response_text,attributes, returnvalue
 
@@ -1393,7 +1393,9 @@ def getFlattenDict(result_json):
     return new_people_json, dept_wise_people_json
 
 
-def personQueries(result_json, redis_data, user_query, session_id):
+def personQueries(result_json, redis_data, user_query, session_id,addition_needs):
+    print "result_json, redis_data, user_query, session_id"
+    channel = addition_needs["channel"]
     with open("tatabot/helper/key_people_variations.json", "r") as fr:
         key_people_queries = json.load(fr)
     response_text = ""
@@ -1454,7 +1456,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
                         response_text += name_html+break_html+title_html+ btn_html+ break_html
                         html_resp_right += name_html_right + title_html_right + btn_html_right
                 html_resp_right += "</div>"
-                if response_text:
+                if response_text and channel in ["SFB"]:
                     response_text = "These are region wise key people"
                     result_json["key_people_html_response"] = html_resp_right
 
@@ -1499,7 +1501,7 @@ def personQueries(result_json, redis_data, user_query, session_id):
                                 response_text +=  name_html+break_html+title_html+ btn_html+ break_html
                                 html_resp_right += name_html_right + title_html_right + "</li>" + btn_html_right
                 html_resp_right += "</div>"
-                if response_text:
+                if response_text and channel in ["SFB"]:
                     response_text = "These are the key people"
                     result_json["key_people_html_response"] = html_resp_right
 
@@ -1608,7 +1610,8 @@ def vendorPattern(vendor, cat_index, asked_attributes):
         sequence = "<br>&nbsp;&nbsp;".join([ each["vendor_name"] + "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + " <br>&nbsp;&nbsp;&nbsp;&nbsp;".join(feedbackPattern(each["product_list"],cat_index,vendor_index)) for vendor_index,each in enumerate(vendor) if each["vendor_name"]])
         return sequence
 
-def vendorFeature(vendor_data, user_query, comp_data, proactive_flag=False):
+def vendorFeature(vendor_data, user_query, comp_data,addition_needs,proactive_flag=False):
+    channel = addition_needs["channel"]
     user_query = re.sub(r" +", " ", user_query)
     vendor_json = []
     if "company_data" in vendor_data and vendor_data["company_data"]:
@@ -1645,7 +1648,7 @@ def vendorFeature(vendor_data, user_query, comp_data, proactive_flag=False):
             "inner_keys": []
         }
     }
-    if sequence:
+    if sequence and channel in ["SFB"]:
         if asked_attributes == "product_list":
             sequence = "These are the vendor's product list"
         elif asked_attributes == "vendors_name_list":

@@ -554,85 +554,85 @@ class Finalizer(object):
                 os.rmdir(ppt_path)
         return found_ppt, ppt_name
 
-    def testing(self,json_data, data, company_name_list):
-        with open("Accenture/query_list_with_company.json") as fr:
-            query_dict = json.load(fr)
-        with open("Accenture/queries_31Oct.json") as fr1:
-            query_dict_31Oct = json.load(fr1)
-        query_dict.update(query_dict_31Oct)
-        selected_comp =  [i["company_name"] for i in data.get("company_dict","")]
-        pattern = r'\b'+r"\b|\b".join(company_name_list)+r'\b'
-        print pattern
-        matched_comp_list =  [res["company_name"] for res in data.get("searched_company",[]) if re.search(pattern,res["company_name"])]
-        query_comp = query_dict[json_data["query"]]
-        org_query_comp = deepcopy(query_comp)
-        if matched_comp_list and query_comp:
-            for company in matched_comp_list:
-                # if query_comp:
-                query_comp = [i.split()[0].strip().lower() for i in query_comp if i.split()]
-                # if re.findall(r'\b' + '|'.join(query_comp) + r'\b',company):
-                company = company.lower().strip()
-                if company.startswith(tuple(query_comp)):
-                    result_value = "correct"
-                    break
-            if not result_value:
-                result_value = "wrong"
-                # else:
-                #     result_value = "bad-catch"
-        elif matched_comp_list and not query_comp:
-            result_value = "bad-catch"
-        elif query_comp and not matched_comp_list:
-            result_value = "missed"
-        else:
-            result_value = "correct"
-        if not company_name_list:
-            if query_comp:
-                result_value = "missed"
-            else:
-                result_value = "correct"
-        matched_data_without_filter = [i["company_name"] for i in data.get("searched_company",[]) ]
-        print json.dumps(matched_comp_list,indent=4)
-        result_dict = {
-            "query": json_data['query'],
-            "company": org_query_comp,
-            "matched_data": matched_comp_list,
-            "matched_data_without_filter": matched_data_without_filter,
-            "same_matched_list": len(matched_data_without_filter) == len(matched_comp_list),
-            "diff_matched_list": list(set(matched_data_without_filter) - set(matched_comp_list)),
-            "selected_comp": selected_comp,
-            "result_value": result_value
-            }
-        result_dict, removed_options = self.checkCityComp(json_data, result_dict)
-        print "===>", result_dict.get("asked_question",False), removed_options
-        # print json.dumps(result_dict, indent=4)
-        self.testing_collection.insert(result_dict)
-        self.ref_dict[result_dict["result_value"]] += 1
-        print json.dumps(self.ref_dict, indent=4)
+    # def testing(self,json_data, data, company_name_list):
+    #     with open("Accenture/query_list_with_company.json") as fr:
+    #         query_dict = json.load(fr)
+    #     with open("Accenture/queries_31Oct.json") as fr1:
+    #         query_dict_31Oct = json.load(fr1)
+    #     query_dict.update(query_dict_31Oct)
+    #     selected_comp =  [i["company_name"] for i in data.get("company_dict","")]
+    #     pattern = r'\b'+r"\b|\b".join(company_name_list)+r'\b'
+    #     print pattern
+    #     matched_comp_list =  [res["company_name"] for res in data.get("searched_company",[]) if re.search(pattern,res["company_name"])]
+    #     query_comp = query_dict[json_data["query"]]
+    #     org_query_comp = deepcopy(query_comp)
+    #     if matched_comp_list and query_comp:
+    #         for company in matched_comp_list:
+    #             # if query_comp:
+    #             query_comp = [i.split()[0].strip().lower() for i in query_comp if i.split()]
+    #             # if re.findall(r'\b' + '|'.join(query_comp) + r'\b',company):
+    #             company = company.lower().strip()
+    #             if company.startswith(tuple(query_comp)):
+    #                 result_value = "correct"
+    #                 break
+    #         if not result_value:
+    #             result_value = "wrong"
+    #             # else:
+    #             #     result_value = "bad-catch"
+    #     elif matched_comp_list and not query_comp:
+    #         result_value = "bad-catch"
+    #     elif query_comp and not matched_comp_list:
+    #         result_value = "missed"
+    #     else:
+    #         result_value = "correct"
+    #     if not company_name_list:
+    #         if query_comp:
+    #             result_value = "missed"
+    #         else:
+    #             result_value = "correct"
+    #     matched_data_without_filter = [i["company_name"] for i in data.get("searched_company",[]) ]
+    #     print json.dumps(matched_comp_list,indent=4)
+    #     result_dict = {
+    #         "query": json_data['query'],
+    #         "company": org_query_comp,
+    #         "matched_data": matched_comp_list,
+    #         "matched_data_without_filter": matched_data_without_filter,
+    #         "same_matched_list": len(matched_data_without_filter) == len(matched_comp_list),
+    #         "diff_matched_list": list(set(matched_data_without_filter) - set(matched_comp_list)),
+    #         "selected_comp": selected_comp,
+    #         "result_value": result_value
+    #         }
+    #     result_dict, removed_options = self.checkCityComp(json_data, result_dict)
+    #     print "===>", result_dict.get("asked_question",False), removed_options
+    #     # print json.dumps(result_dict, indent=4)
+    #     self.testing_collection.insert(result_dict)
+    #     self.ref_dict[result_dict["result_value"]] += 1
+    #     print json.dumps(self.ref_dict, indent=4)
+    # 
+    #     # with open("query_result.json","r") as fr:
+    #     #     query_res_log = json.load(fr)
+    #     # query_res_log.append(result_dict)
+    #     # with open("query_result.json","w") as fw:
+    #     #     json.dump(query_res_log, fw, indent=4)
+    #     print "---------"*15
 
-        # with open("query_result.json","r") as fr:
-        #     query_res_log = json.load(fr)
-        # query_res_log.append(result_dict)
-        # with open("query_result.json","w") as fw:
-        #     json.dump(query_res_log, fw, indent=4)
-        print "---------"*15
-
-    def checkCityComp(self, json_data, response):
-        with open("tatabot/helper/big_population_cities.json") as fr:
-            big_cities = json.load(fr)
-        mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        db = mongo_obj["tata_company_data"]
-        city_comp_collection = db["tata_comp_city_resolution"]
-        removed_options = []
-        common_city_comp = list(set(json_data['company_name']).intersection(big_cities))
-        print "common_city_comp ==>", common_city_comp
-        if common_city_comp and len(common_city_comp) == 1:
-            common_entity = common_city_comp[0].strip().lower()
-            matched_document = city_comp_collection.find_one({"name":common_entity})
-            if not matched_document:
-                response["asked_question"] = True
-            elif matched_document["city"]:
-                removed_options = [i for i in json_data["searched_results"] if i["search_term"].strip().lower() != common_entity]
-        return response, removed_options
+    # def checkCityComp(self, json_data, response):
+    #     with open("tatabot/helper/big_population_cities.json") as fr:
+    #         big_cities = json.load(fr)
+    #     mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+    #     db = mongo_obj["tata_company_data"]
+    #     city_comp_collection = db["tata_comp_city_resolution"]
+    #     removed_options = []
+    #     common_city_comp = list(set(json_data['company_name']).intersection(big_cities))
+    #     print "common_city_comp ==>", common_city_comp
+    #     if common_city_comp and len(common_city_comp) == 1:
+    #         common_entity = common_city_comp[0].strip().lower()
+    #         matched_document = city_comp_collection.find_one({"name":common_entity})
+    #         if not matched_document:
+    #             response["asked_question"] = True
+    #         elif matched_document["city"]:
+    #             removed_options = [i for i in json_data["searched_results"] if i["search_term"].strip().lower() != common_entity]
+    #     return response, removed_options
 
 if __name__ == '__main__':
     obj = Finalizer()

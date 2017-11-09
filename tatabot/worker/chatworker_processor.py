@@ -128,7 +128,8 @@ class TataChatProcessor(object):
             self.checkLoginObj()
             if comp_search_flag:
                 # all_options = json.loads(self.redis_obj_comp_list.get(json_data["uId"]))
-                all_options = self.sortCompanyOptions(json_data.get("searched_results"), redis_data['resolved_company_names'])
+                all_options = json_data.get("searched_results",[])
+                # all_options = self.sortCompanyOptions(json_data.get("searched_results",[]), redis_data['resolved_company_names'])
                 response, redis_data, removed_options = self.city_comp_obj.checkCityComp(json_data, response, redis_data)
                 # all_options
                 print "Tata Worker: ==>", len(all_options)
@@ -837,24 +838,23 @@ class TataChatProcessor(object):
         response["data_json"] = data_json
         return response
 
-    def sortCompanyOptions(self, comp_options, resolved_comp_name):
-        all_options_names = []
-        comp_options = []
-        comp_options = {comp_dict['id']:comp_dict for comp_dict in comp_options}.values()
-        for each_comp in resolved_comp_name:
-            current_comp_options = [each["company_name"] for each in comp_options if each["search_term"] == each_comp]
-            print "COMPANY: ", each_comp, len(current_comp_options)
-            startswith_comp = [ i for i in current_comp_options if re.search(r'^\b'+each_comp+r'\b', i)]
-            startswith_comp.sort()
-            print "\tstartswith_comp: ", len(startswith_comp)
-            other_comp = list(set(current_comp_options) - set(startswith_comp))
-            other_comp.sort()
-            print "\tother_comp: ", len(other_comp)
-            all_options_names.extend(startswith_comp + other_comp)
-        all_options = []
-        for company_name in all_options_names:
-            all_options.extend(filter(lambda x: x["company_name"] == company_name, comp_options))
-        return all_options
+    # def sortCompanyOptions(self, comp_options, resolved_comp_name):
+    #     all_options_names = []
+    #     comp_options = {comp_dict['id']:comp_dict for comp_dict in comp_options}.values()
+    #     for each_comp in resolved_comp_name:
+    #         current_comp_options = [each["company_name"] for each in comp_options if each["search_term"] == each_comp]
+    #         print "COMPANY: ", each_comp, len(current_comp_options)
+    #         startswith_comp = [ i for i in current_comp_options if re.search(r'^\b'+each_comp+r'\b', i)]
+    #         startswith_comp.sort()
+    #         print "\tstartswith_comp: ", len(startswith_comp)
+    #         other_comp = list(set(current_comp_options) - set(startswith_comp))
+    #         other_comp.sort()
+    #         print "\tother_comp: ", len(other_comp)
+    #         all_options_names.extend(startswith_comp + other_comp)
+    #     all_options = []
+    #     for company_name in all_options_names:
+    #         all_options.extend(filter(lambda x: x["company_name"] == company_name, comp_options))
+    #     return all_options
 
     # def companyNameMatcher(self, searched_name, fetched_name):
     #     matched_flag = False

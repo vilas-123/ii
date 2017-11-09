@@ -442,6 +442,7 @@ $(document).on('click','.like-btn1 a',function(e){
                     $('.alert-success2').fadeIn("slow");
                     setTimeout(function(){
                       $('.alert-success2').hide();
+                      $('#overall_feedbackModal').modal('toggle');
                     }, 1500);
                     console.log("++++____",data);
                 }        

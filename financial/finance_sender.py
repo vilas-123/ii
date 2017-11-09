@@ -193,7 +193,8 @@ class PriorityCallandCheck(object):
                         "tab_name": "finance",
                         "replica_data": "",
                         "company_id": "",
-                        "company_dict": data_dict["company_data"]}
+                        "company_dict": data_dict["company_data"],
+                        "channel" : data_dict["channel"] }
 
 
             # data_dict = data_dict[data_dict["unique_id"]]
@@ -417,7 +418,7 @@ class PriorityCallandCheck(object):
                     dataToSend["source_name"] = ", ".join(merged_with_changed_keys_text["source_name"])
                     dataToSend["crawled_timestamp"] = merged_with_changed_keys_text["crawled_timestamp"]
                     #print "replica :: ", replica
-                    if data_dict["channel"] in ["SFB"]:
+                    if data_dict["channel"] in ["SFB","sfb_online"]:
                         # return json.dumps(dataToSend_ppt)
 
                             bot_data_dict["data"] = dataToSend_ppt
@@ -469,7 +470,7 @@ class PriorityCallandCheck(object):
                         dataToSend["company_data"]["company_id"] = company_id
                         dataToSend["source_name"] = ", ".join(data["source_name"])
                         dataToSend["crawled_timestamp"] = data["crawled_timestamp"]
-                        if data_dict["channel"] in ["SFB"]:
+                        if data_dict["channel"] in ["SFB","sfb_online"]:
                             # return json.dumps(dataToSend_ppt)
                             if "ppt_flag" in data_dict:
                                 bot_data_dict["data"] = dataToSend_ppt
@@ -490,7 +491,7 @@ class PriorityCallandCheck(object):
                             print "Socket Emitted"
                 elif not data_dict["recrawling"]:
                     print "if nothing"
-                    if data_dict["channel"] in ["SFB"]:
+                    if data_dict["channel"] in ["SFB","sfb_online"]:
                         # return json.dumps(dataToSend_ppt)
                         if "ppt_flag" in data_dict:
 

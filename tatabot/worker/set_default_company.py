@@ -6,10 +6,10 @@ import traceback
 from pymongo import MongoClient
 
 class SetDefaultCompany(object):
-    
+
     def __init__(self):
         pass
-    
+
     # remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options
     #to filter out companies name when user clicks the "Not this company" button
 
@@ -38,7 +38,7 @@ class SetDefaultCompany(object):
     def createNgrams(self, splitted_data, n):
         z = (itertools.islice(splitted_data, i, None) for i in range(n))
         return zip(*z)
-    
+
     def matchedCompanyByGrams(self, all_options, user_query_list, n):
         matched_comp = []
         for user_query in user_query_list:
@@ -52,10 +52,12 @@ class SetDefaultCompany(object):
                 if set(query_ngrams) & set(company_ngrams):
                     matched_comp.append(each_company)
                     break
-        print matched_comp
+            if matched_comp:
+                break
+        print "matchedCompanyBy "+str(n)+" Grams:\n",matched_comp
         return matched_comp
-    
-    
+
+
     def getBestCompanyMatch(self, all_options, user_query):
         matched_company = []
         matched_company = self.matchedCompanyByGrams(all_options, user_query,3)
@@ -76,9 +78,9 @@ class SetDefaultCompany(object):
         except Exception, e:
             print "Error in getCompanySuggestions:\n", traceback.format_exc()
         return suggested_company
-    
-    
-    
+
+
+
     def saveCompanySuggestions(self, company_names, company_suggestion, update = False):
         try:
             mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")

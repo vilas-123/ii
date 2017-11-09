@@ -13,7 +13,7 @@ from nltk import word_tokenize
 # from tatabot.extractor.company_identifier import CompanyIdentifier
 
 class PersonFinder():
-	
+
 	def __init__(self, comp_identifier_obj):
 		with open("tatabot/helper/key_ppl_comp.json", "r") as fr:
 			self.celebrities = json.load(fr)
@@ -22,9 +22,11 @@ class PersonFinder():
 		self.lemmatizer = WordNetLemmatizer()
 		self.manyStopWords = many_stop_words.get_stop_words()
 		self.nltk_stopwords = stopwords.words('english')
+		self.modified_stopwords = [stopword for stopword in self.nltk_stopwords if len(stopword)>1]
 		list(self.manyStopWords).extend(self.nltk_stopwords)
+
 		# self.exclude_nouns = CompanyIdentifier().exclude_nouns
-		self.exclude_nouns = comp_identifier_obj.exclude_nouns
+		self.exclude_nouns = comp_identifier_obj.blacklist
 		self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 		self.mongo_db = self.mongo_client["tata_comm"]
 		self.billionaires_db = self.mongo_client["tata_company_data"]
@@ -48,18 +50,18 @@ class PersonFinder():
 		print "inside getPersonName"
 		query = re.sub(r'\s+',' ',query.lower().strip())
 		person_name = ""
-		company_name = ""
+		company_name = []
 		try:
 			if redis_data.get("current_comp_found",[]):
-				company_name = redis_data["current_comp_found"][0]
+				company_name.extend(redis_data["current_comp_found"])
 			if not company_name and redis_data.get("company_dict",[]):
-				company_name = redis_data["company_dict"][0]["company_name"]
+				company_name.append(redis_data["company_dict"][0]["company_name"])
 			print "\tCompany Name: ", company_name
-				
+
 			cleaned_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',query.strip().lower()))
 			splitted_query = [re.escape(i.lower()) for i in query.split()]
-			
-			query_tokens = [i.strip() for i in re.split(r'\b(' + "|".join(self.nltk_stopwords)+r')\b',query) if len(i.split())>1 and i.strip() not in self.nltk_stopwords]
+
+			query_tokens = [i.strip() for i in re.split(r'\b(' + "|".join(self.modified_stopwords)+r')\b',query) if len(i.split())>1 and i.strip() not in self.modified_stopwords]
 			query_grams = list(chain.from_iterable([self.getQueryGrams(substring,2,len(substring.split())) for substring in query_tokens]))
 			print "\tperson query grams: ", query_grams
 
@@ -69,14 +71,15 @@ class PersonFinder():
 				person_name = self.matchPersonName(key_ppl_names, query_grams, cleaned_query)
 
 			if query_grams and not person_name and company_name:
-				current_comp_people = self.people_collection.find({"company":{"$regex": company_name, "$options":"i"}},{"name":1})
+				regex_pattern = "|".join(company_name)
+				current_comp_people = self.people_collection.find({"company":{"$regex": regex_pattern, "$options":"i"}},{"name":1})
 				person_name = self.matchPersonName(current_comp_people, query_grams, cleaned_query)
-					
+
 			if query_grams and not person_name:
 				billionaires_cursor = self.billionaires_collection.find({"name":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
 				people_cursor = self.people_collection.find({"name":{"$regex":"\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
 				person_name = self.matchPersonName(chain(billionaires_cursor, people_cursor), query_grams, cleaned_query)
-			
+
 			if not person_name:
 				key_peoples = [ each.lower().strip() for each in self.key_people_list if each.strip()]
 				celebrities = [ each["name"].lower().strip() for each in self.celebrities if "name" in each and each["name"].strip() ]
@@ -110,15 +113,15 @@ class PersonFinder():
 
 		sorted_check_names_list = names_to_check.keys()
 		sorted_check_names_list.sort(key=lambda x:len(x.split()), reverse= True)
-		
+
 		for db_name in sorted_check_names_list:
 			for each_gram in query_grams:
-				if set(each_gram.split()) <= set(db_name.split()):
+				if set(each_gram.split()) <= set(db_name.split()) and db_name.startswith(each_gram.split()[0]):
 					person_name = names_to_check[db_name]
 					break
 			if person_name:
 				break
-					
+
 		# for db_name in sorted_check_names_list:
 		# 	if db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',query):
 		# 		person_name = names_to_check[db_name]
@@ -130,7 +133,7 @@ class PersonFinder():
 		# query_without_stopwords = " ".join([word for word in cleaned_query.split() if word not in self.manyStopWords])
 		if not person_name and sorted_check_names_list:
 			# query_grams = self.getGrams(query_without_stopwords, 2, len(sorted_check_names_list[0]))
-			for db_name in sorted_check_names_list: 
+			for db_name in sorted_check_names_list:
 				for gram in query_grams:
 					# "a" is added because it doesn't match by word boundry
 					partial_token_sort_ratio = similarity_ratio(gram, db_name)
@@ -189,7 +192,7 @@ class PersonFinder():
 				cursor = self.billionaires_collection.find({"name" : {'$regex': '^'+ person_name + '$',"$options":'i'}}, {"company":1,"name":1})
 				count = cursor.count()
 				if not count:
-					cursor = self.billionaires_collection.find({"name" : person_name }, {"company":1, "name":1})	
+					cursor = self.billionaires_collection.find({"name" : person_name }, {"company":1, "name":1})
 				search_res = [ { "db_name": each["name"].lower().strip(), "db_company": each["company"]} for each in cursor if each["company"].strip() ]
 			if search_res:
 				special_person_flag = True
@@ -230,7 +233,7 @@ class PersonFinder():
 		for i in range(min_g, (max_g+ 1)):
 			ngrams_list = self.find_ngrams(query.split(), i)
 			for _tuple in ngrams_list:
-				if _tuple and _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:               
+				if _tuple and _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:
 					filter_gram_list.append(" ".join(_tuple))
 		filter_gram_list = list(set(sorted(filter_gram_list)))
 		filter_gram_list.sort(key=lambda x:len(x.split()), reverse= True)
@@ -242,7 +245,7 @@ class PersonFinder():
 		for i in range(min_g, (max_g+ 1)):
 			ngrams_list = self.find_ngrams(query.split(), i)
 			for _tuple in ngrams_list:
-				# if _tuple and _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:               
+				# if _tuple and _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:
 				filter_gram_list.append(" ".join(_tuple))
 		filter_gram_list = list(set(sorted(filter_gram_list)))
 		filter_gram_list.sort(key=lambda x:len(x.split()), reverse= True)

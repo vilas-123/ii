@@ -61,14 +61,16 @@ class SWOTReceiver(object):
         except Exception as e:
             print "Exception in swot receiver", e
         if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
-            data_dict_sender = deepcopy(data_dict)
-            data_dict_sender["crawler_status"] = True
-            data_dict_sender["source_name"] = "swot"
-            self.gm_client.submit_job(str(self.worker_names["swot_kable"]), json.dumps(data_dict), background= True)
+            data_dict_crawler = deepcopy(data_dict)
+            data_dict_crawler["platform_redis_data"] = {}
+            data_dict_crawler["crawler_status"] = True
+            data_dict_crawler["source_name"] = "swot"
+            data_dict_crawler["platform_redis_data"] = {}
+            self.gm_client.submit_job(str(self.worker_names["swot_kable"]), json.dumps(data_dict_crawler), background= True)
             print ":::-----CALL TO CRAWLER------::::"
-            self.gm_client.submit_job(str(self.worker_names["strategy_annual_report_crawl"]), json.dumps(data_dict_sender), background= True)
+            self.gm_client.submit_job(str(self.worker_names["strategy_annual_report_crawl"]), json.dumps(data_dict_crawler), background= True)
             print ":::-----CALL TO STRATEGY PRE ACCUMULATOR------::::"
-            self.gm_client.submit_job(str(self.worker_names["swot_mbaskool"]), json.dumps(data_dict_sender), background= True)
+            self.gm_client.submit_job(str(self.worker_names["swot_mbaskool"]), json.dumps(data_dict_crawler), background= True)
             
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
             data_dict_sender = deepcopy(data_dict)

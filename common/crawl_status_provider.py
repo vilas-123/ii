@@ -22,7 +22,6 @@ def retreiveCrawlStatus( record, source, tab_name):
     try:
         if last_crawled_time:
             last_crawled_time = repr(float(str(last_crawled_time)))
-
             last_crawled_time = last_crawled_time.split(".")[0]
 
             if len(last_crawled_time)>10:
@@ -36,6 +35,7 @@ def retreiveCrawlStatus( record, source, tab_name):
             crawl_status = True
     except Exception as e:
         print "Exception in Crawl status", traceback.format_exc()
+        crawl_status = True
     return crawl_status
 
 

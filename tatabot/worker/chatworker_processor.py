@@ -340,6 +340,7 @@ class TataChatProcessor(object):
     def handleClassifiedQuery(self, user_query, json_data, redis_data):
         response_text = ""
         classifier_label = redis_data["classifier_label"]
+        channel = json_data["channel"]
         if not classifier_label and not self.checkWho(user_query):
             classifier_label_list = self.classifyQuery(redis_data, user_query)
             if len(classifier_label_list)>1:
@@ -358,7 +359,7 @@ class TataChatProcessor(object):
                         "req_obj_discover" : pickle.dumps(self.req_obj_discover),
                         "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
                         "socket_id" : json_data["uId"],
-                        "channel":"SFB", "classifier":classifier_label, "timestamp" : json_data["timestamp"],
+                        "channel":channel, "classifier":classifier_label, "timestamp" : json_data["timestamp"],
                         "query" : user_query,
                         "ppt_flag": True
 
@@ -378,7 +379,7 @@ class TataChatProcessor(object):
             #         summary_response = self.req_obj_kable.get(summary_link, proxies = self.proxy_dict).json()
             #
             #     data_to_send = { "kable_source": kable_source ,"summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : json_data["uId"],
-            #                   "company_dict" : comp_data,  "channel": "SFB", "req_obj_dict" : data_to_send,"timestamp" : json_data["timestamp"]}
+            #                   "company_dict" : comp_data,  "channel": channel, "req_obj_dict" : data_to_send,"timestamp" : json_data["timestamp"]}
 
             response_text, redis_data = self.callWorker(classifier_label, data_to_send, user_query, redis_data)
 
@@ -395,6 +396,7 @@ class TataChatProcessor(object):
         response_text = ""
         comp_data = redis_data["company_dict"]
         company_id = ""
+        addition_needs = {"channel" : data_to_send["channel"]}
         if comp_data: company_id = comp_data[0]["id"]
     
         platform_cache = self.cache_obj.getTabData(classifier_label, company_id)
@@ -416,9 +418,8 @@ class TataChatProcessor(object):
             
             if classifier_label == "geographic":
                 redis_data["query_details"]["data_json"] = addCountryLatLong(data)
-
-            response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data)
-            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, "", redis_data)
+            response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
+            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, "", redis_data,addition_needs)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:
             try:
@@ -482,6 +483,7 @@ class TataChatProcessor(object):
         return person_info
 
     def handleReport(self, json_data, redis_data):
+        channel = json_data["channel"]
         if redis_data["query_context"]:
             query = redis_data["query_context"]
         else:
@@ -494,7 +496,7 @@ class TataChatProcessor(object):
             "company_data" : comp_data,
             "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
             "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
-            "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
+            "channel": channel, "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
             }
         if not self.personReport( query, person_name, company_name):
             comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
@@ -506,7 +508,7 @@ class TataChatProcessor(object):
                             "req_obj_discover" : pickle.dumps(self.req_obj_discover),
                             "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
                             "socket_id" : json_data["uId"],
-                            "channel": "SFB", "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
+                            "channel": channel, "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
             }
             # if flag:
             #     mod_company_id = company_id.replace("/","@FORWARD@")
@@ -685,6 +687,7 @@ class TataChatProcessor(object):
     def handlePersonTypeQuery(self, data_to_send, redis_data, user_query, session_id):
         response_text = self.no_response
         company_id = ""
+        addition_needs = {"channel":data_to_send["channel"]}
         if "company_dict" in redis_data and redis_data["company_dict"]:
             company_id = redis_data["company_dict"][0]["id"]
 
@@ -698,9 +701,9 @@ class TataChatProcessor(object):
             redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = ppl_dict
             redis_data["query_details"]["replica_data"] = platform_cache["replica"]
-            response_text, redis_data, catched_keywords, ppl_dict,redis_data["query_details"]["attributes"]  = personQueries(ppl_dict, redis_data, user_query, session_id)
+            response_text, redis_data, catched_keywords, ppl_dict,redis_data["query_details"]["attributes"]  = personQueries(ppl_dict, redis_data, user_query, session_id,addition_needs)
             redis_data["query_details"]["data_json"] = ppl_dict
-            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, redis_data["company_dict"], catched_keywords, session_id, redis_data)
+            redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, redis_data["company_dict"], catched_keywords, session_id, redis_data,addition_needs)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:
             print "------------------Submitting job to getKeyPeople--------"

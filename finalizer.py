@@ -493,7 +493,7 @@ class Finalizer(object):
         #     db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
         # mongo_obj.close()
         channel = json_data.get("channel","")
-        if channel != "SFB":
+        if channel not in ["SFB","sfb_online"]:#channel != "SFB":
             self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
             self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)

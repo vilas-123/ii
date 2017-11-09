@@ -181,7 +181,8 @@ class OverviewSender(object):
                     "replica_data": replica,
                     "company_id": company_id,
                     "tab_name": "vendor",
-                    "company_dict": company_dict }
+                    "company_dict": company_dict,
+                    "channel" : data_dict["channel"]}
 
         if not ppt_found_flag and not "ppt_flag" in data_dict:
             data_for_ppt = {
@@ -200,14 +201,14 @@ class OverviewSender(object):
             # if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
-        if data_dict["channel"] in ["SFB"] :
+        if data_dict["channel"] in ["SFB","sfb_online"] :
 
             if "ppt_flag" in data_dict: #and not data_dict["ppt_flag"]:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
             # print "ppt_found_flag : ", ppt_found_flag, data_dict["ppt_flag"]
             # if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag:
             #     self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(final_data_dict), background= True)
-        elif data_dict["channel"] not in ["SFB"]:
+        elif data_dict["channel"] not in ["SFB","sfb_online"]:
             socketIO.emit('tata_vendor_data_to_node', {"company_data" : final_data_dict,
                                         "replica" : {"company_data": replica, "company_name" : company_name } ,
                                         "company_name": company_name,

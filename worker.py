@@ -106,7 +106,7 @@ class Runner(object):
                 if not company_suggestions:
                     if str(json_data["channel"]).lower() == "ui":
                         company_name = [self.comp_extractor_obj.getCompany(json_data["query"], "ui")]
-                    elif json_data["channel"] == "SFB":
+                    elif json_data["channel"] in ["SFB","sfb_online"]:
                         company_name = json_data["company_name"]
                     company_name = list(filter(None,company_name))
                     json_data["company_name"] = company_name

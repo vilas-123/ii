@@ -244,7 +244,8 @@ class IctSender(object):
                     "tab_name": "ict",
                     "replica_data": replica_dict,
                     "company_id": comp_id,
-                    "company_dict": json_data["company_data"]}
+                    "company_dict": json_data["company_data"],
+                    "channel":json_data["channel"]}
 
             if len(json_data["company_data"]) >= 0:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
@@ -271,9 +272,7 @@ class IctSender(object):
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
             if data_Visualize_dict:
-
-
-                if json_data["channel"] in ["SFB"] and any(data_changed):
+                if json_data["channel"] in ["SFB","sfb_online"] and any(data_changed):
                     # return json.dumps(data_Visualize_dict)
                     if "ppt_flag" in json_data:
                         bot_data_dict["data"] = data_Visualize_dict
@@ -284,7 +283,8 @@ class IctSender(object):
                 elif any(data_changed):
                     # print json.dumps(data_Visualize_dict["kable"], indent = 4)
                     # ui_data = {"company_data" : {}, "company_name" : "", "crawled_timestamp" : "", "source_name" : "", "replica" : {}}
-                    ui_data = {"company_id": comp_id,
+                    ui_data = {"channel":json_data["channel"],
+                               "company_id": comp_id,
                                "company_data" : data_Visualize_dict,
                                "company_name" : original_company_name,
                                "crawled_timestamp" : json_data["timestamp"],
@@ -293,7 +293,7 @@ class IctSender(object):
                     # raw_input("--------")
                     print "Response sent ...."
                     socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : json_data["socket_id"]})
-            elif json_data["channel"] not in ["SFB"] and any(data_changed):
+            elif json_data["channel"] not in ["SFB","sfb_online"] and any(data_changed):
                 print "\n inside blank response : ", data_Visualize_dict
                 print "Response sent ....."
                 socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"],"company_id": comp_id})

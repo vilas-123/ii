@@ -459,7 +459,8 @@ class PeopleSender(object):
 								"socket_id" : socket_id,
 								"replica_data": replica,
 								"company_id" : company_id,
-								"query": data_dict.get("worker_data",{}).get("query","")
+								"query": data_dict.get("worker_data",{}).get("query",""),
+								"channel" :channel
 							}
 
 			data_for_ppt = {
@@ -600,7 +601,8 @@ class PeopleSender(object):
 			if (call_from == "receiver") or (call_from == "accumulator" and is_diff) or new_company_flag:
 				socketIO.emit('tata_people', json.dumps(data_to_node))
 				print "emitting to ui"
-		elif channel.strip().lower() == "sfb":
+		# elif channel.strip().lower() == "sfb":
+		elif channel in ["SFB","sfb_online"]:
 			if ppt_flag_bot:
 				company_data_bot = data_to_node["people_data"].get("company_data",[])
 				bot_data_dict["data"] = company_data_bot

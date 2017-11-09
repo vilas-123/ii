@@ -14,6 +14,7 @@ from unidecode import unidecode
 from tatabot.helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
 from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, getFlattenDict, vendorFeature
+
 from tatabot.extract_person_name.get_person import PersonFinder
 from tatabot.extractor.company_identifier import CompanyIdentifier
 from tatabot.helper.get_feature import personQueries
@@ -54,6 +55,7 @@ class TataChatClass(object):
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
+        self.skype_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker.register_task(str(self.config["bot_chat_worker"]), self.gearmanMain)
 
     def userClassifiedQuery(self,user_query,label):
@@ -64,6 +66,51 @@ class TataChatClass(object):
         except Exception as e:
             print traceback.format_exc()
             print "Exception, while storing manually classified queries"
+    
+    def operateOnSkypeRedis(self,user_id, query_id,key,query):
+        response = ""
+        skype_redis_data = self.getSkypeRedis(user_id,query_id)
+        if skype_redis_data and key in skype_redis_data and skype_redis_data[key+"_status"]:
+            if query in skype_redis_data[key]:
+                response = str(skype_redis_data[key][query]).strip()
+            #beyond range
+        return response
+            
+    def getSkypeRedis(self,user_id,query_id):
+        try:
+            redis_data = {}
+            if self.skype_redis_obj.exists(user_id):
+                redis_data = json.loads(self.skype_redis_obj.get(user_id))
+            # if redis_data and str(query_id) in redis_data:
+            #     redis_data = redis_data[str(query_id)]
+            # else:
+            #     redis_data = {}
+        except:
+            print "EXCEPTION IN SKYPE REDIS DATA READ",traceback.format_exc()
+        return redis_data
+            
+    def explicityForSkype(self,json_data,redis_data):
+        user_id = json_data["user_id"]
+        query_id = json_data["qid"]
+        try:
+            if str(json_data["query"]).isdigit():
+                if not redis_data["company_suggestion_asked"]:
+                    last_query_id =  int(str(query_id).split("_")[-1])-1
+                    mapped_query = self.operateOnSkypeRedis(user_id,last_query_id,"proactive_question",json_data["query"])
+                    if mapped_query:
+                        print "MAPPED QUERY :: ",mapped_query
+                        json_data["selection_type"] = "proactive_question"
+                        json_data["query"] = mapped_query
+            elif redis_data["ask_classifier_label"] and str(json_data["query"]).lower().startswith("c_"):
+                    last_query_id =  int(str(query_id).split("_")[-1])-1
+                    mapped_query = self.operateOnSkypeRedis(user_id,last_query_id,"classifier",str(json_data["query"]).lower())
+                    if mapped_query:
+                        print "MAPPED QUERY :: ",mapped_query
+                        json_data["query"] = mapped_query
+        except Exception:
+            print "EXCEPTION IN EXPLICITY FOR SKYPE"
+                
+        return json_data
 
     def gearmanMain(self, gearman_job, gearman_data):
 
@@ -85,11 +132,16 @@ class TataChatClass(object):
                 redis_data["proactive_selected"] = []
             call_crore_extraction = False
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
-            print "Session id: ", session_id,
+            print "Session id: ", session_id
             print "Query: ", user_query
+            if channel in ["sfb_online"]:
+                try:
+                    json_data = self.explicityForSkype(json_data,redis_data)
+                    user_query = json_data["query"]
+                except Exception:
+                    print "EXCEPTION WHEN CALL FROM SKYPE"
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
-
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
@@ -103,7 +155,7 @@ class TataChatClass(object):
                     redis_data["query_details"]["data_json"] = redis_data["proactive_questions"][user_query]["json_data"]
                     redis_data["query_details"]["replica_data"] = redis_data["proactive_questions"][user_query]["replica_data"]
                     if redis_data["company_dict"]:
-                        redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], [], "", redis_data)
+                        redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], [], "", redis_data,{"channel":channel})
                         redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
             elif redis_data["show_not_this_company"]:
                 redis_data["show_not_this_company"] = False
@@ -131,8 +183,12 @@ class TataChatClass(object):
                 redis_data = self.common_scripts.resetCompanyContext(redis_data)
                 redis_data["company_suggestion_asked"] = False
                 try:
-                    json_data["query"] = re.sub('"[A-Za-z]{1} ', " ", str(json_data["query"]))
-                    redis_data["company_dict"] = [ json.loads(json_data["query"][1:-1]) ]
+                    if channel in ["sfb_online"]:
+                        selected_company = filter(lambda x:x[0] == int(json_data["query"].strip()), enumerate(redis_data["searched_company"]))
+                        if selected_company: redis_data["company_dict"] = [selected_company[0][1]]
+                    else:
+                        json_data["query"] = re.sub('"[A-Za-z]{1} ', " ", str(json_data["query"]))
+                        redis_data["company_dict"] = [json.loads(json_data["query"][1:-1])]
                     if redis_data["classifier_user_query"] == "company":
                         response["response_text"] = "Please specify, what do you want to know about this company?"
                         # redis_data["asked_company"] = False

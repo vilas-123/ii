@@ -58,7 +58,6 @@ class RandomMessage(object):
                 query = self.cursor.execute ("select firstName from userDb where id ="+str(user_id))
                 results = self.cursor.fetchone()
                 if results:
-                    print user_name,results[0]
                     name = results[0]
                     name = name.capitalize()
                     print "user name: ",name

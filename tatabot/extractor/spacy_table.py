@@ -80,7 +80,7 @@ class DepTree(FocusWord, CompanyNameFinder):
             
         except Exception as e:
             print "\n Error in run : ", traceback.format_exc()
-        print "call returned",pprint(data_to_send["output"])
+        print "call returned"
         return json.dumps(data_to_send)
 
     def displayTable(self, table_data):

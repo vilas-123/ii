@@ -263,15 +263,17 @@ function botFeedback(feedback_val){
 
       // console.log("data", data)
       socket.emit('bot_feedback_data_from_ui',data);
-
+      console.log("emitted data", data);
       $('.alert-success').fadeIn("slow");
       $(this).prop("disabled",true);
       setTimeout(function(){
           $('.alert-success').fadeOut();
+          $('#source_url').val('');
+          $('#key_points').val('');
           $('#feedback_submit').prop("disabled",false);
-          //$('#feedback_modal').modal('hide');
+          $('#feedback_modal').modal('toggle');
           resetAttributes();
-      },200);
+      },500);
     }
 }
 
@@ -330,9 +332,12 @@ function sharePointFeedback(feedback_val){
       $(this).prop("disabled",true);
       setTimeout(function(){
           $('.alert-success').fadeOut();
+          $('#source_url').val('');
+          $('#key_points').val('');
           $('#feedback_submit').prop("disabled",false);
+          $('#feedback_modal').modal('toggle');
           resetAttributes();
-      },200);
+      },500);
     }
 }
 

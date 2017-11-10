@@ -27,7 +27,6 @@ class GetEcoTimesData(object):
         print "--------inside economics Times getOverview------"
         # toCheckCompList = ["tcs" , "wipro" , "Tata Motors" , "Phillips "]
         # for comp in toCheckCompList:
-
         data_dict = json.loads(gdata.data)
         data_dict["data"] = {}
         data_dict["crawler_type"] = "overview"
@@ -60,7 +59,8 @@ class GetEcoTimesData(object):
                 print company_name
                 ecotimes_link = ""
                 try:
-                    get_data  = requests.get("https://economictimes.indiatimes.com/topic/"+company_name)
+                    ecotimes_link = "https://economictimes.indiatimes.com/topic/"+company_name
+                    get_data  = requests.get(ecotimes_link)
                     if get_data.status_code:
                         get_overview = get_data.content
                     new_soup = BeautifulSoup(get_overview, "lxml")
@@ -89,7 +89,12 @@ class GetEcoTimesData(object):
             print "Data sent"
             self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
             return json.dumps({})
-                
+ 
+            
+
+            
+            
+                           
 if __name__ == "__main__":
     ask_obj = GetEcoTimesData()
     print "waiting for call..."

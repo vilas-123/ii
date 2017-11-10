@@ -69,12 +69,15 @@ class StrategyReceiver():
             except Exception as e:
                 print "Exception in strategy receiver", e
             if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
-                self.gm_client.submit_job(str(self.worker_names["strategy_sec_crawl"]), json.dumps(data_dict), background = True)
-                self.gm_client.submit_job(str(self.worker_names["strategy_ir_crawl"]), json.dumps(data_dict), background = True)
+                data_dict_crawler = deepcopy(data_dict)
+                data_dict_crawler["platform_redis_data"] = {}
+                self.gm_client.submit_job(str(self.worker_names["strategy_sec_crawl"]), json.dumps(data_dict_crawler), background = True)
+                self.gm_client.submit_job(str(self.worker_names["strategy_ir_crawl"]), json.dumps(data_dict_crawler), background = True)
                 print ":::-----CALL TO CRAWLERS------::::"
                 data_dict_sender = deepcopy(data_dict)
                 data_dict_sender["crawler_status"] = True
                 data_dict_sender["source_name"] = "strategy"
+                data_dict_sender["platform_redis_data"] = {}
                 self.gm_client.submit_job(str(self.worker_names["strategy_annual_report_crawl"]), json.dumps(data_dict_sender), background = True)
                 print ":::-----CALL TO STRATEGY PRE ACCUMULATOR------::::"
                 

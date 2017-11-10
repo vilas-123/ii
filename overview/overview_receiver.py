@@ -67,15 +67,17 @@ class OverviewReceiver():
         except Exception as e:
             print "Exception in overview receiver", e
         if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
-            self.gm_client.submit_job(str(self.worker_names["overview_kable"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["overview_iv"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["overview_wikipedia"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["overview_bloomberg"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["overview_ask_search"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["overview_pivotal"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["overview_zaubacorp"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["overview_reuters"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["overview_economic_times"]), json.dumps(data_dict), background= True)
+            data_dict_crawler = deepcopy(data_dict)
+            data_dict_crawler["platform_redis_data"] = {}
+            self.gm_client.submit_job(str(self.worker_names["overview_kable"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_iv"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_wikipedia"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_bloomberg"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_ask_search"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_pivotal"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_zaubacorp"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_reuters"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview_economic_times"]), json.dumps(data_dict_crawler), background= True)
             print ":::-----CALL TO CRAWLERS------::::"
         
         if data_dict[unique_id] or data_dict["platform_redis_data"]:

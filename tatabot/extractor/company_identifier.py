@@ -4,7 +4,7 @@
 import spacy
 import json
 from nltk import pos_tag, word_tokenize
-from terminaltables import AsciiTable
+# from terminaltables import AsciiTable
 from nltk.corpus import stopwords
 from pymongo import MongoClient
 import many_stop_words
@@ -31,7 +31,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         self.cleaner_obj = Cleaner()
         self.city_comp_obj = CityCompResolution()
         self.lemmatizer = WordNetLemmatizer()
-        self.nlp = spacy.load('en_md')
+        self.nlp = spacy.load('en_md', entity=False)
         self.stopwords = set(stopwords.words('english'))
         self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
@@ -89,7 +89,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             table_data.append(parse_list)
 
         table_data, focus_word = self.find_focus_words(table_data, org_query)
-        table = AsciiTable(table_data)
+        # table = AsciiTable(table_data)
         # print table.table.decode('utf-8')
         # print ("-+- " * 50) + "\n"
         return focus_word

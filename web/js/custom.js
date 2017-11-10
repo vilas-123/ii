@@ -329,7 +329,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
                           "company_id" : company_id,
                           "tab_name" : tab_name+"_tab",
                           "feedback_text": feedback_val,
-                          "source_link": source_link,
+                          "source_link": source,
                           "key_points": key_points,
                           "flag" : "tab_feedback",
                           "sentimant": -1,

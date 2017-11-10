@@ -132,7 +132,7 @@ class Runner(object):
             else:
                 self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(json_data), background= True)
 
-            print json.dumps(returnResult)
+            # print json.dumps(returnResult)
         except Exception:
             print traceback.format_exc()
 

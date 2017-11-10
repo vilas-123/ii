@@ -1,6 +1,7 @@
 from pymongo import MongoClient
 from copy import deepcopy
 import itertools
+import traceback
 import codecs
 import json
 
@@ -52,25 +53,31 @@ class CityCompResolution(object):
         return response, redis_data, removed_options
 
     def removeSmallComp(self, query, company_name_list):
-        if query.strip().lower() in self.all_cities and query.strip().lower() not in self.city_resolved_as_companies and company_name_list:
-            print "checking for major company"
-            company_name_list_copy = deepcopy(company_name_list)
-            big_comp_found = False
-            for each_comp in company_name_list_copy:
-                mca_comp_match = list(self.mca_all_data_collection.find({'COMPANY_NAME': {'$options': 'i', '$regex': '^\\s*'+each_comp+'\\s*' }}))
-                if mca_comp_match:
-                    if any(map(lambda x: bool(x["COMPANY_STATUS"] in ["ACTIVE","ACTIVE-IN-PROGRESS", "ACTIVE IN-PROGRESS"] and x["Authorized Capital Rs"]>100000), mca_comp_match)):
+        try:
+            if query.strip().lower() in self.all_cities and query.strip().lower() not in self.city_resolved_as_companies and company_name_list:
+                print "checking for major company"
+                company_name_list_copy = deepcopy(company_name_list)
+                big_comp_found = False
+                for each_comp in company_name_list_copy:
+                    mca_comp_match = list(self.mca_all_data_collection.find({'COMPANY_NAME': {'$options': 'i', '$regex': '^\\s*'+each_comp+'\\s*' }}))
+                    if mca_comp_match:
+                        if any(map(lambda x: bool(x["COMPANY_STATUS"] in ["ACTIVE","ACTIVE-IN-PROGRESS", "ACTIVE IN-PROGRESS"] and x["Authorized Capital Rs"]>100000), mca_comp_match)):
+                            big_comp_found = True
+                    else:
                         big_comp_found = True
+                    if big_comp_found:
+                        if query.strip().lower() not in self.big_cities:
+                            data_dict = {"query" : "Not Available","company" : 1,"name" : query.strip().lower(),"city" : 0}
+                            self.city_comp_collection.insert(data_dict)
+                            self.city_resolved_as_companies.append(query.strip().lower())
+                        break
+                if not big_comp_found:
+                    print "\t" + query + ": small company"
+                    company_name_list = []
                 else:
-                    big_comp_found = True
-                if big_comp_found:
-                    if query.strip().lower() not in self.big_cities:
-                        data_dict = {"query" : "Not Available","company" : 1,"name" : query.strip().lower(),"city" : 0}
-                        self.city_comp_collection.insert(data_dict)
-                        self.city_resolved_as_companies.append(query.strip().lower())
-                    break
-            if not big_comp_found:
-                company_name_list = []
+                    print "\t" + query + ": major company"
+        except Exception as e:
+            print "Error in removeSmallComp:\n", traceback.format_exec()
         return company_name_list
 
     def filterCities(self, spacy_query, focus_word_dict):

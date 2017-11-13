@@ -106,7 +106,6 @@ class Organisation(object):
 
     def getCompNameToRemove(self, query, name_found, company_name):
         temp_remove_list = []
-        name_found = ""
         if len(company_name) > 1:
             for val in company_name:
                 if val in name_found or (val not in name_found and self.nameValidator(query, val)):

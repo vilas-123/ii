@@ -50,6 +50,8 @@ class BotFeedback(object):
             key_name = data_object["key_name"]
             company_id = data_object["company_id"]
             feedback_text = data_object["feedback_text"]
+            key_points = data_object["key_points"]
+            source = data_object["source"]
             operation = data_object["operation_value"]
             user_id = data_object["user_id"]
             company_id = data_object["company_id"]
@@ -61,7 +63,9 @@ class BotFeedback(object):
                 "feedback_text": feedback_text,
                 "user_id": user_id,
                 "sentiment": operation,
-                "tab_name": tab_name
+                "tab_name": tab_name,
+                "source": source,
+                "key_points": key_points
             }
 
             if tab_name in self.caller:

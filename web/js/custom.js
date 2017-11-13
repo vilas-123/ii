@@ -297,7 +297,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
                           "company_id" : company_id,
                           "tab_name" : tab_name+"_tab",
                           "feedback_text": feedback_val,
-                          "source_link": source_link,
+                          "source": source,
                           "key_points": key_points,
                           "flag" : "tab_feedback",
                           "sentimant": -1,
@@ -349,7 +349,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
                              get_data[sec_con][key].downvote = get_data[sec_con][key].downvote;
                           }
                           get_data["feedback_text"] = feedback_val;
-                          get_data["source_link"] = source;
+                          get_data["source"] = source;
                           get_data["key_points"] = key_points;
                           data["data"] = get_data;
                       } else {

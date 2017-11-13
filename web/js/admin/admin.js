@@ -89,7 +89,7 @@ function createTopUserList(data, key, divId){
 
     $("#" + divId).siblings(".loaderOverlay").show();
     $("#" + divId).siblings(".errorOverlay").hide();
-    
+
     if (checkObject(data[key])) {
 
       setTimeout(function(){
@@ -292,20 +292,18 @@ $(document).ready(function(){
 
   // EVENT FOR GET FEEDBACK DATA FROM SERVER
   socket.on('receive_feedback_dashboard', function(data){
-    
+
 
     $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").show();
     clearData();
-
     if (checkObject(data)) {
-
 
         setTimeout(function(){
             $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").hide();
             $("#feedback_table").parents('.col-xs-12').find(".errorOverlay").hide();
           }, 1000);
 
-        
+
         var old_offset = offset;
         offset = offset + data.length;
         var html = createTable(data , 'feedback_table', old_offset);
@@ -336,6 +334,7 @@ $(document).ready(function(){
 
   $("#userType").on('change',function(){
       if ($(this).val()) {
+          offset = 0;
           sendInitRequest({"type":$(this).val(),"t_zone":getTimeZone()});
       };
 

@@ -204,11 +204,22 @@ var Common = function () {};
                 console.log("error",err);
                 cb(err,null);
             } else {
-
+                // console.log(data);
                   for (var j = 0; j < data.data.length; j++) {
                         var final_data = {};
                         final_data['feedback'] = data.data[j].feedback_text;
                         final_data['analyst'] = getName(list, data.data[j].user_id);
+                        if (data.data[j].source) {
+                            final_data['source'] = data.data[j].source;
+                        } else {
+                            final_data['source'] = "-";
+                        }
+                        if (data.data[j].key_points) {
+                            final_data['key_points'] = data.data[j].key_points;
+                        } else {
+                            final_data['key_points']  = "-";
+                        }
+
                         final_data['company_name'] = data.data[j].company_name + ', ' +heading_processor(data.data[j].tab_name);
                         var time_login = moment.unix(Math.round(data.data[j].created_at)).tz(time_zone).format('D-M-YYYY hh:mm A');
                         var timestr = time_login.split(' ');
@@ -757,7 +768,7 @@ var Common = function () {};
               if (!isEmpty(data)) {
                   if (flag) {
                     // console.log("innnn",t_zone, data);
-                    
+
                     for (var i = 0; i <data.length; i++) {
                       var final_list = {};
                       final_list['queries'] = data[i].query;
@@ -1032,7 +1043,7 @@ var Common = function () {};
                               var name = data.firstName;
                               if ((!data.deviceId || !data.fcmId) && param.uid) {
                                   var uid = param.uid.split("@#@");
-				  console.log("-------",uid)	
+				  console.log("-------",uid)
                                   getStore.userDb.updateUser({"type":data.type, "id":data.id, "uid":uid}, function(err){});
                               }
                               var response = {"user_id":user_id, "type": type, "name":name};

@@ -70,7 +70,7 @@ class TataChatClass(object):
         except Exception as e:
             print traceback.format_exc()
             print "Exception, while storing manually classified queries"
-    
+
     def operateOnSkypeRedis(self,user_id, query_id,key,query):
         response = ""
         skype_redis_data = self.getSkypeRedis(user_id,query_id)
@@ -79,7 +79,7 @@ class TataChatClass(object):
                 response = str(skype_redis_data[key][query]).strip()
             #beyond range
         return response
-            
+
     def getSkypeRedis(self,user_id,query_id):
         try:
             redis_data = {}
@@ -92,7 +92,7 @@ class TataChatClass(object):
         except:
             print "EXCEPTION IN SKYPE REDIS DATA READ",traceback.format_exc()
         return redis_data
-            
+
     def explicityForSkype(self,json_data,redis_data):
         user_id = json_data["user_id"]
         query_id = json_data["qid"]
@@ -113,7 +113,7 @@ class TataChatClass(object):
                         json_data["query"] = mapped_query
         except Exception:
             print "EXCEPTION IN EXPLICITY FOR SKYPE"
-                
+
         return json_data
 
     def gearmanMain(self, gearman_job, gearman_data):
@@ -193,8 +193,11 @@ class TataChatClass(object):
                         selected_company = filter(lambda x:x[0] == int(json_data["query"].strip()), enumerate(redis_data["searched_company"]))
                         if selected_company: redis_data["company_dict"] = [selected_company[0][1]]
                     else:
-                        json_data["query"] = re.sub('"[A-Za-z]{1} ', " ", str(json_data["query"]))
-                        redis_data["company_dict"] = [json.loads(json_data["query"][1:-1])]
+                        comp_id_dict = json.loads(json_data["query"])
+                        selected_comp_id = comp_id_dict["company_id"]
+                        redis_data["company_dict"] = filter(lambda x:x["id"] == selected_comp_id,redis_data["searched_company"])
+                        # json_data["query"] = re.sub('"[A-Za-z]{1} ', " ", str(json_data["query"]))
+                        # redis_data["company_dict"] = [json.loads(json_data["query"][1:-1])]
                     if redis_data["classifier_user_query"] == "company":
                         response["response_text"] = "Please specify, what do you want to know about this company?"
                         # redis_data["asked_company"] = False
@@ -415,8 +418,10 @@ class TataChatClass(object):
                     show_comp_name = each_dict["company_name"] + ", " + each_dict["city"] + ", " + each_dict["country"]
                 else:
                     show_comp_name = each_dict["company_name"] + ", " + each_dict["country"]
+                show_comp_name = show_comp_name.strip().strip(",")
                 btn_id = str(int(btn_id)+1)
-                return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' selection-type= 'company' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' />'''
+                # return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' selection-type= 'company' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' />'''
+                return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+json.dumps({"company_id":each_dict["id"]})+ ''' ' selection-type= 'company' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' />'''
 
                 # return_text += '''<br><input class= 'company_list'  id= ' ''' +btn_id+ ''' ' comp-data= ' '''+company_info+ ''' ' comp-name= ' ''' +str(show_comp_name).title() + ''' ' type="button" value = ' ''' +show_comp_name+ ''' ' /><br>'''
                 i = i+1

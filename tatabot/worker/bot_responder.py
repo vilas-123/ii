@@ -20,6 +20,7 @@ from socketIO_client import SocketIO
 from tatabot.light_api.call_light_api import CallLightAPI
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from helper.getCountryLatLong import addCountryLatLong
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class BotResponder(object):
@@ -27,7 +28,6 @@ class BotResponder(object):
 	def __init__(self):
 		self.ttl = 80000
 		with open("./web/config.json","r") as config_file:
-
 			self.config = json.load(config_file)
 		with open("tatabot/worker_name.config","r") as config_file:
 			self.worker_name_config = json.load(config_file)
@@ -47,8 +47,12 @@ class BotResponder(object):
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["bot_responder"]), self.botResponder)
+		self.telegram_alarm = TelegramAlarm()
 
-
+	def telegramAlert(self,error):
+		error_dict = {"worker_name" : str(self.config["bot_responder"]), "error_desc" : str(error)}
+		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+	
 	def botResponder(self, gjob, gdata):
 		print "inside botResponder"
 		bot_json = json.loads(gdata.data)
@@ -131,6 +135,7 @@ class BotResponder(object):
 
 			except Exception as e:
 				print "Error in bot_responder:\n", traceback.format_exc()
+				self.telegramAlert(e)
 				query_details["response_text"] = ""
 				self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
 

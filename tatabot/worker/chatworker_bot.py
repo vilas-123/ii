@@ -29,6 +29,7 @@ from pymongo import MongoClient
 import itertools
 from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.city_comp_resolution import CityCompResolution
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -61,6 +62,7 @@ class TataChatClass(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
         self.skype_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker.register_task(str(self.config["bot_chat_worker"]), self.gearmanMain)
+        self.telegram_alarm = TelegramAlarm()
 
     def userClassifiedQuery(self,user_query,label):
         try:
@@ -70,6 +72,10 @@ class TataChatClass(object):
         except Exception as e:
             print traceback.format_exc()
             print "Exception, while storing manually classified queries"
+            
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.config["bot_chat_worker"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
     
     def operateOnSkypeRedis(self,user_id, query_id,key,query):
         response = ""
@@ -111,8 +117,9 @@ class TataChatClass(object):
                     if mapped_query:
                         print "MAPPED QUERY :: ",mapped_query
                         json_data["query"] = mapped_query
-        except Exception:
+        except Exception as e:
             print "EXCEPTION IN EXPLICITY FOR SKYPE"
+            self.telegramAlert(e)
                 
         return json_data
 
@@ -144,8 +151,9 @@ class TataChatClass(object):
                 try:
                     json_data = self.explicityForSkype(json_data,redis_data)
                     user_query = json_data["query"]
-                except Exception:
+                except Exception as e:
                     print "EXCEPTION WHEN CALL FROM SKYPE"
+                    
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
             if json_data["selection_type"] == "proactive_question":
@@ -272,6 +280,7 @@ class TataChatClass(object):
         except Exception as e:
             print "Exception type in worker is ", e
             print traceback.format_exc()
+            self.telegramAlert(e)
         return json.dumps({})
 
     def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id, get_comp_search_flag):

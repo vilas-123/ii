@@ -14,6 +14,7 @@ from common.crawl_status_provider import cleanData
 from common.platform_redis import PlatfromCacheDb
 from swot.swot_analyzer import SwotAnalyzer
 from common.update_sourcelink import SourceLink
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 
@@ -33,8 +34,11 @@ class SWOTSender(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["swot_sender"]), self.swotSender )
+        self.telegram_alarm = TelegramAlarm()
 
-
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["swot_sender"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
     def swotSender(self, gjob, gdata):
         data_dict = json.loads(gdata.data)
@@ -93,6 +97,7 @@ class SWOTSender(object):
 
         except Exception as e:
             print "Exception in swot sender", traceback.format_exc()
+            self.telegramAlert(e)
 
         # print json.dumps(old_swot)  
         source_link_list = old_swot.get('source_link',[])

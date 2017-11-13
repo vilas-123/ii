@@ -8,6 +8,7 @@ from copy import deepcopy
 from socketIO_client import SocketIO
 from pprint import pprint
 from common.update_sourcelink import SourceLink
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class PeopleSender(object):
@@ -27,8 +28,12 @@ class PeopleSender(object):
 		self.gm_worker.register_task(str(self.worker_names["people_sender"]), self.peopleSender)
 		with open("ppt/department.json") as f:
 			self.dept_map = json.load(f)
+		self.telegram_alarm = TelegramAlarm()
 
-
+	def telegramAlert(self,error):
+		error_dict = {"worker_name" : str(self.worker_names["people_sender"]), "error_desc" : str(error)}
+		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+	
 	def getDeptPeople(self, people_list, dept_name):
 		output = []
 		try:
@@ -625,8 +630,9 @@ class PeopleSender(object):
 					company_data[k] = dept_people[k]["company_data"][0]
 			data_to_node["people_data"]["company_data"] = company_data
 
-		except Exception:
+		except Exception as e:
 			print "ERROR in createDataForUI\n", traceback.format_exc()
+			self.telegramAlert(e)
 
 		return data_to_node
 

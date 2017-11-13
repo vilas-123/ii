@@ -76,7 +76,7 @@ class UpdateFeedback(object):
         except Exception as e:
             print "\n error in get count : ", traceback.format_exc()
         return new_key, dump_doc
-    
+
     def SpecialCase(self, data_dict, dump_doc, ict_update_flag):
         try:
             # print data_dict
@@ -236,6 +236,8 @@ class UpdateFeedback(object):
         try:
             mapping_dict = {
                 "company_overview": "overview",
+                "overview": "overview",
+                "financial_overview": "finance",
                 "finance": "finance",
                 "strategy":"strategy",
                 "ict":"ict",
@@ -257,9 +259,11 @@ class UpdateFeedback(object):
                             "source_name" : "",
                             "company_id" : "",
                             "sentiment" : 0,
-                            "created_at" : time.time()
+                            "created_at" : time.time(),
+                            "key_points": "",
+                            "source": ""
                         }
-            outer_keys = ["tab_name", "company_id", "feedback_text", "sentiment"]
+            outer_keys = ["tab_name", "company_id", "feedback_text", "sentiment", "key_points", "source"]
             for key in data_dict:
                 if key in outer_keys and key in dump_doc:
                     dump_doc[key] = data_dict[key]
@@ -297,7 +301,9 @@ class UpdateFeedback(object):
                                     "company_id" : "",
                                     "created_at" : time.time(),
                                     "user_id" : "",
-                                    "sentiment" : 0
+                                    "sentiment" : 0,
+                                    "key_points": "",
+                                    "source": ""
 
                                 }
                     data_to_send = {
@@ -311,7 +317,7 @@ class UpdateFeedback(object):
                                     "timestamp" : int(time.time()),
                                     "feedback_flag" : True
                                     }
-                    check_keys = ["company_name", "feedback_text"]
+                    check_keys = ["company_name", "feedback_text", "key_points", "source"]
                     flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
 
                     dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
@@ -340,8 +346,9 @@ class UpdateFeedback(object):
                                 "company_id" : "",
                                 "created_at" : time.time(),
                                 "user_id" : "",
-                                "sentiment" : -1
-
+                                "sentiment" : -1,
+                                "key_points": "",
+                                "source": ""
                             }
                 #
                 # {"company_name" : "", "tab_name" : "", "feedback_text": "", "flag" : "",  "socket_id" : ""}
@@ -392,14 +399,14 @@ class UpdateFeedback(object):
             print "DATABASE UPDATE"
         else:
             print "DATA NOT FOUND IN DATABASE"
-    
+
     def genQueryUniGramTokens(self,tokens):
         tokens = tokens.decode("utf-8")
         tokens = re.sub(r"([\w].)([\~\!\@\#\$\%\^\&\*\(\)\-\+\[\]\{\}\/\"\'\:\;])([\s\w].)", "\\1 \\2 \\3", tokens)
         tokens = re.sub(r"\s+", " ", tokens)
         tokens = tokens.lower()
         return filter(lambda token: len(token) > 1 and token not in self.stop_words and token.isalpha() ,tokens.split(" "))
-    
+
     def genTokens(self,sharepoint_feedback):
         comp_name_tokens = {"bi_gram":[],"uni_gram":[]}
         sel_query_token = {}
@@ -427,7 +434,7 @@ class UpdateFeedback(object):
         except Exception:
             print "ERROR IN GENERATE TOKENS FROM COMPANY NAME",traceback.format_exc()
         return sel_query_token,company_name_tokens
-        
+
     def sharepointFeedback(self, gearman_job , gearman_data):
         feedback_dict = {}
         sharepoint_feedback = json.loads(gearman_data.data)
@@ -436,7 +443,7 @@ class UpdateFeedback(object):
         print "QUERY TOKENS ::",query_tokens_dict
         feedback_dict["link"] = sharepoint_feedback["hyper_link"]
         feedback_dict["id"] = sharepoint_feedback["id"]
-        if query_tokens_dict:    
+        if query_tokens_dict:
             self.updateSharepointScore(query_tokens_dict,feedback_dict,sharepoint_feedback["sentiment"],company_name_tokens)
         else: print "NOTHING TO PROCEED"
         return json.dumps({})

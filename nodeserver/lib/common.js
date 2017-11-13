@@ -84,8 +84,9 @@ var Common = function () {};
               if (data) {
                   var ids = [];
                   for (var i = 0; i < data.length; i++) {
-                    ids.push(data[i].id);
-                  }
+                    if (data[i].id != 4) {
++                        ids.push(data[i].id);
++                    }
               }
               return cb(null, ids);
             }

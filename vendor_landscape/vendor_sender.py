@@ -15,6 +15,7 @@ from socketIO_client import SocketIO
 from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from common.update_sourcelink import SourceLink
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class OverviewSender(object):
@@ -25,7 +26,6 @@ class OverviewSender(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-
         self.threshold = -5
         self.cache_obj = PlatfromCacheDb()
         self.data_analyzer_obj = DataAnalyzer()
@@ -34,8 +34,13 @@ class OverviewSender(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["vendor_sender"]), self.vendorSender )
+        self.gm_worker.register_task(str(self.worker_names["vendor_sender"]), self.vendorSender)
+        self.telegram_alarm = TelegramAlarm()
 
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["vendor_sender"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+    
     def getParameter(self, return_key):
         id_val = ""
         down_vote = ""
@@ -165,6 +170,7 @@ class OverviewSender(object):
             self.cache_obj.storeTabData("vendor", company_id, final_data_dict, replica, crawled_timestamp_dict)
         except Exception as e:
             print "Exception in pivotal sender", traceback.format_exc()
+            self.telegramAlert(e)
         
         # print json.dumps(final_data_dict)    
         source_link_list = final_data_dict.get('source_link',[])
@@ -181,7 +187,8 @@ class OverviewSender(object):
                     "replica_data": replica,
                     "company_id": company_id,
                     "tab_name": "vendor",
-                    "company_dict": company_dict }
+                    "company_dict": company_dict,
+                    "channel" : data_dict["channel"]}
 
         if not ppt_found_flag and not "ppt_flag" in data_dict:
             data_for_ppt = {
@@ -200,14 +207,14 @@ class OverviewSender(object):
             # if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
-        if data_dict["channel"] in ["SFB"] :
+        if data_dict["channel"] in ["SFB","sfb_online"] :
 
             if "ppt_flag" in data_dict: #and not data_dict["ppt_flag"]:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
             # print "ppt_found_flag : ", ppt_found_flag, data_dict["ppt_flag"]
             # if ("ppt_flag" in data_dict and not data_dict["ppt_flag"])  or not ppt_found_flag:
             #     self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(final_data_dict), background= True)
-        elif data_dict["channel"] not in ["SFB"]:
+        elif data_dict["channel"] not in ["SFB","sfb_online"]:
             socketIO.emit('tata_vendor_data_to_node', {"company_data" : final_data_dict,
                                         "replica" : {"company_data": replica, "company_name" : company_name } ,
                                         "company_name": company_name,

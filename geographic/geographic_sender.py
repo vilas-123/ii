@@ -18,6 +18,7 @@ from common.data_analyzer import DataAnalyzer
 from common.crawl_status_provider import cleanData
 from common.platform_redis import PlatfromCacheDb
 from common.update_sourcelink import SourceLink
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 class GeographicSender(object):
 
 
@@ -39,10 +40,13 @@ class GeographicSender(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic_sender"]), self.geographicSender )
+        self.telegram_alarm = TelegramAlarm()
 
-
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["geographic_sender"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+    
     def geographicSender (self, gjob, gdata):
-
         data_dict = json.loads(gdata.data)
         # copy paste emit logic
         unique_id = data_dict["unique_id"]
@@ -124,6 +128,7 @@ class GeographicSender(object):
 
         except Exception as e:
             print "Exception in geo sender", e
+            self.telegramAlert(e)
         
         # print json.dumps(old_geo) 
         source_link_list = old_geo.get('source_link',[])
@@ -161,10 +166,11 @@ class GeographicSender(object):
                          "tab_name" : "geographic",
                          "replica_data": replica_geo,
                          "company_id": company_id,
-                         "socket_id" : socket_id}
+                         "socket_id" : socket_id,
+                         "channel" : channel}
 
         if old_geo and any(len(val)>0 for k, val in old_geo.iteritems()) and any(data_changed):
-            if channel in ["SFB"]:
+            if channel in ["SFB","sfb_online"]:
                 # return json.dumps(geographic_presence)
 
                 if "ppt_flag" in data_dict:
@@ -179,7 +185,7 @@ class GeographicSender(object):
                                                         "sId" : socket_id,
                                                         "company_id": company_id})
 
-        elif channel not in ["SFB"] and any(data_changed):
+        elif channel not in ["SFB","sfb_online"] and any(data_changed):
             socketIO.emit('tata_geographic_presence', {'geographic_presence_data': {}, "sId" : socket_id,"company_id": company_id})
         elif  any(data_changed):
             # return json.dumps(geographic_presence)

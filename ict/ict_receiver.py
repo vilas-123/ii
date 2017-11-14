@@ -73,8 +73,10 @@ class IctReceiver(object):
         # print "\n inside ictReceiver ........",json.dumps(data_dict, indent = 4)
         try:
             if any(crawl_status_list) or not crawl_status_list:
-                self.gm_client.submit_job(str(self.worker_names["ict_kable"]), json.dumps(data_dict), background= True)
-                self.gm_client.submit_job(str(self.worker_names["ict_pivotal"]), json.dumps(data_dict), background= True)
+                data_dict_crawler = deepcopy(data_dict)
+                data_dict_crawler["platform_redis_data"] = {}
+                self.gm_client.submit_job(str(self.worker_names["ict_kable"]), json.dumps(data_dict_crawler), background= True)
+                self.gm_client.submit_job(str(self.worker_names["ict_pivotal"]), json.dumps(data_dict_crawler), background= True)
 
             if data_dict[unique_id] or data_dict["platform_redis_data"]:
                 data_dict_sender = deepcopy(data_dict)

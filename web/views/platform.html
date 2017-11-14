@@ -23,6 +23,50 @@
 <a href="#" class="fixed_notification" id="news_notification">
 	<img src="images/bell-icon.png"></img><span id="notification_no">0</span></a>
 
+
+<a data-toggle="modal" data-target="#overall_feedbackModal" class="feedbackicon" style="color:#000; word-wrap: normal;">
+	<span data-toggle="popover" data-content="Help us to improve ourself." style="color:#000;">
+        <img src="images/bot/reviews-over.png">
+    </span>
+</a>
+
+
+
+
+       <!-- /modal- for overall feed back -->
+  <div class="modal fade" id="overall_feedbackModal" tabindex="-1" role="dialog">            
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+        <h4 class="modal-title" modal-type= "">Feedback Form</h4>
+
+      </div>
+      <div class="modal-body">
+        <form class="form-horizontal" id="overallfeedback_form">
+          <div class="form-group">
+            <label for="inputEmail3" class="col-sm-2 control-label">Feedback</label>
+            <div class="col-sm-10 textareaContainer">
+              <textarea class="form-control"  id="overall_feedback_text" rows="5" required></textarea>              
+            </div>
+          </div>
+
+          <div class="alert alert-success2 alert-dismissible" role="alert" style="display: none;color:green;">
+            <span id="msg_overallfeedback">Feedback sent successfully.</span>
+          </div>
+          <input type="submit" style="opacity: 0;"></input>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="Overall_feedback_submit">Submit</button>
+      </div>
+      </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+  </div><!-- /.modal -->
+
+
 <div class="newsMainContainer" id="newsContainer">
 
 	<div class="newsContaier">
@@ -659,11 +703,11 @@
 <script src="js/nv.d3.min.js"></script>
 <script src="js/jquery.actual.min.js"></script>
 
-<script type="text/javascript" src="node_modules/highcharts/highcharts.js"></script>
+<!-- <script type="text/javascript" src="node_modules/highcharts/highcharts.js"></script>
 <script type="text/javascript" src="node_modules/highcharts/highcharts-3d.js"></script>
 <script type="text/javascript" src="node_modules/highcharts/modules/map.js"></script>
 <script src="node_modules/highcharts/modules/data.js"></script>
-<script src="js/world.js"></script>
+<script src="js/world.js"></script> -->
 <script src="js/jquery.nicescroll.min.js"></script>
 <script src="js/jstz.min.js"></script>
 <script src="js/typeahead.bundle.js"></script>

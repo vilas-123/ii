@@ -16,6 +16,7 @@ from nltk.stem.porter import PorterStemmer
 from common.crawl_status_provider import cleanData
 from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 
@@ -38,7 +39,12 @@ class RecentDevSender(object):
         self.porter_stemmer = PorterStemmer()
         with open("recent_development/keyword.json","r") as main:
             self.keywords = json.load(main)
+        self.telegram_alarm = TelegramAlarm()
 
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["recent_sender"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+        
     def recentDevSender(self, gjob, gdata):
         try:
             data_dict = json.loads(gdata.data)
@@ -82,7 +88,7 @@ class RecentDevSender(object):
 
                     if fresh_data_keys:
                         for sk, sv in recent_json.items():
-                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release"]:
+                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release","economic_times"]:
                                 sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
 
                             recent_json[sk] = self.recentConversion(sv, timestamp,sk)
@@ -120,6 +126,7 @@ class RecentDevSender(object):
 
             except Exception as e:
                 print "Exception in recent sender", e
+                self.telegramAlert(e)
 
             if any(data_changed): update_flag = True
             if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
@@ -154,10 +161,11 @@ class RecentDevSender(object):
                         "replica_data": replica_json,
                         "company_id": company_id,
                         "tab_name": "recent_development",
-                        "company_dict": company_dict }
+                        "company_dict": company_dict,
+                        "channel": channel}
 
             if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
-                if channel in ["SFB"]:
+                if channel in ["SFB","sfb_online"]:
                     # return json.dumps(recent_development)
                     if "ppt_flag" in data_dict:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
@@ -170,7 +178,7 @@ class RecentDevSender(object):
                                                             "sId" : socket_id,
                                                             "company_id": company_id})
 
-            elif channel not in ["SFB"] and any(data_changed):
+            elif channel not in ["SFB","sfb_online"] and any(data_changed):
                 socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id,"company_id": company_id})
             elif any(data_changed):
                 # return json.dumps(recent_development)
@@ -180,6 +188,7 @@ class RecentDevSender(object):
 
         except Exception as e:
             print e
+            self.telegramAlert(e)
 
 
         return json.dumps({})

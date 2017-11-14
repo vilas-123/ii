@@ -107,6 +107,11 @@ $(document).ready(function() {
       $('.rightCol').height(WindowHeight);
     });
 
+    // $('[data-toggle="popover"]').popover({
+    //     placement : 'top',
+    //     trigger : 'hover'
+    // });
+
 
   // replace cloud images respective to time(on day/night)
   var time = new Date();
@@ -304,6 +309,34 @@ $(document).on('click','.like-btn1 a',function(e){
         $('#feedback_text').attr('data_file',pptx);
         $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
     });
+
+      $('#Overall_feedback_submit').on('click',function(){
+        console.log("hdssgfsdgf shdfgsdhfg ");
+        $('#overallfeedback_form').find(':submit').click();
+      });
+
+      $('#overallfeedback_form').on('submit',function(e){
+        console.log("overallfeedback_formSubmited");
+        e.preventDefault();
+        var overallFeedback_val="";
+        overallFeedback_val = $('#overall_feedback_text').val();
+        $('#overall_feedback_text').val("");
+        var data = {"feedback" : overallFeedback_val, "channel" : "bot"}
+        
+        if (overallFeedback_val) {
+                    socket.emit('set_ovarall_feedback',data);
+                    $('.alert-success2').fadeIn("slow");
+                    setTimeout(function(){
+                      $('.alert-success2').hide();
+                      $('#overall_feedbackModal').modal('toggle');
+                    }, 1500);
+                    console.log("++++____",data);
+                }        
+      });
+
+       $(document).on('click', '.close', function(){
+        $('.alert-success2').hide();
+      });
 
 
     $('#feedback_submit').on('click',function(){

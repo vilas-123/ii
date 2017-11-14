@@ -19,7 +19,7 @@ ul.breadCrumb li+li:before {padding: 2px;color: #fff;content: "/\00a0";}
 ul.breadCrumb li a {color: #fff;text-decoration: none;}
 ul.breadCrumb li a:hover {color: #fff;text-decoration: underline;}
 .bootstrap-select:not([class*=col-]):not([class*=form-control]):not(.input-group-btn) {width: 130px;}
-.navbar-form .form-control.domainNameFilter {width: 285px;}
+.navbar-form .form-control.domainNameFilter {/*width: 285px;*/ width: 141px;}
 .date {font-size: 14px; color: #fff; /*padding-left: 20px;*/}
 .date span {margin-right: 10px;}
 thead {background: #cfd8e3;}
@@ -71,6 +71,7 @@ filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#0073bb', end
  no-repeat; float: left; margin: -7px 20px -7px 0;position: absolute;  left: 10px;margin-top: -5px;}
 a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .communication_Filter {padding: 8px 0; margin-left: 30px;}
+.communication_Filter2 {margin-left: 10px!important;}
 .user_Wrp {background: #cfd8e3; padding: 20px 10px;}
 .commun_profile_Wrp {background: #fcfdfe; min-height: 420px; padding: 20px;}
 .commun_Chat_Wrp {background: #e0e6ed; /*min-height: 420px;*/ padding: 20px; position: relative;}

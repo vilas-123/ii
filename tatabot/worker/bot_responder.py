@@ -20,6 +20,7 @@ from socketIO_client import SocketIO
 from tatabot.light_api.call_light_api import CallLightAPI
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from helper.getCountryLatLong import addCountryLatLong
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class BotResponder(object):
@@ -27,7 +28,6 @@ class BotResponder(object):
 	def __init__(self):
 		self.ttl = 80000
 		with open("./web/config.json","r") as config_file:
-
 			self.config = json.load(config_file)
 		with open("tatabot/worker_name.config","r") as config_file:
 			self.worker_name_config = json.load(config_file)
@@ -47,15 +47,20 @@ class BotResponder(object):
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["bot_responder"]), self.botResponder)
+		self.telegram_alarm = TelegramAlarm()
 
-
+	def telegramAlert(self,error):
+		error_dict = {"worker_name" : str(self.config["bot_responder"]), "error_desc" : str(error)}
+		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+	
 	def botResponder(self, gjob, gdata):
-
+		print "inside botResponder"
 		bot_json = json.loads(gdata.data)
 		send_to_ui = False
 		data = bot_json["data"]
 		tab_name = bot_json["tab_name"]
 		socket_id = bot_json["socket_id"]
+		channel = bot_json.get("channel","")
 		if bot_json.get("query", "") == "downvote_feedback_call":
 			send_to_ui = True
 		redis_data = self.getRedisData(socket_id)
@@ -83,7 +88,7 @@ class BotResponder(object):
 				"company_id" : comp_data[0].get("id",""),
 				"background" : True,
 				"person_ppt_call": True,
-				"channel": "SFB"
+				"channel": channel
 			}
 			print "Name: ", data_to_send["name"]
 			print "Company: ",data_to_send["company"]
@@ -92,14 +97,16 @@ class BotResponder(object):
 		else:
 			try:
 				if tab_name in self.callFeatureFunc:
+					addition_needs = {"channel":channel}
+					isProductive = False
 					if tab_name == "people":
 						if redis_data["company_dict"]:
-							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = personQueries(data, redis_data, user_query, socket_id)
-							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data)
+							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = personQueries(data, redis_data, user_query, socket_id,addition_needs)
+							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
 					else:
 						redis_data["fetched_data"][tab_name] = data
-						response_text, query_details["attributes"], catched_keywords = self.callFeatureFunc[tab_name](data, user_query, comp_data)
-						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data)
+						response_text, query_details["attributes"], catched_keywords = self.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
+						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 				
 				if tab_name == "geographic":
 					query_details["data_json"] = addCountryLatLong( query_details["data_json"] )
@@ -128,6 +135,7 @@ class BotResponder(object):
 
 			except Exception as e:
 				print "Error in bot_responder:\n", traceback.format_exc()
+				self.telegramAlert(e)
 				query_details["response_text"] = ""
 				self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
 

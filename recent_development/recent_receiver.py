@@ -63,12 +63,15 @@ class RecentDevelopmentReceiver():
             print "Exception in recent receiver", e
 
         if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
-            self.gm_client.submit_job(str(self.worker_names["recent_development_kable"]), json.dumps(data_dict), background= True)
-            # self.gm_client.submit_job(str(self.worker_names["recent_development_iv"]), json.dumps(data_dict), background= True) # data is ambiguous so not using
-            self.gm_client.submit_job(str(self.worker_names["recent_development_bloomberg"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_prnews"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_agent3"]), json.dumps(data_dict), background= True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_press_release"]), json.dumps(data_dict), background= True)
+            data_dict_crawler = deepcopy(data_dict)
+            data_dict_crawler["platform_redis_data"] = {}
+            self.gm_client.submit_job(str(self.worker_names["recent_development_kable"]), json.dumps(data_dict_crawler), background= True)
+            # self.gm_client.submit_job(str(self.worker_names["recent_development_iv"]), json.dumps(data_dict_crawler), background= True) # data is ambiguous so not using
+            self.gm_client.submit_job(str(self.worker_names["recent_development_bloomberg"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_prnews"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_agent3"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_press_release"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_economic_times"]), json.dumps(data_dict_crawler), background= True)
             print ":::-----CALL TO CRAWLERS------::::"
 
         if data_dict[unique_id] or data_dict["platform_redis_data"]:

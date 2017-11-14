@@ -20,6 +20,7 @@ from common.crawl_status_provider import cleanData
 # from common.data_analyzer import DataAnalyzer
 from ict.ict_analyzer import IctAnalyzer
 from common.update_sourcelink import SourceLink
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 class SocketConnection(object):
     def connect(self):
         socketIO.emit('authenticate', {'token': 'bot'})
@@ -45,6 +46,7 @@ class IctSender(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["ict_sender"]), self.main)
         self.proxy_dict = GetProxyClass().getProxy()
+        self.telegram_alarm = TelegramAlarm()
 
 
     def createSubReplica(self, key_name, source_name):
@@ -165,6 +167,10 @@ class IctSender(object):
             print "EXCEPTION IN CHANGE FORMAT",traceback.format_exc()
         return key_data
 
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["ict_sender"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+    
     def main(self, job, gearman_job):
         print "working................"
         try:
@@ -225,6 +231,7 @@ class IctSender(object):
 
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
+                self.telegramAlert(e)
             
             # print json.dumps(data_Visualize_dict)    
             source_link_list = data_Visualize_dict.get('source_link',[])
@@ -244,7 +251,8 @@ class IctSender(object):
                     "tab_name": "ict",
                     "replica_data": replica_dict,
                     "company_id": comp_id,
-                    "company_dict": json_data["company_data"]}
+                    "company_dict": json_data["company_data"],
+                    "channel":json_data["channel"]}
 
             if len(json_data["company_data"]) >= 0:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]
@@ -271,9 +279,7 @@ class IctSender(object):
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
             if data_Visualize_dict:
-
-
-                if json_data["channel"] in ["SFB"] and any(data_changed):
+                if json_data["channel"] in ["SFB","sfb_online"] and any(data_changed):
                     # return json.dumps(data_Visualize_dict)
                     if "ppt_flag" in json_data:
                         bot_data_dict["data"] = data_Visualize_dict
@@ -284,7 +290,8 @@ class IctSender(object):
                 elif any(data_changed):
                     # print json.dumps(data_Visualize_dict["kable"], indent = 4)
                     # ui_data = {"company_data" : {}, "company_name" : "", "crawled_timestamp" : "", "source_name" : "", "replica" : {}}
-                    ui_data = {"company_id": comp_id,
+                    ui_data = {"channel":json_data["channel"],
+                               "company_id": comp_id,
                                "company_data" : data_Visualize_dict,
                                "company_name" : original_company_name,
                                "crawled_timestamp" : json_data["timestamp"],
@@ -293,7 +300,7 @@ class IctSender(object):
                     # raw_input("--------")
                     print "Response sent ...."
                     socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : json_data["socket_id"]})
-            elif json_data["channel"] not in ["SFB"] and any(data_changed):
+            elif json_data["channel"] not in ["SFB","sfb_online"] and any(data_changed):
                 print "\n inside blank response : ", data_Visualize_dict
                 print "Response sent ....."
                 socketIO.emit('tata_ict', {'ict_data': data_Visualize_dict, "sId" : json_data["socket_id"],"company_id": comp_id})
@@ -305,6 +312,7 @@ class IctSender(object):
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()
+            self.telegramAlert(e)
 
         return json.dumps({})
 

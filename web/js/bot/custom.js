@@ -14,6 +14,10 @@ function heading_processor(key){
        return final_key;
    }
 
+   function overallFeedback(){
+
+   }
+
 
 
      // swot analysis
@@ -78,12 +82,6 @@ function heading_processor(key){
 
 
 
-
-
-
-
-
-
 $(document).ready(function() {
     // Configure/customize these variables.
     var showChar = 200;  // How many characters are shown by default
@@ -96,6 +94,13 @@ $(document).ready(function() {
     var chatHeader = $(".chatHeader").height();
     var Height =  (WindowHeight - chatHeader);
     //console.log("windowHe++", WindowHeight , headerHeight , Height);
+
+    //
+    // $('[data-toggle="tooltip"]').tooltip();
+    $('[data-toggle="popover"]').popover({
+        placement : 'top',
+        trigger : 'hover'
+    });
 
 
       $(".chat-window").height(Height - 30);
@@ -419,6 +424,35 @@ $(document).on('click','.like-btn1 a',function(e){
     });
 
 
+      $('#Overall_feedback_submit').on('click',function(){
+        console.log("hdssgfsdgf shdfgsdhfg ");
+        $('#overallfeedback_form').find(':submit').click();
+      });
+
+      $('#overallfeedback_form').on('submit',function(e){
+        console.log("overallfeedback_formSubmited");
+        e.preventDefault();
+        var overallFeedback_val="";
+        overallFeedback_val = $('#overall_feedback_text').val();
+        $('#overall_feedback_text').val("");
+        var data = {"feedback" : overallFeedback_val, "channel" : "bot"}
+        
+        if (overallFeedback_val) {
+                    socket.emit('set_ovarall_feedback',data);
+                    $('.alert-success2').fadeIn("slow");
+                    setTimeout(function(){
+                      $('.alert-success2').hide();
+                      $('#overall_feedbackModal').modal('toggle');
+                    }, 1500);
+                    console.log("++++____",data);
+                }        
+      });
+
+       $(document).on('click', '.close', function(){
+        $('.alert-success2').hide();
+      });
+
+
     $('#feedback_submit').on('click',function(){
         console.log("hdssgfsdgf shdfgsdhfg ");
         $('#feedback_form').find(':submit').click();
@@ -469,7 +503,7 @@ $(document).on('click','.like-btn1 a',function(e){
                           "company_id" : company_id,
                           "tab_name" : tab_name+"_tab",
                           "feedback_text": feedback_val,
-                          "source_link": source_link,
+                          "source_link": source,
                           "key_points": key_points,
                           "flag" : "tab_feedback",
                           "socket_id" : sid}
@@ -478,15 +512,18 @@ $(document).on('click','.like-btn1 a',function(e){
                 if (feedback_val) {
                     socket.emit('get_tab_feedback',data);
                     $('.alert-success').fadeIn("slow");
+                    console.log("FeedbackData", data);
                 }
 
                 $(this).prop("disabled",true);
                 setTimeout(function(){
                     $('.alert-success').fadeOut();
                     $('#feedback_submit').prop("disabled",false);
-                    $('#feedback_modal').modal('hide');
+                    $('#source_url').val('');
+                    $('#key_points').val('');
+                    $('#feedback_modal').modal('toggle');
                     resetAttributes();
-                },200);
+                },500);
             }
 
         }else{

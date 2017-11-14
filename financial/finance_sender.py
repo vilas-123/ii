@@ -9,6 +9,7 @@ from common.mongo_get_store import MongoGetStore
 from financial.financial_analyzer import FinancialAnalyser
 from common.platform_redis import PlatfromCacheDb
 from common.update_sourcelink import SourceLink
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 import threading
 
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -41,6 +42,7 @@ class PriorityCallandCheck(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finance_sender"]), self.run )
+        self.telegram_alarm = TelegramAlarm()
 
     def allCompanyJson(self):
         print "in allCompanyJson"
@@ -50,7 +52,11 @@ class PriorityCallandCheck(object):
                 all_company_json = json.load(file_obj)
         # print "leaving allCompany "
         return all_company_json
-
+    
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["finance_sender"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+        
     def checkKeysEmpty(self, json_data):
         print "in checkKeysEmpty"
         returnvalue = False
@@ -193,7 +199,8 @@ class PriorityCallandCheck(object):
                         "tab_name": "finance",
                         "replica_data": "",
                         "company_id": "",
-                        "company_dict": data_dict["company_data"]}
+                        "company_dict": data_dict["company_data"],
+                        "channel" : data_dict["channel"] }
 
 
             # data_dict = data_dict[data_dict["unique_id"]]
@@ -417,7 +424,7 @@ class PriorityCallandCheck(object):
                     dataToSend["source_name"] = ", ".join(merged_with_changed_keys_text["source_name"])
                     dataToSend["crawled_timestamp"] = merged_with_changed_keys_text["crawled_timestamp"]
                     #print "replica :: ", replica
-                    if data_dict["channel"] in ["SFB"]:
+                    if data_dict["channel"] in ["SFB","sfb_online"]:
                         # return json.dumps(dataToSend_ppt)
 
                             bot_data_dict["data"] = dataToSend_ppt
@@ -469,7 +476,7 @@ class PriorityCallandCheck(object):
                         dataToSend["company_data"]["company_id"] = company_id
                         dataToSend["source_name"] = ", ".join(data["source_name"])
                         dataToSend["crawled_timestamp"] = data["crawled_timestamp"]
-                        if data_dict["channel"] in ["SFB"]:
+                        if data_dict["channel"] in ["SFB","sfb_online"]:
                             # return json.dumps(dataToSend_ppt)
                             if "ppt_flag" in data_dict:
                                 bot_data_dict["data"] = dataToSend_ppt
@@ -490,7 +497,7 @@ class PriorityCallandCheck(object):
                             print "Socket Emitted"
                 elif not data_dict["recrawling"]:
                     print "if nothing"
-                    if data_dict["channel"] in ["SFB"]:
+                    if data_dict["channel"] in ["SFB","sfb_online"]:
                         # return json.dumps(dataToSend_ppt)
                         if "ppt_flag" in data_dict:
 
@@ -508,6 +515,7 @@ class PriorityCallandCheck(object):
             except Exception as e:
                 print "Exception in financial worker run : ", e
                 print traceback.format_exc()
+                self.telegramAlert(e)
                 socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
                 print "Socket Emitted"
             # To save in redis
@@ -616,6 +624,7 @@ class PriorityCallandCheck(object):
         except Exception as e:
             print "Exception in mergedata : : ", e
             print traceback.format_exc()
+            self.telegramAlert(e)
         return final_dict, source, yearly_source_dict, quarterly_source_dict
 
     def chooseGreater(self, val1, val2, val1_source, val2_source):

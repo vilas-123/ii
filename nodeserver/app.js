@@ -51,12 +51,12 @@ var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
 var serverflag = false;
 if (serverflag){
-    var url_path = "https://thelightapp.com/tata_bot"
-    var tata_bot_url = "/tata_bot"
+    var url_path = "https://thelightapp.com/tata_bot";
+    var tata_bot_url = "/tata_bot";
 }
 else{
-    var url_path = ""
-    var tata_bot_url = ""
+    var url_path = "";
+    var tata_bot_url = "";
 }
 
 // add all middlewares
@@ -68,7 +68,7 @@ else{
 /** render html with error msg**/
 app.engine('html', require('ejs').renderFile);
 app.set('view engine', 'html');
-app.set('views', '../web/views')
+app.set('views', '../web/views');
 
 app.use(methodOverride());
 app.use(cookieParser());
@@ -186,17 +186,21 @@ app.use('/js',express.static('../web/js'));
 
 
 function ensureAuthenticated(req, res, next) {
-  if (req.isAuthenticated()) {
-
-    var invalid_user = checkUserValidation(req.session.passport.user);
-    if (!invalid_user) {
-        return res.redirect('/notaccess');
-    } else {
-        return next();
-    }
-
+   if (config.production_server){                //explicity for server
+      if (req.isAuthenticated()) {
+    
+        var invalid_user = checkUserValidation(req.session.passport.user);
+        if (!invalid_user) {
+            return res.redirect('/notaccess');
+        } else {
+            return next();
+        }
+    
+       }
+      res.redirect('/');
+   } else {
+    return next();
    }
-  res.redirect('/');
 }
 
 //used for send call to platform worker
@@ -268,14 +272,14 @@ function emitToAllSockets(sid, id, type, data, event_name){
                 if (sdata[id1]) {
 
                     if (sdata[id1] != sid) {
-                      //io.to("user_id"+id).emit(event_name, data);    
+                      //io.to("user_id"+id).emit(event_name, data);
                     }
                 }
               }
               // emit to room
                 io.to("user_id"+id).emit(event_name, data);
-              
-               
+
+
           } else {
             if (sid) {
               console.log("user_id=====================");
@@ -352,14 +356,13 @@ function checkUserValidation(oid){
 //
 app.get('/', function(req, res){
 
-
-
-      // req.session.did = req.params.id;
-      passport.authenticate('azure_ad_oauth2',{
-
-      })(req,res)
-
-
+   if (config.production_server){                       //explicity for server
+     req.session.did = req.params.id;
+     passport.authenticate('azure_ad_oauth2',{
+     })(req,res);
+   }else {
+    res.redirect("/bot"); 
+   }
 });
 
 app.post('/test', function(req, res){
@@ -421,9 +424,6 @@ app.post('/auth/openid/return',
   }
 );
 
-
-
-
     app.get('/userlogin',ensureAuthenticated, function(req, res) {
         // console.log("user get",req.session.deviceType);
 
@@ -453,7 +453,7 @@ app.post('/auth/openid/return',
                 }
 	      if (req.session.status_value) {
                   data.uid = req.session.status_value;
-              }	
+              }
               if (data.uid) {
                   console.log("uiiiid",data.uid);
                   u_data["uid"] = data.uid;
@@ -551,7 +551,7 @@ app.post('/auth/openid/return',
 		           if(data.name){
 		               u_data["displayName"] = data.name;
                }
-	     	
+
                if (req.session.status_value) {
                   data.uid = req.session.status_value;
               }
@@ -633,12 +633,13 @@ app.post('/auth/openid/return',
 /*
 * added for redirect to platform page with auth
 */
-app.get('/platform', ensureAuthenticated,  function(req,res){
+app.get('/platform', ensureAuthenticated, function(req,res){      
+
       // TODO: add auth code here
-      // req.session.username = 'demouser';
-       // req.session.type = "analyst"
-       // req.session.user_id = 1;
-      // req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      req.session.username = 'demouser';
+       req.session.type = "analyst"
+       req.session.user_id = 1;
+      req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       if (req.session.username && req.session.type ) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
@@ -652,12 +653,12 @@ app.get('/platform', ensureAuthenticated,  function(req,res){
 app.get('/bot', ensureAuthenticated,  function(req,res){
       // TODO: add auth code here
 
-      // var min = Math.ceil(1);
-      // var max = Math.floor(9999999);
-      //   req.session.username = 'noramaluser';
-      // req.session.type = "normal"
-    //   req.session.user_id = 2;
-      //   req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      var min = Math.ceil(1);
+      var max = Math.floor(9999999);
+        req.session.username = 'normaluser';
+      req.session.type = "normal"
+      req.session.user_id = 2;
+        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
       if (req.session.username && req.session.type) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
@@ -907,7 +908,7 @@ io.sockets.on("connection", function(socket) {
 
 socket.on("connected", function(data) {
   console.log('socket.io connect',"user_id"+socket.request.session.user_id);
-  
+
   if (socket.request.session.admin_name && socket.request.session.user_id) {
     console.log("connected------------------", socket.request.session.admin_name);
     // add all admin in one room
@@ -916,7 +917,7 @@ socket.on("connected", function(data) {
     common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});
   } else if(socket.request.session.type){
     console.log("connected------------------","user_id"+socket.request.session.user_id);
-    socket.join("user_id"+socket.request.session.user_id);  
+    socket.join("user_id"+socket.request.session.user_id);
     var starttime = socket.request.session.time_for_login;
     common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, starttime ,0, redisclient, function(err,data){
 
@@ -1533,7 +1534,7 @@ socket.on("connected", function(data) {
          //console.log("contexts=======>",redis_data.query_details.user_id, session_id)
 		//io.to(session_id).emit("contexts_name_to_ui", {redis_data:redis_data, session_id:session_id});
         emitToAllSockets(session_id, redis_data.query_details.user_id, 'normal', {redis_data:redis_data, session_id:session_id}, "contexts_name_to_ui");
-        
+
     });
 
       socket.on('remove_context_name', function(sId, context_name){
@@ -1554,14 +1555,14 @@ socket.on("connected", function(data) {
                   redis_obj.person_name = "";
                   redis_obj.proactive_selected = [];
                   redis_obj.proactive_questions = {};
-				  
+
 				  //console.log("redis_obj.company_name", redis_obj.company_name)
               }
               if ( redis_obj.hasOwnProperty("person_name") && context_name == "person_name") {
                   redis_obj.fetched_data.person_profile = {};
                   redis_obj.person_name = "";
               }
-			  
+
 			  //console.log("\n\n\n after:::::::", redis_obj)
               redisclient.set(sId, JSON.stringify(redis_obj));
               emitToAllSockets(sId, redis_obj.query_details.user_id, 'normal', {redis_data:redis_obj, session_id:sId}, "contexts_name_to_ui");
@@ -1622,6 +1623,7 @@ socket.on("connected", function(data) {
   /** dashboard events starts here*-------------------------------------------------------------------------------------------*/
   socket.on('get_feedback_dashboard', function(data){
       var user_ids = [];
+
       common.getUserListBytype(data['type'],getStore,function(err, ids){
           if (err) {
 			console.log("dashboard feedback error: ", err)
@@ -1629,6 +1631,17 @@ socket.on("connected", function(data) {
               if (!common.isEmpty(ids)) {
                   data['userIds'] = ids;
                   data['socketId'] = socket.id;
+                  if (data["feedbackOf"] && data["feedbackOf"] == "overall_feedback") {
+                    console.log("filter2222" ,ids);
+                     common.getOverallFeedback(getStore, data, function(err, fdata){
+                         if (err) {
+                             console.log("error in get overall feedback");
+                         } else {
+
+                             io.to(socket.id).emit("receive_feedback_dashboard",fdata);
+                         }
+                     });
+                 } else {
                   var time_zone = data.timezone;
                   dataToSend = JSON.stringify(data);
                   var job = gearman_client.submitJob('feedback_dashboard', dataToSend, background = false);
@@ -1670,6 +1683,7 @@ socket.on("connected", function(data) {
                   job.on("error", function(error){
                      console.log(error.message);
                   });
+                }
               } else {
                   io.to(socket.id).emit("receive_feedback_dashboard",{});
               }
@@ -2206,6 +2220,20 @@ socket.on("connected", function(data) {
       // });
 
   });
+
+
+  //set overall feedback
+ socket.on('set_ovarall_feedback', function(data){
+     if (socket.request.session && socket.request.session.user_id) {
+       data['userId'] = socket.request.session.user_id;
+       data['sessionId'] = socket.request.session.id;
+       getStore.queryDb.setOverallFeedback(data,function(err, sdata) {
+           if (err) {
+               console.log("error in set overall feedback");
+           }
+       });
+     }
+ });
 
 
 

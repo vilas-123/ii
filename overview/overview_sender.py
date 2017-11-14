@@ -15,6 +15,7 @@ from socketIO_client import SocketIO
 from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from common.update_sourcelink import SourceLink
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class OverviewSender(object):
@@ -35,7 +36,12 @@ class OverviewSender(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_sender"]), self.overviewSender )
+        self.telegram_alarm = TelegramAlarm()
 
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["overview_sender"]), "error_desc" : str(error)}
+        if self.config["production_server"] :  self.telegram_alarm.telegramAlert(error_dict)
+    
     def overviewSender(self, gjob, gdata):
         print "call received ..."
         data_dict = json.loads(gdata.data)
@@ -85,6 +91,7 @@ class OverviewSender(object):
                     self.cache_obj.storeTabData("overview", company_id, old_overview_json, replica_json, crawled_timestamp_dict)
                 except Exception as er1:
                     print "Exception in overview merging", er1
+                    self.telegramAlert(er1)
 
             else:
                 old_overview_json = data_dict["platform_redis_data"]["company_data"]
@@ -93,6 +100,7 @@ class OverviewSender(object):
             
         except Exception as e:
             print "Exception in overview sender", e
+            self.telegramAlert(e)
 
         # print json.dumps(old_overview_json)
         source_link_list = old_overview_json.get('source_link',[])
@@ -149,12 +157,13 @@ class OverviewSender(object):
                     "replica_data": replica_json,
                     "company_id": company_id,
                     "tab_name": "overview",
-                    "company_dict": company_dict }
+                    "company_dict": company_dict,
+                    "channel" :data_dict["channel"]}
 
 
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())) :
             
-            if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
+            if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
                 # return json.dumps(old_overview_json)
 
                 if "ppt_flag" in data_dict:
@@ -162,7 +171,7 @@ class OverviewSender(object):
                     if "person_ppt_call" in data_dict:
                         bot_data_dict["person_ppt_call"] = True
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
-            elif data_dict["channel"] not in ["SFB"] and any(data_changed):
+            elif data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
                
                 
                 print "data", json.dumps(old_overview_json, indent=3)
@@ -174,10 +183,10 @@ class OverviewSender(object):
                                                 "sId" : socket_id,
                                                 "company_id" : company_id})
 
-        elif data_dict["channel"] not in ["SFB"]:
+        elif data_dict["channel"] not in ["SFB","sfb_online"]:
             socketIO.emit('tata_overview', {"company_data" : {}, "sId" : socket_id,"company_id" : company_id})
 
-        if data_dict["channel"] in ["SFB"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
+        if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
             # return json.dumps(old_overview_json)
             # socketIOBot = SocketIO('localhost', 8054, transports=['websocket'])
             if "ppt_flag" in data_dict:

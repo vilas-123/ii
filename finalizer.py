@@ -180,7 +180,7 @@ class Finalizer(object):
     def mergeOtherSources(self, kable_iv, all_source_data, merged_sources, user_company_name):
         rest_keys = list(set(all_source_data.keys())-set(merged_sources))
         other_list = []
-        if not kable_iv:
+        if not kable_iv and rest_keys:
             res_num_dict = {key:len(val) for key, val in all_source_data.items() if key in rest_keys}
             most_data_key = sorted(res_num_dict, key=len)[0]
             kable_iv = all_source_data[most_data_key]

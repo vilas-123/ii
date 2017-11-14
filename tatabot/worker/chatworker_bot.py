@@ -309,15 +309,17 @@ class TataChatClass(object):
             results = self.person_finder_obj.getCompany( person_name_list[0] )
         if results:
             if "name" in results[0] and results[0]["name"]:
+		found_from_keyppl = False
                 current_query_person = results[0]["name"]
                 redis_data['person_name'] = results[0]["name"]
                 redis_data["fetched_data"]["person_profile"] = {}
                 # person_name = redis_data['person_name']
                 # redis_data["classification"] = False
 
-                if redis_data["fetched_data"]['key_people_dict'] and person_name:
-                    match_name_list = self.getMatchedNames(redis_data, person_name)
+                if redis_data["fetched_data"]['key_people_dict'] and current_query_person:
+                    match_name_list = self.getMatchedNames(redis_data, current_query_person)
                     if match_name_list:
+			found_from_keyppl = True
                         company_name = redis_data["company_name"]
                     else:
                         redis_data = self.common_scripts.resetCompanyContext(redis_data)
@@ -327,7 +329,8 @@ class TataChatClass(object):
                     redis_data = self.common_scripts.resetCompanyContext(redis_data)
                     company_name = ""
 
-            res_comp_names = [i["company"] for i in results if "company" in i and i["company"]]
+            res_comp_names = [i["company"].strip().lower() for i in results if "company" in i and i["company"]] if not found_from_keyppl else []
+	    res_comp_names = list(set(res_comp_names))
             if not company_name or company_name not in res_comp_names:
                 company_name_list.extend(res_comp_names)
 

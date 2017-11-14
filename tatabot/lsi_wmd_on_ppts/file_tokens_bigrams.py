@@ -9,7 +9,7 @@ from bigram import Grams
 
 class Bigrams():
     def __init__(self):
-        self.file_data = json.load(open("companies_list_11_oct_2017.json", "r"))
+        self.file_data = json.load(open("companies_list_30_oct_2017.json", "r"))
         self.obj_gm = Grams()
     def run(self):
         cnt = 0

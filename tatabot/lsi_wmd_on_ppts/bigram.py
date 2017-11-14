@@ -1,6 +1,6 @@
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
-
+from pattern.en import singularize 
 
 class Grams():
     def __init__(self):
@@ -8,7 +8,7 @@ class Grams():
         self.wn = WordNetLemmatizer()
 
     def lemmatizewn(self, gramslist):
-        return [self.wn.lemmatize(g, "v") for g in gramslist]
+        return [singularize(self.wn.lemmatize(g, "v")) for g in gramslist]
 
     def create_bigrams(self, text):
         # print "-=-=- " * 10

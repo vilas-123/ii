@@ -74,24 +74,25 @@ var Common = function () {};
     */
     Common.prototype.getUserListBytype = function(userType,getStore ,cb){
 
-      if (userType) {
-        getStore.userDb.getUserListBytype(userType,function(err, data){
-            if(err){
-              console.log("erro occured",err);
-              return cb(err, null);
-            } else {
-              // console.log("ids list", data);
-              if (data) {
-                  var ids = [];
-                  for (var i = 0; i < data.length; i++) {
-                    if (data[i].id != 4) {
-+                        ids.push(data[i].id);
-+                    }
+        if (userType) {
+          getStore.userDb.getUserListBytype(userType,function(err, data){
+              if(err){
+                console.log("erro occured",err);
+                return cb(err, null);
+              } else {
+                // console.log("ids list", data);
+                if (data) {
+                    var ids = [];
+                    for (var i = 0; i < data.length; i++) {
+                      if (data[i].id != 4) {
+                          ids.push(data[i].id);
+                      }
+                }
+                return cb(null, ids);
               }
-              return cb(null, ids);
-            }
-        });
-      }
+          }
+          });
+        }
 
     };
 

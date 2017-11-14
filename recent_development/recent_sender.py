@@ -16,6 +16,7 @@ from nltk.stem.porter import PorterStemmer
 from common.crawl_status_provider import cleanData
 from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 
@@ -38,7 +39,12 @@ class RecentDevSender(object):
         self.porter_stemmer = PorterStemmer()
         with open("recent_development/keyword.json","r") as main:
             self.keywords = json.load(main)
+        self.telegram_alarm = TelegramAlarm()
 
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["recent_sender"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+        
     def recentDevSender(self, gjob, gdata):
         try:
             data_dict = json.loads(gdata.data)
@@ -120,6 +126,7 @@ class RecentDevSender(object):
 
             except Exception as e:
                 print "Exception in recent sender", e
+                self.telegramAlert(e)
 
             if any(data_changed): update_flag = True
             if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
@@ -181,6 +188,7 @@ class RecentDevSender(object):
 
         except Exception as e:
             print e
+            self.telegramAlert(e)
 
 
         return json.dumps({})

@@ -97,7 +97,7 @@ $(document).ready(function(){
     // TODO: add error msg here
   }
   try {
-      socket = io.connect(host+':'+port);
+      socket = io.connect(host);
   } catch (e) {
     // TODO: handle error;
   }
@@ -305,8 +305,9 @@ function createTable(data, divId, offset){
       }, 1000);
 
     if (offset <= 0) {
+        var cnt = data.length;
       // create headings
-      var headings = Object.keys(data[0]);
+      var headings = Object.keys(data[cnt-1]);
         if (checkObject(headings)) {
           var hd_class_name  = '';
           html += '<thead><tr>';
@@ -357,12 +358,12 @@ function createTable(data, divId, offset){
 
 function createRow(data, sh_cnt){
   console.log("OldData", data);
-  
+
   var html = '';
   html += '<tr><td style="padding-left: 20px;">'+sh_cnt+'</td>';
   var rw_class_name = "";
   var rw_html = '';
-  
+
   for(sub_row in data){
 
     //console.log("++++data",sub_row);

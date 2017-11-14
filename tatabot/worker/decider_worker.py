@@ -10,6 +10,7 @@ from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 import os
 from bs4 import BeautifulSoup
+from telegram_alarm.telegram_alarm import TelegramAlarm
 
 class Decider():
     def __init__(self):
@@ -33,6 +34,7 @@ class Decider():
         self.total_sources = 2
         self.suggestion = False
         self.no_response = "DONT_SEND_RESPONSE"
+        self.telegram_alarm = TelegramAlarm()
         self.light_append = ["<b>I have found the following from an external source.</b><br>"]
         self.light_meanwhile = ["<b>Here you go. Meanwhile I've got following information from external sources:</b><br>",
                                 "<b>I found this on the internet</b><br>"]
@@ -56,6 +58,9 @@ class Decider():
     def deleteRedisData(self,key_in_redis):
         self.redis_obj.delete(key_in_redis)
 
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["decider"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
     def storeRedisData(self,redis_key,data_source,data_to_store):
         redis_data = self.getRedisData(redis_key)
@@ -357,8 +362,9 @@ class Decider():
             # print "REDIS ==>", redis_data["data_to_ui"]
             # print "******"*10
 
-        except Exception, e:
+        except Exception as e:
             print "Error in Decider Worker:\n", traceback.format_exc()
+            self.telegramAlert(e)
         finally:
             self.redis_obj.setex(unique_id, self.ttl, json.dumps(redis_data))
 
@@ -415,8 +421,9 @@ class Decider():
         try:
             for key,value in skype_redis_dict.items():
                 self.getSetSkypeRedis(data_dict,redis_data,key,value)
-        except Exception:
+        except Exception as e:
             print "ERROR WHILE BUILDER SKYPE DICT IN REDIS",traceback.format_exc()
+            self.telegramAlert(e)
         return response
     
     def buildSkypeDict(self,apartment,block,key,room):

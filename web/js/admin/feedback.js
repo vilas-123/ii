@@ -64,6 +64,7 @@ $(document).ready(function(){
   $('#feedback_Btn').removeClass('selected');
   $('#text_input').attr('readonly', 'readonly');
   $('#text_input').val('');
+   offset = 0;
   submitFilters();
   });
 
@@ -72,6 +73,7 @@ $(document).on('click', '#feedback_Btn',function(){
   $(this).addClass('selected');
   $('#overallFeedback_Btn').removeClass('selected');
   $('#text_input').removeAttr('readonly');
+   offset = 0;
   submitFilters();
   });
 
@@ -99,7 +101,7 @@ $(document).on('click', '#feedback_Btn',function(){
       // TODO: process data here
       //console.log("got feedback from server",data);
 
-
+      console.log("feedbackData0", data);
       $("#feedback_table").parents('.col-xs-12').find(".loaderOverlay").show();
       clearData();
       //console.log("ttttttttttt",data);

@@ -20,6 +20,7 @@ from common.crawl_status_provider import cleanData
 # from common.data_analyzer import DataAnalyzer
 from ict.ict_analyzer import IctAnalyzer
 from common.update_sourcelink import SourceLink
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 class SocketConnection(object):
     def connect(self):
         socketIO.emit('authenticate', {'token': 'bot'})
@@ -45,6 +46,7 @@ class IctSender(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["ict_sender"]), self.main)
         self.proxy_dict = GetProxyClass().getProxy()
+        self.telegram_alarm = TelegramAlarm()
 
 
     def createSubReplica(self, key_name, source_name):
@@ -165,6 +167,10 @@ class IctSender(object):
             print "EXCEPTION IN CHANGE FORMAT",traceback.format_exc()
         return key_data
 
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["ict_sender"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+    
     def main(self, job, gearman_job):
         print "working................"
         try:
@@ -225,6 +231,7 @@ class IctSender(object):
 
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
+                self.telegramAlert(e)
             
             # print json.dumps(data_Visualize_dict)    
             source_link_list = data_Visualize_dict.get('source_link',[])
@@ -305,6 +312,7 @@ class IctSender(object):
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()
+            self.telegramAlert(e)
 
         return json.dumps({})
 

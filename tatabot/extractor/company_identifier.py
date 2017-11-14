@@ -1,8 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-import spacy
-import json
+import json,gearman
 from nltk import pos_tag, word_tokenize
 # from terminaltables import AsciiTable
 from nltk.corpus import stopwords
@@ -31,7 +30,12 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         self.cleaner_obj = Cleaner()
         self.city_comp_obj = CityCompResolution()
         self.lemmatizer = WordNetLemmatizer()
-        self.nlp = spacy.load('en_md', entity=False)
+        # self.nlp = spacy.load('en_md', entity=False)
+        with open("./web/config.json","r") as config_file:
+            self.config = json.load(config_file)
+        with open("common/worker_name.config","r") as config_file:
+            self.worker_name_config = json.load(config_file)
+        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.stopwords = set(stopwords.words('english'))
         self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
@@ -65,34 +69,44 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         [self.to_nltk_tree_dep(sent.root).pretty_print() for sent in doc.sents]
 
     def run(self, query):
-        query = query.replace("@sharepoint","").strip()
-        query = re.sub(r"\s+", " ", query)
-        doc = self.nlp(unicode(query))
-        # self.display(doc)
-        focus_word_dict = dict(self.get_words(doc, query))
-        best_match_comp = self.getBestMatch(focus_word_dict, query)
-        # best_match_comp = self.city_comp_obj.filterCities(doc, best_match_comp)
-        # print "==>", best_match_comp
+        best_match_comp = {"focus_word":[]}
+        try:
+            query = query.replace("@sharepoint","").strip()
+            query = re.sub(r"\s+", " ", query)
+            # doc = self.nlp(unicode(query))
+            focus_word_dict = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query)}))
+            focus_word_dict = json.loads(focus_word_dict.result)
+            focus_word_dict = focus_word_dict["output"]
+            if focus_word_dict:
+                # self.display(doc)
+                table_data, focus_word = self.find_focus_words(focus_word_dict, query)
+                # print json.dumps(focus_word_dict, indent=4)
+                focus_word_dict = dict(focus_word)
+                best_match_comp = self.getBestMatch(focus_word_dict, query)
+                # best_match_comp = self.city_comp_obj.filterCities(doc, best_match_comp)
+                # print "==>", best_match_comp
+        except Exception:
+            print traceback.format_exc()
         return best_match_comp
 
-    def get_words(self, doc, sent):
-        org_query = sent
-        print "query", sent
-        parse = dict()
-        parse["sent"] = sent
-        parse["parse"] = []
-
-        table_data = [["Word", "Dep", "Head", "Pos", "Pos_t"]]
-        for w in doc:
-            # print dir(w)
-            parse_list = [str(w), str(w.dep_), str(w.head), str(w.tag_), str(w.pos_)]
-            table_data.append(parse_list)
-
-        table_data, focus_word = self.find_focus_words(table_data, org_query)
-        # table = AsciiTable(table_data)
-        # print table.table.decode('utf-8')
-        # print ("-+- " * 50) + "\n"
-        return focus_word
+    # def get_words(self, doc, sent):
+    #     org_query = sent
+    #     print "query", sent
+    #     parse = dict()
+    #     parse["sent"] = sent
+    #     parse["parse"] = []
+    # 
+    #     table_data = [["Word", "Dep", "Head", "Pos", "Pos_t"]]
+    #     for w in doc:
+    #         # print dir(w)
+    #         parse_list = [str(w), str(w.dep_), str(w.head), str(w.tag_), str(w.pos_)]
+    #         table_data.append(parse_list)
+    # 
+    #     table_data, focus_word = self.find_focus_words(table_data, org_query)
+    #     # table = AsciiTable(table_data)
+    #     # print table.table.decode('utf-8')
+    #     # print ("-+- " * 50) + "\n"
+    #     return focus_word
 
     def getBestMatch(self, focus_word_dict, query):
         # print json.dumps(focus_word_dict, indent =4)

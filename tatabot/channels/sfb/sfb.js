@@ -18,7 +18,6 @@ var common = require('../../../nodeserver/lib/common');
 var config_node = require('../../../nodeserver/config');
 var connection = mysql.createPool(config_node.db);
 var getMysqlData =  new db_lib(connection);
-var query_id_count = 0;
 server.post('/api/messages', connector.listen());
 var bot = new builder.UniversalBot(connector);
 var session_id_mapper = {};
@@ -34,33 +33,18 @@ bot.dialog('/', [
         //var session_id = session_id_arr[0];
         //var session_id = session.message.address.id.split("|").map(function (val) { return val; }).join("_");
         session_id_mapper[user_id] = session_address;
-        //session_id_mapper[user_id] = session_address;
         var timestamp = session.message.timestamp;
         console.log("session address : ", session_address);
-        //console.log("session timestamp : ",session.message.timestamp);
-        //console.log("session message : ",session.message);
-        console.log("user query : ", ChatMsg);
-        query_id_count =  query_id_count+1;
-        
-        //query_id = user_id + "_" + query_id_count;
         var query_id = session.message.address.id.split("|").pop();
         var sendStr = {
-            "query": ChatMsg,
-            "email_id" : user_id,
-            "channel":"sfb_online",
-            "selection_type":"",
-            "uId":user_id,
-            "username":username,
-            "sessionId":user_id,
-            "user":"customer",
-            "qid":query_id,
-            "timestamp": Math.floor(new Date(timestamp).getTime()) //session.message.timestamp
+            "query": ChatMsg,"channel":"sfb_online","selection_type":"","uId":user_id,
+            "username":username,"sessionId":user_id,"user":"customer","qid":query_id,
+            "timestamp": Math.floor(new Date(timestamp).getTime())
         };
         botRequest(sendStr);
         }
    ]
 );
-
 
 function inspectIsEmpty (obj) {
    // null and undefined are "empty"
@@ -78,9 +62,8 @@ function inspectIsEmpty (obj) {
    return true;
 }
 
-
 function botRequest(nodeData){
-   getMysqlData.userDb.checkAuthUser(nodeData.email_id,function(err, data){
+   getMysqlData.userDb.checkAuthUser(nodeData.uId,function(err, data){
       var type = "normal";
       if (err) {
           console.log("error",err);
@@ -92,7 +75,7 @@ function botRequest(nodeData){
             nodeData.type = data.type;
             botemit(nodeData);
          } else {
-               getMysqlData.userDb.setUser(type, nodeData.email_id, nodeData.username, nodeData.sessionId,function(err, udata){
+               getMysqlData.userDb.setUser(type, nodeData.uId, nodeData.username, nodeData.sessionId,function(err, udata){
                   if (err) {
                      console.log("error",err);
                   }
@@ -106,9 +89,7 @@ function botRequest(nodeData){
             }
       }
    });
-   
 }
-
 
 function botemit(nodeData){
    common.getQueryIdForBot(nodeData.query,nodeData.user_id, nodeData.sessionId, "bot", true ,getMysqlData,function(err, qid){
@@ -127,7 +108,6 @@ function botemit(nodeData){
       });
 }
 
-
 function botResponse(botData) {
     var sess = botData.sessionId;
     var msg = new builder.Message().address(sess).text(botData.response_text);
@@ -142,7 +122,6 @@ gearman_client.registerWorker("skype_response_decider", function(payload, worker
    }
    var data_to_node = JSON.parse(payload);
    console.log("DATA TO NODE", data_to_node);
-   //console.log("SESSION MAPPER",session_id_mapper);
    if (data_to_node.sessionId in session_id_mapper){
       data_to_node.sessionId = session_id_mapper[data_to_node.sessionId];
       worker.end(botResponse(data_to_node));

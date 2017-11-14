@@ -17,6 +17,7 @@ from strategy.strategy_analyzer import StrategyAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from common.crawl_status_provider import cleanData
 from common.update_sourcelink import SourceLink
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 
@@ -36,11 +37,15 @@ class StrategySender():
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task(str(self.worker_names["strategy_sender"]), self.strategySender)
+        self.telegram_alarm = TelegramAlarm()
 
         with open("./strategy/pid.json") as pidfile:
             self.json_dict = json.load(pidfile)
 
-
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["strategy_sender"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+    
     def strategySender(self, gearman_job, gearman_data):
         try:
             print "\n inside strategySender : "
@@ -97,6 +102,7 @@ class StrategySender():
             except Exception as e:
                 print traceback.format_exc()
                 print "Exception in strategy", e
+                self.telegramAlert(e)
             clean_data = self.cleanBr(clean_data)
             # print json.dumps(clean_data)     
             source_link_list = clean_data.get('source_link',[])
@@ -161,6 +167,7 @@ class StrategySender():
 
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()
+            self.telegramAlert(e)
         print "Response send"
 
         return json.dumps(clean_data)

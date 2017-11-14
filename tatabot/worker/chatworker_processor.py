@@ -34,6 +34,7 @@ from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker.common_scripts import CommonScripts
 from socketIO_client import SocketIO
 from helper.getCountryLatLong import addCountryLatLong
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class TataChatProcessor(object):
@@ -78,7 +79,12 @@ class TataChatProcessor(object):
         self.checkLoginObj()
         self.no_response = "DONT_SEND_RESPONSE"
         self.spell_correct = SpellCorrector()
-
+        self.telegram_alarm = TelegramAlarm()
+    
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_name_config["chatworker_bot_processor"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+    
     def userClassifiedQuery(self,user_query,label):
         try:
             path = "user_classified_labels/" + str(label+".txt")
@@ -92,7 +98,6 @@ class TataChatProcessor(object):
         login_obj = {}
         if "LOGIN_REQ_OBJECTS" in self.redis_obj_comp_list.keys():
             login_obj = json.loads(self.redis_obj_comp_list.get("LOGIN_REQ_OBJECTS"))
-
             self.req_obj_discover = pickle.loads(self.getPickleDumpsVal(login_obj.get("discover","")))
             self.req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
             self.req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
@@ -193,10 +198,10 @@ class TataChatProcessor(object):
                     data_for_sharepoint["company"] = user_query
 
                 if not called_alice_flag and (sharepoint_query or not redis_data['company_dict'] or (comp_search_flag and redis_data["company_name"].strip().lower() and (redis_data["company_name"].strip().lower() != previous_company_name.strip().lower()))):
-
-
-                    self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
-                    print "--"*10,"\nbackground call to Sharepoint..!!\n","--"*10
+                    if self.config["production_server"] :
+                        self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
+                        print "--"*10,"\nbackground call to Sharepoint..!!\n","--"*10
+                    else: print "++"*10,"\nBackground call to sharepoint is blocked ....!!\n","++"*10
 
                 ##############################spell corrector############################
                 print "-"*100, "\nBefore : ",user_query
@@ -291,6 +296,7 @@ class TataChatProcessor(object):
         except Exception as e:
             print "Exception type in worker is ", e
             print traceback.format_exc()
+            self.telegramAlert(e)
 
         if response["channel"] == "Calendar":
             socketIO.emit('resp_message_outlook', response)
@@ -834,8 +840,9 @@ class TataChatProcessor(object):
                     excel_resp = '<br><a href="' + excel_path + '"><img src="images/bot/excel.png" alt="Download Contacts" /></a><br><b><a href="' + excel_path + '">' + excel_link + '</a></b>'
                 response_text = header + "<br>" + contacts_resp + excel_resp
             del mongo_obj
-        except Exception, e:
+        except Exception as e:
             print "Error in getContacts:\n", traceback.format_exc()
+            self.telegramAlert(e)
         response["response_text"] = response_text
         response["attributes"] = attributes
         response["data_json"] = data_json

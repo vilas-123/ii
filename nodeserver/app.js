@@ -51,12 +51,12 @@ var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
 
 var serverflag = false;
 if (serverflag){
-    var url_path = "https://thelightapp.com/tata_bot"
-    var tata_bot_url = "/tata_bot"
+    var url_path = "https://thelightapp.com/tata_bot";
+    var tata_bot_url = "/tata_bot";
 }
 else{
-    var url_path = ""
-    var tata_bot_url = ""
+    var url_path = "";
+    var tata_bot_url = "";
 }
 
 // add all middlewares
@@ -68,7 +68,7 @@ else{
 /** render html with error msg**/
 app.engine('html', require('ejs').renderFile);
 app.set('view engine', 'html');
-app.set('views', '../web/views')
+app.set('views', '../web/views');
 
 app.use(methodOverride());
 app.use(cookieParser());
@@ -186,17 +186,21 @@ app.use('/js',express.static('../web/js'));
 
 
 function ensureAuthenticated(req, res, next) {
-  if (req.isAuthenticated()) {
-
-    var invalid_user = checkUserValidation(req.session.passport.user);
-    if (!invalid_user) {
-        return res.redirect('/notaccess');
-    } else {
-        return next();
-    }
-
+   if (config.production_server){                //explicity for server
+      if (req.isAuthenticated()) {
+    
+        var invalid_user = checkUserValidation(req.session.passport.user);
+        if (!invalid_user) {
+            return res.redirect('/notaccess');
+        } else {
+            return next();
+        }
+    
+       }
+      res.redirect('/');
+   } else {
+    return next();
    }
-  res.redirect('/');
 }
 
 //used for send call to platform worker
@@ -352,15 +356,13 @@ function checkUserValidation(oid){
 //
 app.get('/', function(req, res){
 
-
-
-      // req.session.did = req.params.id;
-      // passport.authenticate('azure_ad_oauth2',{
-      //
-      // })(req,res)
-      res.redirect("/bot");
-
-
+   if (config.production_server){                       //explicity for server
+     req.session.did = req.params.id;
+     passport.authenticate('azure_ad_oauth2',{
+     })(req,res);
+   }else {
+    res.redirect("/bot"); 
+   }
 });
 
 app.post('/test', function(req, res){
@@ -421,9 +423,6 @@ app.post('/auth/openid/return',
     res.redirect(url_path + '/userlogin');
   }
 );
-
-
-
 
     app.get('/userlogin',ensureAuthenticated, function(req, res) {
         // console.log("user get",req.session.deviceType);
@@ -634,7 +633,8 @@ app.post('/auth/openid/return',
 /*
 * added for redirect to platform page with auth
 */
-app.get('/platform',  function(req,res){
+app.get('/platform', ensureAuthenticated, function(req,res){      
+
       // TODO: add auth code here
       req.session.username = 'demouser';
        req.session.type = "analyst"
@@ -650,7 +650,7 @@ app.get('/platform',  function(req,res){
 /*
 * added for bot page
 */
-app.get('/bot',  function(req,res){
+app.get('/bot', ensureAuthenticated,  function(req,res){
       // TODO: add auth code here
 
       var min = Math.ceil(1);

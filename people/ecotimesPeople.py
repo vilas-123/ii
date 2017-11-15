@@ -27,6 +27,7 @@ class GetEcoTimesData(object):
         
     def getOverview(self, gearman_data):
         try:
+            key_people_link = ""
             crawl_flag = True
             channel = gearman_data.get("channel","")
             socket_id = gearman_data["socket_id"]
@@ -59,7 +60,6 @@ class GetEcoTimesData(object):
             if crawl_flag:
                 print "getting data.."
     
-            key_people_link = ""
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
         try:
@@ -81,6 +81,7 @@ class GetEcoTimesData(object):
         key_people_page = ""
         key_people = ""
         dict_data_key_people = {}
+
         key_people_link , comp= self.getOverview(gearman_data)
         company_dict = gearman_data.get("company_dict", [])
         stripped_comp_name = ""
@@ -121,7 +122,7 @@ class GetEcoTimesData(object):
                         temp_dict = {"person_name":cells[0].text , "person_position":cells[1].text}
                         final_list.append(temp_dict)
                         dict_data_key_people =  {"company_name":comp ,"comp_url":key_people_link , "data":final_list }
-                data = self.dataFormater(dict_data_key_people , )
+            data = self.dataFormater(dict_data_key_people) if dict_data_key_people else {}
         except Exception as e:
                 print "\n Error in getCompanyUrl : ", traceback.format_exc()
         print json.dumps(data , indent = 6)
@@ -139,12 +140,13 @@ class GetEcoTimesData(object):
                     "fresh_data" : crawl_flag,
                     "company_dict" : company_dict
                 }
+            print "SENT DATA TO ACCUMULATOR"
             self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         except Exception as e:
                 print "\n Error in getCompanyUrl : ", traceback.format_exc()   
         return json.dumps({})
     
-    def dataFormater(self, dict_data_key_people,   ):
+    def dataFormater(self, dict_data_key_people):
         print dict_data_key_people , "dict_data_key_people"
         null = ""
         true = ""

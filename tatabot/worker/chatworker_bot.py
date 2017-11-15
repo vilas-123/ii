@@ -72,7 +72,7 @@ class TataChatClass(object):
         except Exception as e:
             print traceback.format_exc()
             print "Exception, while storing manually classified queries"
-            
+
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.config["bot_chat_worker"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
@@ -152,7 +152,7 @@ class TataChatClass(object):
                     user_query = json_data["query"]
                 except Exception as e:
                     print "EXCEPTION WHEN CALL FROM SKYPE"
-                    
+
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
             if json_data["selection_type"] == "proactive_question":
@@ -179,6 +179,8 @@ class TataChatClass(object):
                     company_options = redis_data["searched_company"]
                     selected_company_id = redis_data["company_dict"][0]["id"]
                     remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options)
+                    current_comp = [i for i in company_options if i not in remaining_companies]
+                    remaining_companies = current_comp + remaining_companies
                     return_text = self.createCompanyOptions(remaining_companies)
                     response["suggestions"] = True
                     response["response_text"] = "I've found more than one entity related to your query. Do select the one you wish to know more about. " + return_text
@@ -309,15 +311,17 @@ class TataChatClass(object):
             results = self.person_finder_obj.getCompany( person_name_list[0] )
         if results:
             if "name" in results[0] and results[0]["name"]:
+		found_from_keyppl = False
                 current_query_person = results[0]["name"]
                 redis_data['person_name'] = results[0]["name"]
                 redis_data["fetched_data"]["person_profile"] = {}
                 # person_name = redis_data['person_name']
                 # redis_data["classification"] = False
 
-                if redis_data["fetched_data"]['key_people_dict'] and person_name:
-                    match_name_list = self.getMatchedNames(redis_data, person_name)
+                if redis_data["fetched_data"]['key_people_dict'] and current_query_person:
+                    match_name_list = self.getMatchedNames(redis_data, current_query_person)
                     if match_name_list:
+			found_from_keyppl = True
                         company_name = redis_data["company_name"]
                     else:
                         redis_data = self.common_scripts.resetCompanyContext(redis_data)
@@ -327,7 +331,8 @@ class TataChatClass(object):
                     redis_data = self.common_scripts.resetCompanyContext(redis_data)
                     company_name = ""
 
-            res_comp_names = [i["company"] for i in results if "company" in i and i["company"]]
+            res_comp_names = [i["company"].strip().lower() for i in results if "company" in i and i["company"]] if not found_from_keyppl else []
+	    res_comp_names = list(set(res_comp_names))
             if not company_name or company_name not in res_comp_names:
                 company_name_list.extend(res_comp_names)
 

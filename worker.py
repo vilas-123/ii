@@ -122,6 +122,8 @@ class Runner(object):
                         resolved_company_name = json_data.get("resolved_company_name","")
                         returnvalue  = map(lambda x:dict(company_name = str(x["company_name"]), _id = str(x["id"]), city = str(x["city"]), country = str(x["country"]), resolved_company_name = resolved_company_name  ), company_options)
                         remaining_companies = filter(lambda each_dict: each_dict["_id"] != json_data['company_id'],returnvalue)
+                        current_comp = [i for i in returnvalue if i not in remaining_companies]
+                        remaining_companies = current_comp + remaining_companies
                         if str(json_data["channel"]) == "Calendar":
                             returnResult["returnvalue"] = company_options
                         else:

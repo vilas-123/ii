@@ -6,6 +6,7 @@ import pickle, gearman
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from copy import deepcopy
 
 class IV():
@@ -18,6 +19,11 @@ class IV():
 		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["iv_login"]),self.run)
 		self.proxy_dict = GetProxyClass().getProxy()
+		self.telegram_alarm = TelegramAlarm()
+	
+	def telegramAlert(self,error):
+		error_dict = {"worker_name" : str(self.config["iv_login"]), "error_desc" : str(error)}
+		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 		
 	def run(self, gearman_job, job):
 		print "Inside IinsideviewLogin"
@@ -34,6 +40,7 @@ class IV():
 						output.extend(self.ivCall(request_obj,company_name))
 		except Exception,e:
 			print "Error in Iv :: ", traceback.format_exc()
+			self.telegramAlert(e)
 		print "Data send!!!!"
 
 		data["search_resources"]["iv"] = output

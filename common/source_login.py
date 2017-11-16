@@ -8,6 +8,7 @@ import re, os
 import pickle, traceback, random
 from bs4 import BeautifulSoup
 from common.get_proxy import GetProxyClass
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class SourceLogins():
     
@@ -21,13 +22,17 @@ class SourceLogins():
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.proxy_dict = GetProxyClass().getProxy()
         self.initializeLogins()
-            
+        self.telegram_alarm = TelegramAlarm()    
         # self.req_obj_kable = self.login_cable()
         # self.req_obj_discover = self.login_discover()
         # self.req_obj_iv = ""
         # self.redis_obj_agent3 = self.agent3Login()
         self.ttl = 880000000
         self.saveLogin()
+        
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.config["login_request"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
     
     def initializeLogins(self):
         if not os.path.exists("common/session_files"):
@@ -78,6 +83,7 @@ class SourceLogins():
             print "Logged in kable"
         except Exception as e:
             print "Error in Kable Login:\n", traceback.format_exc()
+            self.telegramAlert(e)
         return req_obj
 
     def login_iv(self):
@@ -87,6 +93,7 @@ class SourceLogins():
             req_obj.post("https://my.insideview.com/iv/login.do", login_data, proxies = self.proxy_dict)
         except Exception as e:
             print "Error in InsideView Login:\n", traceback.format_exc()
+            self.telegramAlert(e)
         return req_obj
 
     def login_discover(self):
@@ -117,8 +124,10 @@ class SourceLogins():
                     print "Logged in discover"
             else:
                 print "WARNING : Failed attempts limit exceeded for Discover. Please reset password."
+                error = "WARNING : Failed attempts limit exceeded for Discover. Please reset password."
+                self.telegramAlert(error)
         except Exception as e:
-            
+            self.telegramAlert(e)
             print "Error in Discover Login:\n", traceback.format_exc()
         return req_obj
     
@@ -138,9 +147,10 @@ class SourceLogins():
             res = req_obj.get(req_obj_map[req_type], proxies = self.proxy_dict, timeout=3)
             res.json()
             print "response code : ",res.status_code
-        except Exception:
+        except Exception as e:
             print "\nSession Expired for " + req_type
             print "Re-logging...."
+            self.telegramAlert(e)
             req_obj = login_map[req_type]()
         return req_obj
     
@@ -172,6 +182,7 @@ class SourceLogins():
             self.saveLogin()
         except Exception as e:
             print "Exception in login"
+            self.telegramAlert(e)
         return json.dumps({})
     
     def agent3Login(self):
@@ -262,8 +273,9 @@ class SourceLogins():
             else:
                 print "\nAgent 3 Login NOT successful ...!!!\n", "api access code : ", res.status_code
                 
-        except Exception:
+        except Exception as e:
             print "ERROR in Agent 3 Login : ", traceback.format_exc()
+            self.telegramAlert(e)
         return session
     
 if __name__ == '__main__':

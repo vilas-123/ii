@@ -9,6 +9,7 @@ from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
 from itertools import takewhile
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class GetReutersData(object):
     def __init__(self):
@@ -21,6 +22,12 @@ class GetReutersData(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["reuters_login"]), self.getCompanyTicker)
+        self.telegram_alarm = TelegramAlarm()
+        
+        
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.config["reuters_login"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
     
     def getCompanyTicker(self , gjob, gdata):
         data = json.loads(gdata.data)
@@ -50,6 +57,7 @@ class GetReutersData(object):
                         search_list.extend(self.searchResult(dict_company_name_ticker, comp_name))
                     except Exception as e:
                         print "\n Error in dictNameComp : ", traceback.format_exc()
+                        self.telegramAlert(e)
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
             

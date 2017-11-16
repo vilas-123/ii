@@ -10,6 +10,7 @@ import gearman
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from copy import deepcopy
 
 class KableLogin(object):
@@ -33,8 +34,13 @@ class KableLogin(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["kable_login"]),self.kableCall)
+        self.telegram_alarm = TelegramAlarm()
         
 
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.config["kable_login"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+    
     def gramMatch(self, company_name,search_result):
         return True
     
@@ -99,6 +105,7 @@ class KableLogin(object):
                 # print result
         except Exception,e:
             print "Error While reaching sources :: ", traceback.print_exc()
+            self.telegramAlert(e)
         print "Data send!!!!"
         
         data["search_resources"]["kable"] = result

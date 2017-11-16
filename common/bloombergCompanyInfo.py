@@ -6,6 +6,7 @@ from pymongo import MongoClient
 import traceback
 import time
 import pathos.pools as pp
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class BloombergCrawl(object):
     def __init__(self):
@@ -17,7 +18,11 @@ class BloombergCrawl(object):
             "company_news": self.companyNews,
             "press_releases": self.pressReleases
         }
+        self.telegram_alarm = TelegramAlarm()
         
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : "bloombergCompanyInfo.py", "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
     
     def companyOverview(self,ticker,country_code):
         print "in company overview"
@@ -27,8 +32,9 @@ class BloombergCrawl(object):
         response = requests.get(link, proxies = self.proxy_dict)
         try:
             rsp_json = response.json()
-        except Exception, e:
+        except Exception as e:
             print "Exception in companyOverview: \n", traceback.format_exc()
+            self.telegramAlert(e)
         if "description" in rsp_json and rsp_json['description']:
             company_overview = rsp_json
         return company_overview   #id(ticker),description,address(array-but one address separated by comma),phone,website
@@ -44,8 +50,9 @@ class BloombergCrawl(object):
         response = requests.get(link, proxies = self.proxy_dict)
         try:
             rsp_json = response.json()
-        except Exception, e:
+        except Exception as e:
             print "Exception in keyPeopleExecutives: \n", traceback.format_exc()
+            self.telegramAlert(e)
         if rsp_json and 'executives' in rsp_json and rsp_json['executives']:
             people = rsp_json['executives']
             person_link_list = []
@@ -86,8 +93,9 @@ class BloombergCrawl(object):
         response = requests.get(link, proxies = self.proxy_dict)
         try:
             rsp_json = response.json()
-        except Exception, e:
+        except Exception as e:
             print "Exception in keyPeopleBoard: \n", traceback.format_exc()
+            self.telegramAlert(e)
         if rsp_json and 'boardMembers' in rsp_json and rsp_json['boardMembers']:
             people = rsp_json['boardMembers']
             for value in people:
@@ -112,8 +120,9 @@ class BloombergCrawl(object):
         try:
             if response.status_code == 200:
                 rsp_json = response.json()
-        except Exception, e:
+        except Exception as e:
             print "Exception in companyNews: \n", traceback.format_exc()
+            self.telegramAlert(e)
         if rsp_json and 'news' in rsp_json and rsp_json['news']:
             news = rsp_json['news']
             for value in news:
@@ -145,8 +154,9 @@ class BloombergCrawl(object):
         response = requests.get(link, proxies = self.proxy_dict)
         try:
             rsp_json = response.json()
-        except Exception, e:
+        except Exception as e:
             print "Exception in pressReleases: \n", traceback.format_exc()
+            self.telegramAlert(e)
         if rsp_json and 'pressReleases' in rsp_json and rsp_json['pressReleases']:
             releases = rsp_json['pressReleases']
             for value in releases:
@@ -175,8 +185,9 @@ class BloombergCrawl(object):
         response = requests.get(link, proxies = self.proxy_dict)
         try:
             rsp_json = response.json()
-        except Exception, e:
-            print "Exception in securityDetailed: \n", traceback.format_exc()  
+        except Exception as e: 
+            print "Exception in securityDetailed: \n", traceback.format_exc()
+            self.telegramAlert(e)
         if rsp_json:
             security_detailed_overview = rsp_json
         return security_detailed_overview
@@ -269,8 +280,9 @@ class BloombergCrawl(object):
                             return_value["source_link"] = blmbrg_link
                             
             print time.time() - start_time
-        except:
+        except Exception as e:
             print "Error in bloomberg main worker ", traceback.format_exc()
+            self.telegramAlert(e)
             
         return return_value
         

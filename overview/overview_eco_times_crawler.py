@@ -60,8 +60,8 @@ class GetEcoTimesData(object):
                 ecotimes_link = ""
                 try:
                     ecotimes_link = "https://economictimes.indiatimes.com/topic/"+company_name
-                    get_data  = requests.get(ecotimes_link)
-                    if get_data.status_code:
+                    get_data  = requests.get(ecotimes_link, proxies = self.proxy_dict, timeout = 5)
+                    if get_data.status_code == 200:
                         get_overview = get_data.content
                     new_soup = BeautifulSoup(get_overview, "lxml")
                     try:

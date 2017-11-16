@@ -1,4 +1,5 @@
 from common.get_proxy import GetProxyClass
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 import requests
 import json
 
@@ -11,7 +12,12 @@ class InsideViewApi(object):
 			'Content-Type' : 'application/x-www-form-urlencoded'
 		}
 		self.proxy_dict = GetProxyClass().getProxy()
+		self.telegram_alarm = TelegramAlarm()
 
+	def telegramAlert(self,error):
+		error_dict = {"worker_name" : "iv_api.py", "error_desc" : str(error)}
+		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+	
 	def getDetails(self, company_name):
 		params = {
 			'name' : company_name,
@@ -92,9 +98,7 @@ class InsideViewApi(object):
 		resp_json = response.json()
 		# raw_input('?/')
 		# print json.dumps(resp_json, indent = 4)
-		
-
-		
+	
 if __name__ == '__main__':
 	obj = InsideViewApi()
 	resp_json, resp_json_target = obj.getDetails('oracle corporation')

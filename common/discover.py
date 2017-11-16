@@ -9,6 +9,7 @@ import pickle
 import traceback
 import sys
 from copy import deepcopy
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class DiscoverLogin(object):
 	
@@ -22,6 +23,11 @@ class DiscoverLogin(object):
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["discover_login"]),self.run)
+		self.telegram_alarm = TelegramAlarm()
+		
+	def telegramAlert(self,error):
+		error_dict = {"worker_name" : str(self.config["discover_login"]), "error_desc" : str(error)}
+		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 	
 	def run(self, gearman_job, job):
 		print "Inside DiscoverLogin"
@@ -34,8 +40,9 @@ class DiscoverLogin(object):
 				company_name_list = data["company_name"]
 				for company_name in company_name_list:
 					output.extend(self.discoverCall(request_obj,company_name))
-		except Exception,e:
+		except Exception as e:
 			print "Error in discover :: ", traceback.format_exc()
+			self.telegramAlert(e)
 		print "Data send!!!!"
 		data["search_resources"]["discover"] = output
 		self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)

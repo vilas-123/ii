@@ -10,6 +10,7 @@ from common.get_proxy import GetProxyClass
 from html_table_extractor.extractor import Extractor
 from copy import deepcopy
 from pymongo import MongoClient
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class companySearchResultsZauba():
     
@@ -27,6 +28,11 @@ class companySearchResultsZauba():
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["zauba_login"]), self.dataCrawler)
+        self.telegram_alarm = TelegramAlarm()
+        
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.config["zauba_login"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
     
         
     def dataCrawler(self, gjob, gdata):
@@ -68,6 +74,7 @@ class companySearchResultsZauba():
                     search_list.extend(self.searchResult(link_list, user_company))
         except Exception, e:
             print '\n Error in crawling the company name search', traceback.format_exc()
+            self.telegramAlert(e)
             
         data["search_resources"]["zauba"] = search_list
         # print json.dumps(search_list, indent=4)
@@ -112,6 +119,7 @@ class companySearchResultsZauba():
                 search_list.extend(self.searchResult(site_link_list, company))
             except Exception as e:
                 print "Exception in mongo data", e
+                self.telegramAlert(e)
         return search_list
 
 if __name__ == '__main__':

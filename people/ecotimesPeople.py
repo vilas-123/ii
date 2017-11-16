@@ -63,7 +63,7 @@ class GetEcoTimesData(object):
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
         try:
-            html_data  = requests.get("https://economictimes.indiatimes.com/topic/"+company_name)
+            html_data  = requests.get("https://economictimes.indiatimes.com/topic/"+company_name , proxies = self.proxy_dict, timeout = 5)
             if html_data.status_code == 200:
                 html_page_data = html_data.content
             soup = BeautifulSoup(html_page_data, "lxml")
@@ -110,7 +110,7 @@ class GetEcoTimesData(object):
             }
         try:
             if key_people_link:
-                key_people  = requests.get(key_people_link)
+                key_people  = requests.get(key_people_link , proxies = self.proxy_dict, timeout = 5)
                 output["source_link"] = [key_people_link]
             if key_people and key_people.status_code == 200:
                 key_people_page = key_people.content
@@ -121,7 +121,7 @@ class GetEcoTimesData(object):
                     if len(cells) == 2:
                         temp_dict = {"person_name":cells[0].text , "person_position":cells[1].text}
                         final_list.append(temp_dict)
-                        dict_data_key_people =  {"company_name":comp ,"comp_url":key_people_link , "data":final_list }
+            dict_data_key_people =  {"company_name":comp ,"comp_url":key_people_link , "data":final_list }
             data = self.dataFormater(dict_data_key_people) if dict_data_key_people else {}
         except Exception as e:
                 print "\n Error in getCompanyUrl : ", traceback.format_exc()

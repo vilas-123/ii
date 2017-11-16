@@ -15,7 +15,7 @@ class AskReport(object):
         self.proxy_dict = GetProxyClass().getProxy()
         self.remove_words = ["topics", "pdf", "files", "directors", "members", "reports", "policy", "careers", "article", "faq", "business", "phonenumbers", "feedback", "support", "online",       "contact", "locations","facts", "offices", "location","legal", "stock information"]
 
-        self.remove_words.extend(["investor" , "research" , "shareholders" , "principle" ,  "facilities","docx" ,"downloads", "download" ,"security", "privacy" ,"page","contactus", "conditions",  "customercare" , "java", "citizenship", "management","tools", "storage"])
+        self.remove_words.extend(["investor" , "research" , "shareholders" , "principle" ,  "facilities","docx" ,"downloads", "download" ,"security", "privacy" ,"page","contactus", "conditions",  "customercare" , "java", "citizenship", "management","tools", "storage", "products overview"])
 
         self.key_title_words = ["story", "about", "company information", "our story", "home", "profile",
                     "overview", "information"]
@@ -64,7 +64,7 @@ class AskReport(object):
         return tmp_company_dict
 
     def cleaner(self, line):
-        line = re.sub(r'[-]', '', line.lower())
+        line = re.sub(r'[-]', ' ', line.lower())
         line = re.sub(r'[^a-zA-Z0-9 ]', ' ', line.lower())
         line = re.sub(r'\s+', ' ', line)
         line = line.strip()
@@ -186,4 +186,4 @@ class AskReport(object):
 
 if __name__ == "__main__":
     ask_obj = AskReport()
-    ask_obj.validate("tcs", "www.tcs.com", "tcs.com")
+    ask_obj.validate("bayer", "www.bayer.com", "bayer.com")

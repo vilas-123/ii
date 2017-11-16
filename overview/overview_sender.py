@@ -47,8 +47,10 @@ class OverviewSender(object):
         data_dict = json.loads(gdata.data)
         unique_id = data_dict["unique_id"]
         timestamp = data_dict["timestamp"]
-        overview_dict = data_dict[unique_id]
+        overview_dict = deepcopy(data_dict[unique_id])
+        print "SOURCES : ",filter(lambda source : source in self.config["overview_sources"] ,overview_dict.keys())
         fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
+        print "FRESH KEYS : ",fresh_data_keys
         data_dict = cleanData(data_dict, unique_id)
         ppt_found_flag = data_dict.get("ppt_found", False)
         acmlr_endmost_call = data_dict.get("endmost", True)
@@ -66,18 +68,14 @@ class OverviewSender(object):
         
         try:
             if not data_dict["platform_redis_data"]:
-
                 try:
-                    
                     crawled_timestamp_dict, overview_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
                     
                     if fresh_data_keys:
                         overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
-
+                    
                     overview_dict, data_changed = self.data_analyzer_obj.overviewAnalyzer(data_dict["stored_data"], overview_dict)
                     old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
-                
-                
                        
                     if fresh_data_keys:
                         for data_key, data_val in overview_dict.items():
@@ -160,9 +158,7 @@ class OverviewSender(object):
                     "company_dict": company_dict,
                     "channel" :data_dict["channel"]}
 
-
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())) :
-            
             if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
                 # return json.dumps(old_overview_json)
 
@@ -172,8 +168,6 @@ class OverviewSender(object):
                         bot_data_dict["person_ppt_call"] = True
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
             elif data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
-               
-                
                 print "data", json.dumps(old_overview_json, indent=3)
                 socketIO.emit('tata_overview', {"company_data" : old_overview_json,
                                                 "replica" : {"company_data": replica_json, "company_name" : company_name } ,
@@ -184,7 +178,10 @@ class OverviewSender(object):
                                                 "company_id" : company_id})
 
         elif data_dict["channel"] not in ["SFB","sfb_online"]:
-            socketIO.emit('tata_overview', {"company_data" : {}, "sId" : socket_id,"company_id" : company_id})
+            if not filter(lambda source : source not in data_dict[unique_id] ,self.config["overview_sources"]): 
+                socketIO.emit('tata_overview', {"company_data" : {}, "sId" : socket_id,"company_id" : company_id})
+            else:
+                print "CALL NOT RECEIVED FROM ALL THE SOURCES"
 
         if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
             # return json.dumps(old_overview_json)
@@ -193,8 +190,6 @@ class OverviewSender(object):
                 if "person_ppt_call" in data_dict:
                     bot_data_dict["person_ppt_call"] = True
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
-
-
 
         return json.dumps({})
 
@@ -217,18 +212,14 @@ class OverviewSender(object):
         # total_data["iv"] = data["iv"]
         # total_data["wikipedia"] = data["wiki"]
         # total_data["bloomberg"] = data["bloomberg"]
-
         i = 0
         for data_key, old_data in total_data.items():
             if "overview" in total_data[data_key] and data_key in fresh_data_keys:
                 for k, v in total_data[data_key]["overview"].items():
                     i+=1
                     del total_data[data_key]["overview"][k]
-                    
                     k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(data_key)+"_"+str(i)
                     total_data[data_key]["overview"][k] = v
-        
-
         return total_data
 
 
@@ -249,8 +240,7 @@ class OverviewSender(object):
             sort_dict = {}
             for data_key, data in total_data.items():
                 sort_dict[data_key] = {}
-
-                if "overview" in data:
+                if data_key in self.config["overview_sources"] and "overview" in data:
                     for inner_k, inner_v in data["overview"].items():
 
                         if k == re.sub(r"@#@upvote.*$", "", inner_k) and inner_v:
@@ -278,6 +268,7 @@ class OverviewSender(object):
                 overview_json["overview"][best_score_key] = sort_dict[source_name][best_score_key]
                 old_overview_json["overview"][k] = sort_dict[source_name][best_score_key]
                 source_link = "".join(total_data[source_name]["source_link"])
+                if source_link: element_dict["source_link"] =  source_link
                 if re.sub(r"@#@upvote.*$", "", best_score_key) == "description":
                     summ_des_key = "summarized_description"
                     summ_des_key_list = filter(lambda key : summ_des_key == re.sub(r"@#@upvote.*$", "", key) , total_data[source_name]["overview"].keys())
@@ -287,17 +278,16 @@ class OverviewSender(object):
                         old_overview_json["overview"][summ_des_key] = total_data[source_name]["overview"][select_summ_des_key]
                         replica_json["overview"][summ_des_key] = element_dict
 
-
-
             replica_json["overview"][k] = element_dict
 
 
-
+        
         for data_key, data in total_data.items():
-            if "source_link" in data:
-                overview_json["source_link"].extend(data["source_link"])
-                old_overview_json["source_link"].extend(data["source_link"])
-                replica_json["source_link"].extend(data["source_link"])
+            if data_key in self.config["overview_sources"] and "source_link" in data and data["source_link"]:
+                all_links = filter(None,data["source_link"])
+                overview_json["source_link"].extend(all_links)
+                old_overview_json["source_link"].extend(all_links)
+                replica_json["source_link"].extend(all_links)
 
         return old_overview_json, overview_json, total_data, replica_json
 

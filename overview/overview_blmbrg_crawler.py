@@ -31,7 +31,7 @@ class OverviewBloombergCrawler():
         self.gm_worker.register_task(str(self.worker_names["overview_bloomberg"]), self.overviewBloombergCrawler )
         
     def overviewBloombergCrawler(self, gjob, gdata ):
-    
+        print "call received ...."
         data_dict = json.loads(gdata.data)
         company_dict = data_dict["company_data"]
         country_code = ""
@@ -74,7 +74,7 @@ class OverviewBloombergCrawler():
             data_dict["data"] = data_from_mongo
             
         # print blmbrg_data
-            
+        print "call to accumulator....."
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
         
         return json.dumps({})

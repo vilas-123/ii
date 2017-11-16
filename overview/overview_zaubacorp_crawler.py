@@ -31,13 +31,12 @@ class OverViewZaubacorp(object):
         data_dict["data"] = {}
         data_dict["crawler_type"] = "overview"
         data_dict["crawler_name"] = "zaubacorp"
-        data_dict["fresh_data"] = True
         company_name = ""
         company_cnn = ""
         unique_id = data_dict["unique_id"]
-        
         data_from_mongo = data_dict[unique_id].get("zaubacorp", {})
         crawl_status = data_dict[unique_id].get("zaubacorp_crawl_status", True)
+        data_dict["fresh_data"] = True if crawl_status else False
         company_dict = data_dict["company_data"]
         site_link = ""
         

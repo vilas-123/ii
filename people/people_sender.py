@@ -29,7 +29,8 @@ class PeopleSender(object):
 		with open("ppt/department.json") as f:
 			self.dept_map = json.load(f)
 		self.telegram_alarm = TelegramAlarm()
-
+		
+		
 	def telegramAlert(self,error):
 		error_dict = {"worker_name" : str(self.worker_names["people_sender"]), "error_desc" : str(error)}
 		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
@@ -200,7 +201,7 @@ class PeopleSender(object):
 	# 	return output
 
 	def removeDownvotedEmp(self, emp_list):
-
+		
 		output = []
 		all_remove_ids = []
 		try:
@@ -211,7 +212,7 @@ class PeopleSender(object):
 			if all_net_results:
 				most_downvoted_count = all_net_results[0]
 			remove_emp = [emp for emp in emp_list if emp["net_result"] == most_downvoted_count]
-
+			
 			all_remove_ids = [emp["id"] for emp in remove_emp]
 			remove_emp_ids = [i["id"] for i in remove_emp if i["web_id"]] #only those ids which have non zero web_id, i.e. employyes from discover to be removed
 			self.remove_children_ids = []
@@ -274,7 +275,7 @@ class PeopleSender(object):
 		return dept_data
 
 	def prepareDeptwiseData(self, crawled_data, company_name):
-
+		print "in prepareDeptwiseData ..."
 		dept_people = {}
 		try:
 			print "data received from these sources : \n", crawled_data.keys()
@@ -283,6 +284,7 @@ class PeopleSender(object):
 			roots = []
 			for key in source_priority:
 				if key in crawled_data:
+					print "in prepareDeptwiseData source : ",key
 					company_data = crawled_data[key].get("company_data", [])
 					root = next((i for i in company_data if "root" in i), None)
 					if root:
@@ -297,6 +299,7 @@ class PeopleSender(object):
 							employees_from_new_source = deepcopy(dept_data)
 							employees_from_new_source = self.removeDuplicates(employees_from_new_source, employees_from_previous_sources)
 							dept_people[dept_key].extend(employees_from_new_source)
+
 			dept_people = self.sortData(dept_people)
 
 			temp_dept_people = deepcopy(dept_people)
@@ -386,6 +389,8 @@ class PeopleSender(object):
 		is_diff  = False
 		selected_data = {}
 		try:
+			worker_data_list =  filter(lambda key : "worker_data" in crawled_dic[key] and crawled_dic[key]["worker_data"] ,crawled_dic.keys())
+			worker_data = worker_data_list[0] if worker_data_list else {}
 			for k,v in new_data.iteritems():
 				crawled_dic[k] = v["company_data"]
 			parse,is_diff = (True,False) if stored_list and crawled_dic else (True,True) if stored_list else (False,True)
@@ -411,12 +416,14 @@ class PeopleSender(object):
 					elif source_name and source_std_data:
 						# is_diff = True
 						print "WARNING : no data received from :",source_name, " so using old data from DB"
-						crawled_dic[source_name] = source_std_data
+						crawled_dic[source_name] = each_std_source
 			for source,val in crawled_dic.iteritems():
 				if source in new_data:
 					new_data[source]["company_data"] = val
 				else:
 					print "SOURCE NOT FOUND ",crawled_dic.keys(),"NEW",new_data.keys()
+					new_data[source] = val
+					new_data[source].update({"worker_data":worker_data,"fresh_data" : False})
 			output = new_data
 		except Exception:
 			print "\nERROR in analyzer : \n",traceback.format_exc()
@@ -502,7 +509,6 @@ class PeopleSender(object):
 					if crawled_data[source]["fresh_data"]:
 						fresh_data_flag = True
 						break
-				
 				if fresh_data_flag:
 					db_data = self.mongo_obj.getAllPeopleData({
 							"collection_name" : self.config["people_collection"],
@@ -560,7 +566,7 @@ class PeopleSender(object):
 			# try:
 				
 				company_data = []
-
+				
 				if crawled_data:
 					source_link = self.fetchLinks(crawled_data)
 					data_to_node['people_data']['source_link'] = source_link

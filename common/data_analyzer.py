@@ -9,29 +9,17 @@ class DataAnalyzer(object):
         }
     
     def overviewAnalyzer(self, stored_data_list, current_data_dict):
-            #         stored_data_list = [ { "source_name" : "bloomberg",
-    #                         "collection_name" : "tata_overview_collection",
-    #                         "company_id" : "Z2VucGFjdCBpbmRpYV9ndXJnYW9uX2luZGlh",
-    #                         "company_name" : "genpact india",
-    #                         "company_data" : {  },
-    #                         "crawled_timestamp" : "1503060938147" }]
-    #     
-    #         current_data_dict = { "kable" : {}, "bloomberg": {}}
         data_changed = []
-        
         for past_data_dict in stored_data_list:
             past_data = past_data_dict["company_data"]
-            source_name = past_data.get("source_name", "")
-
+            source_name = past_data_dict.get("source_name", "")
             if source_name and source_name in current_data_dict:
                 current_data = current_data_dict[source_name]
                 element_changed = []
                 for pkey, pval in past_data.get("overview", {}).items():
                     temp_pkey = re.sub(r"@#@upvote.*$", "", pkey)
-                    
                     for ckey, cval in current_data.get("overview", {}).items():
                         temp_ckey = re.sub(r"@#@upvote.*$", "", ckey)
-                        
                         if temp_pkey == temp_ckey:
                             if not cval:
                                 del current_data_dict[source_name]["overview"][ckey]
@@ -39,15 +27,10 @@ class DataAnalyzer(object):
                             elif cval != pval:
                                 data_changed.append(True)
                                 element_changed.append(True)
-
                 if current_data and not any(element_changed):
                     current_data_dict[source_name]["source_link"] = past_data.get("source_link", [])
-                
-                    
         if not stored_data_list:
             data_changed.append(True)
-        # re.sub(r"@#@upvote.*$", "", inner_k)
-        
         return current_data_dict, data_changed
     
     def recentGeoAnalyzer(self, stored_data_list, current_data_dict, ctype):
@@ -151,18 +134,6 @@ class DataAnalyzer(object):
                 else:
                     target_dict[data_key] = source_stored_data
                     data_diff = True
-    
-            
-                                
-                                            
-            # elif source_name and source_name in target_dict:
-            #     selected_dict[source_name] = target_dict[source_name]
-        
-        # left_source = (list(set(target_dict.keys()).difference(set(selected_dict.keys()))))
-        # if left_source:
-        #     for each_left_source in left_source:
-        #         # selected_dict[each_left_source] = target_dict[each_left_source]
-        
         
         print data_diff,target_dict
         return  target_dict, [data_diff]

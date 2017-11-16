@@ -1,6 +1,6 @@
 import os
 import json
-from pymongo import MongoClient
+import pymongo
 import traceback
 import time
 import datetime
@@ -13,7 +13,7 @@ class FeedbackDashboard(object):
         print "\n Inside FeedbackDashboard Worker....."
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         source_db = client[str(self.config["mongo_data_dump_db"])]
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -30,8 +30,8 @@ class FeedbackDashboard(object):
             if "userIds" in data_dict and data_dict["userIds"]:
                 data_dict["userIds"] = map(lambda x : int(x), data_dict["userIds"])
                 mongo_query_dict["user_id"] = { "$in" : data_dict["userIds"] }
-                # print json.dumps(mongo_query_dict, indent = 4)
-            for record in self.feedback_collection.find(mongo_query_dict).skip(data_dict["offset"]).limit(data_dict["limit"]).sort([("number", -1)]):
+                print "data ---------- ",json.dumps(mongo_query_dict, indent = 4)
+            for record in self.feedback_collection.find(mongo_query_dict).skip(data_dict["offset"]).limit(data_dict["limit"]).sort([("created_at", pymongo.DESCENDING)]):
                 if "_id" in record:
                     del record["_id"]
                     result_list.append(record)

@@ -335,10 +335,10 @@ function emitToDevice(id, data, event_name){
  return boolean
 */
 function checkUserValidation(oid){
-    if (allowedUsers.email.indexOf(oid.toLowerCase())!== -1) {
+    if (allowedUsers.email.indexOf(oid)!== -1) {
         return true;
     }
-    return true;
+    return false;
 }
 
 

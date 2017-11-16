@@ -109,7 +109,7 @@ class DBQuery(object):
         self.getNgrams(data)
 
     def fetchDataJson(self):
-        companies_list = json.load(open("companies_list_11_oct_2017.json"))
+        companies_list = json.load(open("companies_list_30_oct_2017.json"))
         return companies_list
 
 if __name__ == '__main__':

@@ -116,7 +116,7 @@ class Finalizer(object):
                     if not results:
                         for company_name in company_name_list:
                             current_result = self.searchResults(company_name, json_data)
-                            current_result = [res for res in current_result if "city" in res and res.get("search_term","") == company_name]
+                            current_result = [res for res in current_result if "city" in res and res.get("search_term","").lower().strip() == company_name.lower().strip()]
                             for comp_data in current_result:
                                 generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
                                 company_id = base64.b64encode(generate_id_string)

@@ -95,13 +95,13 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
     #     parse = dict()
     #     parse["sent"] = sent
     #     parse["parse"] = []
-    # 
+    #
     #     table_data = [["Word", "Dep", "Head", "Pos", "Pos_t"]]
     #     for w in doc:
     #         # print dir(w)
     #         parse_list = [str(w), str(w.dep_), str(w.head), str(w.tag_), str(w.pos_)]
     #         table_data.append(parse_list)
-    # 
+    #
     #     table_data, focus_word = self.find_focus_words(table_data, org_query)
     #     # table = AsciiTable(table_data)
     #     # print table.table.decode('utf-8')
@@ -144,14 +144,14 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             query = ""
 
         print "Query for company identification: ", query
-        company_name = ""
         if query and not self.allStopwordQuery(query):
             if self.comp_resolution_collection.find({"company_name":original_query}).count():
                 matched_company_dict[original_query] = [original_query]
-                print "Direct match Tata_all_companies: ", company_name
+                print "Direct match Tata_all_companies: ", original_query
             if not matched_company_dict:
                 matched_company_dict = self.run(query)
 
+        print "Resolved Company ==>", matched_company_dict
         if channel == "ui":
             return list(itertools.chain.from_iterable(matched_company_dict.values()))
         else:

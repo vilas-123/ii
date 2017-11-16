@@ -87,8 +87,10 @@ class SearchListProvider(object):
         #removing duplicate and filtering results that doesn't match with search term
         try:
             comp_results = {comp_dict['id']:comp_dict for comp_dict in comp_results}.values()
-            pattern = r'\b'+r"\b|\b".join(company_name_list)+r'\b'
-            comp_results = [res for res in comp_results if re.search(pattern,res["company_name"])]
+            company_name_list = [i.strip().lower() for i in company_name_list]
+            regex_escaped_comp_list = [re.escape(i) for i in company_name_list]
+            pattern = r'\b'+r"\b|\b".join(regex_escaped_comp_list)+r'\b'
+            comp_results = [res for res in comp_results if re.search(pattern,res["company_name"], re.IGNORECASE) or res["company_name"].strip().lower() in company_name_list]
         except Exception as e:
             print "Error in getDistinctResults:\n", traceback.format_exc()
         return comp_results

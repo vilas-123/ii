@@ -36,7 +36,8 @@ class GetEcoTimesData(object):
         company_id = ""
         unique_id = data_dict["unique_id"]
         data_from_mongo = data_dict[unique_id].get("economics_times", {})
-        crawl_status = data_dict[unique_id].get("economic_times_crawl_status", True)
+        crawl_status = data_dict[unique_id].get("economics_times_crawl_status", True)
+        data_dict["fresh_data"] = True if crawl_status else False
         company_dict = data_dict["company_data"]
         company_overview_data = ""
         company_details_url = ""
@@ -55,7 +56,6 @@ class GetEcoTimesData(object):
             
             
             if crawl_status:
-                data_dict["fresh_data"] = True
                 print company_name
                 ecotimes_link = ""
                 try:

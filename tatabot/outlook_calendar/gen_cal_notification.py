@@ -13,7 +13,6 @@ socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 class CronCalendarNotification(object):
 
     def __init__(self):
-        print "init"
         self.fmt = '%Y-%m-%d %H:%M:%S'
         self.mongo_obj = MongoGetStore()
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
@@ -44,11 +43,12 @@ class CronCalendarNotification(object):
     def main(self):
         dataToSend = {}
         try:
-            print "inside cron"
+            print "notification is sent out periodically to update members ......."
             self.updateCalendarDB()
             all_database_calendar = self.getSetCalendarDB("","ALL_DATA",{})
             for events_dict in all_database_calendar:
                 for attendee_dict in events_dict["attendees_list"]:
+                    terminate_operation = False
                     if "start_time" in attendee_dict and attendee_dict["start_time"]:
                         event_time = datetime.datetime.strptime(attendee_dict["start_time"].replace('T',' ').split('.')[0], self.fmt)
                         current_time = datetime.datetime.now(pytz.timezone('Asia/Kolkata'))
@@ -68,18 +68,20 @@ class CronCalendarNotification(object):
                                     data_dict = {"timestamp" : str(time.time()), "company_name": attendee_dict["company_name"] , "city" : attendee_dict["city"] , "country": attendee_dict["country"] ,"channel": channel, "query" : query, "uId": mapped_email,  "data_present_flag" : data_present_flag}
                                     print "in data not present", time_diff_min ,event_time , current_time
                                     if attendee_dict["company_name"]:
-                                        message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['company_name'] + '. Would you like some information on the same?'
+                                        message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['company_name'] + '. You can try searching for ' + attendee_dict['company_name'] + ' to get more deatils.'
                                     elif attendee_dict['name']:
-                                        message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['name'] + ". Sorry, I can't recognise the attendee's company name. Can you help me for this?"
-
-                                    if events_dict['user_email'] not in dataToSend: dataToSend[events_dict['user_email']] =[]
-                                    dataToSend[events_dict['user_email']].append({'user_email':events_dict['user_email'],'response_text':message, 'company_name': attendee_dict['company_name'], 'name' : attendee_dict['name']} )
-                                    attendee_dict["sent_notify"] = True
+                                        message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + attendee_dict['name'] + ". Sorry, I can't recognise the attendee's company name. please specify the name of the company to get more details."
+                                    if not (str(attendee_dict['email']).endswith("@tatacommunications.com") and str(events_dict['user_email']).endswith("@tatacommunications.com")):
+                                        if events_dict['user_email'] not in dataToSend: dataToSend[events_dict['user_email']] =[]
+                                        dataToSend[events_dict['user_email']].append({'user_email':events_dict['user_email'],'response_text':message, 'company_name': attendee_dict['company_name'], 'name' : attendee_dict['name']} )
+                                        attendee_dict["sent_notify"] = True
+                                        terminate_operation = True
+                                    else:
+                                        print "*"*10 ,"IGNORING EMIT", "*"*10
                                     events_dict["asked_company_name"].append(attendee_dict["company_name"])
                                     events_dict["asked_id"].append(attendee_dict["id"])
                                     self.getSetCalendarDB(events_dict['user_email'],"STORE",events_dict)
-                                    break
-                                # elif attendee_dict["company_name"] and session and attendee_dict["company_name"] in events_dict["asked_company_name"] and attendee_dict["id"] not in events_dict["asked_id"]:
+                                    if terminate_operation: break
                         else:
                             print "in data present "
                             # break

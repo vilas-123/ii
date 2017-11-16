@@ -27,6 +27,7 @@ class OverviewKableCrawler(object):
 
 
     def overviewKableCrawler(self, gjob, gdata):
+        print "call received"
         data_dict = json.loads(gdata.data)
         data_dict["data"] = {}
         data_dict["crawler_type"] = "overview"
@@ -108,7 +109,7 @@ class OverviewKableCrawler(object):
             #print json.dumps(data_dict["data"], indent = 3) 
         else:
             data_dict["data"] = data_from_mongo
-                
+        print "call to accumulator"        
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
         
         return json.dumps({})

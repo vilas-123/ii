@@ -327,14 +327,18 @@ class UpdateFeedback(object):
                             dump_doc[key] = data_dict["data"][key]
                     dump_doc["user_id"] = data_dict["user_id"]
                     dump_doc["company_id"] = data_dict["_id"]
+                    self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
+                    dump_doc = self.updateCompanyCollection(dump_doc)
                     self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
                     print "\n call sent to feedback : ", data_to_send
                 else:
                     print "\n received data for upvote downvote feedback functionality for bot: ", json.dumps(data_dict, indent = 4)
                     dump_doc = self.botFormatChanger(data_dict)
                     print "\n dump doc for bot : ", json.dumps(dump_doc, indent = 4)
-                self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
-                dump_doc = self.updateCompanyCollection(dump_doc)
+                    self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
+                    dump_doc = self.updateCompanyCollection(dump_doc)
+                
+                
                 self.updateFeedbackCollection(dump_doc)
                 print "\n feedback dump: ", dump_doc
 

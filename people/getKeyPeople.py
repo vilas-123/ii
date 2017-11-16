@@ -48,8 +48,8 @@ class KeyPeople(object):
             print "ERROR in createSourceWiseData\n",traceback.format_exc()
         return output
     
-    def getRecrawlFlagRedis(self, redis_data):
-        Flag = False
+    def getRecrawlFlagRedis(self, redis_data, source_active_dict):
+        flag = False 
         try:
             if "crawled_timestamp_dict" in redis_data:
                 for source, last_crawl_time in redis_data["crawled_timestamp_dict"].iteritems():
@@ -57,15 +57,16 @@ class KeyPeople(object):
                     # time_diff = datetime.timedelta(seconds = time_now - last_crawl_time)
                     # time_diff = time_diff.days
                     # if time_diff > 15:
-                    if last_crawl_time:
-                        Flag = True
+                    if last_crawl_time and source_active_dict.get(source,True):
+                        flag = True
+                        print "in getRecrawlFlagRedis, recrawl flag True for ",source
                         break
         except Exception:
             print "ERROR in getRecrawlFlag\n",traceback.format_exc()
-        return Flag
+        return flag
 
-    def getRecrawlFlagMongo(self, mongo_data):
-        Flag = False
+    def getRecrawlFlagMongo(self, mongo_data, source_active_dict):
+        flag = False
         try:
             for item in mongo_data:
                 last_crawl_time = item["crawled_timestamp"]
@@ -73,12 +74,23 @@ class KeyPeople(object):
                 time_now = int(time.time())
                 time_diff = datetime.timedelta(seconds = time_now - last_crawl_time)
                 time_diff = time_diff.days
-                if time_diff > 15:
-                    Flag = True
+                if time_diff > 15 and source_active_dict.get(item['source_name'],True):
+                    flag = True
+                    print "in getRecrawlFlagMongo, recrawl flag True for ",item['source_name']
                     break
         except Exception:
             print "ERROR in getRecrawlFlagMongo",traceback.format_exc()
-        return Flag
+        return flag
+
+    def checkRecrawlSourceActive(self, boolean_dict, source_active_dict):
+        flag = False
+        for source,status in boolean_dict.iteritems():
+            if status:
+                if source in source_active_dict and source_active_dict[source]:
+                    flag = True
+                    break
+        return flag
+                    
 
     def getKeyPeople(self, gearman_job, job):
         discover_url = ""
@@ -91,9 +103,17 @@ class KeyPeople(object):
         print "in getKeyPeople worker run"
         data_dict = json.loads(job.data)
         print "*"*30
-        print json.dumps(data_dict, indent = 4)
+        print "query : ",data_dict.get("query","")
+        print "channel : ",data_dict.get("channel","")
+        print "feedback_flag : ",data_dict.get("feedback_flag","")
+        print "ppt_found : ",data_dict.get("ppt_found","")
+        print "timestamp : ",data_dict.get("timestamp","")
+        print "socket_id : ",data_dict.get("socket_id","")
+    
+        print "company_data : ", json.dumps(data_dict["company_data"], indent = 4)
         print "*"*30
         mongo_recrawl_flag = False
+        redis_recrawl_flag = False
         try:
             company_dict = []
             country_code = ""
@@ -104,7 +124,7 @@ class KeyPeople(object):
                 
             company_id = company_dict[0]["id"]
             redis_data = self.cache_obj.getTabData("people", company_id)
-            redis_recrawl_flag = self.getRecrawlFlagRedis(redis_data)
+            
             
             
             if "req_obj_discover" in data_dict:
@@ -134,7 +154,9 @@ class KeyPeople(object):
                     company_name = company_dict[0]["company_name"]
                     
                 ppt_found_flag = data_dict.get("ppt_found", False)
-                total_calls = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session ,ecotimes_session,company_name )
+                total_calls, source_active_dict = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session ,ecotimes_session,company_name )
+                # print ">>>>>>>>>",json.dumps(source_active_dict,indent=4)
+                redis_recrawl_flag = self.getRecrawlFlagRedis(redis_data, source_active_dict)
                 data_to_send = {
                         "company_dict" : company_dict,
                         "socket_id": socket_id,
@@ -177,7 +199,7 @@ class KeyPeople(object):
                     for i in db_data:
                         source_list.append(i["source_name"])
                     sourcewise_dict = self.createSourceWiseData(db_data)
-                    mongo_recrawl_flag = self.getRecrawlFlagMongo(db_data)
+                    mongo_recrawl_flag = self.getRecrawlFlagMongo(db_data, source_active_dict)
                     data_to_sender = deepcopy(data_to_send)
                     data_to_sender.update({
                         "unique_id" : unique_id,
@@ -190,6 +212,15 @@ class KeyPeople(object):
                     print "call sent to ",str(self.worker_config["people_sender"])," got data from mongo","\n"
                     self.gm_client.submit_job(str(self.worker_config["people_sender"]), json.dumps(data_to_sender), background= True)
                 #---- get all source data from mongo end ----
+                print '*'*30
+                print "Any one of these will send the call for recrawling :"
+                print "redis_recrawl_flag : ",redis_recrawl_flag
+                print "mongo_recrawl_flag : ",mongo_recrawl_flag
+                print "no data found in db : ",not db_data
+                print "new sources added : ",(len(source_list) < total_calls)
+                print '*'*30
+                # mongo_recrawl_flag = self.checkRecrawlSourceActive(mongo_recrawl_flag_dict, source_active_dict)
+                # redis_recrawl_flag = self.checkRecrawlSourceActive(redis_recrawl_flag_dict, source_active_dict)
                 if redis_recrawl_flag or mongo_recrawl_flag or not db_data or (len(source_list) < total_calls): 
                     print "submitting request to insideview"
                     self.gm_client.submit_job(str(self.worker_config["people_insideview"]), json.dumps(data_to_send), background = True)
@@ -226,19 +257,34 @@ class KeyPeople(object):
 
     def getTotalCalls(self,country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session , ecotimes_session,company_name):
         counter = 1 #iv call is fixed
-        if country_code == "IN":
+        source_active_dict = {
+                                "discover" : False,
+                                "kable" : False,
+                                "insideview" : True,
+                                "zaubacorp" : False,
+                                "bloomberg" : False,
+                                "agent3" : False,
+                                "economics_times" : False
+                            }
+        if country_code == "IN": # for zauba
             counter +=1
-        if country_code and ticker:
+            source_active_dict["zaubacorp"] = True
+        if country_code and ticker: # bloomberg
             counter +=1
-        if discover_url and discover_session:
+            source_active_dict["bloomberg"] = True
+        if discover_url and discover_session: # for discover
             counter +=1
-        if kable_url and kable_session:
+            source_active_dict["discover"] = True
+        if kable_url and kable_session: #for kable
             counter +=1
-        if agent3_session:
+            source_active_dict["kable"] = True
+        if agent3_session: # for agent3
             counter +=1
-        if company_name:
+            source_active_dict["agent3"] = True
+        if company_name: # for ecotimes
             counter +=1
-        return counter
+            source_active_dict["economics_times"] = True
+        return counter,source_active_dict
 
         
 

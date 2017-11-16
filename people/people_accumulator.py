@@ -1,5 +1,4 @@
 import json
-import pdb
 import sys
 from copy import deepcopy
 import traceback
@@ -72,7 +71,7 @@ class PeopleAccumulator():
 			else:
 				data_dict["endmost"] = False
 				self.gm_client.submit_job(str(self.worker_name["people_sender"]), json.dumps(data_dict), background= True)
-				print "::----------->>"
+				print "pending ::----------->>",total_calls-len(self.all_calls_data[unique_id].keys())
 		except Exception:
 			print "ERROR in peopleAccumulator\n",traceback.format_exc()
 		return json.dumps({})

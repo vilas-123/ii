@@ -231,6 +231,7 @@ function sendCallToPlatform(query_obj){
  job.on("error", function(error){
          console.log(error.message);
       });
+ 
 }
 
 //used for send call to sync access token
@@ -2234,10 +2235,10 @@ socket.on("connected", function(data) {
        });
      }
  });
-
-
-
-
+ 
+ socket.on('platform_sharepont', function(dataToNode){
+     console.log(dataToNode.response_text)
+ });
 
 });
 
@@ -2271,8 +2272,6 @@ function getSocketID(data){
     }
     return new_string;
 }
-
-
 
 
 app.listen(config.serverport);

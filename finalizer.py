@@ -505,7 +505,7 @@ class Finalizer(object):
                         "timestamp" : str(json_data["timestamp"]),
                         "ppt_found" : False,
                         "feedback_flag" : json_data.get("feedback_flag", False),
-                        "query" : ""
+                        "query" : json_data["query"]
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
         # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
@@ -522,6 +522,7 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
         # if found_flag:
         #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)

@@ -25,6 +25,8 @@ import random
 import base64
 from sklearn.feature_extraction.text import CountVectorizer
 from bigram import Grams
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class Model(object):
     def __init__(self):
@@ -70,7 +72,7 @@ class Helper(object):
             return [token for token in word_tokenize(tokens.lower()) if token not in self.stop_words and token.isalpha()]
 
     def read_dataset(self, file_name, dont_touch_wmd=False):
-        print "file_name",file_name
+        print "FILE_NAME : ",file_name
         dataset = []
         with open(file_name) as o_f:
             data_pkl = dill.load(o_f)
@@ -136,11 +138,11 @@ class LsiWmd(Helper, Model):
         if file_name not in self.all_trained_data:
             dataset, corpus_wmd, corpus_lsi, word_corpus, dataset_wmd = self.read_dataset(file_name)
             if len(corpus_lsi) > 10:
-                print("dataset", len(dataset))
-                print("corpus_wmd", len(corpus_wmd))
-                print("corpus_lsi", len(corpus_lsi))
-                print("word_corpus", len(word_corpus))
-                print("dataset_wmd", len(dataset_wmd))
+                # print("dataset", len(dataset))
+                # print("corpus_wmd", len(corpus_wmd))
+                # print("corpus_lsi", len(corpus_lsi))
+                # print("word_corpus", len(word_corpus))
+                # print("dataset_wmd", len(dataset_wmd))
                 self.all_trained_data[file_name] = {}
                 self.all_trained_data[file_name]["dataset"] = dataset
                 self.all_trained_data[file_name]["corpus_wmd"] = corpus_wmd
@@ -370,13 +372,14 @@ class LsiWmd(Helper, Model):
         try:
             data = json.loads(query.data)
             query = data["query"]
-            company = data["company"]
-            print "query", query, "company", company
+            company = ""
+            if "company" in data: company = data["company"]
+            elif "company_data" in data and data["company_data"] and "company_name" in data["company_data"][0] : company = data["company_data"][0]["company_name"]
+            print "QUERY : ", query, "*"*8 ,"COMPANY : ", company
             q_company = nltk.word_tokenize(company.lower())
             query_tokens = nltk.word_tokenize(query)
             qt_len = len(query_tokens)
-            if qt_len > 5:
-                qt_len = 5
+            if qt_len > 5 : qt_len = 5
             bigram_vectorizer = CountVectorizer(ngram_range=(1, qt_len),token_pattern=r'\b\w+\#?\b', min_df=1,strip_accents=False)
             ngrams = bigram_vectorizer.fit_transform([query]).toarray()
             ngrams = bigram_vectorizer.get_feature_names()
@@ -403,7 +406,7 @@ class LsiWmd(Helper, Model):
             if len(matched_companies) > 3:
                 matched_comp_flg = 2
             matched_companies = [(self.companies_list[i[0]]["corpus"], self.companies_list[i[0]]["pptx"], self.companies_list[i[0]]["content_tag"], self.companies_list[i[0]]["link"]) for i in matched_companies]
-            print "\n====", query, matched_companies, "\n====", matched_comp_flg
+            # print "\n====", query, matched_companies, "\n====", matched_comp_flg
             newmatched_companies = self.find_answer_cols(query, company, matched_companies, ngrams)
             if newmatched_companies:
                 matched_companies = newmatched_companies
@@ -434,44 +437,95 @@ class LsiWmd(Helper, Model):
         }
         organizeResult = self.organizeOnScore(dependencies)
 
-        self.finalRespGen(organizeResult, data)
+        self.merchant(organizeResult, data)
         return json.dumps(organizeResult)
 
-
-
-    def finalRespGen(self, sharepoint_result_list, data):
-        print "sharepoint_result_list", sharepoint_result_list
-        data["source_caller"] =  data["channel"]
-        data["response_text"] = ""
-        data["channel"] = "sharepoint"
-        query =  data["query"]
-        query_id =  str(data["query_id"])
-        company_name = data.get("company","")
-        company_id = data.get("_id","")
+    def responseSFB(self,sharepoint_result):
+        response = ""
         limit = 10
-        for result in sharepoint_result_list:
+        for result in sharepoint_result:
+            limit -= 1
+            if result[0] != 0:
+                response +=  "\n\n" + result[1][1] + "\n\n" + result[3] + '\n\n'
+            else:
+                response +=  "\n\n"+ result[1][1] + "\n\n"
+            if not limit : break
+        return response
+    
+    def hyperLink(self,result):
+        hyper_link = ""
+        try:
             prop_file = result[2].replace("sharepoint/test_propensity/", "")
             pdf_file = "test_pdf_files/" + prop_file
             data_type = "pptx" if ".ppt" in prop_file else "normal"
-            print data_type,prop_file
             wo_extension = os.path.splitext(pdf_file)[0]
             wo_extension = wo_extension + ".pdf#page=" + str(result[1][0] + 1)
+            hyper_link = 'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="'+data_type+'"data_file="' + wo_extension + '">'+prop_file+'</a>'
+        except Exception:
+            print traceback.format_exc()
+        return hyper_link
+    
+    def responseBOT(self,sharepoint_result,data):
+        query =  data["query"]
+        query_id =  str(data["query_id"])
+        company_name = data.get("company","")
+        if (not company_name) and ("company_data" in data and data["company_data"] and "company_name" in data["company_data"][0]) : company_name = data["company_data"][0]["company_data"]
+        company_id = data.get("_id","")
+        response = ""
+        limit = 10
+        for result in sharepoint_result:
             limit -= 1
-            if data["source_caller"] in ["sfb_online"]:
-                if result[0] != 0:
-                    data["response_text"] += "\n\n" + result[1][1] + "\n\n" + result[3] + '\n\n'
-                else:
-                    data["response_text"] += "\n"+ result[1][1] + "\n\n"
-            elif result[0] != 0:
-                hyper_link = 'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="'+data_type+'"data_file="' + wo_extension + '">'+prop_file+'</a>'
-                data["response_text"] += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
+            if result[0] != 0:
+                hyper_link = self.hyperLink(result)
+                response += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
             else:
-                data["response_text"] += result[1][1] + " <br><br>"
-            if not limit:
-                break
-        self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data), background = True)
+                response += result[1][1] + " <br><br>"
+            if not limit : break
+        return response
+    
+    def responseUI(self,sharepoint_result):
+        response = []
+        limit = 10
+        for result in sharepoint_result:
+            limit -= 1
+            if result[0] != 0:
+                hyper_link = self.hyperLink(result)
+                response.append([ result[1][1] , hyper_link ,result[3] ])
+            else:
+                response.append([result[1][1],"",""])
+            if not limit : break
+        return response
+
+    def merchant(self, sharepoint_result, data):
+        data["source_caller"] =  data["channel"]
+        data["response_text"] = [] if data["source_caller"] in ["ui"] else ""
+        data["channel"] = "sharepoint"
+        channel = data["source_caller"]
+        print "CALLED BY ..... ",channel
+        try:
+            if channel in ["sfb_online"]:
+                data["response_text"] = self.responseSFB(sharepoint_result)
+            elif channel in ["ui"]:
+                data["response_text"] = self.responseUI(sharepoint_result)
+            elif channel in ["SFB"]:
+                data["response_text"] = self.responseBOT(sharepoint_result,data)
+        except Exception:
+            traceback.format_exc()
+        if channel in ["sfb_online","SFB"]:
+            print "DATA SENT TO DECIDER"
+            self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data), background = True)
+        elif channel in ["ui"]:
+            print "DATA SENT TO UI"
+            socketIO.emit("platform_sharepont", data)   #need to add this in config and its functionality in app.js
 
 if __name__ == '__main__':
     lsi_wmd_obj = LsiWmd()
     lsi_wmd_obj.gm_worker.work()
+    # data = {
+    #     "channel" : "ui",
+    #     "query" :  "genpact limited",
+    #     "company" : "genpact limited",
+    #     "query_id" : 24
+    # }
+    # lsi_wmd_obj.getAnswer(data)
 

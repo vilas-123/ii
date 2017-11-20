@@ -188,6 +188,7 @@ class Finalizer(object):
             rest_keys.remove(most_data_key)
         for each in rest_keys:
             for dct in all_source_data[each]:
+                update_flag = False
                 stripped_name = self.cln_obj.synonymsMatch(dct["stripped_name"].lower(), True)
                 company_name = dct["company_name"]
                 site_link = dct["site_link"]
@@ -195,17 +196,23 @@ class Finalizer(object):
                 for searched_dct in kable_iv:
                     stripped_similarity = similarity_ratio(stripped_name.lower(), searched_dct["stripped_name"].lower())
                     company_name_similarity = similarity_ratio(company_name.lower(), searched_dct["company_name"].lower())
-                    if (stripped_similarity > 80)  or (company_name_similarity > 80):
+                    if ((stripped_similarity > 90) or (company_name_similarity > 85)):
+                        update_flag = True
                         if site_link: searched_dct["site_link"].update({each:site_link})
-                        if not searched_dct.get("ticker",""):
-                            searched_dct["ticker"] = ticker_name
-                    elif similarity_ratio(user_company_name.lower(), company_name) > 30:
-                        site_link = deepcopy(dct["site_link"])
-                        dct["site_link"] = {each: site_link}
-                        other_list.append(dct)
-                        break
-        kable_iv.extend(other_list)
-        with open("search_res.json","w") as fw: json.dump(kable_iv,fw, indent=4)
+                        # if not searched_dct.get("ticker",""):
+                        #     searched_dct["ticker"] = ticker_name
+                        if ticker_name:
+                            pervious_tickers_list = [i.lower().strip() for i in searched_dct.get("ticker","").split(",")]
+                            current_ticker_list = [i.lower().strip() for i in ticker_name.split(",")]
+                            pervious_tickers_list.extend(current_ticker_list)
+                            searched_dct["ticker"] = ", ".join(list(set(pervious_tickers_list)))
+                if not update_flag and similarity_ratio(user_company_name.lower(), company_name) > 30:
+                    site_link = deepcopy(dct["site_link"])
+                    dct["site_link"] = {each: site_link} if site_link else {}
+                    # other_list.append(dct)
+                    kable_iv.append(dct)
+        # kable_iv.extend(other_list)
+        # with open("search_res.json","w") as fw: json.dump(kable_iv,fw, indent=4)
         return kable_iv
 
     def searchResults(self, query, json_data):

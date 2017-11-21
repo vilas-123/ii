@@ -107,7 +107,16 @@ $(document).ready(function() {
 
 
                 $(document).on('change','.radio-option', function(){
-                  if(this.checked){
+                  var flag = false;
+                  $("input:radio.radio-option").each(function(){
+                        if(this.checked){
+                          flag = true;
+                        } else {
+                          flag = false;
+                        }
+                  });
+
+                  if(flag){
                     $(this).parents('.radio_container').find('.submit').removeAttr('disabled');
                   }
                 });
@@ -130,6 +139,7 @@ $(document).ready(function() {
                   if(checkObject(data)){
                     dataTosSend['radio_options']= data;
                      socket.emit('message_bot',dataTosSend);
+                     $(this).attr("disabled", "disabled");
                   }
 
                 });

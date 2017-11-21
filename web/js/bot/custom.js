@@ -102,6 +102,39 @@ $(document).ready(function() {
         trigger : 'hover'
     });
 
+    //bot city radio buttons
+
+    
+
+                $('input[type=radio]').on('change', function(){                  
+                  if(this.checked){         
+                    $(this).parents('.radio_container').find('.submit').removeAttr('disabled');
+                  }                  
+                });  
+
+                $('.submit').on('click',function(){
+                  var data = [];
+                  var date = new Date();
+                  var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+                  date = new Date(timestamp);
+                  var time_stamp = date.getTime();
+                  time_stamp = time_stamp /1000;
+
+                  var dataTosSend = {'query': '', 'timestamp': time_stamp, 'channel':'ui', "remote_ip":"localhost"};
+                  
+                  $(this).parent('.radio_container').find('input[type=radio]:checked').each(function(){
+                    var radioName = $(this).attr('name');
+                    var radioVal =  $(this).val();
+                    data.push({"name":radioName, "val": radioVal});
+                  });
+                  
+                  if(checkObject(data)){
+                    dataTosSend['radio_options']= data;
+                     socket.emit('message_bot',dataTosSend);
+                  }
+
+                });    
+
 
       $(".chat-window").height(Height - 30);
       $(".right_sec , .wrapper_graph").height(WindowHeight - 80);
@@ -447,6 +480,27 @@ $(document).on('click','.like-btn1 a',function(e){
                     console.log("++++____",data);
                 }        
       });
+
+      //bot select city and company radio buttons
+      $('#selectCity').on('submit',function(e){        
+        e.preventDefault();
+
+        var selected_city_val="";
+        overallFeedback_val = $('#overall_feedback_text').val();
+        $('#overall_feedback_text').val("");
+        var data = {"feedback" : overallFeedback_val, "channel" : "bot"}
+        
+        // if (overallFeedback_val) {
+        //             socket.emit('set_ovarall_feedback',data);
+        //             $('.alert-success2').fadeIn("slow");
+        //             setTimeout(function(){
+        //               $('.alert-success2').hide();
+        //               $('#overall_feedbackModal').modal('toggle');
+        //             }, 1500);
+        //             console.log("++++____",data);
+        //         }        
+      });
+
 
        $(document).on('click', '.close', function(){
         $('.alert-success2').hide();

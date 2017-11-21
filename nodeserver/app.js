@@ -1426,8 +1426,11 @@ socket.on("connected", function(data) {
             if (data.selection_type == "proactive_question" && data.mapping_value){
                 send_data['answer_text'] = data.mapping_value
             }
-            emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
-            emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
+            if (send_data && send_data.answer_text && !data.flag) {
+                console.log("------------->>>>>", send_data);
+                emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+                emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
+            }
             //  if btn is clicked
           if (data.btn_data) {
                 data['query'] = data.btn_data;
@@ -1462,7 +1465,10 @@ socket.on("connected", function(data) {
                 query_obj.selection_type = "";
             }
 
-
+            //when sending json as query in case of company suggestions and city-comp radio buttons
+            if (data.flag) {
+                query_obj.flag = data.flag
+            }
 
             // console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 

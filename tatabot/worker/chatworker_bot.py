@@ -146,6 +146,7 @@ class TataChatClass(object):
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             print "Session id: ", session_id
             print "Query: ", user_query
+
             if channel in ["sfb_online"]:
                 try:
                     json_data = self.explicityForSkype(json_data,redis_data)
@@ -225,15 +226,15 @@ class TataChatClass(object):
                     self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], company_name, True)
             elif redis_data["asked_city_comp_question"]:
                 call_crore_extraction = True
-                try:
-                    city_comp_resp = json.loads(json_data["query"].strip().lower())
+                if json_data.get("flag","") == "radio":
+                    city_comp_resp = json_data["query"]
                     redis_data["asked_city_comp_question"] = False
                     user_query = redis_data["query_context"]
                     query_id = redis_data["query_context_id"]
                     redis_data["classifier_user_query"] = user_query
                     redis_data["classifier_label"] = ""
                     json_data["remove_city_names"] = self.city_comp_obj.saveCityComp(city_comp_resp, user_query)
-                except:
+                else:
                     user_query = json_data["query"]
             elif redis_data["ask_classifier_label"]:
                 if self.debug: print "\n-=-=-=-=-=-=-=-In ask_classifier_label Block-=-=-=-=-=-=-=-"

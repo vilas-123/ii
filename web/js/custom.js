@@ -2,24 +2,203 @@
 var selected_tab_list = [];
 
 
-function create_sharepoint_list(data){
-  var html = '' ;
-  if (checkObject(data)){
-    var html =+ '<li>
-                    <div class="title">9 Aug 2016 : Oracle and</div>
-                    <div class="doc_name">
-                      Preview - <a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>
-                    </div>
-                    <div class="doc_link">
-                      https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx
-                    </div>
-                  </li>';
+function viewPdf(url, file_name, type){
+  if (url) {
+
+    try {
+      $('#sharepoint_doc_preview').modal('show');
+      // $(".logo_middle").addClass("logoTop")
+      // var data_file = $(this).attr("data_file");
+      // var url = '23Aug2016_Tata Steel_Stock Analysis Study.pdf';
+      // set pageNum to select button
+      $('.sel-ppt-btn').show();
+      $('.sel-ppt-btn').attr('data-page',file_name);
+      $('.sel-ppt-btn').attr('data-path',url);
+
+      if (type == "normal") {
+          $('.sel-ppt-btn').hide();
+      }
+
+      // The workerSrc property shall be specified.
+      PDFJS.workerSrc = 'js/pdf.worker.js';
+      $('#the-canvas').remove();
+
+        $('.canvas_container').append("<canvas id='the-canvas'></canvas>");
+
+      var pdfDoc = null,
+        pageNum = 1,
+        pageRendering = false,
+        pageNumPending = null,
+        scale = 0.90,
+        canvas = document.getElementById('the-canvas');
+        console.log(canvas);
+        var ctx = canvas.getContext('2d');
+        var renderTask;
+        $('.pdf_loader').show();
+
+
+        $('.pdfControls').hide();
+        $('.canvas_container').hide();
+
+
+      /**
+      * Get page info from document, resize canvas accordingly, and render page.
+      * @param num Page number.
+      */
+      function renderPage(num) {
+
+
+
+      pageRendering = true;
+      // Using promise to fetch the page
+      pdfDoc.getPage(num).then(function(page) {
+        $('.pdf_loader').hide();
+        $('.pdfControls').show();
+        $('.canvas_container').show();
+        if(renderTask){
+            renderTask.cancel();
+        }
+
+        var viewport = page.getViewport(scale);
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        // Render PDF page into canvas context
+        var renderContext = {
+          canvasContext: ctx,
+          viewport: viewport
+        };
+        renderTask = page.render(renderContext);
+
+        // Wait for rendering to finish
+        renderTask.promise.then(function() {
+          pageRendering = false;
+          if (pageNumPending !== null) {
+            // New page rendering is pending
+            renderPage(pageNumPending);
+            pageNumPending = null;
+          }
+        });
+      });
+
+      // Update page counters
+      document.getElementById('page_num').textContent = pageNum;
+      // set pageNum to select button
+      $('.sel-ppt-btn').attr('data-page-no',pageNum);
+      }
+
+      /**
+      * If another page rendering in progress, waits until the rendering is
+      * finised. Otherwise, executes rendering immediately.
+      */
+      function queueRenderPage(num) {
+      if (pageRendering) {
+        pageNumPending = num;
+      } else {
+        renderPage(num);
+      }
+      }
+
+      /**
+      * Displays previous page.
+      */
+      function onPrevPage() {
+      if (pageNum <= 1) {
+        return;
+      }
+      pageNum--;
+      queueRenderPage(pageNum);
+      }
+      document.getElementById('prev').addEventListener('click', onPrevPage);
+
+      /**
+      * Displays next page.
+      */
+      function onNextPage() {
+      if (pageNum >= pdfDoc.numPages) {
+        return;
+      }
+      pageNum++;
+      queueRenderPage(pageNum);
+
+      }
+      document.getElementById('next').addEventListener('click', onNextPage);
+
+      /**
+      * Asynchronously downloads PDF.
+      */
+      var main_url = url.split('#');
+      var url2 = main_url[0];
+      $('.download_current_Pdf').attr("file-name", url2);
+      PDFJS.getDocument(url2).then(function(pdfDoc_) {
+      pdfDoc = pdfDoc_;
+      document.getElementById('page_count').textContent = pdfDoc.numPages;
+      var highlight_pgno ;
+      if (main_url && main_url[1]) {
+          var pg_no = main_url[1].split("=");
+          if (pg_no && pg_no[1]) {
+              highlight_pgno = parseInt(pg_no[1]);
+          }
+      }
+
+      // Initial/first page rendering
+      if (highlight_pgno) {
+          pageNum = highlight_pgno;
+          renderPage(highlight_pgno);
+      } else {
+          renderPage(pageNum);
+      }
+
+      });
+    } catch (e) {
+        $('.pdf_loader').hide();
+        $('.pdf_errorMessage').show();
+        console.log("error in page rendring",e);
+        // TODO: add error msg here
+    }
   }
 }
 
+
+function create_sharepoint_list(data){
+  var html = '' ;
+  if (checkObject(data)){
+
+    for(var row in data){
+      html += '<li>';
+        html += '<div class="keyWord">"'+data[row][0]+'"</div>';
+        // html += '<div data-toggle="modal" data-target="#sharepoint_doc_preview" class="doc_iframe_open">'+data[row][1]+'</div>';
+        html += data[row][1];
+        html += '<br/><a href="'+data[row][2]+'" download class="doc_download"><i class="fa fa-download" aria-hidden="true"></i></a>'
+        html += '<div class="like-btn1" style="float:right; padding: 5px;"><a href="" class="up-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></li>';
+    } 
+
+    $('#sharepoint_doc_list').html(html);
+
+  }
+}
+
+
 $(document).ready(function() {
 
+    //   $(document).on('click','.doc_iframe_open', function(){
+    //   var iframeLink = $(this).attr('data-link');
+    //   console.log("+++", iframeLink);
+    //   $('.iframe_wrapper').attr('src', iframeLink);
+    // })
 
+
+$(document).on("click", ".iframe_open", function(){
+    var data_file = $(this).attr("data_file");
+    var data_type = $(this).attr("data_type");
+    var file_name = $(this).text();
+    viewPdf(data_file, file_name, data_type);
+    // $("#pdf_show").html("");
+    // $("#pdf_show").show();
+    // setTimeout(function(){
+        // $("#pdf_show").attr("src", data_file);
+    // }, 1000);
+  });
 
       $(document).on('mouseover','li.disabled', function(){
       var comp_name = $('#search_bar').attr('data-com_name');
@@ -44,20 +223,41 @@ $(document).ready(function() {
       var data234 = [
                  [
                    '9 Aug 2016 : Oracle and',
-                   'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
                    'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
                  ],
                   [
                    '10 Aug 2016 : Oracle and',
-                   'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
                    'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
                  ],
                   [
                    '11 Aug 2016 : Oracle and',
-                   'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+                 ],
+                 [
+                   '9 Aug 2016 : Oracle and',
+                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+                 ],
+                  [
+                   '10 Aug 2016 : Oracle and',
+                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+                 ],
+                  [
+                   '11 Aug 2016 : Oracle and',
+                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
                    'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
                  ]
-]
+];
+
+
+create_sharepoint_list(data234);
+
+
+
 
 
 
@@ -319,6 +519,47 @@ $(document).on('click','.tabfeedback_btn',function(e){
         $('#feedback_modal').modal({backdrop: 'static',
     keyboard: false},'show');
     });
+
+
+/************* for feedback like dislike of sharepoint*/
+$(document).on('click','.like-btn1 a',function(e){
+        e.preventDefault();
+        resetAttributes();
+        $('#feedback_text').val('');
+        var like_class = $(this).prop('class');
+
+        $('.modal-title').attr('modal-type', "sharepoint_feedback")
+        if(like_class == 'up-btn'){
+            $('#feedback_text').attr('data-choice',1);
+        } else {
+            $('#feedback_text').attr('data-choice',-1);
+        }
+        if($(this).attr('data-key')){
+            $('#feedback_text').attr('data-key',$(this).attr('data-key'));
+        }
+        if($(this).attr('data-type')){
+              $('#feedback_text').attr('data-type',$(this).attr('data-type'));
+        }
+        if($(this).attr('data-qid')){
+              $('#feedback_text').attr('data-qid',$(this).attr('data-qid'));
+        }
+        if($(this).attr('data-query')){
+              $('#feedback_text').attr('data-query',$(this).attr('data-query'));
+        }
+        if($(this).attr('data-companyid')){
+              $('#feedback_text').attr('data-companyid',$(this).attr('data-companyid'));
+        }
+        if($(this).attr('data-company')){
+              $('#feedback_text').attr('data-company',$(this).attr('data-company'));
+        }
+        var hyper_link = $(this).parent().prev('a').attr('href');
+        var pptx = $(this).parent().prevAll('b').first().find('a').attr('data_file');
+        var sec = $(this).attr('data-value');
+        $('#feedback_text').attr('data-link',hyper_link);
+        $('#feedback_text').attr('data_file',pptx);
+        $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
+    });
+
 
 
     $('#feedback_submit').on('click',function(){

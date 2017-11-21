@@ -688,10 +688,42 @@ display: none;}
     width: 200px;
     display: none;}
 .title , .doc_name , .doc_link {width: 33.33%; float: left; padding: 10px 15px; word-break: break-all;}    
-.sharePoinTable ul {margin: 0px; }
+.sharePoinTable ul {margin: 0px; padding: 0px;}
 .sharePoinTable ul li {display: inline-block; list-style-type: none; 
-  border: 1px solid #ccc; 
-  padding: 20px 0; 
-  margin-bottom: 10px; 
-  background: #f2f2f2;}
-   
+  padding: 15px 10px; 
+  margin: 5px; 
+  background: #d9e6f2;
+  float: left;
+  word-break: break-all;
+  width: 31%;}
+.like-btn1 a {display: inline-block; margin-left: 5px;}  
+.iframe_wrapper {border:0px; outline:0px;}
+.doc_download {font-size: 22px; text-decoration: none; color: #a6a6a6;}
+.doc_download:hover {color: #000;}
+.pdf_errorMessage , .pdf_errorMessage {color: red;}
+.pdf_loader {width: 72px;
+    margin: 40% auto;}
+.canvas_container {width: 100%; overflow: auto; border: 2px solid #ccc;}
+/*********pdf style start *************/
+#pdf_show {width: 100%;position: relative;}
+.pdfControls {margin-bottom: 40px; padding-top: 10px;}
+#prev {position: absolute;
+    top: 50%;
+    left: 20px;
+    z-index: 999;
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 0, 0, .4);
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 30px;
+    text-align: center;
+    color:#fff;}
+#next {position: absolute; top: 50%; right: 20px; z-index: 999; display: inline-block; width: 40px; height: 40px; background: rgba(0, 0, 0, .4); border-radius: 40px; cursor: pointer;font-size: 30px;
+    text-align: center; color:#fff;}
+.pdf_top_row {display: block; float: left;}
+.sel-ppt-btn {float: right; cursor: pointer;}
+#the-canvas {/*border: 2px solid #ccc;*/}
+
+/******pdf panel start**********/

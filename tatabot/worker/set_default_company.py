@@ -20,8 +20,8 @@ class SetDefaultCompany(object):
         matched_comp = []
         if matched_comp_name:
             matched_comp = [ comp for comp in all_options if comp["company_name"] == matched_comp_name]
-        if matched_comp and len(matched_comp) == 1:
-            redis_data["company_dict"] = matched_comp
+        if matched_comp:
+            redis_data["company_dict"] = matched_comp[:1]
             redis_data["company_name"] = matched_comp[0]["company_name"]
         elif best_company_match:
             redis_data["company_dict"] = best_company_match

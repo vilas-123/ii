@@ -76,8 +76,8 @@ class PptMerger(object):
             shutil.make_archive(directory, 'zip', directory)
             result = directory.rstrip("/") + '.zip'
             result = result.lstrip("../../web/")
-            socketIO.emit('download_merged_ppt',{"user_id":folder_name,"link":result})
-            print "emitted.."
+        socketIO.emit('download_merged_ppt',{"user_id":folder_name,"link":result})
+        print "emitted.."
         return json.dumps({})
                             
 if __name__ == '__main__':

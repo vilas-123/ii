@@ -17,7 +17,7 @@ class CompanyNameFinder(object):
         self.wn = WordNetLemmatizer()
         self.city_comp_obj = CityCompResolution()
         self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        
+
         self.modified_company_db = self.mongo_client["tata_compname_resolution"]["tata_modified_companies"]
         self.city_comp_collection = self.mongo_client["tata_company_data"]["tata_comp_city_resolution"]
         # self.company_variations_list = self.readJson("tatabot/extractor/modified_company_db.json")
@@ -123,8 +123,9 @@ class CompanyNameFinder(object):
                     company_variations_list = self.modified_company_db.find({"company_name":{"$regex":"\\b" + regex_pattern + "\\b", "$options":"i"}})
                     for di in company_variations_list:
                         if "variations" in di and di["variations"]:
-                            shortest_variation = di["variations"][0]
-                            if shortest_variation and query == shortest_variation:
+                            # shortest_variation = di["variations"][0]
+                            # if shortest_variation and query == shortest_variation:
+                            if query in di["variations"]:
                                 company_name_list.append(di["company_name"])
                                 # break
             except Exception as e:

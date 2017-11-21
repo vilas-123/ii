@@ -8,6 +8,7 @@ import gearman
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from itertools import takewhile
 
 class GetYahooFinanceData(object):
@@ -21,6 +22,11 @@ class GetYahooFinanceData(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["yahoo_finance_login"]), self.getCompanyTicker)
+        self.telegram_alarm = TelegramAlarm()
+    
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.config["yahoo_finance_login"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
     def getCompanyTicker(self , gjob, gdata):
         data = json.loads(gdata.data)
@@ -32,7 +38,7 @@ class GetYahooFinanceData(object):
                     dict_company_name_ticker = {}
                     try:
                         # comp_name = "tcs"
-                        company_data = requests.get('https://in.finance.yahoo.com/_finance_doubledown/api/resource/searchassist;searchTerm='+comp_name , proxies =self.proxy_dict)
+                        company_data = requests.get('https://in.finance.yahoo.com/_finance_doubledown/api/resource/searchassist;searchTerm='+comp_name , proxies =self.proxy_dict ,timeout = 5)
                         company_name = []
                         company_symbols = []
                         result_list = []
@@ -45,8 +51,10 @@ class GetYahooFinanceData(object):
                         search_list.extend(self.searchResult(result_list, comp_name))
                     except Exception as e:
                         print "\n Error in dictNameComp : ", traceback.format_exc()
+                        self.telegramAlert(e)
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
+            self.telegramAlert(e)
         print  json.dumps(search_list , indent = 6)
         data["search_resources"]["yahoo_finance"] = search_list
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)

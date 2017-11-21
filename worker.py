@@ -27,6 +27,7 @@ import base64
 from tatabot.extractor.company_identifier import CompanyIdentifier
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class Runner(object):
     def __init__(self):
@@ -53,8 +54,13 @@ class Runner(object):
         self.req_obj_iv = ""
         self.req_obj_kable = ""
         self.req_obj_agent3 = ""
+        self.telegram_alarm = TelegramAlarm()
         self.checkLoginObj()
-
+        
+        
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.config["chat_worker"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
     def writeChatLog(self, json_data):
         try:
@@ -78,13 +84,13 @@ class Runner(object):
                 fs.close()
         except Exception as e:
             print "Exception occurred", e
+            self.telegramAlert(e)
             print traceback.format_exc()
 
 
     def run(self, gearman_job, job):
         self.checkLoginObj()
         print "in chat_worker run"
-
         json_data =  json.loads(job.data)
         print json_data
         socket_ID = json_data["uId"]
@@ -135,8 +141,9 @@ class Runner(object):
                 self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(json_data), background= True)
 
             # print json.dumps(returnResult)
-        except Exception:
+        except Exception as e:
             print traceback.format_exc()
+            self.telegramAlert(e)
 
 
         return json.dumps(returnResult)

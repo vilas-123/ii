@@ -687,4 +687,11 @@ display: none;}
     border: 1px solid #cccccc;
     width: 200px;
     display: none;}
+.title , .doc_name , .doc_link {width: 33.33%; float: left; padding: 10px 15px; word-break: break-all;}    
+.sharePoinTable ul {margin: 0px; }
+.sharePoinTable ul li {display: inline-block; list-style-type: none; 
+  border: 1px solid #ccc; 
+  padding: 20px 0; 
+  margin-bottom: 10px; 
+  background: #f2f2f2;}
    

@@ -1,5 +1,22 @@
 
 var selected_tab_list = [];
+
+
+function create_sharepoint_list(data){
+  var html = '' ;
+  if (checkObject(data)){
+    var html =+ '<li>
+                    <div class="title">9 Aug 2016 : Oracle and</div>
+                    <div class="doc_name">
+                      Preview - <a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>
+                    </div>
+                    <div class="doc_link">
+                      https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx
+                    </div>
+                  </li>';
+  }
+}
+
 $(document).ready(function() {
 
 
@@ -23,6 +40,24 @@ $(document).ready(function() {
         placement : 'right',
         trigger : 'hover'
       });
+
+      var data234 = [
+                 [
+                   '9 Aug 2016 : Oracle and',
+                   'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+                 ],
+                  [
+                   '10 Aug 2016 : Oracle and',
+                   'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+                 ],
+                  [
+                   '11 Aug 2016 : Oracle and',
+                   'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+                 ]
+]
 
 
 

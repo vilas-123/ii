@@ -8,6 +8,7 @@ from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
 from html_table_extractor.extractor import Extractor
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from copy import deepcopy
 
 class CompanyData(object):
@@ -22,7 +23,12 @@ class CompanyData(object):
                 self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
                 self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
                 self.gm_worker.register_task(str(self.config["corporate_login"]), self.company_links)
+                self.telegram_alarm = TelegramAlarm()
 
+        def telegramAlert(self,error):
+                error_dict = {"worker_name" : str(self.config["corporate_login"]), "error_desc" : str(error)}
+                if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+        
         def company_links(self, gjob, gdata):
                 link_list = []
                 data = json.loads(gdata.data)
@@ -51,6 +57,7 @@ class CompanyData(object):
                         
                 except Exception as e:
                      print "\n Error in company_links : ", traceback.format_exc()
+                     self.telegramAlert(e)
                 print json.dumps(search_list, indent=4)
                 data["search_resources"]["corporate"] = search_list
                 self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)

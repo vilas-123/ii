@@ -8,6 +8,7 @@ import gearman
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from itertools import takewhile
 
 class MbaSkoolData(object):
@@ -22,6 +23,11 @@ class MbaSkoolData(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["mbaskool_login"]), self.getLink)
         self.company_json = json.load(open("helper/company_name_url.json", "r"))
+        self.telegram_alarm = TelegramAlarm()
+    
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.config["mbaskool_login"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
     
     def getLink(self , gjob, gdata):
         data = json.loads(gdata.data)
@@ -37,6 +43,7 @@ class MbaSkoolData(object):
                             search_list.extend(self.searchResult(company_name_url, user_comp_name))
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
+            self.telegramAlert(e)
         data["search_resources"]["mbaskool"] = search_list
         print json.dumps(search_list, indent=4)
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)

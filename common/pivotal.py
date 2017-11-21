@@ -11,6 +11,7 @@ import traceback
 import sys
 from copy import deepcopy
 import pycountry
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 
 class PivotalLogin(object):
@@ -27,7 +28,12 @@ class PivotalLogin(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["pivotal_login"]),self.run)
+        self.telegram_alarm = TelegramAlarm()
 
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.config["pivotal_login"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+    
     def run(self, gearman_job, job):
         data = json.loads(job.data)
         output = deepcopy(data["results"])
@@ -40,6 +46,7 @@ class PivotalLogin(object):
                     output.extend(self.arbiter(company_name))
         except Exception,e:
             print "Error in pivotal :: ", traceback.format_exc()
+            self.telegramAlert(e)
 
         data["search_resources"]["pivotal"] = output
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
@@ -72,6 +79,7 @@ class PivotalLogin(object):
             elif alpha_num == 3 :country_details = pycountry.countries.get(alpha_3 =country_code)
         except Exception as e:
             print "Country Not Found ::",e
+            self.telegramAlert(e)
         if country_details : country_name = country_details.name
         return country_name.lower()
 
@@ -102,6 +110,7 @@ class PivotalLogin(object):
 
         except Exception as e:
             print "Exception in mould_Search_Data",e
+            self.telegramAlert(e)
         return search_data
 
 

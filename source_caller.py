@@ -8,6 +8,7 @@ import pickle
 import time
 from time import sleep
 from common.get_proxy import GetProxyClass
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 import traceback
 
 class OverviewSWOTCaller():
@@ -24,7 +25,11 @@ class OverviewSWOTCaller():
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["source_caller"]), self.sourceCaller )
+        self.telegram_alarm = TelegramAlarm()
         
+    def telegramAlert(self,error):
+        error_dict = {"worker_name" : str(self.worker_names["source_caller"]), "error_desc" : str(error)}
+        if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
     
     def sourceCaller(self, gjob, gdata):
         summary_dict = {}
@@ -52,9 +57,11 @@ class OverviewSWOTCaller():
     
                 except Exception as e:
                     print "Exception in kable extraction : : ", e
+                    self.telegramAlert(e)
                                 
             except Exception as e:
                 print "Kable Key Error : : ", e
+                self.telegramAlert(e)
 
         
         data_dict["summary_link"] = summary_link

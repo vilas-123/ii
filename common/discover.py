@@ -45,20 +45,28 @@ class DiscoverLogin(object):
 			self.telegramAlert(e)
 		print "Data send!!!!"
 		data["search_resources"]["discover"] = output
+		
 		self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
+		
 		return json.dumps({})
 		
 		
 	
 	def discoverCall(self,session,company_name):
-		company_name = company_name.lower()
-		search_string = str("%2525 ".join(company_name.split())+"%2525").lower()
-		result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string), proxies = self.proxy_dict)
-		result_dict = json.loads(result.text)
 		output = []
-		if "_embedded" in result_dict.keys():
-			result_dict = result_dict["_embedded"]["quickSearchResultList"]
-			output = self.searchResult(session, result_dict, company_name)
+		result = ""
+		try:
+			company_name = company_name.lower()
+			search_string = str("%2525 ".join(company_name.split())+"%2525").lower()
+			# result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string), proxies = self.proxy_dict)
+			if result and result.status_code == 200:
+				result_dict = json.loads(result.text)
+				
+				if "_embedded" in result_dict.keys():
+					result_dict = result_dict["_embedded"]["quickSearchResultList"]
+					output = self.searchResult(session, result_dict, company_name)
+		except Exception:
+			print "Error in discoverCall :",traceback.format_exc()
 		return output
 	
 	def searchResult(self,session,result_dict, company_name):

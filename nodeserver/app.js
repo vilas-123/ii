@@ -149,7 +149,11 @@ passport.deserializeUser(function(oid, done) {
   });
 });
 
-
+app.use(function(req, res, next) {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+  next();
+});
 
 // array to hold logged in users
 var users = [];
@@ -180,6 +184,8 @@ app.use(sessionMiddleware);
 app.use(passport.initialize());
 app.use(passport.session());
 
+
+
 app.use(express.static('../web'));
 app.use('/css',express.static('../web/css'));
 app.use('/js',express.static('../web/js'));
@@ -188,14 +194,14 @@ app.use('/js',express.static('../web/js'));
 function ensureAuthenticated(req, res, next) {
    if (config.production_server){                //explicity for server
       if (req.isAuthenticated()) {
-    
+
         var invalid_user = checkUserValidation(req.session.passport.user);
         if (!invalid_user) {
             return res.redirect('/notaccess');
         } else {
             return next();
         }
-    
+
        }
       res.redirect('/');
    } else {
@@ -231,7 +237,7 @@ function sendCallToPlatform(query_obj){
  job.on("error", function(error){
          console.log(error.message);
       });
- 
+
 }
 
 //used for send call to sync access token
@@ -362,7 +368,7 @@ app.get('/', function(req, res){
      passport.authenticate('azure_ad_oauth2',{
      })(req,res);
    }else {
-    res.redirect("/bot"); 
+    res.redirect("/bot");
    }
 });
 
@@ -634,7 +640,7 @@ app.post('/auth/openid/return',
 /*
 * added for redirect to platform page with auth
 */
-app.get('/platform', ensureAuthenticated, function(req,res){      
+app.get('/platform', ensureAuthenticated, function(req,res){
 
       // TODO: add auth code here
       req.session.username = 'demouser';
@@ -1405,6 +1411,13 @@ socket.on("connected", function(data) {
               } else {
                 is_query = false;
               }
+          }
+
+          //added for radio buttons do not create qid
+          if (data.radio_options) {
+              is_query = false;
+              data['query'] = data.radio_options;
+              data['flag'] = 'radio';
           }
 
             var send_data = {"answer_text":data.query, "type":"user", user_id:socket.request.session.user_id }
@@ -2235,9 +2248,12 @@ socket.on("connected", function(data) {
        });
      }
  });
- 
+
  socket.on('platform_sharepont', function(dataToNode){
-     console.log(dataToNode.response_text)
+   if (dataToNode && dataToNode.response_text) {
+      io.to(socket.id).emit("tata_sharepoint_to_platform",dataToNode.response_text);
+   }
+
  });
 
 });

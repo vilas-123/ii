@@ -19,7 +19,7 @@ $.ajax({
 });
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-// serverUrl = "https://asmiuat.com";
+//serverUrl = "http://52.163.227.28:8054";
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0};
@@ -471,9 +471,9 @@ socket.on('resp_company', function(data) { //connected event
     $('#search_bar').removeClass('loading');
     $('#search_bar').prop('disabled',false);
     $('#search_button').show();
-    $('#search_bar').attr('data-com_id',"");
-    $('#search_bar').attr('data-com_name',"");
-    $('#search_bar').attr('data-resolve',"");
+    // $('#search_bar').attr('data-com_id',"");
+    // $('#search_bar').attr('data-com_name',"");
+    // $('#search_bar').attr('data-resolve',"");
 
 });
 

@@ -33,7 +33,7 @@ $(document).ready(function() {
 
       var comp_id = $('#search_bar').attr('data-com_id');
       var resolved_company_name = $('.company').attr('data-attr');
-      console.log("resolved+++++",resolved_company_name);
+      console.log("resolved+++++",comp_id);
       var date = new Date();
       var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
       date = new Date(timestamp);
@@ -43,10 +43,10 @@ $(document).ready(function() {
       var dataToSend = {'query': '', 'timestamp': time_stamp, "remote_ip":'localhost', 'comp_id': comp_id, 'company_suggestions': true , 'resolved_company_name': resolved_company_name};
       socket.emit('message', dataToSend);
 
-      clearData();
+      //clearData();
       $('#search_bar').val('');
-      $('#search_bar').attr('data-com_id' , '');
-      $('#search_bar').attr('data-com_name' , '');
+      // $('#search_bar').attr('data-com_id' , '');
+      // $('#search_bar').attr('data-com_name' , '');
   });
 
       //overall feedback
@@ -62,7 +62,7 @@ $(document).ready(function() {
         overallFeedback_val = $('#overall_feedback_text').val();
         $('#overall_feedback_text').val("");
         var data = {"feedback" : overallFeedback_val, "channel" : "bot"}
-        
+
         if (overallFeedback_val) {
                     socket.emit('set_ovarall_feedback',data);
                     $('.alert-success2').fadeIn("slow");
@@ -71,7 +71,7 @@ $(document).ready(function() {
                       $('#overall_feedbackModal').modal('toggle');
                     }, 1500);
                     console.log("++++____",data);
-                }         
+                }
       });
 
       $(document).on('click', '.close', function(){

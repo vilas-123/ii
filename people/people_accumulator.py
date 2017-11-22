@@ -15,7 +15,7 @@ class PeopleAccumulator():
 			
 		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
 		self.all_calls_data = {}
-		self.total_sources = 6
+		self.total_sources = 7
 		self.ttl = 80000
 		self.redis_key = "tata_people"
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])

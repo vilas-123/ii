@@ -2257,8 +2257,9 @@ socket.on("connected", function(data) {
  });
 
  socket.on('platform_sharepont', function(dataToNode){
-   if (dataToNode && dataToNode.response_text) {
-      io.to(socket.id).emit("tata_sharepoint_to_platform",dataToNode.response_text);
+   if (dataToNode && dataToNode.data) {
+     var socket_id = dataToNode.sId;
+      io.to(socket_id).emit("tata_sharepoint_to_platform",dataToNode);
    }
 
  });

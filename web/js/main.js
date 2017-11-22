@@ -549,8 +549,12 @@ socket.on("tata_sharepoint_to_platform", function(tata_sharepoint){
     console.log(" sharepoint ui*******************************===", tata_sharepoint);
     var company_to_show = getCurrentCompany();
     //console.log("*************-------SHAREPOINT----------**********************",company_to_show,tata_overview["company_id"],(!company_to_show || company_to_show == tata_overview["company_id"]));
-    if(tata_sharepoint)
+
+    console.log("*************-------OVERVIEW----------**********************",company_to_show,tata_sharepoint["company_id"],(!company_to_show || company_to_show == tata_sharepoint["company_id"]));
+    if(checkObject(tata_sharepoint) && checkObject(tata_sharepoint.data))
     {
+      if(!company_to_show || company_to_show == tata_sharepoint["company_id"]){
+
       // if(!company_to_show || company){
         console.log("*************-------IN-------********************** sharepoint");
           $('#checkbox_sharepoint').closest(".tabs_checkbox").css('visibility','visible');
@@ -561,7 +565,7 @@ socket.on("tata_sharepoint_to_platform", function(tata_sharepoint){
               $('.loader').hide();
           },1000);
           enableTabs('sharepoint','sec11', true);
-
+      }
     }else{
         enableTabs('sharepoint','sec11', false);
         //tabFeedbackBtn("overview", false)

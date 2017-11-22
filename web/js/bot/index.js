@@ -374,14 +374,14 @@ socket.on('download_selected_ppt_bot', function(data) { //disconnect event
     if(data && data.link) {
       console.log("data.link", data.link);
 
-  
+
         console.log("ppt downloaded");
-        var popup = window.open(data.link, '_blank');        
+        var popup = window.open(data.link, '_blank');
         setTimeout(function(){ popup.close()},1000);
         $('#pdfIcon').hide();
         $('#pdfContainer').hide();
         count_f = 0;
-   
+
 
    }else {
         console.log("empty link");
@@ -794,7 +794,7 @@ $(document).ready(function () {
           socket.emit("download_selected_ppt",ppt);
           localStorage.removeItem("ppt_data");
       }
-      
+
 
 
   });
@@ -925,6 +925,7 @@ $(document).ready(function () {
       }
   socket.on('initial_msg', function(initial_msg){
       console.log("\n initial_msg = ", initial_msg);
+
       messenger.recieve(initial_msg.response_text);
 
       // added for get history from server
@@ -940,6 +941,7 @@ $(document).ready(function () {
     }
     // after get history get notifications
     setTimeout(function(){
+          resetRadio();
       socket.emit("get_notifications", {t_zone:getTimeZone()});
     }, 500);
 
@@ -1037,6 +1039,7 @@ $(document).ready(function () {
 
         $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
         $input.focus();
+        resetRadio();
         $("input.company_list").attr("disabled", true);
         //$("#msgbox").append(typingHtml);
       }

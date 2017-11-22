@@ -41,6 +41,7 @@ class CityCompResolution(object):
         if common_city_comp:
             resp = ""
             start_resp = "Help me to learn by cliking on appropriate option."
+            question = "<br>What do you mean by"
             container = '''<div class="radio_container">'''
             container_closer = '''</div>'''
             # submit_btn_html = '''<button type="submit" class="btn btn-default">Submit</button>'''
@@ -51,13 +52,14 @@ class CityCompResolution(object):
                 if not matched_document:
                     button_html = ""
                     for entity in ["city", "company"]:
-                        button_html += '''<div class="radio"><label><input class="radio-option" type="radio" name=''' + common_entity + ''' value=''' + entity + '''>''' + entity.title() + '''</label></div>'''
+                        button_html += '''<label class="radio-inline"><input class="radio-option" type="radio" name=''' + common_entity + ''' value=''' + entity + '''>''' + entity.title() + '''</label>'''
                         # button_html += '''<input class= 'company_list' comp-data= ' '''+json.dumps({common_entity:entity})+ ''' ' selection-type= 'city_company_question'  comp-name= ' ''' +str(entity) + ''' ' type="button" value = ' ''' +entity.title()+ ''' ' /> '''
-                    resp += "<br>What do you mean by <b>" + common_entity + "</b>?" + button_html
+                    # resp += "<br>What do you mean by <b>" + common_entity + "</b>?" + button_html
+                    resp += "<span><b>" + common_entity.title() + ": </b></span>" + button_html + "<br>"
                 elif matched_document["city"]:
                     removed_options.extend([i for i in json_data["searched_results"] if i["search_term"].strip().lower() != common_entity])
             if resp:
-                response["response_text"] = start_resp + container + resp + submit_btn_html + container_closer
+                response["response_text"] = start_resp + question + container + resp + "<br>" + submit_btn_html + container_closer
                 response["suggestions"] = True
                 redis_data["asked_city_comp_question"] = True
         return response, redis_data, removed_options

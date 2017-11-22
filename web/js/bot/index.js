@@ -38,7 +38,7 @@ var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
 
 
-var socket = io.connect(serverUrl);
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
 var myId = '';
@@ -374,14 +374,14 @@ socket.on('download_selected_ppt_bot', function(data) { //disconnect event
     if(data && data.link) {
       console.log("data.link", data.link);
 
-  
+
         console.log("ppt downloaded");
-        var popup = window.open(data.link, '_blank');        
+        var popup = window.open(data.link, '_blank');
         setTimeout(function(){ popup.close()},1000);
         $('#pdfIcon').hide();
         $('#pdfContainer').hide();
         count_f = 0;
-   
+
 
    }else {
         console.log("empty link");
@@ -794,7 +794,7 @@ $(document).ready(function () {
           socket.emit("download_selected_ppt",ppt);
           localStorage.removeItem("ppt_data");
       }
-      
+
 
 
   });

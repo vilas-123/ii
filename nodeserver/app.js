@@ -13,6 +13,8 @@ var Gearman = require("node-gearman");
 var redis = require("redis");
 var methodOverride = require('method-override');
 var passport = require('passport');
+var cookie_sign = require("cookie-signature");
+var cookie = require("cookie");
 var fs = require("fs");
 var refresh = require('passport-oauth2-refresh');
 var outlook_config = require("./outlook-config");
@@ -63,7 +65,7 @@ else{
 
 
 
-
+var secret  = "tata";
 
 /** render html with error msg**/
 app.engine('html', require('ejs').renderFile);
@@ -81,7 +83,7 @@ var getStore =  new db_lib(connection);
 var sessionMiddleware = session({
 
 
-    secret: 'tata',
+    secret: secret,
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
@@ -170,15 +172,15 @@ var findByOid = function(oid, fn) {
 };
 
 // add session middleware to socket io
-io.use(function(socket, next) {
-  // console.log("-----------", socket.request.headers);
-  socket.request.originalUrl = socket.request.url;
-  sessionMiddleware(socket.request, socket.request.res, next);
-});
-var cookieParse = cookieParser();
-  io.use(function(socket, next){
-  cookieParse(socket.request, socket.request.res, next);
-});
+// io.use(function(socket, next) {
+//   // console.log("-----------", socket.request.headers);
+//   socket.request.originalUrl = socket.request.url;
+//   sessionMiddleware(socket.request, socket.request.res, next);
+// });
+// var cookieParse = cookieParser();
+//   io.use(function(socket, next){
+//   cookieParse(socket.request, socket.request.res, next);
+// });
 
 app.use(sessionMiddleware);
 app.use(passport.initialize());
@@ -912,6 +914,37 @@ function getRefershToken(rf_token, cb){
 }
 
 io.sockets.on("connection", function(socket) {
+
+  // Parse the cookies
+            //
+            var sid2 = 0;
+            if (socket.request.headers.cookie) {
+              var cookie_string = socket.request.headers.cookie;
+              cookies = cookie.parse(cookie_string);
+              //
+              // Grab the SID and remove the leading "s:"
+              //
+              var sid = cookies["connect.sid"];
+              if (sid) {
+                sid = sid.slice(2);
+                sid2 = cookie_sign.unsign(sid, secret);
+              }
+            }
+
+            socket.request["session"] = {};
+            getStore.userDb.getSession(sid2, function(err, sessionData){
+              if (err) {
+                  console.log("error in get session for socket", err);
+              } else {
+                  if (sessionData){
+                    socket.request["session"] = sessionData;
+                    socket.request["session"]["id"] = sid2;
+                  }
+
+              }
+
+
+
 
 socket.on("connected", function(data) {
   console.log('socket.io connect',"user_id"+socket.request.session.user_id);
@@ -2262,7 +2295,7 @@ socket.on("connected", function(data) {
    }
 
  });
-
+});
 });
 
 function sendRandomNot(id){

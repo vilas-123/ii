@@ -80,6 +80,12 @@ function heading_processor(key){
             return for2_html;
         }
 
+// used for disable radio after submit
+function resetRadio() {
+    $('input[type=radio]').attr("disabled", true);
+    $('.company_list').attr("disabled",true)
+
+}
 
 
 $(document).ready(function() {
@@ -108,11 +114,20 @@ $(document).ready(function() {
 
                 $(document).on('change','.radio-option', function(){
                   var flag = false;
-                  $("input:radio[class^=radio-option]").each(function(){
-                        if(this.checked){
+                  var cls = $(this).attr("name");
+
+                  $(".message-wrapper.them:last").find(".radio-option").each(function(){
+
+                        if($(this).is(':checked')){
                           flag = true;
-                        } else {
-                          flag = false;
+                      } else {
+
+                          if (cls == $(this).attr("name")) {
+                                flag = true;
+                          } else {
+                              flag = false;
+                          }
+
                         }
                   });
 
@@ -135,11 +150,13 @@ $(document).ready(function() {
                     var radioName = $(this).attr('name');
                     var radioVal =  $(this).val();
                     data.push({"name":radioName, "val": radioVal});
+
                   });
                   if(checkObject(data)){
                     dataTosSend['radio_options']= data;
                      socket.emit('message_bot',dataTosSend);
                      $(this).attr("disabled", "disabled");
+                     resetRadio();
                   }
 
                 });

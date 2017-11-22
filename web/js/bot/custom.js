@@ -108,7 +108,7 @@ $(document).ready(function() {
 
                 $(document).on('change','.radio-option', function(){
                   var flag = false;
-                  $("input:radio.radio-option").each(function(){
+                  $("input:radio[class^=radio-option]").each(function(){
                         if(this.checked){
                           flag = true;
                         } else {

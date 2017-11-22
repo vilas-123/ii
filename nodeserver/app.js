@@ -1467,6 +1467,7 @@ socket.on("connected", function(data) {
             //  if btn is clicked
           if (data.btn_data) {
                 data['query'] = data.btn_data;
+                data['flag'] = 'btn';
           }
 
 

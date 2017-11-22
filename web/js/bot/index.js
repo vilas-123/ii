@@ -925,6 +925,7 @@ $(document).ready(function () {
       }
   socket.on('initial_msg', function(initial_msg){
       console.log("\n initial_msg = ", initial_msg);
+
       messenger.recieve(initial_msg.response_text);
 
       // added for get history from server
@@ -940,6 +941,7 @@ $(document).ready(function () {
     }
     // after get history get notifications
     setTimeout(function(){
+          resetRadio();
       socket.emit("get_notifications", {t_zone:getTimeZone()});
     }, 500);
 
@@ -1037,6 +1039,7 @@ $(document).ready(function () {
 
         $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
         $input.focus();
+        resetRadio();
         $("input.company_list").attr("disabled", true);
         //$("#msgbox").append(typingHtml);
       }

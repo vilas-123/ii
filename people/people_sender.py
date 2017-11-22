@@ -279,7 +279,7 @@ class PeopleSender(object):
 		dept_people = {}
 		try:
 			print "data received from these sources : \n", crawled_data.keys()
-			source_priority = ["discover", "insideview", "kable", "agent3", "bloomberg", "zaubacorp" , "economics_times"]
+			source_priority = ["discover", "official_website", "insideview", "kable", "agent3", "bloomberg", "zaubacorp" , "economics_times"] #change official_website priority to 2nd number
 			# print json.dumps(crawled_data["insideview"]["company_data"], indent=4)
 			roots = []
 			for key in source_priority:
@@ -354,7 +354,8 @@ class PeopleSender(object):
 		output = []
 		try:
 			for source,data in crawled_data.iteritems():
-				output.append(data['source_link'])
+				for link in data['source_link']:
+					output.append([link])
 		except Exception:
 			print "ERROR in fetchLinks\n", traceback.format_exc()
 		return output

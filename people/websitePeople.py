@@ -339,40 +339,40 @@ class ExtractPeopleFromWeb(object):
                 res = requests.get(url, proxies=self.proxy_dict, timeout = 5)
             except Exception as e:
                 print "Request Error", e
+            if res:   
+                soup = BeautifulSoup(res.content, "lxml")
+                comments = soup.findAll(text=lambda text:isinstance(text, Comment))
+                [comment.extract() for comment in comments]
+                [s.extract() for s in soup(["script", "style", "footer", "DOCTYPE", "head", "!--...--", "em", "map", "area", "canvas", "figcaption", "audio", "source", "track", "video", "meta" , "base" , "basefont" , "noscript" , "applet" , "embed" ,"object" ,"param" ,"menu", "menuitem" , "nav"])]
+                elements = soup(text=self.important_title_pattern)
                 
-            soup = BeautifulSoup(res.content, "lxml")
-            comments = soup.findAll(text=lambda text:isinstance(text, Comment))
-            [comment.extract() for comment in comments]
-            [s.extract() for s in soup(["script", "style", "footer", "DOCTYPE", "head", "!--...--", "em", "map", "area", "canvas", "figcaption", "audio", "source", "track", "video", "meta" , "base" , "basefont" , "noscript" , "applet" , "embed" ,"object" ,"param" ,"menu", "menuitem" , "nav"])]
-            elements = soup(text=self.important_title_pattern)
-            
-            print "All found elements: ", elements
-            if not elements:
-                print "Searching through other pattern"
-                elements = soup(text=self.other_title_pattern)
-    
-            for elem in elements:
-                class_name_list = [(p.get("class", []), p.name) for p in elem.find_parents()]
-                if class_name_list: break
-            print "Found class name and tag name: ", class_name_list
-            
-            if len(class_name_list) >= 2:
-                repeatable_class = class_name_list[2][0]
-                repeatable_tag = class_name_list[2][1]
-                if not repeatable_class:
+                print "All found elements: ", elements
+                if not elements:
+                    print "Searching through other pattern"
+                    elements = soup(text=self.other_title_pattern)
+        
+                for elem in elements:
+                    class_name_list = [(p.get("class", []), p.name) for p in elem.find_parents()]
+                    if class_name_list: break
+                print "Found class name and tag name: ", class_name_list
+                
+                if len(class_name_list) >= 2:
+                    repeatable_class = class_name_list[2][0]
+                    repeatable_tag = class_name_list[2][1]
+                    if not repeatable_class:
+                        repeatable_class = class_name_list[1][0]
+                        repeatable_tag = class_name_list[1][1]
+                        
+                    final_data = self.getDataFromRepeatableClass(repeatable_tag, repeatable_class, url, soup, comp)
+                elif len(class_name_list) > 1:
                     repeatable_class = class_name_list[1][0]
                     repeatable_tag = class_name_list[1][1]
-                    
-                final_data = self.getDataFromRepeatableClass(repeatable_tag, repeatable_class, url, soup, comp)
-            elif len(class_name_list) > 1:
-                repeatable_class = class_name_list[1][0]
-                repeatable_tag = class_name_list[1][1]
-                final_data = self.getDataFromRepeatableClass(repeatable_tag, repeatable_class, url, soup, comp)
-    
-            # print "TAG_NAME: ", tag_name
-            # print "CLASS_NAME: ", class_name
-            # print "REPEATABLE_CLASS", repeatable_class
-            # print "REPEATABLE_TAG", repeatable_tag
+                    final_data = self.getDataFromRepeatableClass(repeatable_tag, repeatable_class, url, soup, comp)
+        
+                # print "TAG_NAME: ", tag_name
+                # print "CLASS_NAME: ", class_name
+                # print "REPEATABLE_CLASS", repeatable_class
+                # print "REPEATABLE_TAG", repeatable_tag
         except Exception as er2:
             print "Error in algo decider: ", er2
         

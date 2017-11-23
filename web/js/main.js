@@ -560,7 +560,7 @@ socket.on("tata_sharepoint_to_platform", function(tata_sharepoint){
         console.log("*************-------IN-------********************** sharepoint");
           $('#checkbox_sharepoint').closest(".tabs_checkbox").css('visibility','visible');
           //localStorage.setItem('company_overview',JSON.stringify(tata_sharepoint));
-          create_sharepoint_list(tata_sharepoint);
+          create_sharepoint_list(tata_sharepoint.data);
 
           setTimeout(function(){
               $('.loader').hide();

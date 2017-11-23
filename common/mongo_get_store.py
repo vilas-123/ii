@@ -33,7 +33,7 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
-    
+
     def setCalendarCredentials(self, email_id, response_json):
         try:
             source_collection = self.source_db["tata_calendar_credentials"]
@@ -48,7 +48,7 @@ class MongoGetStore(object):
             source_collection.update({"email" : email_id}, response_json, upsert = True)
         except Exception as e:
             print "\n Error in updateCookies :", traceback.format_exc()
-    
+
     def duplexCalendarDomainDB(self,plea):
         response = {}
         perform_task = plea["perform_task"]
@@ -65,7 +65,7 @@ class MongoGetStore(object):
         except Exception:
             print "Exception in Duplex Company Domain", traceback.format_exc()
         return response
-    
+
     def duplexCalendarDB(self,plea):
         response = {}
         user_calendar = plea["user_calendar"]
@@ -89,7 +89,7 @@ class MongoGetStore(object):
         except Exception as e:
             print "Exception In Duplex Calender DataBase"
         return response
-        
+
     def getCalendarCredentials(self,plea):
         collection_name = plea["collection_name"]
         source_collection = self.source_db[collection_name]
@@ -101,7 +101,7 @@ class MongoGetStore(object):
                 response.append(each)
         except Exception as e:
             print "Exception In getCalendarCredentials",traceback.format_exc()
-        return response    
+        return response
 
     def getAssist(self, req_obj):
         result = req_obj["result_type"]
@@ -260,10 +260,10 @@ class MongoGetStore(object):
             print "ERROR in saveAgent3TopicScores", traceback.format_exc()
 
 
-    
-        
-    
-    
+
+
+
+
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----
         MONGO_HOST = self.config["serverip"]
@@ -336,7 +336,7 @@ class MongoGetStore(object):
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
             if not collection.find({"company_name": company_name}).count():
-                collection.insert_one({ "company_name" : company_name, "company_data_list" : company_list })
+                collection.insert_one({ "company_name" : company_name, "company_data_list" : company_list, "sorted": True })
             else: print "Search Data is already avaliable for: ", company_name
         except:
             print "\t\t Exception in storeComapnyList: ", traceback.format_exc()
@@ -348,12 +348,34 @@ class MongoGetStore(object):
             records = collection.find({"company_name": company_name})
             for record in records:
                 search_list = record["company_data_list"]
+                if "sorted" not in record:
+                    search_list = self.getSortedResults(search_list)
+                    record["company_data_list"] = search_list
+                    record["sorted"] = True
+                    collection.update({"_id":record["_id"]}, record)
+                    print "Sorted data and updated it in Mongo"
+                print "Data retreived for ", company_name , "from mongo."
                 break
-            print "Data retreived for ", company_name , "from mongo."
         except:
-            print "\t\t Exception in getComapnyList: ", traceback.format_exc()
-
+            print "\t\t Exception in getCompanyList: ", traceback.format_exc()
         return search_list
+
+    def getSortedResults(self,search_results):
+        try:
+            for each_comp_dict in search_results:
+                score = len(each_comp_dict.get("site_link",{}))
+                if "ticker" in each_comp_dict and each_comp_dict["ticker"].strip():
+                    score += 1
+                if "city" in each_comp_dict and each_comp_dict["city"].strip():
+                    score += 0.1
+                if "country" in each_comp_dict and each_comp_dict["country"].strip():
+                    score += 0.1
+                each_comp_dict.update({"sorting_score":round(score,1)})
+            search_results = sorted(search_results, key=lambda x: (-x['sorting_score'],x["company_name"]))
+            map(lambda comp_dict: comp_dict.pop('sorting_score') if 'sorting_score' in comp_dict else "", search_results)
+        except Exception:
+            print "Error in getSortedResults: ", traceback.format_exc()
+        return search_results
 
     # company_crawled_list
     #

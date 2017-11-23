@@ -56,8 +56,8 @@ class Runner(object):
         self.req_obj_agent3 = ""
         self.telegram_alarm = TelegramAlarm()
         self.checkLoginObj()
-        
-        
+
+
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.config["chat_worker"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
@@ -138,6 +138,7 @@ class Runner(object):
                     self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(json_data), background= True)
 
             else:
+                json_data["comp_select_from_list"] = True
                 self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(json_data), background= True)
 
             # print json.dumps(returnResult)

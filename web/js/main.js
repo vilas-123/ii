@@ -19,8 +19,9 @@ $.ajax({
 });
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+console.log("-----------------------",serverUrl);
 //serverUrl = "http://52.163.227.28:8054";
-var socket = io.connect(serverUrl);
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0};
 var myId = '';
@@ -512,7 +513,7 @@ function enableTabs(tab,sec, flag)
 
     $('#'+tab+' a').attr('data-toggle','tab');
 
-    if($('#'+tab).siblings(':not(.active)').length === 9 && flag){
+    if($('#'+tab).siblings(':not(.active)').length === 10 && flag){
           console.log("first tab",tab);
           $('#'+tab+' a').click();
       }
@@ -542,6 +543,38 @@ socket.on("tata_overview_to_ui", function(tata_overview){
     }
 
 });
+
+
+
+socket.on("tata_sharepoint_to_platform", function(tata_sharepoint){
+    console.log(" sharepoint ui*******************************===", tata_sharepoint);
+    var company_to_show = getCurrentCompany();
+    //console.log("*************-------SHAREPOINT----------**********************",company_to_show,tata_overview["company_id"],(!company_to_show || company_to_show == tata_overview["company_id"]));
+
+    console.log("*************-------OVERVIEW----------**********************",company_to_show,tata_sharepoint["company_id"],(!company_to_show || company_to_show == tata_sharepoint["company_id"]));
+    if(checkObject(tata_sharepoint) && checkObject(tata_sharepoint.data))
+    {
+      if(!company_to_show || company_to_show == tata_sharepoint["company_id"]){
+
+      // if(!company_to_show || company){
+        console.log("*************-------IN-------********************** sharepoint");
+          $('#checkbox_sharepoint').closest(".tabs_checkbox").css('visibility','visible');
+          //localStorage.setItem('company_overview',JSON.stringify(tata_sharepoint));
+          create_sharepoint_list(tata_sharepoint);
+
+          setTimeout(function(){
+              $('.loader').hide();
+          },1000);
+          enableTabs('sharepoint','sec11', true);
+      }
+    }else{
+        enableTabs('sharepoint','sec11', false);
+        //tabFeedbackBtn("overview", false)
+    }
+
+
+});
+
 
 
 socket.on("tata_autocomplete", function(data){

@@ -162,7 +162,7 @@ function viewPdf(url, file_name, type){
 
 function create_sharepoint_list(data){
   var html = '' ;
-  if (checkObject(data)){
+  if (data){
 
     for(var row in data){
       html += '<li>';
@@ -171,7 +171,7 @@ function create_sharepoint_list(data){
         html += data[row][1];
         html += '<br/><a href="'+data[row][2]+'" download class="doc_download"><i class="fa fa-download" aria-hidden="true"></i></a>'
         html += '<div class="like-btn1" style="float:right; padding: 5px;"><a href="" class="up-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></li>';
-    } 
+    }
 
     $('#sharepoint_doc_list').html(html);
 

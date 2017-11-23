@@ -19,8 +19,9 @@ $.ajax({
 });
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+console.log("-----------------------",serverUrl);
 //serverUrl = "http://52.163.227.28:8054";
-var socket = io.connect(serverUrl);
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0};
 var myId = '';

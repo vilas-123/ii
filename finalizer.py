@@ -10,7 +10,6 @@ from helper.filter import merger, mergeCaller, vascodafrog, specialMerger
 from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from tatabot.worker.set_default_company import SetDefaultCompany
-from search_list_provider import SearchListProvider
 from common.get_proxy import GetProxyClass
 import pickle
 import os
@@ -45,7 +44,6 @@ class Finalizer(object):
         self.req_obj_agent3 = ""
         self.cln_obj = Cleaner()
         self.multitask_obj = Multitasker()
-        self.search_list_obj = SearchListProvider()
         self.default_company_obj = SetDefaultCompany()
         self.ttl = 88000
         self.mongo_obj = MongoGetStore()
@@ -121,7 +119,7 @@ class Finalizer(object):
                                 generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
                                 company_id = base64.b64encode(generate_id_string)
                                 comp_data["id"] = company_id
-                            current_result = self.search_list_obj.getDistinctResults(current_result, company_name_list)
+                            current_result = self.mongo_obj.getDistinctResults(current_result, company_name)
                             current_result = self.mongo_obj.getSortedResults(current_result)
                             self.mongo_obj.storeCompanyList(company_name, current_result)
                             results.extend(current_result)

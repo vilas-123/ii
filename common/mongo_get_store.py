@@ -2,6 +2,7 @@ import pymongo
 from pymongo import MongoClient
 import traceback
 import json, time
+import re
 from sshtunnel import SSHTunnelForwarder
 
 
@@ -349,6 +350,7 @@ class MongoGetStore(object):
             for record in records:
                 search_list = record["company_data_list"]
                 if "sorted" not in record:
+                    search_list = self.getDistinctResults(search_list, company_name)
                     search_list = self.getSortedResults(search_list)
                     record["company_data_list"] = search_list
                     record["sorted"] = True
@@ -376,6 +378,21 @@ class MongoGetStore(object):
         except Exception:
             print "Error in getSortedResults: ", traceback.format_exc()
         return search_results
+
+    def getDistinctResults(self, comp_results, company_name):
+        #removing duplicate and filtering results that doesn't match with search term
+        try:
+            company_name = company_name.strip().lower()
+            comp_results = {comp_dict['id']:comp_dict for comp_dict in comp_results}.values()
+            # company_name_list = [i.strip().lower() for i in company_name_list]
+            # regex_escaped_comp_list = [re.escape(i) for i in company_name_list]
+            # pattern = r'\b'+r"\b|\b".join(regex_escaped_comp_list)+r'\b'
+            pattern = r'\b' + re.escape(company_name) + r'\b'
+            # comp_results = [res for res in comp_results if re.search(pattern,res["company_name"], re.IGNORECASE) or res["company_name"].strip().lower() in company_name_list]
+            comp_results = [res for res in comp_results if re.search(pattern,res["company_name"], re.IGNORECASE)]
+        except Exception:
+            print "Error in getDistinctResults:\n", traceback.format_exc()
+        return comp_results
 
     # company_crawled_list
     #

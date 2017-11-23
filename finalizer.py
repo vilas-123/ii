@@ -10,7 +10,6 @@ from helper.filter import merger, mergeCaller, vascodafrog, specialMerger
 from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from tatabot.worker.set_default_company import SetDefaultCompany
-from search_list_provider import SearchListProvider
 from common.get_proxy import GetProxyClass
 import pickle
 import os
@@ -45,7 +44,6 @@ class Finalizer(object):
         self.req_obj_agent3 = ""
         self.cln_obj = Cleaner()
         self.multitask_obj = Multitasker()
-        self.search_list_obj = SearchListProvider()
         self.default_company_obj = SetDefaultCompany()
         self.ttl = 88000
         self.mongo_obj = MongoGetStore()
@@ -121,7 +119,8 @@ class Finalizer(object):
                                 generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
                                 company_id = base64.b64encode(generate_id_string)
                                 comp_data["id"] = company_id
-                            current_result = self.search_list_obj.getDistinctResults(current_result, company_name_list)
+                            current_result = self.mongo_obj.getDistinctResults(current_result, company_name)
+                            current_result = self.mongo_obj.getSortedResults(current_result)
                             self.mongo_obj.storeCompanyList(company_name, current_result)
                             results.extend(current_result)
                     results.extend(json_data['intermediate_results'])
@@ -174,7 +173,8 @@ class Finalizer(object):
             json_data["searched_results"] = results
             self.gm_client.submit_job(str(self.worker_name_bot["chatworker_bot_processor"]), json.dumps(json_data), background = True)
         else:
-            socketIO.emit("platform_return_data", returnResult)
+            if not json_data.get("comp_select_from_list",False): #not to show empty result msg in case of selecting company from list of options
+                socketIO.emit("platform_return_data", returnResult)
         return json.dumps({})
 
     def mergeOtherSources(self, kable_iv, all_source_data, merged_sources, user_company_name):
@@ -512,7 +512,7 @@ class Finalizer(object):
                         "timestamp" : str(json_data["timestamp"]),
                         "ppt_found" : False,
                         "feedback_flag" : json_data.get("feedback_flag", False),
-                        "query" : json_data["query"]
+                        "query" : json_data.get("query","")
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
         # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")

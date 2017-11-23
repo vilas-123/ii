@@ -71,8 +71,7 @@ class SearchListProvider(object):
 
             else:
                 print "Sending directly to finalizer"
-                intermediate_results = self.getDistinctResults(json_data["intermediate_results"], company_name_list)
-                json_data["results"] = deepcopy(intermediate_results)
+                json_data["results"] = deepcopy(json_data["intermediate_results"])
                 json_data["intermediate_results"] = []
                 json_data["company_name"] = deepcopy(company_name_list)
                 print json_data["company_name"]," ====> ", len(json_data["results"])
@@ -82,18 +81,6 @@ class SearchListProvider(object):
             print "Exception in searchListProvider", e
 
         return json.dumps({})
-
-    def getDistinctResults(self, comp_results, company_name_list):
-        #removing duplicate and filtering results that doesn't match with search term
-        try:
-            comp_results = {comp_dict['id']:comp_dict for comp_dict in comp_results}.values()
-            company_name_list = [i.strip().lower() for i in company_name_list]
-            regex_escaped_comp_list = [re.escape(i) for i in company_name_list]
-            pattern = r'\b'+r"\b|\b".join(regex_escaped_comp_list)+r'\b'
-            comp_results = [res for res in comp_results if re.search(pattern,res["company_name"], re.IGNORECASE) or res["company_name"].strip().lower() in company_name_list]
-        except Exception as e:
-            print "Error in getDistinctResults:\n", traceback.format_exc()
-        return comp_results
 
 if __name__ == '__main__':
     obj = SearchListProvider()

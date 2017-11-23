@@ -19,8 +19,9 @@ $.ajax({
 });
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+console.log("-----------------------",serverUrl);
 //serverUrl = "http://52.163.227.28:8054";
-var socket = io.connect(serverUrl);
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0};
 var myId = '';
@@ -559,7 +560,7 @@ socket.on("tata_sharepoint_to_platform", function(tata_sharepoint){
         console.log("*************-------IN-------********************** sharepoint");
           $('#checkbox_sharepoint').closest(".tabs_checkbox").css('visibility','visible');
           //localStorage.setItem('company_overview',JSON.stringify(tata_sharepoint));
-          create_sharepoint_list(tata_sharepoint);
+          create_sharepoint_list(tata_sharepoint.data);
 
           setTimeout(function(){
               $('.loader').hide();

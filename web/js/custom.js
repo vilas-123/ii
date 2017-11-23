@@ -351,7 +351,7 @@ create_sharepoint_list(data234);
         });
       var tabLength = ar.length;
 
-      if(tabLength == 0 || tabLength == 9){
+      if(tabLength == 0 || tabLength == 10){
 
           var source = window.location.href;
           var link = $(this).attr('href');
@@ -367,7 +367,6 @@ create_sharepoint_list(data234);
         "selected_tab_list":ar
         }
         //console.log(data);
-
          socket.emit("get_selected_ppt_platform", data);
       }
 

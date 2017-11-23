@@ -55,7 +55,7 @@ class CityCompResolution(object):
                         button_html += '''<label class="radio-inline"><input class="radio-option" type="radio" name=''' + common_entity + ''' value=''' + entity + '''>''' + entity.title() + '''</label>'''
                         # button_html += '''<input class= 'company_list' comp-data= ' '''+json.dumps({common_entity:entity})+ ''' ' selection-type= 'city_company_question'  comp-name= ' ''' +str(entity) + ''' ' type="button" value = ' ''' +entity.title()+ ''' ' /> '''
                     # resp += "<br>What do you mean by <b>" + common_entity + "</b>?" + button_html
-                    resp += "<span><b>" + common_entity.title() + ": </b></span>" + button_html + "<br>"
+                    resp += '''<span style="display: inline-block; word-break: break-all; margin-right: 10px;margin-bottom: 5px;"><b>''' + common_entity.title() + ": </b></span>" + button_html + "<br>"
                 elif matched_document["city"]:
                     removed_options.extend([i for i in json_data["searched_results"] if i["search_term"].strip().lower() != common_entity])
             if resp:

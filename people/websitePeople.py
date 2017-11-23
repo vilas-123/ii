@@ -19,15 +19,43 @@ class ExtractPeopleFromWeb(object):
         self.url_validate_obj = PeopleAskReport()
         self.important_title = ["Chief Executive Officer", "Group Chief Executive", "Lead Independent Director", "President", "Chairman", "Owner", "Officer", "Secretary"]
         self.important_title_pattern = re.compile(r'\b(?:%s)\b(?!\')' % '|'.join(self.important_title), re.I)
-        self.black_list_words = ["about", "history", "site link", "meet us",
-                                 "contact", "email", "\n", "contact us", "content",
-                                 "home", "career", "contact", "copyright", "notice", "link", "website",
-                                 "download", "report", "board", "balance", "read", "more", "visit", "privacy", "policy", "terms",
-                                 "conditions", "pdf", "image", "tag", "assets", "sites", "publishing", "photo", "contentmain1", "main",
-                                 "group", "team", "speeches", "code", "conduct", "find", "out", "following", "produtcs", "services", "figures",
-                                 "key", "story", "search", "faq", "share", "you", "our", "office", "account", "communications", "note",
-                                 "sheet", "facts", "close", "ivestor", "quries", "portfolios", "scheme", "disclosure", "transactions",
-                                 "credit", "application", "form"]
+        self.black_list_words = ["about", "history", "site link", "meet us","contact", "email", "\n", "contact us", "content",
+                                "home", "career", "contact", "copyright", "notice", "link", "website","download", "report", "board", "balance", "read", "more", "visit", "privacy", "policy", "terms",
+                                "conditions", "pdf", "image", "tag", "assets", "sites", "publishing", "photo", "contentmain1", "main",
+                                "group", "team", "speeches", "code", "conduct", "find", "out", "following", "produtcs", "services", "figures", "key", "story", "search", "faq", "share", "you", "our", "office", "account", "communications", "note",
+                                "sheet", "facts", "close", "ivestor", "quries", "portfolios", "scheme", "disclosure", "transactions", "credit", "application", "form", "join", "forgot", "password", "enroll",
+                                "limited",  "all", "managed", "founder", "issued", "global", "dynamic", "focus", "founded", "manages", "go", "Based", "displaying", "relationships", "depend", "opportunities", "environment", "to", "program", "helps",
+                                "under", "connecting", "include", "resources", "activities", "continues", "choice", "bringing", "entire", "experiencing", "ceaseless",
+                                "companies", "standards", "large", "excellence", "guiding", "team", "well-being", "the", "work", "leaders",
+                                "be", "consistent", "past", "invention", "professionally", "dynamics", "investment", "established", "what", "investing", "decisions", "find", "access", "supplier", "new", "staff", "ever", "evolving", "focuses",
+                                "empower", "never", "delivering", "focused", "making", "safer", "strong", "change", "search", "technical", "inspired", "experience", "founded", "products", "published", "principally", "changes", "involves",
+                                "companybsite", "via", "secure", "family", "manage", "outcomes", "Safety", "trained", "apply", "employer","market", "use", "from", "wealth", "working", "brighter", "positive", "give", "visit", "merged", "next", "few",
+                                "taken", "length", "markets", "more", "on", "started", "company", "workplaces", "real-time", "known", "retained", "customer", "organizations", "join", "this", "originally", "clients", "values", "can", "learn", "growing",
+                                "meet", "my", "history", "challenging", "providers", "process", "enterprenuers", "share", "high", "something", "information", "needs", "united", "provide", "struggles", "located", "employee-owned", "product", "explores",
+                                "plans", "earlier", "headquartered", "reflect", "sustainability", "designed", "curiosity", "improving", "data", "grow", "efficiently", "a", "natural", "futures", "supervision", "responsibility", "fundamental", "operate",
+                                "dream", "began", "nearly", "operations", "serving", "help", "produces", "developed", "over", "portal", "mission", "years", "finest", "through", "innovative", "responsive",
+                                "existence", "its", "roots", "group", "internationally", "personal", "interesting", "better",
+                                "platform", "offers", "systems", "continued", "easier", "them", "good", "number", "qualified", "bigger", "execute", "name", "always", "policyholders", "financial", "generation", "series", "energy", "hard", "principles", "challenges", "connect", "distributor", "our",
+                                "beyond", "insurance", "try", "canvas", "actively", "network", "driving", "research", "contained", "safety", "millions", "supports", "integrated", "announced", "foundation", "Combining", "maintains", "given", "assures", "approaches", "brightest", "certified", "care",
+                                "losely", "incorporates", "benefits", "things,", "gratitude", "american", "place", "massive", "moving",
+                                "first", "major", "already", "revenue", "primary", "one", "will", "improvements", "quality", "owning", "size", "company\\u2019re", "story", "service", "leading", "top", "approximately", "priority", "their", "perfectly", "store", "exploring", "enhancing", "that",
+                                "continuous", "serve", "environmental", "part", "believe", "than", "professionals", "analytics", "collaborations", "aspiration", "patients", "determined", "risks", "purposeful", "providing", "behaviors", "outstanding", "partnership", "have", "need", "strength", "built",
+                                "gravity", "majority", "recognizing", "build", "which", "finding", "performance", "With", "becoming", "worldwide", "who", "reach", "customer-centricity", "most", "experiences", "significant", "position", "services", "why", "adaptability", "dealers", "mobile", "clear",
+                                "proud", "stronger", "drive", "order", "traditional", "enterprise", "consumer", "came", "selection", "show", "obligations", "sites", "bring", "businesses", "solutions", "participate", "portfolio", "technologies", "principal", "impact", "highest", "based", "guidance", "distributed",
+                                "operational", "moments", "inventions", "employee", "employed", "amplify", "local", "achieve", "regularly", "do", "exports", "his", "exceptional", "companies,", "express", "stop", "coast", "fastest", "shared", "entity", "procedures", "celebrate", "progressive", "sustainable", "vision", "honesty", "achieved", "acquired", "intelligence", "national",
+                                "committed", "operates", "connections", "culture", "individual", "are", "operated", "best", "capacity", "ways", "arguably", "user", "commitments", "artificial", "continually", "boundaries", "future", "discovers", "simplest", "stories", "across", "preserve", "we", "ability", "parent", "targeted", "deliver",
+                                "efficiency", "ranked", "dedication", "meaningful", "improve", "protect", "last", "country", "annual", "became", "estates", "workplace", "long-term", "operating", "and", "supply", "companyalth", "community", "innovations", "satisfaction", "maximize", "respect", "trust", "caring", "combines", "cares", "union", "come", "create", "locally", "innovation",
+                                "been", "strategy", "production", "combined", "interest", "website", "life", "offered", "great", "enterprises", "understand", "general", "spirit", "these", "reliable", "single", "value", "employ", "diverse", "policies", "owns", "promoted", "property", "employees", "financier", "played", "is", "it", "helped", "itself", "embrace", "in", "ready", "partner", "engages",
+                                "technology", "trusted", "grown", "education", "develop", "perform", "things", "make", "member", "widely", "largest", "privileged",
+                                "development", "independent", "extended", "comprehensive", "driven", "viewing", "uses", "purpose", "attributes", "changing", "tradition", "recent", "empocompanyr", "programs", "makes", "well", "customized", "externally", "solve", "qualities", "In", "organization", "model", "corporate", "investments", "latest", "being", "when", "accurate", "executive",
+                                "competitive", "ideas", "human", "profitable", "web", "also", "forward-looking", "Company", "had", "capabilities", "improvement", "transformed", "projects", "easy", "extensive", "has", "Apart", "customers", "around", "results", "possible", "collectively", "know", "world", "unique", "advanced", "success", "journalism", "serves", "specific", "communications",
+                                "individuals", "offices", "popular", "become", "security", "works", "essential", "right", "people", "companyll-being", "underwent",
+                                "some", "pacific", "growth", "export", "happens", "delivered", "scale", "for", "legal", "creative", "everything", "rewarding", "continue", "passion", "provides", "provider", "leader", "encourages", "core", "business", "continuing", "expansion", "exciting", "by", "manufactures", "evelop", "about", "simplify",
+                                "of", "industry", "addition", "ensure", "stand", "connected", "efforts", "or", "seeing", "own", "managers", "presence", "into", "refiner", "commitment", "intellectual", "promise", "your", "additional", "area", "support", "transform", "payment", "forward", "was", "complete", "offering", "offer", "brand", "idea", "goals", "subsidiary", "delivers", "promote", "with",
+                                "faster", "type", "us", "lead", "international", "simplifying", "called", "citizenship", "recognize", "sales", "proven", "an", "globally", "as", "reliability", "expertise", "at", "higher-quality", "dealer", "corporation", "we\\u2019re", "virtual", "successful", "role", "holding", "digital", "you", "interpretations", "kinds", "provided", "aster", "helping", "journey", "prudent",
+                                "structure", "inspiration", "building", "independently", "assets", "together", "lives", "original"
+        ]
+        
         with open("people/cleaned_designations.json", "r") as cd:
             self.all_desg = json.load(cd)
             self.all_desg_tokens = [inner_desg.lower().strip() for desg in self.all_desg for inner_desg in desg.split()]
@@ -620,6 +648,7 @@ if __name__ == '__main__':
     # while True:
     #     obj.validateDesg(raw_input("T: "))
     # obj.jsonMapper("")
+    print "Website people listening..."
     obj.gm_worker.work()
     # while True:
         # obj.main(raw_input("Company Name: "))

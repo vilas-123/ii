@@ -120,7 +120,7 @@ class PeopleAskReport(object):
                 for key, value_details in link_dict.items():
                     check_each = key.split("/")[0]  #>> Change
                     check_each = self.cleaner(check_each)
-                    if filter(lambda x: " " + x + " " in " " + check_each + " ", split_names):
+                    if filter(lambda x: " " + x + " " in " " + check_each + " ", split_names[:1]):
                         output_dict[key] = link_dict[key]
 
                 if output_dict: output_dict = self.keyWordChecker(output_dict)

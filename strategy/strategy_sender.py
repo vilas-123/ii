@@ -196,6 +196,7 @@ class StrategySender():
         except Exception as e1:
             print "\n Error in Clean br : ", traceback.format_exc()
         return tag_dict
+
     def getTranformedData(self,record):
         record_0 = deepcopy(record)
         replica =  {
@@ -213,19 +214,24 @@ class StrategySender():
         strategy_data = record_0["data"]
         source_link = record_0["source_link"]
         for data in strategy_data:
-             temp_replica = deepcopy(replica)
-             text = data["text"]
-             #first value is always the text not the key:value pair
-             list_of_values = text.split("@#@")
-             data["text"] = list_of_values[0]
-             key_value_list = text.split("@#@")[1:]
-             temp_replica["upvote"] =  int(key_value_list[0].split(":")[1])
-             temp_replica["downvote"] = int(key_value_list[1].split(":")[1] )
-             temp_replica["net_result"] = int(key_value_list[2].split(":")[1])
-             temp_replica["id"] = key_value_list[3].split(":")[1]
-             temp_replica["source_name"] = "SEC"
-             temp_replica["source_link"] = source_link
-             replica_dict[data["text"]] = temp_replica
+            temp_replica = deepcopy(replica)
+            text = data["text"]
+            #first value is always the text not the key:value pair
+            list_of_values = text.split("@#@")
+            data["text"] = list_of_values[0]
+            key_value_list = text.split("@#@")[1:]
+            temp_replica["upvote"] =  int(key_value_list[0].split(":")[1])
+            temp_replica["downvote"] = int(key_value_list[1].split(":")[1] )
+            temp_replica["net_result"] = int(key_value_list[2].split(":")[1])
+            temp_replica["id"] = key_value_list[3].split(":")[1]
+            source_name = ""
+            try:
+               source_name = "_".join(temp_replica["id"].split("_")[2:])
+            except Exception as f:
+                "Exception in source name extraction: ",f 
+            temp_replica["source_name"] = source_name
+            temp_replica["source_link"] = source_link
+            replica_dict[data["text"]] = temp_replica
         result = record_0
         return result,replica_dict
 

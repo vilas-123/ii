@@ -224,7 +224,7 @@ class TataChatClass(object):
                 if redis_data["company_dict"]:
                     company_name = redis_data["company_dict"][0]["company_name"]
                     redis_data["company_name"] = company_name
-                    self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], company_name, True)
+                    self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], redis_data["company_dict"][0], True)
             elif redis_data["asked_city_comp_question"]:
                 call_crore_extraction = True
                 if json_data.get("flag","") == "radio":

@@ -141,7 +141,7 @@ class Finalizer(object):
                             self.loadrunner(json_data)
                             returnResult["select_req"] = True
                             returnResult["returnvalue"] = returnvalue
-                            default_company["resolved_company_name"] = company_name_list[0]
+                            default_company["resolved_company_name"] = "#@#".join(company_name_list)
                             self.sendSelectedCompany(default_company,socket_ID)
                 # if not testing_flag:
                 #     self.testing(json_data, {}, [])
@@ -157,13 +157,14 @@ class Finalizer(object):
 
             else:
                 resolved_company_name = json_data.get("resolved_company_name","")
+                resolved_comname_list = resolved_company_name.split("#@#")
                 redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
                 comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
                 if comp_data:
                     comp_data[0]["resolved_company_name"] = resolved_company_name
                     self.sendSelectedCompany(comp_data[0],socket_ID)
                     if resolved_company_name:
-                        self.default_company_obj.saveCompanySuggestions([resolved_company_name], comp_data[0]["company_name"],update = True)
+                        self.default_company_obj.saveCompanySuggestions(resolved_comname_list, comp_data[0] ,update = True)
                 returnResult["returnvalue"] = returnvalue
                 self.loadrunner(json_data)
                 returnResult["select_req"] = True

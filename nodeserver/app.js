@@ -1854,7 +1854,7 @@ socket.on("connected", function(data) {
               console.log("error",err);
           } else{
 
-                // console.log("+++++",data);
+                console.log("+++++",data);
                  io.to(socket.id).emit("send_data_chat", {'online_users':data});
 
           }

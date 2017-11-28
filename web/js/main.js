@@ -19,7 +19,7 @@ $.ajax({
 });
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-//serverUrl = "http://52.163.227.28:8054";
+serverUrl = "http://52.163.227.28:8054";
 var socket = io.connect(serverUrl);
 
 var stats = {status: false, nlpbot: 0, bot: 0};
@@ -50,8 +50,48 @@ var remote_ip = "default-user";
 
         }
 
- // swapnilg overview
 
+function sharePointFeedback(feedback_val){
+    var choice = $('#feedback_text').attr('data-choice');
+    var QId = $('#feedback_text').attr('data-qid');
+    var query = $('#feedback_text').attr('data-query');
+    var hyper_link = $('#feedback_text').attr('data-link');
+    var pptx = $('#feedback_text').attr('data_file');
+    var company_name = $('#feedback_text').attr('data-company');
+    var company_id = $('#feedback_text').attr('data-companyid');
+    console.log("---------------",feedback_text)
+    if (choice && QId && query && hyper_link && pptx){
+      var data = {  "user_id":"",
+                    "query_id": QId,
+                    "query": query,
+                    "hyper_link": hyper_link,
+                    "source_name": "sharepoint" ,
+                    "downvote": "0",
+                    "id": pptx,
+                    "sentiment":choice ,
+                    "upvote": "0",
+                    "feedback_text": feedback_val,
+                    "net_result" : "0",
+                    "company_name" : company_name,
+                    "company_id" : company_id}
+
+      console.log("share ------", data);
+      socket.emit('get_sharepoint_feedbak_bot',data);
+
+      $('.alert-success').fadeIn("slow");
+      $(this).prop("disabled",true);
+      setTimeout(function(){
+          $('.alert-success').fadeOut();
+          $('#source_url').val('');
+          $('#key_points').val('');
+          $('#feedback_submit').prop("disabled",false);
+          $('#feedback_modal').modal('toggle');
+          resetAttributes();
+      },500);
+    }
+}
+
+ // swapnilg overview
 function tabFeedbackBtn(tab_name, not_empty_data) {
 
 

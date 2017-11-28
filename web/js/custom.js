@@ -528,7 +528,8 @@ $(document).on('click','.like-btn1 a',function(e){
         $('#feedback_text').val('');
         var like_class = $(this).prop('class');
 
-        $('.modal-title').attr('modal-type', "sharepoint_feedback")
+        $('.modal-title').attr('modal-type', "sharepoint_feedback");
+  
         if(like_class == 'up-btn'){
             $('#feedback_text').attr('data-choice',1);
         } else {
@@ -580,7 +581,12 @@ $(document).on('click','.like-btn1 a',function(e){
 
         console.log("fdbk_type", fdbk_type);
 
-        if (fdbk_type && fdbk_type == "tab_feedback") {
+        if (fdbk_type == "sharepoint_feedback") {
+            console.log('123');
+            sharePointFeedback(feedback_val);
+
+        }
+        else if (fdbk_type && fdbk_type == "tab_feedback") {
             //console.log("submitted for feddback", feedback_val)
             var sid = $('#search_bar').attr('data-com_id');
             //var tab_name = $('.modal-title').val()

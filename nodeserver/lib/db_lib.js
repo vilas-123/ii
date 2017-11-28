@@ -59,19 +59,20 @@ module.exports = function(connection) {
             var sql = 'SELECT ?? AS data FROM ?? WHERE ?? = ? LIMIT 1';
 
             var params = [
-              "session_id",
+              "data",
               "sessions",
               "session_id",
               session_id
             ];
 
-            getquery(sql, params, function(err, data){
+            connection.query(sql, params, function(err, rows){
                  if(err){
                    cb(err,null);
                  } else {
                      try {
-                          var row = data[0] ? data[0] : null;
-                          cb(null,row);
+                          console.log("roowwws",rows);
+                          var session = rows[0] ? JSON.parse(rows[0].data) : null;
+                          cb(null,session);
                      } catch (e) {
                           cb(new Error("failed to parse data"),null);
                      }

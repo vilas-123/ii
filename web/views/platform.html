@@ -32,9 +32,44 @@
 
 
 
+<div class="modal fade" id="sharepoint_doc_preview" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+        <h4 class="modal-title" modal-type= "">CMO Club Summit_Oracle_Sylvia Jensen.docx</h4>
+
+      </div>
+      <div class="modal-body" style="position:relative;">
+        <div id="pdf_show">
+          <div class="pdf_loader"><img src="images/bot/45.gif"/></div>
+          <div class="pdf_errorMessage" style="display: none;">Error in page rendring</div>
+
+          <div class="pdfControls" style="display:none;">
+            <a id="prev"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
+            <a id="next"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
+            <span class="pdf_top_row" style="float:right">Page: <span id="page_num"></span> / <span id="page_count"></span></span>
+            <!-- <a href="" class="download_current_Pdf">download pdf <img src="images/bot/ppt-icon.png" title="download pdf"/></a> -->
+            <a class="sel-ppt-btn">Select</a>
+          </div>
+
+          <div class="canvas_container" style="display:none;">
+          <canvas id="the-canvas"></canvas>
+          </div>
+
+          </div>
+      </div>
+      </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+  </div><!-- /.modal -->
+
+
+
 
        <!-- /modal- for overall feed back -->
-  <div class="modal fade" id="overall_feedbackModal" tabindex="-1" role="dialog">            
+  <div class="modal fade" id="overall_feedbackModal" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
       <div class="modal-header">
@@ -49,7 +84,7 @@
           <div class="form-group">
             <label for="inputEmail3" class="col-sm-2 control-label">Feedback</label>
             <div class="col-sm-10 textareaContainer">
-              <textarea class="form-control"  id="overall_feedback_text" rows="5" required></textarea>              
+              <textarea class="form-control"  id="overall_feedback_text" rows="5" required></textarea>
             </div>
           </div>
 
@@ -269,6 +304,14 @@
                         	<label for="checkbox_vendor"></label>
                     	</div>
                     	<a href="#sec10" aria-controls="settings" role="tab"  >Vendor Landscape</a>
+                    	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
+					</li>
+					<li role="presentation" class="disabled" id="sharepoint">
+						 <div class="tabs_checkbox">
+                        	<input id="checkbox_sharepoint" name="tabList" value="sharepoint" type="checkbox">
+                        	<label for="checkbox_sharepoint"></label>
+                    	</div>
+                    	<a href="#sec11" aria-controls="settings" role="tab"  >Sharepoint</a>
                     	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
 				</ul>
@@ -667,16 +710,37 @@
 						<div class="row source">
 							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
-
-
-
-							<div class="accordian_container" id="vendor_data">
-
-
+						<div class="accordian_container" id="vendor_data">
 							</div>
-
-
 					</div> <!--/tab10-->
+
+
+					<div role="tabpanel" class="tab-pane" id="sec11">
+						<div class="class_sec11"></div>
+						<div class="tab-title">
+							<h4>Sharepoint Links:</h4></br></br></br>
+
+							<div class="sharePoinTable">
+								<ul id="sharepoint_doc_list">
+									<!-- <li>
+										<div class="keyWord">"9 Aug 2016 : Oracle and"</div>
+										<a href="javascript:void(0)" data-toggle="modal" data-target="#sharepoint_doc_preview" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>
+
+										<div class="like-btn1" style="float:right; padding: 5px;">
+											<a href="" class="up-btn" data-toggle="modal" data-target="#feedback_modal">
+												<i class="fa fa-thumbs-up fa-lg" title="Like"></i>
+											</a>
+											<a href="" class="down-btn" data-toggle="modal" data-target="#feedback_modal">
+												<i class="fa fa-thumbs-down fa-lg" title="Unlike"></i>
+											</a>
+										</div>
+									</li> -->
+								</ul>
+							</div>
+							<div class="clearfix"></div>
+						</div> <!--/tab-title-->
+					</div> <!--/tab11-->
+
 
 				</div> <!--/tab-content-->
 			</div> <!--/tabSec-->
@@ -699,6 +763,7 @@
 <script src="js/socket.js"></script>
 <script src="js/d3.js"></script>
 <script src="js/d3.v3.min.js"></script>
+<script src="js/pdf.js"></script>
 <script src="js/topojson.v0.min.js"></script>
 <script src="js/nv.d3.min.js"></script>
 <script src="js/jquery.actual.min.js"></script>

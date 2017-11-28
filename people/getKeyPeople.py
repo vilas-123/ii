@@ -250,6 +250,8 @@ class KeyPeople(object):
                         print "submitting request to people_ecotimes"
                         data_to_send["session"] =  pickle.dumps(ecotimes_session)
                         self.gm_client.submit_job(str(self.worker_config["people_ecotimes"]), json.dumps(data_to_send), background = True)
+                        self.gm_client.submit_job(str(self.worker_config["people_official_website"]), json.dumps(data_to_send), background = True)
+                        
                         
         except Exception:
             print "Error in getKey People:\n", traceback.format_exc()
@@ -264,7 +266,8 @@ class KeyPeople(object):
                                 "zaubacorp" : False,
                                 "bloomberg" : False,
                                 "agent3" : False,
-                                "economics_times" : False
+                                "economics_times" : False,
+                                "people_official_website": False
                             }
         if country_code == "IN": # for zauba
             counter +=1
@@ -282,8 +285,9 @@ class KeyPeople(object):
             counter +=1
             source_active_dict["agent3"] = True
         if company_name: # for ecotimes
-            counter +=1
+            counter +=2
             source_active_dict["economics_times"] = True
+            source_active_dict["people_official_website"] = True
         return counter,source_active_dict
 
         

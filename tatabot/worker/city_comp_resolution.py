@@ -21,35 +21,47 @@ class CityCompResolution(object):
         self.city_resolved_as_companies = self.city_comp_collection.distinct("name",{"company":1})
 
     def saveCityComp(self, city_comp_resp, user_query):
-        remove_city_list = []
-        common_names = city_comp_resp.keys()
-        data_to_save = {"query": user_query, "name": common_names[0], "city": 0,"company":0}
-        if "city" in city_comp_resp.values():
-            remove_city_list = deepcopy(common_names)
-            data_to_save["city"] = 1
-        elif "company" in city_comp_resp.values():
-            data_to_save["company"] = 1
-        self.city_comp_collection.insert(data_to_save)
+        all_city_comp_names = map(lambda x:x['name'],city_comp_resp)
+        remove_city_list = map(lambda x:x['name'],filter(lambda x:x['val']=='city',city_comp_resp))
+        for elem in all_city_comp_names:
+            data_to_save = {"query": user_query, "name": elem, "city": 0,"company":0}
+            if elem in remove_city_list:
+                data_to_save["city"] = 1
+            else:
+                data_to_save["company"] = 1
+            self.city_comp_collection.insert(data_to_save)
         return remove_city_list
 
     def checkCityComp(self, json_data, response, redis_data):
         removed_options = []
         common_city_comp = list(set(json_data['company_name']).intersection(self.big_cities))
+        common_city_comp = list(set(common_city_comp) - set(self.city_resolved_as_companies))
         print "common_city_comp ==>", common_city_comp
-        if common_city_comp and len(common_city_comp) == 1 and not set(common_city_comp).intersection(self.city_resolved_as_companies):
-            common_entity = common_city_comp[0].strip().lower()
-            matched_document = self.city_comp_collection.find_one({"name":common_entity})
-            if not matched_document:
-                resp = "Help me to learn by cliking on appropriate option."
-                button_html = ""
-                for entity in ["city", "company"]:
-                    button_html += '''<input class= 'company_list' comp-data= ' '''+json.dumps({common_entity:entity})+ ''' ' selection-type= 'city_company_question'  comp-name= ' ''' +str(entity) + ''' ' type="button" value = ' ''' +entity.title()+ ''' ' /> '''
-                resp += "<br>What do you mean by <b>" + common_entity + "</b>?" + button_html
-                response["response_text"] = resp
+        # if common_city_comp and len(common_city_comp) == 1 and not set(common_city_comp).intersection(self.city_resolved_as_companies):
+        if common_city_comp:
+            resp = ""
+            start_resp = "Help me to learn by cliking on appropriate option."
+            question = "<br>What do you mean by"
+            container = '''<div class="radio_container">'''
+            container_closer = '''</div>'''
+            # submit_btn_html = '''<button type="submit" class="btn btn-default">Submit</button>'''
+            submit_btn_html = '''<button class="submit" disabled >Submit</button>'''
+            for common_entity in common_city_comp:
+                common_entity = common_entity.strip().lower()
+                matched_document = self.city_comp_collection.find_one({"name":common_entity})
+                if not matched_document:
+                    button_html = ""
+                    for entity in ["city", "company"]:
+                        button_html += '''<label class="radio-inline"><input class="radio-option" type="radio" name=''' + common_entity + ''' value=''' + entity + '''>''' + entity.title() + '''</label>'''
+                        # button_html += '''<input class= 'company_list' comp-data= ' '''+json.dumps({common_entity:entity})+ ''' ' selection-type= 'city_company_question'  comp-name= ' ''' +str(entity) + ''' ' type="button" value = ' ''' +entity.title()+ ''' ' /> '''
+                    # resp += "<br>What do you mean by <b>" + common_entity + "</b>?" + button_html
+                    resp += '''<span style="display: inline-block; word-break: break-all; margin-right: 10px;margin-bottom: 5px;"><b>''' + common_entity.title() + ": </b></span>" + button_html + "<br>"
+                elif matched_document["city"]:
+                    removed_options.extend([i for i in json_data["searched_results"] if i["search_term"].strip().lower() != common_entity])
+            if resp:
+                response["response_text"] = start_resp + question + container + resp + "<br>" + submit_btn_html + container_closer
                 response["suggestions"] = True
                 redis_data["asked_city_comp_question"] = True
-            elif matched_document["city"]:
-                removed_options = [i for i in json_data["searched_results"] if i["search_term"].strip().lower() != common_entity]
         return response, redis_data, removed_options
 
     def removeSmallComp(self, query, company_name_list):

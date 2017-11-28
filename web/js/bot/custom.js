@@ -80,6 +80,12 @@ function heading_processor(key){
             return for2_html;
         }
 
+// used for disable radio after submit
+function resetRadio() {
+    $('input[type=radio]').attr("disabled", true);
+    $('.company_list').attr("disabled",true)
+
+}
 
 
 $(document).ready(function() {
@@ -101,6 +107,59 @@ $(document).ready(function() {
         placement : 'top',
         trigger : 'hover'
     });
+
+    //bot city radio buttons
+
+
+
+                $(document).on('change','.radio-option', function(){
+                  var flag = false;
+                  var cls = $(this).attr("name");
+
+                  $(".message-wrapper.them:last").find(".radio-option").each(function(){
+
+                        if($(this).is(':checked')){
+                          flag = true;
+                      } else {
+
+                          if (cls == $(this).attr("name")) {
+                                flag = true;
+                          } else {
+                              flag = false;
+                          }
+
+                        }
+                  });
+
+                  if(flag){
+                    $(this).parents('.radio_container').find('.submit').removeAttr('disabled');
+                  }
+                });
+
+                $(document).on('click','.submit',function(){
+                  var data = [];
+                  var date = new Date();
+                  var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+                  date = new Date(timestamp);
+                  var time_stamp = date.getTime();
+                  time_stamp = time_stamp /1000;
+
+                  var dataTosSend = {'query': '', 'timestamp': time_stamp, 'channel':'ui', "remote_ip":"localhost"};
+
+                  $(this).parent('.radio_container').find('input[type=radio]:checked').each(function(){
+                    var radioName = $(this).attr('name');
+                    var radioVal =  $(this).val();
+                    data.push({"name":radioName, "val": radioVal});
+
+                  });
+                  if(checkObject(data)){
+                    dataTosSend['radio_options']= data;
+                     socket.emit('message_bot',dataTosSend);
+                     $(this).attr("disabled", "disabled");
+                     resetRadio();
+                  }
+
+                });
 
 
       $(".chat-window").height(Height - 30);
@@ -436,7 +495,7 @@ $(document).on('click','.like-btn1 a',function(e){
         overallFeedback_val = $('#overall_feedback_text').val();
         $('#overall_feedback_text').val("");
         var data = {"feedback" : overallFeedback_val, "channel" : "bot"}
-        
+
         if (overallFeedback_val) {
                     socket.emit('set_ovarall_feedback',data);
                     $('.alert-success2').fadeIn("slow");
@@ -445,8 +504,29 @@ $(document).on('click','.like-btn1 a',function(e){
                       $('#overall_feedbackModal').modal('toggle');
                     }, 1500);
                     console.log("++++____",data);
-                }        
+                }
       });
+
+      //bot select city and company radio buttons
+      $('#selectCity').on('submit',function(e){
+        e.preventDefault();
+
+        var selected_city_val="";
+        overallFeedback_val = $('#overall_feedback_text').val();
+        $('#overall_feedback_text').val("");
+        var data = {"feedback" : overallFeedback_val, "channel" : "bot"}
+
+        // if (overallFeedback_val) {
+        //             socket.emit('set_ovarall_feedback',data);
+        //             $('.alert-success2').fadeIn("slow");
+        //             setTimeout(function(){
+        //               $('.alert-success2').hide();
+        //               $('#overall_feedbackModal').modal('toggle');
+        //             }, 1500);
+        //             console.log("++++____",data);
+        //         }
+      });
+
 
        $(document).on('click', '.close', function(){
         $('.alert-success2').hide();

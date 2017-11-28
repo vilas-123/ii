@@ -16,21 +16,21 @@ class SetDefaultCompany(object):
     def setDefaultCompany(self, user_query, company_names, redis_data):
         all_options = redis_data["searched_company"]
         best_company_match = self.getBestCompanyMatch(all_options, user_query)
-        matched_comp_name = self.getCompanySuggestions(company_names)
+        matched_comp_id = self.getCompanySuggestions(company_names)
         matched_comp = []
-        if matched_comp_name:
-            matched_comp = [ comp for comp in all_options if comp["company_name"] == matched_comp_name]
+        if matched_comp_id:
+            matched_comp = [ comp for comp in all_options if comp["id"] == matched_comp_id]
         if matched_comp:
             redis_data["company_dict"] = matched_comp[:1]
             redis_data["company_name"] = matched_comp[0]["company_name"]
         elif best_company_match:
             redis_data["company_dict"] = best_company_match
             redis_data["company_name"] = best_company_match[0]["company_name"]
-            self.saveCompanySuggestions(company_names, redis_data["company_name"])
+            self.saveCompanySuggestions(company_names, redis_data["company_dict"][0])
         else:
             redis_data["company_dict"] = all_options[:1]
             redis_data["company_name"] = all_options[0]["company_name"]
-            self.saveCompanySuggestions(company_names, redis_data["company_name"])
+            self.saveCompanySuggestions(company_names, redis_data["company_dict"][0])
         # return redis_data, matched_comp_name
         return redis_data
 
@@ -67,35 +67,43 @@ class SetDefaultCompany(object):
 
     def getCompanySuggestions(self, company_names):
         resolved_company_name = company_names[0]
-        suggested_company = ""
+        suggested_comp_id = ""
         try:
             mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             db = mongo_obj["tata_company_data"]
             suggestion_collection = db["tata_company_suggestion_collection"]
             cursor = suggestion_collection.find({"company": resolved_company_name})
             if cursor.count():
-                suggested_company = list(cursor)[0]["suggestion"]
+                comp_res = list(cursor)[0]
+                if "suggestion_comp_id" not in comp_res:
+                    suggestion_collection.delete_many({"company": resolved_company_name})
+                else:
+                    suggested_comp_id = comp_res["suggestion_comp_id"]
         except Exception, e:
             print "Error in getCompanySuggestions:\n", traceback.format_exc()
-        return suggested_company
+        return suggested_comp_id
 
-
-
-    def saveCompanySuggestions(self, company_names, company_suggestion, update = False):
+    def saveCompanySuggestions(self, company_names, comp_suggestion_dict, update = False):
         try:
-            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            if len(company_names)>1:
-                company_names = [{"company_name": each} for each in company_names]
-                resolved_company_name = ""
-                resolved_company_info = self.getBestCompanyMatch(company_names, [company_suggestion])
-                if resolved_company_info:
-                    resolved_company_name = resolved_company_info[0].get("company_name","")
-            else:
-                resolved_company_name = company_names[0]
+            resolved_company_name = ""
+            if comp_suggestion_dict["search_term"] in company_names:
+                resolved_company_name = comp_suggestion_dict["search_term"]
+
+            # if len(company_names)>1:
+            #     company_names = [{"company_name": each} for each in company_names]
+            #     resolved_company_name = ""
+            #     resolved_company_info = self.getBestCompanyMatch(company_names, [company_suggestion])
+            #     if resolved_company_info:
+            #         resolved_company_name = resolved_company_info[0].get("company_name","")
+            # else:
+            #     resolved_company_name = company_names[0]
             if resolved_company_name:
+                company_suggestion_name = ", ".join(filter(None,[comp_suggestion_dict["company_name"],comp_suggestion_dict["city"],comp_suggestion_dict["country"]]))
+                company_id = comp_suggestion_dict["id"]
+                mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
                 db = mongo_obj["tata_company_data"]
                 suggestion_collection = db["tata_company_suggestion_collection"]
-                data = { "company" : resolved_company_name, "suggestion" : company_suggestion }
+                data = { "company" : resolved_company_name, "suggestion" : company_suggestion_name, "suggestion_comp_id": company_id }
                 cursor = suggestion_collection.find({"company": resolved_company_name})
                 if not cursor.count():
                     suggestion_collection.insert_one(data)

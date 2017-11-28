@@ -62,7 +62,7 @@ class DBQuery(object):
                     match_count += 1
                     token_scores += mongo_response["2_gram"][each]
             calculated_score = token_scores/match_count if match_count else token_scores
-        print "(",match_count,token_scores,calculated_score,") :::----SCORE FOR----:: ",each_result[3]
+        # print "(",match_count,token_scores,calculated_score,") :::----SCORE FOR----:: ",each_result[3]
         return calculated_score
     
 

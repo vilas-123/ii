@@ -10,7 +10,6 @@ from helper.filter import merger, mergeCaller, vascodafrog, specialMerger
 from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from tatabot.worker.set_default_company import SetDefaultCompany
-from search_list_provider import SearchListProvider
 from common.get_proxy import GetProxyClass
 import pickle
 import os
@@ -45,7 +44,6 @@ class Finalizer(object):
         self.req_obj_agent3 = ""
         self.cln_obj = Cleaner()
         self.multitask_obj = Multitasker()
-        self.search_list_obj = SearchListProvider()
         self.default_company_obj = SetDefaultCompany()
         self.ttl = 88000
         self.mongo_obj = MongoGetStore()
@@ -121,7 +119,8 @@ class Finalizer(object):
                                 generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
                                 company_id = base64.b64encode(generate_id_string)
                                 comp_data["id"] = company_id
-                            current_result = self.search_list_obj.getDistinctResults(current_result, company_name_list)
+                            current_result = self.mongo_obj.getDistinctResults(current_result, company_name)
+                            current_result = self.mongo_obj.getSortedResults(current_result)
                             self.mongo_obj.storeCompanyList(company_name, current_result)
                             results.extend(current_result)
                     results.extend(json_data['intermediate_results'])
@@ -142,7 +141,7 @@ class Finalizer(object):
                             self.loadrunner(json_data)
                             returnResult["select_req"] = True
                             returnResult["returnvalue"] = returnvalue
-                            default_company["resolved_company_name"] = company_name_list[0]
+                            default_company["resolved_company_name"] = "#@#".join(company_name_list)
                             self.sendSelectedCompany(default_company,socket_ID)
                 # if not testing_flag:
                 #     self.testing(json_data, {}, [])
@@ -158,13 +157,14 @@ class Finalizer(object):
 
             else:
                 resolved_company_name = json_data.get("resolved_company_name","")
+                resolved_comname_list = resolved_company_name.split("#@#")
                 redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
                 comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
                 if comp_data:
                     comp_data[0]["resolved_company_name"] = resolved_company_name
                     self.sendSelectedCompany(comp_data[0],socket_ID)
                     if resolved_company_name:
-                        self.default_company_obj.saveCompanySuggestions([resolved_company_name], comp_data[0]["company_name"],update = True)
+                        self.default_company_obj.saveCompanySuggestions(resolved_comname_list, comp_data[0] ,update = True)
                 returnResult["returnvalue"] = returnvalue
                 self.loadrunner(json_data)
                 returnResult["select_req"] = True
@@ -174,7 +174,8 @@ class Finalizer(object):
             json_data["searched_results"] = results
             self.gm_client.submit_job(str(self.worker_name_bot["chatworker_bot_processor"]), json.dumps(json_data), background = True)
         else:
-            socketIO.emit("platform_return_data", returnResult)
+            if not json_data.get("comp_select_from_list",False): #not to show empty result msg in case of selecting company from list of options
+                socketIO.emit("platform_return_data", returnResult)
         return json.dumps({})
 
     def mergeOtherSources(self, kable_iv, all_source_data, merged_sources, user_company_name):
@@ -188,6 +189,7 @@ class Finalizer(object):
             rest_keys.remove(most_data_key)
         for each in rest_keys:
             for dct in all_source_data[each]:
+                update_flag = False
                 stripped_name = self.cln_obj.synonymsMatch(dct["stripped_name"].lower(), True)
                 company_name = dct["company_name"]
                 site_link = dct["site_link"]
@@ -195,17 +197,23 @@ class Finalizer(object):
                 for searched_dct in kable_iv:
                     stripped_similarity = similarity_ratio(stripped_name.lower(), searched_dct["stripped_name"].lower())
                     company_name_similarity = similarity_ratio(company_name.lower(), searched_dct["company_name"].lower())
-                    if (stripped_similarity > 80)  or (company_name_similarity > 80):
+                    if ((stripped_similarity > 90) or (company_name_similarity > 85)):
+                        update_flag = True
                         if site_link: searched_dct["site_link"].update({each:site_link})
-                        if not searched_dct.get("ticker",""):
-                            searched_dct["ticker"] = ticker_name
-                    elif similarity_ratio(user_company_name.lower(), company_name) > 30:
-                        site_link = deepcopy(dct["site_link"])
-                        dct["site_link"] = {each: site_link}
-                        other_list.append(dct)
-                        break
-        kable_iv.extend(other_list)
-        with open("search_res.json","w") as fw: json.dump(kable_iv,fw, indent=4)
+                        # if not searched_dct.get("ticker",""):
+                        #     searched_dct["ticker"] = ticker_name
+                        if ticker_name:
+                            pervious_tickers_list = [i.lower().strip() for i in searched_dct.get("ticker","").split(",")]
+                            current_ticker_list = [i.lower().strip() for i in ticker_name.split(",")]
+                            pervious_tickers_list.extend(current_ticker_list)
+                            searched_dct["ticker"] = ", ".join(list(set(pervious_tickers_list)))
+                if not update_flag and similarity_ratio(user_company_name.lower(), company_name) > 30:
+                    site_link = deepcopy(dct["site_link"])
+                    dct["site_link"] = {each: site_link} if site_link else {}
+                    # other_list.append(dct)
+                    kable_iv.append(dct)
+        # kable_iv.extend(other_list)
+        # with open("search_res.json","w") as fw: json.dump(kable_iv,fw, indent=4)
         return kable_iv
 
     def searchResults(self, query, json_data):
@@ -505,7 +513,7 @@ class Finalizer(object):
                         "timestamp" : str(json_data["timestamp"]),
                         "ppt_found" : False,
                         "feedback_flag" : json_data.get("feedback_flag", False),
-                        "query" : ""
+                        "query" : json_data.get("query","")
                         }
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
         # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
@@ -522,6 +530,7 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
         # if found_flag:
         #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)

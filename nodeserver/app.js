@@ -13,6 +13,8 @@ var Gearman = require("node-gearman");
 var redis = require("redis");
 var methodOverride = require('method-override');
 var passport = require('passport');
+var cookie_sign = require("cookie-signature");
+var cookie = require("cookie");
 var fs = require("fs");
 var refresh = require('passport-oauth2-refresh');
 var outlook_config = require("./outlook-config");
@@ -63,7 +65,7 @@ else{
 
 
 
-
+var secret  = "tata";
 
 /** render html with error msg**/
 app.engine('html', require('ejs').renderFile);
@@ -81,7 +83,7 @@ var getStore =  new db_lib(connection);
 var sessionMiddleware = session({
 
 
-    secret: 'tata',
+    secret: secret,
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
@@ -149,7 +151,11 @@ passport.deserializeUser(function(oid, done) {
   });
 });
 
-
+app.use(function(req, res, next) {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+  next();
+});
 
 // array to hold logged in users
 var users = [];
@@ -166,19 +172,21 @@ var findByOid = function(oid, fn) {
 };
 
 // add session middleware to socket io
-io.use(function(socket, next) {
-  // console.log("-----------", socket.request.headers);
-  socket.request.originalUrl = socket.request.url;
-  sessionMiddleware(socket.request, socket.request.res, next);
-});
-var cookieParse = cookieParser();
-  io.use(function(socket, next){
-  cookieParse(socket.request, socket.request.res, next);
-});
+// io.use(function(socket, next) {
+//   // console.log("-----------", socket.request.headers);
+//   socket.request.originalUrl = socket.request.url;
+//   sessionMiddleware(socket.request, socket.request.res, next);
+// });
+// var cookieParse = cookieParser();
+//   io.use(function(socket, next){
+//   cookieParse(socket.request, socket.request.res, next);
+// });
 
 app.use(sessionMiddleware);
 app.use(passport.initialize());
 app.use(passport.session());
+
+
 
 app.use(express.static('../web'));
 app.use('/css',express.static('../web/css'));
@@ -188,14 +196,14 @@ app.use('/js',express.static('../web/js'));
 function ensureAuthenticated(req, res, next) {
    if (config.production_server){                //explicity for server
       if (req.isAuthenticated()) {
-    
+
         var invalid_user = checkUserValidation(req.session.passport.user);
         if (!invalid_user) {
             return res.redirect('/notaccess');
         } else {
             return next();
         }
-    
+
        }
       res.redirect('/');
    } else {
@@ -231,6 +239,7 @@ function sendCallToPlatform(query_obj){
  job.on("error", function(error){
          console.log(error.message);
       });
+
 }
 
 //used for send call to sync access token
@@ -311,21 +320,24 @@ function sendCallToPptMerger(data){
 function emitToDevice(id, data, event_name){
 
   if (data && event_name) {
-    common.getOnlineDevice(id,redisclient,function(err, sdata){
-        if (err) {
-          console.log("errr in device sockets",err);
+    // common.getOnlineDevice(id,redisclient,function(err, sdata){
+    //     if (err) {
+    //       console.log("errr in device sockets",err);
+    //
+    //     } else {
+    //       if (!common.isEmpty(sdata)) {
+    //           for (var id in sdata) {
+    //             if (sdata[id]) {
+    //                 io.to(sdata[id]).emit(event_name, data);
+    //             }
+    //           }
+    //       }
+    //     }
+    //
+    // });
 
-        } else {
-          if (!common.isEmpty(sdata)) {
-              for (var id in sdata) {
-                if (sdata[id]) {
-                    io.to(sdata[id]).emit(event_name, data);
-                }
-              }
-          }
-        }
+    io.to("device"+id).emit(event_name, data);
 
-    });
   }
 
 }
@@ -361,7 +373,7 @@ app.get('/', function(req, res){
      passport.authenticate('azure_ad_oauth2',{
      })(req,res);
    }else {
-    res.redirect("/bot"); 
+    res.redirect("/bot");
    }
 });
 
@@ -633,13 +645,15 @@ app.post('/auth/openid/return',
 /*
 * added for redirect to platform page with auth
 */
-app.get('/platform', ensureAuthenticated, function(req,res){      
+app.get('/platform', ensureAuthenticated, function(req,res){
 
       // TODO: add auth code here
-      req.session.username = 'demouser';
-       req.session.type = "analyst"
-       req.session.user_id = 1;
-      req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      if(!config.production_server) {
+        req.session.username = 'demouser';
+        req.session.type = "analyst"
+        req.session.user_id = 1;
+        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+    }
       if (req.session.username && req.session.type ) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
@@ -653,12 +667,15 @@ app.get('/platform', ensureAuthenticated, function(req,res){
 app.get('/bot', ensureAuthenticated,  function(req,res){
       // TODO: add auth code here
 
-      var min = Math.ceil(1);
-      var max = Math.floor(9999999);
-        req.session.username = 'normaluser';
-      req.session.type = "normal"
-      req.session.user_id = 2;
-        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      if(!config.production_server) {
+
+        var min = Math.ceil(1);
+        var max = Math.floor(9999999);
+          req.session.username = 'normaluser';
+        req.session.type = "normal"
+        req.session.user_id = 2;
+          req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      }    
 
       if (req.session.username && req.session.type) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
@@ -905,6 +922,37 @@ function getRefershToken(rf_token, cb){
 }
 
 io.sockets.on("connection", function(socket) {
+
+  // Parse the cookies
+            //
+            var sid2 = 0;
+            if (socket.request.headers.cookie) {
+              var cookie_string = socket.request.headers.cookie;
+              cookies = cookie.parse(cookie_string);
+              //
+              // Grab the SID and remove the leading "s:"
+              //
+              var sid = cookies["connect.sid"];
+              if (sid) {
+                sid = sid.slice(2);
+                sid2 = cookie_sign.unsign(sid, secret);
+              }
+            }
+
+            socket.request["session"] = {};
+            getStore.userDb.getSession(sid2, function(err, sessionData){
+              if (err) {
+                  console.log("error in get session for socket", err);
+              } else {
+                  if (sessionData){
+                    socket.request["session"] = sessionData;
+                    socket.request["session"]["id"] = sid2;
+                  }
+
+              }
+
+
+
 
 socket.on("connected", function(data) {
   console.log('socket.io connect',"user_id"+socket.request.session.user_id);
@@ -1406,17 +1454,28 @@ socket.on("connected", function(data) {
               }
           }
 
+          //added for radio buttons do not create qid
+          if (data.radio_options) {
+              is_query = false;
+              data['query'] = data.radio_options;
+              data['flag'] = 'radio';
+          }
+
             var send_data = {"answer_text":data.query, "type":"user", user_id:socket.request.session.user_id }
 
             //to send mapping text selected proactive question
             if (data.selection_type == "proactive_question" && data.mapping_value){
                 send_data['answer_text'] = data.mapping_value
             }
-            emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
-            emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
+            if (send_data && send_data.answer_text && !data.flag) {
+                console.log("------------->>>>>", send_data);
+                emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+                emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
+            }
             //  if btn is clicked
           if (data.btn_data) {
                 data['query'] = data.btn_data;
+                data['flag'] = 'btn';
           }
 
 
@@ -1448,7 +1507,10 @@ socket.on("connected", function(data) {
                 query_obj.selection_type = "";
             }
 
-
+            //when sending json as query in case of company suggestions and city-comp radio buttons
+            if (data.flag) {
+                query_obj.flag = data.flag
+            }
 
             // console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 
@@ -2192,6 +2254,8 @@ socket.on("connected", function(data) {
 
     data  = JSON.parse(data);
     console.log('socket.io device connect',data.GUID);
+    socket.join("device"+data.GUID);
+
       common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,sdata){
           if (err) {
               console.log("error in device socket store");
@@ -2235,10 +2299,14 @@ socket.on("connected", function(data) {
      }
  });
 
+ socket.on('platform_sharepont', function(dataToNode){
+   if (dataToNode && dataToNode.data) {
+     var socket_id = dataToNode.sId;
+      io.to(socket_id).emit("tata_sharepoint_to_platform",dataToNode);
+   }
 
-
-
-
+ });
+});
 });
 
 function sendRandomNot(id){
@@ -2271,8 +2339,6 @@ function getSocketID(data){
     }
     return new_string;
 }
-
-
 
 
 app.listen(config.serverport);

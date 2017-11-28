@@ -320,21 +320,24 @@ function sendCallToPptMerger(data){
 function emitToDevice(id, data, event_name){
 
   if (data && event_name) {
-    common.getOnlineDevice(id,redisclient,function(err, sdata){
-        if (err) {
-          console.log("errr in device sockets",err);
+    // common.getOnlineDevice(id,redisclient,function(err, sdata){
+    //     if (err) {
+    //       console.log("errr in device sockets",err);
+    //
+    //     } else {
+    //       if (!common.isEmpty(sdata)) {
+    //           for (var id in sdata) {
+    //             if (sdata[id]) {
+    //                 io.to(sdata[id]).emit(event_name, data);
+    //             }
+    //           }
+    //       }
+    //     }
+    //
+    // });
 
-        } else {
-          if (!common.isEmpty(sdata)) {
-              for (var id in sdata) {
-                if (sdata[id]) {
-                    io.to(sdata[id]).emit(event_name, data);
-                }
-              }
-          }
-        }
+    io.to("device"+id).emit(event_name, data);
 
-    });
   }
 
 }
@@ -645,10 +648,12 @@ app.post('/auth/openid/return',
 app.get('/platform', ensureAuthenticated, function(req,res){
 
       // TODO: add auth code here
-      req.session.username = 'demouser';
-       req.session.type = "analyst"
-       req.session.user_id = 1;
-      req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      if(!config.production_server) {
+        req.session.username = 'demouser';
+        req.session.type = "analyst"
+        req.session.user_id = 1;
+        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+    }
       if (req.session.username && req.session.type ) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
@@ -662,12 +667,15 @@ app.get('/platform', ensureAuthenticated, function(req,res){
 app.get('/bot', ensureAuthenticated,  function(req,res){
       // TODO: add auth code here
 
-      var min = Math.ceil(1);
-      var max = Math.floor(9999999);
-        req.session.username = 'normaluser';
-      req.session.type = "normal"
-      req.session.user_id = 2;
-        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      if(!config.production_server) {
+
+        var min = Math.ceil(1);
+        var max = Math.floor(9999999);
+          req.session.username = 'normaluser';
+        req.session.type = "normal"
+        req.session.user_id = 2;
+          req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      }    
 
       if (req.session.username && req.session.type) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
@@ -2246,6 +2254,8 @@ socket.on("connected", function(data) {
 
     data  = JSON.parse(data);
     console.log('socket.io device connect',data.GUID);
+    socket.join("device"+data.GUID);
+
       common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,sdata){
           if (err) {
               console.log("error in device socket store");

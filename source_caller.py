@@ -46,7 +46,7 @@ class OverviewSWOTCaller():
         if data_dict["company_data"] and not crawl_status:
             try:
                 print "scrapped kable"
-                node_name = company_dict[0]["site_link"]["kable"]    
+                node_name = company_dict[0]["site_link"].get("kable", "")    
                 summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
                 kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])
                 

@@ -209,7 +209,7 @@ class PeopleSender(object):
 			all_net_results = list(set(all_net_results))
 			all_net_results.sort()
 			most_downvoted_count = None
-			if all_net_results:
+			if all_net_results and all_net_results[0] != 0:
 				most_downvoted_count = all_net_results[0]
 			remove_emp = [emp for emp in emp_list if emp["net_result"] == most_downvoted_count]
 			

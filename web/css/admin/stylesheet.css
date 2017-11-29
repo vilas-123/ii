@@ -151,7 +151,7 @@ button {outline: 0px!important;}
   .loaderOverlay {position: absolute; width: 100%; height: 100%;
     background: #fff url(../../images/45.gif) center center no-repeat; z-index: 999; opacity: 0.5;}
     .bigscreenLoader {width: calc(100% - 20px)!important;}
-  .errorOverlay {position: absolute; width: 100%; margin-top: 45%; text-align: center; color: #E1434D; display: none; z-index: 9;}
+  .errorOverlay {position: absolute; width: 100%; margin-top: 45%; text-align: center; color: #E1434D; display: none; z-index: 9; height: 100%;}
 
 /*************nice scrollbar style*********/
 
@@ -242,7 +242,7 @@ table tr td {overflow: hidden; text-overflow: ellipsis; word-break: normal;}
   /*padding: 8px 20px;*/
 }
 .dataOver {width: 100%; padding: 10px 0; text-align: center; color: red; display: none;}
-
+.user_Wrp .dataOver { text-align: center; color: #E1434D; }
 
 
 @media only screen and (max-width: 992px) {

@@ -522,12 +522,14 @@ $(document).on('click','.tabfeedback_btn',function(e){
 
 /************* for feedback like dislike of sharepoint*/
 $(document).on('click','.like-btn1 a',function(e){
+  console.log("like clicked")
         e.preventDefault();
         resetAttributes();
         $('#feedback_text').val('');
         var like_class = $(this).prop('class');
 
-        $('.modal-title').attr('modal-type', "sharepoint_feedback")
+        $('.modal-title').attr('modal-type', "sharepoint_feedback");
+  
         if(like_class == 'up-btn'){
             $('#feedback_text').attr('data-choice',1);
         } else {
@@ -539,12 +541,12 @@ $(document).on('click','.like-btn1 a',function(e){
         if($(this).attr('data-type')){
               $('#feedback_text').attr('data-type',$(this).attr('data-type'));
         }
-        if($(this).attr('data-qid')){
-              $('#feedback_text').attr('data-qid',$(this).attr('data-qid'));
-        }
-        if($(this).attr('data-query')){
-              $('#feedback_text').attr('data-query',$(this).attr('data-query'));
-        }
+        // if($(this).attr('data-qid')){
+        //       $('#feedback_text').attr('data-qid',$(this).attr('data-qid'));
+        // }
+        // if($(this).attr('data-query')){
+        //       $('#feedback_text').attr('data-query',$(this).attr('data-query'));
+        // }
         if($(this).attr('data-companyid')){
               $('#feedback_text').attr('data-companyid',$(this).attr('data-companyid'));
         }
@@ -579,7 +581,12 @@ $(document).on('click','.like-btn1 a',function(e){
 
         console.log("fdbk_type", fdbk_type);
 
-        if (fdbk_type && fdbk_type == "tab_feedback") {
+        if (fdbk_type == "sharepoint_feedback") {
+            console.log('123');
+            sharePointFeedback(feedback_val);
+
+        }
+        else if (fdbk_type && fdbk_type == "tab_feedback") {
             //console.log("submitted for feddback", feedback_val)
             var sid = $('#search_bar').attr('data-com_id');
             //var tab_name = $('.modal-title').val()
@@ -613,6 +620,7 @@ $(document).on('click','.like-btn1 a',function(e){
             if (checkObject(data)) {
                 if (feedback_val) {
                     socket.emit('get_tab_feedback',data);
+                    console.log("++++fedbackData1", data);
                     $('.alert-success').fadeIn("slow");
                 }
 
@@ -671,6 +679,7 @@ $(document).on('click','.like-btn1 a',function(e){
                             data["remote_ip"] = remote_ip;
                             data["timestamp"] = tm_stamp;
                             socket.emit('get_feedback_new',data);
+                            console.log("++++feedbackData", data);
                             $('.alert-success').fadeIn("slow");
                             $(this).prop("disabled",true);
                             setTimeout(function(){

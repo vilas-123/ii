@@ -97,7 +97,9 @@ $(document).ready(function(){
     // TODO: add error msg here
   }
   try {
+
       socket = io.connect(host + ":" + port,{transports:['websocket']});
+
   } catch (e) {
     // TODO: handle error;
   }

@@ -153,7 +153,7 @@ class GetBloomberg(object):
                         for value in people:
                             people_dict = {'name':'','title':'','link':''}
                             if 'name' in value and value['name']:
-                                people_dict['name'] = value['name'] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
+                                people_dict['name'] = value['name'] #+ "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
                             if 'title' in value and value['title']:
                                 people_dict['title'] = value['title']
                             if 'slug' in value and value['slug']:

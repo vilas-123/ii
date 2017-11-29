@@ -19,11 +19,16 @@ $.ajax({
 });
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+
+serverUrl = "http://52.163.227.28:8054";
+var socket = io.connect(serverUrl);
+
 console.log("-----------------------",serverUrl);
 //serverUrl = "http://52.163.227.28:8054";
-var socket = io.connect(serverUrl,{transports:['websocket']});
+//var socket = io.connect(serverUrl,{transports:['websocket']});
 
-var stats = {status: false, nlpbot: 0, bot: 0};
+
+var stats = {status: true, nlpbot: 0, bot: 0};
 var myId = '';
 
 // var req = new XMLHttpRequest();
@@ -51,8 +56,50 @@ var remote_ip = "default-user";
 
         }
 
- // swapnilg overview
 
+function sharePointFeedback(feedback_val){
+    var choice = $('#feedback_text').attr('data-choice');
+    //var QId = $('#feedback_text').attr('data-qid');
+    //var query = $('#feedback_text').attr('data-query');
+    var hyper_link = $('#feedback_text').attr('data-link');
+    //var pptx = $('#feedback_text').attr('data_file');
+    var source_name = $('#source_url').val();
+    var company_name = $('#search_bar').attr('data-com_name');
+    var company_id = $('#search_bar').attr('data-com_id');
+    console.log("---------------",feedback_text)
+   if (choice && hyper_link){
+      var data = {  "user_id":"",
+                    // "query_id": QId,
+                    // "query": query,
+                    "hyper_link": hyper_link,
+                    "source_name": source_name,
+                    "downvote": "0",
+                    // "id": pptx,
+                    "sentiment":choice ,
+                    "upvote": "0",
+                    "feedback_text": feedback_val,
+                    "net_result" : "0",
+                    "company_name" : company_name,
+                    "company_id" : company_id}      
+
+
+      console.log("share ------", data);
+      socket.emit('get_sharepoint_feedbak_bot',data);
+
+      $('.alert-success').fadeIn("slow");
+      $(this).prop("disabled",true);
+      setTimeout(function(){
+          $('.alert-success').fadeOut();
+          $('#source_url').val('');
+          $('#key_points').val('');
+          $('#feedback_submit').prop("disabled",false);
+          $('#feedback_modal').modal('toggle');
+          resetAttributes();
+      },500);
+     }
+}
+
+ // swapnilg overview
 function tabFeedbackBtn(tab_name, not_empty_data) {
 
 

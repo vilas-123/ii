@@ -72,7 +72,7 @@ function createList(data, flag){
 
 function createUserList(data, flag){
 
-  $("#chatUserList").siblings(".loaderOverlay").show();
+  //$("#chatUserList").siblings(".loaderOverlay").show();
 
     if (checkObject(data)) {
 
@@ -381,6 +381,14 @@ function createChats(data){
     }
 
 
+  }else{
+    setTimeout(function(){
+              console.log("In--chatdiv", "offser:-", offset);
+              $("#chat_message_container").parents('.commun_Chat_Wrp').find(".loaderOverlay").hide();              
+                  $('#chat_message_container').html("");
+                  $("#chat_message_container").parents('.commun_Chat_Wrp').find(".errorOverlay").show();              
+
+            } , 1000);
   }
 }
 
@@ -393,7 +401,7 @@ function createChats(data){
 function sendRequest(flag, name){
   var limit = 10;
   setSelected();
-  $("#chatUserList").siblings(".loaderOverlay").show();
+  //$("#chatUserList").siblings(".loaderOverlay").show();
   console.log("--",flag,"--",name,"--lim",limit,"---",offset);
   socket.emit("init_chat_page",{"t_zone":getTimeZone(),"flag":flag, "name":name,"limit":limit, "offset":offset});
 }
@@ -435,9 +443,24 @@ function createAppendChat(data){
       msg['time'] = getCurrentTime();
       onlinechat(msg, data.type,0);
     }
-
-
   }
+  // else{
+  //   console.log("data");
+
+  //   if (offset>0) {
+  //     //$('.dataOver').show();
+  //   }
+  //     setTimeout(function(){
+
+  //             $("#chat_message_container").parents('.col-xs-12').find(".loaderOverlay").hide();
+  //             if (offset<=0) {
+  //                 $('#chat_message_container').html("");
+  //                 $("#chat_message_container").parents('.col-xs-12').find(".errorOverlay").show();
+  //             }
+
+  //           } , 1000);
+
+  // }
 }
 
 
@@ -562,10 +585,9 @@ $(document).ready(function(){
           var scrollTop    = this.scrollTop;
           var scrollHeight = $(this).prop("scrollHeight");
           // console.log( scrollHeight, scrollTop, $('.track3').height());
-
           if(scrollHeight <= (scrollTop + $('.track3').height())){
-
-            loadUsers();
+            if(offset > 1)  
+              loadUsers();
           }
       }
 
@@ -582,12 +604,18 @@ $(document).ready(function(){
     });
     //get data from server
     socket.on("send_data_chat",function(data){
-
+      // console.log("++++data", data);
+      // console.log("++++", "insocket");
       scroll_flag = true;
-
-
+      if (checkObject(data.online_users)) {
+        $("#chatUserList").siblings(".loaderOverlay").show();  
+      } 
+      
+      clearData();
+      $(".dataOver").remove();
 
       if (checkObject(data)) {
+        console.log("++++", "dataFound");
 
           console.log("datta",data);
           setTimeout(function(){
@@ -599,25 +627,49 @@ $(document).ready(function(){
               arrayOf_selectedUsers = [];
               setSelected();
               createUserList(data.online_users.data, 1);
+          }else if (data.online_users) {
+            console.log("online_users NULL" , "--Offset", offset);
+            
+            if (offset>0) {
+              $(".dataOver").remove();
+              $("#chatUserList").append('<li class="dataOver" style="display:block;">No more data found</li>');
+              }  
+
+              setTimeout(function(){
+              $("#chatUserList").siblings(".loaderOverlay").hide();                    
+              if (offset<=0) {
+                // console.log("++++", "offset<=0");
+                $("#chatUserList").html("");
+                $("#chatUserList").siblings(".errorOverlay").show();
+            }
+            } , 1000);
+
           }
           // set profile_info if any
           if (data.profile_info) {
               createUserProfile(data.profile_info);
-          } else{
-
           }
 
           createChats(data.user_chat);
 
-
-
-
-
       }else{
         console.log("no data");
+        console.log("offset++++" , offset);
+
+        if (offset>0) {
+          // console.log("++++", "offset>0");
+        $("#chatUserList").siblings('.dataOver').show();
+        }
+        
         setTimeout(function(){
-        $("#" + divId).siblings(".loaderOverlay").hide();
-        $("#" + divId).siblings(".errorOverlay").show();
+        $("#chatUserList").siblings(".loaderOverlay").hide();
+
+        if (offset<=0) {
+          // console.log("++++", "offset<=0");
+          $("#chatUserList").html("");
+          $("#chatUserList").siblings(".errorOverlay").show();
+      }
+
       } , 1000);
 
       }
@@ -684,8 +736,11 @@ $(document).on('click', '#chatUserList .list-group-item',function(event){
 $(document).on('click', '#activeUserBtn',function(){
   $(this).addClass('selected');
   $('#allUsersList').removeClass('selected');
+  $(".dataOver").remove();
+  console.log("dataOver removed");
   offset = 0;
   sendRequest("online", '');
+  console.log("offset", offset);
 
   });
 
@@ -693,6 +748,7 @@ $(document).on('click', '#activeUserBtn',function(){
 $(document).on('click', '#allUsersList',function(){
   $(this).addClass('selected');
   $('#activeUserBtn').removeClass('selected');
+  $(".dataOver").remove();
   //createUserList(chatUserData, "UserInfo", 0);
   offset = 0;
   sendRequest("all", '');

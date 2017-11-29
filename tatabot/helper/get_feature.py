@@ -1426,8 +1426,8 @@ def personQueries(result_json, redis_data, user_query, session_id,addition_needs
         # key_people_queries = ["key people","key peoples","key executive","key executives","main people","main peoples","main person", "main persons","important persons","important people","imp people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
         contact_list_wise = ["contact list", "mobile number", "phone number", "phone no", "phone no.", "contacts"]
         region_list_wise = ["region wise", "location wise", "regional", "location", "geography"]
-
-        if dept_wise_people_json and filter(lambda x:x in user_query.lower(), key_people_queries ):
+        dept_wise_people_exists = any(map(lambda x: x, dept_wise_people_json.values()))
+        if dept_wise_people_exists and filter(lambda x:x in user_query.lower(), key_people_queries ):
             # checked_keywords.append("key executive")
             attributes["json_type"] = "key_people"
             if filter(lambda x:x in user_query.lower(), region_list_wise ):

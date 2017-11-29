@@ -599,7 +599,7 @@ div.tooltip {
     top: 45%;
     left: -5px;
     padding: 10px;
-    color: #fff;   
+    color: #fff;
     background:#e6e6e6;
     font-size: 10px;
     box-shadow: 0px 3px 11px 0px rgba(50, 50, 50, 0.4);;
@@ -621,7 +621,7 @@ display: none;}
 .blue_color {color: #3D86C6;}
 .trngle_01{    border-color: transparent;
     border-style: dashed dashed solid;
-    border-width: 0 8.5px 8.5px;   
+    border-width: 0 8.5px 8.5px;
     position: absolute;
     right: 6.5px;
     z-index: 1;
@@ -654,17 +654,17 @@ display: none;}
   fill: #f7f7f7;
 }
 #geographical_presence_graph svg {border: 1px solid #7cb5ec;}
-.tooltip2 {	
-    position: absolute;			
-    text-align: center;			
-    /*width: 60px;					
-    height: 28px;	*/				
-    padding: 2px;				
-    font: 12px sans-serif;		
+.tooltip2 {
+    position: absolute;
+    text-align: center;
+    /*width: 60px;
+    height: 28px;	*/
+    padding: 2px;
+    font: 12px sans-serif;
     background: #fff;
     padding: 5px;
-    border: 1px solid #7cb5ec;		
-    pointer-events: none;			
+    border: 1px solid #7cb5ec;
+    pointer-events: none;
 }
 .newNotification {    position: fixed;
     bottom: 20px;
@@ -687,16 +687,17 @@ display: none;}
     border: 1px solid #cccccc;
     width: 200px;
     display: none;}
-.title , .doc_name , .doc_link {width: 33.33%; float: left; padding: 10px 15px; word-break: break-all;}    
+.title , .doc_name , .doc_link {width: 33.33%; float: left; padding: 10px 15px; word-break: break-all;}
 .sharePoinTable ul {margin: 0px; padding: 0px;}
-.sharePoinTable ul li {display: inline-block; list-style-type: none; 
-  padding: 15px 10px; 
-  margin: 5px; 
+.sharePoinTable ul li {display: inline-block; list-style-type: none;
+  padding: 15px 10px;
+  margin: 5px;
   background: #d9e6f2;
   float: left;
   word-break: break-all;
-  width: 31%;}
-.like-btn1 a {display: inline-block; margin-left: 5px;}  
+  width: 45%;
+  height: 130px;}
+.like-btn1 a {display: inline-block; margin-left: 5px;}
 .iframe_wrapper {border:0px; outline:0px;}
 .doc_download {font-size: 22px; text-decoration: none; color: #a6a6a6;}
 .doc_download:hover {color: #000;}
@@ -727,3 +728,37 @@ display: none;}
 #the-canvas {/*border: 2px solid #ccc;*/}
 
 /******pdf panel start**********/
+
+
+
+/*==========  Non-Mobile First Method  ==========*/
+
+    /* Large Devices, Wide Screens */
+    @media only screen and (max-width : 1200px) {
+
+    }
+
+    /* Medium Devices, Desktops */
+    @media only screen and (max-width : 992px) {
+
+    }
+
+
+    /* Small Devices, Tablets */
+    @media only screen and (max-width : 768px) {
+      .sharePoinTable ul li {
+        width: calc(100% - 10px);
+        height: auto;
+      }
+
+    }
+
+    /* Extra Small Devices, Phones */
+    @media only screen and (max-width : 480px) {
+
+    }
+
+    /* Custom, iPhone Retina */
+    @media only screen and (max-width : 320px) {
+
+    }

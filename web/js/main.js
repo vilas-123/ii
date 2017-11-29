@@ -19,10 +19,16 @@ $.ajax({
 });
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+
 serverUrl = "http://52.163.227.28:8054";
 var socket = io.connect(serverUrl);
 
-var stats = {status: false, nlpbot: 0, bot: 0};
+console.log("-----------------------",serverUrl);
+//serverUrl = "http://52.163.227.28:8054";
+//var socket = io.connect(serverUrl,{transports:['websocket']});
+
+
+var stats = {status: true, nlpbot: 0, bot: 0};
 var myId = '';
 
 // var req = new XMLHttpRequest();
@@ -53,27 +59,29 @@ var remote_ip = "default-user";
 
 function sharePointFeedback(feedback_val){
     var choice = $('#feedback_text').attr('data-choice');
-    var QId = $('#feedback_text').attr('data-qid');
-    var query = $('#feedback_text').attr('data-query');
+    //var QId = $('#feedback_text').attr('data-qid');
+    //var query = $('#feedback_text').attr('data-query');
     var hyper_link = $('#feedback_text').attr('data-link');
-    var pptx = $('#feedback_text').attr('data_file');
-    var company_name = $('#feedback_text').attr('data-company');
-    var company_id = $('#feedback_text').attr('data-companyid');
+    //var pptx = $('#feedback_text').attr('data_file');
+    var source_name = $('#source_url').val();
+    var company_name = $('#search_bar').attr('data-com_name');
+    var company_id = $('#search_bar').attr('data-com_id');
     console.log("---------------",feedback_text)
-    if (choice && QId && query && hyper_link && pptx){
+   if (choice && hyper_link){
       var data = {  "user_id":"",
-                    "query_id": QId,
-                    "query": query,
+                    // "query_id": QId,
+                    // "query": query,
                     "hyper_link": hyper_link,
-                    "source_name": "sharepoint" ,
+                    "source_name": source_name,
                     "downvote": "0",
-                    "id": pptx,
+                    // "id": pptx,
                     "sentiment":choice ,
                     "upvote": "0",
                     "feedback_text": feedback_val,
                     "net_result" : "0",
                     "company_name" : company_name,
-                    "company_id" : company_id}
+                    "company_id" : company_id}      
+
 
       console.log("share ------", data);
       socket.emit('get_sharepoint_feedbak_bot',data);
@@ -88,7 +96,7 @@ function sharePointFeedback(feedback_val){
           $('#feedback_modal').modal('toggle');
           resetAttributes();
       },500);
-    }
+     }
 }
 
  // swapnilg overview
@@ -589,19 +597,23 @@ socket.on("tata_sharepoint_to_platform", function(tata_sharepoint){
     console.log(" sharepoint ui*******************************===", tata_sharepoint);
     var company_to_show = getCurrentCompany();
     //console.log("*************-------SHAREPOINT----------**********************",company_to_show,tata_overview["company_id"],(!company_to_show || company_to_show == tata_overview["company_id"]));
-    if(tata_sharepoint)
+
+    console.log("*************-------OVERVIEW----------**********************",company_to_show,tata_sharepoint["company_id"],(!company_to_show || company_to_show == tata_sharepoint["company_id"]));
+    if(checkObject(tata_sharepoint) && checkObject(tata_sharepoint.data))
     {
+      if(!company_to_show || company_to_show == tata_sharepoint["company_id"]){
+
       // if(!company_to_show || company){
         console.log("*************-------IN-------********************** sharepoint");
           $('#checkbox_sharepoint').closest(".tabs_checkbox").css('visibility','visible');
           //localStorage.setItem('company_overview',JSON.stringify(tata_sharepoint));
-          create_sharepoint_list(tata_sharepoint);
+          create_sharepoint_list(tata_sharepoint.data);
 
           setTimeout(function(){
               $('.loader').hide();
           },1000);
           enableTabs('sharepoint','sec11', true);
-
+      }
     }else{
         enableTabs('sharepoint','sec11', false);
         //tabFeedbackBtn("overview", false)

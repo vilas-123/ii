@@ -15,6 +15,7 @@ from preprocess.summarization_gensim import Summarize
 import pdb
 import os
 import random
+import nltk
 
 from common.get_proxy import GetProxyClass
 from nltk.tokenize import sent_tokenize
@@ -96,7 +97,7 @@ class ScrapOverview(object):
 
                 inner_dict["subtext"] = {}
                 inner_dict["subtext"]["sub_heading"] = ""
-                inner_dict["subtext"]["subtext"] = [{ "subtext" : [ get_description ], "heading" : ""}]
+                inner_dict["subtext"]["subtext"] = [{ "subtext" : get_description, "heading" : ""}]
                 output_dict["data"].append(inner_dict)
         except Exception as e:
             print "\n Error in formatChanger : ", traceback.format_exc()
@@ -302,16 +303,35 @@ class ScrapOverview(object):
 
         try:
             final_overview_text_list = []
+            final_overview_text_filtered_list = []
             final_overview_text = final_overview_text.lower().strip()
             for phrase in self.clening_phrase:
                 final_overview_text = final_overview_text.rstrip(phrase)
             if not final_overview_text.endswith("."):
                 final_overview_text_list = nltk.sent_tokenize(final_overview_text)
                 final_overview_text = " ".join(final_overview_text_list[:-1])
-            final_overview_text = "<br>".join(map(lambda x : x.capitalize(), sent_tokenize(final_overview_text)))
+            all_data = map(lambda x : x.capitalize(), sent_tokenize(final_overview_text))
+            temp_list = []
+
+            for ind, data in enumerate(all_data):
+                if data:
+                    if ind == 0: temp_list.append(data)
+                    else:
+                        try:
+                            pos_chunks = nltk.pos_tag(data.strip().lower().split(" ")[:1])
+                            if pos_chunks and pos_chunks[0][1] in ["NN", "NNP"]:
+                                final_overview_text_filtered_list.append(deepcopy(" ".join(temp_list)))
+                                temp_list = [data]
+                            else:
+                                temp_list.append(data)
+                        except Exception as er1:
+                            print "Exception in Chunks creater", er1
+            
+            # final_overview_text = "<br>".join()
+
         except Exception as e:
             print "\n Error in final cleaner :", traceback.format_exc()
-        return final_overview_text
+        return final_overview_text_filtered_list
 
     def topSortedMaximumPhrase(self, merged_extracted_overview ):
         try:

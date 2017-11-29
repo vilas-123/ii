@@ -373,8 +373,14 @@ class LsiWmd(Helper, Model):
             data = json.loads(query.data)
             query = data["query"]
             company = ""
-            if "company" in data: company = data["company"]
-            elif "company_data" in data and data["company_data"] and "company_name" in data["company_data"][0] : company = data["company_data"][0]["company_name"]
+            if "company" in data:
+                company = data["company"]
+            elif "company_data" in data and data["company_data"] and "company_name" in data["company_data"][0] and "id" in data["company_data"][0] :
+                company = data["company_data"][0]["company_name"]
+                company_id = data["company_data"][0]["id"]
+                data["company_id"] = company_id
+            if not query and company:
+                query = company
             print "QUERY : ", query, "*"*8 ,"COMPANY : ", company
             q_company = nltk.word_tokenize(company.lower())
             query_tokens = nltk.word_tokenize(query)
@@ -516,7 +522,11 @@ class LsiWmd(Helper, Model):
             self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data), background = True)
         elif channel in ["ui"]:
             print "DATA SENT TO UI"
-            socketIO.emit("platform_sharepont", data)   #need to add this in config and its functionality in app.js
+            temp = {}
+            temp["company_id"] = data["company_id"]
+            temp["data"] = data["response_text"]
+            temp["sId"] = data["socket_id"]
+            socketIO.emit("platform_sharepont", temp)   #need to add this in config and its functionality in app.js
 
 if __name__ == '__main__':
     lsi_wmd_obj = LsiWmd()

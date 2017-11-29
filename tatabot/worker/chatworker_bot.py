@@ -111,6 +111,8 @@ class TataChatClass(object):
                         print "MAPPED QUERY :: ",mapped_query
                         json_data["selection_type"] = "proactive_question"
                         json_data["query"] = mapped_query
+                if redis_data["company_suggestion_asked"]:
+                    json_data["flag"] = "btn"
             elif redis_data["ask_classifier_label"] and str(json_data["query"]).lower().startswith("c_"):
                     last_query_id =  int(str(query_id).split("_")[-1])-1
                     mapped_query = self.operateOnSkypeRedis(user_id,last_query_id,"classifier",str(json_data["query"]).lower())
@@ -146,7 +148,6 @@ class TataChatClass(object):
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             print "Session id: ", session_id
             print "Query: ", user_query
-
             if channel in ["sfb_online"]:
                 try:
                     json_data = self.explicityForSkype(json_data,redis_data)
@@ -198,7 +199,7 @@ class TataChatClass(object):
                 query_id = redis_data["query_context_id"]
                 redis_data = self.common_scripts.resetCompanyContext(redis_data)
                 redis_data["company_suggestion_asked"] = False
-                try:
+                if json_data.get("flag","") == "btn":
                     if channel in ["sfb_online"]:
                         selected_company = filter(lambda x:x[0] == int(json_data["query"].strip()), enumerate(redis_data["searched_company"]))
                         if selected_company: redis_data["company_dict"] = [selected_company[0][1]]
@@ -213,7 +214,7 @@ class TataChatClass(object):
                         # redis_data["asked_company"] = False
                     else:
                         redis_data["classifier_user_query"] = redis_data["query_context"]
-                except:
+                else:
                     redis_data["query_context"] = json_data["query"]
                     user_query = redis_data["query_context"]
                     query_id = redis_data["query_context_id"]
@@ -223,7 +224,7 @@ class TataChatClass(object):
                 if redis_data["company_dict"]:
                     company_name = redis_data["company_dict"][0]["company_name"]
                     redis_data["company_name"] = company_name
-                    self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], company_name, True)
+                    self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], redis_data["company_dict"][0], True)
             elif redis_data["asked_city_comp_question"]:
                 call_crore_extraction = True
                 if json_data.get("flag","") == "radio":

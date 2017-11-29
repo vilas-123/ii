@@ -17,7 +17,6 @@ class UrlValidator(object):
 
         with open("./extract_company_name/abbrev.json", "r") as comp_file:
             self.dict_comp = json.load(comp_file)
-
         self.proxy_dict = GetProxyClass().getProxy()
         self.key_list_all_check = ["consulting", "it strategy","Target", "acquires",
                                   "announced", "growth","","trending","transformation","innovation","Focus",
@@ -115,7 +114,6 @@ class UrlValidator(object):
                         output_dict[each] = link_dict[each]
 
             if output_dict: output_dict = self.keyWordChecker(output_dict)
-
             if not abbr_name and not output_dict:
                 print "from stripped name\n\n"
                 stripped_dict = {}
@@ -128,16 +126,14 @@ class UrlValidator(object):
                         stripped_dict[key] = link_dict[key]
 
                 if stripped_dict: output_dict = self.keyWordChecker(stripped_dict)
-
             if not stripped_dict:
                 print "from company split check\n\n"
                 split_names = self.cleaner(company).split()
                 for key, value_details in link_dict.items():
                     check_each = key.split("/")[0]
                     check_each = self.cleaner(check_each)
-                    if filter(lambda x: " " + x + " " in " " + check_each + " ", split_names):
+                    if filter(lambda x: " " + x + " " in " " + check_each + " ", split_names[:1]):
                         output_dict[key] = link_dict[key]
-
                 if output_dict: output_dict = self.keyWordChecker(output_dict)
 
             print "\nafter intitialFilterLinks:------>>\n"

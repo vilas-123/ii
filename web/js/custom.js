@@ -351,7 +351,7 @@ create_sharepoint_list(data234);
         });
       var tabLength = ar.length;
 
-      if(tabLength == 0 || tabLength == 9){
+      if(tabLength == 0 || tabLength == 10){
 
           var source = window.location.href;
           var link = $(this).attr('href');
@@ -367,7 +367,6 @@ create_sharepoint_list(data234);
         "selected_tab_list":ar
         }
         //console.log(data);
-
          socket.emit("get_selected_ppt_platform", data);
       }
 
@@ -523,6 +522,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
 
 /************* for feedback like dislike of sharepoint*/
 $(document).on('click','.like-btn1 a',function(e){
+  console.log("like clicked")
         e.preventDefault();
         resetAttributes();
         $('#feedback_text').val('');
@@ -541,12 +541,12 @@ $(document).on('click','.like-btn1 a',function(e){
         if($(this).attr('data-type')){
               $('#feedback_text').attr('data-type',$(this).attr('data-type'));
         }
-        if($(this).attr('data-qid')){
-              $('#feedback_text').attr('data-qid',$(this).attr('data-qid'));
-        }
-        if($(this).attr('data-query')){
-              $('#feedback_text').attr('data-query',$(this).attr('data-query'));
-        }
+        // if($(this).attr('data-qid')){
+        //       $('#feedback_text').attr('data-qid',$(this).attr('data-qid'));
+        // }
+        // if($(this).attr('data-query')){
+        //       $('#feedback_text').attr('data-query',$(this).attr('data-query'));
+        // }
         if($(this).attr('data-companyid')){
               $('#feedback_text').attr('data-companyid',$(this).attr('data-companyid'));
         }
@@ -620,6 +620,7 @@ $(document).on('click','.like-btn1 a',function(e){
             if (checkObject(data)) {
                 if (feedback_val) {
                     socket.emit('get_tab_feedback',data);
+                    console.log("++++fedbackData1", data);
                     $('.alert-success').fadeIn("slow");
                 }
 
@@ -678,6 +679,7 @@ $(document).on('click','.like-btn1 a',function(e){
                             data["remote_ip"] = remote_ip;
                             data["timestamp"] = tm_stamp;
                             socket.emit('get_feedback_new',data);
+                            console.log("++++feedbackData", data);
                             $('.alert-success').fadeIn("slow");
                             $(this).prop("disabled",true);
                             setTimeout(function(){

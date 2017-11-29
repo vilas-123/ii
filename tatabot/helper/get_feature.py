@@ -951,7 +951,7 @@ def overviewResp( company, word, word_resp):
             "The employees strength of the  "+company+" is "+ word_resp,
             "Total strength of the  "+company+" employees is "+ word_resp,
             "Total number of employees in "+company+" are "+ word_resp,
-            "Employees strengh of the "+company+" is "+ word_resp,
+            "Employees strength of the "+company+" is "+ word_resp,
             "Total number of employees in the "+company+" are "+ word_resp,
             word_resp+" is the employee strength of the "+company,
             company+" has "+ word_resp+" number of employees"

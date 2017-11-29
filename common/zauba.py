@@ -13,7 +13,7 @@ from pymongo import MongoClient
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class companySearchResultsZauba():
-    
+
     def __init__ (self):
         self.company_list = []
         self.proxy_dict = GetProxyClass().getProxy()
@@ -29,19 +29,19 @@ class companySearchResultsZauba():
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["zauba_login"]), self.dataCrawler)
         self.telegram_alarm = TelegramAlarm()
-        
+
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.config["zauba_login"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
-        
+
+
     def dataCrawler(self, gjob, gdata):
-        
+
         '''Extracting list of companies and their site links for the given company name'''
         data = json.loads(gdata.data)
         search_list = deepcopy(data["results"])
         company_name_list = data["company_name"]
-        
+        print "\ncompany_list: ", company_name_list
         try:
             search_list = self.mongoCompanyNameSearch(company_name_list)
             if not search_list:
@@ -50,8 +50,10 @@ class companySearchResultsZauba():
                     request = requests.get(url, proxies = self.proxy_dict)
                     soup = BeautifulSoup(request.content,'lxml')
                     table_data = soup.find("table",{"id":"results"})
-                    table_rows = table_data.findAll("tr")
                     link_list = []
+                    table_rows = []
+                    if table_data:
+                        table_rows = table_data.findAll("tr")
                     for each_row in table_rows[1:]:
                         company_dict = {}
                         comp_name = each_row.findAll("h5")
@@ -75,16 +77,16 @@ class companySearchResultsZauba():
         except Exception, e:
             print '\n Error in crawling the company name search', traceback.format_exc()
             self.telegramAlert(e)
-            
+
         data["search_resources"]["zauba"] = search_list
         # print json.dumps(search_list, indent=4)
         # print len(search_list)
         print "Data sent"
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
-        
+
         return json.dumps({})
-        
-        
+
+
     def searchResult(self, result, company_name):
         output = []
         for each in result:
@@ -103,7 +105,7 @@ class companySearchResultsZauba():
             details["search_term"] = company_name
             output.append(details)
         return output
-        
+
     def mongoCompanyNameSearch(self, company_list):
         site_link_list = []
         search_list = []

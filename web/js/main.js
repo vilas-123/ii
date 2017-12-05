@@ -1405,6 +1405,7 @@ function clearData(){
     $("#country_pie").html('');
     $("#geographical_presence_graph").html('');
     $("#client_table").html('');
+    $("#sharepoint_doc_list").html('');
     $(".class_sec1").html('');
     $(".class_sec2").html('');
     $(".class_sec3").html('');
@@ -1415,6 +1416,7 @@ function clearData(){
     $(".class_sec8").html('');
     $(".class_sec9").html('');
     $(".class_sec10").html('');
+    $(".class_sec11").html('');
     $('.selectCompContainer').html('');
     $('.company').attr('data-attr' , '');
     $(".dwnld-btn").hide();
@@ -1429,6 +1431,7 @@ function clearData(){
     $('#sec9').removeClass('active');
 
     $('#sec10').removeClass('active');
+    $('#sec11').removeClass('active');
 
     var checkboxContainer = $(".tabs_checkbox");
 
@@ -1439,7 +1442,7 @@ function clearData(){
     $('.swot-sec-overlay').removeClass('animated zoomIn');
     $('.swot-sec-overlay').addClass('animated zoomOut');
 
-    var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations", "vendor"];
+    var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations", "vendor", "sharepoint"];
     for(var row in ar){
         $('#'+ar[row]).addClass('disabled');
         $('#'+ar[row]).removeClass('active');

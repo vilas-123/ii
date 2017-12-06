@@ -1414,7 +1414,7 @@ def personQueries(result_json, redis_data, user_query, session_id,addition_needs
         comp_data = redis_data["company_dict"][0]
         people_json = deepcopy(result_json)
         new_people_json , dept_wise_people_json = getFlattenDict(result_json)
-
+        contact_list_flag = False
         # for dept,emp in result_json.items():
         #     dept_emp = result_json[dept]
         #     if isinstance(dept_emp, dict):
@@ -1462,8 +1462,6 @@ def personQueries(result_json, redis_data, user_query, session_id,addition_needs
 
             else:
                 dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
-
-                contact_list_flag = False
                 if filter(lambda x:x in user_query.lower(), contact_list_wise ):
                     contact_list_flag = True
 

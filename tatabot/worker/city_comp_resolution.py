@@ -80,7 +80,9 @@ class CityCompResolution(object):
                     if big_comp_found:
                         if query.strip().lower() not in self.big_cities:
                             data_dict = {"query" : "Not Available","company" : 1,"name" : query.strip().lower(),"city" : 0}
-                            self.city_comp_collection.insert(data_dict)
+                            cursor = self.city_comp_collection.find({"name":query.strip().lower()})
+                            if not cursor.count():
+                                self.city_comp_collection.insert(data_dict)
                             self.city_resolved_as_companies.append(query.strip().lower())
                         break
                 if not big_comp_found:
@@ -104,7 +106,9 @@ class CityCompResolution(object):
                 pre_index = query.split().index(each) - 1
                 if pre_index in range(len(spacy_query)) and str(spacy_query[pre_index].dep_) == "prep":
                     data_dict = {"query" : query.strip().lower(),"company" : 0,"name" : each ,"city" : 1}
-                    self.city_comp_collection.insert(data_dict)
+                    cursor = self.city_comp_collection.find({"name":query.strip().lower()})
+                    if not cursor.count():
+                        self.city_comp_collection.insert(data_dict)
                     self.city_resolved_as_companies.append(each)
                     to_remove_keys.append(each)
         print "Removing city names with preposition: ", to_remove_keys

@@ -74,9 +74,11 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             query = query.replace("@sharepoint","").strip()
             query = re.sub(r"\s+", " ", query)
             # doc = self.nlp(unicode(query))
-            focus_word_dict = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query)}))
+            table_data  = [["text", "dep_", "head", "tag_", "pos_"]]
+            focus_word_dict = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query), "table_headings": table_data}))
             focus_word_dict = json.loads(focus_word_dict.result)
             focus_word_dict = focus_word_dict["output"]
+            focus_word_dict[0] = ["Word", "Dep", "Head", "Pos", "Pos_t"]
             if focus_word_dict:
                 # self.display(doc)
                 table_data, focus_word = self.find_focus_words(focus_word_dict, query)
@@ -321,4 +323,4 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 if __name__ == '__main__':
     obj = CompanyIdentifier()
     while True:
-        obj.getCompany(raw_input("Query: "), "bot")
+        print obj.getCompany(raw_input("Query: "), "bot")

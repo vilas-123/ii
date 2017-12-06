@@ -12,26 +12,17 @@ from terminaltables import AsciiTable
 from nltk.stem import WordNetLemmatizer
 import gearman,pickle
 from pprint import pprint
-from tatabot.extractor.company_name_matcher import CompanyNameFinder
-from tatabot.extractor.focus_word import FocusWord
 
-class DepTree(FocusWord, CompanyNameFinder):
+class DepTree():
     def __init__(self):
         st = time.time()
         print "loading spacy..."
-        # with open("qa_accenture.json") as fqa:
-        #     self.qa_json = json.load(fqa)
-        super(DepTree, self).__init__()
         self.nlp = spacy.load('en_md', entity=False, matcher=False)
         self.gm_worker = gearman.GearmanWorker(['localhost:4730'])
         self.gm_worker.register_task(str("tata_spacy_worker"), self.run)
-
         self.generator = [ "ancestors", "children", "conjuncts", "lefts", "rights", "subtree", ]
-
         self.function = ["check_flag", "is_ancestor", "is_ancestor_of", "nbor", "similarity" ]
-
         self.spacy_obj = ["vocab"]
-        self.stopwords = set(stopwords.words('english'))
         self.variable = ["cluster", "dep", "dep_", "doc", "ent_id", "ent_id_", "ent_iob", "ent_type", "ent_type_",
         "has_vector", "head", "i", "idx", "is_alpha", "is_ascii", "is_bracket", "is_digit", "is_left_punct", "is_lower",
         "is_oov", "is_punct", "is_quote", "is_right_punct", "is_space", "is_stop", "is_title", "lang", "lang_",
@@ -41,7 +32,7 @@ class DepTree(FocusWord, CompanyNameFinder):
         "text_with_ws", "vector", "vector_norm", "whitespace_"]
         print "loading complete ..."
         print ">>>",time.time() - st
-        
+
     def to_nltk_tree(self, node):
         return Tree(node.orth_, [self.to_nltk_tree(child) for child in node.children])
 
@@ -74,10 +65,10 @@ class DepTree(FocusWord, CompanyNameFinder):
             query = json_data["query"]
             query = re.sub(r"\s+", " ", query)
             doc = self.nlp(unicode(query))
-            # table_data = json_data["table_headings"]
-            table_data = self.get_words(doc, query)
+            table_data = json_data["table_headings"]
+            table_data = self.get_words(doc, query, table_data)
             data_to_send = {"output" : table_data}
-            
+
         except Exception as e:
             print "\n Error in run : ", traceback.format_exc()
         print "call returned"
@@ -100,47 +91,46 @@ class DepTree(FocusWord, CompanyNameFinder):
             print "\n Error in getVariableValue : ", traceback.format_exc(), e
         return value
 
-    def get_words(self, doc, sent):
-        org_query = sent
-        print "query", sent
-        parse = dict()
-        parse["sent"] = sent
-        parse["parse"] = []
-
-        table_data = [["Word", "Dep", "Head", "Pos", "Pos_t"]]
-        for w in doc:
-            # print dir(w)
-            parse_list = [str(w), str(w.dep_), str(w.head), str(w.tag_), str(w.pos_)]
-            table_data.append(parse_list)
-
-        # table_data, focus_word = self.find_focus_words(table_data, org_query)
-        table = AsciiTable(table_data)
-        print table.table.decode('utf-8')
-        print ("-+- " * 50) + "\n"
-        # return focus_word
-        return table_data
-    
-    # def get_words(self, doc, sent, table_headings):
-    #     try:
-    #         print "query", sent
-    #         parse = dict()
-    #         parse["sent"] = sent
-    #         parse["parse"] = []
-    #         table_data = table_headings
-    # 
-    #         for index, w in enumerate(doc):
-    #             parse_list = []
-    #             for heading in table_headings[0]:
-    #                 if heading in self.variable:
-    #                     parse_list.append(str(self.getVariableValue(w, heading)))
-    #             table_data.append(parse_list)
-    #         self.displayTable(table_data)
-    #     except Exception as e:
-    #         print "\n error in get_words : ", traceback.format_exc(), e
+    # def get_words(self, doc, sent):
+    #     org_query = sent
+    #     print "query", sent
+    #     parse = dict()
+    #     parse["sent"] = sent
+    #     parse["parse"] = []
+    #
+    #     table_data = [["Word", "Dep", "Head", "Pos", "Pos_t"]]
+    #     for w in doc:
+    #         # print dir(w)
+    #         parse_list = [str(w), str(w.dep_), str(w.head), str(w.tag_), str(w.pos_)]
+    #         table_data.append(parse_list)
+    #
+    #     # table_data, focus_word = self.find_focus_words(table_data, org_query)
+    #     table = AsciiTable(table_data)
+    #     print table.table.decode('utf-8')
+    #     print ("-+- " * 50) + "\n"
+    #     # return focus_word
     #     return table_data
+
+    def get_words(self, doc, sent, table_headings):
+        try:
+            print "query", sent
+            parse = dict()
+            parse["sent"] = sent
+            parse["parse"] = []
+            table_data = table_headings
+
+            for index, w in enumerate(doc):
+                parse_list = []
+                for heading in table_headings[0]:
+                    if heading in self.variable:
+                        parse_list.append(str(self.getVariableValue(w, heading)))
+                table_data.append(parse_list)
+            self.displayTable(table_data)
+        except Exception as e:
+            print "\n error in get_words : ", traceback.format_exc(), e
+        return table_data
 
 if __name__ == '__main__':
     ch = DepTree()
     print "waiting ..."
     ch.gm_worker.work()
-    

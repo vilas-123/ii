@@ -58,28 +58,34 @@ var remote_ip = "default-user";
 
 
 function sharePointFeedback(feedback_val){
-    var choice = $('#feedback_text').attr('data-choice');
-    //var QId = $('#feedback_text').attr('data-qid');
-    //var query = $('#feedback_text').attr('data-query');
+    var choice = $('#feedback_text').attr('data-link');
+    //var Id = $('#feedback_text').attr('data-qid');
+    var query = $('#search_bar').val();
     var hyper_link = $('#feedback_text').attr('data-link');
+    var tabName = $('#feedback_text').attr('data-value');
     //var pptx = $('#feedback_text').attr('data_file');
     var source_name = $('#source_url').val();
     var company_name = $('#search_bar').attr('data-com_name');
     var company_id = $('#search_bar').attr('data-com_id');
+    var key_points = $('#key_points').val();
     console.log("---------------",feedback_text)
    if (choice && hyper_link){
       var data = {  "user_id":"",
                     // "query_id": QId,
-                    // "query": query,
+                    "query": query,
                     "hyper_link": hyper_link,
-                    "source_name": source_name,
+                    "source": source_name,
+                    "source_name": "sharepoint",
                     "downvote": "0",
-                    // "id": pptx,
+                    "id": hyper_link,
                     "sentiment":choice ,
                     "upvote": "0",
                     "feedback_text": feedback_val,
                     "net_result" : "0",
+                    "tab_name": tabName,
                     "company_name" : company_name,
+                    "key_name" : "sharepoint",
+                    "key_points" : key_points,
                     "company_id" : company_id}      
 
 

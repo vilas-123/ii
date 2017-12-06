@@ -170,7 +170,8 @@ function create_sharepoint_list(data){
         // html += '<div data-toggle="modal" data-target="#sharepoint_doc_preview" class="doc_iframe_open">'+data[row][1]+'</div>';
         html += data[row][1];
         html += '<br/><a href="'+data[row][2]+'" download class="doc_download"><i class="fa fa-download" aria-hidden="true"></i></a>'
-        html += '<div class="like-btn1" style="float:right; padding: 5px;"><a href="" class="up-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></li>';
+        //html += '<div class="like-btn1" style="float:right; padding: 5px;"><a href="" data-value="sharepoint" class="up-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" data-value="sharepoint" class="down-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></li>';
+        html += '</li>';
     }
 
     $('#sharepoint_doc_list').html(html);
@@ -220,41 +221,41 @@ $(document).on("click", ".iframe_open", function(){
         trigger : 'hover'
       });
 
-      var data234 = [
-                 [
-                   '9 Aug 2016 : Oracle and',
-                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
-                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
-                 ],
-                  [
-                   '10 Aug 2016 : Oracle and',
-                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
-                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
-                 ],
-                  [
-                   '11 Aug 2016 : Oracle and',
-                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
-                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
-                 ],
-                 [
-                   '9 Aug 2016 : Oracle and',
-                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
-                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
-                 ],
-                  [
-                   '10 Aug 2016 : Oracle and',
-                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
-                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
-                 ],
-                  [
-                   '11 Aug 2016 : Oracle and',
-                   '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
-                   'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
-                 ]
-];
+//       var data234 = [
+//                  [
+//                    '9 Aug 2016 : Oracle and',
+//                    '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+//                    'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+//                  ],
+//                   [
+//                    '10 Aug 2016 : Oracle and',
+//                    '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+//                    'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+//                  ],
+//                   [
+//                    '11 Aug 2016 : Oracle and',
+//                    '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+//                    'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+//                  ],
+//                  [
+//                    '9 Aug 2016 : Oracle and',
+//                    '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+//                    'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+//                  ],
+//                   [
+//                    '10 Aug 2016 : Oracle and',
+//                    '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+//                    'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+//                  ],
+//                   [
+//                    '11 Aug 2016 : Oracle and',
+//                    '<a href="javascript:void(0)" class="iframe_open" data_type="normal"data_file="test_pdf_files/CMO Club Summit_Oracle_Sylvia Jensen.pdf#page=2">CMO Club Summit_Oracle_Sylvia Jensen.docx</a>',
+//                    'https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Executive%20Profiles%20FY%2016%20and%20FY%2015/FY17%20Deliverables/CMO%20Club%20Summit_Oracle_Sylvia%20Jensen.docx'
+//                  ]
+// ];
 
 
-create_sharepoint_list(data234);
+//create_sharepoint_list(data234);
 
 
 
@@ -538,6 +539,9 @@ $(document).on('click','.like-btn1 a',function(e){
         if($(this).attr('data-key')){
             $('#feedback_text').attr('data-key',$(this).attr('data-key'));
         }
+        if($(this).attr('data-value')){
+            $('#feedback_text').attr('data-value',$(this).attr('data-value'));
+        }
         if($(this).attr('data-type')){
               $('#feedback_text').attr('data-type',$(this).attr('data-type'));
         }
@@ -558,7 +562,7 @@ $(document).on('click','.like-btn1 a',function(e){
         var sec = $(this).attr('data-value');
         $('#feedback_text').attr('data-link',hyper_link);
         $('#feedback_text').attr('data_file',pptx);
-        $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
+        $('.modal-title').text('Sharepoint Feedback').css('text-transform','capitalize');
     });
 
 

@@ -568,7 +568,7 @@ socket.on("tata_sharepoint_to_platform", function(tata_sharepoint){
           enableTabs('sharepoint','sec11', true);
       }
     }else{
-        enableTabs('sharepoint','sec11', false);
+        //enableTabs('sharepoint','sec11', false);
         //tabFeedbackBtn("overview", false)
     }
 

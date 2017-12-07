@@ -243,7 +243,7 @@ class TataChatProcessor(object):
                                 response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
                                 person_name = redis_data["person_name"]
                             else:
-                                response["response_text"] = callProfileFinderActive(redis_data, user_query, session_id)
+                                response["response_text"] = callProfileFinderActive(redis_data, user_query, session_id, channel)
                         elif redis_data["classification"]:
                             # redis_data = self.resetPersonContext(redis_data)
                             response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)

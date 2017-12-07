@@ -1414,7 +1414,7 @@ def personQueries(result_json, redis_data, user_query, session_id,addition_needs
         comp_data = redis_data["company_dict"][0]
         people_json = deepcopy(result_json)
         new_people_json , dept_wise_people_json = getFlattenDict(result_json)
-
+        contact_list_flag = False
         # for dept,emp in result_json.items():
         #     dept_emp = result_json[dept]
         #     if isinstance(dept_emp, dict):
@@ -1462,8 +1462,6 @@ def personQueries(result_json, redis_data, user_query, session_id,addition_needs
 
             else:
                 dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
-
-                contact_list_flag = False
                 if filter(lambda x:x in user_query.lower(), contact_list_wise ):
                     contact_list_flag = True
 
@@ -1518,7 +1516,7 @@ def personQueries(result_json, redis_data, user_query, session_id,addition_needs
                 if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [ each['fullName'].strip().lower() for each in new_people_json]:
                     redis_data['person_name'] = result_value['fullName'].strip().lower()
             elif person_name and company_name and session_id:
-                response_text = callProfileFinderActive(redis_data, user_query, session_id)
+                response_text = callProfileFinderActive(redis_data, user_query, session_id,channel)
             # else:
             #     response_text = "Sorry I couldnt find the information you wanted."
     except Exception as e:
@@ -1535,7 +1533,7 @@ def checkWho(query):
         return_flag = True
     return return_flag
 
-def callProfileFinderActive(redis_data, user_query, session_id):
+def callProfileFinderActive(redis_data, user_query, session_id,channel):
     print "inside callProfileFinderActive"
     response_text = ""
     try:
@@ -1550,7 +1548,7 @@ def callProfileFinderActive(redis_data, user_query, session_id):
             "start_crawling": False,
             "redis_data": redis_data,
             "company_id" : redis_data["company_dict"][0].get("id",""),
-            "channel": "SFB"
+            "channel": channel
         }
         person_info = redis_data["fetched_data"]["person_profile"]
         if not person_info:

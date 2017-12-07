@@ -534,7 +534,7 @@ class ProfileFinder(object):
             start_crawling_flag = data_dict["start_crawling"]
 
         if "channel" in data_dict and data_dict["channel"]:
-            if data_dict["channel"] == "SFB":
+            if data_dict["channel"] in ["SFB","sfb_online"]:
                 call_from_tatabot = True
 
         company_overview =  {}
@@ -758,19 +758,20 @@ class ProfileFinder(object):
                 ip = socket.gethostbyname(socket.gethostname())
             except:
                 print "socketError"
-            if ip in ["10.0.1.4", "127.0.1.1", "10.133.215.3"]:
+            #if ip in ["10.0.1.4", "127.0.1.1", "10.133.215.3"]:
+            if ip:
                 print "emitting to :",ip
                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                 # socketIO = SocketIO('52.163.95.175', 8054, transports=['websocket'])
                 socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO.disconnect()
                 del socketIO
-            else:
-                print "emitting to :",str(self.config['person_linkedin_ip'])
-                socketIO2 = SocketIO(str(self.config['person_linkedin_ip']), 8054, transports=['websocket'])
-                socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
-                socketIO2.disconnect()
-                del socketIO2
+            # else:
+            #     print "emitting to :",str(self.config['person_linkedin_ip'])
+            #     socketIO2 = SocketIO(str(self.config['person_linkedin_ip']), 8054, transports=['websocket'])
+            #     socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
+            #     socketIO2.disconnect()
+            #     del socketIO2
 
         if "background" in data_dict:
             output = { "data_info" : data_to_send, "company": company, "name" : name}

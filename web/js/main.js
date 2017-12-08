@@ -378,7 +378,10 @@ function setSource(sec, source){
                     if(key == "description"){
                         if(table_json.overview['summarized_description'] !== '' ){
 
-                            table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center" style="cursor: pointer;text-align: justify;" data-toggle="popover" title="'+heading_processor(key.toString())+'" data-content="'+table_json.overview[key]+'" >'+ table_json.overview['summarized_description'] + btn_html +'</td></tr>';
+                            // table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center" style="cursor: pointer;text-align: justify;" data-toggle="popover" title="'+heading_processor(key.toString())+'" data-content="'+table_json.overview[key]+'" >'+ table_json.overview['summarized_description'] + btn_html +'</td></tr>';
+                            table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center" style="text-align: justify;">'+ table_json.overview['summarized_description'] +' <a href="javascript:void(0);" data-toggle="modal" data-target="#description">read&nbsp;more...</a><br/>'+ btn_html +'</td></tr>';
+                            $('#whole_description').html(table_json.overview[key]);
+                            $('#descriptionTitle').html(heading_processor(key.toString()));
                         }
                         else{
                             table_html += '<tr><td><strong>'+ heading_processor(key.toString()) +'</strong></td><td class="text-center">'+ table_json.overview[key] + btn_html +'</td></tr>';
@@ -1431,6 +1434,8 @@ function clearLocalStorage(){
 
 function clearData(){
     $('#overview_table').html('');
+    $('#descriptionTitle').html('');
+    $('#whole_description').html('');
     $('#anual_financial').html('');
     $('#quarterly_financial').html('');
     $('#overlay_html').html('');

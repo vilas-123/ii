@@ -251,3 +251,70 @@ python get_peopledata.py
 
 
 
+
+
+
+
+-=-=-=-=-=-TATA_COMPANY_PIVOTAL_DATA-=-=-=-=-=-=-=
+db.getCollection('companyData').ensureIndex({"duns":1})
+db.getCollection('companyHierarchyData').ensureIndex({"duns":1})
+db.getCollection('companySearchData').ensureIndex({"duns":1})
+db.getCollection('spendData').ensureIndex({"duns":1})
+db.getCollection('vendorData').ensureIndex({"duns":1})
+
+
+-=-=-=-=-=-=-=-=-=-TATA_COMPNAME_RESOLUTION-=-=-=-=-=-=-
+db.getCollection('mca_companies_all').ensureIndex({"COMPANY_NAME":1})
+db.getCollection('tata_modified_companies').ensureIndex({"company_name":1})
+
+
+=-=-=-=-=-=-=-=TATA_COMM-=-=-=-=-=-=-=-=-=-=--
+db.getCollection('tata_people_profile').ensureIndex({"name":1})
+db.getCollection('tata_people_profile_blank').ensureIndex({"name":1})
+
+-=-=-=-=-=-=-=-TATA_COMPANY_DATA-=-=-=-=-=-=-=-=
+db.getCollection('agent3CompaniesMap').ensureIndex({"id":1})
+db.getCollection('agent3TrendingScores').ensureIndex({"id":1})
+db.getCollection('agent3employees').ensureIndex({"accounts":1, "id":1})
+db.getCollection('bloomberg_company_data').ensureIndex({"ticker":1, "country_code":1})
+db.getCollection('bloomberg_person_data').ensureIndex({"company_name":1, "name":1})
+db.getCollection('feedback_collection').ensureIndex({"company_id":1})
+db.getCollection('kable_finance_data').ensureIndex({"company_id":1})
+db.getCollection('person_ppt').ensureIndex({"company_id":1, "name":1})
+db.getCollection('ppt_company_list').ensureIndex({"company_id":1})
+db.getCollection('sharepoint_feedback').ensureIndex({"link":1, "pptx":1})
+db.getCollection('sharepoint_feedback_statistic').ensureIndex({"company_id":1})
+db.getCollection('tata_all_companies').ensureIndex({"company_name":1})
+db.getCollection('tata_all_companies_backup').ensureIndex({"company_name":1})
+db.getCollection('tata_billionaires_collection').ensureIndex({"name":1})
+db.getCollection('tata_calendar_comp_info').ensureIndex({"company_domian":1})
+db.getCollection('tata_calendar_credentials').ensureIndex({"email":1})
+db.getCollection('tata_comp_city_resolution').ensureIndex({"name":1})
+db.getCollection('tata_company_search').ensureIndex({"company_name":1})
+db.getCollection('tata_company_suggestion_collection').ensureIndex({"company":1})
+db.getCollection('tata_finance_collection').ensureIndex({"company_id":1})
+db.getCollection('tata_geographic_collection').ensureIndex({"company_id":1})
+db.getCollection('tata_ict_collection').ensureIndex({"company_id":1})
+db.getCollection('tata_ict_collection_copy').ensureIndex({"company_id":1})
+db.getCollection('tata_overview_collection').ensureIndex({"company_id":1})
+db.getCollection('tata_people_collection').ensureIndex({"company_id":1})
+db.getCollection('tata_people_name_collection').ensureIndex({"people_name":1})
+db.getCollection('tata_recent_development_collection').ensureIndex({"company_id":1})
+db.getCollection('tata_strategy_collection').ensureIndex({"company_id":1})
+db.getCollection('tata_swot_collection').ensureIndex({"company_id":1})
+db.getCollection('tata_vendor_collection').ensureIndex({"duns_id":1, "company_id":1})
+db.getCollection('yahoo_finance_data').ensureIndex({"company_id":1})
+
+
+
+
+
+
+
+
+
+
+
+
+
+

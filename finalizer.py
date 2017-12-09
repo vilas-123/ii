@@ -233,7 +233,6 @@ class Finalizer(object):
         kable_iv = vascodafrog(kable_iv, input_list, type_value = "discover")
         kable_iv = vascodafrog(kable_iv, data_pivot, type_value = "pivotal")
 
-        kable_iv = self.mergeOtherSources(kable_iv, json_data["search_resources"], ["kable", "iv", "discover", "pivotal"], query)
         for each_index in range(len(kable_iv)):
             if "search_term" not in kable_iv[each_index]:
                 kable_iv[each_index]["search_term"] = query
@@ -243,6 +242,9 @@ class Finalizer(object):
                 elif "name" in kable_iv[each_index]:
                     kable_iv[each_index]["stripped_name"] = kable_iv[each_index]["name"]
                     kable_iv[each_index]["company_name"] = kable_iv[each_index]["name"]
+
+        kable_iv = self.mergeOtherSources(kable_iv, json_data["search_resources"], ["kable", "iv", "discover", "pivotal"], query)
+
         tmp_1 = filter(lambda each: bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)) , kable_iv)
         tmp_2 = filter(lambda each:not bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)), kable_iv)
         tmp_3, tmp_4 = [],[]

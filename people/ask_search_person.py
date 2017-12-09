@@ -20,7 +20,7 @@ class GetAskData():
         self.ask_session = requests.session()
         self.cleaner_obj = Cleaner()
         self.awards_focus_obj = FocusWord()
-        self.triplet_obj = TripletDataMaker()
+        # self.triplet_obj = TripletDataMaker()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("common/worker_name.config","r") as config_file:

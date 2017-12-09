@@ -766,7 +766,7 @@ class ProfileFinder(object):
                     if "update_profile" in data_to_send:
                         del data_to_send["update_profile"]
                     self.mongo_obj.insert(data_to_send)
-                    print "Total Time ==> " st - time.time()
+                    print "Total Time ==> ", st - time.time()
                     # with open("linkedin_testing/{0}|{1}.json".format(name.strip().lower().replace(" ","_"), company.strip().lower().replace(" ","_") ), "w")  as f:
                     #     json.dump(data_to_send,f,indent=4)
                 else:

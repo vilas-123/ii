@@ -1,5 +1,6 @@
 from people.focus_word_awards import FocusWord
 # from people.triplet.maker import TripletDataMaker
+from people.hobbies_exraction.getHobbies import HobbiesExtraction
 from nltk.tokenize import sent_tokenize
 from bs4 import BeautifulSoup, Comment
 from helper.cleaner import Cleaner
@@ -20,6 +21,7 @@ class GetAskData():
         self.ask_session = requests.session()
         self.cleaner_obj = Cleaner()
         self.awards_focus_obj = FocusWord()
+        self.hobbies_obj = HobbiesExtraction()
         # self.triplet_obj = TripletDataMaker()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -30,14 +32,14 @@ class GetAskData():
 
     def getSearchData(self, name,company, user_info):
         link_dict = self.getLinks(name,company)
-        # with open("person_profile/with_wiki/Katrina_Klier|Accenture.json") as f:
-        #     link_dict = json.load(f)
         try:
             if "news_blog" in link_dict and link_dict["news_blog"]:
                 link_dict["news_blog"] = self.getData(name,company, link_dict["news_blog"])
-                user_info = self.extractAwards(name, link_dict["news_blog"], user_info)
+                print "Fetching Data from ASK completed...!!"
+                person_sents = self.extract_personal_sents(name, link_dict["news_blog"])
+                user_info = self.extractAwards(person_sents, user_info)
                 # user_info["triplets"] = self.triplet_obj.main_other(name, company, link_dict["news_blog"])
-                # user_info["hobbies"] = self.getHobbiesInterests(name, company, link_dict["news_blog"])
+                user_info["hobbies"] = self.hobbies_obj.getHobbies(person_sents)
 
             user_info["info"]["ask_search_data"] = deepcopy(link_dict)
             if "wikipedia" in link_dict and link_dict["wikipedia"]:
@@ -48,25 +50,24 @@ class GetAskData():
             print "Error in getSearchData:\n", traceback.format_exc()
         return user_info
 
-    # def getHobbiesInterests(self, news_blog_links, user_info):
-    #     data_list = list(itertools.chain.from_iterable(map(lambda x:x['data'],news_blog_links)))
-    #     data_list = list(itertools.chain.from_iterable(map(lambda x: x.values(),data_list)))
-    #     data_list = list(itertools.chain.from_iterable(map(lambda x: sent_tokenize(x),data_list)))
-    #     data_list = filter(lambda x: self.sentenceBasedOnPerson(x,person_name) and self.filterHobbiesSentence(x), data_list)
-    #     import pdb; pdb.set_trace()
+    def extract_personal_sents(self,person_name, news_blog):
+        cleaned_person_name = person_name.lower().strip().replace("\'s", " ")
+        cleaned_person_name = re.sub("\s+", " ", cleaned_person_name)
+        try:
+            data_list = list(itertools.chain.from_iterable(map(lambda x: x['data'], news_blog)))
+            data_list = list(itertools.chain.from_iterable(map(lambda x: x.values(), data_list)))
+            data_list = list(itertools.chain.from_iterable(map(lambda x: sent_tokenize(x), data_list)))
+            data_list = filter(lambda x: self.sentence_based_person(x, person_name), data_list)
+        except Exception as e:
+            print "Error in extract_personal_sents:\n", traceback.format_exc()
+        return data_list
 
-    def extractAwards(self, person_name,news_blog_links, user_info):
+    def extractAwards(self, person_sents, user_info):
         print "Extracting awards from ask_search_data"
         awards = deepcopy(user_info["info"]["honors"])
         try:
-            cleaned_person_name = person_name.lower().strip().replace("\'s", " ")
-            cleaned_person_name = re.sub("\s+", " ", cleaned_person_name)
-            data_list = list(itertools.chain.from_iterable(map(lambda x:x['data'],news_blog_links)))
-            data_list = list(itertools.chain.from_iterable(map(lambda x: x.values(),data_list)))
-            data_list = list(itertools.chain.from_iterable(map(lambda x: sent_tokenize(x),data_list)))
-            data_list = filter(lambda x: self.sentenceBasedOnPerson(x,person_name), data_list)
             new_awards = []
-            for query in data_list:
+            for query in person_sents:
                 table_data  = [["text", "dep_", "head", "tag_", "i"]]
                 gjob = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query), "table_headings": table_data}))
                 gdata = json.loads(gjob.result)
@@ -74,6 +75,7 @@ class GetAskData():
                 table_data[0] = ["Word", "Dep", "Head", "Pos", "WordIndex"]
                 awards_result = self.awards_focus_obj.find_focus_words(table_data)
                 award_name_list = list(set(map(lambda x:x.lower(),awards_result.get("awards",[]))))
+                award_name_list = [i for i in award_name_list if i not in ["award","awards"]]
                 if award_name_list:
                     year = awards_result["year"]
                     year = year if year.isdigit() and int(year)> 1950 and int(year) <= self.current_year else ""
@@ -84,7 +86,7 @@ class GetAskData():
                 all_award_names = map(lambda x:x['title'].strip().lower(),awards)
                 for i in new_awards:
                     if i['title'].strip().lower() not in all_award_names:
-                        awards.append(new_awards)
+                        awards.append(i)
         except Exception as e:
             print "Error in extractAwards:\n", traceback.format_exc()
         user_info["info"]["honors"] = awards
@@ -282,8 +284,8 @@ class GetAskData():
                     wiki_data["infobox"] = self.cleanInfobox(data.get("infobox",{}))
                     wiki_data["wikidata"] = self.cleanWikiData(data.get("wikidata",{}))
                     wiki_data = self.mergeData(wiki_data)
-            except LookupError:
-                print "Wikipedia page is not valid"
+            except Exception as e:
+                print "Erron in getWikiData:\n", traceback.format_exc()
         if not any(map(lambda x: bool(wiki_data[x]), wiki_data)):
             wiki_data = {}
         return wiki_data
@@ -345,7 +347,7 @@ class GetAskData():
         # print "\n\n", json.dumps(data["infobox"],indent=4)
         return data
 
-    def sentenceBasedOnPerson(self, sentence, person_name):
+    def sentence_based_person(self, sentence, person_name):
         try:
             sentence = sentence.lower().strip().replace("\'s", " ")
             sentence = re.sub("\s+", " ", sentence)
@@ -383,12 +385,15 @@ if __name__ == '__main__':
 			"news":[],
 			"existing_customer": False,
 			"excel_info":{},
-			"linkedin_activity":[]
+			"linkedin_activity":[],
+            "wikidata":{}
 		}}
     #
-    # name = raw_input("\nName:  " )
-    # company = raw_input("Company:  ")
-    name = "Julie Woods Moss"
-    company = "Tata Communications"
-    res = obj.getSearchData(name,company,default_output)
-    with open("TEST.json","w") as f: json.dump(res,f,indent=4)
+    # while True:
+    #     name = raw_input("\nName:  " ).replace("_"," ")
+    #     company = raw_input("Company:  ").replace("_"," ")
+    #     # name = "Sauvik Banerjjee"
+    #     # company = "TataCLiQ"
+    #     res = obj.getSearchData(name,company,default_output)
+    #     print json.dumps(res,indent=4)
+    #     with open("TEST.json","w") as f: json.dump(res,f,indent=4)

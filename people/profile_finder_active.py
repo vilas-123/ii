@@ -556,7 +556,8 @@ class ProfileFinder(object):
                 "excel_info":{},
                 "linkedin_activity":[],
                 "personal_attributes":[],
-                "triplets":[]
+                "triplets":[],
+                "wikidata":{}
     		}
         print "inside getPerson... "
         data_dict = json.loads(job.data)

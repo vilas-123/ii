@@ -291,12 +291,13 @@ class PersonProfile(object):
         self.add_line(shapes,RGBColor(204,229,250),left,self.other_details_top,width,self.line)
 
     def other_detail_data(self,info):
-        list_dict = []   
+        list_dict = []
         personal_list = []
         personal_attributes = info.get('personal_attributes',list())
-        languages = info.get('languages',list())       
+        languages = info.get('languages',list())
         wikipedia = info.get('wikipedia',dict())
         wikipedia = wikipedia.get('infobox',dict())
+        hobbies = info.get('hobbies',list())
         if wikipedia :
             for k in ['birth_date','spouse','children','languages']:
                 txt = ''
@@ -308,33 +309,35 @@ class PersonProfile(object):
                     if data : txt = 'Languages : '+ data
                     if languages : txt = 'Languages : '+ ', '.join(languages)
                 if txt : personal_list.append(txt)
-        
+        if hobbies: personal_list.append('Hobbies : '+ ', '.join(hobbies))
         txt=''
         word_limit = 100
         for i in range(0,len(personal_list)):word_limit -= 10
         if personal_attributes:
              word_count = 0
              for each in personal_attributes:
-                if (word_count + len(each)) < word_limit and word_count < word_limit:                    
+                if (word_count + len(each)) < word_limit and word_count < word_limit:
                     word_count += len(each)
                     txt += each +', '
                 else : pass
-        if txt:            
+        if txt:
             txt = 'Personal Attributes : '+ txt
             personal_list.append(txt)
         if personal_list : list_dict.append({"key":'personal',"data" :personal_list,"total_word_count": len(' '.join(personal_list)),"no_of_line":len(personal_list)})
-        
+
         contact_dict = info.get('contact',dict())
         if contact_dict :
             social = list()
             twitter_list = contact_dict.get('twitter_id', list())
             linkedin = contact_dict.get('linkedin', "")
-            if twitter_list : social.append("Active on Twitter")
+            followers_count = info.get("twitter_details",{}).get("followers_count","")
+            twitter_msg = "Active on Twitter with " + followers_count + " followers" if followers_count else "Active on Twitter"
+            if twitter_list : social.append(twitter_msg)
             else : social.append("Not found on Twitter")
             if linkedin : social.append("Active on Linkedin")
             else : social.append("Not found on Linkedin")
-            if social : list_dict.append({"key":"social","data" : social,"total_word_count": len(' '.join(social)),"no_of_line":len(social)})    
-        
+            if social : list_dict.append({"key":"social","data" : social,"total_word_count": len(' '.join(social)),"no_of_line":len(social)})
+
         other_detail_list = ['skills','education','volunteer_experience','patents','honors','publications','membership','projects','certifications']
         i=0
         for detail_key in other_detail_list :
@@ -342,36 +345,36 @@ class PersonProfile(object):
             if data :
                 # if detail_key == 'education' : data = [item.get('degree',"") if not item.get('institute',"") else item.get('degree',"")+" from "+item.get('institute',"") for item in data if item.get('degree',"")]
                 if detail_key == 'education' : data = [item.get('degree',"")+" from "+ item.get('institute',"") if item.get('institute',"") and item.get('degree',"") else "Completed "+ item.get('degree',"") if not item.get('institute',"") else  "Attended "+ item.get('institute',"") for item in data if item.get('degree',"") or item.get('institute',"") ]
-                
+
                 if detail_key == 'volunteer_experience' : data = [item.get('position',"")+" in "+ item.get('company',"") if item.get('company',"") and item.get('position',"") else item.get('position',"") for item in data if item.get('position',"")]
-                
+
                 if detail_key == 'patents': data =[item.get('title',"") +" on "+ item.get('issue_date',"") if item.get('title',"") and item.get('issue_date',"") else item.get('title',"") for item in data if item.get('title',"")]
-                
+
                 if detail_key == 'honors': data = [str(unicode(item.get('title',""))) if not item.get('date',"") else str(unicode(item.get('title',"")))+" in "+str(unicode(item.get('date',""))) for item in data if item.get('title',"")]
 
                 if detail_key == 'publications': data = [item.get('title',"") if not item.get('publisher',"") else item.get('title',"")+" published in "+item.get('publisher',"") for item in data if item.get('title',"")]
-                                
+
                 if detail_key == 'membership': data = [item.get('company',"") if not item.get('position',"") else item.get('position',"")+" of "+item.get('company',"") for item in data if item.get('company',"")]
-                
+
                 if detail_key == 'projects': data =[item.get('title',"") +" on "+ item.get('issue_date',"") if item.get('title',"") and item.get('issue_date',"") else item.get('title',"") for item in data if item.get('title',"")]
-                
+
                 if detail_key == 'certifications': data =[item.get('title',"") +" on "+ item.get('issue_date',"") if item.get('title',"") and item.get('issue_date',"") else item.get('title',"") for item in data if item.get('title',"")]
 
                 if data : list_dict.append({"key":str(detail_key),"data" :data,"total_word_count": len(' '.join(data)),"no_of_line":len(data)})
-                                
+
                 i += 1
-                
+
         if contact_dict :
             contact = list()
             for key in ["website","mobile","phone","email"]:
                 value = [str(i) for i in contact_dict.get(key,[])]
                 if value : contact.append(key+" : "+', '.join(value))
-            if contact : list_dict.append({"key":"contact","data" : contact,"total_word_count": len(' '.join(contact)),"no_of_line":len(contact)})    
+            if contact : list_dict.append({"key":"contact","data" : contact,"total_word_count": len(' '.join(contact)),"no_of_line":len(contact)})
 
-           
+
         chunked_list=[]
         chunked_list_count = 0
-        if len(list_dict) > 6: 
+        if len(list_dict) > 6:
             while (chunked_list_count < len(list_dict)):
                 index = chunked_list_count
                 data = list_dict[index+1].get('data',[])
@@ -393,10 +396,10 @@ class PersonProfile(object):
              while (chunked_list_count < len(list_dict)):
                 chunked_list.append([list_dict[chunked_list_count]])
                 chunked_list_count +=1
-        
-        
-        if chunked_list : list_dict = chunked_list           
-        print(json.dumps(list_dict))        
+
+
+        if chunked_list : list_dict = chunked_list
+        print(json.dumps(list_dict))
         return list_dict
 
     def other_details_block(self,data):
@@ -431,7 +434,7 @@ class PersonProfile(object):
                     self.add_line(shapes,RGBColor(204,229,250),top_line_left + 2,top - 2,block_width - 5,(self.line - 0.1))
                     top_line_left += block_width
             if i in range(1,6) and i != 3 : left += block_width
-            
+
             box = shapes.add_textbox(Mm(left), Mm(top), Mm(block_width), Mm(block_height))
             for j in range(0,len(data[i])):
                 box_heading = data[i][j]['key'].upper()

@@ -2,7 +2,7 @@ import sys # sys.setdefaultencoding() does not exist, here!
 reload(sys) # Reload does the trick!
 sys.setdefaultencoding('UTF8')
 import numpy as np
-from annoy import AnnoyIndex
+# from annoy import AnnoyIndex
 from copy import deepcopy
 from pymongo import MongoClient
 from pattern.en import singularize
@@ -78,23 +78,23 @@ class Helper(object):
                 non_wmd_words.append(wrd)
         return filter_sent, non_wmd_words
 
-    def get_sent_vector(self, data):
-        f = 300
-        self.t = AnnoyIndex(f)
-        try:
-            for i in range(len(data)):
-                sum_sent = [0]*300
-                sent = data[i][0]
-                for word in sent:
-                    sum_sent += self.word2vec_data[word]
-                if len(sent):
-                    sum_sent = np.array(sum_sent)/len(sent)
-                self.t.add_item(i,sum_sent)
-        except:
-            print "\n ERROR IN ANNOYINDEX:: \n",traceback.format_exc()
-            # print 'ERRRRRRRORRRRRRRRRRRRR'
-            # print corpus_wmd[i], i
-        self.t.build(10)
+    # def get_sent_vector(self, data):
+    #     f = 300
+    #     self.t = AnnoyIndex(f)
+    #     try:
+    #         for i in range(len(data)):
+    #             sum_sent = [0]*300
+    #             sent = data[i][0]
+    #             for word in sent:
+    #                 sum_sent += self.word2vec_data[word]
+    #             if len(sent):
+    #                 sum_sent = np.array(sum_sent)/len(sent)
+    #             self.t.add_item(i,sum_sent)
+    #     except:
+    #         print "\n ERROR IN ANNOYINDEX:: \n",traceback.format_exc()
+    #         # print 'ERRRRRRRORRRRRRRRRRRRR'
+    #         # print corpus_wmd[i], i
+    #     self.t.build(10)
 
 
 class LsiWmd(Helper, Model):
@@ -110,7 +110,7 @@ class LsiWmd(Helper, Model):
         self.emb = self.make_emb_file()
         print len(self.emb)
         self.centroid_list_full = self.get_centroid_list(self.all_trained_data['full_data'])
-        self.get_sent_vector(self.all_trained_data["full_data"])
+        # self.get_sent_vector(self.all_trained_data["full_data"])
         self.debug = 0
         self.word_counter = dict(Counter(self.all_trained_data["word_corpus"]))
         print "\n\n self.word_counter :",len(self.word_counter)

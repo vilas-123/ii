@@ -17,13 +17,13 @@ class DepTree():
     def __init__(self):
         st = time.time()
         print "loading spacy..."
-        self.nlp = spacy.load('en_md', entity=False, matcher=False)
+        self.nlp = spacy.load('en_md')
         self.gm_worker = gearman.GearmanWorker(['localhost:4730'])
         self.gm_worker.register_task(str("tata_spacy_worker"), self.run)
         self.generator = [ "ancestors", "children", "conjuncts", "lefts", "rights", "subtree", ]
         self.function = ["check_flag", "is_ancestor", "is_ancestor_of", "nbor", "similarity" ]
         self.spacy_obj = ["vocab"]
-        self.variable = ["cluster", "dep", "dep_", "doc", "ent_id", "ent_id_", "ent_iob", "ent_type", "ent_type_",
+        self.variable = ["cluster", "dep", "dep_", "doc", "ent_id", "ent_id_", "ent_iob","ent_iob_","ent_type", "ent_type_",
         "has_vector", "head", "i", "idx", "is_alpha", "is_ascii", "is_bracket", "is_digit", "is_left_punct", "is_lower",
         "is_oov", "is_punct", "is_quote", "is_right_punct", "is_space", "is_stop", "is_title", "lang", "lang_",
         "left_edge", "lemma", "lemma_", "lex_id", "like_email", "like_num", "like_url", "lower", "lower_", "n_lefts",

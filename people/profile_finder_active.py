@@ -14,6 +14,7 @@ from helper.cleaner import Cleaner
 from people.get_linkedin import GetHandles
 # from people.linkedin import Linkedin
 from people.linkedin_requests import LinkedinRequests
+from people.ask_search_person import GetAskData
 from people.mongodb_query import DBQuery
 from people.bloomberg import Bloomberg
 from people.news import News
@@ -62,6 +63,7 @@ class ProfileFinder(object):
         self.news_obj = News()
         self.obj_twitter = Twitter()
         self.obj_twitter_search = TwitterSearch()
+        self.ask_search_obj = GetAskData()
         self.companies_dict = self.getCompaniesJSON()
         self.go_on_linkedin = True
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
@@ -374,6 +376,7 @@ class ProfileFinder(object):
 
     def mergeOldData(self, data_to_send, old_data):
         final_data = {}
+        ignore_keys_list = ["link","period","description","institute_logo","location","company_industry","company_logo","relationship","authority_logo","contributors","inventors","image_link","linkedin_link","num_likes","num_comments","num_shares"]
         outer_keys = old_data.keys()
         crawled_timestamp = old_data.get("crawled_timestamp",int(time.time()))
         if "info" in outer_keys:
@@ -397,8 +400,24 @@ class ProfileFinder(object):
                                     crawled_data[section][k].extend(db_data[section][k])
                                     crawled_data[section][k] = list(set(crawled_data[section][k]))
                                 elif isinstance(db_data[section][k][0], dict):
-                                    total_list = db_data[section][k] + crawled_data[section][k]
-                                    crawled_data[section][k] = OrderedDict((frozenset(item.items()),item) for item in total_list).values()
+                                    old_data_keys = db_data[section][k][0].keys()
+                                    for ignore_key in ignore_keys_list:
+                                        if ignore_key in old_data_keys: old_data_keys.remove(ignore_key)
+                                    to_compared_dicts = [{k:v for k,v in d.items() if k in old_data_keys} for d in crawled_data[section][k]]
+                                    newly_added_keys = []
+                                    if section in crawled_data and crawled_data[section] and k in crawled_data[section] and crawled_data[section][k]:
+                                        newly_added_keys = list(set(crawled_data[section][k][0].keys()) - set(old_data_keys))
+                                    for each_dict in db_data[section][k]:
+                                        for ignore_key in ignore_keys_list:each_dict.pop(ignore_key,None)
+                                        if each_dict not in to_compared_dicts:
+                                            each_dict.update({k:"" for k in newly_added_keys})
+                                            crawled_data[section][k].append(each_dict)
+                                    # crawled_data[section][k] = [d for d in crawled_data[section][k] if d not in to_remove_dicts]
+
+
+                                    # total_list = db_data[section][k] + crawled_data[section][k]
+                                    # crawled_data[section][k] = OrderedDict((frozenset(item.items()),item) for item in total_list).values()
+
                                     # db_info_list = map(lambda x:str(sorted(x.items())),db_data[section][k])
                                     # crawled_info_list = map(lambda x:str(sorted(x.items())),crawled_data[section][k])
                                     # for index,info in enumerate(db_info_list):
@@ -421,8 +440,20 @@ class ProfileFinder(object):
                             crawled_data[section].extend(db_data[section])
                             crawled_data[section] = list(set(crawled_data[section]))
                         elif isinstance(db_data[section][0], dict):
-                            total_list = db_data[section] + crawled_data[section]
-                            crawled_data[section] = OrderedDict((frozenset(item.items()),item) for item in total_list).values()
+                            old_data_keys = db_data[section][0].keys()
+                            for ignore_key in ignore_keys_list:
+                                if ignore_key in old_data_keys: old_data_keys.remove(ignore_key)
+                            to_compared_dicts = [{k:v for k,v in d.items() if k in old_data_keys} for d in crawled_data[section]]
+                            newly_added_keys = []
+                            if section in crawled_data and crawled_data[section] and k in crawled_data[section] and crawled_data[section]:
+                                newly_added_keys = list(set(crawled_data[section][0].keys()) - set(old_data_keys))
+                            for each_dict in db_data[section]:
+                                for ignore_key in ignore_keys_list:each_dict.pop(ignore_key,None)
+                                if each_dict not in to_compared_dicts:
+                                    each_dict.update({k:"" for k in newly_added_keys})
+                                    crawled_data[section].append(each_dict)
+                            # total_list = db_data[section] + crawled_data[section]
+                            # crawled_data[section] = OrderedDict((frozenset(item.items()),item) for item in total_list).values()
 
                             # db_info_list = map(lambda x:str(sorted(x.items())),db_data[section])
                             # crawled_info_list = map(lambda x:str(sorted(x.items())),crawled_data[section])
@@ -508,17 +539,26 @@ class ProfileFinder(object):
                 "contact":{"website" : [],"address_dict" : {"building":"","street" : "","locality":"","city" : "","state" : "","zip" : "","country" : ""},"mobile" : [],"twitter_id" : [],"linkedin" : "","phone" : [],"address" : "","email" : [],"fax": []},
                 "education":[],
                 "experience":[],
+                "volunteer_experience":[],
+                "certifications":[],
                 "skills" : [],
                 "twitter_details": {},
                 "membership":[],
                 "publications": [],
                 "honors":[],
+                "projects":[],
+                "languages":[],
+                "comments": {"received":[],"given":[]},
                 "interests":{"influencers":[],"companies":[],"groups":[],"schools":[]},
                 "company_overview": {},
                 "news":[],
                 "existing_customer": False,
-                "excel_info":{}
-            }
+                "excel_info":{},
+                "linkedin_activity":[],
+                "personal_attributes":[],
+                "triplets":[],
+                "wikidata":{}
+    		}
         print "inside getPerson... "
         data_dict = json.loads(job.data)
         company = ""
@@ -554,8 +594,11 @@ class ProfileFinder(object):
         current_timestamp = int(time.time())
         # print json.dumps(data_dict,indent=4)
         try:
+            st = 0
             self.csrfTokenCheck()
             if name and company and company_id:
+                st = time.time()
+
                 twitter_link = ""
                 link = ""
                 obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
@@ -648,8 +691,6 @@ class ProfileFinder(object):
 
                         if not data_to_send:
                             data_to_send = self.bloomberg_obj.start(name,company, default_output)
-                # if data_to_send:
-                # print "DATA FOUND"
 
                 if data_to_send and "info" not in data_to_send:
                     data_to_send["info"] = default_output
@@ -682,6 +723,7 @@ class ProfileFinder(object):
                     timestamp_diff = current_timestamp - news_crawled_timestamp
                     print "Crawled Time difference (in seconds) for News, Tweets: ", timestamp_diff
                     if timestamp_diff > self.twitter_threshold:
+                        data_to_send = self.ask_search_obj.getSearchData(name,company,data_to_send)
                         #--------------add tweets start----------------
                         if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
                             print "Found twitter_link from linkedin.py"
@@ -725,6 +767,9 @@ class ProfileFinder(object):
                     if "update_profile" in data_to_send:
                         del data_to_send["update_profile"]
                     self.mongo_obj.insert(data_to_send)
+                    print "Total Time ==> ", st - time.time()
+                    # with open("linkedin_testing/{0}|{1}.json".format(name.strip().lower().replace(" ","_"), company.strip().lower().replace(" ","_") ), "w")  as f:
+                    #     json.dump(data_to_send,f,indent=4)
                 else:
                     if start_crawling_flag and not "update_profile" in data_to_send:
                         print "no data found for :",name,",",company

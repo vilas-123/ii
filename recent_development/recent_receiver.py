@@ -36,7 +36,7 @@ class RecentDevelopmentReceiver():
         data_dict[unique_id] = {}
         data_dict["stored_data"] = []
         crawl_status_list = []
-
+        crawler_calls = False
         if company_dict:
             company_id = company_dict[0]["id"]
         try:
@@ -63,6 +63,7 @@ class RecentDevelopmentReceiver():
             print "Exception in recent receiver", e
 
         if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
+            crawler_calls = True
             data_dict_crawler = deepcopy(data_dict)
             data_dict_crawler["platform_redis_data"] = {}
             self.gm_client.submit_job(str(self.worker_names["recent_development_kable"]), json.dumps(data_dict_crawler), background= True)
@@ -78,6 +79,7 @@ class RecentDevelopmentReceiver():
             data_dict_sender = deepcopy(data_dict)
             data_dict_sender[unique_id]["fresh_data_keys"] = []
             data_dict_sender["bypass_crawler"] = True
+            data_dict_sender["crawler_calls"] = crawler_calls
             self.gm_client.submit_job(str(self.worker_names["recent_sender"]), json.dumps(data_dict_sender), background= True)
             print ":::-----CALL TO SENDER------::::"
         return json.dumps({})

@@ -29,6 +29,7 @@ class RecentDevSender(object):
             self.worker_names = json.load(worker_names)
         self.extract_source_obj = GetSource()
         self.threshold = -1
+        self.total_sources = self.config["recent_sources"]
         self.cache_obj = PlatfromCacheDb()
         self.mongo_obj = MongoGetStore()
         self.data_analyzer_obj = DataAnalyzer()
@@ -53,6 +54,7 @@ class RecentDevSender(object):
             channel = data_dict["channel"]
             unique_id = data_dict["unique_id"]
             recent_json = data_dict[unique_id]
+            
             ppt_found_flag = data_dict.get("ppt_found", False)
             company_dict = data_dict["company_data"]
             acmlr_endmost_call = data_dict.get("endmost", True)
@@ -60,9 +62,12 @@ class RecentDevSender(object):
             summary_link = data_dict["summary_link"]
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["socket_id"]
+            crawler_calls = data_dict.get("crawler_calls", True)
+            bypass_crawlers = data_dict.get("bypass_crawler", False)
             feedback_flag = data_dict.get("feedback_flag", False)
             if feedback_flag: ppt_found_flag = False
             update_flag = False
+            newsletter_flag = False
             intent_data_graph = {}
             for temp_source_name , temp_source_val in recent_json.items():
                 if temp_source_name == "agent3":
@@ -72,6 +77,7 @@ class RecentDevSender(object):
 
             fresh_data_keys = list(set(deepcopy(data_dict[unique_id]["fresh_data_keys"])))
             data_dict = cleanData(data_dict, unique_id)
+            all_received_sources = data_dict.keys()
             crawled_timestamp_dict = {}
 
             recent_development = {}
@@ -189,7 +195,21 @@ class RecentDevSender(object):
         except Exception as e:
             print e
             self.telegramAlert(e)
+        
+        try:
+            
+            if bypass_crawlers or (len(list(set(self.total_sources)-set(all_received_sources))) == 0):
+                newsletter_flag = True
 
+            if newsletter_flag:
+                self.gm_client.submit_job("newsletter", json.dumps({"company_name": company_name,
+                                                                "company_data": recent_development,
+                                                                "crawler_calls": crawler_calls,
+                                                                "bypass_crawler": bypass_crawler,
+                                                                "all_received_sources": all_received_sources}), background= True)
+
+        except Exception as er3:
+            print er3
 
         return json.dumps({})
 

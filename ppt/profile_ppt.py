@@ -295,7 +295,7 @@ class PersonProfile(object):
         personal_list = []
         personal_attributes = info.get('personal_attributes',list())
         languages = info.get('languages',list())
-        wikipedia = info.get('wikipedia',dict())
+        wikipedia = info.get('wikidata',dict())
         wikipedia = wikipedia.get('infobox',dict())
         hobbies = info.get('hobbies',list())
         if wikipedia :
@@ -309,9 +309,9 @@ class PersonProfile(object):
                     if data : txt = 'Languages : '+ data
                     if languages : txt = 'Languages : '+ ', '.join(languages)
                 if txt : personal_list.append(txt)
-        if hobbies: personal_list.append('Hobbies : '+ ', '.join(hobbies))
+        if hobbies: personal_list.append('Hobbies & Interests : '+ ', '.join(hobbies))
         txt=''
-        word_limit = 100
+        word_limit = 150
         for i in range(0,len(personal_list)):word_limit -= 10
         if personal_attributes:
              word_count = 0

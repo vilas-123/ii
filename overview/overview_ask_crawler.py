@@ -126,7 +126,26 @@ class ScrapOverview(object):
                 except Exception as e:
                     print "\n Error in ScrapOverview main : ", traceback.format_exc()
                 data_dict["data"] = self.dataFormater(sorted_length_overview)
-                print "\n overview : ", json.dumps(data_dict["data"], indent = 4)
+                
+                # Para to Vec
+                send_to_para2vec = { "overview_flag": True , "p2v_data" : { "swot_strategy_data" : { "overview": []}}}
+                send_to_para2vec["p2v_data"]["swot_strategy_data"]["overview"] = [data_dict["data"]["overview"]["description"].split("<br>")]
+                # print "#@#"*50
+                # print "sent :: "
+                # print json.dumps(send_to_para2vec["p2v_data"]["swot_strategy_data"]["overview"], indent =4 )
+                # print "#@#"*50
+                
+                job = self.gm_client.submit_job("swot_strat", json.dumps(send_to_para2vec))
+                disc_p2v = ""
+                for i in json.loads(job.result)["overview"]:
+                    if len(i) ==2:
+                        disc_p2v += i[0] + "<br>"
+                # print "#@#"*50
+                # print "reveived :: "
+                # print json.dumps(json.loads(job.result)["overview"], indent = 4)
+                # print "#@#"*50
+                data_dict["data"]["overview"]["description"] = disc_p2v
+                # print "\n overview : ", json.dumps(data_dict["data"], indent = 4)
             else:
                 data_dict["data"] = {}
         else:
@@ -205,7 +224,7 @@ class ScrapOverview(object):
                 encoded_html_data = html_data.strip().encode('utf8')
                 for k,v in self.change.items():          #<---change
                     encoded_html_data = encoded_html_data.replace(k, v)
-                soup = BeautifulSoup(encoded_html_data)
+                soup = BeautifulSoup(encoded_html_data, "lxml")
                 for script in soup(["script", "style", "footer", "DOCTYPE", "head", "!--...--", "em", "img", "map", "area", "canvas", "figcaption", "figure", "picture", "audio", "source", "track", "video", "meta" , "base" , "basefont" , "noscript" , "applet" , "embed" ,"object" ,"param" ,"menu", "menuitem" , "nav"]): #"tr" , "td" , "table"   #>> Change
                     script.extract()
                 # for script in soup(["script", "style"]):

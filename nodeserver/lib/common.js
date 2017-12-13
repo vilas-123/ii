@@ -261,6 +261,7 @@ var Common = function () {};
 
                           var final_data = {};
                           final_data['username'] = getName(list, user_id);
+                          final_data['userId'] = user_id;
                           final_data['no_feedback'] = data.data.total_no_of_feedback;
                           final_data['positiveFeedback'] = data.data.no_of_positive;
                           final_data['negativeFeedback'] = data.data.no_of_negative;

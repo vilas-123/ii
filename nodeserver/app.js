@@ -1927,18 +1927,18 @@ socket.on("connected", function(data) {
                           if (err) {
                               console.log("error in profile", err);
                           } else{
-                              // console.log("final",final_obj);
-                              io.to(socketId).emit("send_data_chat",{"profile_info":final_obj});
+                              console.log("final",final_obj);
+                              io.to(socketId).emit("send_data_profile",{"profile_info":final_obj});
                           }
                       });
                     } else {
-                      io.to(socketId).emit("send_data_chat",{"profile_info":{}});
+                      io.to(socketId).emit("send_data_profile",{"profile_info":{}});
                     }
 
                     // console.log("data from feedback search",data);
 
                 } else {
-                    io.to(socketId).emit("send_data_chat",{"profile_info":{}});
+                    io.to(socketId).emit("send_data_profile",{"profile_info":{}});
                 }
 
              } catch (e) {
@@ -1963,7 +1963,7 @@ socket.on("connected", function(data) {
               console.log("error",err);
           } else{
 
-                io.to(socket.id).emit("send_data_chat", {"user_chat":data});
+                io.to(socket.id).emit("send_data_user_chat", {"user_chat":data});
 
           }
 

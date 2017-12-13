@@ -24,7 +24,12 @@ class getLinkedData():
 			'twitter_id' : 'Twitter id',
 			'followers_count' : 'Followers count',
 			'twitter_name' : 'Twitter Name',
-			'twitter_details' : 'Twitter Details'
+			'twitter_details' : 'Twitter Details',
+			'company_industry' : 'Industry',
+			'birth_date': 'Birth Date',
+			'birth_place': 'Birth Place',
+			'birth_name': 'Birth Name',
+			"issue_date": "Issue Date"
 		}
 		with open("../../web/config.json","r") as config_file:
 			self.config = json.load(config_file)
@@ -62,11 +67,18 @@ class getLinkedData():
 								  "fax": "<b>Fax Number: </b>",
 								  "address":"<b>Address: </b>",
 								  "contact":"<b>Contact Details: </b>",
+								  "personal_details": "<b>Personal details: </b>",
+								  "patents": "<b>Patent details: </b>",
+								  "volunteer_experience": "<b>Volunteer Experience: </b>",
+								  "projects": "<b>Project details: </b>",
+								  "languages": "<b>Languages: </b>",
+								  "hobbies": "<b>Hobbies: </b>",
+								  "certifications": "<b>Certifications: </b>"
 								  # "hashtags_most_used":"<b>Most used hashtags are: </b>",
 								  # "most_retweeted":"<b>Most retweeted twitter handles are: </b>",
 								  # "word_cloud_link": "<b>Twitter Word Cloud: </b>"
 								  }
-				
+
 	def getInfo(self, gearman_job, gearman_data):
 	# def getInfo(self, query, json_data):
 		attributes = {
@@ -100,7 +112,7 @@ class getLinkedData():
 		twitter_analysis_keys = ["hashtags_most_used", "most_retweeted", "word_cloud_link"]
 		with open('linked_in_syn.json', 'r') as fr:
 			syn_data = json.load(fr)
-			self.verify_keys = [ new_val for key in syn_data if key != "profile" for new_val in syn_data[key]]
+			self.verify_keys = [ new_val for key in syn_data if key not in ["profile","personal_details"] for new_val in syn_data[key]]
 		try:
 			if redis_data["person_name"]:
 				redis_person_name = redis_data["person_name"]
@@ -111,6 +123,7 @@ class getLinkedData():
 
 			if json_data and 'info' in json_data:
 				flatten_data = self.flattenDict(json_data['info'])
+				flatten_data = self.modify_flatten_data(flatten_data)
 				# print json.dumps(flatten_data, indent =4)
 				with open('linked_in_syn.json', 'r') as fr:
 					syn_data = json.load(fr)
@@ -142,7 +155,7 @@ class getLinkedData():
 				present_analysis_data = {k:flatten_data[k] for k in twitter_analysis_keys if k in flatten_data}
 				to_send_key.extend(present_analysis_data.keys())
 				temp_to_send.update(present_analysis_data)
-			
+
 			for key in temp_to_send:
 				if temp_to_send[key] and key in to_send_key:
 					al = ""
@@ -151,7 +164,7 @@ class getLinkedData():
 					if key in twitter_analysis_keys:
 						attributes["attributes_data"]["inner_keys"].append(key)
 						data_json[key] = flatten_data[key]
-					
+
 					# if not al:
 					# 	new_key = key.replace('_',' ')
 					# 	query =  new_key.upper() + ' ' + temp_to_send[key]
@@ -159,7 +172,7 @@ class getLinkedData():
 					# 	al = self.callAlice(str(query), topic = 'key_people')
 					if al.strip():
 						alice_reply.append(al)
-			
+
 			if not alice_reply and any(map(lambda x: x in twitter_analysis_keys, temp_to_send)):
 				alice_reply.append("Here is the twitter analysis.")
 			for key in alice_dict:
@@ -168,15 +181,17 @@ class getLinkedData():
 			empty_key = [any_key for any_key in self.catched_keys if any_key not in self.pattern_keys and any_key not in temp_to_send]
 			# print "self.catched_keys: ",self.catched_keys
 			empty_key = list(set(empty_key))
+			if (set(["profile","personal_details"]) <= set(self.catched_keys) and set(empty_key) < set(["profile","personal_details"])) or (set(["experience","volunteer_experience"]) <= set(self.catched_keys) and set(empty_key) < set(["experience","volunteer_experience"])):
+				empty_key = []
 			for key in empty_key:
 				new_key = key.replace('_',' ')
 				alice_reply.append('Sorry no information available for {0}.'.format(new_key))
-			
+
 		except Exception:
 			print "Exception in getInfo", traceback.format_exc()
 			print traceback.format_exc()
 		# print "\n"
-		print '\n\n'.join(alice_reply)
+		# print '\n\n'.join(alice_reply)
 		self.emitToUi(alice_reply, session_id, json_data, query_details, redis_data, attributes, data_json)
 		return json.dumps({"dummy_reply":alice_reply})
 
@@ -254,6 +269,8 @@ class getLinkedData():
 			for check_key in keyz:
 				pattern = ""
 				if bool(re.search(r'\b' + str(check_key.lower()) + r'\b', query.lower())):
+					if key == "profile" and "personal" in query.lower(): key = "personal_details"
+					if key == "personal_details" and "professional" in query.lower(): key = "profile"
 					self.matched_syn[key] = check_key
 					if key == "education" and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
 						if len(flatten_data[key]) <=2 :
@@ -271,7 +288,7 @@ class getLinkedData():
 								# if not reply.strip().startswith('0'):
 								# 	temp_resp.append(reply)
 					elif key == "experience" and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
-						if len(flatten_data[key]) <=2 : 
+						if len(flatten_data[key]) <=2 :
 							self.pattern_keys.append(key)
 							return_flag = True
 							experience_keys = [ "position" ,"company" ,"period" ,"year" ]
@@ -323,7 +340,7 @@ class getLinkedData():
 			print "Exception in directAliceMatch", traceback.format_exc()
 			print traceback.format_exc()
 		return return_flag, temp_resp
-		
+
 	def synMatch(self, query, key, keyz, flatten_data):
 		to_send = ""
 		people_id = "not_found"
@@ -334,10 +351,11 @@ class getLinkedData():
 				</div>
 					"""
 		try:
-			
 			for check_key in keyz:
 				if bool(re.search(r'\b' + str(check_key.lower()) + r'\b', query.lower())):
-					if key == "profile":
+					if key == "profile" and "personal" in query.lower(): key = "personal_details"
+					if key == "personal_details" and "professional" in query.lower(): key = "profile"
+					if key in ["profile","personal_details"] and not set(query.split()).intersection(["personal","professional"]):
 						splitted_query = query.lower().split()
 						index_range = range(len(splitted_query))
 						index = splitted_query.index(check_key.lower())
@@ -359,8 +377,9 @@ class getLinkedData():
 					if "mobile" not in flatten_data and key == "mobile" and "phone" in flatten_data:
 						key = "phone"
 						to_send = "Mobile number is not available. But phone number is " + ", ".join(flatten_data[key])
-					
+
 					img_url_div = ""
+
 					if not to_send and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], dict):
 						if "address_dict" in flatten_data[key]:
 							del flatten_data[key]["address_dict"]
@@ -370,7 +389,7 @@ class getLinkedData():
 							del flatten_data[key]["most_retweeted"]
 						if "hashtags_most_used" in flatten_data[key]:
 							del flatten_data[key]["hashtags_most_used"]
-							
+
 						for k,v in flatten_data[key].iteritems():
 							if v and isinstance(v, list) and (all(isinstance(x, str) for x in v) or all(isinstance(x, unicode) for x in v)):
 								if k in self.key_syn:
@@ -380,7 +399,7 @@ class getLinkedData():
 								# for val in v:
 								to_send += ' , '.join([str(unidecode(val)) for val in v])
 								if to_send:
-									to_send += ' <br><br>'
+									to_send += ' <br>'
 							elif v and isinstance(v, list) and not all(isinstance(x, str) for x in v):
 								if v and isinstance(v, list) and all(isinstance(x, dict) for x in v):
 									for val in v:
@@ -396,7 +415,7 @@ class getLinkedData():
 								to_send += '<b>' + str(unidecode(k.title())) + '</b>:<br>'
 								for key_name, value in v.iteritems():
 									to_send += str(unidecode(key_name)) + ':   ' + str(value) + ' <br>'
-							
+
 							elif v and isinstance(v, int):
 								to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + ' <br>'
 								# print to_send
@@ -412,16 +431,37 @@ class getLinkedData():
 										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' +  str(unidecode(v)) + ' <br>'
 								else:
 									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+
 							if key == "twitter_details" and to_send:
 								to_send += "<br>"
 						# break
+						if key == "profile":
+							personal_attributes = flatten_data.get("personal_attributes",[])
+							if personal_attributes: to_send += '''<b>Personal Attributes</b>: <ul style="margin:0;">''' + "".join(map(lambda x: "<li>"+x+"</li>",personal_attributes)) + "</ul><br>"
+
 					if key in flatten_data and flatten_data[key] and not to_send and isinstance(flatten_data[key], list) and isinstance(flatten_data[key][0], dict):
 						for val in flatten_data[key]:
 							for k,v in val.iteritems():
-								if v and k in self.key_syn:
-									to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' + str(unidecode(v)) + ' <br>'
-								else:
-									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+								if v and isinstance(v,str) or isinstance(v,unicode):
+									if k not in ["company_logo","institute_logo","description","authority_logo"]:
+										if k in self.key_syn:
+											to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+										else:
+											to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+								if v and isinstance(v, list) and (all(isinstance(x, str) for x in v) or all(isinstance(x, unicode) for x in v)):
+									if k in self.key_syn:
+										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   '
+									else:
+										to_send += '<b>' + str(unidecode(k.title())) + '</b>:   '
+									# for val in v:
+									to_send += ' , '.join([str(unidecode(val)) for val in v])
+									if to_send:
+										to_send += ' <br>'
+								# if v and k in ["company_logo","institute_logo"]:
+								# 	img_url = v.rstrip('/')
+								# 	img_validate = requests.get(img_url)
+								# 	if img_validate.status_code == 200:
+								# 		logo_div = '<a href="'+str(img_url)+'" target="_blank"><img src="'+str(img_url)+'" style="width:75px;height:75px;"></a>'
 							if to_send:
 								to_send += " <br>"
 					if not to_send and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
@@ -438,7 +478,7 @@ class getLinkedData():
 			print "Exception in synMatch", traceback.format_exc()
 			print traceback.format_exc()
 		return to_send
-		
+
 	def flattenDict(self, dict_data):
 		output = {}
 		for each in dict_data:
@@ -452,14 +492,14 @@ class getLinkedData():
 		# 	json.dump(output, fr, indent = 4)
 		# print json.dumps(output, indent = 4)
 		return output
-	
+
 	def clean_empty(self, d):
 		if not isinstance(d, (dict, list)):
 			return d
 		if isinstance(d, list):
 			return [v for v in (self.clean_empty(v) for v in d) if v]
 		return {k: v for k, v in ((k, self.clean_empty(v)) for k, v in d.items()) if v}
-	
+
 	def callAlice(self, query, topic = "unknown"):
 		result = "0"
 		user_data = {'query':unidecode(query), 'topic':topic}
@@ -596,7 +636,7 @@ class getLinkedData():
 		if pattern in expRespMap:
 			resp = random.choice(expRespMap[pattern])
 		return resp
-		
+
 	def newsResp(self, pattern):
 		resp = ""
 		newsRespMap = {
@@ -643,12 +683,26 @@ class getLinkedData():
 			resp = random.choice(tweetsRespMap[pattern])
 		return resp
 
+	def modify_flatten_data(self, flatten_data):
+		wikidata = flatten_data.get("infobox",{})
+		hobbies = ", ".join(flatten_data.get("hobbies",[]))
+		languages = flatten_data.get("languages",[])
+		languages.extend(wikidata.get("languages","").split(","))
+		languages = ", ".join(filter(None,[i.strip().lower() for i in languages]))
+		personal_data = {k:v for k,v in wikidata.iteritems() if k in ["birth_date","birth_place","birth_name","nickname","spouse","children","religion","lifestyle","nationality"]}
+
+		if hobbies: personal_data.update({"Hobbies & Interests": hobbies})
+		if languages: personal_data.update({"languages": languages })
+
+		if personal_data and len(personal_data.keys())>1:
+			flatten_data.update({"personal_details": personal_data})
+		return flatten_data
 
 if __name__ == '__main__':
 	get_obj = getLinkedData()
 	print "waiting for call..."
 	get_obj.gm_worker.work()
-
+	# data = json.load(open("/home/shashank/projects/tcs_communication/tata/tatabot/helper/sample_person_profile.json"))
 	# while True:
 	# 	q = raw_input("\nEnter Query: ")
 	# 	get_obj.getInfo(q, data)

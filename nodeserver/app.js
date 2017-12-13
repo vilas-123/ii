@@ -396,17 +396,22 @@ app.get('/device',function(req, res){
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
       req.session.deviceType = "mobile";
+      req.session.status_value = status_value;
+      res.redirect("/mobile");		
   }
 
   else if (req.query.guid) {
       req.session.deviceType = "web";
       status_value = "web@#@"+req.query.guid;
+      req.session.status_value = status_value;
+      res.redirect("/bot");		
   }
-  req.session.status_value = status_value;
+  //req.session.status_value = status_value;
+
   // console.log("device id in request",status_value);
-  passport.authenticate('azure_ad_oauth2',{
+  /*passport.authenticate('azure_ad_oauth2',{
     state: status_value
-  })(req,res)
+  })(req,res)*/
 });
 // 'GET returnURL'
 // `passport.authenticate` will try to authenticate the content returned in

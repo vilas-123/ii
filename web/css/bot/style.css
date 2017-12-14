@@ -491,7 +491,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   height: 37px;
   width: 37px;
   border-radius: 50%;
-  background: #fefefe url(../../images/bot/icon1.png)  center center no-repeat!important;
+  background: #fefefe url(../../images/bot/icon1.png)  center 2px no-repeat!important;
   box-shadow: 1px 2px 5px 0px rgba(50, 50, 50, 0.6);
   position: relative;
 }
@@ -1068,7 +1068,8 @@ svg {margin 0 auto;}
 .comp_logo {    font-weight: 700;
     color: #fff;
     float: left;
-    padding: 18px 20px 18px 50px;}
+    padding: 16px 20px 16px 50px;
+    font-size: 18px;}
 .me .rightCorner {background: url(../../images/bot/corner_right.png) left bottom no-repeat!important; background: url(../../images/bot/corner_right.png) left bottom no-repeat;
     width: 20px;
     height: 20px;

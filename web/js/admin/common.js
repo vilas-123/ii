@@ -82,6 +82,22 @@ var no_of_tablerow = 0 ;
 $(document).ready(function(){
 
 
+    $.getJSON("../config.json", function(data){
+      //alert(data.production_server);
+      if(data.production_server == 1){
+        $('title').text("TATA Communication | Marketing Insights");
+        $('.tataCommunicationLogo').html('<span><img src="/images/admin/tataBotLogo.png" alt="tata communication" /></span><span>&nbsp|&nbsp Marketing Insights</span>');        
+      }
+      else if(data.production_server == 0){
+        $('title').text("Insights");
+        $('.tataCommunicationLogo').html('Insights');        
+      }
+      
+    });
+
+
+
+
 
   var protocol = getProtocol();
 

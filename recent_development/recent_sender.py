@@ -141,8 +141,8 @@ class RecentDevSender(object):
 
             if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
                 recent_dev_ppt = deepcopy(recent_development)
-                if "intent_data_graph" in recent_dev_ppt:
-                    del recent_dev_ppt["intent_data_graph"]
+                # if "intent_data_graph" in recent_dev_ppt:
+                #     del recent_dev_ppt["intent_data_graph"]
                 if "intent_data" in recent_dev_ppt:
                     del recent_dev_ppt["intent_data"]
                 data_for_ppt = {

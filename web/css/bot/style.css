@@ -491,7 +491,8 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   height: 37px;
   width: 37px;
   border-radius: 50%;
-  background: #fefefe url(../../images/bot/icon1.png)  center center no-repeat!important;
+  background-color: #fefefe;
+  background: #fefefe url(../../images/bot/icon0.png) center 2px no-repeat;
   box-shadow: 1px 2px 5px 0px rgba(50, 50, 50, 0.6);
   position: relative;
 }
@@ -516,7 +517,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 
 .message-wrapper.them .circle-wrapper, .message-wrapper.them .text-wrapper {
-  background: #fefefe;
+  background-color: #fefefe;
   float: left;
   color: #212121;
   font-size: 13px;
@@ -1191,7 +1192,7 @@ background-repeat: no-repeat!important;}
     float: left;
     margin-bottom: 10px;
     position: relative;
-    background: #fefefe url(../../images/bot/icon1.png)  center center no-repeat!important;
+    background: #fefefe url(../../images/bot/icon0.png) center 2px no-repeat;
 }
 .typingBot img {width: 33px;}
 .typingBot .online {background: #0ae23d;}

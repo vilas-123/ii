@@ -67,6 +67,8 @@ class GetAskData():
         awards = deepcopy(user_info["info"]["honors"])
         try:
             new_awards = []
+            award_keywords = ["awarded", "award", "awards", "recognized", "received", "honored", "earned"]
+            person_sents = filter(lambda each_sent: filter(lambda keyword: keyword in each_sent, award_keywords), person_sents)
             for query in person_sents:
                 table_data  = [["text", "dep_", "head", "tag_", "i"]]
                 gjob = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query), "table_headings": table_data}))

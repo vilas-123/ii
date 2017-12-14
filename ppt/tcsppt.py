@@ -21,6 +21,9 @@ from ppt.selected_tab_ppt import Selected_Tab_Ppt
 from ppt.vendor import Vendor_Ppt
 import urllib, datetime
 from dateutil.relativedelta import relativedelta
+import time
+from pyPdf import PdfFileWriter, PdfFileReader
+from subprocess import call
 
 class GenPPT(object):
 
@@ -265,25 +268,86 @@ class GenPPT(object):
             if any(map(lambda x: bool(existing_labels[x]["data"]), existing_labels.keys())):
                 self.util_func["topic"](self.prs_default, company_name, prs)
             link = ""
-            
+            presentation_id = ''
+            path='.'+self.all_dir
+            presentation_id_list=[]
+            file_path = path + mod_company_id + "/"
             for label in ordered_labels:
                 print "current label : ",label
-                
-                     
+                if label == 'key_people': presentation_id =''
+                # if label !='download': continue
+                existing_labels[label].update({'company_id':mod_company_id})
                 if existing_labels[label]["data"]:
                     print "call sent for :>>>>>>",label
-                    final_ppt_data = {"data":existing_labels[label]["data"],
-                                      "company_name": existing_labels[label]["company_name"],
-                                      "data_link" : existing_labels[label]["data_link"]}
-                    tcsppt_obj = GenPPT()
+                    json_data = {"presentation_id":""}
+                    json_data.update({"file_name": existing_labels[label]["company_name"]})
+                    json_data.update({"tab":label})
+                    json_data.update({"ppt_data":existing_labels[label]})
+                    json_data.update({"file_path":""})
+                    if label in 'finance': json_data.update({"file_path" : file_path + "finance.xlsx"})
+                    if label in 'ict': json_data.update({"file_path" : file_path + "ict.xlsx"})
+                    if label in 'recent_development': json_data.update({"file_path" : file_path + "recent.xlsx"})
+                    if label in 'geographic': json_data.update({"file_path" : file_path+ str(ppt_name) + ".jpeg"})
                     try:
-                        link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, mod_company_id, tcsppt_obj, save_in_other = True)
+                        if presentation_id : json_data.update({"presentation_id":presentation_id})                       
+                        response = self.gm_client.submit_job("google_api_pptx", json.dumps(json_data))
+                        result = json.loads(response.result)
+                        if not presentation_id :
+                            presentation_id = result.get('presentation_id','').encode("utf-8")
+                            if presentation_id not in presentation_id_list: presentation_id_list.append(presentation_id)
                     except Exception:
                         print "ERROR in  >>>>>>>>>>>",label
-            self.savePDF(self.path + mod_company_id + "/" + str(ppt_name) + ".pptx")
-            if link:
-                self.util_func["delete"](link, 0)
-            # self.redis_obj.delete(company_id)
+            pdfs=[]
+            # presentation_id_list=['111CuF6GJv5NLyv5NRbnhi6SXKp-AaxwTyGEOa_P1E_M', '1mWurtHul9RYZT6bkylIHmR45FsQYVlAGxNCSl2-Pd_w']
+            for index,presentation_id in enumerate(presentation_id_list):
+                if presentation_id:
+                    try:                    
+                        print "call sent for :>>>>>> Downloading"                            
+                        json_data = {"presentation_id":presentation_id,"tab":"download","file_path": file_path +"Part_"+str(index)+".pdf"}
+                        response = self.gm_client.submit_job("google_api_pptx", json.dumps(json_data))
+                        if response.result:
+                            response = json.loads(response.result)
+                            link = response.get('file_path','')
+                            if link:
+                                pdfs.append('.'+link.lstrip('.'))
+                                print ("Downloading Completed......")
+                    except Exception:
+                        print "ERROR in Downloading"
+                        print traceback.format_exc()
+            link = ''        
+            if pdfs:  
+                merged_pdf = PdfFileWriter()
+                for index,filename in enumerate(pdfs):
+                    inputpdf = PdfFileReader(file(filename, "rb"))
+                    total_page = inputpdf.getNumPages()
+                    start_index = 1
+                    if index == 0: start_index = 0
+                    for page in range(start_index,total_page):
+                        merged_pdf.addPage(inputpdf.getPage(page))                
+                with open(self.all_dir + mod_company_id + "/" + str(ppt_name) + ".pdf", "wb") as outputStream:
+                    merged_pdf.write(outputStream)
+                link = self.all_dir + mod_company_id + "/" + str(ppt_name)
+                call(['cp',link + ".pdf",link + ".pptx"])
+                link += ".pptx"
+                
+            # for label in ordered_labels:
+            #     print "current label : ",label
+            #     
+            #          
+            #     if existing_labels[label]["data"]:
+            #         print "call sent for :>>>>>>",label
+            #         final_ppt_data = {"data":existing_labels[label]["data"],
+            #                           "company_name": existing_labels[label]["company_name"],
+            #                           "data_link" : existing_labels[label]["data_link"]}
+            #         tcsppt_obj = GenPPT()
+            #         try:
+            #             link = self.functionCall[label]( final_ppt_data, label, ppt_name, prs, mod_company_id, tcsppt_obj, save_in_other = True)
+            #         except Exception:
+            #             print "ERROR in  >>>>>>>>>>>",label
+            # self.savePDF(self.path + mod_company_id + "/" + str(ppt_name) + ".pptx")
+            # if link:
+            #     self.util_func["delete"](link, 0)
+            # # self.redis_obj.delete(company_id)
             print "Final ppt :: ", link
             print "-----"*10
 

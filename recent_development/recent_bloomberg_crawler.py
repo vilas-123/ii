@@ -1,8 +1,9 @@
 import gearman
-import json
+import json, traceback
 import datetime
 from common.mongo_get_store import MongoGetStore
 from common.bloombergCompanyInfo import BloombergCrawl
+from recent_development.relevant_checker import *
 
 class RectDevBlmbergCrawler():
     
@@ -25,11 +26,11 @@ class RectDevBlmbergCrawler():
             for news in blmbrg_data:
                 if "source_link" in news: continue
                 
-                nyear = news["date"].split("/")[-1]
+                nyear = str(news["date"].split("/")[-1]).lower()
                 
-                if "hours ago" in nyear or "am" in nyear or "pm" in nyear:
+                if "ago" in nyear or "am" in nyear or "pm" in nyear:
                     now = datetime.datetime.now()
-                    nyear = now.year
+                    nyear = str(now.year)
                     
                 if "link" in news and news["link"] :
                     link = news["link"]
@@ -64,6 +65,7 @@ class RectDevBlmbergCrawler():
         
         
         if company_dict:
+            stripped_comp_name = company_dict[0]['stripped_name']
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
             ticker_list.extend(company_dict[0]["ticker"].split(","))
@@ -76,7 +78,7 @@ class RectDevBlmbergCrawler():
             try:
                 print "ticker_list ", ticker_list
                 if "us" in country_code.lower():
-                    for news_type in ["press_releases", "company_news"]:
+                    for news_type in ["company_news", "press_releases"]:
                         data_found = False
                         for each in ticker_list:
                             each = each.strip()
@@ -87,6 +89,7 @@ class RectDevBlmbergCrawler():
                                 break
                         if data_found:
                             blmbrg_data = self.addBlmbrgData(blmbrg_intermediate_data)
+                            
                             break
                         # data_sent = dict(company_name = company_name, ticker_list = ticker_list, country_code = "US", type = news_type)
                         # blmbrg_intermediate_data = json.loads(self.gm_client.submit_job("bloomberg_request",json.dumps(data_sent)).result)
@@ -101,7 +104,10 @@ class RectDevBlmbergCrawler():
             # print blmbrg_data
         else:
             data_dict["data"] = data_from_mongo
-        
+        try:
+            data_dict["data"] = filterNews(data_dict["data"], stripped_comp_name)
+        except Exception:
+            print "ERROR in News Selection algorithm", traceback.format_exc()
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)
         return json.dumps({})
         

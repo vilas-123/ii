@@ -11,6 +11,7 @@ from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 import time
 from datetime import datetime
+from recent_development.relevant_checker import *
 
 class PrnewsCrawler(object):
     def __init__(self):
@@ -99,13 +100,13 @@ class PrnewsCrawler(object):
             cleaned_heading = self.cleaner(heading)
             summary = news_item.find("p", attrs={'class':'summary'} )
             summary_text = self.cleaner(summary.text.encode('ascii','ignore').lower().strip())
-            if (" " + company + " " in " " + cleaned_heading + " ") or (" " + company + " " in " " + summary_text + " "):
+            if (" " + company + " " in " " + cleaned_heading + " ") and (" " + company + " " in " " + summary_text + " "):
                 news_link = link['href']
                 if news_link and heading and date:
                     content_dict = { "date": date, "heading" : heading.capitalize(), "link" : news_link }
             else:
                 for word in company_name :            #validate news
-                    if (" " + word.encode('ascii','ignore').lower() + " " in " " + cleaned_heading + " ") or (" " + word.encode('ascii','ignore').lower() + " " in " " + summary_text + " " ) :
+                    if (" " + word.encode('ascii','ignore').lower() + " " in " " + cleaned_heading + " ") and (" " + word.encode('ascii','ignore').lower() + " " in " " + summary_text + " " ) :
                         news_link = link['href']
                         # news_text = self.extractData(news_link)     #extracting all news text from extracted link
                         # summary = news_item.find("p", attrs={'class':'summary'} )
@@ -134,9 +135,10 @@ class PrnewsCrawler(object):
         return news_list
 
     def extractNews(self, company):
+        news_list = []
         try:
             start_time = time.time()
-            news_list = []
+            
             prnews_data = {}
             # print "\n get company related news based on company name : "
             try:
@@ -270,6 +272,10 @@ class PrnewsCrawler(object):
                 try:
                     news_list = self.extractNews(company_name)
                     prnews_data = self.formatChanger(news_list)
+                    try:
+                        prnews_data = filterNews(prnews_data, company_name)
+                    except Exception:
+                        print "ERROR in News Selection algorithm", traceback.format_exc()
                 except Exception as e:
                     print "\n Error in prnews crawler : ", traceback.format_exc()
                 data_dict["data"] = prnews_data

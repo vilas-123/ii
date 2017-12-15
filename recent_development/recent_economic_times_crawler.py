@@ -12,6 +12,8 @@ from urllib import urlopen
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 from unidecode import unidecode
+from recent_development.relevant_checker import *
+
 class Economic(object):
     
     def __init__(self):
@@ -156,6 +158,10 @@ class Economic(object):
                 try:
                     news_list = self.getNews(company_name)
                     economictimes_data = self.formatChanger(news_list)
+                    try:
+                        economictimes_data = filterNews(economictimes_data, company_name)
+                    except Exception:
+                        print "ERROR in News Selection algorithm", traceback.format_exc()
                 except Exception as e:
                     print "\n Error in economictimes crawler : ", traceback.format_exc()
                 data_dict["data"] = economictimes_data

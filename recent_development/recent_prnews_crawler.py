@@ -10,8 +10,11 @@ from dateutil.parser import parse
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 import time
-from datetime import datetime
+
 import datetime
+
+from recent_development.relevant_checker import *
+
 
 class PrnewsCrawler(object):
     def __init__(self):
@@ -102,6 +105,7 @@ class PrnewsCrawler(object):
             cleaned_heading = self.cleaner(heading)
             summary = news_item.find("p", attrs={'class':'summary'} )
             summary_text = self.cleaner(summary.text.encode('ascii','ignore').lower().strip())
+
             new_date = parse(date)
             today_date = today.month
             news_date = new_date.month 
@@ -123,6 +127,7 @@ class PrnewsCrawler(object):
                                 # cleaned_summary_text = self.removeUnwantedText(summary_text)
                                 content_dict = { "date": date, "heading" : heading.capitalize(), "link" : news_link }
                                 break
+
         except Exception as e:
             print "\n Error in get News Content : ", traceback.format_exc()
         return content_dict
@@ -143,9 +148,10 @@ class PrnewsCrawler(object):
         return news_list
 
     def extractNews(self, company):
+        news_list = []
         try:
             start_time = time.time()
-            news_list = []
+            
             prnews_data = {}
             # print "\n get company related news based on company name : "
             url = "http://www.prnewswire.com/search-results/news/" + company +"-dateScore-all-Show%20All-page-0-pagesize-100"
@@ -279,6 +285,10 @@ class PrnewsCrawler(object):
                 try:
                     news_list = self.extractNews(company_name)
                     prnews_data = self.formatChanger(news_list)
+                    try:
+                        prnews_data = filterNews(prnews_data, company_name)
+                    except Exception:
+                        print "ERROR in News Selection algorithm", traceback.format_exc()
                 except Exception as e:
                     print "\n Error in prnews crawler : ", traceback.format_exc()
                 data_dict["data"] = prnews_data

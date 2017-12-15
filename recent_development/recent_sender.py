@@ -142,8 +142,8 @@ class RecentDevSender(object):
 
             if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
                 recent_dev_ppt = deepcopy(recent_development)
-                if "intent_data_graph" in recent_dev_ppt:
-                    del recent_dev_ppt["intent_data_graph"]
+                # if "intent_data_graph" in recent_dev_ppt:
+                #     del recent_dev_ppt["intent_data_graph"]
                 if "intent_data" in recent_dev_ppt:
                     del recent_dev_ppt["intent_data"]
                 data_for_ppt = {
@@ -170,28 +170,28 @@ class RecentDevSender(object):
                         "tab_name": "recent_development",
                         "company_dict": company_dict,
                         "channel": channel}
-
-            if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
-                if channel in ["SFB","sfb_online"]:
+            if channel != "NEWSLETTER":
+                if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
+                    if channel in ["SFB","sfb_online"]:
+                        # return json.dumps(recent_development)
+                        if "ppt_flag" in data_dict:
+                            socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                    else:
+                        socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : recent_development},
+                                                                "replica": {"company_data": replica_json, "company_name" : company_name },
+                                                                "company_name": company_name,
+                                                                "crawled_timestamp" : timestamp,
+                                                                "source_name" : "kable",
+                                                                "sId" : socket_id,
+                                                                "company_id": company_id})
+    
+                elif channel not in ["SFB","sfb_online"] and any(data_changed):
+                    socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id,"company_id": company_id})
+                elif any(data_changed):
                     # return json.dumps(recent_development)
+    
                     if "ppt_flag" in data_dict:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                else:
-                    socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : recent_development},
-                                                            "replica": {"company_data": replica_json, "company_name" : company_name },
-                                                            "company_name": company_name,
-                                                            "crawled_timestamp" : timestamp,
-                                                            "source_name" : "kable",
-                                                            "sId" : socket_id,
-                                                            "company_id": company_id})
-
-            elif channel not in ["SFB","sfb_online"] and any(data_changed):
-                socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id,"company_id": company_id})
-            elif any(data_changed):
-                # return json.dumps(recent_development)
-
-                if "ppt_flag" in data_dict:
-                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
         except Exception as e:
             print e
@@ -203,10 +203,11 @@ class RecentDevSender(object):
                 newsletter_flag = True
 
             if newsletter_flag:
+                print "\n\ncalled newsletter: "
                 self.gm_client.submit_job("newsletter", json.dumps({"company_name": company_name,
                                                                 "company_data": recent_development,
                                                                 "crawler_calls": crawler_calls,
-                                                                "bypass_crawler": bypass_crawler,
+                                                                "bypass_crawlers": bypass_crawlers,
                                                                 "all_received_sources": all_received_sources}), background= True)
 
         except Exception as er3:

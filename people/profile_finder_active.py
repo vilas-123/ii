@@ -485,7 +485,8 @@ class ProfileFinder(object):
         print "\n\nhitting Mongo for company OverView ... \n\n"
         company_overview = {}
         try:
-            overview_data = json.loads(self.redis_obj.get(company_id + "_overview"))
+            redis_overview = self.redis_obj.get(company_id + "_overview")
+            overview_data = json.loads(redis_overview) if redis_overview else {}
             if "company_data" in overview_data and overview_data["company_data"]:
                 # if "overview" in overview_data["company_data"] and overview_data["company_data"]["overview"]:
                 company_overview = overview_data["company_data"]
@@ -598,7 +599,6 @@ class ProfileFinder(object):
             self.csrfTokenCheck()
             if name and company and company_id:
                 st = time.time()
-
                 twitter_link = ""
                 link = ""
                 obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
@@ -767,9 +767,7 @@ class ProfileFinder(object):
                     if "update_profile" in data_to_send:
                         del data_to_send["update_profile"]
                     self.mongo_obj.insert(data_to_send)
-                    print "Total Time ==> ", st - time.time()
-                    # with open("linkedin_testing/{0}|{1}.json".format(name.strip().lower().replace(" ","_"), company.strip().lower().replace(" ","_") ), "w")  as f:
-                    #     json.dump(data_to_send,f,indent=4)
+                    print "Total Time ==> ", time.time() - st
                 else:
                     if start_crawling_flag and not "update_profile" in data_to_send:
                         print "no data found for :",name,",",company
@@ -778,7 +776,6 @@ class ProfileFinder(object):
                         self.mongo_obj.insertBlankProfile(data_to_send)
                 if "_id" in data_to_send:
                     del data_to_send["_id"]
-
 
         except Exception as e:
             print "ERROR : ",traceback.format_exc()

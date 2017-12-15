@@ -173,16 +173,21 @@ def addRecentDataToSlide(service_sheet,service_drive,service_slides,presentation
         if intent_data:
                 chart_name = chartData(service_drive,requests,intent_data,file_path)
                 if chart_name:
+                    try:    
                         file_metadata = {'name': 'Intent_data.xlsx','mimeType': 'application/vnd.google-apps.spreadsheet'}
                         media = MediaFileUpload(chart_name,resumable=True)
                         response = service_drive.files().create(body=file_metadata,media_body=media,fields='id').execute()
-                        spreadsheetId = response.get('id')
-                        print ('------------Uploaded Finance Spreadsheet with File ID: %s' % spreadsheetId)
-                        print('Request- 1')
-                        lineChart = intentCharts(service_sheet,spreadsheetId)
-                        if lineChart and presentationId:
-                            insertionIndex +=1
-                            requests = addChartToSlide(service_slides,presentationId,lineChart,requests,background_image,insertionIndex,sourcelink,title,content_background_image)
+                        if response : 
+                                spreadsheetId = response.get('id')
+                                print ('------------Uploaded Recent Spreadsheet with File ID: %s' % spreadsheetId)
+                                print('Request- 1')
+                                lineChart = intentCharts(service_sheet,spreadsheetId)
+                                if lineChart and presentationId:
+                                    insertionIndex +=1
+                                    requests = addChartToSlide(service_slides,presentationId,lineChart,requests,background_image,insertionIndex,sourcelink,title,content_background_image)
+                    except errors.HttpError, error:
+                        print ('An error occurred: %s' % error)
+                        print (traceback.format_exc())
         if dev_data:
                 for k,v in dev_data.items():
                         if k == str(year) or k == str(previous_year):

@@ -159,16 +159,17 @@ def addGeoDataToSlide(service_sheet,service_drive,service_slides,access_token,pr
         title = 'Geographical Presence'
         requests = Common.addTitleSlide(requests,slideId,slide_titleId,background_image,insertionIndex,title) 
 
-        Map.generateMap(geo_data, img_path)
-        
+        img_path = Map.generateMap(geo_data, img_path)
+
         # upload = service_drive.files().create(body={'name': company_name+'_map', 'mimeType':'image/jpeg'},media_body=img_path).execute()
         # file_id = upload.get('id')
-        if img_path:
+        
+        image_url=''
+        # if os.path.exists('/d/'+img_path):
+        if os.path.exists(img_path):
                 # image_url = '%s&access_token=%s' % (service_drive.files().get_media(fileId=file_id).uri, access_token)
                 domain = '{uri.scheme}://{uri.netloc}/'.format(uri=urlparse(background_image))
-                image_url=''
-                # if os.path.exists('/d/'+img_path): image_url = domain+ img_path.lstrip('../web')
-                if os.path.exists(img_path): image_url = domain+ img_path.lstrip('../web')
+                image_url = domain+ img_path.lstrip('../web')
                 image_id = gen_uuid() 
                 insertionIndex +=1
                 slideId3,slide_titleId3,slide_bodyId3 = gen_uuid(),gen_uuid(),gen_uuid()

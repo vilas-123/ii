@@ -275,7 +275,7 @@ class GenPPT(object):
             for label in ordered_labels:
                 print "current label : ",label
                 if label == 'key_people': presentation_id =''
-                # if label !='download': continue
+                # if label not in ['geographic']: continue
                 existing_labels[label].update({'company_id':mod_company_id})
                 if existing_labels[label]["data"]:
                     print "call sent for :>>>>>>",label
@@ -310,7 +310,7 @@ class GenPPT(object):
                             link = response.get('file_path','')
                             if link:
                                 pdfs.append('.'+link.lstrip('.'))
-                                print ("Downloading Completed......")
+                                if index == (len(presentation_id_list)-1) :print ("Downloading Completed......")
                     except Exception:
                         print "ERROR in Downloading"
                         print traceback.format_exc()

@@ -132,11 +132,12 @@ class Extractor(object):
                             # print(news_heading)
                             if self.classifer_obj.test(news_heading)[0] == "news":
                                 #import pdb;pdb.set_trace()
+                              
                                 if not bool(news_date):
                                     news_dict = { "heading" : news_heading, "link" : news_link, "date" : news_date}
                                 else:
                                     if len(str(news_date.year))==4:
-                                        news_dict = { "heading" : news_heading, "link" : news_link, "date" : news_date.strftime('%m/%d/%Y')}
+                                        news_dict = { "heading" : news_heading, "link" : news_link, "date" : news_date.strftime('%d/%m/%Y')}
                                 news_list.append(news_dict)
 
             # print "News_list ---------------> ", news_list

@@ -9,6 +9,8 @@ import pymongo
 from common.mongo_get_store import MongoGetStore
 from fuzzywuzzy import fuzz
 from common.agent3_script import Agent3Functions
+from dateutil.parser import parse
+
 
 class Agent3Crawler(object):
     def __init__(self):
@@ -43,8 +45,8 @@ class Agent3Crawler(object):
 
 
     def getNews(self, company_id):
-        from_date = (datetime.date.today() - relativedelta.relativedelta(months=+1)).strftime("%Y-%m-%d") + "T15:42:29.218Z"
-        to_date = datetime.datetime.now().strftime("%Y-%m-%d") + "T15:42:29.218Z"
+        from_date = (datetime.date.today() - relativedelta.relativedelta(months=+1)).strftime("%d-%m-%Y") + "T15:42:29.218Z"
+        to_date = datetime.datetime.now().strftime("%d-%m-%Y") + "T15:42:29.218Z"
         res = []
         try:
             url = "https://tata.agent3.net/api/accounts/" + company_id +"/articles?limit=20&orderDirection=Descending&dateFrom=" + from_date + "&dateTo=" + to_date
@@ -66,15 +68,24 @@ class Agent3Crawler(object):
             print "Error in start()\n",traceback.format_exc()
 
     def convertToFormat(self,news):
+        today = datetime.datetime.now()
         output = {}
         news_list = []
         try:
-
             for item in news:
                 date = item["publishedDate"].split("T")[0]
-                year = date.split("-")[0]
-                date = date.replace("-","/")
+                date = str(date)
+                date = date.split("-")
+                year = date[0]
+                new_date = " ".join(date)
+                format1 = parse(new_date)
+                # print format1.month
+                # print today.month
+                # print("...............................")
+                # 
+                date = format1.strftime('%d/%m/%Y')
                 date = "(" + date + ")"
+                print date
                 news_string = item["displayTextSmall"] + ' ' + date + ' Source :' + item["sourceUrl"]
                 news_list.append(news_string)
                 output[year] = news_list
@@ -105,7 +116,9 @@ class Agent3Crawler(object):
         if crawl_status:
             data_dict["fresh_data"] = True
             try:
-                self.session = pickle.loads(data_dict["req_obj_agent3"])
+                key_value=data_dict.get("req_obj_agent3"," ")
+                if key_value:
+                    self.session = pickle.loads(data_dict["req_obj_agent3"])
                 # #temporary fix for demo
                 # self.session = self.agent3_obj.getSession()
 

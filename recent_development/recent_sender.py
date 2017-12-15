@@ -50,6 +50,7 @@ class RecentDevSender(object):
         try:
             data_dict = json.loads(gdata.data)
             # copy paste emit logic
+            bypass_crawler = ""
             data_changed = []
             channel = data_dict["channel"]
             unique_id = data_dict["unique_id"]
@@ -94,7 +95,7 @@ class RecentDevSender(object):
 
                     if fresh_data_keys:
                         for sk, sv in recent_json.items():
-                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release","economic_times"]:
+                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release","economic_times","capacity_media","telecoms","telecompaper","nojitter"]:
                                 sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
 
                             recent_json[sk] = self.recentConversion(sv, timestamp,sk)

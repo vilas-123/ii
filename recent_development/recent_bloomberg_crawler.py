@@ -3,7 +3,7 @@ import json
 import datetime
 from common.mongo_get_store import MongoGetStore
 from common.bloombergCompanyInfo import BloombergCrawl
-
+from dateutil.parser import parse
 class RectDevBlmbergCrawler():
     
     def __init__(self):
@@ -19,13 +19,20 @@ class RectDevBlmbergCrawler():
 
     def addBlmbrgData(self,  blmbrg_data):
         all_appended_news = []
-            
         blmbrg_recent = {}
+        today = datetime.datetime.now()
         try:
             for news in blmbrg_data:
                 if "source_link" in news: continue
                 
                 nyear = news["date"].split("/")[-1]
+               
+               
+                format1 = news["date"]
+                date_list = format1.split("/")
+                format2 = " ".join(date_list)
+                format3 = parse(format2)
+                final_date = format3.strftime('%d/%m/%Y')
                 
                 if "hours ago" in nyear or "am" in nyear or "pm" in nyear:
                     now = datetime.datetime.now()
@@ -35,14 +42,20 @@ class RectDevBlmbergCrawler():
                     link = news["link"]
                 else:
                     link = "bloomberg"
-
-                if "headline" in news and news["headline"] and news["headline"] not in all_appended_news:
-                    string = news["headline"] + ". ( " +news["date"] +" ) Source : " + link
-                    if nyear not in blmbrg_recent:
-                        blmbrg_recent[nyear] = [string]
-                    else:
-                        blmbrg_recent[nyear].append(string)
-                    all_appended_news.append(news["headline"])
+                # print final_date
+                # print today.date()
+                diff =today.month -final_date.month
+                # print diff
+                # import pdb;pdb.set_trace()
+                if diff.days < 30:
+                    if "headline" in news and news["headline"] and news["headline"] not in all_appended_news:
+                        string = news["headline"] + ". ( " +final_date +" ) Source : " + link
+                        if nyear not in blmbrg_recent:
+                            blmbrg_recent[nyear] = [string]
+                        else:
+                            blmbrg_recent[nyear].append(string)
+                        all_appended_news.append(news["headline"])
+                
         except:
             pass
         return blmbrg_recent

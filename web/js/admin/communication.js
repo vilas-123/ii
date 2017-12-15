@@ -147,7 +147,7 @@ function createUserList(data, flag){
                   }
 
                   if (chatUserData.userId) {
-
+                    console.log("userID present");
                     html += "<span class='userID'>"+ chatUserData.userId +"</span>";
 
                     $('li[data-userid="'+chatUserData.userId+'"]').addClass('selected');
@@ -780,6 +780,7 @@ $(document).on('click', '#activeUserBtn',function(){
   $('#allUsersList').removeClass('selected');
   //$(".dataOver").remove();
   //console.log("dataOver removed");
+  $('#chatUserList').scrollTop(0);
   offset = 0;
   sendRequest("online", '');
   console.log("offset", offset);
@@ -792,6 +793,7 @@ $(document).on('click', '#allUsersList',function(){
   $('#activeUserBtn').removeClass('selected');
   //$(".dataOver").remove();
   //createUserList(chatUserData, "UserInfo", 0);
+  $('#chatUserList').scrollTop(0);
   offset = 0;
   sendRequest("all", '');
 

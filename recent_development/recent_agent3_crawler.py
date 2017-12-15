@@ -9,6 +9,7 @@ import pymongo
 from common.mongo_get_store import MongoGetStore
 from fuzzywuzzy import fuzz
 from common.agent3_script import Agent3Functions
+from recent_development.relevant_checker import *
 
 class Agent3Crawler(object):
     def __init__(self):
@@ -131,7 +132,22 @@ class Agent3Crawler(object):
                     trending_data = self.agent3_obj.frameSentencesForTrending(trending_data)
                     print "trending data : ",trending_data
                     news = self.getNews(agent3_id)
+                    
+                    # x = time.time()
+                    for i,v_dict in enumerate(news):
+                        redirected_url = v_dict["sourceUrl"]
+                         
+                        try:
+                            redirected_url = self.session.get(redirected_url).url
+                        except Exception as e:
+                            print "error in getting redirected url using original"
+                            
+                        v_dict["sourceUrl"] = redirected_url
+                    # print ">>>>",time.time() - x
                     news = self.convertToFormat(news)
+                    news = filterNews(news, stripped_comp_name)
+                    #get redirected url (to solve ct.moreover issue)
+                    
                     news["intent_data"] = trending_data
                     news["intent_data_graph"] = graph_data
                 data_dict["data"] = news

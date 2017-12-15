@@ -95,6 +95,7 @@ $(document).ready(function() {
     var moretext = "show more";
     var lesstext = "show less";
     var flag = false;
+    var productionServer ="";
 
     var WindowHeight = $(window).innerHeight();
     var chatHeader = $(".chatHeader").height();
@@ -108,10 +109,30 @@ $(document).ready(function() {
         trigger : 'hover'
     });
 
+    $.getJSON("../config.json", function(data){      
+      productionServer = data.production_server;
+      //alert(productionServer);
+
+      if(productionServer == 1){
+        $('title').text("Tata Comm Marketing Insights");
+        $('.comp_logo').html('<img src="images/bot/tata.png">');
+        $('.beta').show();
+        $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
+        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');        
+      }
+      else if(data.production_server == 0){
+        $('title').text("Insights");
+        $('.comp_logo').html('Insights');
+        $('.beta').hide();
+        $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon0.png)  center 2px no-repeat');
+        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');        
+      }
+      
+    });
+
+
+
     //bot city radio buttons
-
-
-
                 $(document).on('change','.radio-option', function(){
                   var flag = false;
                   var cls = $(this).attr("name");

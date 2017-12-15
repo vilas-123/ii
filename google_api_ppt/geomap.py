@@ -7,6 +7,8 @@ import cartopy.crs as ccrs
 import json
 import random
 import numpy as np
+import traceback
+
 with open("colours.json") as colours:
         colour_hex = json.load(colours)
 def getCountry(dict_of_countries):
@@ -43,8 +45,10 @@ def generateMap(dict_of_countries, img_path):
         colour_list = getColour(list_company_countries)
         
         for index,country in enumerate(countries):
-            
-            if country.attributes['iso_a2'] in list_company_countries:
+            country_attributes=''
+            if 'ISO_A2' in country.attributes : country_attributes = country.attributes['ISO_A2']
+            if 'iso_a2' in country.attributes : country_attributes = country.attributes['iso_a2']
+            if country_attributes and country_attributes in list_company_countries:
                 
                 ax.add_geometries(country.geometry, ccrs.PlateCarree(),
                                   facecolor = colour_hex["colours_code"][index])
@@ -61,7 +65,7 @@ def generateMap(dict_of_countries, img_path):
         plt.tight_layout()
         plt.savefig(str(img_path), bbox_inches='tight',pad_inches = 0,dpi = 300, transparent = True)
         return img_path
-    except errors.HttpError, error:
+    except Exception as error:
         print ('An error occurred: %s' % error)
         print (traceback.format_exc())
         return ''

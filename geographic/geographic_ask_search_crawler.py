@@ -81,7 +81,6 @@ class AskReport(object):
 		return temp_data
 
 	def getCountries(self, gjob, gdata):
-
 		print "call received"
 		sources = []
 		data_dic = json.loads(gdata.data)
@@ -139,10 +138,10 @@ class AskReport(object):
 				print "\n\n\nafter verifier"
 				company_dict = self.countryVerifier(company_name, temp_data, data_dic, stripped_check_url)
 				# print json.dumps(company_dict , indent = 4)
-				location_synm = ["locations worldwide","contact us" , "locations" ,"global offices", "contactus","contact",
-								 "corporate offices", "about offices" ,"offices", "offices around world",
+				location_synm = ["locations worldwide","contact us" , "locations", "location" ,"global offices", "contactus","contact",
+								 "corporate offices", "about offices" ,"offices", "offices around world","global",
 								 "office locations", "work locations", "locations", "offices around the world", "global presence", "worldwide", "regions", "field locations", "career locations", "sitemap",
-								 "location careers", "careers locations","cities"]
+								 "location careers", "careers locations","cities", "about overview", "network"]
 				general_list = []
 				second_rule_output = []
 				a_tag_output = []
@@ -510,6 +509,7 @@ class AskReport(object):
 				if new_dict:
 					final_dict = new_dict
 			print json.dumps(final_dict, indent =4), "\n\n\n"
+			
 		except Exception as e:
 			print traceback.format_exc()
 		return final_dict
@@ -523,6 +523,7 @@ class AskReport(object):
 		return return_data
 
 	def newLocationFinder(self, response, general_list, c_id):
+		
 		print "----------newLocationFinder---------------"
 		return_data = []
 		try:
@@ -533,6 +534,7 @@ class AskReport(object):
 					if result_cid:
 						result_cid = [ val for val in result_cid if val]
 						result_cids[i] = result_cid
+			
 			city_country = {}
 			for each in result_cids:
 				country = set(result_cids[each]) & set(self.city_syn.keys())
@@ -541,11 +543,13 @@ class AskReport(object):
 					city_country[country[0]] = self.city_syn[country[0]]
 					if country[0] in self.state_country_syn and self.state_country_syn[country[0]]:
 						city_country[country[0]].extend(self.state_country_syn[country[0]])
+			
 			response = response.get_text(separator="\n")
 			response = re.sub(r'\n+', '\n', response)
 			response = response.splitlines()
-			response = [each for each in response if each.strip()]
-			response = filter(lambda x: len(x.split(" ")) <= 10 and len(x.split(" ")) != 0, response)
+			response = [each.strip() for each in response if each.strip()]
+			# response = filter(lambda x: len(x.split(" ")) <= 10 and len(x.split(" ")) != 0, response)
+			
 			index_dict = {}
 			output = []
 			for index, each in enumerate(response):
@@ -557,12 +561,14 @@ class AskReport(object):
 						index_dict[country].append(index)
 			index_dict = {k:v for k,v in index_dict.items() if v}
 			# print index_dict
+			
 			for each in index_dict:
 				if index_dict[each]:
 					for each_index in index_dict[each]:
 						temp = []
-						if each_index -4 < 0 : l_limit = 0
+						if each_index - 4 < 0 : l_limit = 0
 						else: l_limit = each_index - 4
+						
 						if each_index + 4 >= len(response): u_limit = len(response)
 						else: u_limit = each_index + 4
 						# for c in city_country[each]:
@@ -581,10 +587,11 @@ class AskReport(object):
 						if temp:
 							output.extend(temp)
 							break
+
 			if output:
 				return_data = self.getCountryCodes(output)
 		except Exception as e:
-			print "Error in newLocationFinder"
+			print "Error in newLocationFinder", e
 			print traceback.format_exc()
 		print json.dumps(return_data, indent = 4)
 		print "exiting newLocationFinder"
@@ -784,6 +791,7 @@ class AskReport(object):
 			country_match = re.findall(r'\'([a-zA-Z. ]+?)\'', str(country))
 			if country_match and c_id in country_match:
 				returnvalue =  country_match
+				break
 		return returnvalue
 
 if __name__ == '__main__':

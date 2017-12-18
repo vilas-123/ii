@@ -39,7 +39,7 @@ class GetAskData():
                 person_sents = self.extract_personal_sents(name, link_dict["news_blog"])
                 user_info = self.extractAwards(person_sents, user_info)
                 # user_info["triplets"] = self.triplet_obj.main_other(name, company, link_dict["news_blog"])
-                user_info["hobbies"] = self.hobbies_obj.getHobbies(person_sents)
+                user_info["info"]["hobbies"] = self.hobbies_obj.getHobbies(person_sents)
 
             user_info["info"]["ask_search_data"] = deepcopy(link_dict)
             if "wikipedia" in link_dict and link_dict["wikipedia"]:
@@ -67,6 +67,8 @@ class GetAskData():
         awards = deepcopy(user_info["info"]["honors"])
         try:
             new_awards = []
+            award_keywords = ["awarded", "award", "awards", "recognized", "received", "honored", "earned"]
+            person_sents = filter(lambda each_sent: filter(lambda keyword: keyword in each_sent, award_keywords), person_sents)
             for query in person_sents:
                 table_data  = [["text", "dep_", "head", "tag_", "i"]]
                 gjob = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query), "table_headings": table_data}))
@@ -275,7 +277,7 @@ class GetAskData():
             wiki_link = wiki_links_list[0].get("link","").split("/wiki/")[-1].strip("/")
         if wiki_link:
             try:
-                page = wptools.page(wiki_link).get()
+                page = wptools.page(str(wiki_link)).get()
                 if "data" in dir(page):
                     data = page.data
                     wiki_data["summary"] = unidecode(BeautifulSoup(data.get("extract",""),'lxml').text)

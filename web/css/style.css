@@ -134,9 +134,10 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
 .financial-sec-outer .col-md-6 h3{text-align:center;margin:0px 0px 30px;padding:0px;}
 .financial-sec-outer > .col-md-6:first-child{border-right:1px dotted #ccc;}
 .annual-graphSec{border:1px solid #3D86C6;margin:0px 0px 10px;}
+
 .annual-graphSec .title{margin:0px;padding:8px 15px;background:#3D86C6;color:#fff;font-weight:500;text-align:center;font-size:15px; overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;}
+    white-space: nowrap; width: 100%;}
 .annual-graphSec .graph-sec{text-align:center;padding: 10px;}
 .annual-graphSec .graph-sec img{width:100%;}
 .financial-sec-inner .col-md-6:first-child{padding-right:5px;}

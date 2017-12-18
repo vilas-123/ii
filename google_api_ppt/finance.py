@@ -291,14 +291,19 @@ def main(service_sheet,service_drive,service_slides,data,presentationId,requests
         xlsx_file_name = dataFrameToExcelFile(finance_graph_data,file_path)
         
         if xlsx_file_name:
-            file_metadata = {'name': 'financeChart_'+company_name,'mimeType': 'application/vnd.google-apps.spreadsheet'}
-            media = MediaFileUpload(xlsx_file_name,resumable=True)
-            response = service_drive.files().create(body=file_metadata,media_body=media,fields='id').execute()
-            spreadsheetId = response.get('id')
-            print ('------------Uploaded Finance Spreadsheet with File ID: %s' % spreadsheetId)
-            print('Request- 1')
-            lineChart = financeCharts(service_sheet,spreadsheetId)            
-       
+            try:
+                file_metadata = {'name': 'financeChart_'+company_name,'mimeType': 'application/vnd.google-apps.spreadsheet'}
+                media = MediaFileUpload(xlsx_file_name,resumable=True)
+                response = service_drive.files().create(body=file_metadata,media_body=media,fields='id').execute()
+                if response :     
+                    spreadsheetId = response.get('id')
+                    print ('------------Uploaded Finance Spreadsheet with File ID: %s' % spreadsheetId)
+                    print('Request- 1')
+                    lineChart = financeCharts(service_sheet,spreadsheetId)            
+            except errors.HttpError, error:
+                print ('An error occurred: %s' % error)
+                print (traceback.format_exc())
+                        
         if (lineChart or insights or country_pie_dict) and presentationId: 
             presentation = service_slides.presentations().get(presentationId=presentationId).execute()
             insertionIndex = len(presentation.get('slides'))

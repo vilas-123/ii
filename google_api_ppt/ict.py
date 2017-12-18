@@ -237,6 +237,7 @@ def addIctDataToSlide(presentationId,filtered_ict_data,requests,background_image
             
 def main(service_sheet,service_drive,service_slides,data,presentationId,requests,background_image,sourcelink,file_path,content_background_image):
     print('------------Adding ICT Slide')
+   
     if data and service_sheet and service_drive and service_slides and presentationId :
         company_name,company_id = data.get('company_name','').replace(" ", "_"),data.get('company_id','')
         filtered_ict_data = dict()
@@ -251,22 +252,26 @@ def main(service_sheet,service_drive,service_slides,data,presentationId,requests
                 t1 = k.title()
                 t0 = v.get('value',"")                   
                 if t0 and t1 : myList.append({'name':t1,'y':t0})
-            if myList : filtered_ict_data.update({"by_segment" : myList})
-                  
+            if myList : filtered_ict_data.update({"by_segment" : myList})         
         if by_channel:
             by_channel = [d for d in by_channel if d['name'] != 'Total ICT Expenditure' and d['name'] !="" and d['y'] !=""]
             ict_charts = ''  
             xlsx_file_name = dataFrameToExcelFile(by_channel,file_path)
             
             if xlsx_file_name:
-                file_metadata = {'name': 'ict_'+company_name,'mimeType': 'application/vnd.google-apps.spreadsheet'}
-                media = MediaFileUpload(xlsx_file_name,resumable=True)
-                response = service_drive.files().create(body=file_metadata,media_body=media,fields='id').execute()
-                spreadsheetId = response.get('id')
-                print ('------------Uploaded ICT Spreadsheet with File ID: %s' % spreadsheetId)
-                print('Request- 1')
-                if spreadsheetId : ict_charts = ictCharts(service_sheet,spreadsheetId)
-                if ict_charts : filtered_ict_data.update({"by_channel" : ict_charts})
+                try:
+                    file_metadata = {'name': 'ict_'+company_name,'mimeType': 'application/vnd.google-apps.spreadsheet'}
+                    media = MediaFileUpload(xlsx_file_name,resumable=True)
+                    response = service_drive.files().create(body=file_metadata,media_body=media,fields='id').execute()
+                    if response :     
+                        spreadsheetId = response.get('id')
+                        print ('------------Uploaded ICT Spreadsheet with File ID: %s' % spreadsheetId)
+                        print('Request- 1')
+                        if spreadsheetId : ict_charts = ictCharts(service_sheet,spreadsheetId)
+                        if ict_charts : filtered_ict_data.update({"by_channel" : ict_charts})
+                except errors.HttpError, error:
+                        print ('An error occurred: %s' % error)
+                        print (traceback.format_exc())
               
         if filtered_ict_data:
             presentation = service_slides.presentations().get(presentationId=presentationId).execute()

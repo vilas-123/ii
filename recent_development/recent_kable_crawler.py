@@ -38,13 +38,14 @@ class RectDevKableCrawler():
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
             stripped_company_name = company_dict[0]["stripped_name"]
-        
             
         if crawl_status:
             data_dict["fresh_data"] = True
             try:
                 if "History" in kable_json and kable_json["History"]:
                     for news in kable_json["History"]:
+                        print news
+                        print (">>>>>>>>>")
                         if "Year" in news and news["Year"]:
                             recent_development_data = self.addData(recent_development_data, news["Year"], news["Description"])
             except:

@@ -42,7 +42,7 @@
     "initial_msg_worker" : "tatacomm_initial_msg_worker",
     "bot_responder" : "tatacomm_bot_responder",
     "swot_sources": ["kable","annual_report_swot", "mbaskool"],
-    "recent_sources": ["bloomberg", "kable", "prnews", "agent3","press_release"],
+    "recent_sources": ["bloomberg", "kable", "prnews", "agent3","press_release","economics_times","capacity_media","telecoms","telecompaper","nojitter"],
     "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal", "zaubacorp", "reuters", "economics_times" ],
     "geographic_sources": ["kable", "excel", "ask"],
     "strategy_sources": ["sec","investor_release","annual_report_strategy"],

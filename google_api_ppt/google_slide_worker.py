@@ -23,6 +23,7 @@ import geo as Geography
 import common_object as Common
 import io
 from apiclient.http import MediaIoBaseDownload
+import copy
 
 class GoogleSlideWorker(object):
     
@@ -31,7 +32,7 @@ class GoogleSlideWorker(object):
             self.config = json.load(filename)
         with open("../common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-        self.service_sheet,self.service_drive,self.service_slides,self.access_token = self.getCredentials()
+        # self.service_sheet,self.service_drive,self.service_slides,self.access_token = self.getCredentials()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("google_api_pptx",self.main)
@@ -149,37 +150,41 @@ class GoogleSlideWorker(object):
         if tab and ppt_data:
             file_path=''
             requests=[]
+            # service_drive = copy.deepcopy(self.service_drive)
+            # service_slides = copy.deepcopy(self.service_slides)
+            # service_sheet = copy.deepcopy(self.service_sheet)
+            service_sheet,service_drive,service_slides,access_token = self.getCredentials()
             if not presentationId and file_name:
-                presentationId,requests = self.createPresentations(self.service_slides,file_name,company_name,requests)                
+                presentationId,requests = self.createPresentations(service_slides,file_name,company_name,requests)                
            
             if presentationId:
                 file_path = json_data.get('file_path','')
                 if tab == "overview" :
-                    requests = Overview.main(self.service_drive,self.service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.background_image_2)                
+                    requests = Overview.main(service_drive,service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.background_image_2)                
                 if tab == "finance" :
-                    requests = Finance.main(self.service_sheet,self.service_drive,self.service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,file_path,self.background_image_2)
+                    requests = Finance.main(service_sheet,service_drive,service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,file_path,self.background_image_2)
                 if tab == "swot" :
-                    requests = Swot.main(self.service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.background_image_2)
+                    requests = Swot.main(service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.background_image_2)
                 if tab == "strategy" :
-                    requests = Strategy.main(self.service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.background_image_2)
+                    requests = Strategy.main(service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.background_image_2)
                 if tab == "ict" :
-                    requests = Ict.main(self.service_sheet,self.service_drive,self.service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,file_path,self.background_image_2)
+                    requests = Ict.main(service_sheet,service_drive,service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,file_path,self.background_image_2)
                 if tab == "key_people" :
-                    requests = People.main(self.access_token,self.service_drive,self.service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.default_profile_url,self.background_image_2)
+                    requests = People.main(access_token,service_drive,service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.default_profile_url,self.background_image_2)
                 if tab == "recent_development":
-                    requests = Recent.main(self.service_sheet,self.service_drive,self.service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.background_image_2,file_path)                
+                    requests = Recent.main(service_sheet,service_drive,service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.background_image_2,file_path)                
                 if tab == "vendor":
-                    requests = Vendor.main(self.service_drive,self.service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.background_image_2)
+                    requests = Vendor.main(service_drive,service_slides,ppt_data,presentationId,requests,self.background_image_1,sourcelink,self.background_image_2)
                 if tab == "geographic":
                     file_path = json_data.get('file_path','')
-                    requests = Geography.main(self.service_sheet,self.service_drive,self.service_slides,self.access_token,ppt_data,presentationId,requests,self.background_image_1,sourcelink,file_path,self.background_image_2)           
+                    requests = Geography.main(service_sheet,service_drive,service_slides,access_token,ppt_data,presentationId,requests,self.background_image_1,sourcelink,file_path,self.background_image_2)           
                     time.sleep(30)
                     
                 if requests:
                     print ("Request-",len(requests))
                     try:
                         body = {'requests': requests } 
-                        response = self.service_slides.presentations().batchUpdate(presentationId=presentationId,body=body).execute()
+                        response = service_slides.presentations().batchUpdate(presentationId=presentationId,body=body).execute()
                         google_slide_ppt_link = "https://docs.google.com/presentation/d/"+ presentationId
                     except errors.HttpError, error:
                         print ('An error occurred: %s' % error)
@@ -191,7 +196,7 @@ class GoogleSlideWorker(object):
                 try:
                     
                     # request = self.service_drive.files().export_media(fileId=presentationId,mimeType='application/vnd.openxmlformats-officedocument.presentationml.presentation').execute()                           
-                    request = self.service_drive.files().export_media(fileId=presentationId,mimeType='application/pdf').execute()                                        
+                    request = service_drive.files().export_media(fileId=presentationId,mimeType='application/pdf').execute()                                        
                     if request:
                         with open(file_path,'wb') as file_data :
                             file_data.write(request)

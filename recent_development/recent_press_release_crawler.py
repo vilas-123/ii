@@ -16,7 +16,8 @@ from recent_development.press_release_url_validator import UrlValidator
 # from news_validator import NewsValidator
 from dateutil.parser import parse
 from recent_development.clf_news import Classifier
-
+from common.get_proxy import GetProxyClass
+from recent_development.relevant_checker import *
 
 class Extractor(object):
     def __init__(self):
@@ -35,17 +36,25 @@ class Extractor(object):
         self.classifer_obj = Classifier()
         self.output_news={}
         self.timeout = 5
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def htmlSink(self, link):
         #session = dryscrape.Session()
         #print(session.complete_url(link))
+        
         rFlag = True
         html = ""
         hostname = ""
         #Hostname Present or not
         if urlparse(link).scheme == '':
-            link = "http://"+link
-            hostname = urlparse(link).hostname
+            
+            hostname = urlparse("http://"+link).hostname
+            if not hostname:
+                hostname = urlparse("https://"+link).hostname
+                link = "https://"+link
+            else:
+                link = "http://"+link
+                
         else:
             hostname = urlparse(link).hostname
 
@@ -62,7 +71,6 @@ class Extractor(object):
             rflag = False
             #print "\n Error in HtmlSink : ", traceback.format_exc()
         #-------------------------------Cleaning html----------------------------
-
         if not rFlag:
             html = ""
             hostname = ""
@@ -76,10 +84,12 @@ class Extractor(object):
         try:
             soup_a_tags = [] # all a tags
             soup_text = [] # all text list
+            
             #--------------Cleaning html---------------------
             html = re.sub(re.compile("<!--.*?-->"), "", html)
             html.strip().encode('utf-8')
             soup = BeautifulSoup(html,"html.parser")
+            
             for i in soup(["script", "option", "select", "nav", "iframe", "style", "input", "link", "noscript", "footer"]):
                 i.decompose()
             #-------------------finding a tag----------------------------
@@ -106,11 +116,12 @@ class Extractor(object):
         news_link = ""
 
         #-------------------Match the text and a tag text---------------------
+        
         try:
             for i in range(len(soup_a_tags)):
                 for j in range(len(soup_text)):
                     if soup_a_tags[i].get_text() and soup_a_tags[i].get_text().strip().encode("utf-8") == soup_text[j].encode("utf-8") and len(soup_text[j].split(" ")) >4 and  soup_a_tags[i].has_attr("href") and soup_a_tags[i].get("href") != "#":
-
+                        
                         news_heading = re.sub('\"',"",soup_a_tags[i].get_text().strip())
                         if urlparse(soup_a_tags[i].get("href")).hostname == None:
                             news_link = hostname + soup_a_tags[i].get("href")
@@ -128,11 +139,10 @@ class Extractor(object):
 
                                 if news_date:
                                     break
+                        
                         if news_link and news_heading:
                             # print(news_heading)
                             if self.classifer_obj.test(news_heading)[0] == "news":
-                                #import pdb;pdb.set_trace()
-                              
                                 if not bool(news_date):
                                     news_dict = { "heading" : news_heading, "link" : news_link, "date" : news_date}
                                 else:
@@ -201,16 +211,18 @@ class Extractor(object):
                     st = time.time()
                     data_dict["fresh_data"] = True
                     url_dict = self.url_validator_obj.main(company_name, check_url, stripped_check_url)
+                    
                     news_list = []
                     for counter, url in enumerate(url_dict.keys()):
                         print "\n url : ", url
                         html, hostname = self.htmlSink(url.encode("utf-8"))
                         if html:
+                            
                             soup_a_tags, soup_text = self.newsPageClean(html)
                             if soup_a_tags and soup_text:
                                 news_list.extend(self.matchTextLogic(soup_a_tags, soup_text, url, hostname))
                                 news_list = [ dict(t) for t in set([tuple(d.items()) for d in news_list]) ]
-                        if len(news_list) >= 15 or counter < 5:
+                        if len(news_list) >= 15 or counter > 5:
                             break
                     data_dict["data"] = self.formatChanger(news_list)
                     print "\n Total time taken for crawling : ", time.time() - st
@@ -219,7 +231,15 @@ class Extractor(object):
                     data_dict["data"] = press_release_news_data
             else:
                 data_dict["data"] = data_from_mongo
-
+            try:
+                print json.dumps(data_dict["data"], indent = 4)
+                print len(data_dict["data"])
+                data_dict["data"] = filterNews(data_dict["data"], company_name)
+                print json.dumps(data_dict["data"], indent = 4)
+                print len(data_dict["data"])
+                
+            except Exception:
+                print "ERROR in News Selection algorithm", traceback.format_exc()
         except Exception as e:
             print "\n Error in  run : ", traceback.format_exc()
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data = json.dumps(data_dict), background = True, wait_until_complete = False)
@@ -314,7 +334,6 @@ if __name__== "__main__":
                         # count_dict[soup_a_tags[i].get_text()] += 1
                         #if condition in count_dict and count_dict[news_heading] == 1
                         #count duplicates removal
-                        # import pdb; pdb.set_trace()
             # for news_element_dict in tmp_news_list:
             #     if news_element_dict["heading"] in count_dict and count_dict[news_element_dict["heading"]] == 1:
             #         news_list.append(news_element_dict)

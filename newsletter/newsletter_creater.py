@@ -83,9 +83,9 @@ class NewsLetterCreator(object):
                 all_comps = [i.lower() for i in self.all_comp.keys()]
                 all_redis_comps = [i.lower() for i in redis_data.keys()]
                 
-                # print "All keys >>>>>>>>",len(all_comps)
-                # print "redis keys >>>>>>>>",len(redis_data.keys())
-                # print "pending : ",list(set(all_comps) - set(all_redis_comps))
+                print "All keys >>>>>>>>",len(all_comps)
+                print "redis keys >>>>>>>>",len(redis_data.keys())
+                print "pending : ",list(set(all_comps) - set(all_redis_comps))
                 if len(redis_data.keys()) == len(self.all_comp.keys()):
                     print "All data captured"
                     companies = redis_data.keys()
@@ -148,7 +148,7 @@ class NewsLetterCreator(object):
             if date:
                 date = date.group(1)
                 try:                    
-                    date = datetime.strptime(date, '%m/%d/%Y')
+                    date = datetime.strptime(date, '%d/%m/%Y')
                 except Exception as e:
                     date = ""
                     print traceback.format_exc()
@@ -176,9 +176,14 @@ class NewsLetterCreator(object):
                 dates.append(date)
             else:
                 print "no date in ::: ",item
-                # import pdb
-                # pdb.set_trace()
-                dates.append("")
+                
+                try:
+                    dates.append(datetime(2017, 10, 18, 0, 0))
+                except Exception:
+                    print traceback.format_exc()
+                    import pdb
+                    pdb.set_trace()
+                    
         urls = []
         for item in newsdata:
             url = ""
@@ -224,27 +229,29 @@ class NewsLetterCreator(object):
                     url = urls[index]
                     date = dates[index]
                     # comp_rel_flag = next((comp for comp in self.all_comp if comp in item[1]), False)
-                    #and companys[index] not in comp_added[category]
-                    if date > datetime(2017, 12, 4, 0, 0) and "ct.moreover.com" not in url and not url.endswith(".pdf"):
+                    #
+                    if date > datetime(2017, 12, 11, 0, 0) and "ct.moreover.com" not in url and not url.endswith(".pdf") and companys[index] not in comp_added[category]:
                         # summary = self.gm_client.submit_job("news_article_worker",json.dumps({"url":url}))
                         # summary = json.loads(summary.result)
                         # summary = summary["summary"]
                         if companys[index] not in comp_added[category]:
                             
                             comp_added[category].append(companys[index])
-                            comp_added[category] = list(set(comp_added[category]))    
-                        newsletter[category].append({
-                            "heading" : item[1],
-                            "url": url,
-                            "date" : date.strftime('%d-%b-%Y'),
-                            "relevancy_distance" : score,
-                            "company" : companys[index]
-                            # "summary" : summary
-                                                     })
+                            comp_added[category] = list(set(comp_added[category]))
+                        if not len(newsletter[category]) >= 3:
+                            newsletter[category].append({
+                                "heading" : item[1],
+                                "url": url,
+                                "date" : date.strftime('%d-%b-%Y'),
+                                "relevancy_distance" : score,
+                                "company" : companys[index]
+                                # "summary" : summary
+                                                         })
                 if newsletter.keys() == 6:
                     vals = [True if len(v) == 3 else False for v in newsletter.itervalues() ]
                     if all(vals):
                         break
+        newsletter["news of the week"] = newsletter["news of the week"][0]
         print "*"*30
         print json.dumps(newsletter, indent = 4)
         print "*"*30

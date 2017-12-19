@@ -664,8 +664,6 @@ class PersonProfile(object):
 
     def run(self, data):
         print "call to pppt ===================>>>>>-=-=-=-=-="
-        with open('/home/nisha/Desktop/tata/fwdpersonprofiles/Ajna_Adams_IQPC_Exchange.json') as file_data:
-            data.update({'info': json.load(file_data).get('info')})
         company_id = data.get("company_id", "")
         company = data.get("company", "")
         link = self.checkMongo(data.get("name",""), company_id)

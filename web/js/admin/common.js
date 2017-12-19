@@ -113,9 +113,7 @@ $(document).ready(function(){
     // TODO: add error msg here
   }
   try {
-
-      socket = io.connect(host + ":" + port,{transports:['websocket']});
-
+      socket = io.connect(host,{transports:['websocket']});
   } catch (e) {
     // TODO: handle error;
   }
@@ -375,7 +373,7 @@ function createTable(data, divId, offset){
 }
 
 function createRow(data, sh_cnt){
-  console.log("OldData", data);
+  //console.log("OldData", data);
 
   var html = '';
   html += '<tr><td style="padding-left: 20px;">'+sh_cnt+'</td>';

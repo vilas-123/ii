@@ -15,6 +15,7 @@ body {
     background-position: center;
     background-size: 300px;
     font-weight: 500;
+    font-size: 15px;
 
 }
 #bySegment_svg {
@@ -34,7 +35,7 @@ input.company_list {
     cursor: pointer;
     padding: 4px 9px;
     max-width: 100%;
-    font-size: 11px;
+    font-size: 14px;
     background: #307CBE;
     border: none;
     display: inline-block;
@@ -45,6 +46,9 @@ input.company_list {
     font-weight: 700;
     white-space: normal;
     text-align: left;
+}
+.inner-bot-chat h6 {
+    font-size: 15px;
 }
 input.company_list:hover {background: #6EA3D1;}
 input.company_list:active {outline:none;}
@@ -107,7 +111,7 @@ margin: 0 auto;
 /*.development-table{text-align:center;}*/
 .development-table .table-bordered{border-color:#fff;width: 90%;margin: 0 auto;}
 .development-table .table thead tr th{text-align:center;background:#2C6596;color:#fff;border-color:#fff;padding:6px;font-size:14px;font-weight:500;}
-.development-table .table tbody tr td{border-color:#fff;font-size:12px;font-weight:400;}
+.development-table .table tbody tr td{border-color:#fff;font-size:15px;font-weight:400;}
 .table > thead > tr > th.v-align, .table > tbody > tr > th.v-align, .table > tfoot > tr > th.v-align, .table > thead > tr > td.v-align, .table > tbody > tr > td.v-align, .table > tfoot > tr > td.v-align{vertical-align:middle;}
 .development-table tbody tr:nth-child(odd) {background-color: #D8E7F4;}
 .development-table tbody tr:nth-child(even) {background-color: #fff;}
@@ -124,7 +128,7 @@ td {padding: 6px;}
 /***************Vendor accordian style**************/
 .accordian_container {/*padding: 20px 0;*/ padding: 0px 0;}
 .accordian_container h5 {margin-bottom: 20px; float:left;}
-.accordian_container .panel-title  {font-size: 13px;}
+.accordian_container .panel-title  {font-size: 15px;}
 .accordian_container .panel-default > .panel-heading {background-color: #D8E7F4;}
 .accordian_container .panel {/*border: none;*/}
 .panel-group .panel-heading + .panel-collapse > .panel-body, .panel-group .panel-heading + .panel-collapse > .list-group {border-top: 0px;}
@@ -207,7 +211,7 @@ td {padding: 6px;}
 .panel-title {
   margin-top: 0;
   margin-bottom: 0;
-  font-size: 16px;
+  font-size: 15px;
   color: inherit;
 }
 .panel-title > a,
@@ -426,14 +430,14 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .bottom .input {
    width: 100%!important;
     border: none;
-    padding-right: 85px!important;
+    padding-right: 100px!important;
     resize: none;
     font-weight: 300;
     -ms-overflow-style: none;
     overflow: -moz-scrollbars-none;
     line-height: 18px;
     border-radius: 3px;
-    font-size: 13px;
+    font-size: 15px;
     padding: 10px 10px;
     margin-top: 5px;
     float: left;
@@ -520,7 +524,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   background-color: #fefefe;
   float: left;
   color: #212121;
-  font-size: 13px;
+  font-size: 15px;
 }
 .message-wrapper.me .circle-wrapper, .message-wrapper.me .text-wrapper {
   background: #fefefe;
@@ -559,7 +563,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 .btn-flat2{    background: #CBD6DF;
     color: #08314A;
-    font-size: 13px;
+    font-size: 15px;
     padding: 5px 14px;
     display: inline-block;
     font-weight: bold;
@@ -682,7 +686,7 @@ margin-right:8px;
   }
 
 .swot-child{margin:8px 0px 0px;}
-.swot-child li{margin:0px 0px 5px;font-weight:400;font-size: 12px;}
+.swot-child li{margin:0px 0px 5px;font-weight:400; /*font-size: 12px;*/}
 
 
 .row-eq-height {
@@ -807,7 +811,9 @@ margin-right:8px;
     border: 1px solid #999;
     color:#337ab7!important;
     font-size: 12px;
+
 }
+.inner-bot-chat .like-btn a {padding: 3px;}
 .right_sec .like-btn a i {margin-top: 5px;}
 .like-btn a img , .like-btn1 a img {display: inline-block; float: none; margin-top: 2px;}
 .tab-title {
@@ -817,8 +823,8 @@ margin-right:8px;
 .swot-child li {
     margin: 0px 0px 5px;
     font-weight: 400;
-    font-size: 12px;
-    line-height: 18px;
+    /*font-size: 12px;*/
+    /*line-height: 18px;*/
 }
 .swot-child {
     margin: 8px 0px 0px;
@@ -1000,7 +1006,7 @@ a.tataCommunicationLogo {
   box-shadow: 0px 3px 11px 0px rgba(50, 50, 50, 0.4);
   border-radius: 7px;
   font-weight: 300;
-  font-size: 13px;
+  font-size: 15px;
   text-align: left;
   max-width: calc(100% - 60px);
   position: relative;
@@ -1070,13 +1076,14 @@ svg {margin 0 auto;}
     color: #fff;
     float: left;
     padding: 18px 20px 18px 50px;}
+.comp_logo img {width: 200px;}
 .me .rightCorner {background: url(../../images/bot/corner_right.png) left bottom no-repeat!important; background: url(../../images/bot/corner_right.png) left bottom no-repeat;
     width: 20px;
     height: 20px;
     position: absolute;
     right: -15px;
     bottom: -2px;}
-
+#anual_financial {padding: 20px 0;}
 .them .rightCorner {background: url(../../images/bot/corner-icon.png) left bottom no-repeat!important; background: url(../../images/bot/corner_right.png) left bottom no-repeat;
     width: 20px;
     height: 20px;
@@ -1150,9 +1157,9 @@ background-repeat: no-repeat!important;}
     left: -20px;
     height: 2px;
     background-color: #FEFEFE;
-    -webkit-border-radius: 100%; 
-    -moz-border-radius: 100%;   
-    border-radius: 100%; 
+    -webkit-border-radius: 100%;
+    -moz-border-radius: 100%;
+    border-radius: 100%;
     margin-bottom: 10px;
     -webkit-backface-visibility: hidden;
     position: absolute;}
@@ -1302,7 +1309,7 @@ z-index: 9999; display: none;}
     padding: 19px 0 0 0;
     color: #fff;
     font-weight: 400;
-    font-size: 13px;}
+    font-size: 15px;}
 
 /*********key people************/
 .keyPeopleContainer {
@@ -1312,8 +1319,8 @@ z-index: 9999; display: none;}
   float: left;
 }
 .keyPeople {padding: 10px 2% 5px 2%; width: 94%; border-bottom: 1px solid #fff; clear: both; background-color: #D8E7F4;}
-.keyPeople h3.keyperson {font-size: 13px; margin: 0px; padding: 0 0 5px 0;}
-.keyPeople p.keyperson_title {font-size: 12px; margin: 0px; padding: 0 0 5px 0;}
+.keyPeople h3.keyperson {font-size: 15px; margin: 0px; padding: 0 0 5px 0;}
+.keyPeople p.keyperson_title {font-size: 15px; margin: 0px; padding: 0 0 5px 0;}
 .usr {width: 20px; height: 20px; position: fixed; z-index: 9999; top:15px; right:90px; padding:0px;}
 .keyPeople .like-btn {float:left!important; margin-top: 5px;}
 
@@ -1400,12 +1407,12 @@ z-index: 9999; display: none;}
     width: 17px;
     height: 17px;
     background: #e4e6e3;
-    border: 1px solid #dfdfdd; 
+    border: 1px solid #dfdfdd;
 }*/
 
 /*************enscroller style ends *********/
 
-.starFeedback {  
+.starFeedback {
     position: absolute;
     color: #ffffff;
     bottom: 20px;
@@ -1420,12 +1427,12 @@ z-index: 9999; display: none;}
 
 /*==========  Mobile First Method  ==========*/
 
-    /* Custom, iPhone Retina */ 
+    /* Custom, iPhone Retina */
     @media only screen and (min-width : 320px) {
       .hiddenDiv {width: 90%;}
     }
 
-    /* Extra Small Devices, Phones */ 
+    /* Extra Small Devices, Phones */
     @media only screen and (min-width : 480px) {
       .hiddenDiv {width: 90%;}
     }

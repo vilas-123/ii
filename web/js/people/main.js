@@ -17,6 +17,7 @@ $.ajax({
 });
 console.log("serverIp", serverPort)
 var serverUrl = "http://" + serverIp + ":" + serverPort;
+serverUrl = "https://asmiuat.com";
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0};

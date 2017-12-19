@@ -116,6 +116,7 @@ class RenewAccessToken(object):
                 events_json = {}
         except Exception as e:
             print "\n Error in getEvents :", traceback.format_exc()
+	print "RAW EVENT JSON :::: ",json.dumps(events_json,indent=2)
         return events_json
 
     def formatEventsJson(self, events_json, email, access_token):
@@ -141,7 +142,7 @@ class RenewAccessToken(object):
                 tmp_dict["id"] = val["id"]
                 if tmp_dict:
                     formatted_events_json["events"].append(tmp_dict)
-            print "formatted events json : ", json.dumps(formatted_events_json, indent = 4)
+            #print "formatted events json : ", json.dumps(formatted_events_json, indent = 4)
         except Exception as e:
             print "\n Error in formatEventsJson :", traceback.format_exc()
         return formatted_events_json
@@ -163,6 +164,7 @@ class RenewAccessToken(object):
 
     # def main(self, gearman_job):
     def main(self, job, gearman_job):
+	print "CLIENT HAS GIVEN WORK ................."
         response_json = {}
         events_json = {}
         formatted_events_json = {}

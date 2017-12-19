@@ -21,6 +21,9 @@ class ClassifierQueryPerson(object):
         self.company_dict = self.getCompanyData()
         self.get_person_obj = PersonFinder(comp_identifier_obj)
         self.comp_identifier = comp_identifier_obj
+        with open("tatabot/extractor/blacklist.json", "r") as fr:
+            self.blacklist = json.load(fr)
+        self.blacklist.extend(["international","national"])
 
     def getCompanyData(self):
         company_data = {}
@@ -59,18 +62,21 @@ class ClassifierQueryPerson(object):
 
     def matchedVal(self, abbreviation_dict, sentence):
         rcvd_value = []
-        return_val = []
-        query_key_grams = sentence.lower().split()
-        rcvd_value = list(set(query_key_grams) & set(abbreviation_dict.keys()))
-        if not rcvd_value:
-            query_value_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.values(), key=len).split()))
-            rcvd_value = list(set(query_value_grams) & set(abbreviation_dict.values()))
-        # if rcvd_value:
-        #     rcvd_value = rcvd_value[0]
-        query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
-        for value in rcvd_value:
-            if value in abbreviation_dict:
-                return_val.append(abbreviation_dict[value])
+        try:
+            return_val = []
+            query_key_grams = sentence.lower().split()
+            rcvd_value = list(set(query_key_grams) & set(abbreviation_dict.keys()))
+            if not rcvd_value:
+                query_value_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.values(), key=len).split()))
+                rcvd_value = list(set(query_value_grams) & set(abbreviation_dict.values()))
+            # if rcvd_value:
+            #     rcvd_value = rcvd_value[0]
+            query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
+            for value in rcvd_value:
+                if value in abbreviation_dict:
+                    return_val.append(abbreviation_dict[value])
+        except Exception as e:
+            print "Error in matchedVal:\n", traceback.format_exc()
         return return_val
 
     def run(self, query, redis_data):
@@ -82,33 +88,48 @@ class ClassifierQueryPerson(object):
         if not person_name and name_dict:
             person_name = self.matchedVal(name_dict, query)
         if not person_name:
-            person_name = self.nameMatchfromJson(query)
+            person_name = self.nameMatchfromJson(query, redis_data["current_comp_found"])
         if person_name and set(person_name).intersection(self.comp_identifier.getCompanyListMongo()):
             person_name = []
         return person_name
     
-    def nameMatchfromJson(self, query):
+    def nameMatchfromJson(self, query, company_name):
         set_of_names = set(json.load(open('tatabot/helper/names_all.json','r'))['names'])
         return_value = []
-        tmpstr = ""
-        query_tokens = [tok for tok in nltk.word_tokenize(query.lower()) if tok not in self.manyStopWords]
-        names_found = filter(lambda x : x in query_tokens, set_of_names)
-        if names_found:
-            pos_tag_query = nltk.pos_tag(query.split())
+        try:
             tmpstr = ""
-            for each in pos_tag_query:
-                if each[1].startswith("NN") or each[1].startswith("JJ"):
-                    tmpstr += each[0] + " "
-                elif tmpstr:
-                    vz= filter(lambda x: x in tmpstr, names_found)
-                    if vz:
-                        return_value.append(tmpstr.strip().lower())
-                        tmpstr = ""
-                        break
-                    else:
-                        tmpstr = ""
-        if tmpstr:
-            return_value.append(tmpstr.strip().lower())
+            to_check_comp = ""
+            remove_person_flag = False
+            query_tokens = [tok for tok in nltk.word_tokenize(query.lower()) if tok not in self.manyStopWords]
+            names_found = filter(lambda x : x in query_tokens, set_of_names)
+            if names_found:
+                pos_tag_query = nltk.pos_tag(query.split())
+                tmpstr = ""
+                for each in pos_tag_query:
+                    if each[1].startswith("NN") or each[1].startswith("JJ"):
+                        if each[0].strip().lower() in self.blacklist:
+                            to_check_comp += each[0] + " "
+                            remove_person_flag = True
+                            
+                            break
+                        else:
+                            tmpstr += each[0] + " "
+                            to_check_comp += each[0] + " "
+                    elif tmpstr:
+                        vz= filter(lambda x: x in tmpstr, names_found)
+                        if vz:
+                            return_value.append(tmpstr.strip().lower())
+                            tmpstr = ""
+                            break
+                        else:
+                            tmpstr = ""
+            if tmpstr:
+                return_value.append(tmpstr.strip().lower())
+            if remove_person_flag and any(map(lambda x: bool(re.search(r'\b'+ to_check_comp.lower().strip() +r'\b', x.lower().strip())), company_name)):
+                return_value = []
+        
+        except Exception as e:
+            print "Error in nameMatchfromJson:\n", traceback.format_exc()
         return return_value
 
 if __name__ == '__main__':

@@ -132,7 +132,8 @@ class CompanyNameFinder(object):
                 print "\n Error in main : ", traceback.format_exc(), e
 
         company_name_list = self.city_comp_obj.removeSmallComp(query, company_name_list)
-        return tuple((query,company_name_list))
+        company_name_list = [i.lower() for i in company_name_list]
+        return tuple((query.lower(),company_name_list))
 
 if __name__ == "__main__":
     obj = CompanyNameFinder()

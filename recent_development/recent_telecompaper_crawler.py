@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 import gearman
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
+from recent_development.relevant_checker import *
 
 class  Telecompaper(object):
     def __init__(self):
@@ -149,6 +150,10 @@ class  Telecompaper(object):
                 data_dict["data"] = telecompaperdata
             else:
                 data_dict["data"] = data_from_mongo
+            try:
+                data_dict["data"] = filterNews(data_dict["data"], company_name)
+            except Exception:
+                print "ERROR in News Selection algorithm", traceback.format_exc()
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc()
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)

@@ -56,7 +56,9 @@ class Runner(object):
         self.req_obj_agent3 = ""
         self.telegram_alarm = TelegramAlarm()
         self.checkLoginObj()
+
         print "waiting for call..."
+
 
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.config["chat_worker"]), "error_desc" : str(error)}

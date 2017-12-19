@@ -1,5 +1,5 @@
 {
-  "serverip": "52.163.95.175",
+  "serverip": "localhost",
   "serverport": 8054,
   "gearmanip": "127.0.0.1",
   "gearmanport": 4730,

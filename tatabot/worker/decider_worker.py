@@ -95,6 +95,10 @@ class Decider():
         data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json, "qid": unique_id, "user_id":log_data['user_id'], "company_id": company_id,
         "replica_json": replica_json, "channel": log_data.get("channel","")}
         # import pdb; pdb.set_trace()
+
+        if response_text == "Please go through help section.":
+            data_to_send.update({"help_flag":True})
+
         if self.deciderToEmit(data_to_send,data_dict,redis_data) in ["sfb_online"]:
             self.emitResponse(data_to_send,data_dict,redis_data)
         else:

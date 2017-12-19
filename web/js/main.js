@@ -20,7 +20,7 @@ $.ajax({
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
-serverUrl = "http://52.163.227.28:8054";
+//serverUrl = "http://52.163.227.28:8054";
 var socket = io.connect(serverUrl);
 
 console.log("-----------------------",serverUrl);

@@ -2,6 +2,7 @@ import gearman
 import json
 from common.mongo_get_store import MongoGetStore
 from recent_development.extract_source import GetSource
+from recent_development.relevant_checker import *
 
 class RectDevKableCrawler():
     
@@ -36,13 +37,15 @@ class RectDevKableCrawler():
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-        
+            stripped_company_name = company_dict[0]["stripped_name"]
             
         if crawl_status:
             data_dict["fresh_data"] = True
             try:
                 if "History" in kable_json and kable_json["History"]:
                     for news in kable_json["History"]:
+                        print news
+                        print (">>>>>>>>>")
                         if "Year" in news and news["Year"]:
                             recent_development_data = self.addData(recent_development_data, news["Year"], news["Description"])
             except:
@@ -57,7 +60,12 @@ class RectDevKableCrawler():
             data_dict["data"] = recent_development_data
         else:
             data_dict["data"] = data_from_mongo
-        json.dumps(data_dict["data"], indent = 4)
+        
+        try:
+            data_dict["data"] = filterNews(data_dict["data"], stripped_company_name)
+        except Exception:
+            print "ERROR in News Selection algorithm", traceback.format_exc()
+        print json.dumps(data_dict["data"], indent = 4)
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True)
         
         return json.dumps({})

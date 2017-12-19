@@ -120,6 +120,14 @@ class Finalizer(object):
                                 company_id = base64.b64encode(generate_id_string)
                                 comp_data["id"] = company_id
                             current_result = self.mongo_obj.getDistinctResults(current_result, company_name)
+                            if not current_result:
+                                print "No search result found from structures sources. Generating default company dict..."
+                                try:
+                                    original_query = json_data["query"]
+                                    current_result  = self.setDefaultCompanyDict(current_result, original_query, company_name)
+                                    print "default company dict\n", current_result
+                                except Exception as err1:
+                                    print "Exception in defaultcomapny maker", err1
                             current_result = self.mongo_obj.getSortedResults(current_result)
                             self.mongo_obj.storeCompanyList(company_name, current_result)
                             results.extend(current_result)

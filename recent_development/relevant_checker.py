@@ -1,7 +1,12 @@
-import requests
+import requests,re
 import urllib
 from base64 import b64decode
-from time import time
+import time 
+import traceback,json
+import sys  
+reload(sys)  
+sys.setdefaultencoding('utf8')
+
 
 with open("./tatabot/extractor/company_abbreviations.json") as abbr:
     comp_abbr = json.load(abbr)
@@ -9,7 +14,7 @@ with open("./tatabot/extractor/company_abbreviations.json") as abbr:
 def getRelevantNews(query, company):
     relevant_flag = False
     print "in getAnswer"
-    ts = str(int(time()*1000))
+    ts = str(int(time.time()*1000))
     PRIMARYCODEX = "aHR0cHM6Ly93d3cud29sZnJhbWFscGhhLmNvbS9pbnB1d"
     CODEX1 = PRIMARYCODEX + "C9hcGkvdjEvY29kZQ=="
     CODEX2 = PRIMARYCODEX + "C9qc29uLmpzcA=="
@@ -71,25 +76,35 @@ def getRelevantNews(query, company):
     
     
 # Filter Revelant News
-def main(final_json,company_name):
-    for k,v in final_json.iteritems():
-        if k != "intent_data_graph":
-            temp = []
-            for news in v:                    
-                news_heading = str(news.split("Source :")[0])
-                date_obj = re.search("\(\d{2,4}\/\d{2,4}\/\d{2,4}\)", news_heading)
-                date = ""
-                if date_obj : date = date_obj.group()
-                
-                news_heading = re.sub("\(\d{2,4}\/\d{2,4}\/\d{2,4}\)","",news_heading)
-                splitted_news_heading = [i.strip().lower() for i in news_heading.split()]
-                splitted_news_heading = [comp_abbr[token] if token in comp_abbr else token for token in splitted_news_heading ]
-                modified_news_heading = " ".join(splitted_news_heading)
-                print "\n\n\n\n\n",news
-                print "\n\n",news_heading
-                print "\n\n >>>>",modified_news_heading
-                print date
-                print "----------->",company_name
-                if getRelevantNews(modified_news_heading, company_name):
-                    temp.append(news)
-            final_json[k] = temp
+def filterNews(final_json,company_name):
+    output = {}
+    try:
+        for k,v in final_json.iteritems():
+            if k.isdigit():
+                temp = {}
+                if k not in temp:
+                    temp[k] = []
+                    
+                for news in v:                    
+                    news_heading = str(news.split("Source :")[0].encode('utf-8'))
+                    date_obj = re.search("\(\d{2,4}\/\d{2,4}\/\d{2,4}\)", news_heading)
+                    date = ""
+                    if date_obj : date = date_obj.group()
+                    
+                    news_heading = re.sub("\(\d{2,4}\/\d{2,4}\/\d{2,4}\)","",news_heading)
+                    print news_heading
+                    # news_heading = news_heading
+                    splitted_news_heading = [i.strip().lower() for i in news_heading.split()]
+                    splitted_news_heading = [comp_abbr[token] if token in comp_abbr else token for token in splitted_news_heading ]
+                    modified_news_heading = " ".join(splitted_news_heading)
+                    print "\n\n\n\n\n",news
+                    print "\n\n",news_heading
+                    print "\n\n >>>>",modified_news_heading
+                    print date
+                    print "----------->",company_name
+                    if getRelevantNews(modified_news_heading, company_name):
+                        temp[k].append(news)
+                output = temp
+    except Exception:
+        print traceback.format_exc()
+    return output

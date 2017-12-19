@@ -1496,9 +1496,9 @@ function createICTchart(type, data, title)
     createSvg(type, '280px', act_width);
     for (i = 0; i < dataLen; i += 1) {
       if (data[i].y) {
-          sub_total = sub_total + data[i].y;
+          sub_total = sub_total + parseFloat(data[i].y);
       } else if(data[i].value){
-          sub_total = sub_total + data[i].value;
+          sub_total = sub_total + parseFloat(data[i].value);
       }
 
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
@@ -1520,7 +1520,7 @@ function createICTchart(type, data, title)
 
   }
   if (type == "bySegment") {
-      total = sub_total + " US$M";
+      total = sub_total.toFixed(2) + " US$M";
   }
 
 // Create the chart

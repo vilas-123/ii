@@ -1214,17 +1214,17 @@ socket.on("connected", function(data) {
 
   });
 
-  socket.on('get_tab_feedback', function(data){
-      // console.log('dattaaaa',data);
+  socket.on('get_tab_feedback', function(dataToSend){
+      console.log('feedback platform',dataToSend);
     if (socket.request.session.user_id) {
       dataToSend["user_id"] =  socket.request.session.user_id;
-       dataToSend = JSON.stringify(data);
+       dataToSend = JSON.stringify(dataToSend);
 
        var job = gearman_client.submitJob('feedback_new', dataToSend, background = true);
            job.on("error", function(error){
               console.log(error.message);
            });
-    }s
+    }
   });
 
 

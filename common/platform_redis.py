@@ -6,7 +6,7 @@ class PlatfromCacheDb(object):
     
     def __init__(self):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
-        self.ttl = 86400000
+        self.ttl = 86400
         
         
     def storeTabData(self, tab_name, company_id, old_format, replica, crawled_timestamp_dict, source_link = []):

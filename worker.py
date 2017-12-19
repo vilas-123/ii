@@ -57,6 +57,8 @@ class Runner(object):
         self.telegram_alarm = TelegramAlarm()
         self.checkLoginObj()
 
+        print "waiting for call..."
+
 
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.config["chat_worker"]), "error_desc" : str(error)}
@@ -111,7 +113,8 @@ class Runner(object):
             if "_id" not in json_data:
                 if not company_suggestions:
                     if str(json_data["channel"]).lower() == "ui":
-                        company_name = self.comp_extractor_obj.getCompany(json_data["query"], "ui")
+                        cleaned_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', json_data["query"]))
+                        company_name = self.comp_extractor_obj.getCompany(cleaned_query, "ui")
                     elif json_data["channel"] in ["SFB","sfb_online"]:
                         company_name = json_data["company_name"]
                     company_name = list(filter(None,company_name))

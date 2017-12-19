@@ -91,6 +91,18 @@ class KeyPeople(object):
                     break
         return flag
                     
+    def jsonCorrector(self, company_data):
+        output = company_data
+        try:
+            if isinstance(company_data, list):
+                # print "company_data list len : ",len(company_data)
+                return company_data
+            else:
+                # print "company_data keys : ",company_data.keys()
+                output = self.jsonCorrector(company_data["company_data"])
+        except Exception:
+            print traceback.format_exc()
+        return output
 
     def getKeyPeople(self, gearman_job, job):
         discover_url = ""
@@ -197,7 +209,12 @@ class KeyPeople(object):
                     db_data_source = "mongo"
                     source_list = []
                     for i in db_data:
+                        correct_json_flag = False
                         source_list.append(i["source_name"])
+                        if not isinstance(i["company_data"], list):
+                            correct_json_flag = True
+                            i["company_data"] = self.jsonCorrector(i["company_data"])
+                            self.mongo_obj.storeCompanyDataWithSource(i)
                     sourcewise_dict = self.createSourceWiseData(db_data)
                     mongo_recrawl_flag = self.getRecrawlFlagMongo(db_data, source_active_dict)
                     data_to_sender = deepcopy(data_to_send)

@@ -2,6 +2,7 @@ from bs4 import BeautifulSoup
 from datetime import datetime
 from fuzzywuzzy import fuzz
 from common.get_proxy import GetProxyClass
+from strategy.money_control import ScraperMoneyControl
 import traceback
 import requests
 import json
@@ -18,12 +19,13 @@ class GetLink(object):
 
         with open("./extract_company_name/abbrev.json", "r") as comp_file:
             self.dict_comp = json.load(comp_file)
-        self.key_list_all_check = ["annual report", " ar ", "annualreport", "annualreports", "annual reports"]
+        self.key_list_all_check = ["annual report", " ar ", "annualreport", "annualreports", "annual reports", "annual accounts"]
         self.key_list_all_check.extend([])
         self.remove_words = ["contacts", "directors", "members", "policy", "careers", "faq", "phonenumbers", "feedback", "support", "online", "contact", "locations","facts", "offices", "location", "legal", "stock information"]
         self.remove_words.extend([])
-        self.key_title_words = ["annual report", "annualreport", " ar ", "annualreports", "annual reports"]
+        self.key_title_words = ["annual report", "annualreport", " ar ", "annualreports", "annual reports", "annual accounts"]
         self.key_title_words.extend([])
+        self.money_control_obj = ScraperMoneyControl()
 
     def getFullName(self ,company):
         try:
@@ -43,14 +45,14 @@ class GetLink(object):
         tmp_company_dict={}
         current_year = datetime.now().year
         last_year = current_year - 1
-        key_word_to_hit  = [ company + " Annual Report " + str(current_year), company_url + " Annual Report " + str(current_year), stripped_comp_name + " Annual Report " + str(current_year)]
+        key_word_to_hit  = [ company + " Annual Report " + str(current_year), company_url + " Annual Report " + str(current_year), stripped_comp_name + " Annual Report pdf" + str(current_year), company + " Annual Report pdf", stripped_comp_name + " Annual Report pdf"]
         try:
             company_url = ""
             for word in key_word_to_hit:
                 # if company_url:
                 #     url = "http://www.ask.com/web?q=" + company_url +" "+ word
                 # else:
-                url = "http://www.ask.com/web?q=" + company +" "+ word
+                url = "http://www.ask.com/web?q=" +  word
                 response_from_ask = requests.get(url, timeout = 5, proxies = self.proxy_dict)
                 soup = BeautifulSoup(response_from_ask.content, 'lxml')
                 main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
@@ -60,7 +62,7 @@ class GetLink(object):
                     val = each.find('p', {'class' : 'PartialSearchResults-item-abstract'})
                     title_link = each.find('a', {'class' : 'PartialSearchResults-item-title-link result-link'})
                     if key and val and title_link:
-                        key_text = key.text.lower()
+                        key_text = key.text
                         print key_text
                         title_text= title_link.text
                         val_text=  val.text.strip().lower()
@@ -98,8 +100,10 @@ class GetLink(object):
 
     def intitialFilterLinks(self, link_dict, company):
         try:
+            stripped_dict = {}
             abbr_name = self.getFullName(company)
             output_dict = {}
+            stripped_dict = {}
             if abbr_name:
                 print "from abbr name\n\n"
                 for each in link_dict:
@@ -146,13 +150,13 @@ class GetLink(object):
             if any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.key_list_all_check)) and any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["key_title"]) + " ", self.key_title_words)):
                 if not any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.remove_words)):
                     new_dict[key_link] = value_details
-        
+
         if len(new_dict.keys()) <= 1:
             for key_link , value_details in link_dict.items():
                 if any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.key_list_all_check)) or (re.search(r"annual ?\d+ ?report", self.cleaner(key_link))):
                     if not any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.remove_words)):
                         new_dict[key_link] = value_details
-        
+
         if not new_dict:
             for key_link , value_details in link_dict.items():
                 if any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["key_title"]) + " ", self.key_list_all_check)):
@@ -173,9 +177,10 @@ class GetLink(object):
                     cleaned_key = " " + self.cleaner(key) + " "
                     if " " + last_year + " "in cleaned_key or last_year[2:] in " " + cleaned_key + " ":
                         final_dict[key] = new_dict[key]
-                    
-        # if new_dict:
-            # new_dict = {each: new_dict[each] for each in new_dict if each.endswith('pdf')}
+
+        if new_dict:
+            final_dict = {each: new_dict[each] for each in new_dict if each.endswith('pdf')}
+
         print json.dumps(final_dict, indent =4)
         return final_dict
 
@@ -190,6 +195,7 @@ class GetLink(object):
         return company_stripped_url
 
     def main(self , company, stripped_comp_name, company_url, company_stripped_url):
+        print "Entered"
         link_data_dict = self.getData(company ,stripped_comp_name, company_url , company_stripped_url)
         tempr_dict = {}
         try:
@@ -200,17 +206,28 @@ class GetLink(object):
                     check_url = url.split("/")[0]
                     if company_stripped_url and " " + self.cleaner(stripped_url) + " " in " " + self.cleaner(check_url) + " ":
                         tempr_dict[url] = details
-                    print url                    
+                    print url
                 print "\n\n\nBefore Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
                 tempr_dict = self.keyWordChecker(tempr_dict)
             elif not company_url:
                 print "inside name checker"
+
                 tempr_dict = self.intitialFilterLinks(link_data_dict, company)
+
+            if len(tempr_dict) > 1:
+                t_dict = {each: tempr_dict[each] for each in tempr_dict if " " + company + " " in " " + self.cleaner(each) + " "  or " " + stripped_comp_name + " " in " " + self.cleaner(each) + " " }
+                if t_dict:
+                    tempr_dict = t_dict    
             print "\n\n\nAfter Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
+            if not tempr_dict:
+                annual_report_url = self.money_control_obj.anualReportData(stripped_comp_name)
+                print "company_url", annual_report_url
+                if annual_report_url:
+                    tempr_dict[annual_report_url] = {"snippet" : "", "key_title" : ""}
         except Exception as e:
             print "Error: ", e, traceback.format_exc()
         return tempr_dict
 
 if __name__ == "__main__":
     gl_obj = GetLink()
-    gl_obj.main("wipro coorporation","wipro" ,"www.wipro.com", "wipro.com")
+    gl_obj.main("tata steel","tata steel" ,"www.tatasteel.com", "tatasteel.com")

@@ -125,7 +125,7 @@ class SourceLogins():
             else:
                 print "WARNING : Failed attempts limit exceeded for Discover. Please reset password."
                 error = "WARNING : Failed attempts limit exceeded for Discover. Please reset password."
-                self.telegramAlert(error)
+                #self.telegramAlert(error)
         except Exception as e:
             self.telegramAlert(e)
             print "Error in Discover Login:\n", traceback.format_exc()

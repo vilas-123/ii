@@ -321,7 +321,8 @@ class GetAskData():
                     if isinstance(value, str) or isinstance(value, unicode):
                         cleaned_value = unidecode(re.sub(r'\(Q\d+\)','',value).strip())
                     elif isinstance(value,list) and all(map(lambda x: isinstance(x,str) or isinstance(x,unicode), value)):
-                        cleaned_value = ", ".join([unidecode(re.sub(r'\(Q\d+\)','',i).strip()) for i in value])
+                        cleaned_value = list(set([unidecode(re.sub(r'\(Q\d+\)','',i).lower().strip()) for i in value]))
+                        cleaned_value = ", ".join(map(lambda x: x.title(), cleaned_value))
                     elif isinstance(value,dict):
                         cleaned_value = value.get("amount","")
                     if cleaned_key == "date_of_birth":
@@ -329,7 +330,7 @@ class GetAskData():
                         cleaned_value = datetime.strptime(dob,'%Y-%m-%d').strftime('%d %B, %Y')
                     if cleaned_key and cleaned_value:
                         if cleaned_key == "languages_spoken,_written_or_signed": cleaned_key = "languages"
-                        final_wikidata[cleaned_key] = cleaned_value
+                        final_wikidata[cleaned_key.lower()] = cleaned_value
             except:
                 continue
         # print json.dumps(final_wikidata, indent=4)

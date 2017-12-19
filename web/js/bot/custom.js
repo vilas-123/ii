@@ -109,6 +109,14 @@ $(document).ready(function() {
         trigger : 'hover'
     });
 
+
+    $(document).on('click', '.help', function(){
+      $('.right_sec').show();
+      $('#helping_content').show();
+
+    });
+    
+
     $.getJSON("../config.json", function(data){      
       productionServer = data.production_server;
       //alert(productionServer);
@@ -2047,7 +2055,7 @@ $('.right_sec').show();
              .attr('x', 0)
              .attr("width", width)
            .append("xhtml:p")
-             .attr('style','word-wrap: break-word; text-align:center; font-size:10px; font-weight:500; margin-bottom:20px;')
+             .attr('style','word-wrap: break-word; text-align:center; font-size:14px; font-weight:500; margin-bottom:20px;')
              .text(d);
 
          el.remove();

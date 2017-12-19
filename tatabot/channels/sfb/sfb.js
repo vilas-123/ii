@@ -18,7 +18,7 @@ var common = require('../../../nodeserver/lib/common');
 var config_node = require('../../../nodeserver/config');
 var connection = mysql.createPool(config_node.db);
 var getMysqlData =  new db_lib(connection);
-server.post('/api/messages', connector.listen());
+server.post('/apimsg', connector.listen());
 var bot = new builder.UniversalBot(connector);
 var session_id_mapper = {};
 

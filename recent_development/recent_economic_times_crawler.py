@@ -63,7 +63,7 @@ class Economic(object):
         #comp = "tcs"
         print company
         company=company.replace(" ", "-")
-        
+        data_list = []
         try:
             News_dict = {}
             news_list1 = []
@@ -101,12 +101,13 @@ class Economic(object):
                     # data_list = sorted(final_list , reverse=True)
                     # print json.dumps(data_list,indent=4)
                     print "Data Received"
-                    return data_list
+                    
                 else:
                     print "No data Found"
             #print news_list           
         except Exception as error:
             print "error in getNews",traceback.format_exc()
+        return data_list
             
     def formatChanger(self, news_list):
         try:
@@ -141,13 +142,13 @@ class Economic(object):
             data_dict = json.loads(gdata.data)
             data_dict["data"] = {}
             data_dict["crawler_type"] = "recent_development"
-            data_dict["crawler_name"] = "economic_times"
+            data_dict["crawler_name"] = "economics_times"
             data_dict["fresh_data"] = False
             company_dict = data_dict["company_data"]
             news_dict = {}
             economictimes_data= {}
             unique_id = data_dict["unique_id"]
-            data_from_mongo = data_dict[unique_id].get("economic_times", {})
+            data_from_mongo = data_dict[unique_id].get("economics_times", {})
             crawl_status = data_dict[unique_id].get("economic_times_crawl_status", True)
 
             if company_dict:
@@ -169,7 +170,9 @@ class Economic(object):
                 data_dict["data"] = data_from_mongo
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc()
+        
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)
+        print "request submitted to accumulator"
         return json.dumps({})
 
 if __name__ == '__main__':

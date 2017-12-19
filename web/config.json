@@ -1,4 +1,5 @@
 {
+    "production_server":0,
     "chat_worker":"tata_chat_worker",
     "gearmanip":"localhost",
     "gearmanport":"4730",
@@ -7,7 +8,7 @@
     "serverport":"7054",
     "gearmanip_selenium":"localhost",
     "gearmanport_selenium":"4730",
-    "mysql_password": "root",
+    "mysql_password": "UWLIGHT123",
     "mongo_data_dump_db" : "tata_company_data",
     "mongo_assist_data_dump_db" : "tata_company_pivotal_data",
     "overview_collection" : "tata_overview_collection",
@@ -42,7 +43,7 @@
     "initial_msg_worker" : "tatacomm_initial_msg_worker",
     "bot_responder" : "tatacomm_bot_responder",
     "swot_sources": ["kable","annual_report_swot", "mbaskool"],
-    "recent_sources": ["bloomberg", "kable", "prnews", "agent3","press_release","economics_times","capacity_media","telecoms","telecompaper","nojitter","money_control"],
+    "recent_sources": ["bloomberg", "kable", "prnews", "agent3","press_release","economics_times","capacity_media","telecoms","telecompaper","nojitter"],
     "overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal", "zaubacorp", "reuters", "economics_times" ],
     "geographic_sources": ["kable", "excel", "ask"],
     "strategy_sources": ["sec","investor_release","annual_report_strategy"],

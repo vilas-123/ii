@@ -122,7 +122,8 @@ class RecentDevSender(object):
                                 self.mongo_obj.storeCompanyData({ "collection_name" : self.config["recent_development_collection"],
                                                          "crawled_timestamp" : timestamp, "source_name" : nk,
                                                          "company_name" : company_name, "company_data" : nv,
-                                                         "company_id": company_id
+                                                         "company_id": company_id,
+                                                         "relevancy_checked" : True
                                                          })
 
                     self.cache_obj.storeTabData("recent_development", company_id, recent_development, replica_json, crawled_timestamp_dict)

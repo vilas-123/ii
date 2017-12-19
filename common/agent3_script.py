@@ -509,7 +509,8 @@ class Agent3Functions(object):
                     if time_diff > 7:
                         print "found old data, hitting API again..."
                         doc = self.hitTrendingApi(agent3_id, topics_list, session)
-                        self.mongo_obj.saveAgent3Data(agent3_id, comp_name, collection_name, doc)
+                        if doc:
+                            self.mongo_obj.saveAgent3Data(agent3_id, comp_name, collection_name, doc)
                     else:
                         print "data received from Mongo..."
                 else:
@@ -517,7 +518,8 @@ class Agent3Functions(object):
             else:
 
                 doc = self.hitTrendingApi(agent3_id, topics_list, session)
-                self.mongo_obj.saveAgent3Data(agent3_id, comp_name, collection_name, doc)
+                if doc:
+                    self.mongo_obj.saveAgent3Data(agent3_id, comp_name, collection_name, doc)
             if "_id" in doc:
                 del doc["_id"]
             if "topic_data" in doc:

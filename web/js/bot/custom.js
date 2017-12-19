@@ -109,6 +109,14 @@ $(document).ready(function() {
         trigger : 'hover'
     });
 
+
+    $(document).on('click', '.help', function(){
+      $('.right_sec').show();
+      $('#helping_content').show();
+
+    });
+    
+
     $.getJSON("../config.json", function(data){      
       productionServer = data.production_server;
       //alert(productionServer);

@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://asmiuat.com"
+//serverUrl = "wss://asmiuat.com"
 
 
 var socket = io.connect(serverUrl,{transports:['websocket']});
@@ -1349,7 +1349,14 @@ $(document).ready(function () {
     }
   });
 
-
+// socket.on('help_show', function(data) { //connected event
+//       console.log("Help_data" ,data);
+//       if(data.help_flag){
+//         $('.right_sec').show();
+//         $('#helping_content').show();
+//       }
+//     });
+    
 
   socket.on('resp_message_bot', function(data) {
 
@@ -1360,6 +1367,14 @@ $(document).ready(function () {
 
 
     clearHtml();
+
+
+//to display help content on right hand side when user type help
+    if (data.help_flag) {
+      console.log("+++++++++ key true");
+      $('.right_sec').show();
+      $('#helping_content').show();
+    }
 
     if (data.hasOwnProperty("data_json")) {
       data_json = data.data_json;
@@ -1395,7 +1410,7 @@ $(document).ready(function () {
         }
         dataParser(data);
 
-    }else{
+    }else if(!data.help_flag){
         clearHtml()
 
         $(".logo_middle").removeClass("logoTop");

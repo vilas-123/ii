@@ -366,10 +366,10 @@ class TataChatClass(object):
 
     def orgPersonIdentifier(self, query, redis_data):
         redis_data["classifier_label"] = ""
-        user_query = re.sub('@sharepoint','',query.lower())
-        user_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', user_query))
+        user_query = re.sub('@sharepoint','',query, flags=re.IGNORECASE)
+        user_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 &\-]', '', user_query))
         # person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query, redis_data)
-        to_check_query = " ".join([ self.lemmatizer.lemmatize(word) for word in user_query.split() ])
+        to_check_query = " ".join([ self.lemmatizer.lemmatize(word) for word in user_query.lower().split() ])
         matched_keyword = ""
         # if self.common_scripts.checkPersonTypeQuery( user_query, redis_data["person_name"]):
         #     redis_data["classifier_label"] = "people"

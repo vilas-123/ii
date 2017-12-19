@@ -169,6 +169,11 @@ class TataChatProcessor(object):
                     #     # redis_data["company_name"] = company_name
                     #     redis_data["company_name"] = ""
 
+                ############ Help Section ################
+                if user_query.strip().lower() == "help":
+                    response["response_text"] = "Please go through help section."
+                    # socketIO.emit('display_help', {"help_flag": True})
+                    
                 ############################## alice section ############################
                 alice_response = "0"
                 if not response["response_text"] and not sharepoint_query:

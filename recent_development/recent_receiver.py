@@ -73,6 +73,10 @@ class RecentDevelopmentReceiver():
             self.gm_client.submit_job(str(self.worker_names["recent_development_agent3"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_press_release"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_economic_times"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_capacity_media"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_telecoms"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_telecompaper"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_nojitter"]), json.dumps(data_dict_crawler), background= True)
             print ":::-----CALL TO CRAWLERS------::::"
 
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
@@ -80,6 +84,7 @@ class RecentDevelopmentReceiver():
             data_dict_sender[unique_id]["fresh_data_keys"] = []
             data_dict_sender["bypass_crawler"] = True
             data_dict_sender["crawler_calls"] = crawler_calls
+           
             self.gm_client.submit_job(str(self.worker_names["recent_sender"]), json.dumps(data_dict_sender), background= True)
             print ":::-----CALL TO SENDER------::::"
         return json.dumps({})

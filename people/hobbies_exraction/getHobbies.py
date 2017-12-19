@@ -77,7 +77,6 @@ class HobbiesExtraction(Hobbies):
             if all_cent_interest[0][1] >= 0.5:
                 hobbies = [all_cent_interest[0][0].title()]
         print "hobbies with words centroid -", hobbies
-
         if not hobbies:
             all_cent_interest = {}
             for sents in data_list:
@@ -114,9 +113,12 @@ class HobbiesExtraction(Hobbies):
                         hobbies.append(" ".join(hob_filter))
             print "hobbies with rules method -", hobbies
             if not hobbies:
-                self.centroid_method(person_sents)
+                print "getting hobbies with centroid method.."
+                hobbies = self.centroid_method(person_sents)
         except Exception as e:
             print "Error in getHobbies:\n", traceback.format_exc()
+        hobbies = map(lambda x: re.sub(r'\s+',' ',re.sub(r'[^a-z ]',' ',x)), hobbies)
+        hobbies = filter(None,[" ".join(filter(lambda x:x not in self.stopwords, each.split())) for each in hobbies ])
         return hobbies
 
 if __name__ == "__main__":

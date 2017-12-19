@@ -10,7 +10,11 @@ from dateutil.parser import parse
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 import time
-from datetime import datetime
+
+import datetime
+
+from recent_development.relevant_checker import *
+
 
 class PrnewsCrawler(object):
     def __init__(self):
@@ -72,6 +76,7 @@ class PrnewsCrawler(object):
     def getNewsContent(self, news_item, company):
         try:
             print "\n get each news heading, summary and link : "
+            today = datetime.datetime.now()
             company_name = ""
             content_dict = {}
             date  = ""
@@ -85,6 +90,7 @@ class PrnewsCrawler(object):
             date = news_item.find("small")    #extracting date
             if date:
                 date = date.text
+            
             link = news_item.find('a')
             heading = link.text
             company_name = self.extractCompany(company)     #get company abrv list
@@ -99,21 +105,29 @@ class PrnewsCrawler(object):
             cleaned_heading = self.cleaner(heading)
             summary = news_item.find("p", attrs={'class':'summary'} )
             summary_text = self.cleaner(summary.text.encode('ascii','ignore').lower().strip())
-            if (" " + company + " " in " " + cleaned_heading + " ") or (" " + company + " " in " " + summary_text + " "):
-                news_link = link['href']
-                if news_link and heading and date:
-                    content_dict = { "date": date, "heading" : heading.capitalize(), "link" : news_link }
-            else:
-                for word in company_name :            #validate news
-                    if (" " + word.encode('ascii','ignore').lower() + " " in " " + cleaned_heading + " ") or (" " + word.encode('ascii','ignore').lower() + " " in " " + summary_text + " " ) :
-                        news_link = link['href']
-                        # news_text = self.extractData(news_link)     #extracting all news text from extracted link
-                        # summary = news_item.find("p", attrs={'class':'summary'} )
-                        if news_link and heading and date:
-                            # summary_text = summary.text.encode('ascii','ignore').lower().strip()
-                            # cleaned_summary_text = self.removeUnwantedText(summary_text)
-                            content_dict = { "date": date, "heading" : heading.capitalize(), "link" : news_link }
-                            break
+
+            new_date = parse(date)
+            today_date = today.month
+            news_date = new_date.month 
+            diff = today - new_date
+            if diff.days < 30:
+                if (" " + company + " " in " " + cleaned_heading + " ") or (" " + company + " " in " " + summary_text + " "):
+                    news_link = link['href']
+                    if news_link and heading and date:
+                        content_dict = { "date": date, "heading" : heading.capitalize(), "link" : news_link }
+                else:
+                    for word in company_name :            #validate news
+                        if (" " + word.encode('ascii','ignore').lower() + " " in " " + cleaned_heading + " ") or (" " + word.encode('ascii','ignore').lower() + " " in " " + summary_text + " " ) :
+                            news_link = link['href']
+                            # news_text = self.extractData(news_link)     #extracting all news text from extracted link
+                            # summary = news_item.find("p", attrs={'class':'summary'} )
+                            if news_link and heading and date:
+                               
+                                # summary_text = summary.text.encode('ascii','ignore').lower().strip()
+                                # cleaned_summary_text = self.removeUnwantedText(summary_text)
+                                content_dict = { "date": date, "heading" : heading.capitalize(), "link" : news_link }
+                                break
+
         except Exception as e:
             print "\n Error in get News Content : ", traceback.format_exc()
         return content_dict
@@ -134,30 +148,29 @@ class PrnewsCrawler(object):
         return news_list
 
     def extractNews(self, company):
+        news_list = []
         try:
             start_time = time.time()
-            news_list = []
+            
             prnews_data = {}
             # print "\n get company related news based on company name : "
-            try:
-                url = "http://www.prnewswire.com/search-results/news/" + company +"-dateScore-all-Show%20All-page-0-pagesize-100"
-                response_data = requests.get(url, proxies = self.proxy_dict, timeout = 5)
+            url = "http://www.prnewswire.com/search-results/news/" + company +"-dateScore-all-Show%20All-page-0-pagesize-100"
+            response_data = requests.get(url, proxies = self.proxy_dict)
+            if response_data.status_code == 200:
                 html_data = response_data.text
-            except Exception as e:
-                print "\n Error in connection", traceback.format_exc()
-            html_data= re.sub("<!--.*?-->", "", html_data)
-            encoded_html_data = html_data.strip().encode('utf8')
-            soup = BeautifulSoup(encoded_html_data)
-            mod_soup = re.sub(r'<mark>', ' ', str(soup))
-            mod_soup = re.sub(r'</mark>', ' ', str(mod_soup))
-            soup = BeautifulSoup(mod_soup)
-
-            class_list = ['col-sm-8 col-lg-9 pull-left card', 'col-sm-12 card']
-            for class_name in class_list:
-                news_list.extend(self.getNewsList(class_name, soup, company))
-            # with open("test.json", "w") as wj:
-            #     json.dump(news_list, wj, indent = 4)
-            print "\n time taken : ", time.time() - start_time
+                html_data= re.sub("<!--.*?-->", "", html_data)
+                encoded_html_data = html_data.strip().encode('utf8')
+                soup = BeautifulSoup(encoded_html_data)
+                mod_soup = re.sub(r'<mark>', ' ', str(soup))
+                mod_soup = re.sub(r'</mark>', ' ', str(mod_soup))
+                soup = BeautifulSoup(mod_soup)
+    
+                class_list = ['col-sm-8 col-lg-9 pull-left card', 'col-sm-12 card']
+                for class_name in class_list:
+                    news_list.extend(self.getNewsList(class_name, soup, company))
+                # with open("test.json", "w") as wj:
+                #     json.dump(news_list, wj, indent = 4)
+                print "\n time taken : ", time.time() - start_time
         except Exception as e:
             print "\n Error in extractTextData : ", traceback.format_exc()
         return news_list
@@ -221,11 +234,13 @@ class PrnewsCrawler(object):
 
     def formatChanger(self, news_list):
         try:
+            today = datetime.date.today()
+
             data_dict = {}
             for dict_element in news_list:
                 list_element = ""
                 try:
-                    final_date = parse(dict_element["date"]).strftime('%m/%d/%Y')
+                    final_date = parse(dict_element["date"]).strftime('%d/%m/%Y')
                 except Exception as e:
                     final_date = ""
                 if "heading" in dict_element and dict_element["heading"] and "link" in dict_element and dict_element["link"]:
@@ -270,6 +285,10 @@ class PrnewsCrawler(object):
                 try:
                     news_list = self.extractNews(company_name)
                     prnews_data = self.formatChanger(news_list)
+                    try:
+                        prnews_data = filterNews(prnews_data, company_name)
+                    except Exception:
+                        print "ERROR in News Selection algorithm", traceback.format_exc()
                 except Exception as e:
                     print "\n Error in prnews crawler : ", traceback.format_exc()
                 data_dict["data"] = prnews_data

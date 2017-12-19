@@ -1,13 +1,21 @@
-{ 
+{
    "profile":[
       "profile",
       "details",
       "description",
       "about",
-      "personal details",
       "detail",
       "info",
       "information"
+   ],
+   "personal_details":[
+       "profile",
+       "details",
+       "description",
+       "about",
+       "detail",
+       "info",
+       "information"
    ],
    "existing_customer":[
 		"existing customer"
@@ -188,6 +196,37 @@
       "analysis on twitter",
       "analysis of twitter",
       "analysis of tweets"
-   ]
+  ],
+    "patents":[
+        "patent",
+        "patent",
+        "research",
+        "r&d",
+        "r & d",
+        "r and d",
+        "groundwork",
+        "experiment"
+    ],
+    "volunteer_experience":[
+        "experience"
+    ],
+    "projects":[
+        "project",
+        "projects"
+    ],
+    "languages":[
+        "languages",
+        "language"
+    ],
+    "hobbies": [
+        "hobbies",
+        "hobby",
+        "interest",
+        "interests",
+        "interested"
+    ],
+    "certifications":[
+        "certifications",
+        "certification"
+    ]
 }
-

@@ -295,9 +295,10 @@ class PersonProfile(object):
         personal_list = []
         personal_attributes = info.get('personal_attributes',list())
         languages = info.get('languages',list())
-        wikipedia = info.get('wikipedia',dict())
+        wikipedia = info.get('wikidata',dict())
         wikipedia = wikipedia.get('infobox',dict())
         hobbies = info.get('hobbies',list())
+        interests_dict = info.get('interests',dict())
         if wikipedia :
             for k in ['birth_date','spouse','children','languages']:
                 txt = ''
@@ -309,9 +310,9 @@ class PersonProfile(object):
                     if data : txt = 'Languages : '+ data
                     if languages : txt = 'Languages : '+ ', '.join(languages)
                 if txt : personal_list.append(txt)
-        if hobbies: personal_list.append('Hobbies : '+ ', '.join(hobbies))
+        if hobbies: personal_list.append('Hobbies & Interests : '+ ', '.join(hobbies))
         txt=''
-        word_limit = 100
+        word_limit = 150
         for i in range(0,len(personal_list)):word_limit -= 10
         if personal_attributes:
              word_count = 0
@@ -371,7 +372,21 @@ class PersonProfile(object):
                 if value : contact.append(key+" : "+', '.join(value))
             if contact : list_dict.append({"key":"contact","data" : contact,"total_word_count": len(' '.join(contact)),"no_of_line":len(contact)})
 
-
+        if interests_dict:            
+            interests = list()
+            groups = [item.get('name') for item in interests_dict.get('groups', list()) if item.get('name',"")]
+            influencers = [item.get('name') for item in interests_dict.get('influencers', list()) if item.get('name',"")]            
+            each_limit = 140
+            for index, values in enumerate([groups,influencers]):
+                if index == 0 and groups: text = "Groups : "             
+                if index == 1 and influencers: text = "Influencers : "                    
+                for each in values:
+                    if len(text +each +", ") < each_limit:
+                        text = text +each +", "
+                interests.append(text)    
+            
+            if interests : list_dict.append({"key":"interests","data" : interests,"total_word_count": len(' '.join(interests)),"no_of_line":len(interests)})
+                               
         chunked_list=[]
         chunked_list_count = 0
         if len(list_dict) > 6:

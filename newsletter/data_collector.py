@@ -35,30 +35,34 @@ class DataCollector(object):
         self.checkLoginObj()
         complete_recent_data = {}
         comp_id = ""
-        with open("./newsletter/comp_data.json", "r") as cf:
+        # with open("./newsletter/comp_data.json", "r") as cf:
+        with open("./newsletter/track_accounts_map.json", "r") as cf:
             all_comp = json.load(cf)
-
+            
             for comp_name, comp_data in all_comp.items():
-                comp_id = comp_data[0]["id"]
-                data_to_send = {
-                                "company_data" : comp_data,
-                                "req_obj_kable" : pickle.dumps(self.req_obj_kable),
-                                "req_obj_iv" : pickle.dumps(self.req_obj_iv),
-                                "req_obj_discover" : pickle.dumps(self.req_obj_discover),
-                                "req_obj_agent3": pickle.dumps(self.req_obj_agent3),
-                                "socket_id" : "NEWSLETTER",
-                                "channel": "NEWSLETTER",
-                                "timestamp" : str(int(time.time())),
-                                "ppt_found" : False,
-                                "feedback_flag" : False,
-                                "query" : ""
-                                }
-    
-                data_dict = self.kableCollector(data_to_send)
-                try:
-                    self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_dict), background= True)
-                except Exception as er1:
-                    print "Exception in calling recent development", er1
+                print ">>>>",comp_name
+                if comp_data:
+                    comp_id = comp_data[0]["id"]
+                    data_to_send = {
+                                    "company_data" : comp_data,
+                                    "req_obj_kable" : pickle.dumps(self.req_obj_kable),
+                                    "req_obj_iv" : pickle.dumps(self.req_obj_iv),
+                                    "req_obj_discover" : pickle.dumps(self.req_obj_discover),
+                                    "req_obj_agent3": pickle.dumps(self.req_obj_agent3),
+                                    "socket_id" : "NEWSLETTER",
+                                    "channel": "NEWSLETTER",
+                                    "timestamp" : str(int(time.time())),
+                                    "ppt_found" : False,
+                                    "feedback_flag" : False,
+                                    "query" : ""
+                                    }
+        
+                    data_dict = self.kableCollector(data_to_send)
+                    try:
+                        self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_dict), background= True)
+                        sleep(1)
+                    except Exception as er1:
+                        print "Exception in calling recent development", er1
 
 
     def checkLoginObj(self):
@@ -100,11 +104,9 @@ class DataCollector(object):
                         summary_dict = resp.json()
                 except Exception as e:
                     print "Exception in kable extraction : : ", e
-                    self.telegramAlert(e)
                                 
             except Exception as e:
-                print "Kable Key Error : : ", e
-                self.telegramAlert(e)
+                print " Error : : ", e
         
         data_dict["summary_link"] = summary_link
         data_dict["kable_source"] = kable_source

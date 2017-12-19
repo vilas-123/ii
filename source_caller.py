@@ -46,19 +46,20 @@ class OverviewSWOTCaller():
         if data_dict["company_data"] and not crawl_status:
             try:
                 print "scrapped kable"
-                node_name = company_dict[0]["site_link"]["kable"]    
-                summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
-                kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])
+                node_name = company_dict[0]["site_link"].get("kable", "")
+                if node_name:
+                    summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
+                    kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])
                 
-                try:
-                    resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
-                    if resp:
-                        summary_dict = resp.json()
-    
-                except Exception as e:
-                    print "Exception in kable extraction : : ", e
-                    self.telegramAlert(e)
-                                
+                    try:
+                        resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
+                        if resp:
+                            summary_dict = resp.json()
+        
+                    except Exception as e:
+                        print "Exception in kable extraction : : ", e
+                        self.telegramAlert(e)
+                                    
             except Exception as e:
                 print "Kable Key Error : : ", e
                 self.telegramAlert(e)

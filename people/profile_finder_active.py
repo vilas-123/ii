@@ -558,7 +558,8 @@ class ProfileFinder(object):
                 "linkedin_activity":[],
                 "personal_attributes":[],
                 "triplets":[],
-                "wikidata":{}
+                "wikidata":{},
+                "patents":[]
     		}
         print "inside getPerson... "
         data_dict = json.loads(job.data)
@@ -692,6 +693,10 @@ class ProfileFinder(object):
                         if not data_to_send:
                             data_to_send = self.bloomberg_obj.start(name,company, default_output)
 
+                        ####################### ask.com search part #########################
+                        if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"]:
+                            data_to_send = self.ask_search_obj.getSearchData(name,company,data_to_send)
+
                 if data_to_send and "info" not in data_to_send:
                     data_to_send["info"] = default_output
                 if "name" not in data_to_send:
@@ -723,7 +728,6 @@ class ProfileFinder(object):
                     timestamp_diff = current_timestamp - news_crawled_timestamp
                     print "Crawled Time difference (in seconds) for News, Tweets: ", timestamp_diff
                     if timestamp_diff > self.twitter_threshold:
-                        data_to_send = self.ask_search_obj.getSearchData(name,company,data_to_send)
                         #--------------add tweets start----------------
                         if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
                             print "Found twitter_link from linkedin.py"
@@ -742,6 +746,12 @@ class ProfileFinder(object):
                                     print "Found twitter_link from get_twitter.py"
                                     data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
                                     data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
+                                else:
+                                    twitter_link = data_to_send["info"].get("wikidata",{}).get("infobox",{}).get("twitter_username","")
+                                    if twitter_link:
+                                        print "Found twitter_link from wikipedia"
+                                        data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
+                                        data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
 
                         print "twitter_link----------",twitter_link
                         if "news" not in data_to_send["info"] or ("news" in data_to_send["info"] and not data_to_send["info"]["news"]):

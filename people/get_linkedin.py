@@ -402,7 +402,7 @@ class GetHandles(object):
 		return result
 
 	def randomWait(self):
-		wait_time = random.uniform(1,20)
+		wait_time = random.uniform(1,4)
 		print "wait time : ",wait_time
 		time.sleep(wait_time)
 		

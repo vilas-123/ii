@@ -170,8 +170,10 @@ function create_sharepoint_list(data){
         // html += '<div data-toggle="modal" data-target="#sharepoint_doc_preview" class="doc_iframe_open">'+data[row][1]+'</div>';
         html += data[row][1];
         html += '<br/><a href="'+data[row][2]+'" download class="doc_download"><i class="fa fa-download" aria-hidden="true"></i></a>'
-        html += '<div class="like-btn1" style="float:right; padding: 5px;"><a href="" class="up-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></li>';
-    }
+       // html += '<div class="like-btn1" style="float:right; padding: 5px;"><a href="" class="up-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></li>';
+	html += '</li>';  
+  }
+
 
     $('#sharepoint_doc_list').html(html);
 

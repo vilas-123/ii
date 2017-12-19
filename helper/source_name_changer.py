@@ -15,7 +15,7 @@ class MongoSource(object):
 
     def changeSourceName(self):
         collection = self.source_db[str(self.config["strategy_collection"])]
-        collection.update({"source_name": "investor_release"}, { "$set" : { "source_name": "investor_release_old" } }, multi=True)
+        collection.update({"source_name": "investor_release"}, { "$set" : { "source_name": "ir_old" } }, multi=True)
         
 
 if __name__ == '__main__':

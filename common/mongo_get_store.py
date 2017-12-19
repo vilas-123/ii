@@ -383,13 +383,15 @@ class MongoGetStore(object):
         #removing duplicate and filtering results that doesn't match with search term
         try:
             company_name = company_name.strip().lower()
+            cleaned_company_name = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', company_name))
             comp_results = {comp_dict['id']:comp_dict for comp_dict in comp_results}.values()
             # company_name_list = [i.strip().lower() for i in company_name_list]
             # regex_escaped_comp_list = [re.escape(i) for i in company_name_list]
             # pattern = r'\b'+r"\b|\b".join(regex_escaped_comp_list)+r'\b'
             pattern = r'\b' + re.escape(company_name) + r'\b'
+            cleaned_pattern = r'\b' + re.escape(cleaned_company_name) + r'\b'
             # comp_results = [res for res in comp_results if re.search(pattern,res["company_name"], re.IGNORECASE) or res["company_name"].strip().lower() in company_name_list]
-            comp_results = [res for res in comp_results if re.search(pattern,res["company_name"], re.IGNORECASE)]
+            comp_results = [res for res in comp_results if re.search(pattern,res["company_name"], re.IGNORECASE) or re.search(cleaned_pattern,re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', res["company_name"])), re.IGNORECASE)]
         except Exception:
             print "Error in getDistinctResults:\n", traceback.format_exc()
         return comp_results

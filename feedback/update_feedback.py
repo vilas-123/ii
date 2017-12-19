@@ -371,8 +371,8 @@ class UpdateFeedback(object):
                     dump_doc["user_id"] = int(data_dict["user_id"])
 
                 print "\n data to dump for send feedback button : ", json.dumps(dump_doc, indent = 4)
-                self.feedback_collection.insert_one(dump_tab_doc)
-                print "\n inserted data successfully in mongo for company : " + dump_tab_doc["company_name"] + " for tab name : " + dump_tab_doc["tab_name"].lower().strip()
+                self.feedback_collection.insert_one(dump_doc)
+                print "\n inserted data successfully in mongo for company : " + dump_doc["company_name"] + " for tab name : " + dump_doc["tab_name"].lower().strip()
 
         except Exception as e:
             print "\n Error in run : ", traceback.format_exc()

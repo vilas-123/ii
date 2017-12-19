@@ -251,7 +251,7 @@ class KeyPeopleDiscover(object):
                 time_now = int(time.time())
                 time_diff = datetime.timedelta(seconds = time_now - last_crawl_time)
                 time_diff = time_diff.days
-                if time_diff <= 15:
+                if time_diff <= 365:
                     crawl_flag = False
                     print " not going to crawl...\n"
 

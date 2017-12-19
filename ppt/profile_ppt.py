@@ -277,20 +277,22 @@ class PersonProfile(object):
         c = 0
         limit = 4
         word_limit = 600
-        striped_data = self.dynamic_list_data(data,word_limit)
-        if striped_data : data = striped_data
-        else : data = data[0]
-        for line in data:
-            if c == limit: break
-            p = tf.add_paragraph()
-            self.run_objects(p,text = " *  ",size=Pt(12),rgb_color = RGBColor(0,191,255), bold=True)
-            self.run_objects(p,text = line,size=Pt(10),rgb_color = RGBColor(66,66,66), bold=True)
-            c += 1
+        if data:
+            striped_data = self.dynamic_list_data(data,word_limit)
+            if striped_data : data = striped_data
+            else : data = data[0]
+            for line in data:
+                if c == limit: break
+                p = tf.add_paragraph()
+                self.run_objects(p,text = " *  ",size=Pt(12),rgb_color = RGBColor(0,191,255), bold=True)
+                self.run_objects(p,text = line,size=Pt(10),rgb_color = RGBColor(66,66,66), bold=True)
+                c += 1
 
         self.other_details_top += height
         self.add_line(shapes,RGBColor(204,229,250),left,self.other_details_top,width,self.line)
 
-    def other_detail_data(self,info):
+    def other_detail_data(self,info):        
+        # import pdb;pdb.set_trace();
         list_dict = []
         personal_list = []
         personal_attributes = info.get('personal_attributes',list())
@@ -298,6 +300,8 @@ class PersonProfile(object):
         wikipedia = info.get('wikidata',dict())
         wikipedia = wikipedia.get('infobox',dict())
         hobbies = info.get('hobbies',list())
+        interests_dict = info.get('interests',dict())
+        
         if wikipedia :
             for k in ['birth_date','spouse','children','languages']:
                 txt = ''
@@ -310,19 +314,20 @@ class PersonProfile(object):
                     if languages : txt = 'Languages : '+ ', '.join(languages)
                 if txt : personal_list.append(txt)
         if hobbies: personal_list.append('Hobbies & Interests : '+ ', '.join(hobbies))
+        
         txt=''
         word_limit = 150
         for i in range(0,len(personal_list)):word_limit -= 10
         if personal_attributes:
-             word_count = 0
-             for each in personal_attributes:
+            word_count = 0
+            for each in personal_attributes:
                 if (word_count + len(each)) < word_limit and word_count < word_limit:
                     word_count += len(each)
                     txt += each +', '
                 else : pass
-        if txt:
             txt = 'Personal Attributes : '+ txt
             personal_list.append(txt)
+            
         if personal_list : list_dict.append({"key":'personal',"data" :personal_list,"total_word_count": len(' '.join(personal_list)),"no_of_line":len(personal_list)})
 
         contact_dict = info.get('contact',dict())
@@ -371,11 +376,28 @@ class PersonProfile(object):
                 if value : contact.append(key+" : "+', '.join(value))
             if contact : list_dict.append({"key":"contact","data" : contact,"total_word_count": len(' '.join(contact)),"no_of_line":len(contact)})
 
-
+        if interests_dict:            
+            interests = list()
+            groups = [item.get('name') for item in interests_dict.get('groups', list()) if item.get('name',"")]
+            influencers = [item.get('name') for item in interests_dict.get('influencers', list()) if item.get('name',"")]            
+            each_limit = 140
+            for index, values in enumerate([groups,influencers]):
+                if index == 0 and groups: text = "Groups : "             
+                if index == 1 and influencers: text = "Influencers : "                    
+                for each in values:
+                    if len(text +each +", ") < each_limit:
+                        text = text +each +", "
+                interests.append(text)    
+            
+            if interests : list_dict.append({"key":"interests","data" : interests,"total_word_count": len(' '.join(interests)),"no_of_line":len(interests)})
+                               
         chunked_list=[]
         chunked_list_count = 0
-        if len(list_dict) > 6:
-            while (chunked_list_count < len(list_dict)):
+        list_dict_length = len(list_dict)
+        if list_dict_length > 6:
+            list_dict_length -= 1
+            last_element_flag = False
+            while (chunked_list_count < list_dict_length):
                 index = chunked_list_count
                 data = list_dict[index+1].get('data',[])
                 key = list_dict[index+1].get('key')
@@ -384,14 +406,15 @@ class PersonProfile(object):
                     list_dict[index+1].update({"data" : data ,"total_word_count": len(' '.join(data)),"no_of_line":len(data)})
                 # if index < len(list_dict) and list_dict[index].get('no_of_line') < 3 and list_dict[index+1].get('no_of_line') < 2:
                 if index < len(list_dict) and list_dict[index].get('total_word_count') < 100 and list_dict[index+1].get('total_word_count') < 100 :
+                    if index == list_dict_length-1: last_element_flag = True
                     chunked_list.append([list_dict[index],list_dict[index+1]])
                     chunked_list_count +=2
                 else:
                     chunked_list.append([list_dict[index]])
                     chunked_list_count +=1
-                    if chunked_list_count == (len(list_dict)-1):
-                        chunked_list.append([list_dict[chunked_list_count]])
-                        chunked_list_count +=1
+                    
+            if not last_element_flag : chunked_list.append([list_dict[list_dict_length]])
+                
         else :
              while (chunked_list_count < len(list_dict)):
                 chunked_list.append([list_dict[chunked_list_count]])
@@ -452,7 +475,7 @@ class PersonProfile(object):
                 self.run_objects(tf.add_paragraph(),text = "",size=Pt(10),rgb_color = RGBColor(0,191,255), bold=True)
                 c = 0
                 for line in box_data:
-                    if c == limit: break
+                    # if c == limit: break
                     p = tf.add_paragraph()
                     self.run_objects(p,text = " -  ",size=Pt(12),rgb_color = RGBColor(0,191,255), bold=True)
                     self.run_objects(p,text = line,size=Pt(10),rgb_color = RGBColor(66,66,66), bold=True)
@@ -608,26 +631,41 @@ class PersonProfile(object):
         self.shape_objects(rectangle,solid = True,rgb_color=rgb_color,line_background=True,line_solid=True,line_rgb_color=rgb_color)
 
     def createSlide(self,prs):
+        other_detail_data_list = list()
         try:
-            self.slide1, self.slide1_shapes = self.slide_and_shapes(prs)
             info = self.profile_data.get('info',dict())
-            self.blue_background(self.slide1_shapes)
-            self.profile_block(info.get('profile',dict()))
-            self.white_background(self.slide1_shapes)
-            self.experience_block(info.get('experience',list()))
-            self.other_details_block(self.other_detail_data(info))
-            talking_points_data = self.talking_points_data(info.get('news',list()),info.get('twitter_details',dict()))
-            if talking_points_data : self.talking_points_block(talking_points_data)
-            else : self.other_details_top -= 15
-            company_overview = info.get('company_overview',dict())
-            company = self.profile_data.get('company',"")
-            self.company_details_block(company_overview, company)
+            other_detail_data = self.other_detail_data(info)
+            if len(other_detail_data) > 6:
+                
+                other_detail_data_list.append(other_detail_data[:7])                
+                if len(other_detail_data[6:]) > 6: other_detail_data_list.append(other_detail_data[6:13])
+                else: other_detail_data_list.append(other_detail_data[6:])
+                
+            else:
+                 other_detail_data_list.append(other_detail_data) 
+            
+            for other_detail_data in  other_detail_data_list:  
+                self.slide1, self.slide1_shapes = self.slide_and_shapes(prs)            
+                self.blue_background(self.slide1_shapes)
+                self.profile_block(info.get('profile',dict()))
+                self.white_background(self.slide1_shapes)
+                self.experience_block(info.get('experience',list()))               
+                self.other_details_block(other_detail_data)
+                talking_points_data = self.talking_points_data(info.get('news',list()),info.get('twitter_details',dict()))
+                if talking_points_data : self.talking_points_block(talking_points_data)
+                else : self.other_details_top -= 15
+                company_overview = info.get('company_overview',dict())
+                company = self.profile_data.get('company',"")
+                self.company_details_block(company_overview, company)
+                
             self.delete_slide(prs,0)
         except Exception:
             print "ERROR in createSlide",traceback.format_exc()
 
     def run(self, data):
         print "call to pppt ===================>>>>>-=-=-=-=-="
+        with open('/home/nisha/Desktop/tata/fwdpersonprofiles/Ajna_Adams_IQPC_Exchange.json') as file_data:
+            data.update({'info': json.load(file_data).get('info')})
         company_id = data.get("company_id", "")
         company = data.get("company", "")
         link = self.checkMongo(data.get("name",""), company_id)

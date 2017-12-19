@@ -20,7 +20,7 @@ MAX_RESULTS = 45
 STRATEGY_TH = 0.06
 SWOT_TH = 0.04
 OVERVIEW_TH = 0.09
-NEWSLETTERS_TH = 0.09
+NEWSLETTERS_TH = 0.075
 
 stop_words = many_stop_words.get_stop_words("en")
 flatten = lambda l: [item for sublist in l for item in sublist]
@@ -173,7 +173,7 @@ def print_result(sorted_results_overall, test_para_z, overview_flag, newsletters
                     swot_ans_list.append((test_para[1], dataset[key_][0].replace("_dict", "")))
                     swot_found = 1
                 if val_[0] <= STRATEGY_TH and not strat_found and (not overview_flag or not newsletters_flag):
-                    if dataset[key_][0] == "strategy_dict":
+                    if len(dataset) > key_ and dataset[key_][0] == "strategy_dict":
                         if test_para[1] not in [t[0] for t in swot_ans_list]:
                             strat_ans_list.append((test_para[1], dataset[key_][0].replace("_dict", "")))
                             strat_found = 1
@@ -183,10 +183,12 @@ def print_result(sorted_results_overall, test_para_z, overview_flag, newsletters
                         # if test_para[1] not in [t[0] for t in swot_ans_list] and test_para[1] not in [t[0] for t in strat_ans_list]:
                             overview_ans_list.append((test_para[1], dataset_overview[key_][0].replace("_dict", "")))
                             overview_found = 1
-                if val_[0] <= NEWSLETTERS_TH and not newsletter_found and newsletters_flag and not overview_flag:
-                    newsletters_ans_list.append((test_para[1], dataset[key_][0].replace("_dict", "")))
-                    newsletter_found = 1
-                    
+                if not newsletter_found and newsletters_flag and not overview_flag: #val_[0] <= NEWSLETTERS_TH and 
+                # if val_[0] <= NEWSLETTERS_TH and newsletters_flag and not overview_flag:
+                    if dataset_newsletters[key_][0] == "newsletter":
+                        # newsletters_ans_list.append((test_para[1], dataset_newsletters[key_][0].replace("_dict", ""), news_cat_indexer[key_]))
+                        newsletters_ans_list.append((val_[0], test_para[1], news_cat_indexer[key_]))
+                        newsletter_found = 1
     ans_list_overall["strategy"] = strat_ans_list
     ans_list_overall["swot"] = swot_ans_list
     ans_list_overall["overview"] = overview_ans_list
@@ -225,7 +227,8 @@ with open("pvs_e_overview.pkl", "rb") as pf:
     pvs_word_appeard_overview = pickle.load(pf)
 with open("pvs_e_newsletters.pkl", "rb") as pf:
     pvs_word_appeard_newsletters = pickle.load(pf)
-
+with open("category_indexer.json") as f:
+    news_cat_indexer = json.load(f)
 def swot_strat(gearman_worker, gearman_job):
     try:
         caller_tags = {"strategy":"make_strategy_data","swot":"make_swot_data"}

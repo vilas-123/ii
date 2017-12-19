@@ -35,7 +35,7 @@ $.ajax({
 });
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-//serverUrl = "wss://asmiuat.com"
+serverUrl = "wss://asmiuat.com"
 
 
 var socket = io.connect(serverUrl,{transports:['websocket']});

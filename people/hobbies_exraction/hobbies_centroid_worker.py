@@ -118,26 +118,14 @@ class LsiWmd(Helper, Model):
         print("Total Time taken to load--- %s seconds ---" % (time.time() - start_time))
 
     def load_data_set(self):
-        word_corpus = self.createWordCorpus()
+        word_corpus = []
+        if os.path.exists('hobbies_words_corpus.json'):
+            with open("hobbies_words_corpus.json") as f: word_corpus = json.load(f)
         print("word_corpus", len(word_corpus))
 
         self.all_trained_data = {}
         self.all_trained_data['full_data'] = pickle.load(open("hobbies.pkl"))
         self.all_trained_data["word_corpus"] = word_corpus
-
-    def createWordCorpus(self):
-        all_files_name = glob("data/freebase_output/*.txt")
-        req_words = []
-        for filename in all_files_name:
-            data = open(filename,"r").readlines()[:self.num_lines_thres]
-            data = " ".join(data)
-            data = re.sub(r"[^a-zA-Z ]"," ", data)
-            data_list = word_tokenize(data)
-            for each_word in data_list:
-                if each_word in self.word2vec_data:
-                    req_words.append(each_word.lower())
-        req_words = list(set(req_words))
-        return req_words
 
     def get_centroid(self, sent):
         centroid = np.zeros((1, 300))

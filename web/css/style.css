@@ -634,7 +634,7 @@ display: none;}
     border-bottom-color: rgba(0,0,0,.2);
     top: -10px;}
 .trngle_02{    border-color: transparent;
-    border-bottom-color: #fff;
+border-bottom-color: #fff;
     border-style: dashed dashed solid;
     border-width: 0 8.5px 8.5px;
     position: absolute;

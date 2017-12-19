@@ -118,6 +118,7 @@ function clearHtml() {
     $('#pdf_show').hide();
     $('.keyPeople_wrapper').html('');
     $('.keyPeople_wrapper').hide();
+    $('#helping_content').hide();
   }
 
 

@@ -392,6 +392,7 @@ class PeopleSender(object):
 		try:
 			worker_data_list =  filter(lambda key : "worker_data" in crawled_dic[key] and crawled_dic[key]["worker_data"] ,crawled_dic.keys())
 			worker_data = worker_data_list[0] if worker_data_list else {}
+			
 			for k,v in new_data.iteritems():
 				crawled_dic[k] = v["company_data"]
 			parse,is_diff = (True,False) if stored_list and crawled_dic else (True,True) if stored_list else (False,True)
@@ -414,9 +415,14 @@ class PeopleSender(object):
 							if (not got_fullName) and ("fullName" in each_std_dic and each_std_dic["fullName"]):
 								is_diff = True
 								# crawled_dic[source_name].append(each_std_dic)
-					elif source_name and source_std_data:
+					elif source_name and (source_name in crawled_dic) and each_std_source:
 						# is_diff = True
 						print "WARNING : no data received from :",source_name, " so using old data from DB"
+						crawled_dic[source_name] = source_std_data
+						
+					elif source_name and each_std_source:
+						# is_diff = True
+						print "WARNING : Source not working :",source_name, " so using old data from DB"
 						crawled_dic[source_name] = each_std_source
 			for source,val in crawled_dic.iteritems():
 				if source in new_data:
@@ -429,6 +435,19 @@ class PeopleSender(object):
 		except Exception:
 			print "\nERROR in analyzer : \n",traceback.format_exc()
 		return output,is_diff
+
+	def jsonCorrector(self, company_data):
+		output = company_data
+		try:
+			if isinstance(company_data, list):
+				# print "company_data list len : ",len(company_data)
+				return company_data
+			else:
+				# print "company_data keys : ",company_data.keys()
+				output = self.jsonCorrector(company_data["company_data"])
+		except Exception:
+			print traceback.format_exc()
+		return output
 
 	def peopleSender(self, gearman_job, job):
 		data_dict = json.loads(job.data)
@@ -538,9 +557,9 @@ class PeopleSender(object):
 						for source,data in crawled_data.iteritems():
 							# if data_dict["call_from"] != "receiver":
 							if "fresh_data" in data:
-								del data['fresh_data']
+								del data['fresh_data']							
 							self.mongo_obj.storeCompanyDataWithSource(data)
-
+				
 				source_link = []
 
 				data_to_node = {

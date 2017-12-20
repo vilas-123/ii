@@ -62,8 +62,8 @@ class RectDevKableCrawler():
             data_dict["data"] = data_from_mongo
         
         try:
-            pass
-            # data_dict["data"] = filterNews(data_dict["data"], stripped_company_name)
+            # pass
+            data_dict["data"] = filterNews(data_dict["data"], stripped_company_name)
         except Exception:
             print "ERROR in News Selection algorithm", traceback.format_exc()
         print json.dumps(data_dict["data"], indent = 4)

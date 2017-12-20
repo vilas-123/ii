@@ -1,4 +1,5 @@
 import gearman
+import subprocess
 from ppt.ClientAndRecDev import CrAndRdPpt
 from ppt.swot_ppt import Swot_Ppt
 from ppt.financial_ppt import Financial_Ppt
@@ -302,8 +303,10 @@ class GenPPT(object):
         try:
             if ppt_path.startswith("/doc"):
                 ppt_path = "web" + ppt_path
-            os.system('unoconv ' + ppt_path)
-            print "ppt converted into pdf and saved successfully"
+            if os.path.exists(ppt_path):
+                #subprocess.call(['unoconv ' + ppt_path])
+		os.system('unoconv ' + ppt_path)
+                print "ppt converted into pdf and saved successfully"
         except Exception, e:
             print "Error in savePDF:\n", traceback.format_exc()
 

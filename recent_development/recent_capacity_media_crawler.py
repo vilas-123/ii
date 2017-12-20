@@ -157,8 +157,8 @@ class CapacityMediaCrawler():
             else:
                 data_dict["data"] = data_from_mongo
             try:
-                pass
-                # data_dict["data"] = filterNews(data_dict["data"], company_name)
+                # pass
+                data_dict["data"] = filterNews(data_dict["data"], company_name)
             except Exception:
                 print "ERROR in News Selection algorithm", traceback.format_exc()
         except Exception as e:

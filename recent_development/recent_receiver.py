@@ -53,6 +53,8 @@ class RecentDevelopmentReceiver():
                     for record in records:
                         if "relevancy_checked" not in record:
                             relevancy_checked = False
+                        elif "relevancy_checked" in record and record["relevancy_checked"] != 4:
+                            relevancy_checked = False
                         if source in record.get("source_name", ""):
                             data_dict[unique_id][source] = record["company_data"]
                             data_dict[unique_id][source+"_crawled_timestamp"] = record["crawled_timestamp"]

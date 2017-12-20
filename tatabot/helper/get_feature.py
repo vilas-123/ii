@@ -883,8 +883,8 @@ def handle_element(elem, output):
                 button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+each["id"]+"""' data-type='"""+each["id"]+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
 
                 output.append(dict(title = each["title"],fullName = each["fullName"],email = each["email"],
-                                   people_id=each["id"], button_html = button_htm, geography = each["geography"],
-                                   contact =each["contact"]))
+                                   people_id=each["id"], button_html = button_htm, geography = each.get("geography",""),
+                                   contact =each.get("contact","")))
             if "children" in each:
                 msg = each["children"]
                 output = handle_element(msg, output)

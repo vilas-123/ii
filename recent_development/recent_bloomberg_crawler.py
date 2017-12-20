@@ -63,7 +63,7 @@ class RectDevBlmbergCrawler():
         return blmbrg_recent
     
     def extractBlmbrg(self, gjob, gdata ):
-        
+        print "request received for : "
         data_dict = json.loads(gdata.data)
         data_dict["data"] = {}
         data_dict["crawler_type"] = "recent_development"
@@ -81,6 +81,7 @@ class RectDevBlmbergCrawler():
         if company_dict:
             stripped_comp_name = company_dict[0]['stripped_name']
             company_name = company_dict[0]["company_name"]
+            print company_name
             company_id = company_dict[0]["id"]
             ticker_list.extend(company_dict[0]["ticker"].split(","))
             ticker_list = list(set(ticker_list))
@@ -119,7 +120,8 @@ class RectDevBlmbergCrawler():
         else:
             data_dict["data"] = data_from_mongo
         try:
-            data_dict["data"] = filterNews(data_dict["data"], stripped_comp_name)
+            pass
+            # data_dict["data"] = filterNews(data_dict["data"], stripped_comp_name)
         except Exception:
             print "ERROR in News Selection algorithm", traceback.format_exc()
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)

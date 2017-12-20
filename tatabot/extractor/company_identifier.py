@@ -12,6 +12,7 @@ import re
 import nltk
 import itertools
 import traceback
+from titlecase import titlecase
 from nltk.stem import PorterStemmer
 from pattern.en import singularize
 from tatabot.extractor.pai_api import extractPersonOrgFromPAI
@@ -75,8 +76,11 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             query = re.sub(r"\s+", " ", query)
             # doc = self.nlp(unicode(query))
             table_data  = [["text", "dep_", "head", "tag_", "pos_"]]
+            query = titlecase(query)
+            print "Query for company identification Spacy Table: ", query
             focus_word_dict = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query), "table_headings": table_data}))
             focus_word_dict = json.loads(focus_word_dict.result)
+            
             focus_word_dict = focus_word_dict["output"]
             focus_word_dict[0] = ["Word", "Dep", "Head", "Pos", "Pos_t"]
             if focus_word_dict:
@@ -137,17 +141,17 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         return flag
 
     def getCompany(self, query, channel):
-        query = re.sub('\s+',' ',query.lower().strip())
+        query = re.sub('\s+',' ',query.strip())
         original_query = query
         matched_company_dict = {}
-        lemmatize_query = [ self.lemmatizer.lemmatize(i) for i in query.split() ]
+        lemmatize_query = [ self.lemmatizer.lemmatize(i) for i in query.lower().split() ]
 
         if set(lemmatize_query) <= set(self.blacklist):
             query = ""
 
         print "Query for company identification: ", query
         if query and not self.allStopwordQuery(query):
-            if self.comp_resolution_collection.find({"company_name":original_query}).count():
+            if self.comp_resolution_collection.find({"company_name":original_query.lower()}).count():
                 matched_company_dict[original_query] = [original_query]
                 print "Direct match Tata_all_companies: ", original_query
             if not matched_company_dict:

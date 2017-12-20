@@ -123,6 +123,7 @@ class  Nojitter(object):
 
     def main(self, gjob, gdata):
         try:
+            print "request received for : "
             data_dict = json.loads(gdata.data)
             data_dict["data"] = {}
             data_dict["crawler_type"] = "recent_development"
@@ -136,6 +137,7 @@ class  Nojitter(object):
             crawl_status = data_dict[unique_id].get("nojitter_crawl_status", True)
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
+                print company_name
                 company_id = company_dict[0]["id"]
             if crawl_status:
                 data_dict["fresh_data"] = True
@@ -148,7 +150,8 @@ class  Nojitter(object):
             else:
                 data_dict["data"] = data_from_mongo
             try:
-                data_dict["data"] = filterNews(data_dict["data"], company_name)
+                pass
+                # data_dict["data"] = filterNews(data_dict["data"], company_name)
             except Exception:
                 print "ERROR in News Selection algorithm", traceback.format_exc()
         except Exception as e:

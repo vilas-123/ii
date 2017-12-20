@@ -37,6 +37,7 @@ class RecentDevelopmentReceiver():
         data_dict["stored_data"] = []
         crawl_status_list = []
         crawler_calls = False
+        relevancy_checked = True
         if company_dict:
             company_id = company_dict[0]["id"]
         try:
@@ -50,6 +51,8 @@ class RecentDevelopmentReceiver():
                 data_dict["stored_data"] = records
                 for source in self.source_names:
                     for record in records:
+                        if "relevancy_checked" not in record:
+                            relevancy_checked = False
                         if source in record.get("source_name", ""):
                             data_dict[unique_id][source] = record["company_data"]
                             data_dict[unique_id][source+"_crawled_timestamp"] = record["crawled_timestamp"]
@@ -62,12 +65,13 @@ class RecentDevelopmentReceiver():
         except Exception as e:
             print "Exception in recent receiver", e
 
-        if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
+        if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False) or (not relevancy_checked):
+            print "relevancy_checked : ", relevancy_checked
             crawler_calls = True
             data_dict_crawler = deepcopy(data_dict)
             data_dict_crawler["platform_redis_data"] = {}
             
-            self.gm_client.submit_job(str(self.worker_names["recent_development_money_control"]), json.dumps(data_dict_crawler), background= True)
+            # self.gm_client.submit_job(str(self.worker_names["recent_development_money_control"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_kable"]), json.dumps(data_dict_crawler), background= True)
             # self.gm_client.submit_job(str(self.worker_names["recent_development_iv"]), json.dumps(data_dict_crawler), background= True) # data is ambiguous so not using
             self.gm_client.submit_job(str(self.worker_names["recent_development_bloomberg"]), json.dumps(data_dict_crawler), background= True)

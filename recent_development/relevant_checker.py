@@ -12,6 +12,8 @@ with open("./tatabot/extractor/company_abbreviations.json") as abbr:
     comp_abbr = json.load(abbr)
 
 def getRelevantNews(query, company):
+    # query = query.title()
+    
     relevant_flag = False
     print "in getAnswer"
     ts = str(int(time.time()*1000))
@@ -94,8 +96,8 @@ def filterNews(final_json,company_name):
                     news_heading = re.sub("\(\d{2,4}\/\d{2,4}\/\d{2,4}\)","",news_heading)
                     print news_heading
                     # news_heading = news_heading
-                    splitted_news_heading = [i.strip().lower() for i in news_heading.split()]
-                    splitted_news_heading = [comp_abbr[token] if token in comp_abbr else token for token in splitted_news_heading ]
+                    splitted_news_heading = [i.strip() for i in news_heading.split()]
+                    splitted_news_heading = [comp_abbr[token].title() if token.lower() in comp_abbr else token for token in splitted_news_heading ]
                     modified_news_heading = " ".join(splitted_news_heading)
                     print "\n\n\n\n\n",news
                     print "\n\n",news_heading

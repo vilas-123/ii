@@ -1114,6 +1114,11 @@ a.tataCommunicationLogo {
   .navbar {
     border-radius: 0px;
 }
+
+.help {width: 20px; height: 20px;  float: right; margin: 0px 10px 0 0; cursor: pointer;
+  background: url(../../images/mobile/info-grey.png) center center no-repeat; position: relative; border-radius: 10px;}
+.help:hover {background: #CEDCE7 url(../../images/mobile/info-blue.png) center center no-repeat;}
+
 .them .status.online {background: #0ae23d;}
 /* .status{
     content: '';
@@ -1478,7 +1483,7 @@ display: none;}
 .keyPeople {padding: 10px 2% 5px 2%; width: 100%; border-bottom: 1px solid #fff; clear: both; background-color: #D8E7F4;}
 .keyPeople h3.keyperson {font-size: 13px; margin: 0px; padding: 0 0 5px 0;}
 .keyPeople p.keyperson_title {font-size: 12px; margin: 0px; padding: 0 0 5px 0;}
-.usr {width: 20px; height: 20px; position: fixed; z-index: 1; top:15px; right: 0px; padding:0px;}
+.usr {width: 200px; height: 20px; position: fixed; z-index: 1; top:15px; right: 0px; padding:0px;}
 .keyPeople .like-btn {float:right!important; margin-top: 5px;}
 
 .keyPeople ul {list-style-type: none; margin: 0px; padding:0px;}
@@ -1525,3 +1530,7 @@ ul.overviewDescription li .like-btn {float: left; margin: 10px 0;}
     width: 20px;
     height: 20px;
   }
+
+.help_row {border-bottom: 1px solid #D6D9DD; font-weight: normal; padding: 20px 0 10px 0;}    
+.query  {color: #1F629F; padding-left: 20px; background: url(../../images/mobile/bullet.jpg) 2px 7px no-repeat;}
+.query_description {padding-left: 20px; font-size: 13px; color: #515354; background: url(../../images/mobile/arrow.png) left 4px no-repeat;}  

@@ -37,6 +37,7 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
     padding: 0 8px 0 10px;
     border-left: solid 1px #ccc;
 }
+.source-span a {display: block;}
 
 #custom-search-input button:hover{
     border: 0;

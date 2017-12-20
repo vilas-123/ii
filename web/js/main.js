@@ -295,6 +295,7 @@ function heading_processor(key){
 
 function setSource(sec, source){
     if(checkObject(source)){
+      console.log("source+++++++", source);
       var html = '';
       var str_link = '';
       for (var i = 0; i < source.length; i++) {
@@ -309,8 +310,9 @@ function setSource(sec, source){
         }
         }
 
-	if (source[i] !== ""){
-          html += '<a class="" href="'+source[i]+'" target="_blank">'+source[i]+'</a><br>';
+	if (source[i]){
+    console.log("blank");
+          html += '<a class="" href="'+source[i]+'" target="_blank">'+source[i]+'</a>';
       }
 	}
         $('#'+sec+' .source').show();

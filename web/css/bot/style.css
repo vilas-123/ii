@@ -1314,7 +1314,9 @@ z-index: 9999; display: none;}
     padding: 19px 0 0 0;
     color: #fff;
     font-weight: 400;
-    font-size: 15px;}
+    font-size: 15px;
+    z-index: 9;
+    position: relative;}
 
 /*********key people************/
 .keyPeopleContainer {

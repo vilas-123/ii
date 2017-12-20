@@ -9,7 +9,6 @@ import time
 import random
 import threading
 import pickle
-import subprocess
 import traceback
 # import codecs
 from copy import deepcopy
@@ -36,6 +35,7 @@ from tatabot.worker.common_scripts import CommonScripts
 from socketIO_client import SocketIO
 from helper.getCountryLatLong import addCountryLatLong
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
+from ppt.tcsppt import GenPPT
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class TataChatProcessor(object):
@@ -81,11 +81,12 @@ class TataChatProcessor(object):
         self.no_response = "DONT_SEND_RESPONSE"
         self.spell_correct = SpellCorrector()
         self.telegram_alarm = TelegramAlarm()
-    
+        self.tcsppt_obj = GenPPT()
+
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.worker_name_config["chatworker_bot_processor"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def userClassifiedQuery(self,user_query,label):
         try:
             path = "user_classified_labels/" + str(label+".txt")
@@ -128,6 +129,15 @@ class TataChatProcessor(object):
             previous_company_dict = json_data["processor_data"].get("previous_company_dict",[])
             current_person_name = json_data["processor_data"].get("current_person_name","")
             sharepoint_query, user_query = self.checkSharepoint(user_query)
+
+            ############# product query check ####################
+            product_query = False
+            if not sharepoint_query:
+                product_query, user_query = self.checkProduct(user_query)
+            if product_query: json_data["selection_type"] = "product"
+            print "PRODUCT ===>", product_query
+            ############# product check ends #####################
+
             called_alice_flag = False
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
             print "SHAREPOINT ===>", sharepoint_query
@@ -174,10 +184,10 @@ class TataChatProcessor(object):
                 if user_query.strip().lower() == "help":
                     response["response_text"] = "Please go through help section."
                     # socketIO.emit('display_help', {"help_flag": True})
-                    
+
                 ############################## alice section ############################
                 alice_response = "0"
-                if not response["response_text"] and not sharepoint_query:
+                if not response["response_text"] and not sharepoint_query and not product_query:
                     alice_response = self.callAlice(str(user_query))
 
                 if not filter(lambda x:x in alice_response, ["0","AIML"]):
@@ -209,6 +219,11 @@ class TataChatProcessor(object):
                         print "--"*10,"\nbackground call to Sharepoint..!!\n","--"*10
                     else: print "++"*10,"\nBackground call to sharepoint is blocked ....!!\n","++"*10
 
+
+                                ########### product subsection ##########
+                if not called_alice_flag and product_query:
+                    self.gm_client.submit_job("product_sharepoint", json.dumps(data_for_sharepoint), background = True)
+
                 ##############################spell corrector############################
                 print "-"*100, "\nBefore : ",user_query
                 current_query_companies = deepcopy(redis_data.get("resolved_company_names",[]))
@@ -230,7 +245,7 @@ class TataChatProcessor(object):
 
             redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query)
             tmp_query_list = redis_data["classifier_user_query"].split()
-            if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query:
+            if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query:
                 response["response_text"] = "Please specify, what do you want to know about this company?"
 
             #added this bcoz sometimes bot_responder receives call before we save redis_data
@@ -238,7 +253,7 @@ class TataChatProcessor(object):
             redis_data["query_details"]["timestamp"] = json_data["timestamp"]
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
 
-            if not response["response_text"] and not sharepoint_query and redis_data['company_dict']:
+            if not response["response_text"] and not sharepoint_query and not product_query and redis_data['company_dict']:
                 if company_name or channel == "sharepointbot" :
                     if self.checkReport(str(user_query)):
                         response["response_text"] = self.handleReport(json_data, redis_data)
@@ -359,6 +374,18 @@ class TataChatProcessor(object):
             report_flag = True
 
         query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
+        return report_flag, query
+
+    def checkProduct(self, query):
+        query = re.sub(r'\s+', ' ', query)
+        query = query.strip()
+        report_flag = False
+
+        regex_pattern = [ "@product", "#product"]
+        if re.search(r'' + '|'.join(regex_pattern), query):
+            report_flag = True
+
+        query = re.sub(r'(@\product\b|#\product\b)', "", query, flags = re.IGNORECASE)
         return report_flag, query
 
 
@@ -661,21 +688,21 @@ class TataChatProcessor(object):
                 flag = True
                 ppt_link = return_value["link"]
                 if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
-                    self.savePDF(ppt_link)
+                    self.tcsppt_obj.savePDF(ppt_link)
         except Exception as e:
             print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
         return flag, ppt_link
 
-    def savePDF(self, ppt_path):
-        try:
-            if ppt_path.startswith("/doc"):
-                ppt_path = "web" + ppt_path
-            if os.path.exists(ppt_path):
-                #subprocess.call(['unoconv ' + ppt_path])
-		os.system('unoconv ' + ppt_path)
-                print "ppt converted into pdf and saved successfully"
-        except Exception, e:
-            print "Error in savePDF:\n", traceback.format_exc()
+    # def savePDF(self, ppt_path):
+    #     try:
+    #         if ppt_path.startswith("/doc"):
+    #             ppt_path = "web" + ppt_path
+    #         if os.path.exists(ppt_path):
+    #             #subprocess.call(['unoconv ' + ppt_path])
+    #             os.system('unoconv ' + ppt_path)
+    #             print "ppt converted into pdf and saved successfully"
+    #     except Exception, e:
+    #         print "Error in savePDF:\n", traceback.format_exc()
 
     def getpptName(self,company_name):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)

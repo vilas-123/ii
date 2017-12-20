@@ -13,6 +13,7 @@ from pptx.enum.text import PP_ALIGN
 from common.get_proxy import GetProxyClass
 from pymongo import MongoClient
 import re
+import subprocess
 
 class PersonProfile(object):
     def __init__(self):
@@ -70,8 +71,12 @@ class PersonProfile(object):
         try:
             if ppt_path.startswith("/doc"):
                 ppt_path = "web" + ppt_path
-            os.system('unoconv ' + ppt_path)
-            print "ppt converted into pdf and saved successfully"
+	    if os.path.exists(ppt_path):
+		print "unoconv command path: ", ppt_path
+		print "cwd: ",os.getcwd()
+                #subprocess.call(['unoconv ' + ppt_path])
+		os.system('unoconv ' + ppt_path)
+                print "ppt converted into pdf and saved successfully"
         except Exception, e:
             print "Error in savePDF:\n", traceback.format_exc()
 
@@ -381,13 +386,14 @@ class PersonProfile(object):
             groups = [item.get('name') for item in interests_dict.get('groups', list()) if item.get('name',"")]
             influencers = [item.get('name') for item in interests_dict.get('influencers', list()) if item.get('name',"")]            
             each_limit = 140
+	    text = ""
             for index, values in enumerate([groups,influencers]):
                 if index == 0 and groups: text = "Groups : "             
                 if index == 1 and influencers: text = "Influencers : "                    
                 for each in values:
                     if len(text +each +", ") < each_limit:
                         text = text +each +", "
-                interests.append(text)    
+                if text: interests.append(text)    
             
             if interests : list_dict.append({"key":"interests","data" : interests,"total_word_count": len(' '.join(interests)),"no_of_line":len(interests)})
                                
@@ -666,20 +672,20 @@ class PersonProfile(object):
         print "call to pppt ===================>>>>>-=-=-=-=-="
         company_id = data.get("company_id", "")
         company = data.get("company", "")
-        link = self.checkMongo(data.get("name",""), company_id)
-        if not link:
-            print "generating powerpoint ...\n"
-            self.profile_data = data
-            prs = Presentation('ppt/profile_template.pptx')
-            self.createFolders()
-            try:
+	try:
+            link = self.checkMongo(data.get("name",""), company_id)
+            if not link:
+                print "generating powerpoint ...\n"
+                self.profile_data = data
+                prs = Presentation('ppt/profile_template.pptx')
+                self.createFolders()
                 self.createSlide(prs)
                 file_path = self.saveFile(prs, data)
                 link = file_path   #if any changes needed in link to be returned -=- do it here
                 print "powerpoint created ... \n", link
                 self.saveMongo(data.get("name",""),company, company_id, link)
-            except Exception, e:
-                print "Exception in ppt : ", traceback.format_exc()
+        except Exception, e:
+            print "Exception in ppt : ", traceback.format_exc()
         return link
 
 if __name__ == '__main__':

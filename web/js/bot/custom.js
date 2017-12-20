@@ -123,7 +123,7 @@ $(document).ready(function() {
 
       if(productionServer == 1){
         $('title').text("Tata Comm Marketing Insights");
-        $('.comp_logo').html('<img src="images/bot/tata.png">');
+        $('.comp_logo').html('<img src="images/bot/logo.png">');
         $('.beta').show();
         $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
         $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');        

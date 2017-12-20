@@ -3,6 +3,7 @@ import json,gearman
 import traceback
 import pickle
 import redis
+import subprocess
 import os, requests, random, re, base64
 from socketIO_client import SocketIO
 from selenium import webdriver
@@ -185,8 +186,12 @@ class ProfileFinder(object):
         try:
             if ppt_path.startswith("/doc"):
                 ppt_path = "web" + ppt_path
-            os.system('unoconv ' + ppt_path)
-            print "ppt converted into pdf and saved successfully"
+            if os.path.exists(ppt_path):
+		print "unoconv command path: ", ppt_path
+		print "cwd : ",os.getcwd()
+                #subprocess.call(['unoconv ' + ppt_path])
+		os.system('unoconv ' + ppt_path)
+                print "ppt converted into pdf and saved successfully"
         except Exception, e:
             print "Error in savePDF:\n", traceback.format_exc()
 

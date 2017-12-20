@@ -9,6 +9,7 @@ import time
 import random
 import threading
 import pickle
+import subprocess
 import traceback
 # import codecs
 from copy import deepcopy
@@ -669,8 +670,10 @@ class TataChatProcessor(object):
         try:
             if ppt_path.startswith("/doc"):
                 ppt_path = "web" + ppt_path
-            os.system('unoconv ' + ppt_path)
-            print "ppt converted into pdf and saved successfully"
+            if os.path.exists(ppt_path):
+                #subprocess.call(['unoconv ' + ppt_path])
+		os.system('unoconv ' + ppt_path)
+                print "ppt converted into pdf and saved successfully"
         except Exception, e:
             print "Error in savePDF:\n", traceback.format_exc()
 

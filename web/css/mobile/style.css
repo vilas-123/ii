@@ -1360,7 +1360,9 @@ display: none;}
     font-weight: 400;
     font-size: 13px;
     position: relative;
-    z-index: 9}
+    z-index: 9;
+    z-index: 9;
+    position: relative;}
 
 /*********pdf style start *************/
 #pdf_show {width: 100%; float: left; position: relative;}

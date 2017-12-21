@@ -28,52 +28,53 @@ def getRelevantNews(query, company):
     CODEX_REFER =  b64decode(CODEX3)
     payload = dict(ts = ts)
     result = requests.get(CODEX_REQUEST,params = payload)
-    json_out = json.loads(result.text)
-    code = json_out["code"]
-    print "#"*10
-    print code
-    print "#"*10
-    payload=dict(ts=ts,
-        async=True,
-        banners="raw",
-        debuggingdata=False,
-        format="image,plaintext,imagemap,sound,minput,moutput",
-        formattimeout=8,
-        input=query,
-        output="JSON",
-        parsetimeout=5,
-        podinfosasync=True,
-        proxycode=code,
-        recalcscheme="parallel",
-        sbsdetails=True,
-        scantimeout=0.5,
-        sponsorcategories=True,
-        statemethod="deploybutton",
-        storesubpodexprs=True)
-    refer_dict = dict(i = query)
-    payload_refer = urllib.urlencode(refer_dict)
-    refer_url = CODEX_REFER + payload_refer
-    headers = {
-                "Host": HOSTCODEX,
-                "Referer":refer_url
-               }
-    result = requests.get(CODEX_REQUEST2, params = payload, headers = headers)
-    
-    result_dict =  json.loads(result.text)
-    if result_dict :
-        result_dict = result_dict.get("queryresult", {})
-        result_dict = result_dict.get("didyoumeans", [])
-    if isinstance(result_dict , list):
-        verify_news_subjects = [ i["val"] for i in result_dict if i.get("val", "")]
-    elif isinstance(result_dict, dict):
-         if result_dict.get("val", ""):
-            verify_news_subjects = [result_dict["val"]]
-    print verify_news_subjects
-    for i in verify_news_subjects:
-        if company in i:   
-            relevant_flag = True
-            break
-    print relevant_flag
+    if result.status_code ==200 and result and result.text: 
+        json_out = json.loads(result.text)
+        code = json_out["code"]
+        print "#"*10
+        print code
+        print "#"*10
+        payload=dict(ts=ts,
+            async=True,
+            banners="raw",
+            debuggingdata=False,
+            format="image,plaintext,imagemap,sound,minput,moutput",
+            formattimeout=8,
+            input=query,
+            output="JSON",
+            parsetimeout=5,
+            podinfosasync=True,
+            proxycode=code,
+            recalcscheme="parallel",
+            sbsdetails=True,
+            scantimeout=0.5,
+            sponsorcategories=True,
+            statemethod="deploybutton",
+            storesubpodexprs=True)
+        refer_dict = dict(i = query)
+        payload_refer = urllib.urlencode(refer_dict)
+        refer_url = CODEX_REFER + payload_refer
+        headers = {
+                    "Host": HOSTCODEX,
+                    "Referer":refer_url
+                   }
+        result = requests.get(CODEX_REQUEST2, params = payload, headers = headers)
+        
+        result_dict =  json.loads(result.text)
+        if result_dict :
+            result_dict = result_dict.get("queryresult", {})
+            result_dict = result_dict.get("didyoumeans", [])
+        if isinstance(result_dict , list):
+            verify_news_subjects = [ i["val"] for i in result_dict if i.get("val", "")]
+        elif isinstance(result_dict, dict):
+             if result_dict.get("val", ""):
+                verify_news_subjects = [result_dict["val"]]
+        print verify_news_subjects
+        for i in verify_news_subjects:
+            if company in i:   
+                relevant_flag = True
+                break
+        print relevant_flag
     return relevant_flag
     
     

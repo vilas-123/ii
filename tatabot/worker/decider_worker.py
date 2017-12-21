@@ -67,13 +67,13 @@ class Decider():
         redis_data[data_source] = data_to_store
         self.redis_obj.setex(redis_key, self.ttl, json.dumps(redis_data))
         return redis_data
-    
-    
+
+
     def deciderToEmit(self,data_to_send,data_dict,redis_data):
         platform = ""
         if data_dict["channel"] in ["SFB","sfb_online"]:
             platform = data_dict["channel"]
-        elif data_dict["channel"] in ["sharepoint"]:
+        elif data_dict["channel"] in ["sharepoint","product"]:
             main_channel = filter(lambda key : key in ["SFB","sfb_online"] , redis_data.keys())
             if main_channel:
                 main_channel = main_channel[0]
@@ -111,6 +111,8 @@ class Decider():
                 "source": log_data["channel"]
             }
             socketIO.emit("update_answer_bot", data_for_dashboard)
+
+            #need to update this condition for product
             if (selection_type not in ["sharepoint"] and (data_for_dashboard["source"] != "SFB" and data_for_dashboard["source"] != "sfb_online" ) and not suggestion) or (selection_type in ["sharepoint"] and data_for_dashboard["source"] != "sharepoint"):
                 data_for_dashboard["person_name"] = ""
                 data_for_dashboard["company"] = ""
@@ -126,7 +128,7 @@ class Decider():
         print " :::::::: skype_emit :::::::: "
         data_to_send["response_text"] = self.clearHTML(data_to_send["response_text"],data_dict,redis_data)
         self.gm_client.submit_job("skype_response_decider", json.dumps(data_to_send), background=True)
-        
+
 
 
     def writeChatLog(self,log_data):
@@ -158,7 +160,7 @@ class Decider():
             channel = data_dict.get("channel","")
             person_name = data_dict.get("person_name","")
             company_name = data_dict.get("company_name","")
-            suggestion  = data_dict.get("suggestions",False)
+            suggestion = data_dict.get("suggestions",False)
             company_suggestions = data_dict.get("company_suggestions",False)
             channel_response = data_dict.get("response_text","")
             # unique_id = data_dict.get("unique_id","failed")
@@ -194,7 +196,6 @@ class Decider():
                 "query_id": unique_id,
                 "user_id": user_id,
                 "sessionId": sessionId,
-
                 # "timestamp" : timestamp,
                 "channel" : channel
             }
@@ -259,14 +260,14 @@ class Decider():
 
             if not redis_data["data_to_ui"] and not company_suggestions:
                 if channel in ["SFB","sfb_online"]:
-                    if not selection_type in ["sharepoint"]:
+                    if not selection_type in ["sharepoint","product"]:
                         if channel_response:
                             response_text = channel_response
                             send_answer_flag = True
                             log_data["channel"] = channel
                             log_data["response_text"] = response_text
                         elif not channel_response:
-                            if "sharepoint" in redis_data and not redis_data["sharepoint"]["response_text"]:
+                            if ("sharepoint" in redis_data and not redis_data["sharepoint"]["response_text"]) or ("product" in redis_data and not redis_data["product"]["response_text"]):
                                 if "light" in redis_data and redis_data["light"]["response_text"]:
                                     response_text = redis_data["light"]["response_text"]
                                     send_answer_flag = True
@@ -276,19 +277,19 @@ class Decider():
                                     log_data["channel"] = "light"
                                     log_data["response_text"] = response_text
 
-                elif channel in ["sharepoint"]:
+                elif channel in ["sharepoint","product"]:
                     main_channel = filter(lambda key : key in ["SFB","sfb_online"] , redis_data.keys())
                     if main_channel: main_channel = main_channel[0]
                     if main_channel and main_channel in redis_data:
                         if not redis_data[main_channel]["response_text"]:
                             if channel_response:
-                                if selection_type in ["sharepoint"]:
+                                if selection_type in ["sharepoint","product"]:
                                     response_text = append_sharepoint_resp + channel_response
                                 else:
                                     response_text = meanwhile_resp_sharepoint + channel_response
                                     send_flag_type = False
                                 send_answer_flag = True
-                                log_data["channel"] = "sharepoint"
+                                log_data["channel"] = channel
                                 log_data["response_text"] = response_text
                             else:
                                 if "light" in redis_data :
@@ -303,22 +304,22 @@ class Decider():
                                     log_data["response_text"] = response_text
                     elif not any([True if ch in redis_data else False for ch in ["SFB","sfb_online"]]):#"SFB" not in redis_data:
                         if channel_response:
-                            if selection_type in ["sharepoint"]:
+                            if selection_type in ["sharepoint","product"]:
                                 response_text = append_sharepoint_resp + channel_response
                             else:
                                 response_text = meanwhile_resp_sharepoint + channel_response
                                 send_flag_type = False
 
                             send_answer_flag = True
-                            log_data["channel"] = "sharepoint"
+                            log_data["channel"] = channel
                             log_data["response_text"] = response_text
 
                 elif channel in ["light"]:
                     main_channel = filter(lambda key : key in ["SFB","sfb_online"] , redis_data.keys())
                     if main_channel: main_channel = main_channel[0]
                     if main_channel and main_channel in redis_data and not redis_data[main_channel]["response_text"]:
-                        if selection_type in ["sharepoint"]:
-                            if "sharepoint" in redis_data and not redis_data["sharepoint"]["response_text"]:
+                        if selection_type in ["sharepoint","product"]:
+                            if selection_type in redis_data and not redis_data[selection_type]["response_text"]:
                                 if channel_response:
                                     append_light_resp = redis_data[main_channel].get("not_this_comp_btn_resp", "") + append_light_resp
                                     response_text = append_light_resp + channel_response
@@ -381,7 +382,7 @@ class Decider():
         all_ques_map = self.proactive_json['questions'].values()
         main_channel = filter(lambda key : key in ["SFB","sfb_online"] , redis_data.keys())
         if main_channel: main_channel = main_channel[0]
-        
+
         if main_channel and main_channel in redis_data and redis_data[main_channel] and "proactive_questions" in redis_data[main_channel] and redis_data[main_channel]["proactive_questions"]:
             proactive_data = redis_data[main_channel]["proactive_questions"]
             if len(proactive_data)>2:
@@ -404,7 +405,7 @@ class Decider():
         log_data["response_text"] = response_text
         # self.getSetSkypeRedis(data_dict,redis_data,"proactive_question",skype_prod_dict)
         return response_text , log_data
-    
+
     def clearHTML(self, response,data_dict,redis_data):
         soup = BeautifulSoup(response, "lxml")
         response = soup.text
@@ -416,7 +417,7 @@ class Decider():
             elif tag["selection-type"].strip().lower() == "classifier":
                 response += "\n" + str("c_"+str(i+1)) + ". " + tag["comp-name"]+"\n"
                 skype_redis_dict = self.buildSkypeDict(skype_redis_dict,"classifier",str("c_"+str(i+1)),tag["comp-name"])
-            
+
             elif tag["selection-type"].strip().lower() == "proactive_question":
                 response += "\n" + str(i+1) + ". " + tag["comp-name"]+"\n"
                 skype_redis_dict = self.buildSkypeDict(skype_redis_dict,"proactive_question",str(i+1),tag["comp-name"])
@@ -429,12 +430,12 @@ class Decider():
             print "ERROR WHILE BUILDER SKYPE DICT IN REDIS",traceback.format_exc()
             self.telegramAlert(e)
         return response
-    
+
     def buildSkypeDict(self,apartment,block,key,room):
         if block not in apartment: apartment[block] = {}
         if key not in apartment[block] : apartment[block][key] = room
         return apartment
-    
+
     def getSetSkypeRedis(self,data_dict,redis_data,key,value):
         user_id =  data_dict.get("user_id",0)
         query_id = data_dict.get("query_id","failed")
@@ -450,7 +451,7 @@ class Decider():
             self.setSkypeRedis(user_id,query_id,skype_redis_data)
         except:
             print "EXCEPTION IN GET SET SKYPE REDIS : ",traceback.format_exc()
-            
+
     def setSkypeRedis(self,user_id,query_id,data_to_redis):
         try:
             # if user_id and self.skype_redis_obj.exists(user_id):
@@ -463,7 +464,7 @@ class Decider():
                 self.skype_redis_obj.setex(user_id, self.ttl, json.dumps(data_to_redis))
         except:
             print "EXCEPTION IN SET SKYPE REDIS : ",traceback.format_exc()
-        
+
     def getSkypeRedis(self,user_id,query_id):
         try:
             redis_data = {}
@@ -476,8 +477,8 @@ class Decider():
         except:
             print "EXCEPTION IN SKYPE REDIS DATA READ : ",traceback.format_exc()
         return redis_data
-        
-        
+
+
 
 if __name__ == '__main__':
     print "waiting for call.."

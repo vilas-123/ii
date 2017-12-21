@@ -3,6 +3,7 @@ import json,gearman
 import traceback
 import pickle
 import redis
+import subprocess
 import os, requests, random, re, base64
 from socketIO_client import SocketIO
 from selenium import webdriver
@@ -22,6 +23,7 @@ from people.twitter import Twitter
 from people.get_twitter import TwitterSearch
 from common.mongo_get_store import MongoGetStore
 from ppt.profile_ppt import PersonProfile
+from ppt.tcsppt import GenPPT()
 from common.get_proxy import GetProxyClass
 from pyvirtualdisplay import Display
 from bs4 import BeautifulSoup
@@ -64,6 +66,7 @@ class ProfileFinder(object):
         self.obj_twitter = Twitter()
         self.obj_twitter_search = TwitterSearch()
         self.ask_search_obj = GetAskData()
+        self.tcsppt_obj = GenPPT()
         self.companies_dict = self.getCompaniesJSON()
         self.go_on_linkedin = True
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
@@ -176,19 +179,23 @@ class ProfileFinder(object):
                 flag = True
                 ppt_link = return_value["link"]
                 if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
-                    self.savePDF(ppt_link)
+                    self.tcsppt_obj.savePDF(ppt_link)
         except Exception as e:
             print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
         return flag, ppt_link
 
-    def savePDF(self, ppt_path):
-        try:
-            if ppt_path.startswith("/doc"):
-                ppt_path = "web" + ppt_path
-            os.system('unoconv ' + ppt_path)
-            print "ppt converted into pdf and saved successfully"
-        except Exception, e:
-            print "Error in savePDF:\n", traceback.format_exc()
+    # def savePDF(self, ppt_path):
+    #     try:
+    #         if ppt_path.startswith("/doc"):
+    #             ppt_path = "web" + ppt_path
+    #         if os.path.exists(ppt_path):
+	# 	print "unoconv command path: ", ppt_path
+	# 	print "cwd : ",os.getcwd()
+    #             #subprocess.call(['unoconv ' + ppt_path])
+	# 	os.system('unoconv ' + ppt_path)
+    #             print "ppt converted into pdf and saved successfully"
+    #     except Exception, e:
+    #         print "Error in savePDF:\n", traceback.format_exc()
 
     # def seleniumLogin(self):
     #     try:

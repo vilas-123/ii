@@ -123,7 +123,7 @@ class RecentDevSender(object):
                                                          "crawled_timestamp" : timestamp, "source_name" : nk,
                                                          "company_name" : company_name, "company_data" : nv,
                                                          "company_id": company_id,
-                                                         "relevancy_checked" : True
+                                                         "relevancy_checked" : 4
                                                          })
 
                     self.cache_obj.storeTabData("recent_development", company_id, recent_development, replica_json, crawled_timestamp_dict)

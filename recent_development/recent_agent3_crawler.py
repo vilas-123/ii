@@ -157,7 +157,10 @@ class Agent3Crawler(object):
                         v_dict["sourceUrl"] = redirected_url
                     # print ">>>>",time.time() - x
                     news = self.convertToFormat(news)
-                    # news = filterNews(news, stripped_comp_name)
+                    try:
+                        news = filterNews(news, stripped_comp_name)
+                    except Exception:
+                        print "ERROR in News Selection algorithm", traceback.format_exc()
                     #get redirected url (to solve ct.moreover issue)
                     
                     news["intent_data"] = trending_data

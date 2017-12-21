@@ -232,11 +232,11 @@ class Extractor(object):
             else:
                 data_dict["data"] = data_from_mongo
             try:
-                print json.dumps(data_dict["data"], indent = 4)
-                print len(data_dict["data"])
+                # print json.dumps(data_dict["data"], indent = 4)
+                # print len(data_dict["data"])
                 data_dict["data"] = filterNews(data_dict["data"], company_name)
-                print json.dumps(data_dict["data"], indent = 4)
-                print len(data_dict["data"])
+                # print json.dumps(data_dict["data"], indent = 4)
+                # print len(data_dict["data"])
                 
             except Exception:
                 print "ERROR in News Selection algorithm", traceback.format_exc()

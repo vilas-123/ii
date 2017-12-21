@@ -1081,7 +1081,7 @@ svg {margin 0 auto;}
     color: #fff;
     float: left;
     padding: 18px 20px 18px 50px;}
-.comp_logo img {width: 200px;}
+.comp_logo img {width: 230px;}
 .me .rightCorner {background: url(../../images/bot/corner_right.png) left bottom no-repeat!important; background: url(../../images/bot/corner_right.png) left bottom no-repeat;
     width: 20px;
     height: 20px;
@@ -1314,7 +1314,9 @@ z-index: 9999; display: none;}
     padding: 19px 0 0 0;
     color: #fff;
     font-weight: 400;
-    font-size: 15px;}
+    font-size: 15px;
+    z-index: 9;
+    position: relative;}
 
 /*********key people************/
 .keyPeopleContainer {

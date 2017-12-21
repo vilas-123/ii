@@ -238,40 +238,112 @@ class CrAndRdPpt(object):
         return new_list
     
     def recentDev(self,redevdata, data_link, ppt_name):
-        if redevdata:
+
+        intent_data_graph = redevdata.get('intent_data_graph',{})
+        if 'intent_data_graph' in redevdata:
+            del redevdata['intent_data_graph']        
+        if redevdata or intent_data_graph:
             self.add_title_slide("Recent Developments",ppt_name)
-        max_rows= 8
-        min_rows = 5
-        dev_data = collections.OrderedDict(sorted(redevdata.items()))
-        for k,v in dev_data.items():
             
-            # chunk_list = self.chunks_by_rows(v)
-            chunk_list = self.chunklist_by_wordlimit(v)                
-            for val in chunk_list[:3]:                                
+        if intent_data_graph:
+            try:
                 slides, shapes = self.slide_shapes(11, source = data_link)
                 text_frame = shapes.title.text_frame
                 self.title_style(text_frame,"Recent Developments")            
-                self.subtitle_style(text_frame,"Yearly Developments")
-                 
-                rows = len (val)+1
-                cols = 1                         
-                left = Inches(0.5)
-                top = Inches(1.5)
-                width = Inches(12.5)
-                height = Inches(0.5)            
-                table = slides.shapes.add_table(rows, cols, left, top, width, height).table            
-                table.columns[0].width = Inches(12.5) 
-                table.cell(0, 0).text = k
-                i=1           
-                for value in val:
-                    table.cell(i, 0).text = str(value.encode("utf-8")).replace('\n','')
-                    cell = table.rows[i].cells[0]
-                    paragraph = cell.text_frame.paragraphs[0]
-                    paragraph.font.size = self.table_text_font_size
-                    paragraph.font.color.rgb = RGBColor(12, 34, 56)
-                    paragraph.alignment = PP_ALIGN.LEFT
-                    i +=1    
-            self.prs.save(ppt_name+'.pptx')
+                # self.subtitle_style(text_frame,"Weekly Intent Chart")
+                
+                chart_data = ChartData()
+                series_list = intent_data_graph.keys()            
+                for index, series in enumerate(series_list):
+                    series_value_list = intent_data_graph.get(series,[])
+                    score = [int(each.get('score','0')) for each in series_value_list]                       
+                    if index == 0 :                    
+                        week = [each.get('week','') for each in series_value_list]
+                        chart_data.categories = set(week)
+                    chart_data.add_series(series,score)
+                    if index == 3 :break
+                    
+                x, y, cx, cy = Inches(1), Inches(1.5), Inches(10), Inches(4.5)
+                chart = slides.shapes.add_chart( XL_CHART_TYPE.LINE_MARKERS, x, y, cx, cy, chart_data).chart
+                chart.has_title = True
+                chart.chart_title.has_text_frame= True
+                tf=chart.chart_title.text_frame
+                p = tf.add_paragraph()
+                run = p.add_run()
+                run.text = "Weekly Intent Chart"
+                font = run.font
+                font.size = Pt(14) 
+                font.bold = False
+                
+                category_axis = chart.category_axis
+                #category_axis.has_major_gridlines = True
+                category_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+                category_axis.tick_labels.font.italic = True
+                category_axis.tick_labels.font.size = Pt(10)
+                category_axis.tick_labels.font.bold = True
+                
+                value_axis = chart.value_axis
+                # value_axis.maximum_scale =100.0
+                # value_axis.major_unit = 10
+                value_axis.minor_tick_mark = XL_TICK_MARK.OUTSIDE
+                value_axis.has_minor_gridlines = True
+                
+                tick_labels = value_axis.tick_labels
+                #tick_labels.number_format = '0"%"'
+                tick_labels.font.bold = True
+                tick_labels.font.size = Pt(10)
+                tick_labels.font.italic = True
+                
+                chart.has_legend = True
+                chart.legend.include_in_layout = False
+                chart.series[0].smooth = False
+                chart.legend.position = XL_LEGEND_POSITION.RIGHT
+                chart.legend.font.size = Pt(12) 
+                
+                plot = chart.plots[0]
+                plot.has_data_labels = True
+                data_labels = plot.data_labels
+                
+                data_labels.font.size = Pt(6)
+                #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
+                data_labels.position = XL_LABEL_POSITION.LEFT  
+                self.prs.save(ppt_name+'.pptx')
+            except Exception as e:
+                print "EXCEPTION :::", traceback.format_exc()
+        
+        if redevdata :
+            max_rows= 8
+            min_rows = 5
+            dev_data = collections.OrderedDict(sorted(redevdata.items()))
+            for k,v in dev_data.items():
+                
+                # chunk_list = self.chunks_by_rows(v)
+                chunk_list = self.chunklist_by_wordlimit(v)                
+                for val in chunk_list[:3]:                                
+                    slides, shapes = self.slide_shapes(11, source = data_link)
+                    text_frame = shapes.title.text_frame
+                    self.title_style(text_frame,"Recent Developments")            
+                    self.subtitle_style(text_frame,"Yearly Developments")
+                     
+                    rows = len (val)+1
+                    cols = 1                         
+                    left = Inches(0.5)
+                    top = Inches(1.5)
+                    width = Inches(12.5)
+                    height = Inches(0.5)            
+                    table = slides.shapes.add_table(rows, cols, left, top, width, height).table            
+                    table.columns[0].width = Inches(12.5) 
+                    table.cell(0, 0).text = k
+                    i=1           
+                    for value in val:
+                        table.cell(i, 0).text = str(value.encode("utf-8")).replace('\n','')
+                        cell = table.rows[i].cells[0]
+                        paragraph = cell.text_frame.paragraphs[0]
+                        paragraph.font.size = self.table_text_font_size
+                        paragraph.font.color.rgb = RGBColor(12, 34, 56)
+                        paragraph.alignment = PP_ALIGN.LEFT
+                        i +=1    
+                self.prs.save(ppt_name+'.pptx')
         return ppt_name+'.pptx'
     
     def __fillBackgroundColor__(self, body_shape):
@@ -339,8 +411,8 @@ class CrAndRdPpt(object):
         
         if 'intent_data' in ppt_data:
             del ppt_data['intent_data']
-        if 'intent_data_graph' in ppt_data:
-            del ppt_data['intent_data_graph']
+        # if 'intent_data_graph' in ppt_data:
+        #     del ppt_data['intent_data_graph']
         company_name = data_json["company_name"]
         data_link = data_json["data_link"]
         path = self.path[function_name]

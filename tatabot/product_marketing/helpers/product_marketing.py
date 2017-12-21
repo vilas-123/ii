@@ -1,7 +1,10 @@
-# from references_and_assets imp
-from copy import deepcopy
-from nltk import ngrams
+##################################
+import re
 import json
+from nltk import ngrams
+from copy import deepcopy
+from difflib import SequenceMatcher
+##################################
 
 class ProdMarketing():
     def __init__(self):
@@ -13,6 +16,31 @@ class ProdMarketing():
         with open("inputs/synonym.json","r") as json_file:
             syns_json = json.load(json_file)
         return struct_json,syns_json
+    
+    def similar(self,a, b):
+        cnc_as = False
+        if SequenceMatcher(None, a, b).ratio() > 0.98:
+            cnc_as = True
+        return  cnc_as
+    
+    def matchRules(self,key,q_gram):
+        cnc_as = False
+        key = key.lower()
+        # print key,q_gram
+        q_gram = q_gram.lower()
+        if "&" in key: key = key.replace(" & " ," and ").lower()
+        if "&" in q_gram: q_gram = q_gram.replace(" & " ," and ").lower()
+        if "_" in key: key = key.replace("_" ," ").lower()
+        if "_" in q_gram: q_gram = q_gram.replace("_" ," ").lower()
+        key = re.sub('[^A-Za-z0-9& ]+', '', key)
+        q_gram = re.sub('[^A-Za-z0-9& ]+', '', q_gram)
+        key,q_gram = key.strip(),q_gram.strip()
+        # print key,q_gram
+        if key in [q_gram]: cnc_as = True
+        elif (key in self.syns_json and list(set([q_gram]).intersection(set(map(lambda syns: syns.lower() ,self.syns_json[key]))))): cnc_as = True
+        elif self.similar(key,q_gram):  cnc_as = True
+        return cnc_as   
+    
     
     def searchAlgo(self,q_grams):
         matches = {}
@@ -31,7 +59,7 @@ class ProdMarketing():
         # print "----->>>>>",q_gram,path
         for key,value in source_json.items():
             if key in ["spfiles"] : continue                        #important step level 2
-            if key not in ["spfiles"] and (key.lower() in [q_gram] or (key in self.syns_json and list(set([q_gram]).intersection(set(map(lambda syns: syns.lower() ,self.syns_json[key])))))):
+            if key not in ["spfiles"] and self.matchRules(key,q_gram):
                 cur_path = str(cur_path + "/@/" + key) if cur_path else key            #current path track
                 status[-1] = True
                 path.append(cur_path)
@@ -75,7 +103,7 @@ class ProdMarketing():
         # print response
         return response
     
-    def botInterface(self,query,):
+    def botInterface(self,query):
         response = {}
         # query = self.takeOff(query)
         q_grams = self.grams(query)
@@ -94,7 +122,7 @@ if __name__ == '__main__':
         #"give me white paper on APAC "
         query = raw_input("Query : ")
         # print "query : ",query
-        print json.dumps(ProdMarketing().botInterface(query.lower()),indent =4)
+        ProdMarketing().botInterface(query.lower())
         
         
     

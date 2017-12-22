@@ -18,6 +18,7 @@ from dateutil.parser import parse
 from recent_development.clf_news import Classifier
 from common.get_proxy import GetProxyClass
 from recent_development.relevant_checker import *
+from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class Extractor(object):
     def __init__(self):
@@ -63,7 +64,7 @@ class Extractor(object):
         try:
             #session.visit(link)
             #print(session.status_code())
-
+            # print "link====>>", link
             req_html = requests.get(link, proxies = self.proxy_dict, timeout = 10)
 
             print(req_html.status_code)
@@ -94,7 +95,7 @@ class Extractor(object):
                 i.decompose()
             #-------------------finding a tag----------------------------
             soup_a_tags = soup.find_all("a")
-
+            soup_a_tags = [each for each in soup_a_tags if each.has_attr("href") and each.get("href") != "#"]
             #-----------------All text-------------------------------
             soup_text = soup.find_all(text = True)
             soup_text = map(lambda x : x.encode('ascii','ignore').strip(), soup_text)
@@ -117,11 +118,12 @@ class Extractor(object):
 
         #-------------------Match the text and a tag text---------------------
         
-        try:
+        try:            
             for i in range(len(soup_a_tags)):
                 for j in range(len(soup_text)):
+                # for j in range(len([z for z in soup_text if z])):    
                     if soup_a_tags[i].get_text() and soup_a_tags[i].get_text().strip().encode("utf-8") == soup_text[j].encode("utf-8") and len(soup_text[j].split(" ")) >4 and  soup_a_tags[i].has_attr("href") and soup_a_tags[i].get("href") != "#":
-                        
+                        # print soup_a_tags[i]
                         news_heading = re.sub('\"',"",soup_a_tags[i].get_text().strip())
                         if urlparse(soup_a_tags[i].get("href")).hostname == None:
                             news_link = hostname + soup_a_tags[i].get("href")
@@ -149,7 +151,6 @@ class Extractor(object):
                                     if len(str(news_date.year))==4:
                                         news_dict = { "heading" : news_heading, "link" : news_link, "date" : news_date.strftime('%d/%m/%Y')}
                                 news_list.append(news_dict)
-
             # print "News_list ---------------> ", news_list
         except Exception as e:
                 print "\n Error in matchTextLogic : ", traceback.format_exc()
@@ -158,22 +159,25 @@ class Extractor(object):
     def formatChanger(self, news_list):
         try:
             data_dict = {}
+            today = datetime.date.today()
             for dict_element in news_list:
                 list_element = ""
                 if "date" in dict_element and dict_element["date"] and len(dict_element["date"].split("/")) == 3:
-                    if dict_element["date"].split("/")[2].strip() not in data_dict:
-                        data_dict[dict_element["date"].split("/")[2].strip()] = []
-                    list_element = dict_element["heading"] + "| (" + dict_element["date"] + ") Source : " + dict_element["link"]
-                    data_dict[dict_element["date"].split("/")[2].strip()].append(list_element)
+                    someday = datetime.date(int(dict_element["date"].split("/")[2]), int(dict_element["date"].split("/")[1]),int(dict_element["date"].split("/")[0]))
+                    diff = today - someday
+                    if diff.days < 30:
+                        if dict_element["date"].split("/")[2].strip() not in data_dict:
+                            data_dict[dict_element["date"].split("/")[2].strip()] = []
+                        list_element = dict_element["heading"] + "| (" + dict_element["date"] + ") Source : " + dict_element["link"]
+                        data_dict[dict_element["date"].split("/")[2].strip()].append(list_element)
                 elif "heading" in dict_element and dict_element["heading"] and "link" in dict_element and dict_element["link"]:
                     if str(datetime.datetime.now().year) not in data_dict:
                         data_dict[str(datetime.datetime.now().year)] = []
-
                     list_element = dict_element["heading"] + "| Source : " + dict_element["link"]
                     data_dict[str(datetime.datetime.now().year)].append(list_element)
         except Exception as e:
            print "heading : ", dict_element["heading"]
-           print "date : ", final_date
+           # print "date : ", final_date
            print "link : ", dict_element["link"]
            print "\n error in format changer : ", traceback.format_exc()
         return data_dict
@@ -195,6 +199,7 @@ class Extractor(object):
             crawl_status = data_dict[unique_id].get("press_release_crawl_status", True)
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
+                stripped_comp_name = company_dict[0]['stripped_name']
                 company_id = company_dict[0]["id"]
             if "company_url" in company_dict[0]:
                 check_url = company_dict[0]["company_url"]
@@ -205,13 +210,11 @@ class Extractor(object):
 
             else:
                 stripped_check_url = check_url
-
             if crawl_status:
                 try:
                     st = time.time()
                     data_dict["fresh_data"] = True
                     url_dict = self.url_validator_obj.main(company_name, check_url, stripped_check_url)
-                    
                     news_list = []
                     for counter, url in enumerate(url_dict.keys()):
                         print "\n url : ", url
@@ -219,7 +222,8 @@ class Extractor(object):
                         if html:
                             
                             soup_a_tags, soup_text = self.newsPageClean(html)
-                            if soup_a_tags and soup_text:
+                            # if soup_a_tags and len(soup_a_tags) < 100 and soup_text and len(soup_text) < 5000:
+                            if soup_a_tags and soup_text :
                                 news_list.extend(self.matchTextLogic(soup_a_tags, soup_text, url, hostname))
                                 news_list = [ dict(t) for t in set([tuple(d.items()) for d in news_list]) ]
                         if len(news_list) >= 15 or counter > 5:
@@ -234,8 +238,15 @@ class Extractor(object):
             try:
                 # print json.dumps(data_dict["data"], indent = 4)
                 # print len(data_dict["data"])
-                data_dict["data"] = filterNews(data_dict["data"], company_name)
+                # data_dict["data"] = filterNews(data_dict["data"], company_name)
+                print ">>Before", company_name, stripped_comp_name
+                print json.dumps(data_dict["data"], indent = 4)
+                if "data" in data_dict and data_dict["data"]:
+                    for key, value  in data_dict["data"].iteritems():
+                        data_dict["data"][key] = NewsHeadingRelevancy().main(value,company_name, stripped_comp_name )
                 # print json.dumps(data_dict["data"], indent = 4)
+                print ">>After"
+                print json.dumps(data_dict["data"], indent = 4)
                 # print len(data_dict["data"])
                 
             except Exception:

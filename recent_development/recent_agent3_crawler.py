@@ -11,6 +11,7 @@ from fuzzywuzzy import fuzz
 from common.agent3_script import Agent3Functions
 from dateutil.parser import parse
 from recent_development.relevant_checker import *
+from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class Agent3Crawler(object):
     def __init__(self):
@@ -158,11 +159,19 @@ class Agent3Crawler(object):
                     # print ">>>>",time.time() - x
                     news = self.convertToFormat(news)
                     try:
-                        news = filterNews(news, stripped_comp_name)
+                        print ">>Before"
+                        print json.dumps(news, indent = 4)
+                        # news = filterNews(news, stripped_comp_name)
+                        if news:
+                            for key, value  in news.iteritems():
+                                if key not in ["intent_data", "intent_data_graph"]:
+                                    news[key] = NewsHeadingRelevancy().main(value,company_name, stripped_comp_name )
+                        # news = NewsHeadingRelevancy.main(news,company_name, stripped_comp_name )
                     except Exception:
                         print "ERROR in News Selection algorithm", traceback.format_exc()
                     #get redirected url (to solve ct.moreover issue)
-                    
+                    print ">>After"
+                    print json.dumps(news, indent = 4)
                     news["intent_data"] = trending_data
                     news["intent_data_graph"] = graph_data
                 data_dict["data"] = news

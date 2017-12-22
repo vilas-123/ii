@@ -9,6 +9,7 @@ import re
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 from recent_development.relevant_checker import *
+from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class MoneyControlCrawler(object):
     def __init__(self):
@@ -79,7 +80,7 @@ class MoneyControlCrawler(object):
                 for each_a_tag in all_a_tags:
                     if each_a_tag.text.strip() and each_a_tag["href"]:
                         data_to_send[each_a_tag.text.strip()] = "http://www.moneycontrol.com{}".format(each_a_tag["href"])
-            print json.dumps(data_to_send, indent = 4)
+            # print json.dumps(data_to_send, indent = 4)
         except Exception as e:
             print "Error in getAllLinks", traceback.format_exc(), e
         return data_to_send
@@ -301,6 +302,7 @@ class MoneyControlCrawler(object):
             crawl_status = data[unique_id].get("money_control_crawl_status", True)
             moneycontrol_data = dict()
             company_name =''
+            stripped_comp_name = ""
             if crawl_status:
                 data.update({"fresh_data" : True })
                 try:            
@@ -308,6 +310,7 @@ class MoneyControlCrawler(object):
                     if "company_data" in data and data.get("company_data",[]):
                         company_data = data["company_data"][0]
                         company_name = company_data.get("stripped_name","")
+                        stripped_comp_name = company_data.get("stripped_name","")
                         tickers = map(lambda x: " " + x.lower().strip() + " ", filter(lambda x: len(x.strip()) , company_data.get("ticker","").split(",")))
                         reqd_data = self.getCompanySuggestions(company_name)
                         if reqd_data:
@@ -326,7 +329,14 @@ class MoneyControlCrawler(object):
             else:
                 data.update({"data" : data_from_mongo })
             try:
-                pass
+                print ">>Before"
+                print json.dumps(data["data"], indent = 4)
+                if "data" in data and data["data"]:
+                    for key, value  in data["data"].iteritems():
+                        data["data"][key] = NewsHeadingRelevancy().main(value,company_name, stripped_comp_name )
+                # data_dict["data"] = NewsHeadingRelevancy.main(data_dict["data"],company_name, stripped_comp_name )
+                print ">>After"
+                print json.dumps(data["data"], indent = 4)
                 # data_dict["data"] = filterNews(data_dict["data"], company_name)
             except Exception:
                 print "ERROR in News Selection algorithm", traceback.format_exc()

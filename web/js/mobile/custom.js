@@ -84,6 +84,7 @@ $(document).ready(function() {
     var moretext = "show more";
     var lesstext = "show less";
     var flag = false;
+    var productionServer ="";
 
 
     var WindowHeight = $(window).innerHeight();
@@ -111,6 +112,37 @@ $(document).ready(function() {
     //     placement : 'top',
     //     trigger : 'hover'
     // });
+
+
+    $(document).on('click', '.help', function(){
+      //alert("clicked");
+      $('.right_sec').show();
+      $('.popOverlay').show();
+      $('#helping_content').show();
+
+    });
+
+
+    $.getJSON("../config.json", function(data){      
+      productionServer = data.production_server;
+      //alert(productionServer);
+
+      if(productionServer == 1){
+        $('title').text("Tata Comm Marketing Insights");
+        $('.comp_logo').html('<img src="images/bot/logo.png">');
+        $('.beta').show();
+        $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
+        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');        
+      }
+      else if(productionServer == 0){
+        $('title').text("Insights");
+        $('.comp_logo').html('Insights');
+        $('.beta').hide();
+        $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon0.png)  center 2px no-repeat');
+        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');        
+      }
+      
+    });    
 
 
   // replace cloud images respective to time(on day/night)

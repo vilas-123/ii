@@ -95,7 +95,7 @@ class RecentDevSender(object):
 
                     if fresh_data_keys:
                         for sk, sv in recent_json.items():
-                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release","economic_times","capacity_media","telecoms","telecompaper","nojitter"]:
+                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release","economic_times","capacity_media","telecoms","telecompaper","nojitter","money_control"]:
                                 sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
 
                             recent_json[sk] = self.recentConversion(sv, timestamp,sk)

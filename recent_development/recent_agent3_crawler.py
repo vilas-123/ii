@@ -11,6 +11,7 @@ from fuzzywuzzy import fuzz
 from common.agent3_script import Agent3Functions
 from dateutil.parser import parse
 from recent_development.relevant_checker import *
+from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class Agent3Crawler(object):
     def __init__(self):
@@ -45,14 +46,38 @@ class Agent3Crawler(object):
 
 
     def getNews(self, company_id):
-        from_date = (datetime.date.today() - relativedelta.relativedelta(months=+1)).strftime("%d-%m-%Y") + "T15:42:29.218Z"
-        to_date = datetime.datetime.now().strftime("%d-%m-%Y") + "T15:42:29.218Z"
+        from_date = (datetime.date.today() - relativedelta.relativedelta(months=+1)).strftime("%Y-%m-%d") + "T15:42:29.218Z"
+        to_date = datetime.datetime.now().strftime("%Y-%m-%d") + "T15:42:29.218Z"
         res = []
+        # payload = {
+        #     "type":"account",
+        #     "focusAreas":[
+        #         "66u4jlvKh0qt5_g2Xl1yzQ",
+        #         "98ENl-w4DUC5onwXMkOZmQ",
+        #         "CdkPUdrYjUiZDh-xvgOAVw",
+        #         "GmZgbcFFEEqKlehqobcHiQ",
+        #         "UXwmWeINVU6_TPeFbRPI-g",
+        #         "ZcGaI0hrS0O9WdjZe02qvg",
+        #         "bMMwyMAq7EKS6B72W815Ww",
+        #         "cy2na9Dv4EGpSxvvFi2kUA",
+        #         "hLe4NssfsEetHm5_vaOtTw",
+        #         "nMqDwk9h-kSsF1gUNxmOfA",
+        #         "tD4SKK-nSkeoR5R1mKyaFA",
+        #         "tx_OwrjFjk6Lt1yfg_dpAg",
+        #         "u3BwK7LVzUGGZeeKML4R5g",
+        #         "vkd_vYIeMEKcOqWNYLGYhw",
+        #         "w_BxT9QWVEKec8w6ISPjOg"
+        #         ],
+        #         "competitors":[],
+        #         "executives":[]
+        #     }
         try:
-            url = "https://tata.agent3.net/api/accounts/" + company_id +"/articles?limit=20&orderDirection=Descending&dateFrom=" + from_date + "&dateTo=" + to_date
+            # news_url = "https://tata.agent3.net/api/focusAreas/" + company_id + "/news?limit=100&orderDirection=Descending&dateFrom=" + from_date + "&dateTo=" + to_date
+            url = "https://tata.agent3.net/api/accounts/" + company_id +"/articles?limit=50&orderDirection=Descending&dateFrom=" + from_date + "&dateTo=" + to_date
             res = self.session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 20)
             res = res.json()
             res = res.get("articles", [])
+            res = filter(lambda x : False if "twitter.com" in x["sourceUrl"] else True, res )
         except Exception:
             print "ERROR in getNews",traceback.format_exc()
         return res
@@ -158,11 +183,19 @@ class Agent3Crawler(object):
                     # print ">>>>",time.time() - x
                     news = self.convertToFormat(news)
                     try:
-                        news = filterNews(news, stripped_comp_name)
+                        print ">>Before"
+                        print json.dumps(news, indent = 4)
+                        # news = filterNews(news, stripped_comp_name)
+                        if news:
+                            for key, value  in news.iteritems():
+                                if key not in ["intent_data", "intent_data_graph"]:
+                                    news[key] = NewsHeadingRelevancy().main(value,company_name, stripped_comp_name )
+                        # news = NewsHeadingRelevancy.main(news,company_name, stripped_comp_name )
                     except Exception:
                         print "ERROR in News Selection algorithm", traceback.format_exc()
                     #get redirected url (to solve ct.moreover issue)
-                    
+                    print ">>After"
+                    print json.dumps(news, indent = 4)
                     news["intent_data"] = trending_data
                     news["intent_data_graph"] = graph_data
                 data_dict["data"] = news

@@ -128,7 +128,7 @@ $(document).ready(function() {
         $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
         $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');        
       }
-      else if(data.production_server == 0){
+      else if(productionServer == 0){
         $('title').text("Insights");
         $('.comp_logo').html('Insights');
         $('.beta').hide();

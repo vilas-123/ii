@@ -5,6 +5,7 @@ from common.mongo_get_store import MongoGetStore
 from common.bloombergCompanyInfo import BloombergCrawl
 from dateutil.parser import parse
 from recent_development.relevant_checker import *
+from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class RectDevBlmbergCrawler():
     
@@ -121,7 +122,16 @@ class RectDevBlmbergCrawler():
             data_dict["data"] = data_from_mongo
         try:
             # pass
-            data_dict["data"] = filterNews(data_dict["data"], stripped_comp_name)
+            # data_dict["data"] = filterNews(data_dict["data"], stripped_comp_name)
+            print ">>Before"
+            print json.dumps(data_dict["data"], indent = 4)
+            if "data" in data_dict and data_dict["data"]:
+                for key, value  in data_dict["data"].iteritems():
+                    data_dict["data"][key] = NewsHeadingRelevancy().main(value,company_name, stripped_comp_name )
+            # data_dict["data"] = NewsHeadingRelevancy.main(data_dict["data"],company_name, stripped_comp_name )
+            
+            print ">>After"
+            print json.dumps(data_dict["data"], indent = 4)
         except Exception:
             print "ERROR in News Selection algorithm", traceback.format_exc()
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)

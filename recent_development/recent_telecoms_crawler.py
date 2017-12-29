@@ -15,6 +15,7 @@ import gearman
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 from recent_development.relevant_checker import *
+from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class  Telecoms(object):
     def __init__(self):
@@ -153,6 +154,7 @@ class  Telecoms(object):
             crawl_status = data_dict[unique_id].get("telecoms_crawl_status", True)
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
+                stripped_comp_name = company_dict[0]['stripped_name']
                 print company_name
                 company_id = company_dict[0]["id"]
             if crawl_status:
@@ -167,7 +169,15 @@ class  Telecoms(object):
                 data_dict["data"] = data_from_mongo
             try:
                 # pass
-                data_dict["data"] = filterNews(data_dict["data"], company_name)
+                # data_dict["data"] = filterNews(data_dict["data"], company_name)
+                print ">>B4"
+                print json.dumps(data_dict["data"], indent = 4)
+                if "data" in data_dict and data_dict["data"]:
+                    for key, value  in data_dict["data"].iteritems():
+                        data_dict["data"][key] = NewsHeadingRelevancy().main(value,company_name, stripped_comp_name )
+                print ">>After"
+                print json.dumps(data_dict["data"], indent = 4)    
+                # data_dict["data"] = NewsHeadingRelevancy.main(data_dict["data"],company_name, stripped_comp_name )
             except Exception:
                 print "ERROR in News Selection algorithm", traceback.format_exc()
         except Exception as e:

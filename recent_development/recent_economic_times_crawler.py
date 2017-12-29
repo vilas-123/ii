@@ -13,6 +13,7 @@ from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 from unidecode import unidecode
 from recent_development.relevant_checker import *
+from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class Economic(object):
     
@@ -106,7 +107,7 @@ class Economic(object):
                     print "No data Found"
             #print news_list           
         except Exception as error:
-            print "error in getNews",traceback.format_exc()
+            print "error in getNews",traceback.format_exc(), error
         return data_list
             
     def formatChanger(self, news_list):
@@ -153,6 +154,7 @@ class Economic(object):
 
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
+                stripped_comp_name = company_dict[0]['stripped_name']
                 company_id = company_dict[0]["id"]
             if crawl_status:
                 data_dict["fresh_data"] = True
@@ -160,7 +162,15 @@ class Economic(object):
                     news_list = self.getNews(company_name)
                     economictimes_data = self.formatChanger(news_list)
                     try:
-                        economictimes_data = filterNews(economictimes_data, company_name)
+                        # economictimes_data = filterNews(economictimes_data, company_name)
+                        print ">>b4"
+                        print json.dumps(economictimes_data, indent = 4)
+                        if economictimes_data:
+                            for key, value  in economictimes_data.iteritems():
+                                economictimes_data[key] = NewsHeadingRelevancy().main(value,company_name, stripped_comp_name )
+                        print "after"
+                        print json.dumps(economictimes_data, indent = 4)
+                        # economictimes_data = NewsHeadingRelevancy.main(economictimes_data,company_name, stripped_comp_name )
                     except Exception:
                         print "ERROR in News Selection algorithm", traceback.format_exc()
                 except Exception as e:

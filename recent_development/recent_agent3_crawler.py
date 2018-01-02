@@ -171,15 +171,15 @@ class Agent3Crawler(object):
                     news = self.getNews(agent3_id)
                     
                     # x = time.time()
-                    for i,v_dict in enumerate(news):
-                        redirected_url = v_dict["sourceUrl"]
-                         
-                        try:
-                            redirected_url = self.session.get(redirected_url).url
-                        except Exception as e:
-                            print "error in getting redirected url using original"
-                            
-                        v_dict["sourceUrl"] = redirected_url
+                    # for i,v_dict in enumerate(news):
+                    #     redirected_url = v_dict["sourceUrl"]
+                    #      
+                    #     try:
+                    #         redirected_url = self.session.get(redirected_url).url
+                    #     except Exception as e:
+                    #         print "error in getting redirected url using original"
+                    #         
+                    #     v_dict["sourceUrl"] = redirected_url
                     # print ">>>>",time.time() - x
                     news = self.convertToFormat(news)
                     try:

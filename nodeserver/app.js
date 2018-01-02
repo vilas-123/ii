@@ -48,6 +48,8 @@ var db_obj = {db:redis_db_name};
 var redisclient = redis.createClient(db_obj);
 var gearman_client = new Gearman(gearmanip, gearmanport);
 var io = require('socket.io').listen(ui_config.serverport);
+var redis_socket = require('socket.io-redis');
+io.adapter(redis_socket({ host: 'localhost', port: 6379 }));
 
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
@@ -757,12 +759,12 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
 app.get('/mobile', ensureAuthenticated, function(req,res){
       // TODO: add auth code here
 
-      // var min = Math.ceil(1);
-      // var max = Math.floor(9999999);
-      //   req.session.username = 'mobile';
-      //   req.session.type = "normal"
-      //   req.session.user_id = Math.floor(Math.random() * (max - min)) + min;;
-      //   req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      var min = Math.ceil(1);
+      var max = Math.floor(9999999);
+        req.session.username = 'mobile';
+        req.session.type = "normal"
+        req.session.user_id = 2;;
+        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
       if (req.session.username  && req.session.type) {
           // console.log("session",req.session);

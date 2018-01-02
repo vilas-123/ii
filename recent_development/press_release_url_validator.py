@@ -6,9 +6,14 @@ import json
 import re
 import gearman
 from common.get_proxy import GetProxyClass
+from helper.cleaner import Cleaner
+from common.shortform_url import ShortFormChecker
+
 
 class UrlValidator(object):
     def __init__(self):
+        self.short_form_obj = ShortFormChecker()
+        self.clean_obj = Cleaner()
         with open("./common/worker_name.config", "r") as cj:
             self.worker_names = json.load(cj)
         with open("./web/config.json") as filename:
@@ -61,8 +66,8 @@ class UrlValidator(object):
                         title_text= title_link.text
                         val_text=  val.text.strip().lower()
                         tmp_company_dict[key_text] = {}
-                        tmp_company_dict[key_text]["snippet"] = val_text.lower().encode('ascii','ignore')
-                        tmp_company_dict[key_text]["key_title"] = title_text.lower().encode('ascii','ignore')
+                        tmp_company_dict[key_text]["summary"] = val_text.lower().encode('ascii','ignore')
+                        tmp_company_dict[key_text]["snip"] = title_text.lower().encode('ascii','ignore')
         except Exception as e:
                 print "Error: ", e, traceback.format_exc()
         return tmp_company_dict
@@ -95,13 +100,15 @@ class UrlValidator(object):
     def intitialFilterLinks(self, link_dict, company):
         try:
             abbr_name = self.getFullName(company)
+            stripped_company = self.clean_obj .synonymsMatch(str(company), True)
             output_dict = {}
             if abbr_name:
                 print "from abbr name\n\n"
-                for each in link_dict:
+                for each, val in link_dict.items():
                     check_each = each.split("/")[0]
                     check_each = self.cleaner(check_each)
-                    if " " + abbr_name + " " in " " + check_each + " ":
+                    short_name_flag = self.short_form_obj.shortFormChecker(stripped_company, each, val)
+                    if " " + abbr_name + " " in " " + check_each + " " or short_name_flag:
                         output_dict[each] = link_dict[each]
 
             if output_dict: output_dict = self.keyWordChecker(output_dict)
@@ -114,7 +121,8 @@ class UrlValidator(object):
                 for key, value_details in link_dict.items():
                     check_each = key.split("/")[0]
                     check_each = self.cleaner(check_each)
-                    if " " + stripped_name + " " in " " + check_each + " ":
+                    short_name_flag = self.short_form_obj.shortFormChecker(stripped_company, key, value_details)
+                    if " " + stripped_name + " " in " " + check_each + " " or short_name_flag:
                         stripped_dict[key] = link_dict[key]
 
                 if stripped_dict: output_dict = self.keyWordChecker(stripped_dict)
@@ -139,7 +147,7 @@ class UrlValidator(object):
         new_dict = {}
         # import pdb; pdb.set_trace()
         for key_link , value_details in link_dict.items():
-            if any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.key_list_all_check)) and any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["key_title"]) + " ", self.key_title_words)):
+            if any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.key_list_all_check)) and any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["summary"]) + " ", self.key_title_words)):
                 if not any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.remove_words)):
                     new_dict[key_link] = value_details
 
@@ -151,8 +159,8 @@ class UrlValidator(object):
 
         if not new_dict:
             for key_link , value_details in link_dict.items():
-                if any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["key_title"]) + " ", self.key_list_all_check)) or "/" not in key_link:
-                    if not any(map(lambda x: " " + x + " "  in " " + self.cleaner(value_details["key_title"]) + " ", self.remove_words)):
+                if any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["summary"]) + " ", self.key_list_all_check)) or "/" not in key_link:
+                    if not any(map(lambda x: " " + x + " "  in " " + self.cleaner(value_details["summary"]) + " ", self.remove_words)):
                         new_dict[key_link] = value_details
 
         if new_dict:
@@ -202,7 +210,8 @@ class UrlValidator(object):
 #
 # if __name__ == "__main__":
 #     ask_obj = UrlValidator()
-#     eobject=extractor()
+#     ask_obj.main("international aids vaccine initiative inc.", "", "")
+    # eobject=extractor()
 #     company_news_links=ask_obj.main("oracle", "", "")
 #     for i in company_news_links.keys():
 #         eobject.run(i.encode("utf-8"))

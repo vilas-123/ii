@@ -15,13 +15,18 @@ import codecs
 import time
 import json
 import re
+import pdb
+from geographic.GEODATASOURCE.corpus_creater import citiesOfCountriesJson
+from common.shortform_url import ShortFormChecker
 
 class AskReport(object):
 	def __init__(self):
 		self.link_list = []
+		self.short_form_obj = ShortFormChecker()
 		self.proxy_dict = GetProxyClass().getProxy()
 		with codecs.open("./geographic/country_city.json", "r",encoding='utf-8', errors='ignore') as fdata:
 			self.city_syn = json.loads(fdata.read())
+			self.city_syn = citiesOfCountriesJson(self.city_syn)
 			self.city_syn = self.cityStateCleaner(self.city_syn)
 		with codecs.open("./geographic/state_country.json", "r",encoding='utf-8', errors='ignore') as fdata1:
 			self.state_country_syn = json.loads(fdata1.read())
@@ -138,7 +143,7 @@ class AskReport(object):
 				print "\n\n\nafter verifier"
 				company_dict = self.countryVerifier(company_name, temp_data, data_dic, stripped_check_url)
 				# print json.dumps(company_dict , indent = 4)
-				location_synm = ["locations worldwide","contact us" , "locations", "location" ,"global offices", "contactus","contact",
+				location_synm = ["locations worldwide","contact us" , "locations", "location" ,"global offices", "contactus","contact","about",
 								 "corporate offices", "about offices" ,"offices", "offices around world","global",
 								 "office locations", "work locations", "locations", "offices around the world", "global presence", "worldwide", "regions", "field locations", "career locations", "sitemap",
 								 "location careers", "careers locations","cities", "about overview", "network"]
@@ -165,15 +170,19 @@ class AskReport(object):
 								else:
 
 									response = requests.get("http://" + key, proxies = self.proxy_dict, timeout = 5)
+									if not response:
+										response = requests.get("https://" + key, proxies = self.proxy_dict, timeout = 5)
 									# print "link crawling  " + key + "  ------------>", response
 									new_key =   "http://" + key
 								if response.content:
 									print "crawling for -------->  ", key
+
 									response = self.removeSelect(response)
 									resp = response.get_text()
 									c_id = GeoText(resp).country_mentions
 									if c_id:
 										temp_output = self.newLocationFinder(response, general_list, c_id)
+
 									cities_id = GeoText(resp).cities
 									if (not c_id and cities_id) or (c_id and not temp_output and len(c_id) < 10 and cities_id):
 										temp_output = self.cityChecker(response)
@@ -259,18 +268,20 @@ class AskReport(object):
 			# return_data = [city_country[each][0] for each in city_country if len(city_country[each]) == 1]
 			return_data = []
 			secondary_output = return_data
-			to_check = [each for each in city_country if len(city_country[each]) > 1]
+			to_check = [each for each in city_country if len(city_country[each]) >= 1]
 			for each in to_check:
 				line = ""
 				for every in index_dict[each]:
-					if every - 3 < 0 : l_limit = 0
+					if every - 8 < 0 : l_limit = 0
 					else: l_limit = every - 3
-					if every + 3 < len(response): u_limit = len(response)
-					else: u_limit = every + 3
+					if every + 8 < len(response): u_limit = len(response)
+					else: u_limit = every + 8
 					line = " ".join(response[l_limit:u_limit])
+					
 					for country in city_country[each]:
 						if country in city_country[each] and country in self.state_country_syn.keys():
 							val = (filter(lambda x: " " + x.lower() + " " in " " + line.lower() + " ", self.state_country_syn[country]))
+							# val = (filter(lambda x: " " + x.lower() + " " in " " + line.lower() + " ", self.state_country_syn["United States"]))
 							if val:
 								temp.append(country)
 					if temp and len(temp) == 1:
@@ -473,7 +484,6 @@ class AskReport(object):
 								abbr_dict[key] = merged_dict[key]
 				if abbr_dict:
 					final_dict = abbr_dict
-
 			if not final_dict and company_url:
 				for each in country_link_dict:
 					for key in country_link_dict[each]:
@@ -481,6 +491,8 @@ class AskReport(object):
 							if company_url in key:
 								to_check = re.findall(r'(?:https?:\/\/|www.|\.|worldwide.|)(.*?)(?:.com|)\/.*', key)
 								temp_key = company_url.split('.')[0]
+								if to_check:
+									to_check = to_check[0].split('.')[0:1]
 								if to_check and to_check[0] == temp_key:
 									new_dict[key] = country_link_dict[each][key]
 				if new_dict:
@@ -493,16 +505,16 @@ class AskReport(object):
 								stripped_name_dict[key] = new_dict[key]
 					if stripped_name_dict:
 						final_dict = stripped_name_dict
-			
 			if not final_dict and not company_url:
 				for each in country_link_dict:
-					for key in country_link_dict[each]:
+					for key, vall in country_link_dict[each].items():
 						new_key = key.split("/")[0]
 						if new_key:
 							new_key = " " + new_key + " "
 							# new_key = new_key.groups()[0]
 							new_company_name = " " + self.cleaner(company_name) + " "
-							if (len(company_name.split()) == 1 and company_name in new_key) or (re.search(r''+'|'.join(new_company_name.split()), new_key) and len(company_name.split()) > 1) and key not in new_dict and not key.endswith('.pdf'):
+							short_name_flag = self.short_form_obj.shortFormChecker(new_company_name, key, vall)
+							if short_name_flag or (len(company_name.split()) == 1 and company_name in new_key) or (re.search(r''+'|'.join(new_company_name.split()), new_key) and len(company_name.split()) > 1) and key not in new_dict and not key.endswith('.pdf'):
 								new_dict[key] = country_link_dict[each][key]
 							# elif self.snipVerifier(country_link_dict[each][key], company_name) and key not in new_dict and not key.endswith('.pdf'):
 							# 	new_dict[key] = country_link_dict[each][key]
@@ -523,7 +535,6 @@ class AskReport(object):
 		return return_data
 
 	def newLocationFinder(self, response, general_list, c_id):
-		
 		print "----------newLocationFinder---------------"
 		return_data = []
 		try:
@@ -534,7 +545,6 @@ class AskReport(object):
 					if result_cid:
 						result_cid = [ val for val in result_cid if val]
 						result_cids[i] = result_cid
-			
 			city_country = {}
 			for each in result_cids:
 				country = set(result_cids[each]) & set(self.city_syn.keys())
@@ -543,7 +553,6 @@ class AskReport(object):
 					city_country[country[0]] = self.city_syn[country[0]]
 					if country[0] in self.state_country_syn and self.state_country_syn[country[0]]:
 						city_country[country[0]].extend(self.state_country_syn[country[0]])
-			
 			response = response.get_text(separator="\n")
 			response = re.sub(r'\n+', '\n', response)
 			response = response.splitlines()
@@ -559,9 +568,9 @@ class AskReport(object):
 					index_dict[country] = index_dict.get(country, [])
 					if ' ' + country.lower() + ' ' in ' ' + new_each + ' ':
 						index_dict[country].append(index)
+
 			index_dict = {k:v for k,v in index_dict.items() if v}
 			# print index_dict
-			
 			for each in index_dict:
 				if index_dict[each]:
 					for each_index in index_dict[each]:
@@ -569,15 +578,18 @@ class AskReport(object):
 						if each_index - 4 < 0 : l_limit = 0
 						else: l_limit = each_index - 4
 						
-						if each_index + 4 >= len(response): u_limit = len(response)
-						else: u_limit = each_index + 4
+						if each_index + 4 >= len(response):
+							u_limit = len(response)
+						else:
+							u_limit = each_index + 8
 						# for c in city_country[each]:
 						# 	if " " + c + " " in " " + " ".join(response[l_limit:u_limit]) + " ":
 						# 		temp.append(each)
 						# 		break
 						to_check_lines = " ".join(response[l_limit:u_limit])
 						to_check_lines = " " + self.cleaner(to_check_lines) + " "
-						for i in range(0,len(city_country[each]),500):
+						
+						for i in range(0, len(city_country[each]), 500):
 							if re.search(r'\b('+'|'.join(city_country[each][i:i+500])+r')\b', to_check_lines):
 								# print to_check_lines
 								# print re.search(r'\b('+'|'.join(city_country[each][i:i+500])+r')\b', to_check_lines).groups()
@@ -587,7 +599,6 @@ class AskReport(object):
 						if temp:
 							output.extend(temp)
 							break
-
 			if output:
 				return_data = self.getCountryCodes(output)
 		except Exception as e:
@@ -794,8 +805,10 @@ class AskReport(object):
 				break
 		return returnvalue
 
+
 if __name__ == '__main__':
 	ask_obj = AskReport()
+	print "listening..."
 	ask_obj.gm_worker.work()
 	# ask_obj.getLocations()
 	# ask_obj.getCountries("genpact")

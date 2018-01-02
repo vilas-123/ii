@@ -757,12 +757,12 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
 app.get('/mobile', ensureAuthenticated, function(req,res){
       // TODO: add auth code here
 
-      // var min = Math.ceil(1);
-      // var max = Math.floor(9999999);
-      //   req.session.username = 'mobile';
-      //   req.session.type = "normal"
-      //   req.session.user_id = Math.floor(Math.random() * (max - min)) + min;;
-      //   req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      var min = Math.ceil(1);
+      var max = Math.floor(9999999);
+        req.session.username = 'mobile';
+        req.session.type = "normal"
+        req.session.user_id = 2;;
+        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
       if (req.session.username  && req.session.type) {
           // console.log("session",req.session);

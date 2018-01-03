@@ -174,6 +174,7 @@ class Agent3Crawler(object):
                     news = self.getNews(agent3_id)
                     
                     # x = time.time()
+
                     #get redirected url (to solve ct.moreover issue)
                     # for i,v_dict in enumerate(news):
                     #     redirected_url = v_dict["sourceUrl"]

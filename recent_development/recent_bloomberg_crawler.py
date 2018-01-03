@@ -113,7 +113,8 @@ class RectDevBlmbergCrawler():
                         #     blmbrg_data = self.addBlmbrgData(blmbrg_intermediate_data)
                         #     print "blmbrg_data", blmbrg_data
                         #     break
-                        
+                else:
+                    print "not searching as the company is not from USA"
             except Exception as e:
                 print e
             data_dict["data"] = blmbrg_data

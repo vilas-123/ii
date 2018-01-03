@@ -46,8 +46,8 @@ class Agent3Crawler(object):
 
 
     def getNews(self, company_id):
-        from_date = (datetime.date.today() - relativedelta.relativedelta(months=+1)).strftime("%Y-%m-%d") + "T15:42:29.218Z"
-        to_date = datetime.datetime.now().strftime("%Y-%m-%d") + "T15:42:29.218Z"
+        from_date = (datetime.date.today() - relativedelta.relativedelta(months=+1)).strftime("%Y-%m-%d") + "T12:01:26.576Z"
+        to_date = datetime.datetime.now().strftime("%Y-%m-%d") + "T12:01:26.576Z"
         res = []
         # payload = {
         #     "type":"account",
@@ -78,6 +78,8 @@ class Agent3Crawler(object):
             res = res.json()
             res = res.get("articles", [])
             res = filter(lambda x : False if "twitter.com" in x["sourceUrl"] else True, res )
+            if not res:
+                print "no news found for last 30 days"
         except Exception:
             print "ERROR in getNews",traceback.format_exc()
         return res
@@ -138,6 +140,7 @@ class Agent3Crawler(object):
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
             stripped_comp_name = company_dict[0]["stripped_name"]
+            search_term = company_dict[0]["search_term"]
         if crawl_status:
             data_dict["fresh_data"] = True
             try:
@@ -147,7 +150,7 @@ class Agent3Crawler(object):
                 # #temporary fix for demo
                 # self.session = self.agent3_obj.getSession()
 
-                agent3_out = self.agent3_obj.getMatchedId(stripped_comp_name, self.session) #funtion to match company and return agent3Id
+                agent3_out = self.agent3_obj.getMatchedId(stripped_comp_name, search_term, self.session) #funtion to match company and return agent3Id
                 agent3_id = agent3_out["matched_id"]
                 agent3_comp_name = agent3_out["agent3_comp_name"]
                 if agent3_comp_name and agent3_id:
@@ -171,15 +174,16 @@ class Agent3Crawler(object):
                     news = self.getNews(agent3_id)
                     
                     # x = time.time()
-                    for i,v_dict in enumerate(news):
-                        redirected_url = v_dict["sourceUrl"]
-                         
-                        try:
-                            redirected_url = self.session.get(redirected_url).url
-                        except Exception as e:
-                            print "error in getting redirected url using original"
-                            
-                        v_dict["sourceUrl"] = redirected_url
+                    #get redirected url (to solve ct.moreover issue)
+                    # for i,v_dict in enumerate(news):
+                    #     redirected_url = v_dict["sourceUrl"]
+                    #      
+                    #     try:
+                    #         redirected_url = self.session.get(redirected_url).url
+                    #     except Exception as e:
+                    #         print "error in getting redirected url using original"
+                    #         
+                    #     v_dict["sourceUrl"] = redirected_url
                     # print ">>>>",time.time() - x
                     news = self.convertToFormat(news)
                     try:
@@ -193,7 +197,7 @@ class Agent3Crawler(object):
                         # news = NewsHeadingRelevancy.main(news,company_name, stripped_comp_name )
                     except Exception:
                         print "ERROR in News Selection algorithm", traceback.format_exc()
-                    #get redirected url (to solve ct.moreover issue)
+                    
                     print ">>After"
                     print json.dumps(news, indent = 4)
                     news["intent_data"] = trending_data

@@ -10,6 +10,7 @@ import pickle
 from copy import deepcopy
 from fuzzywuzzy import fuzz
 from collections import OrderedDict
+from helper.cleaner import Cleaner
 
 class Agent3Functions(object):
     def __init__(self):
@@ -20,8 +21,8 @@ class Agent3Functions(object):
         mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         MONGO_DB = "tata_company_data"
         self.mongo_db = mongo_client[MONGO_DB]
-
         self.mongo_obj = MongoGetStore()
+        self.cleaner_obj = Cleaner()
         # self.fetchData()
         # self.readData()
         user_agents_list = [
@@ -697,10 +698,12 @@ class Agent3Functions(object):
             print "ERROR in updateCompanyMapp : \n",traceback.format_exc()
 
     def matchName(self, stripped_comp_name, comp_id_list):
+        
         top_scorer = {}
         for i in comp_id_list:
             if "_id" in i:
                 del i["_id"]
+        
         comp = ' ' + self.cleanString(stripped_comp_name) + ' '
         for agent_dict in comp_id_list:
             agent_comp = ' ' + agent_dict["name"] + ' '
@@ -712,6 +715,20 @@ class Agent3Functions(object):
             top_scorer_temp = comp_id_list[0]
             if top_scorer_temp["score"] > 90:
                 top_scorer = top_scorer_temp
+            else:
+                for agent_dict in comp_id_list:
+                    # agent_comp = self.cleaner_obj.synonymsMatch(agent_dict["name"],True)
+                    agent_comp = ' ' + agent_dict["stripped_name"] + ' '
+                    score = fuzz.token_sort_ratio(comp, agent_comp)
+                    agent_dict.update({"score" : score})
+                comp_id_list = sorted(comp_id_list, key=lambda x:x["score"], reverse = True)
+                # score_list = [i for i in score_list if i[1] > 90]
+                if comp_id_list:
+                    top_scorer_temp = comp_id_list[0]
+                    if top_scorer_temp["score"] > 90:
+                        top_scorer = top_scorer_temp
+                
+                
         return top_scorer
 
     def cleanString(self, comp_name):
@@ -722,7 +739,7 @@ class Agent3Functions(object):
        comp_name = comp_name.strip()
        return comp_name
 
-    def getMatchedId(self, stripped_comp_name, session):
+    def getMatchedId(self, stripped_comp_name, search_term, session):
         print "###################",stripped_comp_name
         output = {
             "matched_id" : "",
@@ -733,12 +750,23 @@ class Agent3Functions(object):
             matched_id = ""
             # cursor = self.mongo_db["agent3CompaniesMap"].find()
             comp_id_list = []
+            first_name = stripped_comp_name.strip().split()
+            if first_name:
+                first_name = first_name[0].strip().lower()
             for item in self.comp_id_list:
-                curr_dict = {}
-                curr_dict["id"] = item["id"]
-                curr_dict["name"] = self.cleanString(item["name"])
-                comp_id_list.append(curr_dict)
+                if first_name in item["name"].lower():
+                    curr_dict = {}
+                    curr_dict["id"] = item["id"]
+                    
+                    curr_dict["name"] = self.cleanString(item["name"])
+                    curr_dict["stripped_name"] = self.cleaner_obj.synonymsMatch(curr_dict["name"],True)
+                    
+                    comp_id_list.append(curr_dict)
+            print "matching with stripped name"
             matched_dict = self.matchName(stripped_comp_name, comp_id_list)
+            if not matched_dict and search_term.strip():
+                print "matching again with search term"
+                matched_dict = self.matchName(search_term.strip(), comp_id_list)    
             if matched_dict:
                 output["matched_id"] = matched_dict["id"]
                 output["agent3_comp_name"] = matched_dict["name"]

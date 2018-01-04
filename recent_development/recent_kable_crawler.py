@@ -3,6 +3,7 @@ import json
 from common.mongo_get_store import MongoGetStore
 from recent_development.extract_source import GetSource
 from recent_development.relevant_checker import *
+from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class RectDevKableCrawler():
     
@@ -62,8 +63,15 @@ class RectDevKableCrawler():
             data_dict["data"] = data_from_mongo
         
         try:
-            pass
+            # pass
             # data_dict["data"] = filterNews(data_dict["data"], stripped_company_name)
+            print ">>before"
+            print json.dumps(data_dict["data"], indent = 4)
+            if "data" in data_dict and data_dict["data"]:
+                for key, value in data_dict["data"].iteritems():
+                    data_dict["data"][key] = NewsHeadingRelevancy().main(value,company_name, stripped_company_name )
+            print ">>After"
+            print json.dumps(data_dict["data"], indent = 4)
         except Exception:
             print "ERROR in News Selection algorithm", traceback.format_exc()
         print json.dumps(data_dict["data"], indent = 4)

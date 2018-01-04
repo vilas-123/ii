@@ -1,4 +1,5 @@
 import gearman
+import subprocess
 from ppt.ClientAndRecDev import CrAndRdPpt
 from ppt.swot_ppt import Swot_Ppt
 from ppt.financial_ppt import Financial_Ppt
@@ -11,6 +12,7 @@ from ppt.swot_ppt import Swot_Ppt
 from ppt.ppl_ppt import KeyPeople
 import os, re
 import redis
+import shlex
 import json
 import base64
 from socketIO_client import SocketIO
@@ -82,7 +84,7 @@ class GenPPT(object):
         if not generate_ppt:
             print "ppt generate flag is ",generate_ppt
         return generate_ppt
-                
+
 
     def run(self, gearman_job, job):
         try :
@@ -90,7 +92,7 @@ class GenPPT(object):
             map(lambda x : self.make_all_dir(x), self.dir_list)
             out = None
             json_data  = json.loads(job.data)
-            socket_id = json_data.get("socket_id", "") 
+            socket_id = json_data.get("socket_id", "")
             print "tab_label : ", json_data.get("tab_label", "key_not_found")
             if json_data.get("selected_tab_flag",False):
                 return Selected_Tab_Ppt().main(json_data)
@@ -129,7 +131,7 @@ class GenPPT(object):
                                 country = str(company_data[0].get('country',""))
                                 if city: link_company_name += ','+city.capitalize()
                                 if country: link_company_name += ','+country.capitalize()
-                                                                     
+
                             data_link = "http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/?"+ urllib.urlencode((('company',link_company_name),('id',str(company_id)), ('sid', socket_id)))
                         data = {
                             "company_name":company_name,
@@ -138,7 +140,7 @@ class GenPPT(object):
                             "feedback_flag" : json_data.get("feedback_flag", False),
                             "update_flag" : json_data.get("update_flag", False)
                         }
-               
+
                         if ppt_data:
                             tcsppt_obj = GenPPT()
                             mod_company_id = self.cleanCompanyId(company_id)
@@ -148,7 +150,7 @@ class GenPPT(object):
                         redis_keys = self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "getRedisKeys", "company_id" : company_id}))
                         redis_keys = json.loads(redis_keys.result)
                         redis_keys = redis_keys["result"]
-                        
+
                         if company_id not in redis_keys:
                             # self.redis_obj.setex(company_id, self.ttl, json.dumps({func_to_call:data}))
                             self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "setRedisData", "company_id" : company_id, "data_to_save" : {func_to_call:data}}))
@@ -160,15 +162,15 @@ class GenPPT(object):
                         # if func_to_call not in existing_labels.keys():
                         existing_labels[func_to_call] = data
                         # self.redis_obj.setex(company_id, self.ttl, json.dumps(existing_labels))
-                        self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "setRedisData", "company_id" : company_id, "data_to_save" : existing_labels}))                        
+                        self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "setRedisData", "company_id" : company_id, "data_to_save" : existing_labels}))
                         # existing_labels = json.loads(self.redis_obj.get(company_id))
                         existing_labels  = self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "getCompanyRedisData", "company_id" : company_id}))
                         existing_labels  = json.loads(existing_labels.result)
                         existing_labels  = existing_labels["result"]
-                            
+
                         print existing_labels.keys(),len(existing_labels.keys()), list(set(self.tab_names)-set(existing_labels.keys()))
                         if len(existing_labels.keys()) == self.max_calls :
-                            
+
                             generate_ppt = False
                             ppt_exist_flag = False
                             generate_ppt = self.checkFeedbackOrUpdate(existing_labels)
@@ -197,7 +199,7 @@ class GenPPT(object):
                                 print "emitting", response
                                 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
                                 if not os.path.exists("web" + ppt_path):
-                                    response['response_text'] = "Unable to generate powerpoint because no data found for the company" 
+                                    response['response_text'] = "Unable to generate powerpoint because no data found for the company"
                                 socketIO.emit("ppt_created",json.dumps(response))
                                 socketIO.disconnect()
                                 del socketIO
@@ -218,7 +220,7 @@ class GenPPT(object):
             company_id = comp_data[0]["id"]
             mod_company_id = self.cleanCompanyId(company_id)
             ppt_path = "web/docs/All/" + mod_company_id
-            if os.path.exists(ppt_path) : 
+            if os.path.exists(ppt_path) :
                 if ppt_name + ".pptx" in os.listdir(ppt_path+"/"):
                     found_ppt = True
                     if not os.path.exists(ppt_path + "/" + str(ppt_name) + ".pdf"):
@@ -229,7 +231,7 @@ class GenPPT(object):
 
     def fullPptCreator(self, company_name, json_data, ppt_name, company_id):
         try:
-            print "in fullPptCreator, Final ppt generation started" 
+            print "in fullPptCreator, Final ppt generation started"
             # ppt_name= str(json_data["ppt_name"])
             func_to_call = str(json_data["tab_label"])
             channel = json_data["channel"]
@@ -255,7 +257,7 @@ class GenPPT(object):
             )
 
             # removing 'all' from directory list will give ordered labels
-            
+
             ordered_labels = [ data for data in self.dir_list[ : -1] if data in label]
             # creating the first slide with company name
             # print self.all_dir + ppt_name + ".pptx" , "Ordered labels", ordered_labels
@@ -265,11 +267,11 @@ class GenPPT(object):
             if any(map(lambda x: bool(existing_labels[x]["data"]), existing_labels.keys())):
                 self.util_func["topic"](self.prs_default, company_name, prs)
             link = ""
-            
+
             for label in ordered_labels:
                 print "current label : ",label
-                
-                     
+
+
                 if existing_labels[label]["data"]:
                     print "call sent for :>>>>>>",label
                     final_ppt_data = {"data":existing_labels[label]["data"],
@@ -302,8 +304,10 @@ class GenPPT(object):
         try:
             if ppt_path.startswith("/doc"):
                 ppt_path = "web" + ppt_path
-            os.system('unoconv ' + ppt_path)
-            print "ppt converted into pdf and saved successfully"
+            if os.path.exists(ppt_path):
+                #subprocess.call(['unoconv ' + ppt_path])
+                subprocess.check_output(shlex.split('unoconv ' + ppt_path))
+                print "ppt converted into pdf and saved successfully"
         except Exception, e:
             print "Error in savePDF:\n", traceback.format_exc()
 

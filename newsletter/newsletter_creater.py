@@ -1,4 +1,4 @@
-import re
+import re,os
 import gearman
 import redis
 from pymongo import MongoClient
@@ -55,6 +55,12 @@ class NewsLetterCreator(object):
             json_data = json.loads(gdata.data)
             recent_data = json_data["company_data"]
             company_name = json_data["company_name"]
+            print "call received for : ",company_name
+            if not os.path.exists('newsletter/companywiseoutput'):
+                os.mkdir('newsletter/companywiseoutput')
+            with open('newsletter/companywiseoutput/' + company_name + '.json','w') as f:
+                json.dump(json_data,f, indent = 4)
+                
             print "-"*30
             print ">>>>>>>",company_name
             print "-"*30
@@ -251,7 +257,8 @@ class NewsLetterCreator(object):
                     vals = [True if len(v) == 3 else False for v in newsletter.itervalues() ]
                     if all(vals):
                         break
-        newsletter["news of the week"] = newsletter["news of the week"][0]
+        if "news of the week" in newsletter:
+            newsletter["news of the week"] = newsletter["news of the week"][0]
         print "*"*30
         print json.dumps(newsletter, indent = 4)
         print "*"*30

@@ -9,6 +9,7 @@ from copy import deepcopy
 import traceback
 import gearman
 import redis
+from datetime import datetime
 from recent_development.extract_source import GetSource
 from common.mongo_get_store import MongoGetStore
 from socketIO_client import SocketIO
@@ -78,7 +79,8 @@ class RecentDevSender(object):
 
             fresh_data_keys = list(set(deepcopy(data_dict[unique_id]["fresh_data_keys"])))
             data_dict = cleanData(data_dict, unique_id)
-            all_received_sources = data_dict.keys()
+            all_received_sources = data_dict[unique_id].keys()
+            
             crawled_timestamp_dict = {}
 
             recent_development = {}
@@ -95,7 +97,7 @@ class RecentDevSender(object):
 
                     if fresh_data_keys:
                         for sk, sv in recent_json.items():
-                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release","economic_times","capacity_media","telecoms","telecompaper","nojitter"]:
+                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release","economic_times","capacity_media","telecoms","telecompaper","nojitter","money_control"]:
                                 sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
 
                             recent_json[sk] = self.recentConversion(sv, timestamp,sk)
@@ -123,7 +125,7 @@ class RecentDevSender(object):
                                                          "crawled_timestamp" : timestamp, "source_name" : nk,
                                                          "company_name" : company_name, "company_data" : nv,
                                                          "company_id": company_id,
-                                                         "relevancy_checked" : True
+                                                         "relevancy_checked" : 4
                                                          })
 
                     self.cache_obj.storeTabData("recent_development", company_id, recent_development, replica_json, crawled_timestamp_dict)
@@ -161,6 +163,8 @@ class RecentDevSender(object):
                     "update_flag": update_flag
                     }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            
+            # recent_development = self.categorizeNews(recent_development)
             bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
                         "query": data_dict["query"],
@@ -199,12 +203,17 @@ class RecentDevSender(object):
             self.telegramAlert(e)
         
         try:
-            
+            print "+++++++",len(list(set(self.total_sources)-set(all_received_sources))), list(set(self.total_sources)-set(all_received_sources))
             if bypass_crawlers or (len(list(set(self.total_sources)-set(all_received_sources))) == 0):
                 newsletter_flag = True
 
             if newsletter_flag:
                 print "\n\ncalled newsletter: "
+                if "intent_data_graph" in recent_development:
+                    del recent_development["intent_data_graph"]
+                if "intent_data" in recent_development:
+                    del recent_development["intent_data"]
+                
                 self.gm_client.submit_job("newsletter", json.dumps({"company_name": company_name,
                                                                 "company_data": recent_development,
                                                                 "crawler_calls": crawler_calls,
@@ -215,6 +224,128 @@ class RecentDevSender(object):
             print er3
 
         return json.dumps({})
+
+    def categorizeNews(self, recent_development):
+        keys = recent_development.keys()
+        year = next((i for i in keys if i.isdigit()),None)
+        if year:
+            news = self.callPara2Vec(recent_development[year])
+            del recent_development[year]
+            recent_development.update(news)
+        return recent_development
+
+    def callPara2Vec(self, newsdata):
+        org_data = deepcopy(newsdata)
+        newsdata = [i.strip().lower() for i in newsdata]
+        companys = []
+        for item in newsdata:
+            company = re.search(r"@company@(.*)",item)
+            if company: 
+                company = company.group(1)
+                # print "+++",company
+                if company:
+                    companys.append(company)
+                else:
+                    companys.append("")
+            else:
+                companys.append("")
+        print "^"*30
+        print list(set(companys))
+        print "^"*30
+        # raw_input("---")
+        newsdata = [re.sub(r"@company@.*", "", i) for i in newsdata]
+        dates = []
+        for item in newsdata:
+            item = re.sub("\s+", "", item)
+            date = ""
+            date = re.search(r"\((\d{1,2}\/\d{1,2}\/\d{4})\)", item)
+            if date:
+                date = date.group(1)
+                try:                    
+                    date = datetime.strptime(date, '%d/%m/%Y')
+                except Exception as e:
+                    date = ""
+                    print traceback.format_exc()
+                    
+            if not date:
+                date = re.search(r"\((\d{4}\/\d{1,2}\/\d{1,2})\)", item)
+                if date:
+                    date = date.group(1)
+                    try:
+                        date = datetime.strptime(date, '%Y/%m/%d')
+                    except Exception as e:
+                        date = ""
+                        print traceback.format_exc()
+            
+            if not date:
+                date = re.search(r"\((\d+hoursago)\)", item)
+                if date:
+                    try:
+                        date = datetime.now()
+                    except Exception as e:
+                        date = ""
+                        print traceback.format_exc()
+            
+            if date:
+                dates.append(date)
+            else:
+                print "no date in ::: ",item
+                
+                try:
+                    dates.append(datetime(2017, 10, 18, 0, 0))
+                except Exception:
+                    print traceback.format_exc()
+                    
+        urls = []
+        for item in newsdata:
+            url = ""
+            url = re.search(r"source : ?(.+)", item)
+            if url:
+                url = url.group(1)
+            if url:
+                url = url.strip("/")
+                urls.append(url)
+            else:
+                urls.append("")
+        newsdata = [re.sub(r"\([\d]+\/[\d]+\/[\d]+\).*" ,"", i).strip() for i in newsdata]
+        newsdata = [[re.sub(r"source :.*" ,"", i).strip()] for i in newsdata]
+        send_to_para2vec = { "newsletters_flag": True , "p2v_data" : { "swot_strategy_data" : { "newsletters": []}}}
+        send_to_para2vec["p2v_data"]["swot_strategy_data"]["newsletters"] = newsdata
+        print "no. of items before : ",len(newsdata)
+        print "request to para2vec submitted"
+        job = self.gm_client.submit_job("swot_strat", json.dumps(send_to_para2vec))
+        res = json.loads(job.result)
+        res = res.get("newsletter",[])
+        res = sorted(res, key = lambda x:x[0])
+        print "no. of items after : ",len(res)
+        #flatten newsdata
+        newsdata = [i[0] for i in newsdata]
+        newsletter = {}
+        comp_added = {}
+        for item in res:
+            category = item[2]
+            score = item[0]
+            # if category in self.categories:
+            if category not in newsletter:
+                newsletter[category] = []
+            if category not in comp_added:
+                comp_added[category] = []
+            if len(newsletter[category]) < 5:
+                index = newsdata.index(item[1])
+                url = urls[index]
+                date = dates[index]
+                # if date > datetime(2017, 12, 11, 0, 0) and "ct.moreover.com" not in url and not url.endswith(".pdf") and companys[index] not in comp_added[category]:
+                if companys[index] not in comp_added[category]:
+                    
+                    comp_added[category].append(companys[index])
+                    comp_added[category] = list(set(comp_added[category]))
+                if not len(newsletter[category]) >= 3:
+                    newsletter[category].append(org_data[index])
+                
+        if "news of the week" in newsletter:
+            # newsletter["news of the week"] = newsletter["news of the week"][0]
+            del newsletter["news of the week"]
+        return newsletter
 
     def getCrawledTimestamp(self, recent_dict, crawled_timestamp_dict):
         for source, source_val in recent_dict.items():

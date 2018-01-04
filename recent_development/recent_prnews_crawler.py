@@ -14,7 +14,7 @@ import time
 import datetime
 
 from recent_development.relevant_checker import *
-
+from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class PrnewsCrawler(object):
     def __init__(self):
@@ -279,6 +279,7 @@ class PrnewsCrawler(object):
 
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
+                stripped_comp_name = company_dict[0]['stripped_name']
                 company_id = company_dict[0]["id"]
             if crawl_status:
                 data_dict["fresh_data"] = True
@@ -286,7 +287,15 @@ class PrnewsCrawler(object):
                     news_list = self.extractNews(company_name)
                     prnews_data = self.formatChanger(news_list)
                     try:
-                        prnews_data = filterNews(prnews_data, company_name)
+                        # prnews_data = filterNews(prnews_data, company_name)
+                        print ">>b4"
+                        print json.dumps(prnews_data, indent = 4)
+                        if prnews_data:
+                            for key, value  in prnews_data.iteritems():
+                                prnews_data[key] = NewsHeadingRelevancy().main(value,company_name, stripped_comp_name )
+                        # prnews_data = NewsHeadingRelevancy.main(prnews_data,company_name, stripped_comp_name )
+                        print ">>After"
+                        print json.dumps(prnews_data, indent = 4)
                     except Exception:
                         print "ERROR in News Selection algorithm", traceback.format_exc()
                 except Exception as e:

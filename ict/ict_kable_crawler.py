@@ -35,7 +35,7 @@ class IctKableCrawler(object):
 
     def searchCompanyData(self, intermediate_res = {}, companyName = "" , company_id = "", comp_id = ""):
         try:
-
+            jsonFormat = {}
             companyList = intermediate_res['ClientProspectors']
             companyData = {}
             for company in companyList:
@@ -53,15 +53,16 @@ class IctKableCrawler(object):
                 for key in keysInFormat:
                     jsonFormat[key]['budget_numerical'] = companyData[key]
 
-                with open('./ict/data/' + comp_id + '/ict_raw_data.json', 'w') as outfile:
-                    json.dump(jsonFormat, outfile , indent = 4)
-                print "\n created ict raw data for company : ", companyName , company_id, comp_id
+                # with open('./ict/data/' + comp_id + '/ict_raw_data.json', 'w') as outfile:
+                    # json.dump(jsonFormat, outfile , indent = 4)
+                # print "\n created ict raw data for company : ", companyName , company_id, comp_id
         except Exception as e:
             print "\n Error in ICT searchCompanyData : ", traceback.format_exc()
-
+        return jsonFormat
 
     def scrap(self, pageNo = "", companyName = "", company_id = "", req_obj = {}, comp_id = ""):
         try:
+            jsonFormat = {}
             company_search_param = {
                                         "DimensionIdNumber" : "",
                                         "AppliedDimensions" : "",
@@ -88,18 +89,18 @@ class IctKableCrawler(object):
             intermediate_res = search_response.json()
             with open("trial.json", "w") as wj:
                 json.dump(intermediate_res, wj)
-            self.searchCompanyData(intermediate_res, companyName ,company_id, comp_id)
+            jsonFormat = self.searchCompanyData(intermediate_res, companyName ,company_id, comp_id)
         except Exception as e:
             print "\n Error in ICT scrap : ", traceback.format_exc()
-
+        return jsonFormat    
+        
     def ictKableCrawler(self, job, gearman_job):
         try:
-            print "\n inside ictKableCrawler......"
+            # print "\n inside ictKableCrawler......"
             json_data = json.loads(gearman_job.data)
             data_Visualize_dict = {}
 
-
-            print "\n received data : ", json.dumps(json_data, indent = 4)
+            # print "\n received data : ", json.dumps(json_data, indent = 4)
 
             json_data["crawler_type"] = "ict"
             json_data["crawler_name"] = "kable"
@@ -133,6 +134,11 @@ class IctKableCrawler(object):
             #             json_data["data"] = data_Visualize_dict
             #             break
             if crawl_status:
+                dataToVisualise = { "byChannel" : [] ,
+                                "byFunction" : [] ,
+                                "bySegment" : {},
+                                "source_link" : []
+                              }
                 json_data["fresh_data"] = True
                 if "company_data" in json_data:
                     company_dict = json_data["company_data"]
@@ -142,20 +148,21 @@ class IctKableCrawler(object):
                         company_id = str(company_dict[0]['pid']).lower().strip()
                         if "company_name" in company_dict[0] and company_dict[0]['company_name']:
                             query_name = str(company_dict[0]['company_name']).lower().strip()
-                            print "\n crawl company : ",query_name, original_company_name
+                            # print "\n crawl company : ",query_name, original_company_name
                             source = "http://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
                         else:
                             source = "Kable"
-                    if not os.path.exists('./ict/data/'+ comp_id + "/" ):
-                        os.makedirs('./ict/data/'+ comp_id + "/")
-                        req_obj = pickle.loads(json_data["req_obj_kable"])
-                        self.scrap(page_number, company_name, company_id, req_obj, comp_id)
-
-                    if os.path.isfile('./ict/data/' + comp_id + '/ict_raw_data.json'):
-                        self.ict_data_transformation.main(comp_id + "/")
-                    self.display_data.main( comp_id + "/", source )
-                    with open("./ict/data/"+  comp_id  +"/dataToVisualize.json", "r") as dj:
-                        data_Visualize_dict = json.load(dj)
+                    # if not os.path.exists('./ict/data/'+ comp_id + "/" ):
+                        # os.makedirs('./ict/data/'+ comp_id + "/")
+                    req_obj = pickle.loads(json_data["req_obj_kable"])
+                    jsonFormat = self.scrap(page_number, company_name, company_id, req_obj, comp_id)
+                    ##@#@
+                    if jsonFormat:
+                    # if os.path.isfile('./ict/data/' + comp_id + '/ict_raw_data.json'):
+                        processed_dict = self.ict_data_transformation.main(jsonFormat)
+                        data_Visualize_dict = self.display_data.main( processed_dict, source )
+                    # with open("./ict/data/"+  comp_id  +"/dataToVisualize.json", "r") as dj:
+                        # data_Visualize_dict = json.load(dj)
                     if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) and ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) and ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
                         data_Visualize_dict = {}
                         print "no data found"

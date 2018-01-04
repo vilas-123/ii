@@ -53,6 +53,8 @@ class RecentDevelopmentReceiver():
                     for record in records:
                         if "relevancy_checked" not in record:
                             relevancy_checked = False
+                        elif "relevancy_checked" in record and record["relevancy_checked"] != 4:
+                            relevancy_checked = False
                         if source in record.get("source_name", ""):
                             data_dict[unique_id][source] = record["company_data"]
                             data_dict[unique_id][source+"_crawled_timestamp"] = record["crawled_timestamp"]
@@ -71,7 +73,7 @@ class RecentDevelopmentReceiver():
             data_dict_crawler = deepcopy(data_dict)
             data_dict_crawler["platform_redis_data"] = {}
             
-            # self.gm_client.submit_job(str(self.worker_names["recent_development_money_control"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_money_control"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_kable"]), json.dumps(data_dict_crawler), background= True)
             # self.gm_client.submit_job(str(self.worker_names["recent_development_iv"]), json.dumps(data_dict_crawler), background= True) # data is ambiguous so not using
             self.gm_client.submit_job(str(self.worker_names["recent_development_bloomberg"]), json.dumps(data_dict_crawler), background= True)

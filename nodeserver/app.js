@@ -2311,6 +2311,15 @@ socket.on("connected", function(data) {
    }
 
  });
+
+  socket.on('display_help', function(data){
+   if (data.help_flag) {  
+   emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, data, "help_show"); 
+   }
+
+ });
+
+
 });
 });
 

@@ -82,53 +82,64 @@ class IctDataTransformation(object):
             print "\n Error in changeInBudget : ", traceback.format_exc()
         return diff_val
 
-    def createDict(self , company_id = "" ):
+    def createDict(self , raw_ict_dict = {} ):
         try:
-            raw_ict_dict = self.readJson("./ict/data/"+ company_id +"ict_raw_data.json")
+            output_dict = {}
+            # raw_ict_dict = self.readJson("./ict/data/"+ company_id +"ict_raw_data.json")
             for key in self.ict_dict:
                 dicti = {}
                 for val in self.ict_dict[key]:
                     if val in raw_ict_dict and val not in dicti:
                         dicti[val] = raw_ict_dict[val]
-                        self.writeJson("./ict/data/" + company_id  + key + ".json", dicti)
+                        output_dict[key] = dicti 
+                        # self.writeJson("./ict/data/" + company_id  + key + ".json", dicti)
         except Exception as e:
             print "\n Error in preprocessData : ", traceback.format_exc()
+        return output_dict    
 
-    def processDict(self , company_id = "" ):
+    def processDict(self , output_dict = {} ):
         try:
+            processed_dict = {}
             file_list = self.ict_dict.keys()
             for f1 in file_list:
-                dicti = self.readJson("./ict/data/" + company_id + f1 + ".json")
-                for key in self.ict_dict[f1]:
-                    if float(dicti[key]["budget_numerical"]) <= 0.005:
-                       dicti[key]["budget_representation"] = dicti[key]["budget_numerical"]
-                    else:
-                       dicti[key]["budget_representation"] = self.valRepresentation(dicti[key]["budget_numerical"])
-                    if f1 in self.preprocess_dict and key == self.preprocess_dict[f1]["total"]:
-                         total = "0"
-                         total = dicti[key]["budget_numerical"]
-                    # if key not in ["P_FITB_C"]:
-                    if key == self.preprocess_dict[f1]["subsection_total"]:
-                        dicti[key]["budget_percentage"] = "100.0"
-                    else:
-                        dicti[key]["budget_percentage"] = self.getPercentage(total, dicti[key]["budget_numerical"])
-                    if key in ["P_FITB_C"]:
-                        dicti[key]["change_in_budget_numerical"] =  self.changeInBudget(dicti[key]["budget_numerical"], total)
-                        dicti[key]["change_in_budget_representation"] = self.valRepresentation(dicti[key]["change_in_budget_numerical"])
-                        dicti[key]["change_in_percentage"] = str(round(float(100.00) - float(self.getPercentage(total, dicti[key]["budget_numerical"])), 2))
-                        # dicti[key]["budget_percentage"] = self.getPercentage(total, dicti[key]["budget_numerical"])
-                self.writeJson("./ict/data/"+ company_id + f1 +"_processed.json", dicti)
+                if f1 in output_dict:
+                    dicti = output_dict[f1]
+                    # dicti = self.readJson("./ict/data/" + company_id + f1 + ".json")
+                    for key in self.ict_dict[f1]:
+                        if float(dicti[key]["budget_numerical"]) <= 0.005:
+                           dicti[key]["budget_representation"] = dicti[key]["budget_numerical"]
+                        else:
+                           dicti[key]["budget_representation"] = self.valRepresentation(dicti[key]["budget_numerical"])
+                        if f1 in self.preprocess_dict and key == self.preprocess_dict[f1]["total"]:
+                             total = "0"
+                             total = dicti[key]["budget_numerical"]
+                        # if key not in ["P_FITB_C"]:
+                        if key == self.preprocess_dict[f1]["subsection_total"]:
+                            dicti[key]["budget_percentage"] = "100.0"
+                        else:
+                            dicti[key]["budget_percentage"] = self.getPercentage(total, dicti[key]["budget_numerical"])
+                        if key in ["P_FITB_C"]:
+                            dicti[key]["change_in_budget_numerical"] =  self.changeInBudget(dicti[key]["budget_numerical"], total)
+                            dicti[key]["change_in_budget_representation"] = self.valRepresentation(dicti[key]["change_in_budget_numerical"])
+                            dicti[key]["change_in_percentage"] = str(round(float(100.00) - float(self.getPercentage(total, dicti[key]["budget_numerical"])), 2))
+                            # dicti[key]["budget_percentage"] = self.getPercentage(total, dicti[key]["budget_numerical"])
+                    processed_dict[f1 +"_processed"] = dicti
+                # self.writeJson("./ict/data/"+ company_id + f1 +"_processed.json", dicti)
         except Exception as e:
             print "\n Error in processDict : ", traceback.format_exc()
-
-    def main(self, company_id ):
+        return processed_dict    
+        
+    def main(self, ict_raw_data_dict ):
         try:
+            output_dict = {}
             #print "\n Inside ICT data transformation Main : "
-            self.createDict( company_id )
-            self.processDict( company_id )
+            output_dict = self.createDict( ict_raw_data_dict )
+            processed_dict = self.processDict( output_dict )
             #print "done ictDATAtransformation"
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc()
+        return processed_dict 
+            
 if __name__ == "__main__":
     obj = IctDataTransformation()
     obj.main()

@@ -98,7 +98,7 @@ def filterNews(final_json,company_name):
                     print news_heading
                     # news_heading = news_heading
                     splitted_news_heading = [i.strip() for i in news_heading.split()]
-                    splitted_news_heading = [comp_abbr[token].title() if token.lower() in comp_abbr else token for token in splitted_news_heading ]
+                    splitted_news_heading = [comp_abbr[token.lower()].title() if token.lower() in comp_abbr else token for token in splitted_news_heading ]
                     modified_news_heading = " ".join(splitted_news_heading)
                     print "\n\n\n\n\n",news
                     print "\n\n",news_heading

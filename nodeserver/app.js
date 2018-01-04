@@ -7,6 +7,7 @@ var common = require('./lib/common');
 var app = express();
 var auto_req = require('request');
 var auto_re = /[\s]?[^a-zA-Z0-9]?[^a-zA-Z0-9]+/g;
+var cryo = require('cryo');
 var session = require('express-session');
 var bodyParser = require('body-parser');
 var MySQLStore = require('express-mysql-session')(session);
@@ -49,6 +50,8 @@ var db_obj = {db:redis_db_name};
 var redisclient = redis.createClient(db_obj);
 var gearman_client = new Gearman(gearmanip, gearmanport);
 var io = require('socket.io').listen(ui_config.serverport);
+var redis_socket = require('socket.io-redis');
+io.adapter(redis_socket({ host: 'localhost', port: 6379 }));
 
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
@@ -122,6 +125,7 @@ function ( req, accessToken, refresh_token, params, profile, done) {
 
            // "Auto-registration"
            users.push(waadprofile);
+           setUser(waadprofile);
           //  return done(null, waadprofile);
          }
          if (req.query.state)  {
@@ -135,6 +139,48 @@ function ( req, accessToken, refresh_token, params, profile, done) {
 
   });
 });
+// store user profile object
+function getUser(upn,cb){
+    redisclient.get(upn, function(err, reply) {
+        if (err) {
+            console.log("error in get profile");
+            cb(err,null);
+        } else {
+          // console.log("users form redis", reply);
+          if (reply && reply != "undefined") {
+            // console.log("users form redis ooooo",reply);
+              reply = cryo.parse(reply)
+              return cb(null, reply)
+          }
+          cb(null,null);
+        }
+    });
+
+
+}
+
+
+function setUser(user){
+  var upn = user.upn;
+  // console.log("innn set user", upn);
+  getUser(user.upn,function(err, users){
+    if (err) {
+      console.log("error in save passport profile");
+    }
+    if (users && users != "undefined") {
+      // console.log("usersssss",users);
+      // users.push(user);
+      // users = cryo.stringify(users);
+    } else {
+      users = [];
+    }
+    // console.log("here user ",user);
+    // users.push(user);
+    user = cryo.stringify(user);
+    redisclient.set(upn, user,function() {});
+  });
+
+}
 
 
 passport.use(strategy);
@@ -162,14 +208,30 @@ app.use(function(req, res, next) {
 var users = [];
 
 var findByOid = function(oid, fn) {
-  for (var i = 0, len = users.length; i < len; i++) {
-    var user = users[i];
-  //  console.log('we are using user: ', user);
-    if (user.upn === oid) {
-      return fn(null, user);
+  // console.log(" innnnn find", oid);
+  getUser(oid,function(err, users){
+    if (err) {
+        return fn(err, null);
+    } else {
+      // console.log(users);
+      if (!common.isEmpty(users)) {
+        // for (var i = 0, len = users.length; i < len; i++) {
+        //   var user = users[i];
+        // //  console.log('we are using user: ', user);
+        //   if (user.upn === oid) {
+        //     return fn(null, user);
+        //   }
+        // }
+        return fn(null, users);
+
+      }
+
     }
-  }
-  return fn(null, null);
+    return fn(null, null);
+  });
+
+
+
 };
 
 // add session middleware to socket io
@@ -397,14 +459,14 @@ app.get('/device',function(req, res){
       status_value = "mobile@#@"+req.query.fcmId;
       req.session.deviceType = "mobile";
       req.session.status_value = status_value;
-      res.redirect("/mobile");		
+      res.redirect("/mobile");
   }
 
   else if (req.query.guid) {
       req.session.deviceType = "web";
       status_value = "web@#@"+req.query.guid;
       req.session.status_value = status_value;
-      res.redirect("/bot");		
+      res.redirect("/bot");
   }
   //req.session.status_value = status_value;
 
@@ -680,7 +742,7 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
         req.session.type = "normal"
         req.session.user_id = 2;
           req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
-      }    
+      }
 
       if (req.session.username && req.session.type) {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
@@ -697,12 +759,12 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
 app.get('/mobile', ensureAuthenticated, function(req,res){
       // TODO: add auth code here
 
-      // var min = Math.ceil(1);
-      // var max = Math.floor(9999999);
-      //   req.session.username = 'mobile';
-      //   req.session.type = "normal"
-      //   req.session.user_id = Math.floor(Math.random() * (max - min)) + min;;
-      //   req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      var min = Math.ceil(1);
+      var max = Math.floor(9999999);
+        req.session.username = 'mobile';
+        req.session.type = "normal"
+        req.session.user_id = 2;;
+        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
       if (req.session.username  && req.session.type) {
           // console.log("session",req.session);
@@ -1200,7 +1262,7 @@ socket.on("connected", function(data) {
 
       var query_obj = {'name':data.name, 'linkedIn_handle':"", 'company': data.company, 'timestamp':input_timestamp, "socket_id": socket.id, "channel": "ui_p", "company_id" :  data.company_id};
       var job;
-       dataToSend = JSON.stringify(query_obj);
+      dataToSend = JSON.stringify(query_obj);
        if (send_to_aws) {
           client = new Gearman(person_linkedin_ip, gearmanport);
           //client = new Gearman("49.248.96.29", gearmanport);
@@ -1208,11 +1270,9 @@ socket.on("connected", function(data) {
        }else{
           job = gearman_client.submitJob(profile_worker, dataToSend, background = false);
        }
-
-
-           job.on("error", function(error){
-              console.log(error.message);
-           });
+       job.on("error", function(error){
+          console.log(error.message);
+       });
 
   });
 

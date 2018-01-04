@@ -351,6 +351,7 @@ class Finalizer(object):
         try:
             stripped_name = ""
             ticker = ""
+	    company_name = company_name.lower().strip()
             try:
                 stripped_name = self.cln_obj.synonymsMatch(str(company_name), True)
             except Exception as f:
@@ -361,9 +362,12 @@ class Finalizer(object):
                     ticker = self.tickerFinder(stripped_name)
             except Exception as f:
                 print "Error in ticker generation", f
+	    
+	    generate_id_string = company_name + "_" + "" + "_" + ""
+            company_id = base64.b64encode(generate_id_string)
 
             company_dict = {
-                            "id": "",
+                            "id": company_id,
                             "city": "",
                             "stripped_country": "",
                             "company_url": "",
@@ -380,7 +384,7 @@ class Finalizer(object):
             kable_iv.append(company_dict)
         except Exception as e:
             print "Exception in setDefaultCompanyDict", e, traceback.format_exc()
-
+	# print json.dumps(company_dict, indent=4)
         return kable_iv
 
 

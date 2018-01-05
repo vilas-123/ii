@@ -142,7 +142,7 @@ class RecentDevSender(object):
             if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
                 data_changed = [ True ]
 
-
+            recent_development = self.categorizeNews(recent_development)
             if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
                 recent_dev_ppt = deepcopy(recent_development)
                 # if "intent_data_graph" in recent_dev_ppt:
@@ -164,7 +164,7 @@ class RecentDevSender(object):
                     }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             
-            # recent_development = self.categorizeNews(recent_development)
+            
             bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
                         "query": data_dict["query"],
@@ -227,10 +227,13 @@ class RecentDevSender(object):
 
     def categorizeNews(self, recent_development):
         keys = recent_development.keys()
-        year = next((i for i in keys if i.isdigit()),None)
+        year = [i for i in keys if i.isdigit()]
         if year:
-            news = self.callPara2Vec(recent_development[year])
-            del recent_development[year]
+            all_data = []
+            for y in year:
+                all_data.extend(recent_development[y])
+                del recent_development[y]
+            news = self.callPara2Vec(all_data)
             recent_development.update(news)
         return recent_development
 
@@ -323,7 +326,7 @@ class RecentDevSender(object):
         newsletter = {}
         comp_added = {}
         for item in res:
-            category = item[2]
+            category = item[2].title()
             score = item[0]
             # if category in self.categories:
             if category not in newsletter:

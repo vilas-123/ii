@@ -203,8 +203,8 @@ class RecentDevSender(object):
             self.telegramAlert(e)
         
         try:
-            print "+++++++",len(list(set(self.total_sources)-set(all_received_sources))), list(set(self.total_sources)-set(all_received_sources))
-            if bypass_crawlers or (len(list(set(self.total_sources)-set(all_received_sources))) == 0):
+            # print "+++++++",len(list(set(self.total_sources)-set(all_received_sources))), list(set(self.total_sources)-set(all_received_sources))
+            if channel == "NEWSLETTER" and (bypass_crawlers or (len(list(set(self.total_sources)-set(all_received_sources))) == 0)):
                 newsletter_flag = True
 
             if newsletter_flag:

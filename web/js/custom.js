@@ -383,13 +383,20 @@ $(document).on("click", ".iframe_open", function(){
     var bestMatches = new Bloodhound({
         datumTokenizer: Bloodhound.tokenizers.whitespace,
         queryTokenizer: Bloodhound.tokenizers.whitespace,
-        prefetch: '../companieslist.json',
+        //prefetch: '../companieslist.json',
+        remote:{
+           wildcard: '%QUERY',
+          url: '/autocomplete?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+          filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
+            return resp;
+          }
+        }
 
     });
     $('.typeahead').typeahead({
         hint: false,
         highlight: true,
-        minLength: 4
+        minLength: 3
       },
       {
         name: 'compList',

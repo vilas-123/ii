@@ -33,6 +33,8 @@
     "query_context_id":"",
     "proactive_questions" : {},
     "selection_type" : "",
-    "proactive_selected":[]
+    "proactive_selected":[],
+    "classifier_label":"",
+    "newsletter_subscription": false
 
 }

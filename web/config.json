@@ -1,5 +1,5 @@
 {
-    "production_server":0,
+    "production_server":1,
     "chat_worker":"tata_chat_worker",
     "gearmanip":"localhost",
     "gearmanport":"4730",
@@ -8,13 +8,14 @@
     "serverport":"7054",
     "gearmanip_selenium":"localhost",
     "gearmanport_selenium":"4730",
-    "mysql_password": "UWLIGHT123",
+    "mysql_password": "tataDB@12",
     "mongo_data_dump_db" : "tata_company_data",
     "mongo_assist_data_dump_db" : "tata_company_pivotal_data",
     "overview_collection" : "tata_overview_collection",
     "swot_collection" : "tata_swot_collection",
     "geographic_collection" : "tata_geographic_collection",
     "recent_development_collection" : "tata_recent_development_collection",
+    "research_collection" : "tata_research_collection",
     "people_collection" : "tata_people_collection",
     "finance_collection" : "tata_finance_collection",
     "ict_collection" : "tata_ict_collection",
@@ -62,5 +63,9 @@
     "mbaskool_login": "mbaskool_login",
     "chatworker_processor": "tata_chatworker_processor",
     "yahoo_finance_login": "tata_yahoo_finance_login",
-    "production_server":0
+    "research_sources" : ["moneycontrol_products","smc_products", "moneycontrol_shareholdings", "moneycontrol_plantlocations","moneycontrol_finance"],
+    "research_product_sources" : ["moneycontrol_products","smc_products"],
+    "research_shareholdings_sources" : ["moneycontrol_shareholdings"],
+    "research_locations_sources" : ["moneycontrol_plantlocations"],
+    "research_finance_sources" : ["moneycontrol_finance"]
 }

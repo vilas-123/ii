@@ -351,7 +351,7 @@ class Finalizer(object):
         try:
             stripped_name = ""
             ticker = ""
-	    company_name = company_name.lower().strip()
+            company_name = company_name.lower().strip()
             try:
                 stripped_name = self.cln_obj.synonymsMatch(str(company_name), True)
             except Exception as f:
@@ -362,8 +362,8 @@ class Finalizer(object):
                     ticker = self.tickerFinder(stripped_name)
             except Exception as f:
                 print "Error in ticker generation", f
-	    
-	    generate_id_string = company_name + "_" + "" + "_" + ""
+            
+            generate_id_string = company_name + "_" + "" + "_" + ""
             company_id = base64.b64encode(generate_id_string)
 
             company_dict = {
@@ -544,6 +544,7 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
         # if found_flag:
         #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])

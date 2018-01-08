@@ -6,6 +6,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Index</title>
 
+
+<!-- favicon code start-->
+<link rel="apple-touch-icon" sizes="57x57" href="images/faviconLogo/apple-icon-57x57.png">
+<link rel="apple-touch-icon" sizes="60x60" href="images/faviconLogo/apple-icon-60x60.png">
+<link rel="apple-touch-icon" sizes="72x72" href="images/faviconLogo/apple-icon-72x72.png">
+<link rel="apple-touch-icon" sizes="76x76" href="images/faviconLogo/apple-icon-76x76.png">
+<link rel="apple-touch-icon" sizes="114x114" href="images/faviconLogo/apple-icon-114x114.png">
+<link rel="apple-touch-icon" sizes="120x120" href="images/faviconLogo/apple-icon-120x120.png">
+<link rel="apple-touch-icon" sizes="144x144" href="images/faviconLogo/apple-icon-144x144.png">
+<link rel="apple-touch-icon" sizes="152x152" href="images/faviconLogo/apple-icon-152x152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/faviconLogo/apple-icon-180x180.png">
+<link rel="icon" type="image/png" sizes="192x192"  href="images/faviconLogo/android-icon-192x192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="images/faviconLogo/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="images/faviconLogo/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/faviconLogo/favicon-16x16.png">
+<link rel="manifest" href="images/faviconLogo/manifest.json">
+<meta name="msapplication-TileColor" content="#ffffff">
+<meta name="msapplication-TileImage" content="images/faviconLogo/ms-icon-144x144.png">
+<meta name="theme-color" content="#ffffff">
+<!-- favicon code end-->
+
+
 <!--CSS-->
 <link rel="stylesheet" type="text/css" href="css/bootstrap.css">
 <link rel="stylesheet" type="text/css" href="css/font-awesome.css">
@@ -15,6 +37,10 @@
 <link rel="stylesheet" type="text/css" href="css/nv.d3.min.css">
 <link rel="stylesheet" type="text/css" href="css/responsive.css">
 <link href="css/gfont.css" rel="stylesheet">
+
+
+
+
 
 </head>
 
@@ -339,6 +365,14 @@
                     	<a href="#sec11" aria-controls="settings" role="tab"  >Sharepoint</a>
                     	<div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
 					</li>
+          <li role="presentation" class="disabled" id="crisil">
+             <div class="tabs_checkbox">
+                          <input id="checkbox_crisil" name="tabList" value="crisil" type="checkbox">
+                          <label for="checkbox_crisil"></label>
+                      </div>
+                      <a href="#sec12" aria-controls="settings" role="tab"  >Research</a>
+                      <div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
+          </li>        
 				</ul>
 				<!-- <iframe src="https://docs.google.com/gview?url=http://52.163.95.175:7054/docs/All/1498491150788.pptx&embedded=true" style="width:800px; height:500px;" frameborder="0"></iframe> -->
 				<!-- Tab panes -->
@@ -765,6 +799,249 @@
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
 					</div> <!--/tab11-->
+
+          <div role="tabpanel" class="tab-pane" id="sec12">
+            <div class="class_sec12"></div>
+            <div class="tab-title">
+              <h4>Research:</h4></br></br></br>
+
+
+              <div class="panel-group" id="accordion">
+                  <div class="panel panel-default" id="company_overview_crisil">
+                    <div class="panel-heading">
+                      <h5 class="panel-title">
+                        <a  class="" style="cursor:default;" data-parent="#accordion" href="#collapse1">Company Overview</a>
+                      </h5>
+                    </div>
+                    <div id="collapse1" class="panel-collapse collapse">
+                      <div class="panel-body" id="company_overview_description">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="panel panel-default" id="recent_news_crisil">
+                    <div class="panel-heading">
+                      <h5 class="panel-title">
+                        <a style="cursor:default;" data-parent="#accordion" href="#collapse2">Key News</a>
+                      </h5>
+                    </div>
+                    <div id="collapse2" class="panel-collapse collapse">
+                      <div class="panel-body" id="recent_news_crisil_list">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="panel panel-default" id="product_crisil">
+                    <div class="panel-heading">
+                      <h5 class="panel-title">
+                        <a  data-parent="#accordion" style="cursor:default;" href="#collapse3">Products</a>
+                      </h5>
+                    </div>
+                    <div id="collapse3" class="panel-collapse collapse">
+                      <div class="panel-body">
+                        <div class="table-responsive">
+                        <table class="table table-striped" id="excelTable">
+
+                        </table>
+                      </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="panel panel-default" id="shareholding_pattern">
+                    <div class="panel-heading">
+                      <h5 class="panel-title">
+                        <a  data-parent="#accordion" style="cursor:default;" href="#collapse4">Shareholding Pattern</a>
+                      </h5>
+                    </div>
+                    <div id="collapse4" class="panel-collapse collapse">
+                      <div class="panel-body">
+                        <div id="shareholding_pattern_list" class="renderPdf_container">
+
+                      </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="panel panel-default" id="financial_results">
+                    <div class="panel-heading">
+                      <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse5">Financial Results</a></h5>
+                    </div>
+                    <div id="collapse5" class="panel-collapse collapse">
+                      <div class="panel-body " >
+                          <div id="financial_results_list" class="renderPdf_container"></div>
+                      </div>
+                    </div>
+                  </div>
+                 
+                  <div class="panel panel-default" id="expansion_details">
+                    <div class="panel-heading">
+                      <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse6">Expansion Details</a></h5>
+                    </div>
+                    <div id="collapse6" class="panel-collapse collapse">
+                      <div class="panel-body" >
+                        <div id="expansion_details_list" class="renderPdf_container"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="panel panel-default" id="technology">
+                    <div class="panel-heading">
+                      <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse7">Technology</a></h5>
+                    </div>
+                    <div id="collapse7" class="panel-collapse collapse">
+                      <div class="panel-body" >
+                          <div id="technology_list" class="renderPdf_container"></div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                <div class="panel panel-default" id="plant_locations">
+                    <div class="panel-heading">
+                      <h5 class="panel-title">
+                        <a  data-parent="#accordion" style="cursor:default;" href="#collapse8">Plant Locations</a>
+                      </h5>
+                    </div>
+                    <div id="collapse8" class="panel-collapse collapse">
+                      <div class="panel-body">
+                        <div id="plant_locations_list" class="renderPdf_container">
+
+                      </div>
+                      </div>
+                    </div>
+                  </div>  
+
+                </div>
+
+
+              <!-- <div class="tabSec">
+                <ul class="nav nav-tabs responsive center-block" role="tablist">
+                  <li role="presentation" class="">
+                    <a href="#tab1" data-toggle="tab" aria-controls="home" role="tab" aria-expanded="true">tabLink_1</a>
+                  </li>
+                  <li role="presentation" class="active">
+                    <a href="#tab2" data-toggle="tab" aria-controls="home" role="tab" aria-expanded="true">tabLink_2</a>
+                  </li>                  
+                </ul>
+
+                <div class="tab-content responsive">
+                  <div role="tabpanel" class="tab-pane" id="tab1">
+                    <div class="panel-group" id="accordion">
+                  <div class="panel panel-default" id="company_overview_crisil">
+                    <div class="panel-heading">
+                      <h5 class="panel-title">
+                        <a  class="" style="cursor:default;" data-parent="#accordion" href="#collapse1">Company Overview</a>
+                      </h5>
+                    </div>
+                    <div id="collapse1" class="panel-collapse collapse">
+                      <div class="panel-body" id="company_overview_description">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="panel panel-default" id="recent_news_crisil">
+                    <div class="panel-heading">
+                      <h5 class="panel-title">
+                        <a style="cursor:default;" data-parent="#accordion" href="#collapse2">Key News</a>
+                      </h5>
+                    </div>
+                    <div id="collapse2" class="panel-collapse collapse">
+                      <div class="panel-body" id="recent_news_crisil_list">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="panel panel-default" id="product_crisil">
+                    <div class="panel-heading">
+                      <h5 class="panel-title">
+                        <a  data-parent="#accordion" style="cursor:default;" href="#collapse3">Products</a>
+                      </h5>
+                    </div>
+                    <div id="collapse3" class="panel-collapse collapse">
+                      <div class="panel-body">
+                        <div class="table-responsive">
+                        <table class="table table-striped" id="excelTable">
+
+                        </table>
+                      </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="panel panel-default" id="shareholding_pattern">
+                    <div class="panel-heading">
+                      <h5 class="panel-title">
+                        <a  data-parent="#accordion" style="cursor:default;" href="#collapse4">Shareholding Pattern</a>
+                      </h5>
+                    </div>
+                    <div id="collapse4" class="panel-collapse collapse">
+                      <div class="panel-body">
+                        <div id="shareholding_pattern_list" class="renderPdf_container">
+
+                      </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="panel panel-default" id="financial_results">
+                    <div class="panel-heading">
+                      <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse5">Financial Results</a></h5>
+                    </div>
+                    <div id="collapse5" class="panel-collapse collapse">
+                      <div class="panel-body " >
+                          <div id="financial_results_list" class="renderPdf_container"></div>
+                      </div>
+                    </div>
+                  </div>
+                 
+                  <div class="panel panel-default" id="expansion_details">
+                    <div class="panel-heading">
+                      <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse6">Expansion Details</a></h5>
+                    </div>
+                    <div id="collapse6" class="panel-collapse collapse">
+                      <div class="panel-body" >
+                        <div id="expansion_details_list" class="renderPdf_container"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="panel panel-default" id="technology">
+                    <div class="panel-heading">
+                      <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse7">Technology</a></h5>
+                    </div>
+                    <div id="collapse7" class="panel-collapse collapse">
+                      <div class="panel-body" >
+                          <div id="technology_list" class="renderPdf_container"></div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                <div class="panel panel-default" id="plant_locations">
+                    <div class="panel-heading">
+                      <h5 class="panel-title">
+                        <a  data-parent="#accordion" style="cursor:default;" href="#collapse8">Plant Locations</a>
+                      </h5>
+                    </div>
+                    <div id="collapse8" class="panel-collapse collapse">
+                      <div class="panel-body">
+                        <div id="plant_locations_list" class="renderPdf_container">
+
+                      </div>
+                      </div>
+                    </div>
+                  </div>  
+
+                </div>
+                  </div>
+                  <div role="tabpanel" class="active tab-pane" id="tab2">
+                    <form>
+                        <div class="form-group">
+                          <label for="comment">Comment:</label>
+                          <textarea class="form-control" rows="5" id="comment" readonly></textarea>
+                        </div>
+                        <a href="javascript:void(0);" class="btn btn-default" id="edit_comment">Edit</a>
+                        <a href="javascript:void(0);" class="btn btn-default" id="save_comment">Save</a>
+                    </form>                    
+                  </div>
+                </div>
+              </div> -->
+
+             
+              <div class="clearfix"></div>
+            </div> <!--/tab-title-->
+          </div> <!--/tab12-->          
 
 
 				</div> <!--/tab-content-->

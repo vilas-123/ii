@@ -62,10 +62,10 @@ class SmcShareHolding(object):
                 output_table_list = self.crawlShareHolding(response_soup)
                 data_to_send = {}
                 # data_to_send["share_holding_list@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_" + data["crawler_name"]]  : products_list, "moneycontrol_crawled_timestamp" : str(time.time()).split(".")[0]] = {"table_list" : output_table_list}
-                data_to_send = {"share_holding_list@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_" + data["crawler_name"]  : {"table_list" : output_table_list},
+                data_to_send = {"shareholding_pattern_table@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_" + data["crawler_name"]  :  output_table_list,
                                 "source_link" : [link_to_crawl]}
-                data["data"] = data_to_send
-                data_to_send["source_link"] = [link_to_crawl]
+                # data["data"] = data_to_send
+                # data_to_send["source_link"] = [link_to_crawl]
                 data["data"] = data_to_send
                 data["fresh_data"] = True
                 data["source_link"] = [link_to_crawl]

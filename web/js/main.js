@@ -85,7 +85,7 @@ function sharePointFeedback(feedback_val){
                     "company_name" : company_name,
                     "key_name" : "sharepoint",
                     "key_points" : key_points,
-                    "company_id" : company_id}      
+                    "company_id" : company_id}
 
 
       console.log("share ------", data);
@@ -1597,6 +1597,7 @@ socket.on('tata_company_overview_crisil', function(data) {
         if (checkObject(data.company_overview)) {
               if (data.company_overview.description) {
                   activateAcordian("company_overview_crisil");
+                  // localStorage.setItem('company_overview_crisil',JSON.stringify(tata_overview));
                   $("#company_overview_description").html("<p>" + data.company_overview.description + "</p>");
               }
         }
@@ -1606,39 +1607,52 @@ socket.on('tata_company_overview_crisil', function(data) {
         }
         if (checkObject(data.product) && checkObject(data.product.table_list)) {
                   activateAcordian("product_crisil");
+                  localStorage.setItem('product_crisil',JSON.stringify(data));
                   tableForGivenData(data.product.table_list, "excelTable");
         }
         if (checkObject(data.plant_locations_list)) {
                 source_type["plant_locations"] = "moneycontrol";
                   activateAcordian("plant_locations");
+
+                  localStorage.setItem('plant_locations',JSON.stringify(data));
                   $("#plant_locations_list").html("");
                   tableForPlantLocations(data.plant_locations_list)
         }
-        
+
         if (data.plant_locations) {
             if(source_type["plant_locations"] !== "moneycontrol") {
 
                   activateAcordian("plant_locations");
                   //createRecentNews(data.plant_locations);
+
+                  localStorage.setItem('plant_locations',JSON.stringify(data));
+
                    html = '<iframe id="plant_locations_frame" src="/loadhtml?filehtml='+data.plant_locations+'"></iframe>';
                   $("#plant_locations_list").html(html);
-            }      
+            }
         }
-        
+
         if (data.shareholding_pattern) {
             if(source_type["shareholding_pattern"] !== "moneycontrol") {
                 activateAcordian("shareholding_pattern");
+
+                localStorage.setItem('shareholding_pattern',JSON.stringify(data));
+
                   html = '<iframe id="shareholding_pattern_frame" src="/loadhtml?filehtml='+data.shareholding_pattern+'"></iframe>';
-                  $("#shareholding_pattern_list").html(html);    
+                  $("#shareholding_pattern_list").html(html);
+
             }
-                  
+
         }
 
         if (checkObject(data.shareholding_pattern_table)) {
             if(source_type["shareholding_pattern"] !== "moneycontrol") {
                   activateAcordian("shareholding_pattern");
                   $("#shareholding_pattern_list").html("");
+                  localStorage.setItem('shareholding_pattern',JSON.stringify(data));
+
                   tableForShareholding(data.shareholding_pattern_table);
+
                   // $("#shareholding_pattern_list").html(html);
             }
         }
@@ -1646,20 +1660,27 @@ socket.on('tata_company_overview_crisil', function(data) {
                 source_type["shareholding_pattern"] = "moneycontrol";
                   activateAcordian("shareholding_pattern");
                   $("#shareholding_pattern_list").html("");
+                  localStorage.setItem('shareholding_pattern',JSON.stringify(data));
+
                   tableForShareholdingHeading(data.shareholding_pattern_table_heading);
                   // $("#shareholding_pattern_list").html(html);
+
         }
 
         if (checkObject(data.financial_results_table)) {
                   flag_source = true;
                   activateAcordian("financial_results");
                   $("#financial_results_list").html("");
+                  localStorage.setItem('financial_results',JSON.stringify(data));
 
                   tableForFinanceMoney(data.financial_results_table);
+
+
         }
 
         if (data.financial_results && !flag_source) {
                 activateAcordian("financial_results");
+                localStorage.setItem('financial_results',JSON.stringify(data));
 
                 if (data.financial_results.yearly || data.financial_results.quarterly) {
                     tableForFinance(data.financial_results);
@@ -1672,6 +1693,7 @@ socket.on('tata_company_overview_crisil', function(data) {
 
         if (data.expansion_data) {
                   activateAcordian("expansion_details");
+                  localStorage.setItem('expansion_details',JSON.stringify(data));
                   html = "";
                   html = '<iframe id="fexpansion_details_frame" src="/loadhtml?filehtml='+data.expansion_data+'"></iframe>';
 
@@ -1680,6 +1702,8 @@ socket.on('tata_company_overview_crisil', function(data) {
 
         if (data.technology_data) {
                   activateAcordian("technology");
+                  localStorage.setItem('technology',JSON.stringify(data));
+
                   html = "";
                   html = '<iframe id="technology_list_frame" src="/loadhtml?filehtml='+data.technology_data+'"></iframe>';
 
@@ -1752,6 +1776,8 @@ function activateAcordian(id){
     //  $("#"+id).find("a").click();
     //}
     $("#"+id).find(".panel-collapse").collapse("show")
+
+      $("#"+id).find(".like-btn").show();
 }
 
 
@@ -1851,7 +1877,7 @@ function insertParam(urlObject)
 }
 
 function clearLocalStorage(){
-    var ar = ["swot","company_overview","strategy", "financial_overview", "ict", "key_people", "recent_development", "client_relations", "geographical_presence", "init_time","swot_data", "vendor"];
+    var ar = ["swot","company_overview","strategy", "financial_overview", "ict", "key_people", "recent_development", "client_relations", "geographical_presence", "init_time","swot_data", "vendor", "product_crisil", "plant_locations", "shareholding_pattern", "financial_results", "expansion_details", "technology"];
     for(var row in ar){
        localStorage.removeItem(ar[row]);
     }
@@ -1941,7 +1967,8 @@ function clearData(){
     for (var row in collapse){
         $("#"+collapse[row]).find("a").attr("data-toggle", "");
 	$("#"+collapse[row]).find(".panel-collapse").removeClass("in");
-        $("#"+collapse[row]).find("a").css("cursor", "default");
+  $("#"+collapse[row]).find("a").css("cursor", "default");
+  $("#"+collapse[row]).find(".like-btn").hide();
     }
     $("#excelTable").html('');
     $("#recent_news_crisil_list").html('');
@@ -2101,7 +2128,7 @@ jQuery( document ).ready(function() {
       $('#comment').attr('readonly', false);
       $('#comment').focus();
 
-    });    
+    });
 
     function sendChat() {
         clearData();

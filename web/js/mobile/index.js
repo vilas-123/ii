@@ -36,8 +36,8 @@ $.ajax({
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
-
 var socket = io.connect(serverUrl);
+// var socket = io.connect("http://52.163.227.28:8054",{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
 var myId = '';
@@ -247,15 +247,16 @@ function botFeedback(feedback_val){
 
       // console.log("data", data)
       socket.emit('bot_feedback_data_from_ui',data);
-
       $('.alert-success').fadeIn("slow");
       $(this).prop("disabled",true);
       setTimeout(function(){
           $('.alert-success').fadeOut();
+          $('#source_url').val('');
+          $('#key_points').val('');
           $('#feedback_submit').prop("disabled",false);
-          //$('#feedback_modal').modal('hide');
+          $('#feedback_modal').modal('toggle');
           resetAttributes();
-      },200);
+      },500);
     }
 }
 

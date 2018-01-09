@@ -1,5 +1,5 @@
 {
-    "production_server":1,
+    "production_server":0,
     "chat_worker":"tata_chat_worker",
     "gearmanip":"localhost",
     "gearmanport":"4730",
@@ -74,5 +74,5 @@
                           "moneycontrol_plantlocations",
                           "moneycontrol_finance",
                           "smc_finance",
-                          "smc_shareholdings"],
+                          "smc_shareholdings"]
 }

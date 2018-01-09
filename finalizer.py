@@ -11,6 +11,7 @@ from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from tatabot.worker.set_default_company import SetDefaultCompany
 from common.get_proxy import GetProxyClass
+from common.comp_merger import CompMerger
 import pickle
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
@@ -37,6 +38,7 @@ class Finalizer(object):
         self.gm_worker.register_task(str(self.worker_names["finalizer"]), self.main)
         self.gm_worker.register_task(str(self.config["feedback_reply"]),self.feedbackCall)
         self.gm_worker.register_task(str(self.config["refresh_call"]),self.refreshCall)
+        self.comp_merger_obj = CompMerger()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.req_obj_discover = ""
         self.req_obj_iv = ""
@@ -132,6 +134,9 @@ class Finalizer(object):
                             self.mongo_obj.storeCompanyList(company_name, current_result)
                             results.extend(current_result)
                     results.extend(json_data['intermediate_results'])
+                    print "No. of results before merger: ", len(results)
+                    results = self.comp_merger_obj.comp_merger_caller(results , deepcopy(results))
+                    print "No. of results after merger: ", len(results)
                     self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                     data = {}
                     if results:

@@ -1613,6 +1613,7 @@ socket.on('tata_company_overview_crisil', function(data) {
         if (checkObject(data.plant_locations_list)) {
                 source_type["plant_locations"] = "moneycontrol";
                   activateAcordian("plant_locations");
+
                   localStorage.setItem('plant_locations',JSON.stringify(data));
                   $("#plant_locations_list").html("");
                   tableForPlantLocations(data.plant_locations_list)
@@ -1623,6 +1624,7 @@ socket.on('tata_company_overview_crisil', function(data) {
 
                   activateAcordian("plant_locations");
                   //createRecentNews(data.plant_locations);
+
                   localStorage.setItem('plant_locations',JSON.stringify(data));
 
                    html = '<iframe id="plant_locations_frame" src="/loadhtml?filehtml='+data.plant_locations+'"></iframe>';
@@ -1633,10 +1635,12 @@ socket.on('tata_company_overview_crisil', function(data) {
         if (data.shareholding_pattern) {
             if(source_type["shareholding_pattern"] !== "moneycontrol") {
                 activateAcordian("shareholding_pattern");
+
                 localStorage.setItem('shareholding_pattern',JSON.stringify(data));
 
                   html = '<iframe id="shareholding_pattern_frame" src="/loadhtml?filehtml='+data.shareholding_pattern+'"></iframe>';
                   $("#shareholding_pattern_list").html(html);
+
             }
 
         }
@@ -1648,6 +1652,7 @@ socket.on('tata_company_overview_crisil', function(data) {
                   localStorage.setItem('shareholding_pattern',JSON.stringify(data));
 
                   tableForShareholding(data.shareholding_pattern_table);
+
                   // $("#shareholding_pattern_list").html(html);
             }
         }
@@ -1659,6 +1664,7 @@ socket.on('tata_company_overview_crisil', function(data) {
 
                   tableForShareholdingHeading(data.shareholding_pattern_table_heading);
                   // $("#shareholding_pattern_list").html(html);
+
         }
 
         if (checkObject(data.financial_results_table)) {
@@ -1668,6 +1674,8 @@ socket.on('tata_company_overview_crisil', function(data) {
                   localStorage.setItem('financial_results',JSON.stringify(data));
 
                   tableForFinanceMoney(data.financial_results_table);
+
+
         }
 
         if (data.financial_results && !flag_source) {
@@ -1768,6 +1776,8 @@ function activateAcordian(id){
     //  $("#"+id).find("a").click();
     //}
     $("#"+id).find(".panel-collapse").collapse("show")
+
+      $("#"+id).find(".like-btn").show();
 }
 
 
@@ -1957,7 +1967,8 @@ function clearData(){
     for (var row in collapse){
         $("#"+collapse[row]).find("a").attr("data-toggle", "");
 	$("#"+collapse[row]).find(".panel-collapse").removeClass("in");
-        $("#"+collapse[row]).find("a").css("cursor", "default");
+  $("#"+collapse[row]).find("a").css("cursor", "default");
+  $("#"+collapse[row]).find(".like-btn").hide();
     }
     $("#excelTable").html('');
     $("#recent_news_crisil_list").html('');

@@ -708,6 +708,20 @@ app.post('/auth/openid/return',
 
 
         });
+		
+
+/*
+* added for redirect to platform page with auth
+*/
+app.get('/loadhtml',  function(req,res){
+
+     var filehtml = req.query.filehtml;
+	 if(filehtml){
+		res.render("tmp/"+filehtml, {});
+	 }
+
+});
+		
 
 /*
 * added for redirect to platform page with auth
@@ -1211,6 +1225,13 @@ socket.on("connected", function(data) {
 
       });
   });
+
+
+  //platform research comment
+  socket.on("search_comment", function(data){
+    
+  });
+
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';
@@ -2415,6 +2436,14 @@ socket.on("connected", function(data) {
      }
  });
 
+ socket.on('company_details_accenture', function(dataToNode){
+   if (dataToNode) {
+	  dataToNode = JSON.parse(dataToNode)
+     var socket_id = dataToNode.sId;
+      io.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+   }
+ });
+ 
  socket.on('platform_sharepont', function(dataToNode){
    if (dataToNode && dataToNode.data) {
      var socket_id = dataToNode.sId;
@@ -2422,6 +2451,15 @@ socket.on("connected", function(data) {
    }
 
  });
+
+  socket.on('display_help', function(data){
+   if (data.help_flag) {  
+   emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, data, "help_show"); 
+   }
+
+ });
+
+
 });
 });
 

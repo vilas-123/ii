@@ -55,7 +55,7 @@ var remote_ip = "default-user";
 
         }
 
-
+var collapse = ["company_overview_crisil", "recent_news_crisil", "product_crisil", "shareholding_pattern", "financial_results", "expansion_details", "technology", "plant_crisil"];
 function sharePointFeedback(feedback_val){
     var choice = $('#feedback_text').attr('data-link');
     //var Id = $('#feedback_text').attr('data-qid');
@@ -129,11 +129,239 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
         $(class_sec).siblings().show();
       }
 
+}
+
+/*
+* this function creates html table for given data
+* params data {}
+* return string (html of table)
+*/
+function createTable(data, divId, offset){
+  var html = '';
+  // data = data[0];
+  var  no_of_tablerow = 0;
+
+  if (checkObject(data)) {
+
+    if (offset <= 0) {
+      // create headings
+      var headings = data[0];
+      delete data[0];
+        if (checkObject(headings) && !offset) {
+          var hd_class_name  = '';
+          html += '<thead><tr>';
+          html += '<th style="padding-left: 20px;">No</th>';
+          for(var row in headings){
+            if (headings[row]) {
+              html += '<th class="'+hd_class_name+'">'+heading_processor(headings[row])+'<div class="dropdown"></div></th>';
+
+            }
+          }
+          html += '</tr></thead>';
+        }
+    }
+
+      // create row
+        html += '<tbody id="tableList">';
+        // var cnt = offset + 1;
+        var cnt = 1;
+        var sh_cnt = cnt;
+
+        // for(row in data){
+        //   console.log("sh_cnt" , sh_cnt);
+        //   html += createRow(data[row], sh_cnt);
+        //   cnt++;
+        //   no_of_tablerow++;
+        // }
+
+        for(row in data){
+
+          if (cnt < 10) {
+            sh_cnt = "0"+cnt;
+          } else {
+            sh_cnt = cnt;
+          }
+          html += createRow(data[row], sh_cnt);
+          cnt++;
+          no_of_tablerow++;
+          //console.log("aaa" , no_of_tablerow);
+        }
+
+        html += '</tbody></table>';
+
+    }
+
+    return html;
+}
 
 
+function createRow(data, sh_cnt){
+  //console.log("Data", data);
+  var html = '';
+  html += '<tr><td style="padding-left: 20px;">'+sh_cnt+'<div class="dropdown"><a class="dropdown-toggle table_acrion_btn" data-toggle="dropdown"></a><div class="dropdown-menu"><a class="dropdown-item deleteRow" href="javascript:void(0);">Delete entire row</a></div></div></td>';
+  var rw_class_name = "";
+  var rw_html = '';
+  var rw_key = '';
+  var myId = '';
 
+  for(var sub_row in data){
+
+    //console.log("++++data",sub_row);
+    if (data[sub_row]) {
+
+      rw_html = data[sub_row];
+      rw_key = sub_row;
+      rw_class_name = "";
+
+      if(sub_row == "my_id"){
+        myId = data[sub_row];
+      }
+
+      html += '<td class="'+rw_class_name+'">'+rw_html+'</td>';
+
+      // html += '<td class="'+rw_class_name+'">'+'<input type="text" value="'+rw_html+'" style="width:auto; border:0px; background-color: transparent;"></input>'+'</td>';
+    }else{
+      html += '<td class="'+rw_class_name+'">'+'--'+'</td>';
+    }
+
+  }
+
+  html += '</tr>';
+  return html;
+  //console.log("----" , no_of_tablerow % 15);
 
 }
+
+function tableForGivenData(data, divId){
+
+  var html = createTable(data, divId , 0);
+  $('#' + divId).html(html);
+}
+
+function tableForShareholding(data){
+    var html = "";
+    if (checkObject(data)) {
+      html += '<div class="table-responsive">';
+      html += '<table class="table table-striped" id="shareholding_data_table">';
+      html += '</table>';
+      html+= '</div>';
+      $('#shareholding_pattern_list').html(html)
+      var html = createTable(data, "shareholding_data_table" , 0);
+      $('#shareholding_data_table').append(html);
+    }
+}
+
+function tableForPlantLocations(data){
+    var html = "";
+    if (checkObject(data)) {
+      html += '<div class="table-responsive">';
+      html += '<table class="table table-striped" id="plantlocation_data_table">';
+      html += '</table>';
+      html+= '</div>';
+      $('#plant_locations_list').html(html)
+      var html = createTable(data, "plantlocation_data_table" , 0);
+      $('#plantlocation_data_table').append(html);
+    }
+}
+
+
+function tableForShareholdingHeading(data)
+{
+       var html = "";
+       var cnt = 0;
+       var html_inner = "";
+  if (checkObject(data)) {
+    for(var row in data){
+        html = "";
+        html += '<h5>'+row+'</h5>';
+        $('#shareholding_pattern_list').append(html);
+        for (var sub_row in data[row]) {
+          cnt++;
+            html_inner = "";
+            html_inner += '<h6>'+sub_row+'</h6>';
+            html_inner += '<div class="table-responsive">';
+            html_inner += '<table class="table table-striped" id="shareholding_table_'+cnt+'">';
+            html_inner += '<thead><tr>';
+            html_inner += '<th rowspan="3" style="padding-left: 20px;">No</th>';
+            html_inner += '<th rowspan="3">CATEGORY OF SHAREHOLDER</th>';
+            html_inner += '<th rowspan="3">NO. OF SHARE-HOLDERS</th>';
+            html_inner += '<th rowspan="3">TOTAL NO. OF SHARES</th>';
+            html_inner += '<th rowspan="3">TOTAL NO. OF SHARES HELD IN DEMATERIALIZED FORM</th></tr>';
+            html_inner += '<tr><th colspan="2">TOTAL SHAREHOLDING AS A % OF TOTAL NO. OF SHARES</th>';
+            html_inner += '<th colspan="2">SHARES PLEDGED OR OTHERWISE ENCUMBERED</th></tr>';
+
+            html_inner += '<tr><th>AS A % OF (A+B)</th>';
+            html_inner += '<th>AS A % OF (A+B+C)</th>';
+            html_inner += '<th>NUMBER OF SHARES</th>';
+            html_inner += '<th>AS A % OF TOTAL NO. OF SHARES</th></tr>';
+            html_inner += '</table>';
+            html_inner+= '</div>';
+            $('#shareholding_pattern_list').append(html_inner);
+            var html1 = createTable(data[row][sub_row], "shareholding_table_"+cnt , 1);
+            $("#shareholding_table_"+cnt).append(html1);
+        }
+    }
+  }
+}
+
+//function tableForFinanceMoney()
+//{
+//  if (checkObject(data)) {
+//    html += '<div class="table-responsive">';
+//    html += '<table class="table table-striped" id="finance_results_table">';
+//    html += '</table>';
+//    html+= '</div>';
+//    $('#financial_results_list').append(html)
+//    var html = createTable(data, "finance_results_table" , 0);
+//    $('#finance_results_table').append(html);
+//  }
+//}
+
+
+function tableForFinanceMoney(data)
+{
+   var html = "";
+  if (checkObject(data)) {
+    html += '<div class="table-responsive">';
+    html += '<table class="table table-striped" id="finance_results_table">';
+    html += '</table>';
+    html+= '</div>';
+    $('#financial_results_list').append(html)
+    var html = createTable(data, "finance_results_table" , 0);
+    $('#finance_results_table').append(html);
+  }
+}
+
+
+
+function tableForFinance(data){
+var html = "";
+if (checkObject(data.yearly)) {
+  html += '<div class="table-responsive">';
+  html += '<h5>Yearly</h5>';
+  html += '<table class="table table-striped" id="finance_yearly_table">';
+  html += '</table>';
+  html+= '</div>';
+  $('#financial_results_list').html(html)
+  var html = createTable(data.yearly, "finance_yearly_table" , 0);
+  $('#finance_yearly_table').append(html);
+}
+if (checkObject(data.quarterly)) {
+  html += '<div class="table-responsive">';
+  html += '<h5>Quarterly</h5>';
+  html += '<table class="table table-striped" id="finance_quarterly_table">';
+  html += '</table>';
+  html+= '</div>';
+  $('#financial_results_list').append(html)
+  var html = createTable(data.quarterly, "finance_quarterly_table" , 0);
+  $('#finance_quarterly_table').append(html);
+}
+
+}
+
+
+
+
 
 function convertDataForIntentChart(data){
   var categories_data =  [];
@@ -501,6 +729,12 @@ socket.on('connect', function(){
 });
 
 
+//to display textarea comment on research tab
+socket.on('show_reaearch_comment', function(data){
+    $('#comment').val(data);
+});
+
+
 
 // socket.on('disc_count', function(data) { //connected event
 //     stats = data.stats;
@@ -570,7 +804,7 @@ function enableTabs(tab,sec, flag)
 
     $('#'+tab+' a').attr('data-toggle','tab');
 
-    if($('#'+tab).siblings(':not(.active)').length === 10 && flag){
+    if($('#'+tab).siblings(':not(.active)').length === 11 && flag){
           console.log("first tab",tab);
           $('#'+tab+' a').click();
       }
@@ -1328,10 +1562,201 @@ socket.on('platform_notifications', function(data) {
         } else {
            newsNotification(data.notification_data.data, 1);
         }
+    }
+});
 
+function enableCollapse(tab)
+{
+
+
+
+    if($('#'+tab).siblings(':not(.active)').length === 11 && flag){
+          console.log("first tab",tab);
+          $('#'+tab+' a').click();
+      }
+
+}
+
+
+/*
+* get crisil tab data
+*/
+
+var flag_source = false;
+var source_type = {"shareholding_pattern":"", "plant_locations":""};
+socket.on('tata_company_overview_crisil', function(data) {
+    console.log("data==>  ", data)
+    var html = "";
+    //if (data){
+    //    data = JSON.parse(data);
+    //}
+    if (checkObject(data)) {
+        setTimeout(function(){
+              $('.loader').hide();
+          },1000);
+        if (checkObject(data.company_overview)) {
+              if (data.company_overview.description) {
+                  activateAcordian("company_overview_crisil");
+                  $("#company_overview_description").html("<p>" + data.company_overview.description + "</p>");
+              }
+        }
+        if (checkObject(data.recent_news)) {
+                  activateAcordian("recent_news_crisil");
+                  createRecentNews(data.recent_news);
+        }
+        if (checkObject(data.product) && checkObject(data.product.table_list)) {
+                  activateAcordian("product_crisil");
+                  tableForGivenData(data.product.table_list, "excelTable");
+        }
+        if (checkObject(data.plant_locations_list)) {
+                source_type["plant_locations"] = "moneycontrol";
+                  activateAcordian("plant_locations");
+                  $("#plant_locations_list").html("");
+                  tableForPlantLocations(data.plant_locations_list)
+        }
+        
+        if (data.plant_locations) {
+            if(source_type["plant_locations"] !== "moneycontrol") {
+
+                  activateAcordian("plant_locations");
+                  //createRecentNews(data.plant_locations);
+                   html = '<iframe id="plant_locations_frame" src="/loadhtml?filehtml='+data.plant_locations+'"></iframe>';
+                  $("#plant_locations_list").html(html);
+            }      
+        }
+        
+        if (data.shareholding_pattern) {
+            if(source_type["shareholding_pattern"] !== "moneycontrol") {
+                activateAcordian("shareholding_pattern");
+                  html = '<iframe id="shareholding_pattern_frame" src="/loadhtml?filehtml='+data.shareholding_pattern+'"></iframe>';
+                  $("#shareholding_pattern_list").html(html);    
+            }
+                  
+        }
+
+        if (checkObject(data.shareholding_pattern_table)) {
+            if(source_type["shareholding_pattern"] !== "moneycontrol") {
+                  activateAcordian("shareholding_pattern");
+                  $("#shareholding_pattern_list").html("");
+                  tableForShareholding(data.shareholding_pattern_table);
+                  // $("#shareholding_pattern_list").html(html);
+            }
+        }
+        if (checkObject(data.shareholding_pattern_table_heading)) {
+                source_type["shareholding_pattern"] = "moneycontrol";
+                  activateAcordian("shareholding_pattern");
+                  $("#shareholding_pattern_list").html("");
+                  tableForShareholdingHeading(data.shareholding_pattern_table_heading);
+                  // $("#shareholding_pattern_list").html(html);
+        }
+
+        if (checkObject(data.financial_results_table)) {
+                  flag_source = true;
+                  activateAcordian("financial_results");
+                  $("#financial_results_list").html("");
+
+                  tableForFinanceMoney(data.financial_results_table);
+        }
+
+        if (data.financial_results && !flag_source) {
+                activateAcordian("financial_results");
+
+                if (data.financial_results.yearly || data.financial_results.quarterly) {
+                    tableForFinance(data.financial_results);
+                } else {
+                  var html = "";
+                  html = '<iframe id="financial_results_frame" src="/loadhtml?filehtml='+data.financial_results+'"></iframe>';
+                  $("#financial_results_list").html(html);
+                }
+        }
+
+        if (data.expansion_data) {
+                  activateAcordian("expansion_details");
+                  html = "";
+                  html = '<iframe id="fexpansion_details_frame" src="/loadhtml?filehtml='+data.expansion_data+'"></iframe>';
+
+                  $("#expansion_details_list").html(html);
+        }
+
+        if (data.technology_data) {
+                  activateAcordian("technology");
+                  html = "";
+                  html = '<iframe id="technology_list_frame" src="/loadhtml?filehtml='+data.technology_data+'"></iframe>';
+
+                  $("#technology_list").html(html);
+        }
+        enableTabs('crisil','sec12', false);
 
     }
 });
+
+function createRecentNews(data){
+
+    var html_div = '';
+    var keys = Object.keys(data)
+    keys.sort().reverse()
+
+    //console.log("in recent",data);
+
+    for(var ind in keys){
+        var rowspan = 0;
+        var year = keys[ind]
+
+		var cnt = 0;
+
+        if(data[year] instanceof Object){
+
+            //if(data[row].subSegment.length > 0) {
+
+              rowspan = data[year].length;
+              html_div += '<ul>';
+              rowspan += 1;
+              //for ( var i = 0 ; i < 10; i++){
+              for ( var i =0;  i < data[year].length ; i++){
+
+                      html_div += '<li>';
+
+                  var str = '';
+                  if(data[year][i].indexOf("Source") !== -1){
+
+                      var link = data[year][i].split(/Source\s?:\s?/);
+
+                      //if(link[1].indexOf("kable") !== -1){
+                           //str = link[0]+'&nbsp;Source:[kable]';
+                      //} else {
+                           str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
+                      //}
+
+                  } else{
+                      str = data[year][i];
+                  }
+
+                  html_div += str + '</li>';
+                  cnt = cnt +1;
+              }
+              html_div += '<ul>';
+
+        }
+    }
+    //console.log(html_div);
+    $('#recent_news_crisil_list').html(html_div);
+
+}
+
+
+
+function activateAcordian(id){
+  $("#"+id).find("a").attr("data-toggle", "collapse");
+    $("#"+id).find("a").css("cursor", "pointer");
+    //if ($("#"+id).siblings(':not(.active)') === 1 ) {
+    //  $("#"+id).find("a").click();
+    //}
+    $("#"+id).find(".panel-collapse").collapse("show")
+}
+
+
+
+
 function changeStats(stats) {
     var status = stats.status;
 }
@@ -1463,6 +1888,7 @@ function clearData(){
     $("#development_table").html('');
     $("#country_pie").html('');
     $("#geographical_presence_graph").html('');
+     $("#sharepoint_doc_list").html('');
     $("#client_table").html('');
     $("#sharepoint_doc_list").html('');
     $(".class_sec1").html('');
@@ -1492,6 +1918,7 @@ function clearData(){
     $('#sec10').removeClass('active');
     $('#sec11').removeClass('active');
 
+    $('#sec12').removeClass('active');
     var checkboxContainer = $(".tabs_checkbox");
 
     checkboxContainer.css('visibility' , 'hidden');
@@ -1501,7 +1928,7 @@ function clearData(){
     $('.swot-sec-overlay').removeClass('animated zoomIn');
     $('.swot-sec-overlay').addClass('animated zoomOut');
 
-    var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations", "vendor", "sharepoint"];
+    var ar = ["overview","finance","swot", "strategy", "ict", "people", "development", "geographical_presence", "client_relations", "vendor", "sharepoint", "crisil"];
     for(var row in ar){
         $('#'+ar[row]).addClass('disabled');
         $('#'+ar[row]).removeClass('active');
@@ -1510,6 +1937,20 @@ function clearData(){
         $('#checkbox_'+ar[row]).prop('checked',false);
         selected_tab_list = [];
     }
+    // for crisil tab
+    for (var row in collapse){
+        $("#"+collapse[row]).find("a").attr("data-toggle", "");
+	$("#"+collapse[row]).find(".panel-collapse").removeClass("in");
+        $("#"+collapse[row]).find("a").css("cursor", "default");
+    }
+    $("#excelTable").html('');
+    $("#recent_news_crisil_list").html('');
+    $("#company_overview_description").html('');
+    $("#financial_results_list").html('');
+    $("#shareholding_pattern_list").html('');
+    $("#plant_locations_list").html('');
+    flag_source = false;
+    source_type = {"shareholding_pattern":"", "plant_locations":""};
 
 
 }
@@ -1646,6 +2087,22 @@ jQuery( document ).ready(function() {
         //$(".slideSec-inner").getNiceScroll().resize();
          $(".slideSec-inner").niceScroll().resize();
     });
+
+    $(document).on('click','#save_comment', function(){
+      $('#comment').attr('readonly', true);
+      var comment = $('#comment').val();
+      var datatoSend = {"comment": comment};
+      console.log("datatoSend" , datatoSend);
+      socket.emit('search_comment' , datatoSend);
+
+    });
+
+    $(document).on('click','#edit_comment', function(){
+      $('#comment').attr('readonly', false);
+      $('#comment').focus();
+
+    });    
+
     function sendChat() {
         clearData();
         $('.tt-menu').hide();

@@ -68,7 +68,7 @@ function submitFilters() {
       "fromDate":'',
       "toDate":'',
       "socketId":"",
-      "limit":10,
+      "limit":20,
       "offset":offset
     };
     $("#fileDownloaded_table").find(".loader").show();

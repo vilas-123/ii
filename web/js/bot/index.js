@@ -38,7 +38,7 @@ var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
 
 
-var socket = io.connect(serverUrl,{transports:['websocket']});
+var socket = io.connect("http://52.163.227.28:8054",{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
 var myId = '';
@@ -142,7 +142,7 @@ function clearHtml() {
             }
             if (slink) {
                 var source_number = parseInt(link_index)+1;
-                source_links += `<a href="` +slink+ `" target="_blank"> source`+ source_number +`</a>&nbsp;&nbsp;&nbsp;`;
+                source_links += '<a href="' +slink+ '" target="_blank"> source'+ source_number +'</a>&nbsp;&nbsp;&nbsp;';
             }
         }
 
@@ -283,7 +283,7 @@ function urlify(text, channel) {
 
   //console.log("\n urlify text = ",text);
   var urlRegex = /(https?:\/\/[^<\s]+)/g;
-  if ( text.includes("<img src=")){
+  if ( text.indexOf("<img src=") !== -1){
       return text;
   }else{
       return text.replace(urlRegex, function(url) {
@@ -1204,7 +1204,8 @@ $(document).ready(function () {
   //   }
 
 
-  function startConverting (start = 0) {
+  function startConverting (start) {
+        start = start ? start : 0; 
         window.speechRecognizer.continuous = true;
         window.speechRecognizer.interimResults = true;
         console.log("previous message >>>>>>>>>>>");
@@ -1262,8 +1263,9 @@ $(document).ready(function () {
         }
     }
 
-    function startConverting1 (start = 0) {
+    function startConverting1 (start) {
         //window.speechRecognizer.continuous = true;
+        start = start ? start : 0;
         window.speechRecognizer.interimResults = true;
         console.log("previous message >>>>>>>>>>>");
         window.speechRecognizer.lang = 'en-IN';

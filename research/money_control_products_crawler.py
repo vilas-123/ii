@@ -89,8 +89,14 @@ class MoneyControlProductsCrawler(object):
                                 "source_link" : [link_to_crawl]}
                 data["source_link"] = [link_to_crawl]
                 data["fresh_data"] = True
-            else:
+            elif data_from_mongo:
                 data["data"] = data_from_mongo
+            else:
+                data["data"] = { "product@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_" + data["crawler_name"] : {"table_list" : []}, 
+                                "moneycontrol_crawled_timestamp" : str(time.time()).split(".")[0],
+                                "source_link" : [link_to_crawl]}
+                data["source_link"] = [link_to_crawl]
+                data["fresh_data"] = True
             print data.keys()
             self.gm_client.submit_job(str(self.worker_names["research_product_accumulator"]), data=json.dumps(data), background = True, wait_until_complete=False)
 

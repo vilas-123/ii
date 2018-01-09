@@ -50,7 +50,7 @@
 	<!--company overview Description modal -->
   <div class="modal fade" id="description" role="dialog">
     <div class="modal-dialog">
-    
+
       <!-- Modal content-->
       <div class="modal-content">
         <div class="modal-header">
@@ -58,13 +58,13 @@
           <h4 class="modal-title" id="descriptionTitle"></h4>
         </div>
         <div class="modal-body" id="whole_description">
-          
+
         </div>
         <!-- <div class="modal-footer">
           <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
         </div> -->
       </div>
-      
+
     </div>
   </div>
 
@@ -372,7 +372,7 @@
                       </div>
                       <a href="#sec12" aria-controls="settings" role="tab"  >Research</a>
                       <div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
-          </li>        
+          </li>
 				</ul>
 				<!-- <iframe src="https://docs.google.com/gview?url=http://52.163.95.175:7054/docs/All/1498491150788.pptx&embedded=true" style="width:800px; height:500px;" frameborder="0"></iframe> -->
 				<!-- Tab panes -->
@@ -800,14 +800,14 @@
 						</div> <!--/tab-title-->
 					</div> <!--/tab11-->
 
-          <div role="tabpanel" class="tab-pane" id="sec12">
+          <div role="tabpanel" class="tab-pane active" id="sec12">
             <div class="class_sec12"></div>
             <div class="tab-title">
               <h4>Research:</h4></br></br></br>
 
 
               <div class="panel-group" id="accordion">
-                  <div class="panel panel-default" id="company_overview_crisil">
+                  <!-- <div class="panel panel-default" id="company_overview_crisil">
                     <div class="panel-heading">
                       <h5 class="panel-title">
                         <a  class="" style="cursor:default;" data-parent="#accordion" href="#collapse1">Company Overview</a>
@@ -817,9 +817,9 @@
                       <div class="panel-body" id="company_overview_description">
                       </div>
                     </div>
-                  </div>
+                  </div> -->
 
-                  <div class="panel panel-default" id="recent_news_crisil">
+                  <!-- <div class="panel panel-default" id="recent_news_crisil">
                     <div class="panel-heading">
                       <h5 class="panel-title">
                         <a style="cursor:default;" data-parent="#accordion" href="#collapse2">Key News</a>
@@ -829,12 +829,17 @@
                       <div class="panel-body" id="recent_news_crisil_list">
                       </div>
                     </div>
-                  </div>
+                  </div> -->
                   <div class="panel panel-default" id="product_crisil">
                     <div class="panel-heading">
                       <h5 class="panel-title">
                         <a  data-parent="#accordion" style="cursor:default;" href="#collapse3">Products</a>
+                        <div class="like-btn">
+  												<a href="" class="up-btn" style="color: azure;" data-value="research" data-key="product_crisil" ><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
+  												<a href="" class="down-btn" style="color: azure;" data-value="research" data-key="product_crisil" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
+  											</div>
                       </h5>
+
                     </div>
                     <div id="collapse3" class="panel-collapse collapse">
                       <div class="panel-body">
@@ -850,6 +855,10 @@
                     <div class="panel-heading">
                       <h5 class="panel-title">
                         <a  data-parent="#accordion" style="cursor:default;" href="#collapse4">Shareholding Pattern</a>
+                        <div class="like-btn">
+  												<a href="" class="up-btn" style="color: azure;" data-value="research" data-key="shareholding_pattern" ><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
+  												<a href="" class="down-btn" style="color: azure;" data-value="research" data-key="shareholding_pattern" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
+  											</div>
                       </h5>
                     </div>
                     <div id="collapse4" class="panel-collapse collapse">
@@ -863,6 +872,10 @@
                   <div class="panel panel-default" id="financial_results">
                     <div class="panel-heading">
                       <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse5">Financial Results</a></h5>
+                      <div class="like-btn">
+                        <a href="" class="up-btn" style="color: azure;" data-value="research" data-key="financial_results" ><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
+                        <a href="" class="down-btn" style="color: azure;" data-value="research" data-key="financial_results" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
+                      </div>
                     </div>
                     <div id="collapse5" class="panel-collapse collapse">
                       <div class="panel-body " >
@@ -870,10 +883,14 @@
                       </div>
                     </div>
                   </div>
-                 
+
                   <div class="panel panel-default" id="expansion_details">
                     <div class="panel-heading">
                       <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse6">Expansion Details</a></h5>
+                      <div class="like-btn">
+                        <a href="" class="up-btn" style="color: azure;" data-value="research" data-key="expansion_details" ><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
+                        <a href="" class="down-btn" style="color: azure;" data-value="research" data-key="expansion_details" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
+                      </div>
                     </div>
                     <div id="collapse6" class="panel-collapse collapse">
                       <div class="panel-body" >
@@ -884,6 +901,10 @@
                   <div class="panel panel-default" id="technology">
                     <div class="panel-heading">
                       <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse7">Technology</a></h5>
+                      <div class="like-btn">
+                        <a href="" class="up-btn" style="color: azure;" data-value="research" data-key="technology" ><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
+                        <a href="" class="down-btn" style="color: azure;" data-value="research" data-key="technology" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
+                      </div>
                     </div>
                     <div id="collapse7" class="panel-collapse collapse">
                       <div class="panel-body" >
@@ -891,11 +912,15 @@
                       </div>
                     </div>
                   </div>
-                  
+
                 <div class="panel panel-default" id="plant_locations">
                     <div class="panel-heading">
                       <h5 class="panel-title">
                         <a  data-parent="#accordion" style="cursor:default;" href="#collapse8">Plant Locations</a>
+                        <div class="like-btn">
+                          <a href="" class="up-btn" style="color: azure;" data-value="research" data-key="plant_locations" ><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
+                          <a href="" class="down-btn" style="color: azure;" data-value="research" data-key="plant_locations" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
+                        </div>
                       </h5>
                     </div>
                     <div id="collapse8" class="panel-collapse collapse">
@@ -905,7 +930,7 @@
                       </div>
                       </div>
                     </div>
-                  </div>  
+                  </div>
 
                 </div>
 
@@ -917,7 +942,7 @@
                   </li>
                   <li role="presentation" class="active">
                     <a href="#tab2" data-toggle="tab" aria-controls="home" role="tab" aria-expanded="true">tabLink_2</a>
-                  </li>                  
+                  </li>
                 </ul>
 
                 <div class="tab-content responsive">
@@ -986,7 +1011,7 @@
                       </div>
                     </div>
                   </div>
-                 
+
                   <div class="panel panel-default" id="expansion_details">
                     <div class="panel-heading">
                       <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse6">Expansion Details</a></h5>
@@ -1007,7 +1032,7 @@
                       </div>
                     </div>
                   </div>
-                  
+
                 <div class="panel panel-default" id="plant_locations">
                     <div class="panel-heading">
                       <h5 class="panel-title">
@@ -1021,7 +1046,7 @@
                       </div>
                       </div>
                     </div>
-                  </div>  
+                  </div>
 
                 </div>
                   </div>
@@ -1033,15 +1058,15 @@
                         </div>
                         <a href="javascript:void(0);" class="btn btn-default" id="edit_comment">Edit</a>
                         <a href="javascript:void(0);" class="btn btn-default" id="save_comment">Save</a>
-                    </form>                    
+                    </form>
                   </div>
                 </div>
               </div> -->
 
-             
+
               <div class="clearfix"></div>
             </div> <!--/tab-title-->
-          </div> <!--/tab12-->          
+          </div> <!--/tab12-->
 
 
 				</div> <!--/tab-content-->

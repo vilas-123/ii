@@ -36,7 +36,7 @@ from socketIO_client import SocketIO
 from helper.getCountryLatLong import addCountryLatLong
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from ppt.tcsppt import GenPPT
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class TataChatProcessor(object):
 

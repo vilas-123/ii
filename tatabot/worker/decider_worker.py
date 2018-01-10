@@ -7,7 +7,7 @@ import time
 import random
 import MySQLdb
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 import os
 from bs4 import BeautifulSoup
 from telegram_alarm.telegram_alarm import TelegramAlarm

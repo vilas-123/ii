@@ -20,7 +20,7 @@ from copy import deepcopy
 import base64
 from pymongo import MongoClient
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Finalizer(object):
 

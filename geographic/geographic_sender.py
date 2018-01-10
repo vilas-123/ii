@@ -10,7 +10,7 @@ from helper.country_abbr import nameChanger
 from helper.getCountryLatLong import addCountryLatLong
 # from geographic.bing_api import SearchBing
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 import redis
 import gearman
 import re
@@ -45,7 +45,7 @@ class GeographicSender(object):
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.worker_names["geographic_sender"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def geographicSender (self, gjob, gdata):
         data_dict = json.loads(gdata.data)
         # copy paste emit logic
@@ -129,11 +129,11 @@ class GeographicSender(object):
         except Exception as e:
             print "Exception in geo sender", e
             self.telegramAlert(e)
-        
-        # print json.dumps(old_geo) 
+
+        # print json.dumps(old_geo)
         source_link_list = old_geo.get('source_link',[])
         if source_link_list : old_geo['source_link'] = [SourceLink(link) for link in source_link_list]
-        
+
         if any(data_changed): update_flag = True
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
                 data_changed = [ True ]

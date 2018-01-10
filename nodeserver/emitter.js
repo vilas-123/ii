@@ -92,7 +92,7 @@ function emitToDevice(id, data, event_name){
 
   if (data && event_name) {
 
-    io.to("device"+id).emit(event_name, data);
+    io_redis.to("device"+id).emit(event_name, data);
 
   }
 
@@ -107,7 +107,7 @@ io.sockets.on("connection", function(socket) {
     // });
 
     socket.on("response_decider", function(data){
-        console.log("received response from response_decider1111",data);
+        //console.log("received response from response_decider1111",data);
         //return;
         sid = data.sessionId;
 
@@ -157,6 +157,219 @@ io.sockets.on("connection", function(socket) {
 
 
     });
+
+
+    // send call to merge ppts
+     socket.on("download_merged_ppt", function(data) {
+       if (!common.isEmpty(data)) {
+          emitToAllSockets(null, data.user_id, "normal", data, "download_selected_ppt_bot");
+       }
+     });
+
+     /*
+     * this event added for update log (answer) information from bot
+     */
+     socket.on("update_answer_bot", function(data){
+         // console.log("received response from response_decider" + data);
+         if (!common.isEmpty(data)) {
+           common.updateAnswerLog(data, getStore);
+         }
+
+     });
+
+     /*
+     * this event added for update quary information from bot
+     */
+     socket.on("update_query_bot", function(data){
+         // console.log("received response from response_decider" + data);
+         if (!common.isEmpty(data)) {
+           common.updateQuaryBot(data, getStore);
+         }
+
+     });
+
+    /*
+    * this event added for set context on bot page
+    */
+     socket.on("contexts_name_to_ui_processor", function(redis_data, session_id){
+         emitToAllSockets(session_id, redis_data.query_details.user_id, 'normal', {redis_data:redis_data, session_id:session_id}, "contexts_name_to_ui");
+     });
+
+     /*
+     * this event added for send data from all tabs to bot responder
+     */
+     socket.on("platform_tab_data_bot", function(data){
+         //  console.log("platform_tab_data_bot",data);
+         dataToSend = JSON.stringify(data);
+         gearman_client.submitJob(responder, dataToSend, background=true);
+
+     });
+     /*
+     * this event added for send data overveiw tab on platform
+     */
+     socket.on('tata_overview', function(overview_data){
+        //  console.log("\n\noverview_data", overview_data)
+         var socket_id = overview_data.sId
+         delete overview_data.sId
+         io_redis.to(socket_id).emit("tata_overview_to_ui", overview_data);
+
+     });
+     /*
+     * this event added for send data geographic tab on platform
+     */
+     socket.on('tata_geographic_presence', function(geographic_data){
+         // console.log("\n\t geographic_data", geographic_data);
+         socket_id = geographic_data.sId
+         delete geographic_data.sId
+         io_redis.to(socket_id).emit("tata_geographic_presence_to_ui", geographic_data);
+     });
+
+     /*
+     * this event added for send data finance tab on platform
+     */
+     socket.on('tata_finance', function(finance_data){
+         //console.log("\n\t tata_finance", finance_data);
+         socket_id = finance_data.sId
+         delete finance_data.sId
+         io_redis.to(socket_id).emit("tata_finance_to_ui", finance_data);
+     });
+     /*
+     * this event added for send data people profile page
+     */
+     socket.on('tata_profile', function(data){
+         // console.log("\n\t profile", data);
+         socket_id = data.sId;
+         delete data.sId;
+         io_redis.to(socket_id).emit("tata_profile_socket_to_ui", data);
+         console.log("got socket call to download person ppt..");
+         if (data && data.profile_data && data.profile_data.name) {
+             // console.log(data.profile_data);
+             //MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+             MongoClient.connect("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@localhost:27017/tata_company_data?authSource=users_db", function (err, db) {
+                 db.collection('person_ppt', function (err, collection) {
+                     var name_value = data.profile_data.name.replace(/[^A-Za-z0-9]/g,"");
+                     var company_value = data.profile_data.company.replace(/[^A-Za-z0-9]/g,"");
+                     // console.log(name_value, company_value);
+                     collection.find({name:name_value, company:company_value}).toArray(function(err, items) {
+                         if(err) throw err;
+                         // console.log(items);
+                         if (items[0] !== undefined){
+                             my_link = items[0].link.replace("web/","");
+                             io_redis.to(socket_id).emit("tata_download_link_to_ui",items[0].link);
+                         }
+                     });
+                 });
+             });
+         }
+
+
+     });
+
+     /*
+     * this event added for send data people tab on platform
+     */
+     socket.on('tata_people', function(people_data){
+         // console.log("\n\t tata_people", people_data);
+        if (people_data) {
+         people_data = JSON.parse(people_data);
+         socket_id = people_data.sId
+         delete people_data.sId
+         io_redis.to(socket_id).emit("tata_people_to_ui", JSON.stringify(people_data));
+        }
+     });
+     /*
+     * this event added for send data ppt on platform
+     */
+     socket.on('tata_ppt', function(data){
+         // console.log("\n\t path", data.path);
+         socket_id = data.sId;
+         io_redis.to(socket_id).emit("tata_download_link_to_ui", {"link_str":data.path});
+     });
+
+     /*
+     * this event added for send data ppt on bot
+     */
+     socket.on("ppt_created",function(valz){
+         jsonContent = JSON.parse(valz);
+         socket_id = jsonContent.socket_id;
+         // console.log("received ppt link", socket_id);
+         io_redis.to(socket_id).emit('resp_message_bot', jsonContent);
+    });
+
+    /*
+    * this event added for send data strategy on platform
+    */
+    socket.on('tata_strategy', function(strategy_data){
+        //console.log("\n\t tata_people", strategy_data);
+        socket_id = strategy_data.sId
+        delete strategy_data.sId
+        io_redis.to(socket_id).emit("tata_strategy_to_ui", strategy_data);
+    });
+    /*
+    * this event added for send data swot platform
+    */
+    socket.on('tata_swot', function(swot_data){
+        //console.log("\n\t tata_swot", swot_data)
+        socket_id = swot_data.sId
+        delete swot_data.sId
+        io_redis.to(socket_id).emit("tata_swot_to_ui", swot_data);
+    });
+    /*
+    * this event added for send data vendor on platform
+    */
+    socket.on('tata_vendor_data_to_node', function(data){
+
+        socket_id = data.sId;
+        io_redis.to(socket_id).emit("tata_vendor_data_to_ui", data);
+    });
+    /*
+    * this event added for send data client relation on platform
+    */
+    socket.on('tata_client_relation_socket', function(client_relation_data){
+        // console.log("\n\t client_relation_data", client_relation_data);
+        socket_id = client_relation_data.sId
+        delete client_relation_data.sId
+        io_redis.to(socket_id).emit("tata_client_relation_socket_to_ui", client_relation_data);
+    });
+
+    /*
+    * this event added for send data ict on platform
+    */
+    socket.on('tata_ict', function(ict_data){
+
+        socket_id = ict_data.sId;
+        delete ict_data.sId;
+        io_redis.to(socket_id).emit("tata_ict_to_ui", ict_data);
+    });
+    /*
+    * this event added for send data recent on platform
+    */
+    socket.on('tata_recent_development', function(recent_development_data){
+        //console.log("\n\t tata_recent_development", recent_development_data);
+        socket_id = recent_development_data.sId
+        delete recent_development_data.sId
+        io_redis.to(socket_id).emit("tata_recent_development_data_to_ui", recent_development_data);
+    });
+    /*
+    * this event added for send data resp company
+    */
+    socket.on("platform_return_data", function(data){
+
+          var socket_id = data.sessionId;
+          if (!data.select_req) {
+              io_redis.to(socket_id).emit('resp_company', data.returnvalue)
+          }
+      });
+      /*
+      * this event added for send data default company
+      */
+      socket.on('set_default_company', function(data){
+          var socket_id = data.socket_id;
+          // console.log("========>",data)
+          delete data.socket_id
+          io_redis.to(socket_id).emit("set_company_platform", data);
+      });
+
 });
 // setInterval(function(){
 //   console.log("---------");

@@ -65,14 +65,14 @@ class RecentAccumulator(object):
             self.gm_client.submit_job(str(self.worker_names["research_finance_sender"]), json.dumps(data_dict), background= True)
             print ":::------------------>>>"
 
-        self.redis_obj.setex("tata_recent", self.ttl, json.dumps(redis_data))
+        self.redis_obj.setex("tata_research_finance", self.ttl, json.dumps(redis_data))
 
         return json.dumps({})
 
     def getRedisData(self, key_in_redis):
         redis_data = {}
-        if self.redis_obj.exists("tata_research"):
-            redis_data = json.loads(self.redis_obj.get("tata_research"))
+        if self.redis_obj.exists("tata_research_finance"):
+            redis_data = json.loads(self.redis_obj.get("tata_research_finance"))
 
         return redis_data
 

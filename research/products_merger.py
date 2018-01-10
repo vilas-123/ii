@@ -55,13 +55,17 @@ class ProductsMerger(object):
             if len(filtered_keyz_list) == 1:
                 filtered_key = filtered_keyz_list[0].split("@#@")[0]
                 new_products_json[filtered_key], replica_json[filtered_key] = {}, {}
-                replica_json[filtered_key].update(count_dict)
-                replica_json[filtered_key]["source_name"] = key_to_send.split("_")[0]
+                replica_json.update(count_dict)
+                replica_json["source_name"] = key_to_send.split("_")[0]
                 new_products_json[filtered_key] = products_json[filtered_keyz_list[0]]
                 new_products_json["source_name"] = key_to_send.split("_")[0]
                 new_products_json["source_specifier"] = key_to_send.split("_")[0] + "_products"
-                replica_json[filtered_key]["source_link"] = products_json["source_link"][0]
+                replica_json["source_link"] = products_json["source_link"][0]
                 replica_json["tab_name"] = "research"
+                # replica_json[filtered_key].update(count_dict)
+                # replica_json[filtered_key]["source_name"] = key_to_send.split("_")[0]
+                # replica_json[filtered_key]["source_link"] = products_json["source_link"][0]
+                # replica_json[filtered_key]["tab_name"] = "research"
         except Exception as e:
             print e
         return new_products_json, replica_json

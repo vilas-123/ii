@@ -21,7 +21,7 @@ from research.finance_merger import FinanceMerger
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 
-class RecentDevSender(object):
+class ResearchFinanceSender(object):
 
     def __init__(self):
         with open("./web/config.json") as filename:
@@ -437,4 +437,4 @@ class RecentDevSender(object):
 
 if __name__ == '__main__':
 
-    RecentDevSender().gm_worker.work()
+    ResearchFinanceSender().gm_worker.work()

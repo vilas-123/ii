@@ -6,7 +6,7 @@ import traceback
 import gearman
 import redis
 
-class RecentAccumulator(object):
+class ResearchProductAccumulator(object):
 
     def __init__(self):
         with open("./web/config.json") as filename:
@@ -80,4 +80,4 @@ class RecentAccumulator(object):
 
 
 if __name__ == '__main__':
-    RecentAccumulator().gm_worker.work()
+    ResearchProductAccumulator().gm_worker.work()

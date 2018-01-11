@@ -15,6 +15,7 @@ from tatabot.helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
 from tatabot.helper.get_feature import financeFeature, personQueries, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures,vendorFeature
 from tatabot.extract_person_name.get_person import PersonFinder
+from tatabot.worker.common_scripts import CommonScripts
 from tatabot.get_proxy import GetProxyClass
 from socketIO_client import SocketIO
 from tatabot.light_api.call_light_api import CallLightAPI
@@ -34,6 +35,7 @@ class BotResponder(object):
 		self.light_api_obj = CallLightAPI()
 		self.debug = 1
 		self.proactive_obj = SuggestQuest()
+		self.common_scripts = CommonScripts()
 		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
 		self.callFeatureFunc = {"strategy" : strategyFeature,
 								"finance": financeFeature,
@@ -128,6 +130,8 @@ class BotResponder(object):
 				if not response_text == "DONT_SEND_TO_DECIDER":
 					query_details["response_text"] = response_text
 					query_details["classifier"] = tab_name
+					if query_details["classifier"] == "recent_development":
+						redis_data, query_details = self.common_scripts.askNewsletterSub(redis_data, query_details, query_details["user_id"])
 					# print json.dumps(query_details, indent=4)
 					print "Response: ", response_text
 					print "Submitting background job to decider.."

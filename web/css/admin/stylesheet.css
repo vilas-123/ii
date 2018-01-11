@@ -215,7 +215,7 @@ button {outline: 0px!important;}
 #displayBord , #displayBord2 {display: none;}
 
 /***** table column width defined******/
-table tr td {overflow: hidden; text-overflow: ellipsis; word-break: normal;}
+table tr td {overflow: hidden; text-overflow: ellipsis; /*word-break: normal;*/ word-break: break-word;}
 /*#feedback_table tr td:nth-child(1){
     width:60%;
 }

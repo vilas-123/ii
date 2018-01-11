@@ -171,7 +171,7 @@ function create_sharepoint_list(data){
         html += data[row][1];
         html += '<br/><a href="'+data[row][2]+'" download class="doc_download"><i class="fa fa-download" aria-hidden="true"></i></a>'
        // html += '<div class="like-btn1" style="float:right; padding: 5px;"><a href="" class="up-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></li>';
-	html += '</li>';  
+	html += '</li>';
   }
 
     $('#sharepoint_doc_list').html(html);
@@ -537,7 +537,7 @@ $(document).on('click','.like-btn1 a',function(e){
         var like_class = $(this).prop('class');
 
         $('.modal-title').attr('modal-type', "sharepoint_feedback");
-  
+
         if(like_class == 'up-btn'){
             $('#feedback_text').attr('data-choice',1);
         } else {
@@ -659,7 +659,7 @@ $(document).on('click','.like-btn1 a',function(e){
                 var choice = $('#feedback_text').attr('data-choice');
                 // data["company_name"] = company;
                 var sec_con = sec.trim().replace(' ','_');
-                var  list = ["company_overview","swot", "ict", "financial_overview", "strategy", "key_people", "recent_development", "geographical_presence", "vendor"];
+                var  list = ["company_overview","swot", "ict", "financial_overview", "strategy", "key_people", "recent_development", "geographical_presence", "vendor", "research"];
                 // this is used for new feedback changes
                 if (list.indexOf(sec_con) !== -1) {
                       if (type) {
@@ -1096,6 +1096,9 @@ function getData(sec, key){
       case "vendor":
           return getAll.getDataForVendor(sec, key);
       break;
+      case "research":
+          return getAll.getDataForResearch(sec, key);
+      break;
       default:
 
     }
@@ -1300,6 +1303,27 @@ var getAll = {
       if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data)) {
            if (checkObject(data.replica.company_data[key])) {
                 tmp_data_to_send[key] = data.replica.company_data[key];
+                data_to_send["company_name"] = data.company_name;
+                data_to_send["company_id"] = data.company_id;
+                data_to_send[sec] = tmp_data_to_send;
+           }
+      }
+      return data_to_send;
+    },
+    getDataForResearch: function(sec, key){
+      var data = {}
+      data = localStorage.getItem(key);
+      if(data) {
+          data = JSON.parse(data);
+      } else {
+        return data;
+      }
+      var data_to_send = {};
+      var tmp_data_to_send = {};
+      //var key_added = key.split("_");
+      if (checkObject(data) && checkObject(data.replica) && checkObject(data.replica.company_data)) {
+           if (checkObject(data.replica.company_data)) {
+                tmp_data_to_send[key] = data.replica.company_data;
                 data_to_send["company_name"] = data.company_name;
                 data_to_send["company_id"] = data.company_id;
                 data_to_send[sec] = tmp_data_to_send;

@@ -8,6 +8,7 @@ from gearman import GearmanClient
 from nltk import word_tokenize, pos_tag
 from nltk.corpus import stopwords
 import itertools
+from tatabot.worker import newsletter_store
 
 class CommonScripts(object):
 
@@ -198,6 +199,15 @@ class CommonScripts(object):
         stop_on = set(stopwords.words('english'))
         if filter(lambda word: word not in stop_on,word_tokenize(query.lower())):flag = False
         return flag
+
+    def askNewsletterSub(self, redis_data, response, user_id):
+        subscription_data = newsletter_store.getUserDetails(user_id)
+        option = "Subscribe to newsletter"
+        button = '''<input class= 'company_list' comp-data= ' '''+ option + ''' ' selection-type= 'newsletter_question' comp-name= ' ''' +str(option).title() + ''' ' type="button" value = ' ''' +option+ ''' ' />'''
+        if redis_data['company_dict'] and redis_data['company_dict'][0]["id"] not in subscription_data["subscribed_company_ids"]:
+            response["response_text"] = response["response_text"] + "<br>"  + button
+            redis_data["newsletter_subscription"] = "ask_subscription"
+        return redis_data, response
 
 if __name__ == '__main__':
     obj = CommonScripts()

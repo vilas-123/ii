@@ -129,6 +129,15 @@ $(document).ready(function(){
       clearBtn: true
   });
 
+  // socket.on("latestUser",function(data){
+  //     if(data.id && data.userName){
+  //       var latest_user_html = '<li class="list-group-item" data-userid="'+data.id+'"><span class="profileThumWrp"><span class="profileThum"><span class="status online"></span></span></span><span class="profileNameWrp">'+data.userName+'</span><span class="clearfix"></span></li>';        
+
+  //       //$('#chatUserList ul').
+  //       $('#chatUserList ul').prepend(latest_user_html);
+  //     }
+  // });  
+
 
 
   // $('.pg-div').twbsPagination({

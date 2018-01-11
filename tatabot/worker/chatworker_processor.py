@@ -32,6 +32,7 @@ from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker.common_scripts import CommonScripts
+from tatabot.worker import newsletter_store
 from socketIO_client import SocketIO
 from helper.getCountryLatLong import addCountryLatLong
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
@@ -72,7 +73,6 @@ class TataChatProcessor(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
         self.gm_worker.register_task(str(self.worker_name_config["chatworker_bot_processor"]), self.processorMain)
         self.cache_obj = PlatfromCacheDb()
-
         self.req_obj_discover = pickle.dumps("")
         self.req_obj_iv = pickle.dumps("")
         self.req_obj_kable = pickle.dumps("")
@@ -270,6 +270,9 @@ class TataChatProcessor(object):
                             response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
                             person_name = redis_data["person_name"]
 
+            if redis_data["classifier_label"] == "recent_development" and response["response_text"] != self.no_response:
+                redis_data, response = self.common_scripts.askNewsletterSub(redis_data, response, user_id)
+
             if redis_data["asked_company"] and redis_data["company_suggestion_asked"]:
                 user_query = redis_data["query_context"]
                 query_id = redis_data["query_context_id"]
@@ -449,6 +452,7 @@ class TataChatProcessor(object):
         comp_data = redis_data["company_dict"]
         company_id = ""
         addition_needs = {"channel" : data_to_send["channel"]}
+        redis_data["classifier_label"] = classifier_label
         if comp_data: company_id = comp_data[0]["id"]
 
         platform_cache = self.cache_obj.getTabData(classifier_label, company_id)

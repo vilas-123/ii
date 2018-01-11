@@ -5,6 +5,7 @@ import json
 from pymongo import MongoClient
 import traceback
 import time
+import datetime
 import pathos.pools as pp
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
@@ -18,6 +19,8 @@ class BloombergCrawl(object):
             "company_news": self.companyNews,
             "press_releases": self.pressReleases
         }
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
         self.telegram_alarm = TelegramAlarm()
         
     def telegramAlert(self,error):
@@ -133,6 +136,9 @@ class BloombergCrawl(object):
                     news_dict['link'] = value['url']
                 if 'publishedAt' in value and value['publishedAt']: 
                     news_dict['date'] = value['publishedAt']
+                    nyear = news_dict['date']
+                    if "ago" in nyear or "am" in nyear or "pm" in nyear:
+                        now = datetime.datetime.now()
                 if 'tickers' in value and value['tickers']: 
                     news_dict['tickers'] = value['tickers']
                 if news_dict['headline']:
@@ -167,6 +173,7 @@ class BloombergCrawl(object):
                     news_dict['link'] = value['url']
                 if 'publishedAt' in value and value['publishedAt']: 
                     news_dict['date'] = value['publishedAt']
+                    
                 if news_dict['headline']:
                     press_releases.append(news_dict)
         headlines = list(set([value['headline'].lower() for value in press_releases]))
@@ -221,6 +228,7 @@ class BloombergCrawl(object):
     def run(self, company_name, ticker='G',country_code='US', type = "company_news"):
         
         ctype = type
+        print "call for : ", ctype
         return_value = []
         
         if ctype in ["company_overview", "all"]:
@@ -229,6 +237,7 @@ class BloombergCrawl(object):
         start_time = time.time()
         print "ticker : ",ticker
         print "attempting to get from bloomberg"
+        
         try:
             ticker = ticker.upper()
             country_code = country_code.upper()
@@ -283,7 +292,6 @@ class BloombergCrawl(object):
         except Exception as e:
             print "Error in bloomberg main worker ", traceback.format_exc()
             self.telegramAlert(e)
-            
         return return_value
         
 if __name__ == '__main__':

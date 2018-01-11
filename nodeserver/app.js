@@ -5,6 +5,8 @@ var moment = require('moment');
 var db_lib = require('./lib/db_lib');
 var common = require('./lib/common');
 var app = express();
+var auto_req = require('request');
+var auto_re = /[\s]?[^a-zA-Z0-9]?[^a-zA-Z0-9]+/g;
 var cryo = require('cryo');
 var session = require('express-session');
 var bodyParser = require('body-parser');
@@ -66,7 +68,6 @@ else{
 }
 
 // add all middlewares
-
 
 
 var secret  = "tata";
@@ -312,7 +313,6 @@ function sendCallSyncAccessToken(accessToken, refreshToken, email, err){
       query_obj["error"] = "accessToken Not Found.";
   }
   var dataToSend = JSON.stringify(query_obj);
-
 
   var job = gearman_client.submitJob('tcs_calendar', dataToSend, background = true);
 
@@ -708,6 +708,20 @@ app.post('/auth/openid/return',
 
 
         });
+		
+
+/*
+* added for redirect to platform page with auth
+*/
+app.get('/loadhtml',  function(req,res){
+
+     var filehtml = req.query.filehtml;
+	 if(filehtml){
+		res.render("tmp/"+filehtml, {});
+	 }
+
+});
+		
 
 /*
 * added for redirect to platform page with auth
@@ -861,6 +875,57 @@ app.get('/chats/:id?', function(req, res) {
     } else{
       res.redirect("/admin");
     }
+});
+
+
+// for auto suggestions
+
+function autocomplete(query, cb){
+    query = auto_re[Symbol.replace](query, ' ');
+    console.log(query);
+    var suggestions = [];
+    auto_req('http://localhost:8983/solr/companies/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=company_name_str+asc&wt=json', function (error, status,response ) {
+        if(error) {
+          return cb(error, null);
+        }
+        if (!error && status.statusCode == 200) {
+            response = JSON.parse(response);
+            if ((response.hasOwnProperty("response")) && (response["response"].hasOwnProperty("numFound")) && (response["response"]["numFound"] >0)){
+                for (comp in response["response"]["docs"]){
+                    suggestions[comp] = response["response"]["docs"][comp]["company_name"];
+                }
+                console.log("|||---YES---->>>" ,suggestions);
+                cb(null,suggestions);
+            }else{
+          console.log("|||---NO----->>>" ,suggestions);
+          cb(null,suggestions);
+         }   
+         }else{
+          console.log("|||---NO----->>>" ,suggestions);
+          cb(null,suggestions);
+         }
+    });
+}
+
+
+app.get('/autocomplete', function(req, res) {
+ console.log(req.query);
+    if (req.query.query) {
+     autocomplete(req.query.query, function(err, data){
+        if(err){
+          console.log("error in get query suggestions");
+          res.send([]);
+         } else {
+            if(data) {
+              res.send(JSON.stringify(data));
+            } else {
+               res.send(JSON.stringify([]));
+            }
+         }      
+      });
+    }
+
+   
 });
 
 /*
@@ -1164,6 +1229,13 @@ socket.on("connected", function(data) {
 
       });
   });
+
+
+  //platform research comment
+  socket.on("search_comment", function(data){
+    
+  });
+
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';
@@ -2370,6 +2442,14 @@ socket.on("connected", function(data) {
      }
  });
 
+ socket.on('company_details_accenture', function(dataToNode){
+   if (dataToNode) {
+	  dataToNode = JSON.parse(dataToNode)
+     var socket_id = dataToNode.sId;
+      io.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+   }
+ });
+ 
  socket.on('platform_sharepont', function(dataToNode){
    if (dataToNode && dataToNode.data) {
      var socket_id = dataToNode.sId;
@@ -2377,6 +2457,15 @@ socket.on("connected", function(data) {
    }
 
  });
+
+  socket.on('display_help', function(data){
+   if (data.help_flag) {  
+   emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, data, "help_show"); 
+   }
+
+ });
+
+
 });
 });
 

@@ -9,6 +9,7 @@ import json
 from time import sleep
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from common.mongo_get_store import MongoGetStore
+import traceback
 
 class DataCollector(object):
     
@@ -60,7 +61,6 @@ class DataCollector(object):
                     data_dict = self.kableCollector(data_to_send)
                     try:
                         self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_dict), background= True)
-                        sleep(1)
                     except Exception as er1:
                         print "Exception in calling recent development", er1
 
@@ -86,6 +86,12 @@ class DataCollector(object):
         company_id = ""
         crawl_status = True
         company_dict = data_dict["company_data"]
+        headers =  {
+                    "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",                    # "Connection":"keep-alive",
+                    "Content-Type":	"application/x-www-form-urlencoded",
+                    "User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
+                    "X-Requested-With":"XMLHttpRequest"
+                    }
         if company_dict:
             company_id = data_dict["company_data"][0]["id"]
             srcs_col_dict = {"sources":["tata_recent_development_collection"],"company_id" : company_id}
@@ -99,14 +105,17 @@ class DataCollector(object):
                 kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])
                 
                 try:
-                    resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
+                    resp = req_obj_kable.get(summary_link, headers = headers,proxies = self.proxy_dict, timeout=15)
                     if resp:
                         summary_dict = resp.json()
+                        # print summary_dict.keys()
+                    else:
+                        print "data not found on Kable !!!"
                 except Exception as e:
-                    print "Exception in kable extraction : : ", e
+                    print "Exception in kable extraction : : ", traceback.format.exc()
                                 
             except Exception as e:
-                print " Error : : ", e
+                print " Error : : ", traceback.format_exc()
         
         data_dict["summary_link"] = summary_link
         data_dict["kable_source"] = kable_source

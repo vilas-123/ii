@@ -97,7 +97,7 @@ class PbReader():
         if "text" in resp[k] and resp[k]["text"]:
             plyBook = "<br><b>"+k.upper()+"&nbsp;:</b><br>"+self.htmlGen(resp[k]["text"],prod_name)
         if "suggestions" in resp[k] and resp[k]["suggestions"]:
-            pBSuggest = "<b>Have Some Suggestions From The "+ prod_name.title() +" Playbook : </b><br>" + self.htmlGen(resp[k]["suggestions"],prod_name)
+            pBSuggest = "<b>Have Some Suggestions From "+ prod_name.title() +" :</b><br>" + self.htmlGen(resp[k]["suggestions"],prod_name)
         if plyBook and "prefix" in resp[k] and resp[k]["prefix"]:
             prefix = resp[k]["prefix"] + "<br>" 
         return prefix,plyBook,pBSuggest        

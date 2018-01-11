@@ -23,7 +23,7 @@ from people.twitter import Twitter
 from people.get_twitter import TwitterSearch
 from common.mongo_get_store import MongoGetStore
 from ppt.profile_ppt import PersonProfile
-from ppt.tcsppt import GenPPT()
+from ppt.tcsppt import GenPPT
 from common.get_proxy import GetProxyClass
 from pyvirtualdisplay import Display
 from bs4 import BeautifulSoup

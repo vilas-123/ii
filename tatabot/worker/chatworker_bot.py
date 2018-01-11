@@ -144,6 +144,10 @@ class TataChatClass(object):
                 redis_data["proactive_selected"] = []
             if "asked_city_comp_question" not in redis_data:
                 redis_data["asked_city_comp_question"] = False
+            if "product_name" not in redis_data:
+                redis_data["product_name"] = ""
+            if "product_proactive_questions" not in redis_data:
+                redis_data["product_proactive_questions"] = []
             call_crore_extraction = False
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             print "Session id: ", session_id
@@ -157,7 +161,10 @@ class TataChatClass(object):
 
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
-            if json_data["selection_type"] == "proactive_question":
+            if json_data["selection_type"] == "product_question":
+                redis_data["product_proactive_questions"].append(user_query.strip().lower())
+                user_query = "@product " + user_query.strip()
+            elif json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
                 if user_query in redis_data["proactive_questions"]:

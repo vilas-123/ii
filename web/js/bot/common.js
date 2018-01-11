@@ -717,7 +717,12 @@ function createDescription(table_json){
 }
 
 
-
+function createProductResponse(keypeople){
+    console.log("++++product" , keypeople);
+    $('.right_sec').show();
+    $('.keyPeople_wrapper').show();
+    $('.keyPeople_wrapper').html(keypeople);
+}
 
 function createKeyPeople(keypeople){
     console.log("++++keyPeoplDate" , keypeople);
@@ -814,6 +819,10 @@ function dataParser(data){
       case "geography":
           setGeograph(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
       break;
+     
+      case "product":
+          setProductResponse(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
+      break;
 
     default:
 
@@ -905,6 +914,15 @@ function setKeyPeople(outer_keys, inner_keys, data){
     if (checkObject(data) && data.key_people_html_response){
       console.log("keyyyyyyyyyy");
         createKeyPeople(data.key_people_html_response);
+    }
+}
+
+
+function setProductResponse(outer_keys, inner_keys, data){
+  //console.log("++++setProductResponse" , data);
+    if (checkObject(data) && data.product_html_response){
+      console.log("product...");
+        createProductResponse(data.product_html_response);
     }
 }
 

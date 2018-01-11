@@ -74,7 +74,7 @@ class FinanceAccumulator(object):
             data_dict["source_data"] = {
                 "kable": self.all_calls_data[unique_id].get("kable",{}),
                 "yahoo" : self.all_calls_data[unique_id].get("yahoo",{}),
-                "pivotal" : self.all_calls_data[unique_id].get("yahoo",{})
+                "pivotal" : self.all_calls_data[unique_id].get("pivotal",{})
             }
             self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
             print "::::----ON ERROR-------->>"

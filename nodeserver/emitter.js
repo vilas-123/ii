@@ -370,6 +370,17 @@ io.sockets.on("connection", function(socket) {
           io_redis.to(socket_id).emit("set_company_platform", data);
       });
 
+      /*
+      * this event added for send data sharepoint to platform
+      */
+      socket.on('platform_sharepont', function(dataToNode){
+        if (dataToNode && dataToNode.data) {
+          var socket_id = dataToNode.sId;
+           io_redis.to(socket_id).emit("tata_sharepoint_to_platform",dataToNode);
+        }
+
+      });
+
 });
 // setInterval(function(){
 //   console.log("---------");

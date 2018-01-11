@@ -180,9 +180,11 @@ class Decider():
             send_answer_flag = False
             append_light_resp = random.choice(self.light_append)
             meanwhile_resp = random.choice(self.light_meanwhile)
-
-            append_sharepoint_resp = random.choice( self.sharepoint_append )
-            meanwhile_resp_sharepoint = random.choice( self.sharepoint_meanwhile)
+            
+            append_sharepoint_resp=meanwhile_resp_sharepoint = ""
+            if channel not in ["product"] :
+                append_sharepoint_resp = random.choice( self.sharepoint_append )
+                meanwhile_resp_sharepoint = random.choice( self.sharepoint_meanwhile)
             redis_data = self.storeRedisData(unique_id, channel, data_dict)
 
             if company_name and ("company_name" not in redis_data) : redis_data["company_name"] = company_name.lower()
@@ -199,7 +201,6 @@ class Decider():
                 # "timestamp" : timestamp,
                 "channel" : channel
             }
-
             # print json.dumps(log_data, indent=4)
             fetch_query = "SELECT id FROM queryDb WHERE channel = 'bot' and userId = " + str(user_id) + " Order by id DESC LIMIT 1"
             self.cursor.execute(fetch_query)

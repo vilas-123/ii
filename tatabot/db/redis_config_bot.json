@@ -34,6 +34,8 @@
     "proactive_questions" : {},
     "selection_type" : "",
     "proactive_selected":[],
+    "product_name":"",
+    "product_proactive_questions":[],
     "classifier_label":"",
     "newsletter_subscription": false
 

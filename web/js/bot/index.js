@@ -8,8 +8,9 @@ var title_page = '';
 var title_header = '';
 var button_list = false;
 var bot_id_name = "";
-var show_comp_name = ""
-var show_person_name = ""
+var show_comp_name = "";
+var show_person_name = "";
+var show_product_name = "";
 var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><!--<img src="images/bot/icon1.png">--></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
@@ -1432,8 +1433,9 @@ $(document).ready(function () {
     }
     console.log("====>", redis_obj)
     if(redis_obj){
-      var company_name = redis_obj.company_name
+    var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
+    var product_name = redis_obj.product_name
     logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
@@ -1472,6 +1474,16 @@ $(document).ready(function () {
         }
 
     }
+    
+    if (product_name !== show_product_name) {
+        show_product_name = product_name
+        $("#prdct_btn_out").remove();
+        if (product_name) {
+
+            $(".filter-wrap").append('<div class="btn-flat2" id="prdct_btn_out" ><span>'+product_name+'</span><span  id="product_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
+        }
+
+    }    
 
     console.log("\n contexts_name_to_ui part over ");
     }
@@ -1517,6 +1529,15 @@ $(document).ready(function () {
         removeName(val, "person_name");
         $('.logo_middle1 , .logo_left').html('');
   });
+  
+  
+  $(document).on('click','#product_btn_inner', function(){
+        var val = $(this).attr('data-value');
+        $("#prdct_btn_out").remove();
+        show_product_name = "";
+        removeName(val, "product_name");
+        $('.logo_middle1 , .logo_left').html('');
+  });  
 
   $('.dwnld-btn').on('click',function(e){
 

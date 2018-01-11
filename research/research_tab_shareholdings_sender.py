@@ -18,7 +18,7 @@ from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from research.shareholding_merger import ShareHoldingMerger
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
 class RecentDevSender(object):
@@ -53,7 +53,7 @@ class RecentDevSender(object):
     def recentDevSender(self, gjob, gdata):
         try:
             print "called research"
-            # import pdb;pdb.set_trace()    
+            # import pdb;pdb.set_trace()
             # import pdb;
             # pdb.set_trace()
             data_dict = json.loads(gdata.data)
@@ -84,11 +84,11 @@ class RecentDevSender(object):
             if company_dict:
                 company_name = company_dict[0]["company_name"]
                 company_id = company_dict[0]["id"]
-            
+
             print "fresh_data_keys", fresh_data_keys
 
             try:
-                
+
                 if not data_dict["platform_redis_data"]:
 
                     crawled_timestamp_dict, recent_json = self.getCrawledTimestamp(recent_json, crawled_timestamp_dict)

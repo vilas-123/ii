@@ -381,6 +381,17 @@ io.sockets.on("connection", function(socket) {
 
       });
 
+      /*
+      * this event added for send data research tab to platform
+      */
+      socket.on('company_details_accenture', function(dataToNode){
+        if (dataToNode) {
+     	  dataToNode = JSON.parse(dataToNode)
+          var socket_id = dataToNode.sId;
+           io_redis.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+        }
+      });
+
 });
 // setInterval(function(){
 //   console.log("---------");

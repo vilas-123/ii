@@ -57,7 +57,10 @@ module.exports = function(connection) {
         getSession : function(session_id, cb) {
 
             var sql = 'SELECT ?? AS data FROM ?? WHERE ?? = ? LIMIT 1';
-
+            console.log("params=========",session_id);
+            if (!session_id) {
+                return 0;
+            }
             var params = [
               "data",
               "sessions",
@@ -69,13 +72,16 @@ module.exports = function(connection) {
                  if(err){
                    cb(err,null);
                  } else {
+                   if (rows) {
                      try {
-                          console.log("roowwws",rows);
+                          console.log("roowwws",JSON.parse(rows[0].data));
                           var session = rows[0] ? JSON.parse(rows[0].data) : null;
                           cb(null,session);
                      } catch (e) {
                           cb(new Error("failed to parse data"),null);
                      }
+                   }
+
 
                  }
             });

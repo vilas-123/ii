@@ -26,7 +26,7 @@ import base64
 from sklearn.feature_extraction.text import CountVectorizer
 from bigram import Grams
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Model(object):
     def __init__(self):
@@ -342,9 +342,9 @@ class LsiWmd(Helper, Model):
                     final_res.append([100, "Information is available in the below ppt", pptx, link])
                     newmatched_companies.append((data_flag, pptx, content_tag, link))
         return newmatched_companies
-    
-    
-    
+
+
+
     def organizeOnScore(self,dependencies):
         query = dependencies["query"]
         result = dependencies["result"]
@@ -357,9 +357,9 @@ class LsiWmd(Helper, Model):
         except Exception:
             print traceback.format_exc()
         return organizeResult
-    
-    
-    
+
+
+
     # def query_token(self,tokens):
     #     tokens = tokens.decode("utf-8")
     #     tokens = re.sub(r"([\w].)([\~\!\@\#\$\%\^\&\*\(\)\-\+\[\]\{\}\/\"\'\:\;])([\s\w].)", "\\1 \\2 \\3", tokens)
@@ -457,7 +457,7 @@ class LsiWmd(Helper, Model):
                 response +=  "\n\n"+ result[1][1] + "\n\n"
             if not limit : break
         return response
-    
+
     def hyperLink(self,result):
         hyper_link = ""
         try:
@@ -470,7 +470,7 @@ class LsiWmd(Helper, Model):
         except Exception:
             print traceback.format_exc()
         return hyper_link
-    
+
     def responseBOT(self,sharepoint_result,data):
         query =  data["query"]
         query_id =  str(data["query_id"])
@@ -488,7 +488,7 @@ class LsiWmd(Helper, Model):
                 response += result[1][1] + " <br><br>"
             if not limit : break
         return response
-    
+
     def responseUI(self,sharepoint_result):
         response = []
         limit = 10
@@ -538,4 +538,3 @@ if __name__ == '__main__':
     #     "query_id" : 24
     # }
     # lsi_wmd_obj.getAnswer(data)
-

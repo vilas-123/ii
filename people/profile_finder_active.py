@@ -820,7 +820,7 @@ class ProfileFinder(object):
             #if ip in ["10.0.1.4", "127.0.1.1", "10.133.215.3"]:
             if ip:
                 print "emitting to :",ip
-                socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+                socketIO = SocketIO('localhost', 9054, transports=['websocket'])
                 # socketIO = SocketIO('52.163.95.175', 8054, transports=['websocket'])
                 socketIO.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO.disconnect()

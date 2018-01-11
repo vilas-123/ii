@@ -50,8 +50,9 @@ var db_obj = {db:redis_db_name};
 var redisclient = redis.createClient(db_obj);
 var gearman_client = new Gearman(gearmanip, gearmanport);
 var io = require('socket.io').listen(ui_config.serverport);
+// var socket_client = require('socket.io-client')("http://localhost:8054");
 var redis_socket = require('socket.io-redis');
-io.adapter(redis_socket({ host: 'localhost', port: 6379 }));
+io.adapter(redis_socket({'host': 'localhost', 'port':6379}));
 
 // var OIDCStrategy = require('passport-azure-ad').OIDCStrategy;
 var AzureAdOAuth2Strategy = require('passport-azure-ad-oauth2');
@@ -155,9 +156,8 @@ function getUser(upn,cb){
           cb(null,null);
         }
     });
-
-
 }
+
 
 
 function setUser(user){
@@ -708,6 +708,20 @@ app.post('/auth/openid/return',
 
 
         });
+		
+
+/*
+* added for redirect to platform page with auth
+*/
+app.get('/loadhtml',  function(req,res){
+
+     var filehtml = req.query.filehtml;
+	 if(filehtml){
+		res.render("tmp/"+filehtml, {});
+	 }
+
+});
+		
 
 /*
 * added for redirect to platform page with auth
@@ -1039,6 +1053,8 @@ function getRefershToken(rf_token, cb){
   });
 }
 
+
+
 io.sockets.on("connection", function(socket) {
 
   // Parse the cookies
@@ -1071,7 +1087,9 @@ io.sockets.on("connection", function(socket) {
 
 
 
-
+socket.on("test_connected", function(data) {
+  console.log("here heree=============", data);
+});
 socket.on("connected", function(data) {
   console.log('socket.io connect',"user_id"+socket.request.session.user_id);
 
@@ -1094,7 +1112,7 @@ socket.on("connected", function(data) {
 });
 
   socket.on("disconnect", function() {
-    console.log('socket.io disconnect');
+    console.log('socket.io disconnect',socket.id);
     if (socket.request.session.admin_name && socket.request.session.user_id) {
         common.setOnlineUsers('admin',socket.request.session.user_id,socket.id,0,1, redisclient, function(err,data){});
     } else {
@@ -1211,6 +1229,13 @@ socket.on("connected", function(data) {
 
       });
   });
+
+
+  //platform research comment
+  socket.on("search_comment", function(data){
+    
+  });
+
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';
@@ -1531,6 +1556,7 @@ socket.on("connected", function(data) {
       });
       // to send intial msg to client bot
       socket.on("initial_msg_send", function(data){
+        console.log("test test test test");
         if (data) {
             try {
                 data.user_id = socket.request.session.user_id;
@@ -1628,7 +1654,7 @@ socket.on("connected", function(data) {
                 query_obj.flag = data.flag
             }
 
-            // console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
+            console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 
              dataToSend = JSON.stringify(query_obj);
              console.log("===call for query :",qid);
@@ -1658,7 +1684,8 @@ socket.on("connected", function(data) {
       });
 
       socket.on("response_decider", function(data){
-          //console.log("received response from response_decider",data);
+          console.log("received response from response_decider",data);
+          //return;
           sid = data.sessionId;
 
           common.getOnlineIDs('normal',redisclient, data.user_id,data.response_text, getStore, function(err, sdata){
@@ -2415,6 +2442,14 @@ socket.on("connected", function(data) {
      }
  });
 
+ socket.on('company_details_accenture', function(dataToNode){
+   if (dataToNode) {
+	  dataToNode = JSON.parse(dataToNode)
+     var socket_id = dataToNode.sId;
+      io.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+   }
+ });
+ 
  socket.on('platform_sharepont', function(dataToNode){
    if (dataToNode && dataToNode.data) {
      var socket_id = dataToNode.sId;
@@ -2422,6 +2457,15 @@ socket.on("connected", function(data) {
    }
 
  });
+
+  socket.on('display_help', function(data){
+   if (data.help_flag) {  
+   emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, data, "help_show"); 
+   }
+
+ });
+
+
 });
 });
 

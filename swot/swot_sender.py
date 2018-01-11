@@ -15,7 +15,7 @@ from common.platform_redis import PlatfromCacheDb
 from swot.swot_analyzer import SwotAnalyzer
 from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
 class SWOTSender(object):
@@ -99,10 +99,10 @@ class SWOTSender(object):
             print "Exception in swot sender", traceback.format_exc()
             self.telegramAlert(e)
 
-        # print json.dumps(old_swot)  
+        # print json.dumps(old_swot)
         source_link_list = old_swot.get('source_link',[])
         if source_link_list : old_swot['source_link'] = [SourceLink(link) for link in source_link_list]
-        
+
         if any(data_changed): update_flag = True
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:

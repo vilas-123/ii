@@ -11,7 +11,7 @@ import pickle
 from copy import deepcopy
 from ict.dataToDisplay import DisplayData
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 from common.get_proxy import GetProxyClass
 import re
 import time
@@ -170,7 +170,7 @@ class IctSender(object):
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.worker_names["ict_sender"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def main(self, job, gearman_job):
         print "working................"
         try:
@@ -232,11 +232,11 @@ class IctSender(object):
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
                 self.telegramAlert(e)
-            
-            # print json.dumps(data_Visualize_dict)    
+
+            # print json.dumps(data_Visualize_dict)
             source_link_list = data_Visualize_dict.get('source_link',[])
             if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]
-            
+
             update_flag = False
             if data_changed:
                 update_flag = data_changed[0]

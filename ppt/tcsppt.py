@@ -191,13 +191,13 @@ class GenPPT(object):
                             socket = json_data["socket_id"]
                             ppt_path = self.path + mod_company_id + "/" + str(ppt_name) + ".pptx"
                             if channel == "ui" and os.path.exists("web" + ppt_path): # emit ppt to the location - tata
-                                socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+                                socketIO = SocketIO('localhost', 9054, transports=['websocket'])
                                 socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_path, sId = socket_id))
                                 socketIO.disconnect()
                                 del socketIO
                             elif channel == "SFB" : # emit ppt to the location - tatabot
                                 print "emitting", response
-                                socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+                                socketIO = SocketIO('localhost', 9054, transports=['websocket'])
                                 if not os.path.exists("web" + ppt_path):
                                     response['response_text'] = "Unable to generate powerpoint because no data found for the company"
                                 socketIO.emit("ppt_created",json.dumps(response))

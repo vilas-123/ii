@@ -12,15 +12,15 @@ from bs4 import BeautifulSoup
 from common.mongo_get_store import MongoGetStore
 from common.platform_redis import PlatfromCacheDb
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+# socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
-class SocketConnection(object):
-    def connect(self):
-        socketIO.emit('authenticate', {'token': 'bot'})
-
-    def disconnect(self):
-        socketIO.disconnect()
+# class SocketConnection(object):
+#     def connect(self):
+#         socketIO.emit('authenticate', {'token': 'bot'})
+#
+#     def disconnect(self):
+#         socketIO.disconnect()
 
 class KeyPeople(object):
     def __init__(self):
@@ -47,9 +47,9 @@ class KeyPeople(object):
         except Exception:
             print "ERROR in createSourceWiseData\n",traceback.format_exc()
         return output
-    
+
     def getRecrawlFlagRedis(self, redis_data, source_active_dict):
-        flag = False 
+        flag = False
         try:
             if "crawled_timestamp_dict" in redis_data:
                 for source, last_crawl_time in redis_data["crawled_timestamp_dict"].iteritems():
@@ -90,7 +90,7 @@ class KeyPeople(object):
                     flag = True
                     break
         return flag
-                    
+
     def jsonCorrector(self, company_data):
         output = company_data
         try:
@@ -121,7 +121,7 @@ class KeyPeople(object):
         print "ppt_found : ",data_dict.get("ppt_found","")
         print "timestamp : ",data_dict.get("timestamp","")
         print "socket_id : ",data_dict.get("socket_id","")
-    
+
         print "company_data : ", json.dumps(data_dict["company_data"], indent = 4)
         print "*"*30
         mongo_recrawl_flag = False
@@ -133,12 +133,12 @@ class KeyPeople(object):
             socket_id = data_dict["socket_id"]
             if "company_data" in data_dict and data_dict["company_data"]:
                 company_dict = data_dict["company_data"]
-                
+
             company_id = company_dict[0]["id"]
             redis_data = self.cache_obj.getTabData("people", company_id)
-            
-            
-            
+
+
+
             if "req_obj_discover" in data_dict:
                 discover_session = pickle.loads(data_dict["req_obj_discover"])
             if "req_obj_kable" in data_dict:
@@ -147,7 +147,7 @@ class KeyPeople(object):
                 agent3_session = pickle.loads(data_dict["req_obj_agent3"])
             if "req_obj_agent3" in data_dict:
                 agent3_session = pickle.loads(data_dict["req_obj_agent3"])
-            
+
             if company_dict:
                 if "stripped_country" in company_dict[0] and company_dict[0]["stripped_country"]:
                     country_code = company_dict[0]["stripped_country"]
@@ -161,10 +161,10 @@ class KeyPeople(object):
                 #     iv_url = company_dict[0]["site_link"]["iv"]
                 if "kable" in company_dict[0]["site_link"]:
                     kable_url = company_dict[0]["site_link"]["kable"]
-                    
+
                 if "company_name" in company_dict[0]:
                     company_name = company_dict[0]["company_name"]
-                    
+
                 ppt_found_flag = data_dict.get("ppt_found", False)
                 total_calls, source_active_dict = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session ,ecotimes_session,company_name )
                 # print ">>>>>>>>>",json.dumps(source_active_dict,indent=4)
@@ -238,22 +238,22 @@ class KeyPeople(object):
                 print '*'*30
                 # mongo_recrawl_flag = self.checkRecrawlSourceActive(mongo_recrawl_flag_dict, source_active_dict)
                 # redis_recrawl_flag = self.checkRecrawlSourceActive(redis_recrawl_flag_dict, source_active_dict)
-                if redis_recrawl_flag or mongo_recrawl_flag or not db_data or (len(source_list) < total_calls): 
+                if redis_recrawl_flag or mongo_recrawl_flag or not db_data or (len(source_list) < total_calls):
                     print "submitting request to insideview"
                     self.gm_client.submit_job(str(self.worker_config["people_insideview"]), json.dumps(data_to_send), background = True)
                     if country_code == "IN":
                         print "submitting request to zauba"
                         self.gm_client.submit_job(str(self.worker_config["people_zauba"]), json.dumps(data_to_send), background = True)
-                    
+
                     if country_code and ticker:
                         print "submitting request to bloomberg"
                         self.gm_client.submit_job(str(self.worker_config["people_bloomberg"]), json.dumps(data_to_send), background = True)
-    
+
                     if discover_url and discover_session:
                         print "submitting request to discover"
                         data_to_send["session"] = pickle.dumps(discover_session)
                         self.gm_client.submit_job(str(self.worker_config["people_discover"]), json.dumps(data_to_send), background = True)
-                    
+
                     if kable_url and kable_session:
                         print "submitting request to kable"
                         data_to_send["session"] =  pickle.dumps(kable_session)
@@ -268,8 +268,8 @@ class KeyPeople(object):
                         data_to_send["session"] =  pickle.dumps(ecotimes_session)
                         self.gm_client.submit_job(str(self.worker_config["people_ecotimes"]), json.dumps(data_to_send), background = True)
                         self.gm_client.submit_job(str(self.worker_config["people_official_website"]), json.dumps(data_to_send), background = True)
-                        
-                        
+
+
         except Exception:
             print "Error in getKey People:\n", traceback.format_exc()
         return json.dumps({})
@@ -307,13 +307,12 @@ class KeyPeople(object):
             source_active_dict["people_official_website"] = True
         return counter,source_active_dict
 
-        
+
 
 if __name__ == '__main__':
     try:
-        SocketConnection().connect()
+        # SocketConnection().connect()
         KeyPeople().gm_worker.work()
     except Exception:
         print traceback.format_exc()
-        SocketConnection().disconnect()
-
+        # SocketConnection().disconnect()

@@ -29,6 +29,7 @@ from pymongo import MongoClient
 import itertools
 from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.city_comp_resolution import CityCompResolution
+from tatabot.worker import newsletter_store
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -142,12 +143,18 @@ class TataChatClass(object):
             redis_data["session_id"] = session_id
             if "proactive_selected" not in redis_data:
                 redis_data["proactive_selected"] = []
+            if "classifier_label" not in redis_data:
+                redis_data["classifier_label"] = ""
             if "asked_city_comp_question" not in redis_data:
                 redis_data["asked_city_comp_question"] = False
             if "product_name" not in redis_data:
                 redis_data["product_name"] = ""
             if "product_proactive_questions" not in redis_data:
                 redis_data["product_proactive_questions"] = []
+            if "newsletter_subscription" not in redis_data:
+                redis_data["newsletter_subscription"] = False
+            if "newsletter_data" not in redis_data:
+                redis_data["newsletter_data"] = {}
             call_crore_extraction = False
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             print "Session id: ", session_id
@@ -179,6 +186,7 @@ class TataChatClass(object):
                     if redis_data["company_dict"]:
                         redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], [], "", redis_data,{"channel":channel})
                         redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
+                    redis_data["classifier_label"] = redis_data["query_details"]["attributes"].get("json_type","")
             elif redis_data["show_not_this_company"]:
                 redis_data["show_not_this_company"] = False
                 if json_data["query"].strip().lower() == "not this company":
@@ -270,6 +278,14 @@ class TataChatClass(object):
             else:
                 call_crore_extraction = True
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
+
+            if not json_data["selection_type"] == "proactive_question" and redis_data["newsletter_subscription"]:
+                if json_data.get("flag","") == "btn":
+                    call_crore_extraction = False
+                    redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response)
+                else:
+                    redis_data["newsletter_subscription"] = ""
+                    call_crore_extraction = True
 
             get_comp_search_flag = False
             if call_crore_extraction:

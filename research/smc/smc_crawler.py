@@ -98,6 +98,9 @@ class SMCCrawler(object):
                         if fin and response_content:
                             for each in self.company_collection_key_mapper:
                                 self.company_collection_key_mapper[each](response_content, data, url, True)
+                    else:
+                        for each in self.company_collection_key_mapper:
+                            self.company_collection_key_mapper[each]("", data, "", True)
                 else:
                     for each in self.company_collection_key_mapper:
                         self.company_collection_key_mapper[each]("", data, "")

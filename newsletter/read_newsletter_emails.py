@@ -18,6 +18,7 @@ from email.MIMEMultipart import MIMEMultipart
 from email.MIMEText import MIMEText
 from email.MIMEImage import MIMEImage
 from bs4 import BeautifulSoup
+from email.parser import Parser
 
 class AutoRespondToEmail():
     def __init__(self):
@@ -30,7 +31,11 @@ class AutoRespondToEmail():
         self.password = 'ra123uwlit'
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
     
+    
+    
     def getCategorisedNews(self, html, email_date):
+        print "in getCategorisedNews"
+        # import pdb;pdb.set_trace()
         soup = BeautifulSoup(html,"lxml")
         data = soup.find_all('div',{"align":'center'})
         data = data[3:]
@@ -63,7 +68,7 @@ class AutoRespondToEmail():
                     content = p_tags[1].text
                     temp_dict = {
                         "heading" : heading,
-                        "content" : content,
+                        "text" : content,
                         "url" : url
                     }
                     if output and category:
@@ -108,9 +113,19 @@ class AutoRespondToEmail():
                     email_subject = email_message['subject']
                     email_from = email_message['from']
                     email_date = email_message['date'].lower().split(" ")
+                    check_date_str = "_" + email_date[1] + "_" + email_date[2]
                     email_date = email_date[:-1]
                     email_date = " ".join(email_date)
-                    if "TopX - Daily Newsletter" in email_subject:
+                    mail_list = []
+                    if os.path.exists("./newsletter_mails"):
+                        mail_list = os.listdir("./newsletter_mails")
+                        mail_list = [i.split("_") for i in mail_list]
+                        mail_list = ["_" + i[1] + "_" + i[2] for i in mail_list]
+                        print json.dumps(mail_list, indent = 4)
+                    print "check date >>>>>",check_date_str
+                    if "TopX - Daily Newsletter" in email_subject and check_date_str not in mail_list:
+                    # if "TopX - Daily Newsletter - 29th Dec.'17" in email_subject:
+                    
                         print "Voila !!! got the mail "
                         print 'From : ' + email_from + '\n'
                         print 'Subject : ' + email_subject + '\n'
@@ -118,7 +133,7 @@ class AutoRespondToEmail():
                         email_date = re.sub(r'\s+', ' ', email_date)
                         email_date = email_date.replace(' ', "_")
                         print 'Date : ' + email_date + '\n'
-                        raw_input("---")
+                        # raw_input("---")
                         body_parts = {}
                         body = ""
                         
@@ -133,14 +148,17 @@ class AutoRespondToEmail():
                         temp_body_parts = deepcopy(body_parts)
                         if 'multipart/alternative' in temp_body_parts:
                             del temp_body_parts['multipart/alternative']
-                        with open('body_coded.txt','w') as f:
-                            json.dump(temp_body_parts, f, indent = 4)
-                        
+                        # with open('body_coded.txt','w') as f:
+                        #     json.dump(temp_body_parts, f, indent = 4)
                         for part, data in body_parts.iteritems():
                             if part == 'multipart/alternative':
                                 for msg_instance in data:
                                     if msg_instance.get_content_type() == 'text/html':
-                                        msg_html = base64.urlsafe_b64decode(msg_instance.get_payload())
+                                        print msg_instance['Content-Transfer-Encoding']
+                                        if msg_instance['Content-Transfer-Encoding'] == 'base64':
+                                            msg_html = base64.urlsafe_b64decode(msg_instance.get_payload())
+                                        elif msg_instance['Content-Transfer-Encoding'] == "quoted-printable":
+                                            msg_html = msg_instance.get_payload(decode=1)
                                         self.getCategorisedNews(msg_html, email_date)
                                     if msg_instance.get_content_type() == 'text/plain':
                                         msg_text = base64.urlsafe_b64decode(msg_instance.get_payload())
@@ -193,6 +211,9 @@ class AutoRespondToEmail():
                 
         self.server.close()
         self.server.logout()
+        
+    
+    
 if __name__ == '__main__':
     obj = AutoRespondToEmail()
     obj.respondToEmail()

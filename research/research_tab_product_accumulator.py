@@ -6,7 +6,7 @@ import traceback
 import gearman
 import redis
 
-class RecentAccumulator(object):
+class ResearchProductAccumulator(object):
 
     def __init__(self):
         with open("./web/config.json") as filename:
@@ -66,18 +66,18 @@ class RecentAccumulator(object):
             self.gm_client.submit_job(str(self.worker_names["research_product_sender"]), json.dumps(data_dict), background= True)
             print ":::------------------>>>"
 
-        self.redis_obj.setex("tata_recent", self.ttl, json.dumps(redis_data))
+        self.redis_obj.setex("tata_research_product", self.ttl, json.dumps(redis_data))
 
         return json.dumps({})
 
     def getRedisData(self, key_in_redis):
         redis_data = {}
-        if self.redis_obj.exists("tata_research"):
-            redis_data = json.loads(self.redis_obj.get("tata_research"))
+        if self.redis_obj.exists("tata_research_product"):
+            redis_data = json.loads(self.redis_obj.get("tata_research_product"))
 
         return redis_data
 
 
 
 if __name__ == '__main__':
-    RecentAccumulator().gm_worker.work()
+    ResearchProductAccumulator().gm_worker.work()

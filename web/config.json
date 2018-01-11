@@ -63,7 +63,6 @@
     "mbaskool_login": "mbaskool_login",
     "chatworker_processor": "tata_chatworker_processor",
     "yahoo_finance_login": "tata_yahoo_finance_login",
-    "research_sources" : ["moneycontrol_products","smc_products", "moneycontrol_shareholdings", "moneycontrol_plantlocations","moneycontrol_finance"],
     "research_product_sources" : ["moneycontrol_products","smc_products"],
     "research_shareholdings_sources" : ["moneycontrol_shareholdings"],
     "research_locations_sources" : ["moneycontrol_plantlocations"],

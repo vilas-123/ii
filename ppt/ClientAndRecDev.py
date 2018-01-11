@@ -237,6 +237,18 @@ class CrAndRdPpt(object):
                 row = 0
         return new_list
     
+    def redev_data(self,data,max_word = 1900):
+        chunk_list=[[]]
+        count=0   
+        for k,v in data.items():
+            for each in v:              
+                count += len(each)
+                if count > max_word :
+                    chunk_list.append([])
+                    count = len(each)               
+                chunk_list[-1].append([k,each])                                             
+        return chunk_list
+    
     def recentDev(self,redevdata, data_link, ppt_name):
 
         intent_data_graph = redevdata.get('intent_data_graph',{})
@@ -314,36 +326,74 @@ class CrAndRdPpt(object):
         if redevdata :
             max_rows= 8
             min_rows = 5
-            dev_data = collections.OrderedDict(sorted(redevdata.items()))
-            for k,v in dev_data.items():
-                
-                # chunk_list = self.chunks_by_rows(v)
-                chunk_list = self.chunklist_by_wordlimit(v)                
-                for val in chunk_list[:3]:                                
+            dev_data = collections.OrderedDict(reversed(sorted(redevdata.items())))
+            dev_data = self.redev_data(dev_data)
+            # if len(dev_data) > 3: dev_data = dev_data[:3]
+            if dev_data:
+                for slide_data in dev_data:
                     slides, shapes = self.slide_shapes(11, source = data_link)
                     text_frame = shapes.title.text_frame
                     self.title_style(text_frame,"Recent Developments")            
                     self.subtitle_style(text_frame,"Yearly Developments")
-                     
-                    rows = len (val)+1
-                    cols = 1                         
+                    cols = 2
+                    total_rows = len(slide_data)+1
                     left = Inches(0.5)
                     top = Inches(1.5)
                     width = Inches(12.5)
-                    height = Inches(0.5)            
-                    table = slides.shapes.add_table(rows, cols, left, top, width, height).table            
-                    table.columns[0].width = Inches(12.5) 
-                    table.cell(0, 0).text = k
-                    i=1           
-                    for value in val:
-                        table.cell(i, 0).text = str(value.encode("utf-8")).replace('\n','')
-                        cell = table.rows[i].cells[0]
+                    height = Inches(0.2)  
+                    table = shapes.add_table(total_rows, cols, left, top, width, height).table    
+                    table.columns[0].width = Inches(4)
+                    table.columns[1].width = Inches(8.5)
+                    for i, value in enumerate(["Year","Recent Development"]):
+                        cell = table.rows[0].cells[i]
                         paragraph = cell.text_frame.paragraphs[0]
-                        paragraph.font.size = self.table_text_font_size
-                        paragraph.font.color.rgb = RGBColor(12, 34, 56)
-                        paragraph.alignment = PP_ALIGN.LEFT
-                        i +=1    
+                        paragraph.font.size = Pt(12)
+                        table.cell(0, i).text = value
+                    for value in slide_data:
+                        for c in range (0,2):
+                            index = slide_data.index(value)
+                            line = index +1
+                            cell = table.rows[line].cells[c]
+                            paragraph = cell.text_frame.paragraphs[0]
+                            paragraph.font.size = Pt(10)
+                            paragraph.alignment = PP_ALIGN.JUSTIFY
+                            paragraph.level = 1
+                            if value[c].encode('ascii', 'ignore') != slide_data[index-1][c].encode('ascii', 'ignore') : table.cell(line, c).text = value[c].encode('ascii', 'ignore')                 
                 self.prs.save(ppt_name+'.pptx')
+            
+            # import pdb;pdb.set_trace()
+            # # ++++++++++++++++++++++++++++++year-wise slides
+            # dev_data = collections.OrderedDict(sorted(redevdata.items()))            
+            # for k,v in dev_data.items():
+            #     
+            #     # chunk_list = self.chunks_by_rows(v)
+            #     chunk_list = self.chunklist_by_wordlimit(v)                
+            #     for val in chunk_list[:3]:                                
+            #         slides, shapes = self.slide_shapes(11, source = data_link)
+            #         text_frame = shapes.title.text_frame
+            #         self.title_style(text_frame,"Recent Developments")            
+            #         self.subtitle_style(text_frame,"Yearly Developments")
+            #          
+            #         rows = len (val)+1
+            #         cols = 1                         
+            #         left = Inches(0.5)
+            #         top = Inches(1.5)
+            #         width = Inches(12.5)
+            #         height = Inches(0.5)            
+            #         table = slides.shapes.add_table(rows, cols, left, top, width, height).table            
+            #         table.columns[0].width = Inches(12.5) 
+            #         table.cell(0, 0).text = k
+            #         i=1           
+            #         for value in val:
+            #             table.cell(i, 0).text = str(value.encode("utf-8")).replace('\n','')
+            #             cell = table.rows[i].cells[0]
+            #             paragraph = cell.text_frame.paragraphs[0]
+            #             paragraph.font.size = self.table_text_font_size
+            #             paragraph.font.color.rgb = RGBColor(12, 34, 56)
+            #             paragraph.alignment = PP_ALIGN.LEFT
+            #             i +=1    
+            #     self.prs.save(ppt_name+'.pptx')
+            
         return ppt_name+'.pptx'
     
     def __fillBackgroundColor__(self, body_shape):

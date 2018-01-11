@@ -136,6 +136,8 @@ class MoneyControlCrawler(object):
                         all_links_dict = self.getAllLinks(link)
                 if all_links_dict:
                     self.callAllCrawlers(all_links_dict, data)
+                else:
+                    self.callAllCrawlers({}, data)
             else:
                 self.callAllCrawlers({}, data)
         except Exception as e:

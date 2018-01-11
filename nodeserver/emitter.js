@@ -392,6 +392,96 @@ io.sockets.on("connection", function(socket) {
         }
       });
 
+
+      // get calender event from outlook
+      socket.on('tata_calender_resp', function(data){
+        // console.log("from events",data);
+        var email_ids = [];
+        if (!common.isEmpty(data)) {
+          for (var row in data) {
+              email_ids.push(row);
+          }
+          getStore.userDb.getUserListByEmail(email_ids,function(err, udata){
+            if (err) {
+                console.log("error in get user email", err);
+            } else {
+              console.log("udata ",udata);
+              if(!common.isEmpty(udata)){
+                var user_list = [];
+                // for(var user in udata){
+                //     user_list.push(user.id);
+                // }
+                for(var row in udata){
+                  //get heading and text
+                var params = {comment:data[udata[row].emailId][0].response_text, id: 0, user_list:[udata[row].id], heading:data[udata[row].emailId][0].company_name }
+                common.sendComments(params, getStore, redisclient, udata[row].type, 1,function(err, sdata){
+                    if (err) {
+                        console.log("error in get user notification", err);
+                    } else {
+
+                            // send notification to all users for wich notifiation is recieved
+
+                              var final_list = [];
+                              // if (!common.isEmpty(data[udata[row].emailId])) {
+                              //     for (var i = 0; i < data[udata[row].emailId].length; i++) {
+                              //       var final_obj = {};
+                              //       final_obj['nid'] = 0;//not inserted still, saved after database call
+                              //       final_obj['time'] = 0;
+                              //       final_obj['notification'] = data[udata[row].emailId][i].response_text;
+                              //       final_obj['heading'] = data[udata[row].emailId][i].company_name;
+                              //       final_obj['flag'] = 'N';
+                              //       final_list.push(final_obj);
+                              //     }
+                              common.getNotificationforUser(udata[row].type, getStore, udata[row].id, "Asia/Kolkata", 0, 0, true, function(err, ndata){
+
+                                if (err) {
+                                    console.log("error in get notification", err);
+                                } else{
+                                       console.log("data",ndata);
+                                  if (!common.isEmpty(ndata)) {
+
+                                    if (udata[row].type == 'normal') {
+    				                          for (var i = 0; i < ndata.data.length; i++) {
+                                        if (udata[row].fcmId) {
+                                            common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":ndata.data[i].notification })
+                                        }
+                                        var send_data = {"notification_data":[ndata.data[i]], "type":"bot", user_id:udata[row].id }
+                                        emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
+                                      }
+                                    } else {
+                                      var send_data = {"notification_data":{"data":ndata.data}, user_id:udata[row].id, flag:1 }
+                                      emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
+
+                                    }
+                                    if (udata[row].deviceId) {
+                                        emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
+                                    }
+
+                                     //common.sendAndroidNotification(udata[row].fcmId, {"heading":"New message","notification":"test" })
+                                  }
+                                }
+
+                              });// function end
+
+
+
+
+                    } // end else
+
+                }); // end sendcomments function
+              }// end for
+
+              } // end if
+
+            } // end else
+
+          }); // end getUserListByEmail function
+
+
+        }
+
+      });
+
 });
 // setInterval(function(){
 //   console.log("---------");

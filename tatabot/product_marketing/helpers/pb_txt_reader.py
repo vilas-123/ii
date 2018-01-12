@@ -1,6 +1,5 @@
 ####################################
 from difflib import SequenceMatcher
-from json2html import json2html
 from copy import deepcopy
 from nltk import ngrams
 import random
@@ -58,13 +57,15 @@ class PbReader():
         return guest
     
     def htmlTable(self,json_frmt,o_k):
-        o_k = o_k if o_k else json_frmt.keys()
-        resp= "<div class='table-responsive table_fixed_height'><table class='table table-bordered'> <tr><th>&nbsp;"+"<th>&nbsp;".join(map(lambda r : " ".join(r.splitlines()).upper(),o_k))+ "</tr>"
-        v = map(lambda key:json_frmt[key],o_k)
-        for row in zip(*v):
-            resp += "<tr><td>"+"<td>".join(map(lambda r : " ".join(r.splitlines()),row))+ "</tr>"
-        resp += "</table></div>"
-        print resp
+        try:
+            o_k = o_k if o_k else json_frmt.keys()
+            resp= "<div class='table-responsive table_fixed_height'><table class='table table-bordered'> <tr><th>&nbsp;"+"<th>&nbsp;".join(map(lambda r : " ".join(r.splitlines()).upper(),o_k))+ "</tr>"
+            v = map(lambda key:json_frmt[key],o_k)
+            for row in zip(*v):
+                resp += "<tr><td>"+"<td>".join(map(lambda r : " ".join(r.splitlines()),row))+ "</tr>"
+            resp += "</table></div>"
+        except Exception as e:
+            print "Exception in HtmlTable : ",e
         return resp
     
     def htmlButton(self,question,prod_name):
@@ -79,12 +80,15 @@ class PbReader():
         return resp 
     
     def htmlGen(self,resp,prod_name):
-        f_resp = ""
-        if isinstance(resp,list):
-            f_resp = "&nbsp;&nbsp;" + "&nbsp;&nbsp;".join(map(lambda v: self.htmlButton(v,prod_name),resp))
-        elif isinstance(resp,dict):
-            for k,v in resp.items(): f_resp += "&nbsp;&nbsp;<b>"+k.upper()+"&nbsp;&nbsp;:</b><br>"+ self.htmlQuest(v)
-        else :f_resp = "<br>&nbsp;&nbsp;"+resp
+        try:
+            f_resp = ""
+            if isinstance(resp,list):
+                f_resp = "&nbsp;&nbsp;" + "&nbsp;&nbsp;".join(map(lambda v: self.htmlButton(v,prod_name),resp))
+            elif isinstance(resp,dict):
+                for k,v in resp.items(): f_resp += "&nbsp;&nbsp;<b>"+k.upper()+"&nbsp;&nbsp;:</b><br>"+ self.htmlQuest(v)
+            else :f_resp = "<br>&nbsp;&nbsp;"+resp
+        except Exception as e:
+            print "Exception ",e
         return f_resp
     
     def merchant(self,resp,prod_name):
@@ -92,14 +96,17 @@ class PbReader():
         k = self.selectKey(resp,prod_name)
         print "SELECTED KEY : ",k
         if not k: return prefix,plyBook,pBSuggest
-        if "table" in resp[k] and resp[k]["table"]:
-            plyBook = "<br><b>"+k.upper()+"&nbsp;:</b><br>"+self.htmlTable(resp[k]["table"],resp[k]["sequence"]) #self.htmlGen(resp[k]["table"],prod_name)
-        if "text" in resp[k] and resp[k]["text"]:
-            plyBook = "<br><b>"+k.upper()+"&nbsp;:</b><br>"+self.htmlGen(resp[k]["text"],prod_name)
-        if "suggestions" in resp[k] and resp[k]["suggestions"]:
-            pBSuggest = "<b>Have Some Suggestions From "+ prod_name.title() +" :</b><br>" + self.htmlGen(resp[k]["suggestions"],prod_name)
-        if plyBook and "prefix" in resp[k] and resp[k]["prefix"]:
-            prefix = resp[k]["prefix"] + "<br>" 
+        try:
+            if "table" in resp[k] and resp[k]["table"]:
+                plyBook = "<br><b>"+k.upper()+"&nbsp;:</b><br>"+self.htmlTable(resp[k]["table"],resp[k]["sequence"]) #self.htmlGen(resp[k]["table"],prod_name)
+            if "text" in resp[k] and resp[k]["text"]:
+                plyBook = "<br><b>"+k.upper()+"&nbsp;:</b><br>"+self.htmlGen(resp[k]["text"],prod_name)
+            if "suggestions" in resp[k] and resp[k]["suggestions"]:
+                pBSuggest = "<b>Have Some Suggestions From "+ prod_name.title() +" :</b><br>" + self.htmlGen(resp[k]["suggestions"],prod_name)
+            if plyBook and "prefix" in resp[k] and resp[k]["prefix"]:
+                prefix = resp[k]["prefix"] + "<br>"
+        except Exception as e:
+            print "Exception In Merchant : ",e
         return prefix,plyBook,pBSuggest        
 
     ###################################################################################################
@@ -231,8 +238,10 @@ class PbReader():
         print "*+*"*10
         sel_keys = cluster.keys()
         response.update(dict(map(lambda (k,v): (str(k),self.itsGenealogy(text_json,k,v,asked,sel_keys)),cluster.items())))
-        # print "PB READER : ",json.dumps(response,indent = 4)
+        print "PB READER : ",json.dumps(response,indent = 4)
         prefix,response,suggest = self.merchant(response,prod_name)
+        # print "-----------------",type(prefix),type(response),type(suggest)
+        # prefix,response,suggest = str(prefix),str(response),str(suggest)
         return prefix,response,suggest
     
     ###################################################################################################

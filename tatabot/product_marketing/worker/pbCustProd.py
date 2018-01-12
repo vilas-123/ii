@@ -2,6 +2,7 @@ import json
 import gearman
 from nltk import ngrams
 from copy import deepcopy
+from unidecode import unidecode
 from helpers.pb_txt_reader import PbReader
 from helpers.product_marketing import ProdMarketing
 from helpers.references_and_assets import Ref_Assets
@@ -39,16 +40,19 @@ class ShrCustProd():
     ############################# SOURCES CALL #####################################################
 
     def lsi_merchant(self,json_data):
+        #import pdb; pdb.set_trace()
         raw_resp,frmt_resp = {},""
         data_to_send = deepcopy(json_data)
-        job_request = self.gm_client.submit_job(str("lsi_wmd_worker_sharepoint"), json.dumps(data_to_send))
-        if job_request.complete:
-            raw_resp = json.loads(job_request.result)
-            raw_resp = raw_resp["response_text"]
-        # print raw_resp
-        print "========================================================================"
-        print "LSI Response : ",raw_resp
-        print "========================================================================"
+        job_request = self.gm_client.submit_job(str("lsi_wmd_worker_sharepoint"), json.dumps(data_to_send),poll_timeout=3)
+        try:
+            if job_request.complete and job_request.result:
+                raw_resp = json.loads(job_request.result)
+                raw_resp = raw_resp["response_text"]
+        except Exception as e:
+            print "Exception While Calling LSI : ",e
+        #print "========================================================================"
+        #print "LSI Response : ",raw_resp
+        #print "========================================================================"
         return raw_resp
 
     def prod_mark_merchant(self,query):
@@ -75,18 +79,21 @@ class ShrCustProd():
             frmt_resp = self.frmt_resp(raw_resp)
         if abstract:
             frmt_resp = "<br>" +  abstract + "<br>" + frmt_resp + ("<br><b>*Please Reach Out To The Customer Reference Team For Permission To Use The Document.</b>" if frmt_resp else "")
-        print "========================================================================"
-        print "CUST_REF_ASSET Response : ",frmt_resp
-        print "========================================================================"
+        # print "========================================================================"
+        # print "CUST_REF_ASSET Response : ",frmt_resp
+        # print "========================================================================"
         return frmt_resp
 
     def playbook_merchant(self,query,prod_name,quest_ask):
+        #import pdb; pdb.set_trace()
         prefix,response,suggest = self.pd_reader.botInterface(query,prod_name,quest_ask)
-        print "========================================================================"
-        print "PlayBook Response : ", response
-        print "PlayBook Suggestion : ", suggest
-        print "========================================================================"
-        return prefix,response,suggest
+        # print "========================================================================"
+        # print "PlayBook Response : ", str(response)
+        # print "PlayBook Suggestion : ", str(suggest)
+        # print "========================================================================"
+        if isinstance(response,unicode): response = unidecode(response)
+        if isinstance(suggest,unicode): suggest = unidecode(suggest)
+        return str(prefix),str(response),str(suggest)
 
     #################################### PRODUCT NAME #################################################
 
@@ -162,6 +169,7 @@ class ShrCustProd():
         if pbs: resp_text += pbs
         # if not pbm and not lm and cram: resp_text += "<br> Following Are The Results From Customer Reference :"  
         json_data["response_text"] = resp_text
+        # print "LEFT HAND SIDE: ",resp_text
         self.gm_client.submit_job("tatabot_response_decider", json.dumps(json_data), background = True)
         print "Forwarded data to decider..!!"
         return json.dumps({})

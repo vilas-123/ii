@@ -170,8 +170,30 @@ class StrategyAnnualReportCrawler(object):
                 company_dict = company_dict[0]
                 company_name = company_dict["company_name"]
                 stripped_comp_name = company_dict["stripped_name"]
+                company_stripped_url = company_dict["stripped_url"]
+                company_url = company_dict["company_url"]
                 crawler_source_name, url = self.sourceDecider(company_name)
-                filtered_data_dict = self.dataExtractorFilter.run(data_dict, company_name, stripped_comp_name, url, crawler_source_name)
+                link = ""
+                download_flag = False
+                # url = ""
+                # crawler_source_name = "ask_search"
+                ## Call to annual report link
+                if crawler_source_name == "ask_search":
+                    print "call to annual report link"
+                    annual_link_data = {
+                        "company_name" : company_name,
+                        "stripped_name" : stripped_comp_name,
+                        "company_url" : company_url,
+                        "stripped_url" : company_stripped_url
+                        }
+                    job = self.gm_client.submit_job("get_annual_report_link", json.dumps(annual_link_data))
+                    if job.state == 'COMPLETE':
+                        obj = json.loads(job.result)
+                        download_flag = obj["download_flag"]
+                        link = obj["link"]
+                        print "download_flag :: ", download_flag , "  link :: ", link
+                
+                filtered_data_dict = self.dataExtractorFilter.run(data_dict, company_name, stripped_comp_name, url, crawler_source_name, link , download_flag)
                 data_dict["swot_strategy_data"] = {}
                 data_dict["data"]["source_link"] = filtered_data_dict["source_link"]
                 if crawler_source_name == "sec":

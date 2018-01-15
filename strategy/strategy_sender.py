@@ -18,7 +18,7 @@ from common.platform_redis import PlatfromCacheDb
 from common.crawl_status_provider import cleanData
 from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
 class StrategySender():
@@ -45,7 +45,7 @@ class StrategySender():
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.worker_names["strategy_sender"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def strategySender(self, gearman_job, gearman_data):
         try:
             print "\n inside strategySender : "
@@ -104,10 +104,10 @@ class StrategySender():
                 print "Exception in strategy", e
                 self.telegramAlert(e)
             clean_data = self.cleanBr(clean_data)
-            # print json.dumps(clean_data)     
+            # print json.dumps(clean_data)
             source_link_list = clean_data.get('source_link',[])
             if source_link_list : clean_data['source_link'] = [SourceLink(link) for link in source_link_list]
-                 
+
             # data_changed = [ True ]
             update_flag = False
             if data_changed:
@@ -228,7 +228,7 @@ class StrategySender():
             try:
                source_name = "_".join(temp_replica["id"].split("_")[2:])
             except Exception as f:
-                "Exception in source name extraction: ",f 
+                "Exception in source name extraction: ",f
             temp_replica["source_name"] = source_name
             temp_replica["source_link"] = source_link
             replica_dict[data["text"]] = temp_replica

@@ -1008,7 +1008,7 @@ var Common = function () {};
                        } else {
                          //  no user is online
                           if (!isEmpty(params.user_list)) {
-                            var param = {user_list: user_list, id:params.id, comment:params.comment};
+                            var param = {user_list: params.user_list, id:params.id, comment:params.comment};
                             if (params.heading) {
                                 param['heading'] = params.heading;
                             }

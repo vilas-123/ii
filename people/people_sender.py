@@ -9,7 +9,7 @@ from socketIO_client import SocketIO
 from pprint import pprint
 from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class PeopleSender(object):
 	def __init__(self):
@@ -29,12 +29,12 @@ class PeopleSender(object):
 		with open("ppt/department.json") as f:
 			self.dept_map = json.load(f)
 		self.telegram_alarm = TelegramAlarm()
-		
-		
+
+
 	def telegramAlert(self,error):
 		error_dict = {"worker_name" : str(self.worker_names["people_sender"]), "error_desc" : str(error)}
 		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-	
+
 	def getDeptPeople(self, people_list, dept_name):
 		output = []
 		try:
@@ -201,7 +201,7 @@ class PeopleSender(object):
 	# 	return output
 
 	def removeDownvotedEmp(self, emp_list):
-		
+
 		output = []
 		all_remove_ids = []
 		try:
@@ -212,7 +212,7 @@ class PeopleSender(object):
 			if all_net_results and all_net_results[0] != 0:
 				most_downvoted_count = all_net_results[0]
 			remove_emp = [emp for emp in emp_list if emp["net_result"] == most_downvoted_count]
-			
+
 			all_remove_ids = [emp["id"] for emp in remove_emp]
 			remove_emp_ids = [i["id"] for i in remove_emp if i["web_id"]] #only those ids which have non zero web_id, i.e. employyes from discover to be removed
 			self.remove_children_ids = []
@@ -392,7 +392,7 @@ class PeopleSender(object):
 		try:
 			worker_data_list =  filter(lambda key : "worker_data" in crawled_dic[key] and crawled_dic[key]["worker_data"] ,crawled_dic.keys())
 			worker_data = worker_data_list[0] if worker_data_list else {}
-			
+
 			for k,v in new_data.iteritems():
 				crawled_dic[k] = v["company_data"]
 			parse,is_diff = (True,False) if stored_list and crawled_dic else (True,True) if stored_list else (False,True)
@@ -403,7 +403,7 @@ class PeopleSender(object):
 					if source_name and (source_name in crawled_dic) and crawled_dic[source_name]:
 						if len(crawled_dic[source_name]) != len(source_std_data):
 							is_diff = True
-						
+
 						for each_std_dic in source_std_data:
 							got_fullName = False
 							for index,each_crl_dic in enumerate(crawled_dic[source_name]):
@@ -419,7 +419,7 @@ class PeopleSender(object):
 						# is_diff = True
 						print "WARNING : no data received from :",source_name, " so using old data from DB"
 						crawled_dic[source_name] = source_std_data
-						
+
 					elif source_name and each_std_source:
 						# is_diff = True
 						print "WARNING : Source not working :",source_name, " so using old data from DB"
@@ -518,13 +518,13 @@ class PeopleSender(object):
 					data_for_ppt["data"] = data_to_node["people_data"].get("company_data", {})
 					data_for_ppt.update({
 						"feedback_flag" : feedback_flag,
-						"update_flag" : False 
+						"update_flag" : False
 										 })
 					self.pptCall(data_for_ppt)
 			else:
 				for source, val in data_dict[unique_id].iteritems():
 					crawled_timestamp_dict[source] = str(val['crawled_timestamp'])
-	
+
 				for source in crawled_data.iterkeys():
 					if crawled_data[source]["fresh_data"]:
 						fresh_data_flag = True
@@ -547,19 +547,19 @@ class PeopleSender(object):
 						crawled_data,is_diff = self.analyzer(db_data, crawled_data)
 					else:
 						new_company_flag = True
-					
+
 					if new_source_data:
 						crawled_data.update(new_source_data)
 						is_diff = True
 					if is_diff or new_company_flag:
-						
+
 
 						for source,data in crawled_data.iteritems():
 							# if data_dict["call_from"] != "receiver":
 							if "fresh_data" in data:
-								del data['fresh_data']							
+								del data['fresh_data']
 							self.mongo_obj.storeCompanyDataWithSource(data)
-				
+
 				source_link = []
 
 				data_to_node = {
@@ -584,14 +584,14 @@ class PeopleSender(object):
 								}
 
 			# try:
-				
+
 				company_data = []
-				
+
 				if crawled_data:
 					source_link = self.fetchLinks(crawled_data)
 					data_to_node['people_data']['source_link'] = source_link
 					people_list = []
-					
+
 					for source, emp_list in crawled_data.iteritems():
 						data = emp_list.get("company_data", [])
 						people_list.extend(data)
@@ -607,7 +607,7 @@ class PeopleSender(object):
 
 					if ((call_from == "receiver" and not ppt_flag) or (call_from == "accumulator" and is_diff) or new_company_flag) and acmlr_endmost_call:
 						self.pptCall(data_for_ppt)
-	
+
 
 					if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data'] and 'people' in data_to_node['people_data']['company_data']:
 						if not len(data_to_node['people_data']['company_data'].keys()) == 1:
@@ -625,13 +625,13 @@ class PeopleSender(object):
 
 		except Exception:
 			print "ERROR in peopleSender", traceback.format_exc()
-		
+
 		if data_to_node.get('people_data',{}):
-			# print json.dumps(data_to_node['people_data'])	
+			# print json.dumps(data_to_node['people_data'])
 			source_link_list = data_to_node['people_data'].get('source_link',[])
 			# print [[SourceLink(link) for link in link_lists] for link_lists in source_link_list]
 			if source_link_list : data_to_node['people_data']['source_link'] = [[SourceLink(link) for link in link_lists] for link_lists in source_link_list]
-		
+
 		if channel.strip().lower() == "ui":
 			if (call_from == "receiver") or (call_from == "accumulator" and is_diff) or new_company_flag:
 				socketIO.emit('tata_people', json.dumps(data_to_node))

@@ -8,7 +8,7 @@ import glob
 from socketIO_client import SocketIO
 from common.mongo_get_store import MongoGetStore
 import gearman
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class CronCalendarNotification(object):
 

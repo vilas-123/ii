@@ -12,7 +12,7 @@ from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 import threading
 
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class SocketConnection(object):
     def connect(self):
@@ -52,11 +52,11 @@ class PriorityCallandCheck(object):
                 all_company_json = json.load(file_obj)
         # print "leaving allCompany "
         return all_company_json
-    
+
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.worker_names["finance_sender"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-        
+
     def checkKeysEmpty(self, json_data):
         print "in checkKeysEmpty"
         returnvalue = False
@@ -410,7 +410,7 @@ class PriorityCallandCheck(object):
                     # print "dataToSend  ::  ", dataToSend_ppt
                     if (not "ppt_flag" in data_dict or send_data_flag) and final_crawler_call:
                         self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-                
+
                 if merged_with_changed_keys_text and send_data_flag:
                     print "if merged_with_changed_keys_text data"
                     #print "mergedData : : ", mergedData
@@ -439,7 +439,7 @@ class PriorityCallandCheck(object):
                             # print json.dumps(dataToSend['company_data'])
                             source_link_list = dataToSend['company_data'].get('source_link',[])
                             if source_link_list : dataToSend['company_data']['source_link'] = [SourceLink(link) for link in source_link_list]
-                        
+
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                         print "Socket Emitted"
 
@@ -487,12 +487,12 @@ class PriorityCallandCheck(object):
                                 print "Socket Emitted"
                         else:
                             # print "replica :: crawled\n",json.dumps(dataToSend, indent=2)
-                            
+
                             if dataToSend.get('company_data',{}):
                                 # print json.dumps(dataToSend['company_data'])
                                 source_link_list = dataToSend['company_data'].get('source_link',[])
                                 if source_link_list : dataToSend['company_data']['source_link'] = [SourceLink(link) for link in source_link_list]
-                            
+
                             socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
                             print "Socket Emitted"
                 elif not data_dict["recrawling"]:

@@ -10,7 +10,7 @@ from copy import deepcopy
 from socketIO_client import SocketIO
 reload(sys)
 sys.setdefaultencoding('utf-8')
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class ClientRelation(object):
     def __init__(self):

@@ -429,15 +429,18 @@ $(document).on('click','.like-btn1 a',function(e){
                 if (feedback_val) {
                     socket.emit('get_tab_feedback',data);
                     $('.alert-success').fadeIn("slow");
+                    console.log("FeedbackData", data);
                 }
 
                 $(this).prop("disabled",true);
                 setTimeout(function(){
                     $('.alert-success').fadeOut();
                     $('#feedback_submit').prop("disabled",false);
-                    $('#feedback_modal').modal('hide');
+                    $('#source_url').val('');
+                    $('#key_points').val('');
+                    $('#feedback_modal').modal('toggle');
                     resetAttributes();
-                },200);
+                },500);
             }
 
         }else{

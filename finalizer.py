@@ -11,6 +11,7 @@ from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from tatabot.worker.set_default_company import SetDefaultCompany
 from common.get_proxy import GetProxyClass
+from common.comp_merger import CompMerger
 import pickle
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
@@ -20,7 +21,7 @@ from copy import deepcopy
 import base64
 from pymongo import MongoClient
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Finalizer(object):
 
@@ -37,6 +38,7 @@ class Finalizer(object):
         self.gm_worker.register_task(str(self.worker_names["finalizer"]), self.main)
         self.gm_worker.register_task(str(self.config["feedback_reply"]),self.feedbackCall)
         self.gm_worker.register_task(str(self.config["refresh_call"]),self.refreshCall)
+        self.comp_merger_obj = CompMerger()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.req_obj_discover = ""
         self.req_obj_iv = ""
@@ -132,6 +134,9 @@ class Finalizer(object):
                             self.mongo_obj.storeCompanyList(company_name, current_result)
                             results.extend(current_result)
                     results.extend(json_data['intermediate_results'])
+                    print "No. of results before merger: ", len(results)
+                    results = self.comp_merger_obj.comp_merger_caller(results , deepcopy(results))
+                    print "No. of results after merger: ", len(results)
                     self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                     data = {}
                     if results:
@@ -351,7 +356,7 @@ class Finalizer(object):
         try:
             stripped_name = ""
             ticker = ""
-	    company_name = company_name.lower().strip()
+            company_name = company_name.lower().strip()
             try:
                 stripped_name = self.cln_obj.synonymsMatch(str(company_name), True)
             except Exception as f:
@@ -363,7 +368,7 @@ class Finalizer(object):
             except Exception as f:
                 print "Error in ticker generation", f
 
-	    generate_id_string = company_name + "_" + "" + "_" + ""
+            generate_id_string = company_name + "_" + "" + "_" + ""
             company_id = base64.b64encode(generate_id_string)
 
             company_dict = {
@@ -544,6 +549,7 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
         # if found_flag:
         #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])

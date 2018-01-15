@@ -26,7 +26,7 @@ from socketIO_client import SocketIO
 import base64
 from tatabot.extractor.company_identifier import CompanyIdentifier
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class Runner(object):

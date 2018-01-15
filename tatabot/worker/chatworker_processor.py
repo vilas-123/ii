@@ -21,7 +21,7 @@ from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_ele
 from tatabot.helper.get_feature import personQueries
 from tatabot.helper.contact_lists_reader import write_contacts
 from tatabot.get_proxy import GetProxyClass
-from nltk import word_tokenize, pos_tag
+from nltk import word_tokenize, pos_tag, ngrams
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 import itertools
@@ -32,11 +32,12 @@ from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker.common_scripts import CommonScripts
+from tatabot.worker import newsletter_store
 from socketIO_client import SocketIO
 from helper.getCountryLatLong import addCountryLatLong
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from ppt.tcsppt import GenPPT
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class TataChatProcessor(object):
 
@@ -50,6 +51,8 @@ class TataChatProcessor(object):
             self.pre_classifier_keys = json.load(fr1)
         with open("tatabot/helper/syn2.json", "r") as fr2:
             self.designation_keys = json.load(fr2)
+        with open("tatabot/product_marketing/inputs/products_names.json", "r") as fr3:
+            self.products_names = json.load(fr3)
         # with codecs.open('geographic/country_city.json', "r",encoding='utf-8', errors='ignore') as fr3:
         #     all_city_dict = json.load(fr3)
         #     self.all_cities = map(lambda x: x.strip().lower(), list(itertools.chain.from_iterable(all_city_dict.values())))
@@ -72,7 +75,6 @@ class TataChatProcessor(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
         self.gm_worker.register_task(str(self.worker_name_config["chatworker_bot_processor"]), self.processorMain)
         self.cache_obj = PlatfromCacheDb()
-
         self.req_obj_discover = pickle.dumps("")
         self.req_obj_iv = pickle.dumps("")
         self.req_obj_kable = pickle.dumps("")
@@ -134,8 +136,13 @@ class TataChatProcessor(object):
             product_query = False
             if not sharepoint_query:
                 product_query, user_query = self.checkProduct(user_query)
-            if product_query: json_data["selection_type"] = "product"
-            print "PRODUCT ===>", product_query
+            if product_query:
+                json_data["selection_type"] = "product"
+                product_name = self.getProductName(user_query,redis_data["product_name"])
+                if product_name != redis_data["product_name"]:
+                    redis_data["product_proactive_questions"] = []
+                redis_data["product_name"] = product_name
+            # print "PRODUCT ===>", product_query, " Name: ", product_name
             ############# product check ends #####################
 
             called_alice_flag = False
@@ -213,7 +220,7 @@ class TataChatProcessor(object):
                 else:
                     data_for_sharepoint["company"] = user_query
 
-                if not called_alice_flag and (sharepoint_query or not redis_data['company_dict'] or (comp_search_flag and redis_data["company_name"].strip().lower() and (redis_data["company_name"].strip().lower() != previous_company_name.strip().lower()))):
+                if not called_alice_flag and (sharepoint_query or not redis_data['company_dict'] or (comp_search_flag and redis_data["company_name"].strip().lower() and (redis_data["company_name"].strip().lower() != previous_company_name.strip().lower()))) and not product_query:
                     if self.config["production_server"] :
                         self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
                         print "--"*10,"\nbackground call to Sharepoint..!!\n","--"*10
@@ -222,6 +229,9 @@ class TataChatProcessor(object):
 
                                 ########### product subsection ##########
                 if not called_alice_flag and product_query:
+                    data_for_sharepoint["product_name"] = redis_data["product_name"]
+                    data_for_sharepoint["product_proactive_questions"] = redis_data["product_proactive_questions"]
+                    print "--------------",redis_data["product_proactive_questions"]
                     self.gm_client.submit_job("product_sharepoint", json.dumps(data_for_sharepoint), background = True)
 
                 ##############################spell corrector############################
@@ -269,6 +279,9 @@ class TataChatProcessor(object):
                             # redis_data = self.resetPersonContext(redis_data)
                             response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
                             person_name = redis_data["person_name"]
+
+            if redis_data["classifier_label"] == "recent_development" and response["response_text"] != self.no_response:
+                redis_data, response = self.common_scripts.askNewsletterSub(redis_data, response, user_id)
 
             if redis_data["asked_company"] and redis_data["company_suggestion_asked"]:
                 user_query = redis_data["query_context"]
@@ -449,6 +462,7 @@ class TataChatProcessor(object):
         comp_data = redis_data["company_dict"]
         company_id = ""
         addition_needs = {"channel" : data_to_send["channel"]}
+        redis_data["classifier_label"] = classifier_label
         if comp_data: company_id = comp_data[0]["id"]
 
         platform_cache = self.cache_obj.getTabData(classifier_label, company_id)
@@ -908,6 +922,28 @@ class TataChatProcessor(object):
     #     if partial_ratio(searched_comp, fetched_comp) > 70:
     #         matched_flag = True
     #     return matched_flag
+
+    def getProductName(self,query,redis_name):
+        query = query.lower()
+        q_grams = self.productQueryGrams(query)
+        prods = []
+        prod_name = ""
+        ordered_keys = sorted(q_grams, key=lambda key: q_grams[key],reverse = True)
+        for key in ordered_keys:
+            for q_gram in q_grams[key]:
+                prods = filter(lambda p : q_gram in [p] or q_gram in self.products_names[p],self.products_names.keys())
+                if prods and not prod_name:
+                    prod_name = prods[0]
+                    break
+        if not prod_name and redis_name: prod_name = redis_name
+        return prod_name
+
+    def productQueryGrams(self,query):
+        q_grams = {}
+        words_num = len(query)
+        g_limit = 4 if words_num > 4 else words_num
+        q_grams = dict(map(lambda grams: (grams,map(lambda ngram : " ".join(ngram),ngrams(query.split(), grams))),range(1,g_limit,1)))
+        return q_grams
 
 if __name__ == '__main__':
     obj = TataChatProcessor()

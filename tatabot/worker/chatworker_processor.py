@@ -130,6 +130,7 @@ class TataChatProcessor(object):
             previous_company_name = json_data["processor_data"].get("previous_company_name","")
             previous_company_dict = json_data["processor_data"].get("previous_company_dict",[])
             current_person_name = json_data["processor_data"].get("current_person_name","")
+            resolved_comp_dict = json_data["processor_data"].get("resolved_comp_dict",{})
             sharepoint_query, user_query = self.checkSharepoint(user_query)
 
             ############# product query check ####################
@@ -238,6 +239,7 @@ class TataChatProcessor(object):
                 print "-"*100, "\nBefore : ",user_query
                 current_query_companies = deepcopy(redis_data.get("resolved_company_names",[]))
                 current_query_companies.append(redis_data["company_name"])
+                current_query_companies.extend(resolved_comp_dict.keys())
                 current_query_companies = " ".join(filter(None, current_query_companies))
                 user_query = self.spell_correct.master(user_query, current_query_companies, redis_data["person_name"])
                 print "After : ",user_query, "\n","-"*100
@@ -253,7 +255,7 @@ class TataChatProcessor(object):
                 user_query = self.common_scripts.substitutePersonContex(user_query, person_name)
             redis_data["user_query"] = user_query
 
-            redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query)
+            redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query, resolved_comp_dict)
             tmp_query_list = redis_data["classifier_user_query"].split()
             if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query:
                 response["response_text"] = "Please specify, what do you want to know about this company?"
@@ -643,11 +645,12 @@ class TataChatProcessor(object):
         redis_data["query_context"] = user_query
         return classifier_label_list
 
-    def replaceCompanyName(self, redis_data, user_query):
+    def replaceCompanyName(self, redis_data, user_query, resolved_comp_dict):
         query = user_query.strip().lower()
         query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 ]', ' ', query))
         person = str(redis_data["person_name"]).strip().lower()
-        company = str(redis_data["company_name"]).strip().lower()
+        company = str(redis_data["company_name"])
+        company += " " + " ".join(resolved_comp_dict.keys()).strip().lower()
         company = re.sub(' +',' ', re.sub('[^A-Za-z0-9 ]', ' ', company))
         if company:
             query = re.sub(r'\b(' + '|'.join(company.split()) + r')\b', "company", query)

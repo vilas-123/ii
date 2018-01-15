@@ -55,7 +55,7 @@ class Finalizer(object):
         ###############testing################
         # self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         # self.mongo_db = self.mongo_client["tata_company_data"]
-        # self.testing_collection = self.mongo_db["new_algo_in_flow_1"]
+        # self.testing_collection = self.mongo_db["new_algo_in_flow_January_NEW_DB_2"]
         # self.ref_dict = {
         # "missed":0,
         # "correct":0,
@@ -362,7 +362,7 @@ class Finalizer(object):
                     ticker = self.tickerFinder(stripped_name)
             except Exception as f:
                 print "Error in ticker generation", f
-	    
+
 	    generate_id_string = company_name + "_" + "" + "_" + ""
             company_id = base64.b64encode(generate_id_string)
 
@@ -583,6 +583,7 @@ class Finalizer(object):
     #     selected_comp =  [i["company_name"] for i in data.get("company_dict","")]
     #     pattern = r'\b'+r"\b|\b".join(company_name_list)+r'\b'
     #     print pattern
+    #     result_value = ""
     #     matched_comp_list =  [res["company_name"] for res in data.get("searched_company",[]) if re.search(pattern,res["company_name"])]
     #     query_comp = query_dict[json_data["query"]]
     #     org_query_comp = deepcopy(query_comp)
@@ -626,6 +627,8 @@ class Finalizer(object):
     #     print "===>", result_dict.get("asked_question",False), removed_options
     #     # print json.dumps(result_dict, indent=4)
     #     self.testing_collection.insert(result_dict)
+    #     if self.testing_collection.find().count() == 1:
+    #         import pdb; pdb.set_trace()
     #     self.ref_dict[result_dict["result_value"]] += 1
     #     print json.dumps(self.ref_dict, indent=4)
     #
@@ -635,7 +638,7 @@ class Finalizer(object):
     #     # with open("query_result.json","w") as fw:
     #     #     json.dump(query_res_log, fw, indent=4)
     #     print "---------"*15
-
+    #
     # def checkCityComp(self, json_data, response):
     #     with open("tatabot/helper/big_population_cities.json") as fr:
     #         big_cities = json.load(fr)

@@ -7,6 +7,10 @@ from copy import deepcopy
 import time
 import json
 import re
+#testing
+import traceback
+from tatabot.extractor.company_identifier import CompanyIdentifier
+from pymongo import MongoClient
 # sentence = "Exl Pvt Ltd this Year Analysis"
 class Organisation(object):
     def __init__(self, comp_identifier):
@@ -197,50 +201,63 @@ if __name__ == '__main__':
     #     for sent in sentences[::-1]:
     # while True:
     #     obj.findOrgPrsn(raw_input("Query: "),{})
-    from nltk.stem import WordNetLemmatizer
-    obj.lemmatizer = WordNetLemmatizer()
-    with open("tatabot/helper/pre_classifier_keys.json", "r") as fr1:
-        obj.pre_classifier_keys = json.load(fr1)
-    with open("tatabot/helper/syn2.json", "r") as fr2:
-        obj.designation_keys = json.load(fr2)
-    with open("Accenture/query_list_with_company.json") as fr:
-        query_dict = json.load(fr)
-    with open("Accenture/queries_31Oct.json") as fr1:
-        query_dict_31Oct = json.load(fr1)
-    query_dict.update(query_dict_31Oct)
-    counter = 0
-    while True:
-        query = raw_input("Query: ")
-    # for query in query_dict.keys():
-        counter += 1
-        print counter
-        redis_data = {}
-        redis_data["classifier_label"] = ""
-        user_query = re.sub('@sharepoint','',query.lower())
-        user_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', user_query))
-        to_check_query = " ".join([ obj.lemmatizer.lemmatize(word) for word in user_query.split() ])
-        matched_keyword = ""
-        to_check_desgn = [ each.strip().lower() for key in obj.designation_keys.keys() for each in obj.designation_keys[key] if key.strip().lower() != "president"]
-        if re.findall(r'\b(' + '|'.join(to_check_desgn) + r')\b', to_check_query):
-            redis_data["classifier_label"] = "people"
-        if not redis_data["classifier_label"]:
-            for topic, keywords in obj.pre_classifier_keys.items():
-                keywords = sorted(keywords, key = lambda x: len(x.split()), reverse = True)
-                if keywords:
-                    matched_keyword = re.search(r'(\b'+'|'.join(keywords)+r'\b)', to_check_query)
-                    if matched_keyword:
-                        matched_keyword = matched_keyword.groups()[0]
-                        redis_data["classifier_label"] = topic
-                        break
-        if redis_data["classifier_label"] != "people":
-            person_name_list, company_name_dict = obj.findOrgPrsn(user_query, redis_data)
-        elif redis_data["classifier_label"] == "people":
-            if matched_keyword:
-                user_query = re.sub(r'\b'+matched_keyword+r'\b',"PEOPLESECTIONKEYWORD")
-            person_name_list, company_name_dict = obj.findOrgPrsn(user_query, redis_data)
-        if user_query != query:
-            with open("changed_query_mapping.json","r") as fr:
-                query_mapping = json.load(fr)
-            query_mapping[user_query] = query
-            with open("changed_query_mapping.json","w") as fw:
-                json.dump(query_mapping, fw, indent=4)
+    # from nltk.stem import WordNetLemmatizer
+    # obj.lemmatizer = WordNetLemmatizer()
+    # with open("tatabot/helper/pre_classifier_keys.json", "r") as fr1:
+    #     obj.pre_classifier_keys = json.load(fr1)
+    # with open("tatabot/helper/syn2.json", "r") as fr2:
+    #     obj.designation_keys = json.load(fr2)
+
+    # with open("Accenture/query_list_with_company.json") as fr:
+    #     query_dict = json.load(fr)
+    # with open("Accenture/queries_31Oct.json") as fr1:
+    #     query_dict_31Oct = json.load(fr1)
+    # query_dict.update(query_dict_31Oct)
+    # with open("Accenture/combined_queries.json") as fr1:
+    #     query_dict = json.load(fr1)
+    # counter = 0
+    # obj.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+    # obj.mongo_db = obj.mongo_client["tata_company_data"]
+    # obj.testing_collection = obj.mongo_db["new_algo_in_flow_January_NEW_DB_2"]
+    # try:
+    #     # while True:
+    #     #     query = raw_input("Query: ")
+    #     for query in query_dict.keys():
+    #         counter += 1
+    #         print counter
+    #         # import pdb;pdb.set_trace()
+    #         cursor = obj.testing_collection.find({"query":query})
+    #         if not cursor.count():
+    #         # if 1:
+    #             redis_data = {}
+    #             redis_data["classifier_label"] = ""
+    #             user_query = re.sub('@sharepoint','',query, flags=re.IGNORECASE)
+    #             # user_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 &\-\']', '', user_query))
+    #             to_check_query = " ".join([ obj.lemmatizer.lemmatize(word) for word in user_query.lower().split() ])
+    #             matched_keyword = ""
+    #             to_check_desgn = [ each.strip().lower() for key in obj.designation_keys.keys() for each in obj.designation_keys[key] if key.strip().lower() != "president"]
+    #             if re.findall(r'\b(' + '|'.join(to_check_desgn) + r')\b', to_check_query):
+    #                 redis_data["classifier_label"] = "people"
+    #             if not redis_data["classifier_label"]:
+    #                 for topic, keywords in obj.pre_classifier_keys.items():
+    #                     keywords = sorted(keywords, key = lambda x: len(x.split()), reverse = True)
+    #                     if keywords:
+    #                         matched_keyword = re.search(r'(\b'+'|'.join(keywords)+r'\b)', to_check_query)
+    #                         if matched_keyword:
+    #                             matched_keyword = matched_keyword.groups()[0]
+    #                             redis_data["classifier_label"] = topic
+    #                             break
+    #             if redis_data["classifier_label"] != "people":
+    #                 person_name_list, company_name_dict = obj.findOrgPrsn(user_query, redis_data)
+    #             elif redis_data["classifier_label"] == "people":
+    #                 if matched_keyword:
+    #                     user_query = re.sub(r'\b'+matched_keyword+r'\b',"PEOPLESECTIONKEYWORD",user_query)
+    #                 person_name_list, company_name_dict = obj.findOrgPrsn(user_query, redis_data)
+    #             if user_query != query:
+    #                 with open("changed_query_mapping.json","r") as fr:
+    #                     query_mapping = json.load(fr)
+    #                 query_mapping[user_query] = query
+    #                 with open("changed_query_mapping.json","w") as fw:
+    #                     json.dump(query_mapping, fw, indent=4)
+    # except Exception as e:
+    #     print "\n Error in fetch name : ", traceback.format_exc(), e

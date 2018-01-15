@@ -3,7 +3,7 @@
 
 import json,gearman
 from nltk import pos_tag, word_tokenize
-# from terminaltables import AsciiTable
+from terminaltables import AsciiTable
 from nltk.corpus import stopwords
 from pymongo import MongoClient
 import many_stop_words
@@ -16,12 +16,15 @@ from titlecase import titlecase
 from nltk.stem import PorterStemmer
 from pattern.en import singularize
 from tatabot.extractor.pai_api import extractPersonOrgFromPAI
-from tatabot.helper.cleaner import Cleaner
+from helper.cleaner import Cleaner
 from tatabot.extractor.search_company_name import check_company_name
 from tatabot.extractor.company_name_matcher import CompanyNameFinder
 from tatabot.worker.city_comp_resolution import CityCompResolution
+from tatabot.extractor.create_company_name_variations import CompanyVariationsGenerator
 from tatabot.extractor.focus_word import FocusWord
 from nltk.stem import WordNetLemmatizer
+from tatabot.extractor.query_decider import Decider
+from unidecode import unidecode
 
 class CompanyIdentifier(FocusWord, CompanyNameFinder):
     def __init__(self):
@@ -31,6 +34,8 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         self.cleaner_obj = Cleaner()
         self.city_comp_obj = CityCompResolution()
         self.lemmatizer = WordNetLemmatizer()
+        self.decider_obj = Decider()
+        self.comp_var_obj = CompanyVariationsGenerator()
         # self.nlp = spacy.load('en_md', entity=False)
         with open("./web/config.json","r") as config_file:
             self.config = json.load(config_file)
@@ -69,6 +74,15 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         print "Dep Tree".center(40, "*")
         [self.to_nltk_tree_dep(sent.root).pretty_print() for sent in doc.sents]
 
+
+    def displayTable(self, table_data):
+        try:
+            table = AsciiTable(table_data)
+            print table.table.decode('utf-8')
+            print ("-+- " * 50) + "\n"
+        except Exception as e:
+            print "\n Error in dispayTable : ", traceback.format_exc(), e
+
     def run(self, query):
         best_match_comp = {"focus_word":[]}
         try:
@@ -76,17 +90,18 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             query = re.sub(r"\s+", " ", query)
             # doc = self.nlp(unicode(query))
             table_data  = [["text", "dep_", "head", "tag_", "pos_"]]
-            query = titlecase(query)
-            print "Query for company identification Spacy Table: ", query
+            # query = query.lower()
+            # print "Query for company identification Spacy Table: ", query
             focus_word_dict = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query), "table_headings": table_data}))
             focus_word_dict = json.loads(focus_word_dict.result)
-            
+
             focus_word_dict = focus_word_dict["output"]
             focus_word_dict[0] = ["Word", "Dep", "Head", "Pos", "Pos_t"]
             if focus_word_dict:
                 # self.display(doc)
                 table_data, focus_word = self.find_focus_words(focus_word_dict, query)
                 # print json.dumps(focus_word_dict, indent=4)
+                self.displayTable(table_data)
                 focus_word_dict = dict(focus_word)
                 best_match_comp = self.getBestMatch(focus_word_dict, query)
                 # best_match_comp = self.city_comp_obj.filterCities(doc, best_match_comp)
@@ -116,13 +131,21 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 
     def getBestMatch(self, focus_word_dict, query):
         # print json.dumps(focus_word_dict, indent =4)
+        key_with_and = filter(lambda x:re.search(r'\band\b',x),focus_word_dict.keys())
+        key_with_and = list(itertools.chain.from_iterable(map(lambda x:[re.sub(r'\band\b','&',x),re.sub(r'\sand\s','&',x)],key_with_and)))
+        query = query + " " + " ".join(key_with_and)
+
+        query = self.comp_var_obj.cleaner(query.strip())
+        query = self.cleaner_obj.synonymsMatch(query)
         query_grams = self.getGrams(query, 1,3)
+        # query_grams = self.stripQueryGrams(query_grams)
         query_grams = sorted(query_grams, key=lambda x: len(x.split()), reverse=True)
         comp_res_dict = {}
         for focus_word, variations in focus_word_dict.iteritems():
             comp_res_dict[focus_word] = []
-            if focus_word in self.company_abbreviations:
-                fullform = self.company_abbreviations[focus_word]
+            abbr = "".join(focus_word.split()) if all(map(lambda x: len(x)==1, focus_word.split())) else focus_word
+            if abbr in self.company_abbreviations:
+                fullform = self.company_abbreviations[abbr]
                 if fullform in variations:
                     comp_res_dict[focus_word].append(fullform)
             for ngram in query_grams:
@@ -134,6 +157,44 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
                 del comp_res_dict[each]
         return comp_res_dict
 
+    def stripQueryGrams(self, query_grams):
+        stripped_grams = []
+        for gram in query_grams:
+            split_gram = gram.split()
+            if split_gram[-1] in self.stopwords: split_gram = split_gram[:-1]
+            if split_gram: stripped_grams.append(" ".join(split_gram))
+        stripped_grams = filter(None,stripped_grams)
+        return stripped_grams
+
+    def modifyMatchedComp(self,comp, query):
+        found_and_list = list(set(comp.split()).intersection(["and","&"]))
+        if all(map(lambda x: len(x)==1, comp.split())):
+            comp = "".join(comp.split())
+        elif found_and_list and len(found_and_list) == 1 and len(comp.split()) == 3:
+            and_str = found_and_list[0]
+            if and_str in comp.split() and comp.split().index(and_str) == 1 and all(map(lambda x: len(x) <= 2, comp.split(" " + and_str + " "))):
+                comp = comp.replace(" " + and_str + " ","&")
+        comp.strip()
+        return comp
+
+    def modifyMatchedDict(self, matched_company_dict, query):
+        final_matched_dict = {}
+        for focus, complist in matched_company_dict.items():
+            final_matched_dict[focus] = []
+            for each_comp in complist:
+                final_matched_dict[focus].append(self.modifyMatchedComp(each_comp, query))
+        for each in final_matched_dict.keys():
+            if not final_matched_dict[each]:
+                del final_matched_dict[each]
+        return final_matched_dict
+
+    def handleAnd(self, compname, query):
+        match = re.findall(r'\b\w{1,2}\sand\s\w{1,2}\b',compname)
+        if "&" in query and match:
+            to_replace = match[0]
+            compname = re.sub(r'\b\w{1,2}\sand\s\w{1,2}\b',"&".join(to_replace.split(" and ")),compname)
+        return compname
+
     def allStopwordQuery(self,query):
         flag = True
         stop_on = set(stopwords.words('english'))
@@ -141,22 +202,25 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         return flag
 
     def getCompany(self, query, channel):
-        query = re.sub('\s+',' ',query.strip())
-        original_query = query
+        query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
+        # query = query.replace('&', ' & ').strip()
         matched_company_dict = {}
         lemmatize_query = [ self.lemmatizer.lemmatize(i) for i in query.lower().split() ]
-
         if set(lemmatize_query) <= set(self.blacklist):
             query = ""
 
         print "Query for company identification: ", query
         if query and not self.allStopwordQuery(query):
-            if self.comp_resolution_collection.find({"company_name":original_query.lower()}).count():
-                matched_company_dict[original_query] = [original_query]
-                print "Direct match Tata_all_companies: ", original_query
-            if not matched_company_dict:
+            direct_match_query = re.sub("\s+", " ",re.sub("[^A-Za-z0-9&\s]", " ",re.sub("\'s", " ", query))).strip()
+            # direct_match_query = self.comp_var_obj.cleaner(query)
+            direct_match_query = self.cleaner_obj.synonymsMatch(direct_match_query)
+            if self.comp_resolution_collection.find({"company_name":direct_match_query}).count():
+                matched_company_dict[direct_match_query] = [direct_match_query]
+                print "Direct match Tata_all_companies: ", direct_match_query
+            if not matched_company_dict and self.decider_obj.main(query):
                 matched_company_dict = self.run(query)
 
+        matched_company_dict = self.modifyMatchedDict(matched_company_dict, query)
         print "Resolved Company ==>", matched_company_dict
         if channel == "ui":
             return list(itertools.chain.from_iterable(matched_company_dict.values()))
@@ -300,7 +364,6 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         filter_gram_list = []
         for i in range(min_g, (max_g+ 1)):
             ngrams_list = self.find_ngrams(query.split(), i)
-
             for _tuple in ngrams_list:
                 # # if _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:
                 if len(_tuple) == 1 and _tuple[0] in self.manyStopWords:

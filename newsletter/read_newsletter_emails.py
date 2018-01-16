@@ -144,7 +144,7 @@ class AutoRespondToEmail():
                             if isinstance(part.get_payload(),str) or isinstance(part.get_payload(),unicode):
                                 body_parts[ part.get_content_type()].append(part.get_payload())
                                 print "string found... !!!"
-                                
+
                         temp_body_parts = deepcopy(body_parts)
                         if 'multipart/alternative' in temp_body_parts:
                             del temp_body_parts['multipart/alternative']

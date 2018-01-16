@@ -329,8 +329,9 @@ class Agent3Functions(object):
         try:
             url = "https://tata.agent3.net/api/keywords"
             res = self.received_session.get(url, headers=self.headers, proxies = self.proxy_dict)
-            topics_map = res.json()
-            topics_map = topics_map.get("results", [])
+            if "json" in dir(res):
+                topics_map = res.json()
+                topics_map = topics_map.get("results", [])
         except Exception:
             print "\nError in getRegionsmapping : \n",traceback.format_exc()
         return topics_map
@@ -562,8 +563,6 @@ class Agent3Functions(object):
             "engagement" : []
                 }
         graph_data = {}
-
-
         try:
             # --- for graph data ----
             for k,v in trending_data.iteritems():
@@ -663,8 +662,9 @@ class Agent3Functions(object):
         try:
             url = "https://tata.agent3.net/api/accounts/all"
             res = session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 10)
-            company_map = res.json()
-            company_map = company_map.get("results", [])
+            if "json" in dir(res):
+                company_map = res.json()
+                company_map = company_map.get("results", [])
         except Exception:
             print "\nError in getCompaniesMapping\n",traceback.format_exc()
         return company_map

@@ -18,7 +18,7 @@ from common.crawl_status_provider import cleanData
 from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
 class RecentDevSender(object):
@@ -46,7 +46,7 @@ class RecentDevSender(object):
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.worker_names["recent_sender"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-        
+
     def recentDevSender(self, gjob, gdata):
         try:
             data_dict = json.loads(gdata.data)
@@ -56,7 +56,7 @@ class RecentDevSender(object):
             channel = data_dict["channel"]
             unique_id = data_dict["unique_id"]
             recent_json = data_dict[unique_id]
-            
+
             ppt_found_flag = data_dict.get("ppt_found", False)
             company_dict = data_dict["company_data"]
             acmlr_endmost_call = data_dict.get("endmost", True)
@@ -80,7 +80,7 @@ class RecentDevSender(object):
             fresh_data_keys = list(set(deepcopy(data_dict[unique_id]["fresh_data_keys"])))
             data_dict = cleanData(data_dict, unique_id)
             all_received_sources = data_dict[unique_id].keys()
-            
+
             crawled_timestamp_dict = {}
 
             recent_development = {}
@@ -163,8 +163,7 @@ class RecentDevSender(object):
                     "update_flag": update_flag
                     }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-            
-            
+
             bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
                         "query": data_dict["query"],
@@ -189,19 +188,19 @@ class RecentDevSender(object):
                                                                 "source_name" : "kable",
                                                                 "sId" : socket_id,
                                                                 "company_id": company_id})
-    
+
                 elif channel not in ["SFB","sfb_online"] and any(data_changed):
                     socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : socket_id,"company_id": company_id})
                 elif any(data_changed):
                     # return json.dumps(recent_development)
-    
+
                     if "ppt_flag" in data_dict:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
         except Exception as e:
             print e
             self.telegramAlert(e)
-        
+
         try:
             # print "+++++++",len(list(set(self.total_sources)-set(all_received_sources))), list(set(self.total_sources)-set(all_received_sources))
             if channel == "NEWSLETTER" and (bypass_crawlers or (len(list(set(self.total_sources)-set(all_received_sources))) == 0)):
@@ -213,7 +212,7 @@ class RecentDevSender(object):
                     del recent_development["intent_data_graph"]
                 if "intent_data" in recent_development:
                     del recent_development["intent_data"]
-                
+
                 self.gm_client.submit_job("newsletter", json.dumps({"company_name": company_name,
                                                                 "company_data": recent_development,
                                                                 "crawler_calls": crawler_calls,
@@ -243,7 +242,7 @@ class RecentDevSender(object):
         companys = []
         for item in newsdata:
             company = re.search(r"@company@(.*)",item)
-            if company: 
+            if company:
                 company = company.group(1)
                 # print "+++",company
                 if company:
@@ -264,12 +263,12 @@ class RecentDevSender(object):
             date = re.search(r"\((\d{1,2}\/\d{1,2}\/\d{4})\)", item)
             if date:
                 date = date.group(1)
-                try:                    
+                try:
                     date = datetime.strptime(date, '%d/%m/%Y')
                 except Exception as e:
                     date = ""
                     print traceback.format_exc()
-                    
+
             if not date:
                 date = re.search(r"\((\d{4}\/\d{1,2}\/\d{1,2})\)", item)
                 if date:
@@ -279,7 +278,7 @@ class RecentDevSender(object):
                     except Exception as e:
                         date = ""
                         print traceback.format_exc()
-            
+
             if not date:
                 date = re.search(r"\((\d+hoursago)\)", item)
                 if date:
@@ -288,17 +287,17 @@ class RecentDevSender(object):
                     except Exception as e:
                         date = ""
                         print traceback.format_exc()
-            
+
             if date:
                 dates.append(date)
             else:
                 print "no date in ::: ",item
-                
+
                 try:
                     dates.append(datetime(2017, 10, 18, 0, 0))
                 except Exception:
                     print traceback.format_exc()
-                    
+
         urls = []
         for item in newsdata:
             url = ""
@@ -339,12 +338,12 @@ class RecentDevSender(object):
                 date = dates[index]
                 # if date > datetime(2017, 12, 11, 0, 0) and "ct.moreover.com" not in url and not url.endswith(".pdf") and companys[index] not in comp_added[category]:
                 if companys[index] not in comp_added[category]:
-                    
+
                     comp_added[category].append(companys[index])
                     comp_added[category] = list(set(comp_added[category]))
                 if not len(newsletter[category]) >= 3:
                     newsletter[category].append(org_data[index])
-                
+
         if "news of the week" in newsletter:
             # newsletter["news of the week"] = newsletter["news of the week"][0]
             del newsletter["news of the week"]

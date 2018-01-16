@@ -16,7 +16,7 @@ from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class OverviewSender(object):
 
@@ -41,7 +41,7 @@ class OverviewSender(object):
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.worker_names["overview_sender"]), "error_desc" : str(error)}
         if self.config["production_server"] :  self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def overviewSender(self, gjob, gdata):
         print "call received ..."
         data_dict = json.loads(gdata.data)
@@ -65,18 +65,18 @@ class OverviewSender(object):
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-        
+
         try:
             if not data_dict["platform_redis_data"]:
                 try:
                     crawled_timestamp_dict, overview_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
-                    
+
                     if fresh_data_keys:
                         overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
-                    
+
                     overview_dict, data_changed = self.data_analyzer_obj.overviewAnalyzer(data_dict["stored_data"], overview_dict)
                     old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
-                       
+
                     if fresh_data_keys:
                         for data_key, data_val in overview_dict.items():
                             if data_key in fresh_data_keys:
@@ -95,7 +95,7 @@ class OverviewSender(object):
                 old_overview_json = data_dict["platform_redis_data"]["company_data"]
                 replica_json = data_dict["platform_redis_data"]["replica"]
                 company_id = data_dict["platform_redis_data"]["company_id"]
-            
+
         except Exception as e:
             print "Exception in overview sender", e
             self.telegramAlert(e)
@@ -103,7 +103,7 @@ class OverviewSender(object):
         # print json.dumps(old_overview_json)
         source_link_list = old_overview_json.get('source_link',[])
         if source_link_list : old_overview_json['source_link'] = [SourceLink(link) for link in source_link_list]
-        
+
         #print old_overview_json["overview"]["summarized_description"]
 
         try:
@@ -119,14 +119,14 @@ class OverviewSender(object):
         #print old_overview_json["overview"]["summarized_description"]
         except Exception as e:
             print "Exception in overview_tag", e
-        
+
         if any(data_changed): update_flag = True
 
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
 
         if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
-            
+
             overviewToPpt = deepcopy(old_overview_json)
 
             if not ("overview" in old_overview_json and (old_overview_json["overview"] and any(value  for value in old_overview_json["overview"].values()))):
@@ -178,7 +178,7 @@ class OverviewSender(object):
                                                 "company_id" : company_id})
 
         elif data_dict["channel"] not in ["SFB","sfb_online"]:
-            if not filter(lambda source : source not in data_dict[unique_id] ,self.config["overview_sources"]): 
+            if not filter(lambda source : source not in data_dict[unique_id] ,self.config["overview_sources"]):
                 socketIO.emit('tata_overview', {"company_data" : {}, "sId" : socket_id,"company_id" : company_id})
             else:
                 print "CALL NOT RECEIVED FROM ALL THE SOURCES"
@@ -231,7 +231,7 @@ class OverviewSender(object):
         old_overview_json = deepcopy(overview_json_format)
         replica_json = deepcopy(overview_json_format)
 
-      
+
         for k, v in overview_json_format["overview"].items():
 
             if k in ["summarized_description"]:
@@ -281,7 +281,7 @@ class OverviewSender(object):
             replica_json["overview"][k] = element_dict
 
 
-        
+
         for data_key, data in total_data.items():
             if data_key in self.config["overview_sources"] and "source_link" in data and data["source_link"]:
                 all_links = filter(None,data["source_link"])

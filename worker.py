@@ -26,7 +26,7 @@ from socketIO_client import SocketIO
 import base64
 from tatabot.extractor.company_identifier import CompanyIdentifier
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class Runner(object):
@@ -113,8 +113,8 @@ class Runner(object):
             if "_id" not in json_data:
                 if not company_suggestions:
                     if str(json_data["channel"]).lower() == "ui":
-                        cleaned_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 &\-]', '', json_data["query"]))
-                        company_name = self.comp_extractor_obj.getCompany(cleaned_query, "ui")
+                        # cleaned_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 &\-]', '', json_data["query"]))
+                        company_name = self.comp_extractor_obj.getCompany(json_data["query"], "ui")
                     elif json_data["channel"] in ["SFB","sfb_online"]:
                         company_name = json_data["company_name"]
                     company_name = list(filter(None,company_name))

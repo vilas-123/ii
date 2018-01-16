@@ -18,10 +18,10 @@ from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from research.finance_merger import FinanceMerger
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
-class RecentDevSender(object):
+class ResearchFinanceSender(object):
 
     def __init__(self):
         with open("./web/config.json") as filename:
@@ -437,4 +437,4 @@ class RecentDevSender(object):
 
 if __name__ == '__main__':
 
-    RecentDevSender().gm_worker.work()
+    ResearchFinanceSender().gm_worker.work()

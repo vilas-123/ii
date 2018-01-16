@@ -1,0 +1,495 @@
+var fs = require("fs");
+var config_node = require('./config');
+var express = require('express');
+var app = express();
+var mysql = require('mysql');
+var redis = require("redis");
+var Gearman = require("node-gearman");
+var moment = require('moment');
+var db_lib = require('./lib/db_lib');
+var common = require('./lib/common');
+var ui_config = JSON.parse(fs.readFileSync('../web/ui_config.json', 'utf8'));
+var config = JSON.parse(fs.readFileSync('../web/config.json', 'utf8'));
+
+var serverIp = ui_config.serverip;
+var serverPort = ui_config.serverport;
+//bot specific settings
+var redis_db_name = config.redis_db;
+var bot_chat_worker = config.bot_chat_worker;
+var responder = config.bot_responder;
+var bot_name = ui_config.bot_name;
+var gearmanip = config.gearmanip;
+var gearmanport = config.gearmanport;
+var fb_socket_id = "";
+var initial_msg_worker = config.initial_msg_worker;
+var db_obj = {db:redis_db_name};
+var redisclient = redis.createClient(db_obj);
+var gearman_client = new Gearman(gearmanip, gearmanport);
+var io = require('socket.io').listen(9054);
+var io_redis = require('socket.io-emitter')({ host: '127.0.0.1', port: 6379 });
+
+
+var connection = mysql.createPool(config_node.db);
+var getStore =  new db_lib(connection);
+
+// socket_client.on("time_test", function(data){
+//     // console.log("===================",socket_client);
+//     socket_client.emit('test_connected','test');
+//
+// });
+
+
+/*
+* send msg to all sockets
+*/
+
+function emitToAllSockets(sid, id, type, data, event_name){
+  //console.log("=========***************",id, type, data, event_name);
+  if (type && data && event_name) {
+    common.getOnlineSockets(type,redisclient,id,function(err, sdata){
+        if (err) {
+          console.log("errr",err);
+          if (sid) {
+                io.to(sid).emit(event_name, data);
+          }
+
+        } else {
+          if (!common.isEmpty(sdata)) {
+
+              for (var id1 in sdata) {
+                if (sdata[id1]) {
+
+                    if (sdata[id1] != sid) {
+                      //io.to("user_id"+id).emit(event_name, data);
+                    }
+                }
+              }
+              // emit to room
+                io_redis.to("user_id"+id).emit(event_name, data);
+
+
+          } else {
+            if (sid) {
+              console.log("user_id=====================");
+                  io_redis.to(sid).emit(event_name, data);
+            }
+          }
+        }
+
+    });
+  }
+
+}
+
+
+
+
+/*
+* send msg to all sockets
+*/
+
+function emitToDevice(id, data, event_name){
+
+  if (data && event_name) {
+
+    io_redis.to("device"+id).emit(event_name, data);
+
+  }
+
+}
+
+
+
+
+io.sockets.on("connection", function(socket) {
+    // socket.on('time', function(data){
+    //     io_redis.emit('resp_message_bot', {answer_text: "hi", type: "bot", user_id: 2})
+    // });
+
+    socket.on("response_decider", function(data){
+        //console.log("received response from response_decider1111",data);
+        //return;
+        sid = data.sessionId;
+
+        common.getOnlineIDs('normal',redisclient, data.user_id,data.response_text, getStore, function(err, sdata){
+            if (err) {
+
+            } else{
+              //console.log("called here", sdata);
+              if (!sdata) { // user is offline so no need to send msgs
+                emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
+                  //io.to(sid).emit('resp_message_bot', data);
+              } else {
+                  // send notification to bot
+                  getStore.userDb.getUserListById([data.user_id],1, function(err, list){
+                      if (err) {
+                          console.log("error",err);
+                          cb(err,null);
+                      } else {
+                          if (!common.isEmpty(list)) {
+                              if (list.fcmId) {
+                                  common.sendAndroidNotification(list.fcmId, {"heading":"New message","notificatio":data.response_text })
+                              }
+                              if (list.deviceId) {
+                                  var final_obj = {};
+                                  final_obj['nid'] = 0;//not inserted still, saved after database call
+                                  final_obj['time'] = "";
+                                  final_obj['notification'] = data.response_text;
+                                  final_obj['heading'] = "New message";
+                                  final_obj['flag'] = 'N';
+                                  emitToDevice(id, {"notification_data":[final_obj]}, "device_notifications");
+                              }
+                          }
+
+                      }
+                  });
+              }
+
+            }
+
+        });
+        if (data.response_text) {
+          //send updated answer to admin also
+          data['type'] = "bot";
+          emitToAllSockets(null, 0, 'admin', data, "resp_message_bot_to_admin");
+        }
+
+
+
+    });
+
+
+    // send call to merge ppts
+     socket.on("download_merged_ppt", function(data) {
+       if (!common.isEmpty(data)) {
+          emitToAllSockets(null, data.user_id, "normal", data, "download_selected_ppt_bot");
+       }
+     });
+
+     /*
+     * this event added for update log (answer) information from bot
+     */
+     socket.on("update_answer_bot", function(data){
+         // console.log("received response from response_decider" + data);
+         if (!common.isEmpty(data)) {
+           common.updateAnswerLog(data, getStore);
+         }
+
+     });
+
+     /*
+     * this event added for update quary information from bot
+     */
+     socket.on("update_query_bot", function(data){
+         // console.log("received response from response_decider" + data);
+         if (!common.isEmpty(data)) {
+           common.updateQuaryBot(data, getStore);
+         }
+
+     });
+
+    /*
+    * this event added for set context on bot page
+    */
+     socket.on("contexts_name_to_ui_processor", function(redis_data, session_id){
+         emitToAllSockets(session_id, redis_data.query_details.user_id, 'normal', {redis_data:redis_data, session_id:session_id}, "contexts_name_to_ui");
+     });
+
+     /*
+     * this event added for send data from all tabs to bot responder
+     */
+     socket.on("platform_tab_data_bot", function(data){
+         //  console.log("platform_tab_data_bot",data);
+         dataToSend = JSON.stringify(data);
+         gearman_client.submitJob(responder, dataToSend, background=true);
+
+     });
+     /*
+     * this event added for send data overveiw tab on platform
+     */
+     socket.on('tata_overview', function(overview_data){
+        //  console.log("\n\noverview_data", overview_data)
+         var socket_id = overview_data.sId
+         delete overview_data.sId
+         io_redis.to(socket_id).emit("tata_overview_to_ui", overview_data);
+
+     });
+     /*
+     * this event added for send data geographic tab on platform
+     */
+     socket.on('tata_geographic_presence', function(geographic_data){
+         // console.log("\n\t geographic_data", geographic_data);
+         socket_id = geographic_data.sId
+         delete geographic_data.sId
+         io_redis.to(socket_id).emit("tata_geographic_presence_to_ui", geographic_data);
+     });
+
+     /*
+     * this event added for send data finance tab on platform
+     */
+     socket.on('tata_finance', function(finance_data){
+         //console.log("\n\t tata_finance", finance_data);
+         socket_id = finance_data.sId
+         delete finance_data.sId
+         io_redis.to(socket_id).emit("tata_finance_to_ui", finance_data);
+     });
+     /*
+     * this event added for send data people profile page
+     */
+     socket.on('tata_profile', function(data){
+         // console.log("\n\t profile", data);
+         socket_id = data.sId;
+         delete data.sId;
+         io_redis.to(socket_id).emit("tata_profile_socket_to_ui", data);
+         console.log("got socket call to download person ppt..");
+         if (data && data.profile_data && data.profile_data.name) {
+             // console.log(data.profile_data);
+             //MongoClient.connect("mongodb://localhost:27017/tata_company_data", function (err, db) {
+             MongoClient.connect("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@localhost:27017/tata_company_data?authSource=users_db", function (err, db) {
+                 db.collection('person_ppt', function (err, collection) {
+                     var name_value = data.profile_data.name.replace(/[^A-Za-z0-9]/g,"");
+                     var company_value = data.profile_data.company.replace(/[^A-Za-z0-9]/g,"");
+                     // console.log(name_value, company_value);
+                     collection.find({name:name_value, company:company_value}).toArray(function(err, items) {
+                         if(err) throw err;
+                         // console.log(items);
+                         if (items[0] !== undefined){
+                             my_link = items[0].link.replace("web/","");
+                             io_redis.to(socket_id).emit("tata_download_link_to_ui",items[0].link);
+                         }
+                     });
+                 });
+             });
+         }
+
+
+     });
+
+     /*
+     * this event added for send data people tab on platform
+     */
+     socket.on('tata_people', function(people_data){
+         // console.log("\n\t tata_people", people_data);
+        if (people_data) {
+         people_data = JSON.parse(people_data);
+         socket_id = people_data.sId
+         delete people_data.sId
+         io_redis.to(socket_id).emit("tata_people_to_ui", JSON.stringify(people_data));
+        }
+     });
+     /*
+     * this event added for send data ppt on platform
+     */
+     socket.on('tata_ppt', function(data){
+         // console.log("\n\t path", data.path);
+         socket_id = data.sId;
+         io_redis.to(socket_id).emit("tata_download_link_to_ui", {"link_str":data.path});
+     });
+
+     /*
+     * this event added for send data ppt on bot
+     */
+     socket.on("ppt_created",function(valz){
+         jsonContent = JSON.parse(valz);
+         socket_id = jsonContent.socket_id;
+         // console.log("received ppt link", socket_id);
+         io_redis.to(socket_id).emit('resp_message_bot', jsonContent);
+    });
+
+    /*
+    * this event added for send data strategy on platform
+    */
+    socket.on('tata_strategy', function(strategy_data){
+        //console.log("\n\t tata_people", strategy_data);
+        socket_id = strategy_data.sId
+        delete strategy_data.sId
+        io_redis.to(socket_id).emit("tata_strategy_to_ui", strategy_data);
+    });
+    /*
+    * this event added for send data swot platform
+    */
+    socket.on('tata_swot', function(swot_data){
+        //console.log("\n\t tata_swot", swot_data)
+        socket_id = swot_data.sId
+        delete swot_data.sId
+        io_redis.to(socket_id).emit("tata_swot_to_ui", swot_data);
+    });
+    /*
+    * this event added for send data vendor on platform
+    */
+    socket.on('tata_vendor_data_to_node', function(data){
+
+        socket_id = data.sId;
+        io_redis.to(socket_id).emit("tata_vendor_data_to_ui", data);
+    });
+    /*
+    * this event added for send data client relation on platform
+    */
+    socket.on('tata_client_relation_socket', function(client_relation_data){
+        // console.log("\n\t client_relation_data", client_relation_data);
+        socket_id = client_relation_data.sId
+        delete client_relation_data.sId
+        io_redis.to(socket_id).emit("tata_client_relation_socket_to_ui", client_relation_data);
+    });
+
+    /*
+    * this event added for send data ict on platform
+    */
+    socket.on('tata_ict', function(ict_data){
+
+        socket_id = ict_data.sId;
+        delete ict_data.sId;
+        io_redis.to(socket_id).emit("tata_ict_to_ui", ict_data);
+    });
+    /*
+    * this event added for send data recent on platform
+    */
+    socket.on('tata_recent_development', function(recent_development_data){
+        //console.log("\n\t tata_recent_development", recent_development_data);
+        socket_id = recent_development_data.sId
+        delete recent_development_data.sId
+        io_redis.to(socket_id).emit("tata_recent_development_data_to_ui", recent_development_data);
+    });
+    /*
+    * this event added for send data resp company
+    */
+    socket.on("platform_return_data", function(data){
+
+          var socket_id = data.sessionId;
+          if (!data.select_req) {
+              io_redis.to(socket_id).emit('resp_company', data.returnvalue)
+          }
+      });
+      /*
+      * this event added for send data default company
+      */
+      socket.on('set_default_company', function(data){
+          var socket_id = data.socket_id;
+          // console.log("========>",data)
+          delete data.socket_id
+          io_redis.to(socket_id).emit("set_company_platform", data);
+      });
+
+      /*
+      * this event added for send data sharepoint to platform
+      */
+      socket.on('platform_sharepont', function(dataToNode){
+        if (dataToNode && dataToNode.data) {
+          var socket_id = dataToNode.sId;
+           io_redis.to(socket_id).emit("tata_sharepoint_to_platform",dataToNode);
+        }
+
+      });
+
+      /*
+      * this event added for send data research tab to platform
+      */
+      socket.on('company_details_accenture', function(dataToNode){
+        if (dataToNode) {
+     	  dataToNode = JSON.parse(dataToNode)
+          var socket_id = dataToNode.sId;
+           io_redis.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+        }
+      });
+
+
+      // get calender event from outlook
+      socket.on('tata_calender_resp', function(data){
+        // console.log("from events",data);
+        var email_ids = [];
+        if (!common.isEmpty(data)) {
+          for (var row in data) {
+              email_ids.push(row);
+          }
+          getStore.userDb.getUserListByEmail(email_ids,function(err, udata){
+            if (err) {
+                console.log("error in get user email", err);
+            } else {
+              console.log("udata ",udata);
+              if(!common.isEmpty(udata)){
+                var user_list = [];
+                // for(var user in udata){
+                //     user_list.push(user.id);
+                // }
+                for(var row in udata){
+                  //get heading and text
+                var params = {comment:data[udata[row].emailId][0].response_text, id: 0, user_list:[udata[row].id], heading:data[udata[row].emailId][0].company_name }
+                common.sendComments(params, getStore, redisclient, udata[row].type, 1,function(err, sdata){
+                    if (err) {
+                        console.log("error in get user notification", err);
+                    } else {
+
+                            // send notification to all users for wich notifiation is recieved
+
+                              var final_list = [];
+                              // if (!common.isEmpty(data[udata[row].emailId])) {
+                              //     for (var i = 0; i < data[udata[row].emailId].length; i++) {
+                              //       var final_obj = {};
+                              //       final_obj['nid'] = 0;//not inserted still, saved after database call
+                              //       final_obj['time'] = 0;
+                              //       final_obj['notification'] = data[udata[row].emailId][i].response_text;
+                              //       final_obj['heading'] = data[udata[row].emailId][i].company_name;
+                              //       final_obj['flag'] = 'N';
+                              //       final_list.push(final_obj);
+                              //     }
+                              common.getNotificationforUser(udata[row].type, getStore, udata[row].id, "Asia/Kolkata", 0, 0, true, function(err, ndata){
+
+                                if (err) {
+                                    console.log("error in get notification", err);
+                                } else{
+                                       console.log("data",ndata);
+                                  if (!common.isEmpty(ndata)) {
+
+                                    if (udata[row].type == 'normal') {
+    				                          for (var i = 0; i < ndata.data.length; i++) {
+                                        if (udata[row].fcmId) {
+                                            common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":ndata.data[i].notification })
+                                        }
+                                        var send_data = {"notification_data":[ndata.data[i]], "type":"bot", user_id:udata[row].id }
+                                        emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
+                                      }
+                                    } else {
+                                      var send_data = {"notification_data":{"data":ndata.data}, user_id:udata[row].id, flag:1 }
+                                      emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
+
+                                    }
+                                    if (udata[row].deviceId) {
+                                        emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
+                                    }
+
+                                     //common.sendAndroidNotification(udata[row].fcmId, {"heading":"New message","notification":"test" })
+                                  }
+                                }
+
+                              });// function end
+
+
+
+
+                    } // end else
+
+                }); // end sendcomments function
+              }// end for
+
+              } // end if
+
+            } // end else
+
+          }); // end getUserListByEmail function
+
+
+        }
+
+      });
+
+});
+// setInterval(function(){
+//   console.log("---------");
+//   io_redis.emit('time',  JSON.stringify(new Date));
+// }, 5000);
+
+io_redis.redis.on('error', onError);
+
+function onError(err){
+  console.log(err);
+}

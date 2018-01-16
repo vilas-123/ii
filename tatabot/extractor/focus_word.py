@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*
 import re
+import traceback
 
 class FocusWord():
     def extract_attribute(self, table_data):
@@ -13,9 +14,10 @@ class FocusWord():
         return attributes_primary
 
     def delete_wrong_focus(self, focus_word_primary, table_data):
+        # import pdb;pdb.set_trace()
         for data_ind, data in enumerate(focus_word_primary[::-1]):
             data_ind = (len(focus_word_primary) - 1) - data_ind
-            if data_ind > 0 and not focus_word_primary[data_ind - 1] and (table_data[1:][data_ind - 1][3] not in ["IN", "DT", ".", "VB", "VBZ", "VBG", "VBP", "VBD"] and (table_data[1:][data_ind - 1][3] not in ["VBZ", "JJ"] and table_data[1:][data_ind - 1][1] not in ["aux", "amod"]) and (table_data[1:][data_ind - 1][3] not in ["CC"] and table_data[1:][data_ind - 1][0].lower() not in ["or", "and"])):
+            if data_ind > 0 and not focus_word_primary[data_ind - 1] and (table_data[1:][data_ind - 1][3] not in ["IN", "DT", ".", "VB", "VBZ", "VBG", "VBP", "VBD"] and (table_data[1:][data_ind - 1][3] not in ["VBZ", "JJ","WRB","PRP"] and table_data[1:][data_ind - 1][1] not in ["aux", "amod"]) and (table_data[1:][data_ind - 1][3] not in ["CC"] and table_data[1:][data_ind - 1][0].lower() not in ["or", "and"])):
                 for foc_ind, foc in enumerate(focus_word_primary[data_ind:]):
                     if foc:
                         print "Deleting", focus_word_primary[data_ind + foc_ind]
@@ -24,13 +26,31 @@ class FocusWord():
                         break
         return focus_word_primary, table_data
 
+    def deletePrimaryFocus(self, focus_word_primary, table_data):
+        try:
+            for f_ind, focus_word in enumerate(focus_word_primary):
+                # focus_dep = []
+                if focus_word:
+                    for t_ind, data in enumerate(table_data[1:]):
+                        if data[2] == focus_word and data[1] in ["prep"] and data[4] in ["ADP"]:
+                            focus_word_primary[f_ind] = ""
+                        # focus_dep.append(data[1])
+                # if len(focus_dep) == 1 and "prep" in focus_dep:
+                    # focus_word_primary[f_ind] = ""
+        except Exception as e:
+            print "\n Error in deletePrimaryFocus : ", traceback.format_exc(), e
+        return focus_word_primary
 
     def extract_focus(self, table_data):
-        ## import pdb
-        ## pdb.set_trace()
         # obj and subj and nouns
-        focus_word_primary = [data[0] if ("pobj" in data[1] or "subj" in data[1] or "ROOT" in data[1] or "nmod" in data[1] or "advmod" in data[1] or "npadvmod" in data[1] or "poss" in data[1] or "conj" in data[1]) and data[3] in ["NN", "NNP", "NNPS", "NNS", "JJ", "CD"] and not data[0].isdigit() else '' for data in table_data[1:]]
-        focus_word_primary = [data[0] if ("pobj" in data[1] or "subj" in data[1] or "ROOT" in data[1]) and data[3] in ["RB"] else focus_word_primary[data_ind] for data_ind, data in enumerate(table_data[1:])]
+        # import pdb;pdb.set_trace()
+        focus_word_primary = [data[0] if (data[1] in ["pobj", "subj", "ROOT", "nmod", "advmod", "npadvmod", "poss", "conj", "nsubj","compound","dative","nsubjpass","acl"]) and data[3] in ["NN", "NNP", "NNPS", "NNS", "JJ", "CD"] and not data[0].isdigit() else '' for data in table_data[1:]]
+        # import pdb;pdb.set_trace()
+        focus_word_primary = self.deletePrimaryFocus(focus_word_primary, table_data)
+        # import pdb;pdb.set_trace()
+        focus_word_primary = [data[0] if (data[1] in ["pobj", "subj", "ROOT","nsubj"]) and data[3] in ["RB"] else focus_word_primary[data_ind] for data_ind, data in enumerate(table_data[1:])]
+        # import pdb;pdb.set_trace()
+        focus_word_primary = [data[0] if (data[1] in ["ccomp", "compound"]) and data[3] in ["NNP"] else focus_word_primary[data_ind] for data_ind, data in enumerate(table_data[1:])]
         # print "-", focus_word_primary
         ##focus_word_primary = []
         ##for data in table_data[1:]:
@@ -41,30 +61,31 @@ class FocusWord():
 
 
         # with ref to obj and subj find amod, conj, nummod and compound
+        # import pdb;pdb.set_trace()
         for data_ind, data in enumerate(table_data[1:]):
-            if data[2] in focus_word_primary and data[1] in ["compound", "conj", "nummod", "advmod", "npadvmod"] and data[3] in ["NN", "NNP", "NNPS", "NNS", "JJ", "JJS", "JJR", "CD", "CC", "UH"]:
+            if data[2] in focus_word_primary and data[1] in ["compound", "conj", "nummod", "advmod", "npadvmod", "amod", "appos"] and data[3] in ["NN", "NNP", "NNPS", "NNS", "JJ", "JJS", "JJR", "CD", "CC", "UH"]:
                 focus_word_primary[data_ind] = data[0]
         # print "--", focus_word_primary
-
+        # import pdb;pdb.set_trace()
         # compound of compound
         for data_ind, data in enumerate(table_data[1:]):
-            if data[1] in ["compound"] and data[2] in focus_word_primary and data[3] in ["NN", "NNP", "NNPS", "NNS", "JJ", "JJS", "JJR"]:
+            if data[1] in ["compound", "punct", "prep", "cc", "amod"] and data[2] in focus_word_primary and data[3] in ["NN", "NNP", "NNPS", "NNS", "JJ", "JJS", "JJR", "HYPH", "IN", "CC"]:
                 focus_word_primary[data_ind] = data[0]
-
+        # import pdb;pdb.set_trace()
         # compound of compound
         for data_ind, data in enumerate(table_data[1:]):
             if data[1] in ["compound"] and data[3] in ["NN", "NNP", "NNPS", "NNS", "JJ", "JJS", "JJR"] and ((data_ind > 0 and table_data[1:][data_ind - 1][1] in ["compound"] and table_data[1:][data_ind - 1][3] in ["NN", "NNP", "NNPS", "NNS", "JJ", "JJS", "JJR"]) or (len(table_data[1:]) > (data_ind + 1) and table_data[1:][data_ind + 1][1] in ["compound"] and table_data[1:][data_ind + 1][3] in ["NN", "NNP", "NNPS", "NNS", "JJ", "JJS", "JJR"])):
                 focus_word_primary[data_ind] = data[0]
         # print "---", focus_word_primary
-
+        # import pdb;pdb.set_trace()
         # only compound with NNP and NNPS
         for data_ind, data in enumerate(table_data[1:]):
             if data[1] in ["compound"] and data[3] in ["NNP", "NNPS"]:
                 focus_word_primary[data_ind] = data[0]
         # print "----", focus_word_primary
-
+        # import pdb;pdb.set_trace()
         focus_word_primary, table_data = self.delete_wrong_focus(focus_word_primary, table_data)
-
+        # import pdb;pdb.set_trace()
         # on conj add DET
         #conj_started = 0
         #interm_focus = []
@@ -82,7 +103,7 @@ class FocusWord():
         # NN -> to <- NN
         #for data_ind, data in enumerate(table_data[1:]):
         #    if data[3] in ["IN", "SYM"]:
-        #        if focus_word_primary[data_ind - 1] != "" and len(focus_word_primary) > (data_ind + 1) and focus_word_primary[data_ind + 1] != "":
+        #        if focus_word_primary[data_ind - 1] != "" and len(focus_word_primary) >volkswagon overview (data_ind + 1) and focus_word_primary[data_ind + 1] != "":
         #            focus_word_primary[data_ind] = data[0]
 
         # print "=====", focus_word_primary

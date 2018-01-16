@@ -65,6 +65,12 @@ class SmcProductDetails(object):
                 data["data"] = data_to_send
                 data["source_link"] = [link_to_crawl]
                 data["fresh_data"] = True
+            elif crawler_flag and not response_content:
+                data_to_send = {"product@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_" + data["crawler_name"]  : {"table_list" : []},
+                                "source_link" : [link_to_crawl]}
+                data["data"] = data_to_send
+                data["source_link"] = [link_to_crawl]
+                data["fresh_data"] = True
             else:
                 print "from mongo"
                 data_from_mongo = data[unique_id].get("smc_products", {})

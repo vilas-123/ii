@@ -69,6 +69,14 @@ class SmcShareHolding(object):
                 data["data"] = data_to_send
                 data["fresh_data"] = True
                 data["source_link"] = [link_to_crawl]
+            elif crawler_flag and not response_content:
+                data_to_send = {"shareholding_pattern_table@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_" + data["crawler_name"]  :  [],
+                                "source_link" : [link_to_crawl]}
+                # data["data"] = data_to_send
+                # data_to_send["source_link"] = [link_to_crawl]
+                data["data"] = data_to_send
+                data["fresh_data"] = True
+                data["source_link"] = [link_to_crawl]
             else:
                 data_from_mongo = data[unique_id].get("smc_shareholdings", {})
                 data["data"] = data_from_mongo

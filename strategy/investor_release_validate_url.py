@@ -3,6 +3,7 @@ from fuzzywuzzy import fuzz
 import traceback
 import requests
 import json
+from nltk.stem import PorterStemmer
 import re
 import gearman
 from helper.cleaner import Cleaner
@@ -13,6 +14,7 @@ class UrlValidator(object):
     def __init__(self):
         self.short_form_obj = ShortFormChecker()
         self.clean_obj = Cleaner()
+        self.ps = PorterStemmer()
         with open("./common/worker_name.config", "r") as cj:
             self.worker_names = json.load(cj)
         with open("./web/config.json") as filename:
@@ -27,6 +29,7 @@ class UrlValidator(object):
                                   "strategic growth","strategies","future plans","corporate strategy",
                                   "technology trends","announces","focus areas"]
         self.key_list_all_check.extend([])
+        
         self.remove_words = ["contacts","documents","topics", "files", "directors", "members", "reports",
                             "policy", "careers", "faq", "business", "phonenumbers", "feedback", "support",
                             "online", "contact", "locations","facts", "offices", "location","legal", "stock information","pdf",
@@ -35,7 +38,19 @@ class UrlValidator(object):
         self.remove_words.extend([ "pressrelease", "pressreleases","annualreport"])
         self.key_title_words = ["investor release","strategies","plans","expand","acquisitions","future plans","growth","focus areas"]
         self.key_title_words.extend([])
-
+        
+    def stemmQuery(self,x,y):
+        try:
+            y = " ".join(map(lambda w: self.ps.stem(w),(self.cleaner(y).split())))
+            x = " ".join(map(lambda w: self.ps.stem(w),(self.cleaner(x).split())))
+            # print x,"------", y,".....",(" " + x + " "  in " " + y + " ")
+            if " " + x + " "  in " " + y + " ": return True
+        except Exception as e:
+            print "EXCEPTION IN STEMM QUERY : ",e   
+        return False
+        
+        
+    
     def getFullName(self ,company):
         try:
             abbr_name = [each_key for each_key in self.dict_comp if self.dict_comp[each_key] == company]
@@ -107,7 +122,7 @@ class UrlValidator(object):
     def intitialFilterLinks(self, link_dict, company):
         try:
             abbr_name = self.getFullName(company)
-            stripped_company = self.clean_obj .synonymsMatch(str(company), True)
+            stripped_company = self.clean_obj.synonymsMatch(str(company), True)
             output_dict = {}
             if abbr_name:
                 print "from abbr name\n\n"
@@ -146,27 +161,39 @@ class UrlValidator(object):
         except Exception as e:
                 print "Error: ", e, traceback.format_exc()
         return output_dict
+    
+    # def similar(self,a, b):
+    #     cnc_as = False
+    #     if SequenceMatcher(None, a, b).ratio() > 0.90:
+    #         cnc_as = True
+    #     return  cnc_as
+    # 
+    # def matchRules(self,x,y):
+    #     cnc_as = False
+    #     if " " + x + " "  in " " + self.cleaner(y) + " ": cnc_as = True
+    #     elif any(filter(lambda k: self.similar(x,k),y.split(): cnc_as = True
+    #     return cnc_as
 
     def keyWordChecker(self, link_dict):
         new_dict = {}
         # import pdb; pdb.set_trace()
         for key_link , value_details in link_dict.items():
             # if key_link == "www.capgemini.com/insights-data/insights/insights-data-strategy": import pdb; pdb.set_trace()
-            if any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.key_list_all_check)) and any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["summary"]) + " ", self.key_title_words)):
-                if not any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.remove_words)):
+            if any(map(lambda x: (" " + x + " "  in " " + self.cleaner(key_link) + " ") or (self.stemmQuery(x,key_link)), self.key_list_all_check)) and any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["summary"]) + " ", self.key_title_words)):
+                if not any(map(lambda x: (" " + x + " "  in " " + self.cleaner(key_link) + " ") or (self.stemmQuery(x,key_link)) , self.remove_words)):
                     new_dict[key_link] = value_details
         if len(new_dict.keys()) <= 1:
             for key_link , value_details in link_dict.items():
                 # if key_link == "www.capgemini.com/insights-data/insights/insights-data-strategy": import pdb; pdb.set_trace()
-                if any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.key_list_all_check)):
-                    if not any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.remove_words)):
+                if any(map(lambda x: (" " + x + " "  in " " + self.cleaner(key_link) + " ") or (self.stemmQuery(x,key_link)), self.key_list_all_check)):
+                    if not any(map(lambda x: (" " + x + " "  in " " + self.cleaner(key_link) + " "), self.remove_words)):
                         print self.cleaner(key_link) , "-----------------------"
                         new_dict[key_link] = value_details
 
         if not new_dict:
             for key_link , value_details in link_dict.items():
                 # if key_link == "www.capgemini.com/insights-data/insights/insights-data-strategy": import pdb; pdb.set_trace()
-                if any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["summary"]) + " ", self.key_list_all_check)) or "/" not in key_link:
+                if any(map(lambda x: (" " + x + " " in " " + self.cleaner(value_details["summary"]) + " ") or (self.stemmQuery(x,key_link)), self.key_list_all_check)) or "/" not in key_link:
                     if not any(map(lambda x: " " + x + " "  in " " + self.cleaner(value_details["summary"]) + " ", self.remove_words)) and not any(map(lambda x: " " + x + " "  in " " + self.cleaner(key_link) + " ", self.remove_words)):
                         new_dict[key_link] = value_details
 
@@ -189,7 +216,6 @@ class UrlValidator(object):
         #-----------------------------------------------
         #Data Format of gearman_job.data
         #---------------------------------------------
-
         link_data_dict = self.getData(company ,company_url , company_stripped_url)
         print "\n link_data_dict--------------", json.dumps(link_data_dict , indent = 4)
         print "\n\n\n link_data_dict--------------\n"
@@ -216,7 +242,7 @@ class UrlValidator(object):
 #
 if __name__ == "__main__":
     url_obj = UrlValidator()
-    url_obj.validate("international aids vaccine initiative inc.","","")
+    url_obj.validate("ubs ag","","")
 #     eobject=extractor()
 #     company_news_links=ask_obj.validate("oracle", "www.oracle.com", "oracle.com")
 #     for i in company_news_links.keys():

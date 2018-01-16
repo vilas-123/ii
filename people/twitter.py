@@ -74,7 +74,9 @@ class Twitter(object):
 						"tweets":tweets_list,
 						"hashtags_most_used":{},
 						"most_retweeted":{},
-						"word_cloud_link" : word_cloud_link
+						"word_cloud_link" : word_cloud_link,
+						"verified": bool(user.verified),
+						"description": str(unidecode(user.description))
 					}
 				if user_info:
 					print "getting analysis of tweets"
@@ -94,6 +96,6 @@ class Twitter(object):
 if __name__ == '__main__':
 	obj = Twitter()
 	a = datetime.now()
-	res = obj.get_all_tweets("billgates","bill gates","dummy_testing")
+	res = obj.get_all_tweets("mehulkapadia","mehul kapadia","dummy_testing")
 	print json.dumps(res, indent=4)
 	print "Time taken: ",datetime.now()-a

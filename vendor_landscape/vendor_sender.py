@@ -16,7 +16,7 @@ from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class OverviewSender(object):
 
@@ -40,7 +40,7 @@ class OverviewSender(object):
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.worker_names["vendor_sender"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def getParameter(self, return_key):
         id_val = ""
         down_vote = ""
@@ -171,11 +171,11 @@ class OverviewSender(object):
         except Exception as e:
             print "Exception in pivotal sender", traceback.format_exc()
             self.telegramAlert(e)
-        
-        # print json.dumps(final_data_dict)    
+
+        # print json.dumps(final_data_dict)
         source_link_list = final_data_dict.get('source_link',[])
         if source_link_list : final_data_dict['source_link'] = [SourceLink(link) for link in source_link_list]
-        
+
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
             data_changed = [ True ]
 

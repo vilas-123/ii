@@ -109,14 +109,20 @@ class MoneyControlShareHoldingsCrawler(object):
             data_from_mongo = data[unique_id].get("moneycontrol_shareholdings", {})
             if link_to_crawl and crawl_status:
                 products_list = self.getShareHolding(link_to_crawl)
-                data["data"] = { "shareholding_pattern_table_heading@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + "_" + data["crawler_name"] + str(time.time()).split(".")[0]  : products_list, "moneycontrol_crawled_timestamp" : str(time.time()).split(".")[0],
+                data["data"] = { "shareholding_pattern_table_heading@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_" + data["crawler_name"] : products_list, "moneycontrol_crawled_timestamp" : str(time.time()).split(".")[0],
                                 "source_link" : [link_to_crawl]
                                 }
                 data["source_link"] = [link_to_crawl]
                 data["fresh_data"] = True
-            else:
+            elif data_from_mongo:
                 print "from Mongo"
                 data["data"] = data_from_mongo
+            else:
+                data["data"] = { "shareholding_pattern_table_heading@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_" + data["crawler_name"] : [], "moneycontrol_crawled_timestamp" : str(time.time()).split(".")[0],
+                                "source_link" : [link_to_crawl]
+                                }
+                data["source_link"] = [link_to_crawl]
+                data["fresh_data"] = True
             self.gm_client.submit_job(str(self.worker_names["research_shareholding_accumulator"]), data=json.dumps(data), background = True, wait_until_complete=False)
         except Exception as e:
             print "\nError in main", traceback.format_exc(), e

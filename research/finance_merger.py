@@ -5,7 +5,7 @@ import re
 class FinanceMerger(object):
     def __init__(self):
         self.source_priorities = [ "moneycontrol", "smc", "annualreport" ]
-        self.threshold_count = -1
+        self.threshold_count = -4
 
     def getCounts(self, key):
         count_dict = {
@@ -54,12 +54,21 @@ class FinanceMerger(object):
             if len(filtered_keyz_list) == 1:
                 filtered_key = filtered_keyz_list[0].split("@#@")[0]
                 new_products_json[filtered_key], replica_json[filtered_key] = {}, {}
-                replica_json[filtered_key].update(count_dict)
-                replica_json[filtered_key]["source_name"] = key_to_send.split("_")[0]
+                replica_json.update(count_dict)
+                replica_json["source_name"] = key_to_send.split("_")[0]
                 new_products_json[filtered_key] = products_json[filtered_keyz_list[0]]
                 new_products_json["source_name"] = key_to_send.split("_")[0]
-                replica_json[filtered_key]["source_link"] = products_json["source_link"][0]
+                new_products_json["source_specifier"] = key_to_send.split("_")[0] + "_finance"
+                replica_json["source_link"] = products_json["source_link"][0]
                 replica_json["tab_name"] = "research"
+                # filtered_key = filtered_keyz_list[0].split("@#@")[0]
+                # new_products_json[filtered_key], replica_json[filtered_key] = {}, {}
+                # replica_json[filtered_key].update(count_dict)
+                # replica_json[filtered_key]["source_name"] = key_to_send.split("_")[0]
+                # new_products_json[filtered_key] = products_json[filtered_keyz_list[0]]
+                # new_products_json["source_name"] = key_to_send.split("_")[0]
+                # replica_json[filtered_key]["source_link"] = products_json["source_link"][0]
+                # replica_json["tab_name"] = "research"
         except Exception as e:
             print e
         return new_products_json, replica_json
@@ -71,20 +80,21 @@ class FinanceMerger(object):
             print "starting merging====>"
             data_to_send = {}
             temp_dict = {}
+            count_dict = {}
             for each_source, each_source_data in products_json.items():
                 crawler_name = each_source.split("_")[0]
                 not_key = crawler_name + "_crawled_timestamp"
                 keyz = each_source_data.keys()
                 filtered_keyz_list = [ each_key for each_key in keyz if "@#@upvote" in each_key ]
                 if len(filtered_keyz_list) == 1:
-                    count_dict = self.getCounts(filtered_keyz_list[0])
-                    if count_dict["net_result"] > self.threshold_count:
-                        temp_dict[crawler_name] = count_dict["net_result"]
+                    count_dict[each_source] = self.getCounts(filtered_keyz_list[0])
+                    if count_dict[each_source]["net_result"] > self.threshold_count:
+                        temp_dict[crawler_name] = count_dict[each_source]["net_result"]
             if temp_dict:
                 key_to_send = self.prioritizer(temp_dict)
                 if key_to_send:
                     # products_json[key_to_send]
-                    new_products_json, replica_json  = self.makeResultJsons(key_to_send, products_json[key_to_send], count_dict)
+                    new_products_json, replica_json  = self.makeResultJsons(key_to_send, products_json[key_to_send], count_dict[key_to_send])
         except Exception as e:
             print "Error in main", traceback.format_exc(), e
         return new_products_json, replica_json

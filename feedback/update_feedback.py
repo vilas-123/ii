@@ -53,7 +53,7 @@ class UpdateFeedback(object):
         self.mapping_dict = {"ict" : "tata_ict_collection", "swot" : "tata_swot_collection", "overview" : "tata_overview_collection",
         "strategy" : "tata_strategy_collection", "people" : "tata_people_collection", "geographic" : "tata_geographic_collection", "recent_development" : "tata_recent_development_collection",
         "finance" : "tata_finance_collection",
-        "vendor" : "tata_vendor_collection"}
+        "vendor" : "tata_vendor_collection", "research" : "tata_research_collection"}
 
     def updateVote(self, key, dump_doc):
         try:
@@ -101,7 +101,7 @@ class UpdateFeedback(object):
                         new_key, dump_doc = self.updateVote(key, dump_doc)
                         ict_update_flag = True
                         break
-                if ict_update_flag and dump_doc["tab_name"] == "ict":
+                if ict_update_flag and dump_doc["tab_name"] in ["ict", "research"]:
                     if new_key not in data_dict["company_data"]:
                         data_dict["company_data"][new_key] = temp_val
                     if delete_key in data_dict["company_data"]:
@@ -210,6 +210,7 @@ class UpdateFeedback(object):
             self.update_flag = False
             ict_update_flag = False
             # self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]]
+            # import pdb;pdb.set_trace()
             data_list = self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].find({"company_id" : dump_doc["company_id"]})
             for data_dict in data_list:
                 # print data_dict
@@ -217,7 +218,7 @@ class UpdateFeedback(object):
                     ref_id  = data_dict["_id"]
                     del data_dict["_id"]
                 data_dict, ict_update_flag, dump_doc = self.SpecialCase(data_dict, dump_doc, ict_update_flag)
-                print "\n ict_update_flag : ", ict_update_flag
+                print "\n ict, research update_flag : ", ict_update_flag
                 if not ict_update_flag:
                     print "\n inside update flag other than ict and people : "
                     flatten_dict , dump_doc = self.flatten_dict(data_dict, dump_doc, "update_company_data", "#")
@@ -249,7 +250,8 @@ class UpdateFeedback(object):
                 "recent_development":"recent_development",
                 "geographical_presence":"geographic",
                 "vendor":"vendor",
-                "swot":"swot"
+                "swot":"swot",
+                "research" : "research"
             }
             dump_doc = {
                             "company_name" : "",
@@ -375,8 +377,8 @@ class UpdateFeedback(object):
                     dump_doc["user_id"] = int(data_dict["user_id"])
 
                 print "\n data to dump for send feedback button : ", json.dumps(dump_doc, indent = 4)
-                self.feedback_collection.insert_one(dump_doc)
-                print "\n inserted data successfully in mongo for company : " + dump_doc["company_name"] + " for tab name : " + dump_doc["tab_name"].lower().strip()
+                self.feedback_collection.insert_one(dump_tab_doc)
+                print "\n inserted data successfully in mongo for company : " + dump_tab_doc["company_name"] + " for tab name : " + dump_tab_doc["tab_name"].lower().strip()
 
         except Exception as e:
             print "\n Error in run : ", traceback.format_exc()

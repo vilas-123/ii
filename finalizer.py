@@ -11,6 +11,7 @@ from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from tatabot.worker.set_default_company import SetDefaultCompany
 from common.get_proxy import GetProxyClass
+from common.comp_merger import CompMerger
 import pickle
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
@@ -20,7 +21,7 @@ from copy import deepcopy
 import base64
 # from pymongo import MongoClient
 from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Finalizer(object):
 
@@ -37,6 +38,7 @@ class Finalizer(object):
         self.gm_worker.register_task(str(self.worker_names["finalizer"]), self.main)
         self.gm_worker.register_task(str(self.config["feedback_reply"]),self.feedbackCall)
         self.gm_worker.register_task(str(self.config["refresh_call"]),self.refreshCall)
+        self.comp_merger_obj = CompMerger()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.req_obj_discover = ""
         self.req_obj_iv = ""
@@ -55,7 +57,7 @@ class Finalizer(object):
         ###############testing################
         # self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         # self.mongo_db = self.mongo_client["tata_company_data"]
-        # self.testing_collection = self.mongo_db["new_algo_in_flow_1"]
+        # self.testing_collection = self.mongo_db["new_algo_in_flow_January_NEW_DB_2"]
         # self.ref_dict = {
         # "missed":0,
         # "correct":0,
@@ -132,6 +134,9 @@ class Finalizer(object):
                             self.mongo_obj.storeCompanyList(company_name, current_result)
                             results.extend(current_result)
                     results.extend(json_data['intermediate_results'])
+                    print "No. of results before merger: ", len(results)
+                    results = self.comp_merger_obj.comp_merger_caller(results , deepcopy(results))
+                    print "No. of results after merger: ", len(results)
                     self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                     data = {}
                     if results:
@@ -588,6 +593,7 @@ class Finalizer(object):
     #     selected_comp =  [i["company_name"] for i in data.get("company_dict","")]
     #     pattern = r'\b'+r"\b|\b".join(company_name_list)+r'\b'
     #     print pattern
+    #     result_value = ""
     #     matched_comp_list =  [res["company_name"] for res in data.get("searched_company",[]) if re.search(pattern,res["company_name"])]
     #     query_comp = query_dict[json_data["query"]]
     #     org_query_comp = deepcopy(query_comp)
@@ -631,6 +637,8 @@ class Finalizer(object):
     #     print "===>", result_dict.get("asked_question",False), removed_options
     #     # print json.dumps(result_dict, indent=4)
     #     self.testing_collection.insert(result_dict)
+    #     if self.testing_collection.find().count() == 1:
+    #         import pdb; pdb.set_trace()
     #     self.ref_dict[result_dict["result_value"]] += 1
     #     print json.dumps(self.ref_dict, indent=4)
     #
@@ -640,7 +648,7 @@ class Finalizer(object):
     #     # with open("query_result.json","w") as fw:
     #     #     json.dump(query_res_log, fw, indent=4)
     #     print "---------"*15
-
+    #
     # def checkCityComp(self, json_data, response):
     #     with open("tatabot/helper/big_population_cities.json") as fr:
     #         big_cities = json.load(fr)

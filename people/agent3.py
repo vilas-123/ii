@@ -9,14 +9,20 @@ from common.agent3_script import Agent3Functions
 from common.get_proxy import GetProxyClass
 
 class Agent3(object):
-	
+
 	def __init__(self):
+		with open("./web/config.json") as filename:
+            self.config = json.load(filename)
 		self.agent3_obj = Agent3Functions()
 		self.proxy_dict = GetProxyClass().getProxy()
-		self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+		# self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+		if self.config["mongo_security_flag"]:
+			self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+		else:
+			self.mongo_client = MongoClient()
 		self.emp_collection = self.mongo_client["tata_company_data"]["agent3employees"]
 		self.redis_session_db = redis.StrictRedis(host='localhost', port=6379, db=9)
-	
+
 	def getAgent3Profile(self, output, name, company, comp_strip_name):
 		print "inside agent3"
 		output["source"] = "agent3"
@@ -36,7 +42,7 @@ class Agent3(object):
 		output = self.getInterests(session, person, output)
 		output = self.getNews(session, person, output)
 		return output
-			
+
 	def getProfile(self, session, person, result):
 		try:
 			url = "https://tata.agent3.net/api/executives/"
@@ -157,4 +163,3 @@ if __name__ == '__main__':
 	}
 	r = obj.getAgent3Profile(name, company_dict)
 	print json.dumps(r, indent=4)
-	

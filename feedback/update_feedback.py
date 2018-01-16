@@ -25,7 +25,11 @@ class UpdateFeedback(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_client = MongoClient()
+        # mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.cln_obj = Cleaner()
         self.cache_db = PlatfromCacheDb()
         print "\n Inside UpdateFeedback Worker....."
@@ -337,8 +341,8 @@ class UpdateFeedback(object):
                     print "\n dump doc for bot : ", json.dumps(dump_doc, indent = 4)
                     self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
                     dump_doc = self.updateCompanyCollection(dump_doc)
-                
-                
+
+
                 self.updateFeedbackCollection(dump_doc)
                 print "\n feedback dump: ", dump_doc
 

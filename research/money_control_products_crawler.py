@@ -24,7 +24,11 @@ class MoneyControlProductsCrawler(object):
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
         self.gm_worker = gearman.GearmanWorker(['localhost:4730'])
         self.gm_worker.register_task("money_control_company_products", self.main)
-        self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_data_yahoo_obj = MongoClient()
         self.db = "tata_company_data"
 
     def getCompanyProducts(self, link):
@@ -84,7 +88,7 @@ class MoneyControlProductsCrawler(object):
             data_from_mongo = data[unique_id].get("moneycontrol_products", {})
             if link_to_crawl and crawl_status:
                 products_list = self.getCompanyProducts(link_to_crawl)
-                data["data"] = { "product@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_" + data["crawler_name"] : {"table_list" : products_list}, 
+                data["data"] = { "product@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()).split(".")[0] + "_" + data["crawler_name"] : {"table_list" : products_list},
                                 "moneycontrol_crawled_timestamp" : str(time.time()).split(".")[0],
                                 "source_link" : [link_to_crawl]}
                 data["source_link"] = [link_to_crawl]

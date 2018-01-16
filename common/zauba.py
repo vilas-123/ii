@@ -22,7 +22,11 @@ class companySearchResultsZauba():
                 self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
                 self.worker_names = json.load(worker_names)
-        client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            client = MongoClient()
         db = client.companiesCollection
         self.collection = db['modifiedCompanies']
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])

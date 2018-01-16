@@ -18,7 +18,13 @@ class Agent3Functions(object):
         self.passwd = "Coldplay2017"
         self.proxy_dict = GetProxyClass().getProxy()
         # self.received_session = requests.Session()
-        mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        if self.config["mongo_security_flag"]:
+            mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_client = pymongo.MongoClient()
+        # mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         MONGO_DB = "tata_company_data"
         self.mongo_db = mongo_client[MONGO_DB]
         self.mongo_obj = MongoGetStore()
@@ -82,7 +88,7 @@ class Agent3Functions(object):
             self.csrf_token = ""
             print "in login>>>"
             url_1 = "https://tata.agent3.net/"
-            
+
             #--------- getting tokens 1 start --------------
             print "hitting First URL, getting tokens"
             res = session.get(url_1, headers=self.headers, proxies = self.proxy_dict)
@@ -153,7 +159,7 @@ class Agent3Functions(object):
                 print "\nLogin NOT successful ...!!!\n", "api access code : ", res.status_code
             # with open("recent_development/agent3session", "w") as f:
             #     pickle.dump(session, f)
-            
+
         except Exception:
             print "ERROR in Agent 3 Login : ", traceback.format_exc()
         return session
@@ -698,12 +704,12 @@ class Agent3Functions(object):
             print "ERROR in updateCompanyMapp : \n",traceback.format_exc()
 
     def matchName(self, stripped_comp_name, comp_id_list):
-        
+
         top_scorer = {}
         for i in comp_id_list:
             if "_id" in i:
                 del i["_id"]
-        
+
         comp = ' ' + self.cleanString(stripped_comp_name) + ' '
         for agent_dict in comp_id_list:
             agent_comp = ' ' + agent_dict["name"] + ' '
@@ -727,8 +733,8 @@ class Agent3Functions(object):
                     top_scorer_temp = comp_id_list[0]
                     if top_scorer_temp["score"] > 90:
                         top_scorer = top_scorer_temp
-                
-                
+
+
         return top_scorer
 
     def cleanString(self, comp_name):
@@ -757,16 +763,16 @@ class Agent3Functions(object):
                 if first_name in item["name"].lower():
                     curr_dict = {}
                     curr_dict["id"] = item["id"]
-                    
+
                     curr_dict["name"] = self.cleanString(item["name"])
                     curr_dict["stripped_name"] = self.cleaner_obj.synonymsMatch(curr_dict["name"],True)
-                    
+
                     comp_id_list.append(curr_dict)
             print "matching with stripped name"
             matched_dict = self.matchName(stripped_comp_name, comp_id_list)
             if not matched_dict and search_term.strip():
                 print "matching again with search term"
-                matched_dict = self.matchName(search_term.strip(), comp_id_list)    
+                matched_dict = self.matchName(search_term.strip(), comp_id_list)
             if matched_dict:
                 output["matched_id"] = matched_dict["id"]
                 output["agent3_comp_name"] = matched_dict["name"]

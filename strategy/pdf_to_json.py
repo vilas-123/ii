@@ -21,7 +21,13 @@ class PdfToJson(object):
         self.current_heading = ""
         self.para_dicts = {}
         self.annual_report_link_obj = GetLink()
-        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        if self.config["mongo_security_flag"]:
+            self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.client = MongoClient()
+        # self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.source_db = self.client["tata_company_data"]
         # self.link_obj = GetLink()
 
@@ -215,12 +221,12 @@ class PdfToJson(object):
                 company_url = company_dict["company_url"]
                 links = []
                 convert_text_flag = False
-                if not os.path.exists("companyPdfs/" +company_name + "_annualreport.pdf"):    
+                if not os.path.exists("companyPdfs/" +company_name + "_annualreport.pdf"):
                     links = self.annual_report_link_obj.main(company_name, stripped_comp_name, company_url, company_stripped_url)
                 # links = {"http://www.oracle.com/us/industries/financial-services/annual-report-2015-16-3122384.pdf":"a"}
                 elif os.path.exists("companyPdfs/" +company_name + "_annualreport.pdf") and not os.path.exists("companyPdfs/" + company_name + "_annualreport.txt"):
                     convert_text_flag = True
-                        
+
                 if links or convert_text_flag:
                     # link = links.keys()[0]
                     filepath = "companyPdfs/" +company_name + "_annualreport.pdf"
@@ -256,7 +262,7 @@ class PdfToJson(object):
         except Exception as e:
             print "\n Error in textToJson : ", traceback.format_exc()
         return data_to_send
-    
+
     def storePdfLinks(self, filepath, link):
         source_collection = self.source_db["annual_report_links"]
         data = { "filepath": filepath, "link": link}
@@ -265,7 +271,7 @@ class PdfToJson(object):
             print ":==>> data inserted in mongo!"
         except:
             print "\t\t Exception in storePdfLinks: ", traceback.format_exc()
-    
+
     def getPdfLinks(self, filepath):
         link = ""
         try:
@@ -278,7 +284,7 @@ class PdfToJson(object):
         except Exception:
             print "\t\t Exception in getPdfLinks: ", traceback.format_exc()
         return link
-    
+
     def downloadPdf(self, links, company_name, convert_text_flag, filepath):
         try:
             link = ""

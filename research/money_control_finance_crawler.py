@@ -18,7 +18,12 @@ class MoneyControlFinanceCrawler(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-        self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+
+        if self.config["mongo_security_flag"]:
+            self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_data_yahoo_obj = MongoClient()
+        # self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.db = "tata_company_data"
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
         self.gm_worker = gearman.GearmanWorker(['localhost:4730'])

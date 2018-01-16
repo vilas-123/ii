@@ -16,7 +16,13 @@ class CompanyNameFinder(object):
     def __init__(self):
         self.wn = WordNetLemmatizer()
         self.city_comp_obj = CityCompResolution()
-        self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        with open("./web/config.json","r") as config_file:
+            self.config = json.load(config_file)
+        # self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_client = MongoClient()
 
         self.modified_company_db = self.mongo_client["tata_compname_resolution"]["tata_modified_companies"]
         self.city_comp_collection = self.mongo_client["tata_company_data"]["tata_comp_city_resolution"]

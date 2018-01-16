@@ -20,7 +20,7 @@ def updateMongo(collection):
     except Exception as e:
         print "Error",e
         traceback.print_exc()
-        
+
 def financial(company_data):
     new_dictionary = {}
     update_dict = {}
@@ -123,7 +123,7 @@ def ict(company_data):
     updated_data["source_name"] = "kable"
     updated_data["collection_name"] = "tata_ict_collection"
     return updated_data
-        
+
 def changeKeys(dictionary):
         i = 0
         new_dict = {}
@@ -135,7 +135,13 @@ def changeKeys(dictionary):
                 i = i + 1
         return new_dict
 
-client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+with open("./web/config.json") as filename:
+    config = json.load(filename)
+if config["mongo_security_flag"]:
+    client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+else:
+    client = MongoClient()
+# client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 source_db = client["tata_company_data"]
 # "tata_finance_collection":financial,
 # "tata_ict_collection":ict,
@@ -151,5 +157,5 @@ method_invoker = {
     "tata_overview_collection":overview,
     "tata_strategy_collection":strategy
 }
-for key in method_invoker: 
+for key in method_invoker:
     updateMongo(key)

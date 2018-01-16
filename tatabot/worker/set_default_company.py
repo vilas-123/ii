@@ -8,7 +8,9 @@ from pymongo import MongoClient
 class SetDefaultCompany(object):
 
     def __init__(self):
-        pass
+        # pass
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
 
     # remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options
     #to filter out companies name when user clicks the "Not this company" button
@@ -69,7 +71,11 @@ class SetDefaultCompany(object):
         resolved_company_name = company_names[0]
         suggested_comp_id = ""
         try:
-            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            if self.config["mongo_security_flag"]:
+                mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            else:
+                mongo_obj = MongoClient()
             db = mongo_obj["tata_company_data"]
             suggestion_collection = db["tata_company_suggestion_collection"]
             cursor = suggestion_collection.find({"company": resolved_company_name})
@@ -100,7 +106,11 @@ class SetDefaultCompany(object):
             if resolved_company_name:
                 company_suggestion_name = ", ".join(filter(None,[comp_suggestion_dict["company_name"],comp_suggestion_dict["city"],comp_suggestion_dict["country"]]))
                 company_id = comp_suggestion_dict["id"]
-                mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+                # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+                if self.config["mongo_security_flag"]:
+                    mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+                else:
+                    mongo_obj = MongoClient()
                 db = mongo_obj["tata_company_data"]
                 suggestion_collection = db["tata_company_suggestion_collection"]
                 data = { "company" : resolved_company_name, "suggestion" : company_suggestion_name, "suggestion_comp_id": company_id }

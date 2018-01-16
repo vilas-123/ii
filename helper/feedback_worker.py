@@ -3,14 +3,22 @@ from pymongo import MongoClient
 import json
 
 class FeedBackCollection(object):
-    
+
     def __init__(self):
+        with open("../web/config.json") as filename:
+            self.config = json.load(filename)
+        if self.config["mongo_security_flag"]:
+            self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+
+        else:
+            self.client = MongoClient()
+
         self.gm_worker = GearmanWorker(["localhost:4730"])
-        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.source_db = self.client["tata_feedback_data"]
         self.gm_worker.register_task("push_feedback", self.run)
-    
-    
+
+
     # def getTabData(self, collection_name):
     #     result = {}
     #     collection_name = ""
@@ -25,8 +33,8 @@ class FeedBackCollection(object):
     #         print "\t\t Exception in getTabData: ", traceback.format_exc()
     #     # print "result", result
     #     return result
-    
-    
+
+
     def mongoDump(self, collection_name, data):
         source_collection = self.source_db[str(collection_name)]
         uncheck_keys = [ 'company_name', '_id']
@@ -57,7 +65,7 @@ class FeedBackCollection(object):
                         source_collection.update({"company_name": data["company_name"]},{ "$set": { key: [data[key]] }})
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
-    
+
     def run(self, gearman_job, gearman_data):
         collection_name_dict = {
             # "feedback_collection_tata" : ["company_overview", "financial_overview","swot_opportunities", "swot_strengths", "swot_threats", "swot_weaknesses", "ict", "key_people", "strategy_Risk_Factors", "strategy_Business","geographical_presence", "recent_development_2017","recent_development_2016", "recent_development_2015", "recent_development_2014"]
@@ -92,12 +100,12 @@ class FeedBackCollection(object):
                         break
             if collection_name and dump_doc["company_name"]:
                 self.mongoDump(collection_name, dump_doc)
-            
-                    
-                
-            
-        
-        
+
+
+
+
+
+
         # format_dict = {"company_name": "",
         #                "collection_name": "tab_name",
         #                "element_map":{
@@ -139,8 +147,8 @@ class FeedBackCollection(object):
         #                 }
         # }
         # pass
-        return "1"    
-    
+        return "1"
+
 if __name__ == '__main__':
     obj = FeedBackCollection()
     obj.gm_worker.work()

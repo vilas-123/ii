@@ -43,7 +43,11 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             self.worker_name_config = json.load(config_file)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.stopwords = set(stopwords.words('english'))
-        self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_client = MongoClient()
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
         self.comp_resolution_collection = self.mongo_client["tata_compname_resolution"]["tata_modified_companies"]
         self.manyStopWords = many_stop_words.get_stop_words()

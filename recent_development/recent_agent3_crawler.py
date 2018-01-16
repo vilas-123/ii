@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 from common.get_proxy import GetProxyClass
 import time,datetime
 from dateutil import relativedelta
-import pymongo
+from pymongo import MongoClient
 from common.mongo_get_store import MongoGetStore
 from fuzzywuzzy import fuzz
 from common.agent3_script import Agent3Functions
@@ -27,7 +27,11 @@ class Agent3Crawler(object):
 
         self.username = "tanvi.anand@tatacommunications.com"
         self.passwd = "Coldplay2017"
-        mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_client = MongoClient()
+        # mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         MONGO_DB = "tata_company_data"
         self.mongo_db = mongo_client[MONGO_DB]
 
@@ -109,7 +113,7 @@ class Agent3Crawler(object):
                 # print format1.month
                 # print today.month
                 # print("...............................")
-                # 
+                #
                 date = format1.strftime('%d/%m/%Y')
                 date = "(" + date + ")"
                 print date
@@ -172,18 +176,18 @@ class Agent3Crawler(object):
                     trending_data = self.agent3_obj.frameSentencesForTrending(trending_data)
                     print "trending data : ",trending_data
                     news = self.getNews(agent3_id)
-                    
+
                     # x = time.time()
 
                     #get redirected url (to solve ct.moreover issue)
                     # for i,v_dict in enumerate(news):
                     #     redirected_url = v_dict["sourceUrl"]
-                    #      
+                    #
                     #     try:
                     #         redirected_url = self.session.get(redirected_url).url
                     #     except Exception as e:
                     #         print "error in getting redirected url using original"
-                    #         
+                    #
                     #     v_dict["sourceUrl"] = redirected_url
                     # print ">>>>",time.time() - x
                     news = self.convertToFormat(news)
@@ -198,7 +202,7 @@ class Agent3Crawler(object):
                         # news = NewsHeadingRelevancy.main(news,company_name, stripped_comp_name )
                     except Exception:
                         print "ERROR in News Selection algorithm", traceback.format_exc()
-                    
+
                     print ">>After"
                     print json.dumps(news, indent = 4)
                     news["intent_data"] = trending_data

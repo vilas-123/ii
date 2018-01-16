@@ -27,7 +27,13 @@ class MoneyControlCrawler(object):
                                      "Shareholding Pattern" : ["money_control_company_share_holding", "moneycontrol_shareholding"],
                                      "Location" : ["money_control_company_locations", "moneycontrol_locations"]
                               }
-        self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        if self.config["mongo_security_flag"]:
+            self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_data_yahoo_obj = MongoClient()
         self.money_control_workers = ["moneycontrol_products"]
 
     def getCompanySuggestions(self, company_name):

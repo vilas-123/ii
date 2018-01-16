@@ -16,7 +16,13 @@ class DBQuery(object):
         self.stop_words.extend(digits)
         self.stemmer = PorterStemmer()
         self.snow_stemmer = snowballstemmer.stemmer('english')
-        self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        if self.config["mongo_security_flag"]:
+            self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_client = pymongo.MongoClient()
         self.mongo_db = self.mongo_client["tata_company_data"]
         self.collection = "sharepoint_feedback"
         self.max_ngram = 3
@@ -46,7 +52,7 @@ class DBQuery(object):
         string = " ".join(string)
         # print "after : ",string
         return string
-    
+
     def generateScore(self,query_token,each_result):
         mongo_response = {}
         match_count = 0
@@ -64,7 +70,7 @@ class DBQuery(object):
             calculated_score = token_scores/match_count if match_count else token_scores
         # print "(",match_count,token_scores,calculated_score,") :::----SCORE FOR----:: ",each_result[3]
         return calculated_score
-    
+
 
     def getNgrams(self, data):
         for item in data:
@@ -81,7 +87,7 @@ class DBQuery(object):
                 self.insert(curr_dict)
             else:
                 print "------NO---------",item["pptx"]
-            
+
     def insert(self, data):
         try:
             self.mongo_db[self.collection].insert(data)

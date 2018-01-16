@@ -24,7 +24,11 @@ class MoneyControlLocationsCrawler(object):
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
         self.gm_worker = gearman.GearmanWorker(['localhost:4730'])
         self.gm_worker.register_task("money_control_company_locations", self.main)
-        self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_data_yahoo_obj = MongoClient()
         self.db = "tata_company_data"
 
     def validateLocationTable(self, table_list):

@@ -320,7 +320,6 @@ class TataChatClass(object):
         current_query_person = ""
         to_remove_city = json_data.get("remove_city_names",[])
         person_name_list, company_name_dict, redis_data = self.orgPersonIdentifier(user_query, redis_data)
-
         print "Name extraction completed"
 
         # if redis_data["fetched_data"]["key_people_dict"]:
@@ -382,7 +381,8 @@ class TataChatClass(object):
                     "response": response,
                     "company_name": company_name,
                     "current_person_name": current_query_person,
-                    "comp_search_flag": get_comp_search_flag
+                    "comp_search_flag": get_comp_search_flag,
+                    "resolved_comp_dict": company_name_dict
                 }
                 redis_data = self.getCompaniesList(redis_data, json_data, company_name_list, data_for_processor)
         return redis_data, response, user_query, get_comp_search_flag

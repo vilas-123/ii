@@ -15,19 +15,24 @@ from nltk import word_tokenize
 class PersonFinder():
 
 	def __init__(self, comp_identifier_obj):
+		with open("./web/config.json") as filename:
+			self.config = json.load(filename)
 		with open("tatabot/helper/key_ppl_comp.json", "r") as fr:
 			self.celebrities = json.load(fr)
 		with open("tatabot/helper/key_people_list.txt", "r") as fr:
 			self.key_people_list = fr.readlines()
+		if self.config["mongo_security_flag"]:
+			self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+		else:
+			self.mongo_client = MongoClient()
+
 		self.lemmatizer = WordNetLemmatizer()
 		self.manyStopWords = many_stop_words.get_stop_words()
 		self.nltk_stopwords = stopwords.words('english')
 		self.modified_stopwords = [stopword for stopword in self.nltk_stopwords if len(stopword)>1]
 		list(self.manyStopWords).extend(self.nltk_stopwords)
-
-		# self.exclude_nouns = CompanyIdentifier().exclude_nouns
 		self.exclude_nouns = comp_identifier_obj.blacklist
-		self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+		# self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 		self.mongo_db = self.mongo_client["tata_comm"]
 		self.billionaires_db = self.mongo_client["tata_company_data"]
 		self.people_collection = self.mongo_db["tata_people_profile"]

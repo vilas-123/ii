@@ -19,7 +19,7 @@ from helper.cleaner import Cleaner
 from pymongo import MongoClient
 from copy import deepcopy
 import base64
-from pymongo import MongoClient
+# from pymongo import MongoClient
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -564,7 +564,11 @@ class Finalizer(object):
         found_ppt = False
         ppt_name = ""
         company_id = comp_data[0]["id"]
-        mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_obj = MongoClient()
         db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
         mongo_doc = db.find_one({"company_id":company_id})
         mongo_obj.close()

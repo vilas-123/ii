@@ -7,19 +7,25 @@ from people.constructTree import ConstructTree
 class MongoConvert(object):
     def __init__(self):
         self.tree_obj = ConstructTree()
-        self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        with open("./web/config.json","r") as config_file:
+            self.config = json.load(config_file)
+        if self.config["mongo_security_flag"]:
+            self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_client = MongoClient()
+        # self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         MONGO_DB = "tata_company_data"
         self.mongo_db = self.mongo_client[MONGO_DB]
         # self.collection = "tata_people_profile"
-    
+
     def flattenDict(self, org_chart_data):
         for each in org_chart_data:
             self.flatten_data.append(each)
             if each["children"]:
                 children = deepcopy(each["children"])
                 each["children"] = []
-                self.flattenDict(children)	
-    
+                self.flattenDict(children)
+
     def processData(self, voted_data):
         print "data received >>>>>",json.dumps(voted_data, indent = 4)
         root = voted_data[0]
@@ -27,7 +33,7 @@ class MongoConvert(object):
         print len(person_list)
         counter = 0
         for person_dict in person_list:
-            
+
             if "@#@" not in person_dict["fullName"]:
                 counter += 1
                 person_dict["fullName"] = person_dict["fullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(time.time()) + "_" + str(counter)
@@ -38,9 +44,9 @@ class MongoConvert(object):
         # print ">>>>>",json.dumps(voted_data, indent = 4)
         # raw_input("---")
         return voted_data
-    
+
     def processDataDiscover(self, voted_data):
-        print len(voted_data)    
+        print len(voted_data)
         counter = 0
         for person_dict in voted_data:
             print json.dumps(person_dict, indent = 4)
@@ -55,7 +61,7 @@ class MongoConvert(object):
         # print "#"*50
         # raw_input("---")
         return tree
-    
+
     def peopleData(self, collection):
         cursor = self.mongo_db[collection].find({})
         print cursor.count()
@@ -99,14 +105,14 @@ class MongoConvert(object):
             # print "other >>>>",json.dumps(data, indent = 4)
                 # raw_input("++++")
                 # raw_input("some other source found !!!")
-            
+
             self.mongo_db[collection].update({"_id" : mongo_id},data)
             print "*"*50
             # print json.dumps(data, indent = 4)
             print "*"*50
             # raw_input("===")
             self.flatten_data = []
-            
+
     def processGeoData(self):
         cursor = self.mongo_db["tata_geographic_collection"].find({})
         for data in cursor:
@@ -114,7 +120,7 @@ class MongoConvert(object):
                 print data["_id"]
                 mongo_id = data["_id"]
                 del data["_id"]
-            
+
             # print json.dumps(data, indent = 4)
             data.update({
                 "crawled_timestamp" : time.time(),
@@ -133,13 +139,13 @@ class MongoConvert(object):
                 temp = comp_data["sources"]
                 del comp_data["sources"]
                 comp_data["source_link"] = temp
-            
+
             data["company_data"] = comp_data
             print json.dumps(data, indent=4)
             self.mongo_db["tata_geographic_collection"].update({"_id" : mongo_id},data)
-        
-    
-    
+
+
+
 if __name__ == '__main__':
     obj = MongoConvert()
     coll_name = "tata_people_collection"

@@ -11,7 +11,10 @@ class MongoGetStore(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.client = MongoClient()
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
         self.assist_db = self.client[str(self.config["mongo_assist_data_dump_db"])]
 
@@ -290,7 +293,10 @@ class MongoGetStore(object):
         try:
             url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(server.local_bind_port)+"/?authSource=users_db"
             # client = pymongo.MongoClient('127.0.0.1', server.local_bind_port) # server.local_bind_port is assigned local port
-            client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
+            if self.config["mongo_security_flag"]:
+                client = MongoClient(url) # server.local_bind_port is assigned local port
+            else:
+                client = MongoClient()
 
             source_db = client[MONGO_DB]
             source_collection = source_db[str(collection_name)]

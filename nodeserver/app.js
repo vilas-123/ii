@@ -708,7 +708,7 @@ app.post('/auth/openid/return',
 
 
         });
-		
+
 
 /*
 * added for redirect to platform page with auth
@@ -721,7 +721,7 @@ app.get('/loadhtml',  function(req,res){
 	 }
 
 });
-		
+
 
 /*
 * added for redirect to platform page with auth
@@ -899,7 +899,7 @@ function autocomplete(query, cb){
             }else{
           console.log("|||---NO----->>>" ,suggestions);
           cb(null,suggestions);
-         }   
+         }
          }else{
           console.log("|||---NO----->>>" ,suggestions);
           cb(null,suggestions);
@@ -921,11 +921,11 @@ app.get('/autocomplete', function(req, res) {
             } else {
                res.send(JSON.stringify([]));
             }
-         }      
+         }
       });
     }
 
-   
+
 });
 
 /*
@@ -1079,6 +1079,7 @@ io.sockets.on("connection", function(socket) {
                   console.log("error in get session for socket", err);
               } else {
                   if (sessionData){
+
                     socket.request["session"] = sessionData;
                     socket.request["session"]["id"] = sid2;
                   }
@@ -1233,7 +1234,7 @@ socket.on("connected", function(data) {
 
   //platform research comment
   socket.on("search_comment", function(data){
-    
+
   });
 
   //Message Event
@@ -2339,6 +2340,25 @@ socket.on("connected", function(data) {
 
   });
 
+  socket.on('analyst_comment', function(data){
+    console.log("sasasasasas",socket.request.session.user_id);
+    if (data && socket.request.session.user_id) {
+      data['userId'] = socket.request.session.user_id;
+      getStore.logDb.getAnalystPointOfView(data, function(err,vdata){
+          if (err) {
+            console.log("error in get analyst point of view",err);
+          } else {
+              if (!common.isEmpty(vdata)) {
+                  getStore.logDb.UpdateAnalystPointOfView(data, function(err, data){});
+              } else {
+                  getStore.logDb.setAnalystPointOfView(data, function(err, data){});
+              }
+          }
+      });
+    }
+  });
+
+
  // send call to merge ppts
   socket.on("download_selected_ppt", function(data) {
     // console.log("----------------", data);
@@ -2444,12 +2464,25 @@ socket.on("connected", function(data) {
 
  socket.on('company_details_accenture', function(dataToNode){
    if (dataToNode) {
-	  dataToNode = JSON.parse(dataToNode)
+	  dataToNode = JSON.parse(dataToNode);
      var socket_id = dataToNode.sId;
-      io.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+     if (dataToNode['company_id']) {
+          getStore.queryDb.getAnalystPointOfView(dataToNode['company_id'], function(err, vdata){
+                  if (err) {
+                      console.log("error in get view");
+
+                  } else {
+                      if (vdata) {
+                          dataToNode['point_of_view'] = vdata;
+                      }
+                  }
+                  io.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+          });
+     }
+
    }
  });
- 
+
  socket.on('platform_sharepont', function(dataToNode){
    if (dataToNode && dataToNode.data) {
      var socket_id = dataToNode.sId;
@@ -2458,9 +2491,11 @@ socket.on("connected", function(data) {
 
  });
 
+
+
   socket.on('display_help', function(data){
-   if (data.help_flag) {  
-   emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, data, "help_show"); 
+   if (data.help_flag && socket.request.session.user_id) {
+   emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, data, "help_show");
    }
 
  });

@@ -1,28 +1,13 @@
-import os
-import re
 import json
-import pickle
-import copy
 import traceback
-import time
-import random
-import pickle
 import redis
-from copy import deepcopy
-from unidecode import unidecode
-from pymongo import MongoClient
-from tatabot.helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
-from tatabot.helper.get_feature import financeFeature, personQueries, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures,vendorFeature
-from tatabot.extract_person_name.get_person import PersonFinder
 from tatabot.worker.common_scripts import CommonScripts
-from tatabot.get_proxy import GetProxyClass
-from socketIO_client import SocketIO
 from tatabot.light_api.call_light_api import CallLightAPI
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
+from tatabot.helper.get_feature import personQueries
 from helper.getCountryLatLong import addCountryLatLong
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class BotResponder(object):
 
@@ -37,15 +22,6 @@ class BotResponder(object):
 		self.proactive_obj = SuggestQuest()
 		self.common_scripts = CommonScripts()
 		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
-		self.callFeatureFunc = {"strategy" : strategyFeature,
-								"finance": financeFeature,
-								"overview": overviewFeature,
-								"people": personQueries,
-								"ict":ictFeature,
-								"geographic" : geographyFeature,
-								"swot":swotFeature,
-								"recent_development":recentDevFeatures,
-								"vendor": vendorFeature}
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["bot_responder"]), self.botResponder)
@@ -54,7 +30,7 @@ class BotResponder(object):
 	def telegramAlert(self,error):
 		error_dict = {"worker_name" : str(self.config["bot_responder"]), "error_desc" : str(error)}
 		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-	
+
 	def botResponder(self, gjob, gdata):
 		print "inside botResponder"
 		bot_json = json.loads(gdata.data)
@@ -67,7 +43,6 @@ class BotResponder(object):
 			send_to_ui = True
 		redis_data = self.getRedisData(socket_id)
 		comp_data = redis_data["company_dict"]
-		comp_data_received = bot_json.get("company_dict", [])
 		query_details = redis_data["query_details"]
 		query_details["data_json"] = bot_json["data"]
 		query_details["replica_data"] = bot_json["replica_data"]
@@ -75,6 +50,7 @@ class BotResponder(object):
 		# user_query = query_details["query"]
 		user_query = redis_data["query_context"]
 		print "\nQuery: ", user_query
+		print "Tab Name: ", tab_name
 		response_text = ""
 
 		company_id = ""
@@ -98,18 +74,17 @@ class BotResponder(object):
 			self.gm_client.submit_job(str(self.worker_name_config["person_2"]), json.dumps(data_to_send), background = True)
 		else:
 			try:
-				if tab_name in self.callFeatureFunc:
+				if tab_name in self.common_scripts.callFeatureFunc:
 					addition_needs = {"channel":channel}
-					isProductive = False
 					if tab_name == "people":
 						if redis_data["company_dict"]:
 							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = personQueries(data, redis_data, user_query, socket_id,addition_needs)
 							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
 					else:
 						redis_data["fetched_data"][tab_name] = data
-						response_text, query_details["attributes"], catched_keywords = self.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
+						response_text, query_details["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
 						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
-				
+
 				if tab_name == "geographic":
 					query_details["data_json"] = addCountryLatLong( query_details["data_json"] )
 

@@ -38,29 +38,9 @@ class PlatfromCacheDb(object):
         if redis_data and "crawled_timestamp_dict" in redis_data:
             for k, v in redis_data["crawled_timestamp_dict"].items():
                 temp_dict = {"crawled_timestamp": v}
+                if tab_name.startswith("research_"): tab_name = "research"
                 redis_data["crawled_timestamp_dict"][k] = retreiveCrawlStatus(temp_dict, k, tab_name)
 
-        return redis_data
-
-    def getTabDataResearch(self, tab_name, company_id):
-        
-        redis_data = {}
-        redis_key = str(company_id) + "_" + str(tab_name)
-        try:
-            if self.redis_obj.exists(redis_key):
-                redis_data = json.loads(self.redis_obj.get(redis_key))
-        except Exception as e:
-            print "Exception in getTabData: ", e
-
-        # import pdb; pdb.set_trace()
-        try:
-            if redis_data and "crawled_timestamp_dict" in redis_data:
-                # new_tab_name = redis_data["company_data"]["source_specifier"]
-                for k, v in redis_data["crawled_timestamp_dict"].items():
-                    temp_dict = {"crawled_timestamp": v}
-                    redis_data["crawled_timestamp_dict"][k] = retreiveCrawlStatus(temp_dict, k, tab_name.split("_")[0])
-        except Exception as e:
-            print "Exception in getTabData: ", e, traceback.format_exc()
         return redis_data
 
     def deleteTabData(self, company_id, tab_name):

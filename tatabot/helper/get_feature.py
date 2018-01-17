@@ -13,6 +13,15 @@ reload(sys)
 sys.setdefaultencoding('utf-8')
 from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
 
+research_key_mapper = {
+    "expansion": {"annualreport":"expansion_data"},
+    "finance": {"moneycontrol":"financial_results_table","smc":"financial_results", "annualreport":"financial_results"},
+    "locations": {"moneycontrol":"plant_locations_list","annualreport":"plant_locations"},
+    "product": {"moneycontrol":"product","smc":"product"},
+    "shareholding": {"moneycontrol":"shareholding_pattern_table_heading","smc":"shareholding_pattern_table","annualreport":"shareholding_pattern"},
+    "technology": {"annualreport":"technology_data"}
+}
+
 
 with open("./web/config.json","r") as config_file:
     config = json.load(config_file)
@@ -675,7 +684,6 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
 
 
 def ictExtractor(ict_json, query, comp_data, ctype, proactive_flag):
-
     response_text = ""
     company_name = ""
     catched_keywords = []
@@ -982,7 +990,7 @@ def overviewFeature(overview_json, user_query, comp_data,addition_needs,proactiv
     inner_key  = []
     channel = addition_needs["channel"]
     response_text = ""
-    print "call to overview feature :::"
+    # print "call to overview feature :::"
     company_name = comp_data[0].get("company_name", "")
     catched_keys = []
     ptrn_dct = {}
@@ -1394,7 +1402,7 @@ def getFlattenDict(result_json):
 
 
 def personQueries(result_json, redis_data, user_query, session_id,addition_needs):
-    print "result_json, redis_data, user_query, session_id"
+    # print "result_json, redis_data, user_query, session_id"
     channel = addition_needs["channel"]
     with open("tatabot/helper/key_people_variations.json", "r") as fr:
         key_people_queries = json.load(fr)
@@ -1655,258 +1663,104 @@ def vendorFeature(vendor_data, user_query, comp_data,addition_needs,proactive_fl
             sequence = "These are the vendors and products"
     return sequence, attributes, [asked_attributes]
 
+def researchExpansion(data, user_query, comp_data, addition_needs,proactive_flag=False):
+    # print "inside researchExpansion"
+    channel = addition_needs["channel"]
+    check_data_key = research_key_mapper["expansion"][data["source_name"]]
+    data = data[check_data_key]
+    catched_keywords = []
+    resp = ""
+    attributes = {
+        "json_type": "research",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
+    if data:
+        resp = "These are the expansion details of company"
+    return resp, attributes, catched_keywords
 
-# def vendorFeature(vendor_json, user_query, comp_data):
-#     print vendorFeature
-#     return "neeed to complete"
+def researchFinance(data, user_query, comp_data, addition_needs,proactive_flag=False):
+    # print "inside researchExpansion"
+    channel = addition_needs["channel"]
+    check_data_key = research_key_mapper["finance"][data["source_name"]]
+    data = data[check_data_key]
+    catched_keywords = []
+    resp = ""
+    attributes = {
+        "json_type": "research",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
+    if data:
+        resp = "These are the finance details of company"
+    return resp, attributes, catched_keywords
 
+def researchLocations(data, user_query, comp_data, addition_needs,proactive_flag=False):
+    # print "inside researchLocations"
+    channel = addition_needs["channel"]
+    check_data_key = research_key_mapper["locations"][data["source_name"]]
+    data = data[check_data_key]
+    catched_keywords = []
+    resp = ""
+    attributes = {
+        "json_type": "research",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
+    if data:
+        resp = "These are the plant locations of company"
+    return resp, attributes, catched_keywords
 
-# if __name__ == '__main__':
-#
-#     ict_json = {
-# "byFunction":[
-# {
-# "y":"12.09",
-# "name":"Communications"
-# },
-# {
-# "y":"18.41",
-# "name":"Data centre"
-# },
-# {
-# "y":"13.67",
-# "name":"Applications"
-# },
-# {
-# "y":"2,718.69",
-# "name":"Total ICT Expenditure"
-# },
-# {
-# "y":"11.7",
-# "name":"Management"
-# },
-# {
-# "y":"15.1",
-# "name":"Network"
-# },
-# {
-# "y":"14.53",
-# "name":"End-user computing"
-# },
-# {
-# "y":"14.51",
-# "name":"Service desk"
-# }
-# ],
-# "bySegment":{
-# "Consulting":{
-# "subSegment":[
-# {
-# "name":"Systems planning & design consulting",
-# "value":"110.52"
-# },
-# {
-# "name":"Disaster recovery & business continuity planning",
-# "value":"102.61"
-# },
-# {
-# "name":"Training, education, and other consulting",
-# "value":"98.38"
-# }
-# ],
-# "value":"311.51"
-# },
-# "Hardware":{
-# "subSegment":[
-# {
-# "name":"Infrastructure as a service",
-# "value":"44.66"
-# },
-# {
-# "name":"Security",
-# "value":"72.64"
-# },
-# {
-# "name":"Peripherals",
-# "value":"39.99"
-# },
-# {
-# "name":"Network & communications",
-# "value":"78.22"
-# },
-# {
-# "name":"Desktops/laptops/thin clients",
-# "value":"63.88"
-# },
-# {
-# "name":"Servers",
-# "value":"64.05"
-# },
-# {
-# "name":"Mobile devices",
-# "value":"53.48"
-# },
-# {
-# "name":"Storage",
-# "value":"44.91"
-# }
-# ],
-# "value":"461.82"
-# },
-# "IT services":{
-# "subSegment":[
-# {
-# "name":"Desktop services & user support",
-# "value":"64.66"
-# },
-# {
-# "name":"Storage services",
-# "value":"61.25"
-# },
-# {
-# "name":"Systems integration",
-# "value":"55.71"
-# },
-# {
-# "name":"Other",
-# "value":"13.9"
-# },
-# {
-# "name":"Hosting & data centre services",
-# "value":"72.31"
-# },
-# {
-# "name":"Application services",
-# "value":"74.06"
-# },
-# {
-# "name":"Security & privacy services",
-# "value":"75.36"
-# }
-# ],
-# "value":"417.25"
-# },
-# "Other":{
-# "subSegment":[
-# ],
-# "value":"204.57"
-# },
-# "Communications services":{
-# "subSegment":[
-# {
-# "name":"Broadband",
-# "value":"50.81"
-# },
-# {
-# "name":"Other",
-# "value":"9.15"
-# },
-# {
-# "name":"Network services",
-# "value":"62.08"
-# },
-# {
-# "name":"Mobile data",
-# "value":"39.34"
-# },
-# {
-# "name":"Fixed voice",
-# "value":"38.58"
-# },
-# {
-# "name":"Conferencing services",
-# "value":"51.04"
-# },
-# {
-# "name":"SD-WAN",
-# "value":"30.09"
-# },
-# {
-# "name":"Mobile voice",
-# "value":"37.93"
-# },
-# {
-# "name":"Managed & hosted IP PBX",
-# "value":"34.93"
-# }
-# ],
-# "value":"353.93"
-# },
-# "Software":{
-# "subSegment":[
-# {
-# "name":"Software infrastructure",
-# "value":"71.92"
-# },
-# {
-# "name":"Other",
-# "value":"29.92"
-# },
-# {
-# "name":"IT Management software",
-# "value":"85.68"
-# },
-# {
-# "name":"Enterprise applications",
-# "value":"88.59"
-# },
-# {
-# "name":"Information management",
-# "value":"81.71"
-# },
-# {
-# "name":"Security",
-# "value":"85.58"
-# }
-# ],
-# "value":"443.4"
-# }
-# },
-# "byChannel":[
-# {
-# "y":"13.37",
-# "name":"IT services providers/consulting firms"
-# },
-# {
-# "y":"13.77",
-# "name":"Local resellers of technology products"
-# },
-# {
-# "y":"13.97",
-# "name":"Telcos"
-# },
-# {
-# "y":"19.36",
-# "name":"Internal development and maintenance"
-# },
-# {
-# "y":"16.62",
-# "name":"Technology(product)vendors(direct)"
-# },
-# {
-# "y":"12.97",
-# "name":"Systems integrators"
-# },
-# {
-# "y":"9.93",
-# "name":"Specialist outsourcers"
-# },
-# {
-# "y":"2,718.69",
-# "name":"Total ICT Expenditure"
-# }
-# ],
-# "source_link":[
-# "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=oracle corporation&n=782"
-# ],
-#     "country_segment_list" : [
-#         {
-#             "company_data" : {"byFunction":[ { "y":"12.09", "name":"Communications" }, { "y":"18.41", "name":"Data centre" }, { "y":"13.67", "name":"Applications" }, { "y":"2,718.69", "name":"Total ICT Expenditure" }, { "y":"11.7", "name":"Management" }, { "y":"15.1", "name":"Network" }, { "y":"14.53", "name":"End-user computing" }, { "y":"14.51", "name":"Service desk" } ], "bySegment":{ "Consulting":{ "subSegment":[ { "name":"Systems planning & design consulting", "value":"110.52" }, { "name":"Disaster recovery & business continuity planning", "value":"102.61" }, { "name":"Training, education, and other consulting", "value":"98.38" } ], "value":"311.51" }, "Hardware":{ "subSegment":[ { "name":"Infrastructure as a service", "value":"44.66" }, { "name":"Security", "value":"72.64" }, { "name":"Peripherals", "value":"39.99" }, { "name":"Network & communications", "value":"78.22" }, { "name":"Desktops/laptops/thin clients", "value":"63.88" }, { "name":"Servers", "value":"64.05" }, { "name":"Mobile devices", "value":"53.48" }, { "name":"Storage", "value":"44.91" } ], "value":"461.82" }, "IT services":{ "subSegment":[ { "name":"Desktop services & user support", "value":"64.66" }, { "name":"Storage services", "value":"61.25" }, { "name":"Systems integration", "value":"55.71" }, { "name":"Other", "value":"13.9" }, { "name":"Hosting & data centre services", "value":"72.31" }, { "name":"Application services", "value":"74.06" }, { "name":"Security & privacy services", "value":"75.36" } ], "value":"417.25" }, "Other":{ "subSegment":[ ], "value":"204.57" }, "Communications services":{ "subSegment":[ { "name":"Broadband", "value":"50.81" }, { "name":"Other", "value":"9.15" }, { "name":"Network services", "value":"62.08" }, { "name":"Mobile data", "value":"39.34" }, { "name":"Fixed voice", "value":"38.58" }, { "name":"Conferencing services", "value":"51.04" }, { "name":"SD-WAN", "value":"30.09" }, { "name":"Mobile voice", "value":"37.93" }, { "name":"Managed & hosted IP PBX", "value":"34.93" } ], "value":"353.93" }, "Software":{ "subSegment":[ { "name":"Software infrastructure", "value":"71.92" }, { "name":"Other", "value":"29.92" }, { "name":"IT Management software", "value":"85.68" }, { "name":"Enterprise applications", "value":"88.59" }, { "name":"Information management", "value":"81.71" }, { "name":"Security", "value":"85.58" } ], "value":"443.4" } }, "byChannel":[ { "y":"13.37", "name":"IT services providers/consulting firms" }, { "y":"13.77", "name":"Local resellers of technology products" }, { "y":"13.97", "name":"Telcos" }, { "y":"19.36", "name":"Internal development and maintenance" }, { "y":"16.62", "name":"Technology(product)vendors(direct)" }, { "y":"12.97", "name":"Systems integrators" }, { "y":"9.93", "name":"Specialist outsourcers" }, { "y":"2,718.69", "name":"Total ICT Expenditure" } ], "source_link":[ "http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=oracle corporation&n=782" ]},
-#             "country_name" : "abc"
-#         }
-#     ]
-# }
-#
-#     comp_data = [{"company_name" : "xyz"}]
-#
-#     print ictFeature(ict_json, "give me ict spend country wise", comp_data)
+def researchProduct(data, user_query, comp_data, addition_needs,proactive_flag=False):
+    # print "inside researchProduct"
+    channel = addition_needs["channel"]
+    check_data_key = research_key_mapper["product"][data["source_name"]]
+    data = data[check_data_key]
+    catched_keywords = []
+    resp = ""
+    attributes = {
+        "json_type": "research",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
+    if data:
+        resp = "These are the product details of company"
+    return resp, attributes, catched_keywords
+
+def researchShareholding(data, user_query, comp_data, addition_needs,proactive_flag=False):
+    # print "inside researchShareholding"
+    channel = addition_needs["channel"]
+    check_data_key = research_key_mapper["shareholding"][data["source_name"]]
+    data = data[check_data_key]
+    catched_keywords = []
+    resp = ""
+    attributes = {
+        "json_type": "research",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
+    if data:
+        resp = "These are the shareholding details of company"
+    return resp, attributes, catched_keywords
+
+def researchTechnology(data, user_query, comp_data, addition_needs,proactive_flag=False):
+    # print "inside researchTechnology"
+    channel = addition_needs["channel"]
+    check_data_key = research_key_mapper["technology"][data["source_name"]]
+    data = data[check_data_key]
+    catched_keywords = []
+    resp = ""
+    attributes = {
+        "json_type": "research",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
+    if data:
+        resp = "These are the technologies in which company is working on"
+    return resp, attributes, catched_keywords

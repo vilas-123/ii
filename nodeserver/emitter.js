@@ -388,16 +388,17 @@ io.sockets.on("connection", function(socket) {
         if (dataToNode) {
      	    var dataToNode = JSON.parse(dataToNode);
           var socket_id = dataToNode.sId;
-          var analystPointOfview = getStore.logDb.getAnalystPointOfView(dataToNode["cpmoany_id"], function(err ,data){
+          var params = {"companyId":dataToNode['comapny_id']}
+          var analystPointOfview = getStore.logDb.getAnalystPointOfView(params, function(err ,data){
             if (err) {
                 console.log("error in get analyst point of view", err);
-                io_redis.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+                // io_redis.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
             } else{
                 if(data){
                   dataToNode['point_of_view'] = data;
-                  io_redis.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
                 }
             }
+            io_redis.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
 
           });
 

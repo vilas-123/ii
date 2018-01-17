@@ -593,6 +593,54 @@ console.log(sql);
 
           getResult(sql, params,0, cb);
         },
+        setAnalystPointOfView: function(data, cb) {
+
+          var starttime;
+          starttime = moment().utc().unix();
+
+          var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+
+          var params = [
+            "analystPointOfviewDb",
+            "userId",
+            "view",
+            "companyId",
+            "createdOn",
+            data.userId,
+            data.comment,
+            data.companyId,
+            starttime
+          ];
+          getResult(sql, params,0, cb);
+        },
+        UpdateAnalystPointOfView: function(data, cb) {
+          console.log("---------------------",data);
+          var sql = 'UPDATE ?? SET ?? = ?, ?? = ?   WHERE ?? = ?';
+            var params = [
+              "analystPointOfviewDb",
+              "userId",
+              data.userId,
+              "view",
+              data.comment,
+              "companyId",
+              data.companyId
+            ];
+          getResult(sql, params,0, cb);
+        },
+
+
+        /*get top users on query*/
+        getAnalystPointOfView : function(data, cb) {
+
+
+
+            var sql = 'SELECT analystPointOfviewDb.view , analystPointOfviewDb.createdOn as time, userDb.firstname as name FROM `analystPointOfviewDb`, `userDb` WHERE userDb.id = analystPointOfviewDb.userId AND analystPointOfviewDb.companyId = ?';
+
+            var params = [
+                  data.companyId
+            ]
+             getResult(sql, params,1, cb);
+          },
         getDownloadLog: function(data, cb){
           // console.log(data);
           if (data.flag) {

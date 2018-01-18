@@ -91,6 +91,16 @@ class ResearchProductSender(object):
                 if not data_dict["platform_redis_data"]:
 
                     crawled_timestamp_dict, recent_json = self.getCrawledTimestamp(recent_json, crawled_timestamp_dict)
+                    mongo_data = self.mongo_obj.getCompanyData({"collection_name" : self.config["research_collection"],
+                                              "company_name" : company_name,
+                                              "company_id": company_id })
+
+
+                    if mongo_data and fresh_data_keys:
+                        for each_dict in mongo_data:
+                            if "products" in each_dict["source_name"] and each_dict["source_name"] not in fresh_data_keys:
+                                recent_json[str(each_dict["source_name"])] = each_dict["company_data"]
+
 
                     # if fresh_data_keys:
                     #     for sk, sv in recent_json.items():

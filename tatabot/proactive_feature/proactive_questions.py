@@ -1,20 +1,20 @@
 import json
 import re
 import random
-from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, personQueries, vendorFeature
+from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, personQueries, vendorFeature, researchExpansion, researchFinance, researchLocations, researchProduct, researchShareholding, researchTechnology
 from common.platform_redis import PlatfromCacheDb
 from helper.getCountryLatLong import addCountryLatLong
 
 
 class SuggestQuest(object):
-    
+
     def __init__(self):
-        
+
         self.cache_obj = PlatfromCacheDb()
         self.domain_quest = json.load(open("./tatabot/proactive_feature/questions.json","r"))
         self.domain_mapper = {
             "geographic" : geographyFeature,
-            "people" : peopleFeature,
+            "people" : personQueries,
             "ict" : ictFeature,
             "swot" : swotFeature,
             "overview" : overviewFeature,
@@ -22,11 +22,17 @@ class SuggestQuest(object):
             "strategy" : strategyFeature,
             "recent_development" : recentDevFeatures,
             "people": personQueries,
-            "vendor": vendorFeature
+            "vendor": vendorFeature,
+            "research_expansion": researchExpansion,
+            "research_finance": researchFinance,
+            "research_locations": researchLocations,
+            "research_product": researchProduct,
+            "research_shareholding": researchShareholding,
+            "research_technology": researchTechnology
         }
-    
+
     def proactiveFeatures(self, classifier_label, company_id,comp_data, catched_keywords, session_id= "", redis_data_bot={},addition_needs={"channel":""}):
-        
+
         domain_data ={}
         all_keys = self.domain_quest["question_mapping"]
 
@@ -36,19 +42,19 @@ class SuggestQuest(object):
                 domain_data[label] = {}
                 domain_data[label]["json_data"] = redis_data["company_data"] if label not in ["people"] else redis_data["company_data"]["people_data"]["company_data"]
                 domain_data[label]["replica_data"] = redis_data["replica"] if label not in ["finance"] else redis_data["replica"].get("company_data", {})
-            
+
         selected_quest = self.domainTipOff(domain_data, comp_data, classifier_label, catched_keywords, session_id, redis_data_bot,addition_needs)
-                
-        # print selected_quest    
+
+        # print selected_quest
         return selected_quest
 
     def domainTipOff(self, domain_data, comp_data, domain, catched_keywords1, session_id, redis_data_bot,addition_needs): #pass domain_data as dict and key will be like swot , recent development
         suggested_quest_ans = {}
-        
+
         attributes = ""
         for domain_name , domain_quests in self.domain_quest["all_questions"].items():
             if domain_name in domain_data:
-                
+
                 for quest in domain_quests:
                     original_quest = self.domain_quest["questions"][quest]["key"]
                     quest_var = self.domain_quest["questions"][quest]["key_var"]
@@ -58,7 +64,7 @@ class SuggestQuest(object):
                             answer_text, _, catched_keywords2, domain_data[domain_name]["json_data"], attributes = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], redis_data_bot, variation, session_id,addition_needs)
                         else:
                             answer_text, attributes, catched_keywords2 = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], variation, comp_data,addition_needs, proactive_flag = True)
-                        
+
                         if answer_text:
                             if list(set(catched_keywords1)-set(catched_keywords2)) or not catched_keywords1:
                                 if original_quest not in redis_data_bot["proactive_selected"]:
@@ -70,17 +76,17 @@ class SuggestQuest(object):
                                     if domain_name == "geographic":
                                         suggested_quest_ans[original_quest]["json_data"] = addCountryLatLong(domain_data[domain_name]["json_data"])
                                     break
-                            
+
         # if len(suggested_quest_ans)>2:
         #     suggested_quest_ans = dict(random.sample( suggested_quest_ans.items(), 3 ))
         # else:
         #     suggested_quest_ans = dict(suggested_quest_ans.items())
-        return suggested_quest_ans 
-    
-    
-    
+        return suggested_quest_ans
+
+
+
 # if __name__ == '__main__':
-#     
+#
 #     comp_data = [{u'city': u'redwood city', u'stripped_country': u'US', u'company_url': u'www.oracle.com', u'country': u'united states of america', u'pid': u'782', u'site_link': {u'discover': u'https://go.discoverydb.com/eui/api/rest/companies/5424', u'kable': u'oracle_corporation'}, u'stripped_name': u'oracle', u'stripped_url': u'oracle.com', u'PageNumber': u'', u'company_name': u'oracle corporation', u'address': u'500 oracle parkway,redwood city,california,united states of america', u'result_page': 1, u'search_term': u'oracle', u'ticker': u'nyse.orcl, nyse:orcl, orcl, orcl.nyse, orcl:nyse', u'id': u'b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E='}]
 #     domain_data = {u'Europe': [u'BE', u'FR', u'CZ', u'HR', u'DE', u'HU', u'FI', u'DK', u'NL', u'PT', u'NO', u'TR', u'LV', u'LU', u'RO', u'PL', u'AL', u'AT', u'AZ', u'IE', u'ES', u'RS', u'SK', u'SI', u'KZ', u'IT', u'UA', u'SE', u'GB'], u'source_link': [u'https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=oracle corporation&n=782', u'www.oracle.com/support/contact.html', u'www.oracle.com/oms/campus/emea/life-at-oracle/offices/index.html'], u'Africa': [u'MA', u'NG', u'CM', u'ZA', u'KE'], u'Asia': [u'BD', u'JP', u'TH', u'PH', u'AE', u'CN', u'IN', u'ID', u'KG', u'SG', u'SA', u'PK'], u'North America': [u'BZ', u'NI', u'GT', u'CA', u'CR', u'US', u'MX'], u'South America': [u'BR', u'BO', u'CO', u'PE', u'CL', u'AR'], u'Other': [u'HK'], u'Australia Oceania': [u'AU']}
 #     query = "geographic presence"
@@ -101,5 +107,3 @@ class SuggestQuest(object):
 #     company_id = "b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E="
 #     classifier_label = "swot"
 #     SuggestQuest().proactiveFeatures(classifier_label,company_id,comp_data)
-          
-    

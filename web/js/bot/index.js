@@ -65,6 +65,10 @@ try{
         console.log(err);
 }
 
+
+var flag_source = false;
+var source_type = {"shareholding_pattern":"", "plant_locations":""};
+
 function clearHtml() {
     $('.right_sec').hide();
     $('#anual_financial').html('');
@@ -120,6 +124,16 @@ function clearHtml() {
     $('.keyPeople_wrapper').html('');
     $('.keyPeople_wrapper').hide();
     $('#helping_content').hide();
+
+    //added for research tab
+    flag_source = false;
+    source_type = {"shareholding_pattern":"", "plant_locations":""};
+    $('#accordion').hide();
+    $('#research_tab_data').html("");
+    $("#product_crisil").find("a").attr("data-toggle", "");
+    $("#product_crisil").find(".panel-collapse").removeClass("in");
+    $("#product_crisil").find("a").css("cursor", "default");
+    $("#product_crisil").find(".like-btn").hide();
   }
 
 
@@ -1206,7 +1220,7 @@ $(document).ready(function () {
 
 
   function startConverting (start) {
-        start = start ? start : 0; 
+        start = start ? start : 0;
         window.speechRecognizer.continuous = true;
         window.speechRecognizer.interimResults = true;
         console.log("previous message >>>>>>>>>>>");
@@ -1359,7 +1373,7 @@ $(document).ready(function () {
 //         $('#helping_content').show();
 //       }
 //     });
-    
+
 
   socket.on('resp_message_bot', function(data) {
 
@@ -1474,7 +1488,7 @@ $(document).ready(function () {
         }
 
     }
-    
+
     if (product_name !== show_product_name) {
         show_product_name = product_name
         $("#prdct_btn_out").remove();
@@ -1483,7 +1497,7 @@ $(document).ready(function () {
             $(".filter-wrap").append('<div class="btn-flat2" id="prdct_btn_out" ><span>'+product_name+'</span><span  id="product_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
         }
 
-    }    
+    }
 
     console.log("\n contexts_name_to_ui part over ");
     }
@@ -1529,15 +1543,15 @@ $(document).ready(function () {
         removeName(val, "person_name");
         $('.logo_middle1 , .logo_left').html('');
   });
-  
-  
+
+
   $(document).on('click','#product_btn_inner', function(){
         var val = $(this).attr('data-value');
         $("#prdct_btn_out").remove();
         show_product_name = "";
         removeName(val, "product_name");
         $('.logo_middle1 , .logo_left').html('');
-  });  
+  });
 
   $('.dwnld-btn').on('click',function(e){
 

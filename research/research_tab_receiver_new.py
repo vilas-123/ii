@@ -33,7 +33,7 @@ class ResearchTabReceiver(object):
             "research_locations_sender" : ["moneycontrol_plantlocations", "annualreport_plantlocations"],
             "research_finance_sender" : ["moneycontrol_finance", "smc_finance", "annualreport_finance"],
             "research_expansion_sender" : ["annualreport_expansion"],
-            "research_technology_sender" : ["annualreport_technology"]            
+            "research_technology_sender" : ["annualreport_technology"]
             }
         self.redis_data_list = ["research_product", "research_locations", "research_shareholding", "research_finance", "research_expansion","research_technology"]
 
@@ -49,7 +49,6 @@ class ResearchTabReceiver(object):
             data_dict[unique_id] = {}
             data_dict["stored_data"] = []
             crawl_status_list = []
-
             if company_dict:
                 company_id = company_dict[0]["id"]
             try:
@@ -60,7 +59,7 @@ class ResearchTabReceiver(object):
                     # if each_redis_data == "research_product" :
                     #     print "research_product"
                     # import pdb; pdb.set_trace()
-                    data_dict["platform_redis_data"][each_redis_data] = self.cache_obj.getTabDataResearch(each_redis_data, company_id)
+                    data_dict["platform_redis_data"][each_redis_data] = self.cache_obj.getTabData(each_redis_data, company_id)
                     if data_dict["platform_redis_data"][each_redis_data]:
                         crawl_status_list = data_dict["platform_redis_data"][each_redis_data]["crawled_timestamp_dict"].values()
                         # crawl_status_list = [True]
@@ -143,11 +142,11 @@ class ResearchTabReceiver(object):
                     for key, values in self.sender_worker_mapper.items():
                         worker_name_list = list(set(values) & set(data_dict[unique_id].keys()))
                         if len(worker_name_list) and str(self.worker_names[key]) not in sender_worker_list:
-                            data_dict_sender[unique_id] = {}    
+                            data_dict_sender[unique_id] = {}
                             for index, value in enumerate(worker_name_list):
                                 # if str(self.worker_names[key]) not in already_send:
                                 print ":::-----CALL TO SENDER------::::---- from mongo", worker_name_list[index]
-                                data_dict_sender["platform_redis_data"] = {}                                
+                                data_dict_sender["platform_redis_data"] = {}
                                 data_dict_sender[unique_id]["fresh_data_keys"] = []
                                 data_dict_sender["bypass_crawler"] = True
                                 data_dict_sender[unique_id][worker_name_list[index]] = data_dict[unique_id][worker_name_list[index]]

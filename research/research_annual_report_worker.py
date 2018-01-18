@@ -44,9 +44,10 @@ class ShareHolderExtractor(object):
 
     def makeEachTabDataMongo(self, data, key_name, tab_name):
         copied_data = deepcopy(data)
-        data_from_mongo = data[unique_id].get(key_name, {})
+        data_from_mongo = data["unique_id"].get(key_name, {})
         copied_data["crawler_name"] = "annualreport_" + tab_name
         copied_data["data"] = data_from_mongo
+        return copied_data
 
     def getAnnualReportPath(self, data):
         input_path = ""

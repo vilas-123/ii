@@ -7,7 +7,7 @@ def retreiveCrawlStatus( record, source, tab_name):
         "geographic" : {"kable": 2592000, "ask": 10368000, "excel": 10368000},
         "strategy" : {"sec" : 2592000,"investor_release":5260000,"annual_report_strategy":2592000},
         "overview" : { "kable": 2592000, "bloomberg": 2592000, "wikipedia": 2592000, "iv": 2592000, "ask_search": 2592000, "pivotal":86400, "zaubacorp": 2592000, "reuters": 2592000 , "economics_times":2592000},
-        "recent_development" : {"kable": 604800, "bloomberg": 604800, "prnews": 604800, "agent3": 604800, "press_release" : 604800,"economics_times" : 604800,"capacity_media":604800,"telecoms":604800,"telecompaper":604800,"nojitter":604800,'money_control':604800},
+        "recent_development" : {"kable": 604800, "bloomberg": 604800, "prnews": 604800, "agent3": 604800, "press_release" : 604800,"economics_times" : 604800,"capacity_media":604800,"telecoms":604800,"telecompaper":604800,"nojitter":604800,'money_control':604800,'hindu_news':604800},
         "ict" : {"kable": 2592000, "pivotal" : 2592000},
         # "finance" : {"kable" : 5260000, "yahoo": 5260000, "pivotal": 5260000 },
         "finance" : {"kable" : 5260000, "yahoo": 5260000},

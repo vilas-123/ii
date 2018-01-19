@@ -1,19 +1,12 @@
-from bs4 import BeautifulSoup
+import gearman
 import requests
 import datetime as DT
-import traceback
-import json
-import re
+import json, traceback, re, time
+from bs4 import BeautifulSoup
 from unidecode import unidecode
-from fuzzywuzzy import fuzz
-import gearman
-import time
 from dateutil.parser import parse
-from datetime import datetime, timedelta
-import gearman
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class  Telecompaper(object):
@@ -49,7 +42,7 @@ class  Telecompaper(object):
                                             data_dict[str(final_news_date.split("/")[-1].strip())].append(element)
                                     else:
                                         element = dict_element["heading"] + " Source : " + dict_element["link"]
-                                        now = datetime.datetime.now()
+                                        now = DT.datetime.now()
                                         year = now.year
                                         if element:
                                             data_dict[year].append(element)
@@ -81,8 +74,6 @@ class  Telecompaper(object):
             company = company.replace(" ","-")
             content_dict = {}
             news_list = []
-            old_date = datetime.now() - timedelta(days=7)
-            old_date1 =old_date.strftime('%d/%m/%Y')
             today = str(DT.date.today())
             today_date_secnd =  time.mktime(time.strptime(today, "%Y-%m-%d"))
             week_second = 2592000

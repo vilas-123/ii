@@ -1,15 +1,12 @@
+import json, re, time,traceback
+import gearman
 from bs4 import BeautifulSoup
 import requests
 import datetime as DT
-import traceback
-import json
-import re
-import gearman
-import time
+from unidecode import unidecode
 from dateutil.parser import parse
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class  HinduNews(object):
@@ -45,7 +42,7 @@ class  HinduNews(object):
                                     data_dict[str(final_news_date.split("/")[-1].strip())].append(element)
                             else:
                                 element = dict_element["heading"] + " Source : " + dict_element["link"]
-                                now = datetime.datetime.now()
+                                now = DT.datetime.now()
                                 year = now.year
                                 if element:
                                     data_dict[year].append(element)
@@ -97,7 +94,8 @@ class  HinduNews(object):
                     link = anchor["href"]
                     headingClass = anchor.find('p',attrs={'class':"list-title"})
                     heading = headingClass.text
-                    heading = heading.encode('utf-8').lower()
+                    heading = heading.lower()
+                    heading = unidecode(heading)
                     dateData = anchor.find('p',attrs={'class':"text-muted"})
                     dataofDate=dateData.text
                     listDate1 = dataofDate.split(" ")

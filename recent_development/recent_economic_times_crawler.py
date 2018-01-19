@@ -1,18 +1,14 @@
-import json
-import traceback
+import json,traceback
 import requests
 from bs4 import BeautifulSoup
-from itertools import takewhile
 import gearman
 import requests
-import datetime
 import datetime as DT
 import urllib2,cookielib
 from urllib import urlopen
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 from unidecode import unidecode
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class Economic(object):
@@ -48,9 +44,9 @@ class Economic(object):
                     raw = raw_date[0:2]
                     raw_date =' '.join(raw)
                 #print raw_date
-                news_day = datetime.datetime.strptime(raw_date.strip(),'%d %b %Y')
-                today = datetime.datetime.today()
-                final_news_date = datetime.datetime.strptime(raw_date.strip(),'%d %b %Y').strftime('%d/%m/%Y')
+                news_day = DT.datetime.strptime(raw_date.strip(),'%d %b %Y')
+                today = DT.datetime.today()
+                final_news_date = DT.datetime.strptime(raw_date.strip(),'%d %b %Y').strftime('%d/%m/%Y')
                 # print final_news_date
                 diff= today-news_day
                 # print diff
@@ -130,7 +126,7 @@ class Economic(object):
                                             data_dict[str(final_news_date.split("/")[-1].strip())].append(element)
                                     else:
                                         element = dict_element["heading"] + " Source : " + dict_element["link"]
-                                        now = datetime.datetime.now()
+                                        now = DT.datetime.now()
                                         year = now.year
                                         if element:
                                             data_dict[year].append(element)

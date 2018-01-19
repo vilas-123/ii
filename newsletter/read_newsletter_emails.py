@@ -27,8 +27,8 @@ class AutoRespondToEmail():
         self.server = imaplib.IMAP4_SSL(smtp_ssl_host, smtp_ssl_port)
         print "yo..."
         # self.server = smtplib.SMTP_SSL(smtp_ssl_host, smtp_ssl_port)
-        self.username = 'rahul@lightinfosys.com'
-        self.password = 'ra123uwlit'
+        self.username = 'chinmaya@lightinfosys.com'
+        self.password = 'beatsAudio#2293'
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
 
 

@@ -77,8 +77,10 @@ class ShrCustProd():
         raw_resp,abstract = self.ref_assets.ref_interface(query,cust_name)
         if raw_resp:
             frmt_resp = self.frmt_resp(raw_resp)
-        if abstract:
-            frmt_resp = "<br>" +  abstract + "<br>" + frmt_resp + ("<br><b>*Please Reach Out To The Customer Reference Team For Permission To Use The Document.</b>" if frmt_resp else "")
+        # if abstract:
+        #     frmt_resp = "<br>" +  abstract + "<br>" + frmt_resp + ("<br><b>*Please Reach Out To The Customer Reference Team For Permission To Use The Document.</b>" if frmt_resp else "")
+        if frmt_resp:
+            frmt_resp += ("<br><b>*Please Reach Out To The Customer Reference Team For Permission To Use The Document.</b>")
         # print "========================================================================"
         # print "CUST_REF_ASSET Response : ",frmt_resp
         # print "========================================================================"

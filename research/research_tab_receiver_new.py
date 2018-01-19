@@ -28,12 +28,14 @@ class ResearchTabReceiver(object):
         # self.mongo_collections = ["money_control_company_data", "smc_company_data"]
         self.total_sources = ["moneycontrol", "smc"]
         self.sender_worker_mapper = {
-            "research_product_sender" : ["moneycontrol_products","smc_products"],
-            "research_shareholding_sender" : ["moneycontrol_shareholdings","smc_shareholdings"],
-            "research_locations_sender" : ["moneycontrol_plantlocations"],
-            "research_finance_sender" : ["moneycontrol_finance", "smc_finance"]
+            "research_product_sender" : ["moneycontrol_products", "smc_products"],
+            "research_shareholding_sender" : ["moneycontrol_shareholdings", "smc_shareholdings", "annualreport_shareholdings"],
+            "research_locations_sender" : ["moneycontrol_plantlocations", "annualreport_plantlocations"],
+            "research_finance_sender" : ["moneycontrol_finance", "smc_finance", "annualreport_finance"],
+            "research_expansion_sender" : ["annualreport_expansion"],
+            "research_technology_sender" : ["annualreport_technology"]
             }
-        self.redis_data_list = ["research_product","research_locations","research_shareholding","research_finance"]
+        self.redis_data_list = ["research_product", "research_locations", "research_shareholding", "research_finance", "research_expansion","research_technology"]
 
     def researchTabReceiver(self, gjob, gdata):
         try:
@@ -47,18 +49,17 @@ class ResearchTabReceiver(object):
             data_dict[unique_id] = {}
             data_dict["stored_data"] = []
             crawl_status_list = []
-
             if company_dict:
                 company_id = company_dict[0]["id"]
             try:
-               
+
                 ### checking and gettting redis data for each tab
                 data_dict["platform_redis_data"] = {}
                 for each_redis_data in self.redis_data_list:
                     # if each_redis_data == "research_product" :
                     #     print "research_product"
                     # import pdb; pdb.set_trace()
-                    data_dict["platform_redis_data"][each_redis_data] = self.cache_obj.getTabDataResearch(each_redis_data, company_id)
+                    data_dict["platform_redis_data"][each_redis_data] = self.cache_obj.getTabData(each_redis_data, company_id)
                     if data_dict["platform_redis_data"][each_redis_data]:
                         crawl_status_list = data_dict["platform_redis_data"][each_redis_data]["crawled_timestamp_dict"].values()
                         # crawl_status_list = [True]
@@ -94,7 +95,7 @@ class ResearchTabReceiver(object):
                                 crawl_status_list.append(True)
 
             except Exception as e:
-                
+
                 print "Exception in recent receiver", traceback.format_exc(), e
 
             # import pdb; pdb.set_trace()
@@ -114,6 +115,9 @@ class ResearchTabReceiver(object):
                         elif each_sources_splitted_name == "moneycontrol":
                             self.gm_client.submit_job("money_control_worker", json.dumps(data_dict_crawler), background= True)
                             print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
+                        if each_sources_splitted_name == "annualreport":
+                            self.gm_client.submit_job("research_annual_report_crawler", json.dumps(data_dict_crawler), background= True)
+                            print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
 
 
             ############ Need to call all different senders
@@ -131,22 +135,25 @@ class ResearchTabReceiver(object):
                             self.gm_client.submit_job(str(self.worker_names[each_key + "_sender"]), json.dumps(data_dict_sender), background= True)
                             sender_worker_list.append(str(self.worker_names[each_key + "_sender"]))
                             print ":::-----CALL TO SENDER------::::---- from redis", each_key
-                
+
                 if data_dict[unique_id]:
                     # import pdb;pdb.set_trace()
                     # already_send = []
                     for key, values in self.sender_worker_mapper.items():
                         worker_name_list = list(set(values) & set(data_dict[unique_id].keys()))
                         if len(worker_name_list) and str(self.worker_names[key]) not in sender_worker_list:
+                            data_dict_sender[unique_id] = {}
                             for index, value in enumerate(worker_name_list):
                                 # if str(self.worker_names[key]) not in already_send:
                                 print ":::-----CALL TO SENDER------::::---- from mongo", worker_name_list[index]
                                 data_dict_sender["platform_redis_data"] = {}
+                                data_dict_sender[unique_id]["fresh_data_keys"] = []
+                                data_dict_sender["bypass_crawler"] = True
                                 data_dict_sender[unique_id][worker_name_list[index]] = data_dict[unique_id][worker_name_list[index]]
                                 data_dict_sender[unique_id]["fresh_data_keys"] = []
-                                self.gm_client.submit_job(str(self.worker_names[key]), json.dumps(data_dict_sender), background= True)
-                                # already_send.append(str(self.worker_names[key]))                
-                            
+                            self.gm_client.submit_job(str(self.worker_names[key]), json.dumps(data_dict_sender), background= True)
+                                # already_send.append(str(self.worker_names[key]))
+
         except Exception as e:
             print "Error in researchTabReceiver", traceback.format_exc(), e
             # import pdb; pdb.set_trace()

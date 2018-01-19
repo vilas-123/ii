@@ -14,8 +14,6 @@ from copy import deepcopy
 from unidecode import unidecode
 from tatabot.helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
-from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, getFlattenDict, vendorFeature
-
 from tatabot.extract_person_name.get_person import PersonFinder
 from tatabot.extractor.company_identifier import CompanyIdentifier
 from tatabot.helper.get_feature import personQueries
@@ -32,6 +30,7 @@ from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker import newsletter_store
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from socketIO_client import SocketIO
+import MySQLdb
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class TataChatClass(object):
@@ -55,15 +54,17 @@ class TataChatClass(object):
         self.proactive_obj = SuggestQuest()
         self.person_finder_obj = PersonFinder(self.comp_identifier)
         self.common_scripts = CommonScripts()
-        self.callFeatureFunc = {"strategy" : strategyFeature, "finance": financeFeature, "overview": overviewFeature, "people": peopleFeature,
-                                "ict":ictFeature, "geographic" : geographyFeature, "swot":swotFeature,"recent_development":recentDevFeatures,
-                                "vendor": vendorFeature}
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
         self.skype_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker.register_task(str(self.config["bot_chat_worker"]), self.gearmanMain)
         self.telegram_alarm = TelegramAlarm()
+        if self.config["mongo_security_flag"]:
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_obj = MongoClient()
+        self.user_collection = mongo_obj["tata_company_data"]["tata_user_details"]
 
     def userClassifiedQuery(self,user_query,label):
         try:
@@ -139,6 +140,7 @@ class TataChatClass(object):
             user_query = json_data["query"]
             query_id = json_data["qid"]
             user_id = json_data["user_id"]
+            self.saveUserDetails(user_id)
             redis_data = self.common_scripts.getRedisData(session_id)
             redis_data["session_id"] = session_id
             if "proactive_selected" not in redis_data:
@@ -239,7 +241,7 @@ class TataChatClass(object):
                 if redis_data["company_dict"]:
                     company_name = redis_data["company_dict"][0]["company_name"]
                     redis_data["company_name"] = company_name
-                    self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], redis_data["company_dict"][0], True)
+                    self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], redis_data["company_dict"][0], user_id)
             elif redis_data["asked_city_comp_question"]:
                 call_crore_extraction = True
                 if json_data.get("flag","") == "radio":
@@ -262,7 +264,7 @@ class TataChatClass(object):
                 redis_data["classifier_label"] = ""
                 label = json_data["query"].lower().strip()
                 # self.userClassifiedQuery(user_query,label)
-                if label in self.callFeatureFunc:
+                if label in self.common_scripts.callFeatureFunc:
                     redis_data["classifier_label"] = label
                 else:
                     user_query = label
@@ -320,7 +322,6 @@ class TataChatClass(object):
         current_query_person = ""
         to_remove_city = json_data.get("remove_city_names",[])
         person_name_list, company_name_dict, redis_data = self.orgPersonIdentifier(user_query, redis_data)
-
         print "Name extraction completed"
 
         # if redis_data["fetched_data"]["key_people_dict"]:
@@ -382,7 +383,8 @@ class TataChatClass(object):
                     "response": response,
                     "company_name": company_name,
                     "current_person_name": current_query_person,
-                    "comp_search_flag": get_comp_search_flag
+                    "comp_search_flag": get_comp_search_flag,
+                    "resolved_comp_dict": company_name_dict
                 }
                 redis_data = self.getCompaniesList(redis_data, json_data, company_name_list, data_for_processor)
         return redis_data, response, user_query, get_comp_search_flag
@@ -390,7 +392,7 @@ class TataChatClass(object):
     def orgPersonIdentifier(self, query, redis_data):
         redis_data["classifier_label"] = ""
         user_query = re.sub('@sharepoint','',query, flags=re.IGNORECASE)
-        user_query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 &\-]', '', user_query))
+        # user_query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-' ]", " ", user_query))
         # person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query, redis_data)
         to_check_query = " ".join([ self.lemmatizer.lemmatize(word) for word in user_query.lower().split() ])
         matched_keyword = ""
@@ -505,6 +507,24 @@ class TataChatClass(object):
                     if person_name and person_name in final_matched_names:
                         final_matched_names = [person_name]
         return final_matched_names
+
+    def saveUserDetails(self, user_id):
+        if user_id and not self.user_collection.find({"user_id":user_id}).count():
+            sql_db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
+            sql_db.ping(True)
+            sql_cursor = sql_db.cursor(MySQLdb.cursors.DictCursor)
+            fetch_query = "SELECT firstName, lastName, username, type, emailId FROM userDb WHERE id = " + str(user_id)
+            sql_cursor.execute(fetch_query)
+            sql_results = sql_cursor.fetchall()
+            sql_db.commit()
+            if sql_results and sql_results[0]:
+                user_details = sql_results[0]
+                user_details.update({"user_id":user_id})
+                self.user_collection.insert_one(user_details)
+                print "user_details saved in mongo"
+
+
+
 
 if __name__ == '__main__':
     obj = TataChatClass()

@@ -2,7 +2,6 @@ import gearman
 import json
 from common.mongo_get_store import MongoGetStore
 from recent_development.extract_source import GetSource
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class RectDevKableCrawler():

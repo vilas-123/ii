@@ -8,7 +8,13 @@ import json
 class CityCompResolution(object):
 
     def __init__(self):
-        self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        if self.config["mongo_security_flag"]:
+            self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_obj = MongoClient()
+        # self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.db = self.mongo_obj["tata_company_data"]
         self.comp_identifier_db = self.mongo_obj["tata_compname_resolution"]
         self.city_comp_collection = self.db["tata_comp_city_resolution"]

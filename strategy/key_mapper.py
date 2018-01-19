@@ -87,16 +87,15 @@ class KeyMapper(object):
         return output_dict
 
 
-    def run(self, data_dict, company_name, stripped_comp_name, url, crawler_source_name):
+    def run(self, data_dict, company_name, stripped_comp_name, url, crawler_source_name, link , download_flag):
         try:
             print "Inside Key Mapper"
             data_to_send_dict = {"data" : {}, "source_link": ""}
             output_dict = {}
             # crawler_source_name = "ask_search"
             # extracted_data_dict = self.extract_data_calling_dict[crawler_source_name](url, data_dict)
-            # import pdb; pdb.set_trace()
             if crawler_source_name == "ask_search":
-                extracted_data_dict = self.extract_data_calling_dict[crawler_source_name](data_dict)
+                extracted_data_dict = self.extract_data_calling_dict[crawler_source_name](data_dict, link , download_flag)
             elif crawler_source_name == "sec":
                 extracted_data_dict = self.extract_data_calling_dict[crawler_source_name](url, data_dict)
                 

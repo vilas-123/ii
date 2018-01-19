@@ -1,6 +1,7 @@
 import os
 import traceback
 import json
+import time
 import re
 import codecs
 import itertools
@@ -16,7 +17,13 @@ class CompanyNameFinder(object):
     def __init__(self):
         self.wn = WordNetLemmatizer()
         self.city_comp_obj = CityCompResolution()
-        self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        with open("./web/config.json","r") as config_file:
+            self.config = json.load(config_file)
+        # self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_client = MongoClient()
 
         self.modified_company_db = self.mongo_client["tata_compname_resolution"]["tata_modified_companies"]
         self.city_comp_collection = self.mongo_client["tata_company_data"]["tata_comp_city_resolution"]
@@ -57,7 +64,7 @@ class CompanyNameFinder(object):
             query_tokens = []
             query_tokens = word_tokenize(query)
             lemm_query = self.lemmatization(query)
-            lemm_query_dict = {self.lemmatization(i) : i for i in query_tokens}
+            # lemm_query_dict = {self.lemmatization(i) : i for i in query_tokens}
             # for index, token in enumerate(query_tokens):
             #     if self.lemmatization(token) not in self.blacklist:
             #         query_tokens = query_tokens[index:]
@@ -76,6 +83,7 @@ class CompanyNameFinder(object):
 
             query_tokens = word_tokenize(query)
             blacklist_found_flag = False
+
             for index, token in enumerate(query_tokens):
                 if self.lemmatization(token) in self.blacklist:
                     blacklist_found_flag = True
@@ -93,12 +101,19 @@ class CompanyNameFinder(object):
                 if match and "city" in match and match["city"]:
                     mod_query = ""
 
+            if mod_query and mod_query.split()[-1] in ["and","&"]:
+                and_index = query_tokens.index(mod_query.split()[-1])
+                if and_index: mod_query = " ".join(query_tokens[:and_index+2])
+
         except Exception as e:
             print "\n Error in modify Query : ", traceback.format_exc(), e
-        return mod_query
+        return mod_query.lower().strip()
 
     def main(self, query):
-        print "input", query
+        query = self.comp_var_obj.cleaner(query)
+        query = self.cleaner_obj.synonymsMatch(query)
+        print "input: ", query
+
         company_name_list = []
         # if query.lower().strip() not in self.blacklist and query in self.all_company_names:
         #     company_name_list.append(query)
@@ -108,29 +123,30 @@ class CompanyNameFinder(object):
                 company_name_list.append(query)
         if not company_name_list:
             # query = self.lemmatization(query)
-            query = self.comp_var_obj.cleaner(query)
             query = self.modifyQuery(query)
             # if type(query) == list:
             #     query = " ".join(query)
-            print "query", query
+            print "-mod-: ", query
             try:
-                if query.strip():
-                    splitted_query = [i.strip().lower() for i in query.split()]
-                    fullform_abbr = [self.company_abbreviations[token] for token in splitted_query if token in self.company_abbreviations]
-                    splitted_query.extend(fullform_abbr)
-                    splitted_query = filter(None, splitted_query)
-                    regex_pattern = "|".join([re.escape(word) for word in splitted_query])
-                    company_variations_list = self.modified_company_db.find({"company_name":{"$regex":"\\b" + regex_pattern + "\\b", "$options":"i"}})
-                    for di in company_variations_list:
-                        if "variations" in di and di["variations"]:
-                            # shortest_variation = di["variations"][0]
-                            # if shortest_variation and query == shortest_variation:
-                            if query in di["variations"]:
-                                company_name_list.append(di["company_name"])
+                if query:
+                    # splitted_query = [i.strip().lower() for i in query.split()]
+                    # if all(map(lambda x:len(x)==1,splitted_query)): splitted_query.append("".join(splitted_query))
+                    # fullform_abbr = [self.company_abbreviations[token] for token in splitted_query if token in self.company_abbreviations]
+                    # splitted_query.extend(fullform_abbr)
+                    # splitted_query = filter(None, splitted_query)
+                    # regex_pattern = "|".join([re.escape(word) for word in splitted_query])
+                    # company_variations_list = self.modified_company_db.find({"company_name":{"$regex":"\\b" + regex_pattern + "\\b", "$options":"i"}, "variations":{"$in":[query]}})
+                    company_name_list = self.modified_company_db.find({"variations":{"$in":[query]}},{"company_name":1,"_id":0})
+                    company_name_list = map(lambda x: x["company_name"],company_name_list)
+                    # for di in company_variations_list:
+                    #     if "variations" in di and di["variations"]:
+                    #         # shortest_variation = di["variations"][0]
+                    #         # if shortest_variation and query == shortest_variation:
+                    #         if query in di["variations"]:
+                    #             company_name_list.append(di["company_name"])
                                 # break
             except Exception as e:
                 print "\n Error in main : ", traceback.format_exc(), e
-
         company_name_list = self.city_comp_obj.removeSmallComp(query, company_name_list)
         company_name_list = [i.lower() for i in company_name_list]
         return tuple((query.lower(),company_name_list))

@@ -93,6 +93,7 @@ class RecentDevSender(object):
                         for sk, sv in recent_json.items():
                             # if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release","economic_times","capacity_media","telecoms","telecompaper","nojitter","money_control"]:
                             #     sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
+
                             recent_json[sk] = self.recentConversion(sv, timestamp,sk)
                     recent_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], recent_json, "recent_development")
                     final_json, replica_json = self.mergeRecent(recent_json)

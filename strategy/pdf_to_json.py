@@ -5,7 +5,6 @@ from nltk.corpus import stopwords
 from pprint import pprint
 from copy import deepcopy
 from tika import parser
-from pymongo import MongoClient
 import many_stop_words
 import traceback
 import requests
@@ -21,8 +20,6 @@ class PdfToJson(object):
         self.current_heading = ""
         self.para_dicts = {}
         self.annual_report_link_obj = GetLink()
-        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        self.source_db = self.client["tata_company_data"]
         # self.link_obj = GetLink()
 
     def cleaner(self, text_list = []):
@@ -198,7 +195,7 @@ class PdfToJson(object):
             print "Error in pdf to text converter\n", traceback.format_exc(), e
 
     # def main(self, path):
-    def main(self, data_dict):
+    def main(self, data_dict, link , download_flag):
         cleaned_data = {}
         data_to_send = {"data":{}, "source_link":""}
         try:
@@ -210,103 +207,38 @@ class PdfToJson(object):
             if company_dict:
                 company_dict = company_dict[0]
                 company_name = company_dict["company_name"]
-                stripped_comp_name = company_dict["stripped_name"]
-                company_stripped_url = company_dict["stripped_url"]
-                company_url = company_dict["company_url"]
-                links = []
-                convert_text_flag = False
-                if not os.path.exists("companyPdfs/" +company_name + "_annualreport.pdf"):    
-                    links = self.annual_report_link_obj.main(company_name, stripped_comp_name, company_url, company_stripped_url)
-                # links = {"http://www.oracle.com/us/industries/financial-services/annual-report-2015-16-3122384.pdf":"a"}
-                elif os.path.exists("companyPdfs/" +company_name + "_annualreport.pdf") and not os.path.exists("companyPdfs/" + company_name + "_annualreport.txt"):
-                    convert_text_flag = True
-                        
-                if links or convert_text_flag:
-                    # link = links.keys()[0]
-                    filepath = "companyPdfs/" +company_name + "_annualreport.pdf"
-                    download_flag, link = self.downloadPdf(links, company_name, convert_text_flag, filepath)
-                    if download_flag and link:
-                        self.convert2txt(company_name)
-                        flattened_paragraph_list = []
-                        paragraph_list = []
-                        if os.path.exists("companyPdfs/" + company_name + "_annualreport.txt"):
-                            f = open("companyPdfs/"+ company_name + "_annualreport.txt", "rb")
-                            text = f.read()
-                            f.close()
-                            text_list = text.split("\n\n")
-                            print "\n text list : ",len(text_list)
 
-                            text_list = self.cleaner(text_list)
-                            paragraph_list = map(lambda x: self.getPragraphs(x), text_list)
+                if download_flag and link:
+                    self.convert2txt(company_name)
+                    flattened_paragraph_list = []
+                    paragraph_list = []
+                    if os.path.exists("companyPdfs/" + company_name + "_annualreport.txt"):
+                        f = open("companyPdfs/"+ company_name + "_annualreport.txt", "rb")
+                        text = f.read()
+                        f.close()
+                        text_list = text.split("\n\n")
+                        print "\n text list : ",len(text_list)
+                        # import pdb; pdb.set_trace()
+                        text_list = self.cleaner(text_list)
+                        paragraph_list = map(lambda x: self.getPragraphs(x), text_list)
 
-                            # with open("c.json", "w") as fw:
-                            #     json.dump(self.para_dicts, fw, indent = 4)
-                            # raw_input('-------------------------------------------????')
+                        # with open("c.json", "w") as fw:
+                        #     json.dump(self.para_dicts, fw, indent = 4)
+                        # raw_input('-------------------------------------------????')
 
-                            cleaned_data = self.cleanData()
-                            # with open("c_output.json", "w") as fw:
-                            #     json.dump(cleaned_data, fw, indent = 4)
-                            # raw_input('finished -------------------????')
-                            data_to_send = {
-                                            "data"   : cleaned_data,
-                                            "source_link" : [link]
-                                            }
+                        cleaned_data = self.cleanData()
+                        # with open("c_output.json", "w") as fw:
+                        #     json.dump(cleaned_data, fw, indent = 4)
+                        # raw_input('finished -------------------????')
+                        data_to_send = {
+                                        "data"   : cleaned_data,
+                                        "source_link" : [link]
+                                        }
                 # flattened_paragraph_list = [val for sublist in paragraph_list for val in sublist]
                 # flattened_paragraph_list = self.cleaner(flattened_paragraph_list)
         except Exception as e:
             print "\n Error in textToJson : ", traceback.format_exc()
         return data_to_send
-    
-    def storePdfLinks(self, filepath, link):
-        source_collection = self.source_db["annual_report_links"]
-        data = { "filepath": filepath, "link": link}
-        try:
-            source_collection.insert_one(data)
-            print ":==>> data inserted in mongo!"
-        except:
-            print "\t\t Exception in storePdfLinks: ", traceback.format_exc()
-    
-    def getPdfLinks(self, filepath):
-        link = ""
-        try:
-            source_collection = self.source_db["annual_report_links"]
-            records = source_collection.find({"filepath": filepath})
-            for record  in records:
-                if "link" in record and record["link"]:
-                    link = record["link"]
-                    break
-        except Exception:
-            print "\t\t Exception in getPdfLinks: ", traceback.format_exc()
-        return link
-    
-    def downloadPdf(self, links, company_name, convert_text_flag, filepath):
-        try:
-            link = ""
-            download_flag = False
-            if not os.path.exists("companyPdfs"):
-                os.mkdir("companyPdfs")
-            # link = links.keys()
-            if convert_text_flag:
-                download_flag = True
-                link = self.getPdfLinks(filepath)
-            if not link:
-                download_flag = False
-                for each in links.keys():
-                    report = requests.get("http://" + str(each), stream=True, proxies = self.proxy_dict)
-                    print "link---->   ", each, "\n status code: ", report.status_code
-                    if report.status_code == 200:
-                        with open("companyPdfs/"+company_name + "_annualreport.pdf", 'wb') as fr:
-                            fr.write(report.content)
-                        download_flag = True
-                        link = each
-                        self.storePdfLinks(filepath, link)
-                        # save link in mongo
-                        print "downloaded...!!!"
-                        break
-            print("Completed.......................!!")
-        except Exception as e:
-            print "\nError in downloading pdf\n", traceback.format_exc(), e
-        return download_flag, link
 
     # def getLink(self, )
 

@@ -21,12 +21,13 @@ class BloombergCrawl(object):
         }
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
+
         self.telegram_alarm = TelegramAlarm()
-        
+
     def telegramAlert(self,error):
         error_dict = {"worker_name" : "bloombergCompanyInfo.py", "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def companyOverview(self,ticker,country_code):
         print "in company overview"
         company_overview = {}
@@ -43,9 +44,13 @@ class BloombergCrawl(object):
         return company_overview   #id(ticker),description,address(array-but one address separated by comma),phone,website
 
     def keyPeopleExecutives(self,ticker, country_code, company_name):
-        
+
         print "in key people executives"
-        obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            obj = MongoClient()
         rsp_json = {}
         collection_info_person = obj["tata_company_data"]["bloomberg_person_data"]
         key_people_executives = []
@@ -71,7 +76,7 @@ class BloombergCrawl(object):
                     people_dict["link"] = person_link
                 if person_link:
                     person_link_list.append(person_link)
-                    
+
                     # person_info = self.bloomberg_people_info.getInfoByID(person_link)
                     # if person_info:
                     #     collection_info_person.insert_one(dict(person_info = person_info, company_name = company_name, name = people_dict['name']))
@@ -84,14 +89,14 @@ class BloombergCrawl(object):
                 if person_info and len(key_people_executives) > index and 'name' in key_people_executives[index]: #ask kannan for using name from key_people_executives
                     name = key_people_executives[index]['name']
                     collection_info_person.insert_one(dict(person_info = person_info, company_name = company_name, name = name))
-            
+
         obj.close()
         return key_people_executives  #name,title(designation),link
 
     def keyPeopleBoard(self,ticker,country_code):
         print "in key people board"
         key_people_board = []
-        rsp_json = {}     
+        rsp_json = {}
         link = "https://www.bloomberg.com/markets/api/management/board/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
         try:
@@ -130,16 +135,16 @@ class BloombergCrawl(object):
             news = rsp_json['news']
             for value in news:
                 news_dict = {'headline':'','link':'','date':'','tickers':''}
-                if 'headline' in value and value['headline']:        
+                if 'headline' in value and value['headline']:
                     news_dict['headline'] = value['headline']
-                if 'url' in value and value['url']: 
+                if 'url' in value and value['url']:
                     news_dict['link'] = value['url']
-                if 'publishedAt' in value and value['publishedAt']: 
+                if 'publishedAt' in value and value['publishedAt']:
                     news_dict['date'] = value['publishedAt']
                     nyear = news_dict['date']
                     if "ago" in nyear or "am" in nyear or "pm" in nyear:
                         now = datetime.datetime.now()
-                if 'tickers' in value and value['tickers']: 
+                if 'tickers' in value and value['tickers']:
                     news_dict['tickers'] = value['tickers']
                 if news_dict['headline']:
                     company_news.append(news_dict)
@@ -167,13 +172,13 @@ class BloombergCrawl(object):
             releases = rsp_json['pressReleases']
             for value in releases:
                 news_dict = {'headline':'','link':'','date':''}
-                if 'headline' in value and value['headline']: 
+                if 'headline' in value and value['headline']:
                     news_dict['headline'] = value['headline']
-                if 'url' in value and value['url']: 
+                if 'url' in value and value['url']:
                     news_dict['link'] = value['url']
-                if 'publishedAt' in value and value['publishedAt']: 
+                if 'publishedAt' in value and value['publishedAt']:
                     news_dict['date'] = value['publishedAt']
-                    
+
                 if news_dict['headline']:
                     press_releases.append(news_dict)
         headlines = list(set([value['headline'].lower() for value in press_releases]))
@@ -183,7 +188,7 @@ class BloombergCrawl(object):
                     press_releases_final.append(news)
         # press_releases_final = list(set(press_releases_final))
         return press_releases_final #headline, link, date
-    
+
     def securityDetailed(self,ticker,country_code):
         print "in security detailed"
         security_detailed_overview = {}
@@ -192,7 +197,7 @@ class BloombergCrawl(object):
         response = requests.get(link, proxies = self.proxy_dict)
         try:
             rsp_json = response.json()
-        except Exception as e: 
+        except Exception as e:
             print "Exception in securityDetailed: \n", traceback.format_exc()
             self.telegramAlert(e)
         if rsp_json:
@@ -224,46 +229,50 @@ class BloombergCrawl(object):
     "totalReturnYtd": 17.11313394
     }
     '''
-        
+
     def run(self, company_name, ticker='G',country_code='US', type = "company_news"):
-        
+
         ctype = type
         print "call for : ", ctype
         return_value = []
-        
+
         if ctype in ["company_overview", "all"]:
             return_value = {}
-                
+
         start_time = time.time()
         print "ticker : ",ticker
         print "attempting to get from bloomberg"
-        
+
         try:
             ticker = ticker.upper()
             country_code = country_code.upper()
-            obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            if self.config["mongo_security_flag"]:
+                obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            else:
+                obj = MongoClient()
+            # obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             collection_info = obj["tata_company_data"]["bloomberg_company_data"]
             company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
             blmbrg_link = ""
-            
+
             if not company_info:
                 company_info = {}
 
             if ctype not in company_info or not company_info[ctype]:
                 temp_company_info = {}
                 blmbrg_link = "https://www.bloomberg.com/quote/"+ticker+ ":"+country_code
-    
+
                 if ctype in self.func_mapper:
                     temp_company_info[ctype] = self.func_mapper[ctype](ticker, country_code)
                 elif str(ctype) == "all":
                     for k, func_name in self.func_mapper.items():
                         temp_company_info[k] = self.func_mapper[k](ticker, country_code)
                 # company_info['company_overview'] = self.companyOverview(ticker,country_code)
-                # company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)  
+                # company_info['key_people_executives'] = self.keyPeopleExecutives(ticker,country_code, company_name)
                 # company_info['key_people_board'] = self.keyPeopleBoard(ticker,country_code)
                 # company_info['company_news'] = self.companyNews(ticker,country_code)
                 # company_info['press_releases'] = self.pressReleases(ticker,country_code)
-    
+
                 if not company_info:
                     temp_company_info["ticker"] = ticker
                     temp_company_info["country_code"] = country_code
@@ -272,11 +281,11 @@ class BloombergCrawl(object):
                 else:
                     company_info.update(temp_company_info)
                     collection_info.update({"ticker": ticker, "country_code": country_code}, company_info)
-                
+
             obj.close()
-            
-            
-                
+
+
+
             if ctype == "all":
                 del company_info["_id"]
                 return_value = company_info
@@ -287,13 +296,13 @@ class BloombergCrawl(object):
                             return_value.append({"source_link" : blmbrg_link })
                         if isinstance(return_value, dict):
                             return_value["source_link"] = blmbrg_link
-                            
+
             print time.time() - start_time
         except Exception as e:
             print "Error in bloomberg main worker ", traceback.format_exc()
             self.telegramAlert(e)
         return return_value
-        
+
 if __name__ == '__main__':
     obj=BloombergCrawl()
     # for t in [u'nyse.orcl', u' nyse:orcl', u' orcl', u' orcl.nyse', u' orcl:nyse']:

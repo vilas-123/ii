@@ -16,7 +16,6 @@ class GeographicKableCrawler(object):
         
         
     def extractCountrykable(self, gjob,gdata):
-        
         key_mapper = { "Locations" : "Country", "Subsidiaries" : "Country" }
         results = []
         data_dic = json.loads(gdata.data)
@@ -25,8 +24,17 @@ class GeographicKableCrawler(object):
         data_dic["crawler_name"] = "kable"
         data_dic["fresh_data"] = False
         company_dict = data_dic["company_data"]
-        kable_json = data_dic["kable_json"]
-        kable_source = data_dic["kable_source"]
+        # kable_json = data_dic["kable_json"]
+        # kable_source = data_dic["kable_source"]
+        kable_source, kable_json = "", {}
+        try:
+            job_request = self.gm_client.submit_job(str(self.worker_names["kable_source_caller"]), json.dumps(data_dic),poll_timeout=30)
+            if job_request.complete and job_request.result:
+                sc_resp = json.loads(job_request.result)
+                kable_source = sc_resp["kable_source"]
+                kable_json = sc_resp["kable_json"]
+        except Exception:
+            print "EXCEPTION DURING VARIABLE INITIALISATION : ",traceback.format_exc()
         data_from_mongo = {}
         
         unique_id = data_dic["unique_id"]

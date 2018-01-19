@@ -38,10 +38,20 @@ class OverviewKableCrawler(object):
         unique_id = data_dict["unique_id"]
         data_from_mongo = data_dict[unique_id].get("kable", {})
         crawl_status = data_dict[unique_id].get("kable_crawl_status", True)
+        # kable_source = data_dict["kable_source"]
+        # summary_response = data_dict["kable_json"]
+        # summary_link = data_dict["summary_link"]
+        summary_link, kable_source, summary_response = "", "", {}
+        try:
+            job_request = self.gm_client.submit_job(str(self.worker_names["kable_source_caller"]), json.dumps(data_dict),poll_timeout=30)
+            if job_request.complete and job_request.result:
+                sc_resp = json.loads(job_request.result)
+                kable_source = sc_resp["kable_source"]
+                summary_response = sc_resp["kable_json"]
+                summary_link = sc_resp["summary_link"]
+        except Exception:
+            print "EXCEPTION DURING VARIABLE INITIALISATION : ",traceback.format_exc()
         
-        kable_source = data_dict["kable_source"]
-        summary_response = data_dict["kable_json"]
-        summary_link = data_dict["summary_link"]
         company_dict = data_dict["company_data"]
         
         if company_dict:

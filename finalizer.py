@@ -543,7 +543,11 @@ class Finalizer(object):
         # mongo_obj.close()
         channel = json_data.get("channel","")
         if channel not in ["SFB","sfb_online"]:#channel != "SFB":
-            self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
+            # self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)

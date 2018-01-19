@@ -44,9 +44,19 @@ class SWOTKableCrawler(object):
             
             if crawl_status:
                 data_dict["fresh_data"] = True
-                kable_json = data_dict["kable_json"]
-                summary_link = data_dict["summary_link"]
-                kable_source = data_dict["kable_source"]
+                # kable_json = data_dict["kable_json"]
+                # summary_link = data_dict["summary_link"]
+                # kable_source = data_dict["kable_source"]
+                summary_link, kable_source, kable_json = "", "", {}
+                try:
+                    job_request = self.gm_client.submit_job(str(self.worker_names["kable_source_caller"]), json.dumps(data_dict),poll_timeout=30)
+                    if job_request.complete and job_request.result:
+                        sc_resp = json.loads(job_request.result)
+                        kable_source = sc_resp["kable_source"]
+                        kable_json = sc_resp["kable_json"]
+                        summary_link = sc_resp["summary_link"]
+                except Exception:
+                    print "EXCEPTION DURING VARIABLE INITIALISATION : ",traceback.format_exc()
                 try:
                     swot_json = self.scrapSWOTKable(kable_json, summary_link, kable_source)
                     swot_json = self.getSummerizedSwot(deepcopy(swot_json))

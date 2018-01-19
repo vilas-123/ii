@@ -140,6 +140,8 @@ class Extractor(object):
                                     continue
 
                                 if news_date:
+                                    if news_date > datetime.datetime.today():
+                                        news_date = datetime.datetime(datetime.datetime.today().year -1, news_date.month , news_date.day)
                                     break
                         
                         if news_link and news_heading:

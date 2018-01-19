@@ -142,7 +142,6 @@ class RecentDevSender(object):
             if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
                 data_changed = [ True ]
 
-            recent_development = self.categorizeNews(recent_development)
             if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
                 recent_dev_ppt = deepcopy(recent_development)
                 # if "intent_data_graph" in recent_dev_ppt:
@@ -433,7 +432,8 @@ class RecentDevSender(object):
             print json.dumps(final_json)
         except:
             print "error in sorting by keyword!"
-        replica_json = self.replicaJson(final_json)
+        recent_development = self.categorizeNews(final_json)
+        replica_json = self.replicaJson(recent_development)
         return final_json, replica_json
 
     def sorted_news_by_keywords(self, news, grouping_flag = 1):

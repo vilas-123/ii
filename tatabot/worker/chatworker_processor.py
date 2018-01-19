@@ -491,8 +491,8 @@ class TataChatProcessor(object):
             try:
                 print "calling " + classifier_label +" worker..."
                 worker_name = str(self.worker_name_config[classifier_label])
-                if classifier_label in ["geographic", "recent_development", "overview", "swot"]:
-                    worker_name = "tata_source_caller"
+                # if classifier_label in ["geographic", "recent_development", "overview", "swot"]:
+                #     worker_name = "tata_source_caller"
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
                 response_text = self.no_response
                 self.callRemainingWorkers(company_id, data_to_send, classifier_label)
@@ -509,8 +509,8 @@ class TataChatProcessor(object):
                 data_to_send["classifier"] = keys
                 worker_name = str(self.worker_name_config[keys])
                 print keys
-                if keys in ["geographic", "recent_development", "overview", "swot"]:
-                    worker_name = "tata_source_caller"
+                # if keys in ["geographic", "recent_development", "overview", "swot"]:
+                #     worker_name = "tata_source_caller"
                 print "calling", worker_name
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background= True)
         except Exception, e:
@@ -533,8 +533,8 @@ class TataChatProcessor(object):
         for keys in remaining_workers:
             data_for_cache["classifier"] = keys
             worker_name = str(self.worker_name_config[keys])
-            if keys in ["geographic", "recent_development", "overview", "swot"]:
-                worker_name = "tata_source_caller"
+            # if keys in ["geographic", "recent_development", "overview", "swot"]:
+            #     worker_name = "tata_source_caller"
             print "\tcalling", keys,"worker"
             self.gm_client.submit_job(worker_name, json.dumps(data_for_cache), background= True)
         del redis_obj_platform_data
@@ -600,7 +600,8 @@ class TataChatProcessor(object):
                 data_to_send["person_ppt_call"] = True
                 data_to_send["classifier"] = "overview"
                 print "Calling overview worker for person ppt"
-                self.gm_client.submit_job("tata_source_caller", json.dumps(data_to_send), background = True)
+                worker_name = str(self.worker_name_config["overview"])
+                self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
                 response_text = "Data extraction has been started for <b>" + str(person_name) + "</b>"
         return response_text
 

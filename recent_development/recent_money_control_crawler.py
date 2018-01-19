@@ -9,7 +9,6 @@ import re
 from pymongo import MongoClient
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class MoneyControlCrawler(object):

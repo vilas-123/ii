@@ -30,6 +30,7 @@ from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker import newsletter_store
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from socketIO_client import SocketIO
+import MySQLdb
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class TataChatClass(object):
@@ -59,6 +60,11 @@ class TataChatClass(object):
         self.skype_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker.register_task(str(self.config["bot_chat_worker"]), self.gearmanMain)
         self.telegram_alarm = TelegramAlarm()
+        if self.config["mongo_security_flag"]:
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_obj = MongoClient()
+        self.user_collection = mongo_obj["tata_company_data"]["tata_user_details"]
 
     def userClassifiedQuery(self,user_query,label):
         try:
@@ -134,6 +140,7 @@ class TataChatClass(object):
             user_query = json_data["query"]
             query_id = json_data["qid"]
             user_id = json_data["user_id"]
+            self.saveUserDetails(user_id)
             redis_data = self.common_scripts.getRedisData(session_id)
             redis_data["session_id"] = session_id
             if "proactive_selected" not in redis_data:
@@ -234,7 +241,7 @@ class TataChatClass(object):
                 if redis_data["company_dict"]:
                     company_name = redis_data["company_dict"][0]["company_name"]
                     redis_data["company_name"] = company_name
-                    self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], redis_data["company_dict"][0], True)
+                    self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], redis_data["company_dict"][0], user_id)
             elif redis_data["asked_city_comp_question"]:
                 call_crore_extraction = True
                 if json_data.get("flag","") == "radio":
@@ -500,6 +507,24 @@ class TataChatClass(object):
                     if person_name and person_name in final_matched_names:
                         final_matched_names = [person_name]
         return final_matched_names
+
+    def saveUserDetails(self, user_id):
+        if user_id and not self.user_collection.find({"user_id":user_id}).count():
+            sql_db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
+            sql_db.ping(True)
+            sql_cursor = sql_db.cursor(MySQLdb.cursors.DictCursor)
+            fetch_query = "SELECT firstName, lastName, username, type, emailId FROM userDb WHERE id = " + str(user_id)
+            sql_cursor.execute(fetch_query)
+            sql_results = sql_cursor.fetchall()
+            sql_db.commit()
+            if sql_results and sql_results[0]:
+                user_details = sql_results[0]
+                user_details.update({"user_id":user_id})
+                self.user_collection.insert_one(user_details)
+                print "user_details saved in mongo"
+
+
+
 
 if __name__ == '__main__':
     obj = TataChatClass()

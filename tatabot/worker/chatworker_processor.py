@@ -163,6 +163,7 @@ class TataChatProcessor(object):
                         redis_data = self.default_company_obj.setDefaultCompany([user_query], redis_data["resolved_company_names"], redis_data)
                         if not previous_company_dict or (previous_company_dict and redis_data["company_dict"] and previous_company_dict[0].get("id") != redis_data["company_dict"][0].get("id") ):
                             redis_data["show_not_this_company"] = True
+                            print json.dumps(redis_data["company_dict"],indent=4)
                     elif all_options:
                         redis_data["company_dict"] = all_options
                         redis_data["company_name"] = all_options[0]["company_name"]

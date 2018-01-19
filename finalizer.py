@@ -91,6 +91,7 @@ class Finalizer(object):
         try:
             json_data =  json.loads(gdata.data)
             socket_ID = json_data["uId"]
+            channel = json_data.get("channel","")
             print "====="*4
             print json_data.get("query","COMPANY SELECTED")
             # ####TESTING#########
@@ -139,7 +140,7 @@ class Finalizer(object):
                     print "No. of results after merger: ", len(results)
                     self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                     data = {}
-                    if results:
+                    if results and channel not in ["SFB","sfb_online"]: #disable channel condition for testing
                         data = {"company_dict":[], "company_name":"", "searched_company":[]}
                         data["searched_company"] = results
                         # data = self.default_company_obj.setDefaultCompany(company_name_list, company_name_list, data)
@@ -176,8 +177,8 @@ class Finalizer(object):
                 if comp_data:
                     comp_data[0]["resolved_company_name"] = resolved_company_name
                     self.sendSelectedCompany(comp_data[0],socket_ID)
-                    if resolved_company_name:
-                        self.default_company_obj.saveCompanySuggestions(resolved_comname_list, comp_data[0] ,update = True)
+                    if resolved_company_name and channel not in ["SFB","sfb_online"]:
+                        self.default_company_obj.saveCompanySuggestions(resolved_comname_list, comp_data[0])
                 returnResult["returnvalue"] = returnvalue
                 self.loadrunner(json_data)
                 returnResult["select_req"] = True

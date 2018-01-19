@@ -172,7 +172,9 @@ class HtmlCreater(object):
                   </div>
         """
         html_mid = ""
-        for each_key in set(json_data.keys()):
+        list_count = 0
+        for each_key in set(json_data.keys()):            
+            link_flag = False
             # import pdb; pdb.set_trace()
             print each_key
             print json_data[each_key],"\n\n"
@@ -182,6 +184,9 @@ class HtmlCreater(object):
                 link = re.search(r"(.*)\s?\|?(Source :)\s?(.*)",each_value["news"][0]).group(3)
                 image_link = "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
                 html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8'), link,3)
+                list_count += 1
+                if list_count == 5 : link_flag = True
+            if link_flag : html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot" >ASMI</a></p>'
         # html_mid = html_mid + html_temp
 
                 # html_mid = html_mid + add_contents_for_category.format(str(each[each_key][0]))
@@ -193,8 +198,9 @@ class HtmlCreater(object):
 
     def sendmail(self):
         html = self.createHtml()
-        fromaddr = "nikita@lightinfosys.com"
-        toaddr = "nikita@lightinfosys.com"
+        fromaddr = "nisha@lightinfosys.com"
+        toaddr = "nisha@lightinfosys.com"
+        # toaddr = "chinmaya@lightinfosys.com"
         msg = MIMEMultipart()
         msg['From'] = fromaddr
         msg['To'] = toaddr
@@ -203,7 +209,7 @@ class HtmlCreater(object):
         msg.attach(MIMEText(html, 'html'))
 
         server = smtplib.SMTP_SSL('smtp.googlemail.com', 465)
-        server.login(fromaddr, "nikita@123")
+        server.login(fromaddr, "nisha2k9@light")
         text = msg.as_string()
         server.sendmail(fromaddr, toaddr, text)
         server.quit()

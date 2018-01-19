@@ -85,6 +85,7 @@ class RecentDevelopmentReceiver():
             self.gm_client.submit_job(str(self.worker_names["recent_development_telecoms"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_telecompaper"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["recent_development_nojitter"]), json.dumps(data_dict_crawler), background= True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development_hindu_news"]), json.dumps(data_dict_crawler), background= True)
             print ":::-----CALL TO CRAWLERS------::::"
 
         if data_dict[unique_id] or data_dict["platform_redis_data"]:

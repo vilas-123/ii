@@ -7,8 +7,8 @@ import random
 from gearman import GearmanClient
 from nltk import word_tokenize, pos_tag
 from nltk.corpus import stopwords
-import itertools
 from tatabot.worker import newsletter_store
+from tatabot.helper.get_feature import strategyFeature, financeFeature, overviewFeature, peopleFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, vendorFeature, researchExpansion, researchFinance, researchLocations, researchProduct, researchShareholding, researchTechnology
 
 class CommonScripts(object):
 
@@ -21,6 +21,23 @@ class CommonScripts(object):
         self.debug = 0
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
+        self.callFeatureFunc = {
+            "strategy": strategyFeature,
+            "finance": financeFeature,
+            "overview": overviewFeature,
+            "people": peopleFeature,
+            "ict": ictFeature,
+            "geographic": geographyFeature,
+            "swot": swotFeature,
+            "recent_development": recentDevFeatures,
+            "vendor": vendorFeature,
+            "research_expansion": researchExpansion,
+            "research_finance": researchFinance,
+            "research_locations": researchLocations,
+            "research_product": researchProduct,
+            "research_shareholding": researchShareholding,
+            "research_technology": researchTechnology
+            }
 
     def resetCompanyContext(self, redis_data):
         redis_data["company_name"] = ""
@@ -65,7 +82,7 @@ class CommonScripts(object):
     def readRedisJson(self):
         with open("tatabot/db/redis_config_bot.json", "r") as f:
             return json.load(f)
-    
+
     def substitutePersonContex(self, user_query, person_name):
         if self.debug : print "-=-=-=-=-=-=inside substitutePersonContex-=-=-=-=-=-\n", user_query, person_name
         person_name_replaced = False

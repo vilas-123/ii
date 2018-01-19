@@ -639,7 +639,7 @@ console.log(sql);
             var params = [
                   data.companyId
             ]
-             getResult(sql, params,0, cb);
+             getResult(sql, params,1, cb);
           },
         getDownloadLog: function(data, cb){
           // console.log(data);

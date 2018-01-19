@@ -14,8 +14,6 @@ from copy import deepcopy
 from unidecode import unidecode
 from tatabot.helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
-from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, getFlattenDict, vendorFeature
-
 from tatabot.extract_person_name.get_person import PersonFinder
 from tatabot.extractor.company_identifier import CompanyIdentifier
 from tatabot.helper.get_feature import personQueries
@@ -55,9 +53,6 @@ class TataChatClass(object):
         self.proactive_obj = SuggestQuest()
         self.person_finder_obj = PersonFinder(self.comp_identifier)
         self.common_scripts = CommonScripts()
-        self.callFeatureFunc = {"strategy" : strategyFeature, "finance": financeFeature, "overview": overviewFeature, "people": peopleFeature,
-                                "ict":ictFeature, "geographic" : geographyFeature, "swot":swotFeature,"recent_development":recentDevFeatures,
-                                "vendor": vendorFeature}
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
@@ -262,7 +257,7 @@ class TataChatClass(object):
                 redis_data["classifier_label"] = ""
                 label = json_data["query"].lower().strip()
                 # self.userClassifiedQuery(user_query,label)
-                if label in self.callFeatureFunc:
+                if label in self.common_scripts.callFeatureFunc:
                     redis_data["classifier_label"] = label
                 else:
                     user_query = label

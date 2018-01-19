@@ -12,7 +12,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
 from many_stop_words import get_stop_words
 from nltk.tokenize import wordpunct_tokenize
-from pprint import pprint 
+from pprint import pprint
 """
 Class to perform pickle operations
 """
@@ -20,8 +20,8 @@ class LogisticClassifier():
     def __init__(self):
         self.labels = filter(lambda x: not (x.endswith("~") or x.startswith("client")), os.listdir("tatabot/data/training/"))
         self.vectorizer = TfidfVectorizer( max_features = None, strip_accents = 'unicode',
-                            analyzer = "word", ngram_range=(1,1), use_idf = 1, smooth_idf = 1, tokenizer=self.tokenize, stop_words='english') 
-    
+                            analyzer = "word", ngram_range=(1,1), use_idf = 1, smooth_idf = 1, tokenizer=self.tokenize, stop_words='english')
+
     def tokenize(self, text):
         text = text.lower()
         tokens = []
@@ -36,7 +36,7 @@ class LogisticClassifier():
             # tokens += filter(lambda x: x not in stop_words, wordpunct_tokenize(stext))
             tokens += wordpunct_tokenize(stext)
         return tokens
-    
+
     def getData(self,):
         xdata = []
         ydata = []
@@ -53,9 +53,9 @@ class LogisticClassifier():
         except:
             import traceback
             print traceback.format_exc()
-        
+
         return xdata, ydata
-        
+
     """
     Function to train classifier
     """
@@ -78,9 +78,15 @@ class LogisticClassifier():
             "location.txt":"geographic",
             "overview.txt":"overview",
             "strategy.txt":"strategy",
-            # "client_relation.txt":"client_relation",
             "recent_development.txt":"recent_development",
-            "vendor_landscape.txt":"vendor"
+            "vendor_landscape.txt":"vendor",
+            # "client_relation.txt":"client_relation",
+            "research_expansion.txt":"research_expansion",
+            "research_finance.txt":"research_finance",
+            "research_locations.txt":"research_locations",
+            "research_product.txt":"research_product",
+            "research_shareholding.txt":"research_shareholding",
+            "research_technology.txt":"research_technology"
         }
         self.train()
         classifier_result = []

@@ -12,7 +12,7 @@ class Agent3(object):
 
 	def __init__(self):
 		with open("./web/config.json") as filename:
-            self.config = json.load(filename)
+			self.config = json.load(filename)
 		self.agent3_obj = Agent3Functions()
 		self.proxy_dict = GetProxyClass().getProxy()
 		# self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
@@ -27,7 +27,7 @@ class Agent3(object):
 		print "inside agent3"
 		output["source"] = "agent3"
 		session = self.getAgent3Session()
-		matched_result = self.agent3_obj.getMatchedId(comp_strip_name, session)
+		matched_result = self.agent3_obj.getMatchedId(comp_strip_name,comp_strip_name, session)
 		if "matched_id" in matched_result and matched_result["matched_id"]:
 			matched_person = self.getPersonID(name, matched_result["matched_id"])
 			if "id" in matched_person and matched_person["id"]:

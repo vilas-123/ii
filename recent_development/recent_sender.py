@@ -64,6 +64,7 @@ class RecentDevSender(object):
             crawler_calls = data_dict.get("crawler_calls", True)
             bypass_crawlers = data_dict.get("bypass_crawler", False)
             feedback_flag = data_dict.get("feedback_flag", False)
+            weekly_newsletter = True if channel in ["newsletter"] else False
             if feedback_flag: ppt_found_flag = False
             update_flag = False
             newsletter_flag = False
@@ -96,7 +97,7 @@ class RecentDevSender(object):
 
                             recent_json[sk] = self.recentConversion(sv, timestamp,sk)
                     recent_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], recent_json, "recent_development")
-                    final_json, replica_json = self.mergeRecent(recent_json)
+                    final_json, replica_json = self.mergeRecent(recent_json, weekly_newsletter)
                     #---------patch for repeated data in intent data-------
                     if 'intent_data' in final_json and final_json['intent_data']:
                         temp_intent = []
@@ -132,8 +133,7 @@ class RecentDevSender(object):
             if any(data_changed): update_flag = True
             if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
                 data_changed = [ True ]
-            weekly_newsletter = True if channel in ["newsletter"] else False
-            recent_development = self.categorizeNews(recent_development,weekly_newsletter)
+
             if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
                 recent_dev_ppt = deepcopy(recent_development)
                 # if "intent_data_graph" in recent_dev_ppt:
@@ -455,7 +455,7 @@ class RecentDevSender(object):
             pass
         return id_val, down_vote, net_result, upvote
 
-    def mergeRecent(self, recent_json):
+    def mergeRecent(self, recent_json, weekly_newsletter):
         final_json = {}
 
         for sk, sv in recent_json.items():
@@ -473,7 +473,8 @@ class RecentDevSender(object):
             print json.dumps(final_json)
         except:
             print "error in sorting by keyword!"
-        replica_json = self.replicaJson(final_json)
+        recent_development = self.categorizeNews(final_json, weekly_newsletter)
+        replica_json = self.replicaJson(recent_development)
         return final_json, replica_json
 
     def sorted_news_by_keywords(self, news, grouping_flag = 1):

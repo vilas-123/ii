@@ -21,11 +21,11 @@ console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
 //serverUrl = "http://52.163.227.28:8054";
-var socket = io.connect(serverUrl);
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 console.log("-----------------------",serverUrl);
-serverUrl = "https://asmiuat.com";
-var socket = io.connect(serverUrl,{transports:['websocket']});
+// serverUrl = "https://asmiuat.com";
+// var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: true, nlpbot: 0, bot: 0};
 var myId = '';
@@ -730,7 +730,7 @@ socket.on('connect', function(){
 
 
 //to display textarea comment on research tab
-socket.on('show_reaearch_comment', function(data){
+socket.on('show_research_comment', function(data){
     $('#comment').val(data);
 });
 
@@ -1449,6 +1449,7 @@ function finance(data){
 
 
 socket.on('ur_id', function(data) { //connected event
+
     stats = data.stats;
     changeStats(stats);
     myId = data.conId;
@@ -1568,8 +1569,6 @@ socket.on('platform_notifications', function(data) {
 function enableCollapse(tab)
 {
 
-
-
     if($('#'+tab).siblings(':not(.active)').length === 11 && flag){
           console.log("first tab",tab);
           $('#'+tab+' a').click();
@@ -1590,10 +1589,14 @@ socket.on('tata_company_overview_crisil', function(data) {
     //if (data){
     //    data = JSON.parse(data);
     //}
-    if (checkObject(data)) {
+    var company_to_show = getCurrentCompany();
+
+    if (checkObject(data) && (!company_to_show || company_to_show == data['company_id'])) {
         setTimeout(function(){
               $('.loader').hide();
           },1000);
+
+
         if (checkObject(data.company_overview)) {
               if (data.company_overview.description) {
                   activateAcordian("company_overview_crisil");
@@ -1708,6 +1711,9 @@ socket.on('tata_company_overview_crisil', function(data) {
                   html = '<iframe id="technology_list_frame" src="/loadhtml?filehtml='+data.technology_data+'"></iframe>';
 
                   $("#technology_list").html(html);
+        }
+        if (checkObject(data.point_of_view)) {
+            $('#comment').val(data.point_of_view.view);
         }
         enableTabs('crisil','sec12', false);
 
@@ -2077,6 +2083,17 @@ function exportToPdf(){
 window.onresize = function(){ /*console.log("resizeddd!!!!!!");*/};
 
 
+
+function checkOnlyAlphaNumeric(str){
+  var myRe = /[0-9a-z\*\@\$]/g;
+  var myArray = myRe.exec(str);
+  if (myArray) {
+      return true;
+  } else {
+      return false;
+  }
+}
+
 jQuery( document ).ready(function() {
 
 
@@ -2115,12 +2132,43 @@ jQuery( document ).ready(function() {
          $(".slideSec-inner").niceScroll().resize();
     });
 
-    $(document).on('click','#save_comment', function(){
-      $('#comment').attr('readonly', true);
-      var comment = $('#comment').val();
-      var datatoSend = {"comment": comment};
-      console.log("datatoSend" , datatoSend);
-      socket.emit('search_comment' , datatoSend);
+    $(document).on('click','#save_comment', function(e){
+      e.preventDefault();
+      $('#pointofview_error').fadeOut();
+      $('.alert-success3').fadeOut();
+      if ($(this).text() == "Save") {
+        $('#comment').attr('readonly', true);
+        $('#comment').focus();
+        var comment = $('#comment').val();
+        if (comment) {
+          $(this).text("Edit");
+          // $('#comment').attr('readonly', false);
+          //if (checkOnlyAlphaNumeric(comment)) {
+          var company_to_show = getCurrentCompany();
+
+          var datatoSend = {"comment": comment, "companyId": company_to_show};
+          socket.emit('analyst_comment' , datatoSend);
+            $('.alert-success3').fadeIn("slow");
+            setTimeout(function(){
+              $('.alert-success3').fadeOut();
+            }, 4000);
+        } else {
+            $('#comment').attr('readonly', false);
+            $('#pointofview_error').fadeIn("slow");
+            setTimeout(function(){
+              $('#pointofview_error').fadeOut();
+            }, 4000);
+        }
+
+      } else {
+          $(this).text("Save");
+          $('#comment').attr('readonly', false);
+      }
+
+      //} else {
+
+      //}
+
 
     });
 

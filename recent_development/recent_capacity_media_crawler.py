@@ -1,12 +1,10 @@
 import requests, json, re
-import datetime
-import traceback
+import datetime,traceback
 import gearman
 from unidecode import unidecode
 from dateutil.parser import parse
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class CapacityMediaCrawler():

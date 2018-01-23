@@ -88,6 +88,15 @@ class ResearchFinanceSender(object):
                 if not data_dict["platform_redis_data"]:
 
                     crawled_timestamp_dict, recent_json = self.getCrawledTimestamp(recent_json, crawled_timestamp_dict)
+                    mongo_data = self.mongo_obj.getCompanyData({"collection_name" : self.config["research_collection"],
+                                              "company_name" : company_name,
+                                              "company_id": company_id })
+
+
+                    if mongo_data and fresh_data_keys:
+                        for each_dict in mongo_data:
+                            if "finance" in each_dict["source_name"] and each_dict["source_name"] not in fresh_data_keys:
+                                recent_json[str(each_dict["source_name"])] = each_dict["company_data"]
 
                     # if fresh_data_keys:
                     #     for sk, sv in recent_json.items():
@@ -143,33 +152,37 @@ class ResearchFinanceSender(object):
                 #     "update_flag": update_flag
                 #     }
                 # self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            data_to_send = self.makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
             bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
                         "query": data_dict["query"],
                         "company_name": company_name,
-                        "data": recent_development,
+                        "data": data_to_send,
                         "replica_data": replica_json,
                         "company_id": company_id,
-                        "tab_name": "research_tab",
+                        "tab_name": "research_finance",
                         "company_dict": company_dict,
                         "channel": channel}
 
-            if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
-                if channel in ["SFB","sfb_online"]:
-                    # return json.dumps(recent_development)
-                    if "ppt_flag" in data_dict:
-                        socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                else:
-                    data_to_send = self.makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
-                    socketIO.emit('company_details_accenture', json.dumps(data_to_send))
+            # if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
+            #     if channel in ["SFB","sfb_online"]:
+            #         # return json.dumps(recent_development)
+            #         if "ppt_flag" in data_dict:
+            #             socketIO.emit('platform_tab_data_bot', bot_data_dict)
+            #     else:
+            #         data_to_send = self.makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
+            #         socketIO.emit('company_details_accenture', json.dumps(data_to_send))
+            if channel in ["SFB","sfb_online"]:
+                if "ppt_flag" in data_dict and data_dict["classifier"] == "research_finance":
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
             elif channel not in ["SFB","sfb_online"] and any(data_changed):
-                data_to_send = self.makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
+                # data_to_send = self.makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
                 socketIO.emit('company_details_accenture', json.dumps(data_to_send))
             elif any(data_changed):
                 # return json.dumps(recent_development)
 
-                if "ppt_flag" in data_dict:
+                if "ppt_flag" in data_dict and data_dict["classifier"] == "research_finance":
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
         except Exception as e:

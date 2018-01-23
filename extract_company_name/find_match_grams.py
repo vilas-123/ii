@@ -9,14 +9,20 @@ import traceback
 
 class FindMatchGrams(object):
     def __init__(self):
-        self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        if self.config["mongo_security_flag"]:
+            self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.mongo_client = MongoClient()
+        # self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
-    
+
     def find_ngrams(self, input_list, n):
        return zip(*[input_list[i:] for i in range(n)])
-    
+
     def getGrams(self, query, min_g, max_g):
         query = str(query).lower()
         filter_gram_list = []
@@ -25,14 +31,14 @@ class FindMatchGrams(object):
             for _tuple in ngrams_list:
                 if _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:
                     filter_gram_list.append(" ".join(_tuple))
-                    
+
         return list(set(sorted(filter_gram_list, key=lambda x: len(x.split()), reverse=True)))
-    
+
     # def getMatchedList(self, string, query_grams):
     #     # gram_list = self.getGrams(string, 1, len(string.split()))
     #     try:
     #         # print gram_list, query_grams
-    #         return string 
+    #         return string
     #     # for gram in gram_list:
     #     #     if gram in query_grams:
     #     #         value = gram
@@ -74,7 +80,7 @@ class FindMatchGrams(object):
         query_key_grams = self.getGrams(sentence, 1, len(max(abbreviation_dict.keys(), key=len).split()))
         if rcvd_value in abbreviation_dict:
             rcvd_value = abbreviation_dict[rcvd_value]
-            
+
         if not rcvd_value:
             learned_dict = self.getCompanyList()
 
@@ -95,4 +101,3 @@ if __name__ == '__main__':
     sentence = "i want to know about full form of l&t Larsen & Toubro Lucent Technologies"
     print obj.matchedVal(abbreviation_dict, sentence)
     # print obj.getGrams(sentence, 1, 4)
-    

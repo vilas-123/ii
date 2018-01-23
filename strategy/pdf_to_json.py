@@ -20,7 +20,6 @@ class PdfToJson(object):
         self.current_heading = ""
         self.para_dicts = {}
         self.annual_report_link_obj = GetLink()
-        
         # self.link_obj = GetLink()
 
     def cleaner(self, text_list = []):
@@ -208,7 +207,7 @@ class PdfToJson(object):
             if company_dict:
                 company_dict = company_dict[0]
                 company_name = company_dict["company_name"]
-                
+
                 if download_flag and link:
                     self.convert2txt(company_name)
                     flattened_paragraph_list = []
@@ -222,11 +221,11 @@ class PdfToJson(object):
                         # import pdb; pdb.set_trace()
                         text_list = self.cleaner(text_list)
                         paragraph_list = map(lambda x: self.getPragraphs(x), text_list)
-    
+
                         # with open("c.json", "w") as fw:
                         #     json.dump(self.para_dicts, fw, indent = 4)
                         # raw_input('-------------------------------------------????')
-    
+
                         cleaned_data = self.cleanData()
                         # with open("c_output.json", "w") as fw:
                         #     json.dump(cleaned_data, fw, indent = 4)
@@ -240,7 +239,7 @@ class PdfToJson(object):
         except Exception as e:
             print "\n Error in textToJson : ", traceback.format_exc()
         return data_to_send
-    
+
     # def getLink(self, )
 
 if __name__ == "__main__":

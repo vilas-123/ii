@@ -56,8 +56,6 @@ class GeographicSender(object):
         fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
         acmlr_endmost_call = data_dict.get("endmost", True)
         data_dict = cleanData(data_dict, unique_id)
-        kable_source = data_dict["kable_source"]
-        summary_link = data_dict["summary_link"]
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]
         channel = data_dict["channel"]

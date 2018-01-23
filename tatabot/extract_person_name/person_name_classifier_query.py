@@ -14,7 +14,13 @@ import re
 class ClassifierQueryPerson(object):
 
     def __init__(self, comp_identifier_obj):
-        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+    	with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        if self.config["mongo_security_flag"]:
+            self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            self.client = MongoClient()
+        # self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.source_db = self.client["tata_company_data"]
         self.manyStopWords = many_stop_words.get_stop_words()
         list(self.manyStopWords).extend(stopwords.words('english'))
@@ -92,7 +98,7 @@ class ClassifierQueryPerson(object):
         if person_name and set(person_name).intersection(self.comp_identifier.getCompanyListMongo()):
             person_name = []
         return person_name
-    
+
     def nameMatchfromJson(self, query, company_name):
         set_of_names = set(json.load(open('tatabot/helper/names_all.json','r'))['names'])
         return_value = []
@@ -110,7 +116,7 @@ class ClassifierQueryPerson(object):
                         if each[0].strip().lower() in self.blacklist:
                             to_check_comp += each[0] + " "
                             remove_person_flag = True
-                            
+
                             break
                         else:
                             tmpstr += each[0] + " "
@@ -127,7 +133,7 @@ class ClassifierQueryPerson(object):
                 return_value.append(tmpstr.strip().lower())
             if remove_person_flag and any(map(lambda x: bool(re.search(r'\b'+ to_check_comp.lower().strip() +r'\b', x.lower().strip())), company_name)):
                 return_value = []
-        
+
         except Exception as e:
             print "Error in nameMatchfromJson:\n", traceback.format_exc()
         return return_value

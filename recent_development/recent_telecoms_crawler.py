@@ -1,20 +1,12 @@
-from bs4 import BeautifulSoup
 import requests
+import gearman
 import datetime as DT
-import traceback
-import datetime
-import pandas as pd
-import json
-import re
-from fuzzywuzzy import fuzz
-import time
+import json, re, time, traceback
+from bs4 import BeautifulSoup
 from dateutil.parser import parse
 from datetime import datetime, timedelta
-from dateutil import parser
-import gearman
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class  Telecoms(object):

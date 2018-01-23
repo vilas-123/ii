@@ -56,17 +56,15 @@ class RecentDevSender(object):
             channel = data_dict["channel"]
             unique_id = data_dict["unique_id"]
             recent_json = data_dict[unique_id]
-
             ppt_found_flag = data_dict.get("ppt_found", False)
             company_dict = data_dict["company_data"]
             acmlr_endmost_call = data_dict.get("endmost", True)
-            kable_source = data_dict["kable_source"]
-            summary_link = data_dict["summary_link"]
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["socket_id"]
             crawler_calls = data_dict.get("crawler_calls", True)
             bypass_crawlers = data_dict.get("bypass_crawler", False)
             feedback_flag = data_dict.get("feedback_flag", False)
+            weekly_newsletter = True if channel in ["newsletter"] else False
             if feedback_flag: ppt_found_flag = False
             update_flag = False
             newsletter_flag = False
@@ -89,23 +87,17 @@ class RecentDevSender(object):
                 company_id = company_dict[0]["id"]
 
             print "fresh_data_keys", fresh_data_keys
-
             try:
                 if not data_dict["platform_redis_data"]:
-
                     crawled_timestamp_dict, recent_json = self.getCrawledTimestamp(recent_json, crawled_timestamp_dict)
-
                     if fresh_data_keys:
                         for sk, sv in recent_json.items():
-                            if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release","economic_times","capacity_media","telecoms","telecompaper","nojitter","money_control"]:
-                                sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
+                            # if sk in fresh_data_keys and sk not in ["bloomberg", "prnews", "agent3", "kable", "press_release","economic_times","capacity_media","telecoms","telecompaper","nojitter","money_control"]:
+                            #     sv = self.extract_source_obj.getSource(kable_source, sv, company_name, summary_link)
 
                             recent_json[sk] = self.recentConversion(sv, timestamp,sk)
-
                     recent_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], recent_json, "recent_development")
-
-                    final_json, replica_json = self.mergeRecent(recent_json)
-
+                    final_json, replica_json = self.mergeRecent(recent_json, weekly_newsletter)
                     #---------patch for repeated data in intent data-------
                     if 'intent_data' in final_json and final_json['intent_data']:
                         temp_intent = []
@@ -142,7 +134,6 @@ class RecentDevSender(object):
             if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
                 data_changed = [ True ]
 
-            recent_development = self.categorizeNews(recent_development)
             if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
                 recent_dev_ppt = deepcopy(recent_development)
                 # if "intent_data_graph" in recent_dev_ppt:
@@ -174,7 +165,7 @@ class RecentDevSender(object):
                         "tab_name": "recent_development",
                         "company_dict": company_dict,
                         "channel": channel}
-            if channel != "NEWSLETTER":
+            if channel != "newsletter":
                 if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
                     if channel in ["SFB","sfb_online"]:
                         # return json.dumps(recent_development)
@@ -198,12 +189,12 @@ class RecentDevSender(object):
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
         except Exception as e:
-            print e
+            print "EXCEPTION IN RECENT DEVELOPMENT :",traceback.format_exc()
             self.telegramAlert(e)
 
         try:
             # print "+++++++",len(list(set(self.total_sources)-set(all_received_sources))), list(set(self.total_sources)-set(all_received_sources))
-            if channel == "NEWSLETTER" and (bypass_crawlers or (len(list(set(self.total_sources)-set(all_received_sources))) == 0)):
+            if channel == "newsletter" and (bypass_crawlers or acmlr_endmost_call):
                 newsletter_flag = True
 
             if newsletter_flag:
@@ -212,29 +203,80 @@ class RecentDevSender(object):
                     del recent_development["intent_data_graph"]
                 if "intent_data" in recent_development:
                     del recent_development["intent_data"]
+                news_to_send = {"company_data": company_dict,
+                                "recent_development" : recent_development,
+                                "subscribers"  : data_dict.get("subscribers",[])}
 
-                self.gm_client.submit_job("newsletter", json.dumps({"company_name": company_name,
-                                                                "company_data": recent_development,
-                                                                "crawler_calls": crawler_calls,
-                                                                "bypass_crawlers": bypass_crawlers,
-                                                                "all_received_sources": all_received_sources}), background= True)
+                self.gm_client.submit_job("newsletter_gather", json.dumps(news_to_send), background= True)
 
         except Exception as er3:
-            print er3
+            print "NEWSLETTER RELATED : ",traceback.format_exc()
 
         return json.dumps({})
+    
+    def weeklyNews(self,newsdata):
+        s_news = []
+        newsdata = [i.strip().lower() for i in newsdata]
+        curr_date = ""
+        try:
+            curr_date = datetime.now()
+        except Exception:
+            print traceback.format_exc()
+        for item in newsdata:
+            item = item.strip().lower()
+            item = re.sub("\s+", "", item)
+            item_date = self.extract_date(item)
+            try:
+                if item_date and curr_date and (curr_date - item_date).days <=7: s_news.append(item)
+            except Exception: print traceback.format_exc()
+        return s_news
 
-    def categorizeNews(self, recent_development):
+    def categorizeNews(self, recent_development,newsletter):
         keys = recent_development.keys()
         year = [i for i in keys if i.isdigit()]
         if year:
             all_data = []
             for y in year:
-                all_data.extend(recent_development[y])
+                if newsletter: all_data.extend(self.weeklyNews(recent_development[y]))
+                else: all_data.extend(recent_development[y])
                 del recent_development[y]
             news = self.callPara2Vec(all_data)
             recent_development.update(news)
         return recent_development
+    
+    def extract_date(self,item):
+        date = ""
+        try:
+            date = re.search(r"\((\d{1,2}\/\d{1,2}\/\d{4})\)", item)
+            if date:
+                date = date.group(1)
+                try:
+                    date = datetime.strptime(date, '%d/%m/%Y')
+                except Exception as e:
+                    date = ""
+                    print traceback.format_exc()
+    
+            if not date:
+                date = re.search(r"\((\d{4}\/\d{1,2}\/\d{1,2})\)", item)
+                if date:
+                    date = date.group(1)
+                    try:
+                        date = datetime.strptime(date, '%Y/%m/%d')
+                    except Exception as e:
+                        date = ""
+                        print traceback.format_exc()
+    
+            if not date:
+                date = re.search(r"\((\d+hoursago)\)", item)
+                if date:
+                    try:
+                        date = datetime.now()
+                    except Exception as e:
+                        date = ""
+                        print traceback.format_exc()
+        except Exception:
+            print traceback.format_exc()
+        return date
 
     def callPara2Vec(self, newsdata):
         org_data = deepcopy(newsdata)
@@ -259,40 +301,38 @@ class RecentDevSender(object):
         dates = []
         for item in newsdata:
             item = re.sub("\s+", "", item)
-            date = ""
-            date = re.search(r"\((\d{1,2}\/\d{1,2}\/\d{4})\)", item)
-            if date:
-                date = date.group(1)
-                try:
-                    date = datetime.strptime(date, '%d/%m/%Y')
-                except Exception as e:
-                    date = ""
-                    print traceback.format_exc()
-
-            if not date:
-                date = re.search(r"\((\d{4}\/\d{1,2}\/\d{1,2})\)", item)
-                if date:
-                    date = date.group(1)
-                    try:
-                        date = datetime.strptime(date, '%Y/%m/%d')
-                    except Exception as e:
-                        date = ""
-                        print traceback.format_exc()
-
-            if not date:
-                date = re.search(r"\((\d+hoursago)\)", item)
-                if date:
-                    try:
-                        date = datetime.now()
-                    except Exception as e:
-                        date = ""
-                        print traceback.format_exc()
-
-            if date:
-                dates.append(date)
+            # date = ""
+            # date = re.search(r"\((\d{1,2}\/\d{1,2}\/\d{4})\)", item)
+            # if date:
+            #     date = date.group(1)
+            #     try:
+            #         date = datetime.strptime(date, '%d/%m/%Y')
+            #     except Exception as e:
+            #         date = ""
+            #         print traceback.format_exc()
+            # 
+            # if not date:
+            #     date = re.search(r"\((\d{4}\/\d{1,2}\/\d{1,2})\)", item)
+            #     if date:
+            #         date = date.group(1)
+            #         try:
+            #             date = datetime.strptime(date, '%Y/%m/%d')
+            #         except Exception as e:
+            #             date = ""
+            #             print traceback.format_exc()
+            # 
+            # if not date:
+            #     date = re.search(r"\((\d+hoursago)\)", item)
+            #     if date:
+            #         try:
+            #             date = datetime.now()
+            #         except Exception as e:
+            #             date = ""
+            #             print traceback.format_exc()
+            date = self.extract_date(item)
+            if date: dates.append(date)
             else:
                 print "no date in ::: ",item
-
                 try:
                     dates.append(datetime(2017, 10, 18, 0, 0))
                 except Exception:
@@ -415,7 +455,7 @@ class RecentDevSender(object):
             pass
         return id_val, down_vote, net_result, upvote
 
-    def mergeRecent(self, recent_json):
+    def mergeRecent(self, recent_json, weekly_newsletter):
         final_json = {}
 
         for sk, sv in recent_json.items():
@@ -433,7 +473,8 @@ class RecentDevSender(object):
             print json.dumps(final_json)
         except:
             print "error in sorting by keyword!"
-        replica_json = self.replicaJson(final_json)
+        recent_development = self.categorizeNews(final_json, weekly_newsletter)
+        replica_json = self.replicaJson(recent_development)
         return final_json, replica_json
 
     def sorted_news_by_keywords(self, news, grouping_flag = 1):

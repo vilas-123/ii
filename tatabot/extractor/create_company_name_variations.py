@@ -18,9 +18,10 @@ from pattern.en import singularize
 class CompanyVariationsGenerator(object):
 
     def __init__(self):
-        self.client = MongoClient()
-        self.source_db = self.client[str("tata_company_data")]
-        self.company_collection = self.source_db[str("tata_all_companies")]
+        self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        self.source_db = self.client[str("tata_compname_resolution")]
+        self.company_collection = self.source_db[str("tata_modified_companies_AND")]
+        self.company_collection_with_new_vars = self.source_db[str("tata_modified_companies_with_new_vars")]
         self.count_threshold = 100
         self.starts_with_thershold = 0.20
         self.lower_gram_count = 1
@@ -28,7 +29,7 @@ class CompanyVariationsGenerator(object):
         self.wn = WordNetLemmatizer()
         # self.lemmatized_english_corpus = enchant.Dict("en_US")
         # self.lemmatizer = WordNetLemmatizer()
-        
+
         self.lemmatized_english_corpus = map(lambda x : self.lemmatization(x), words.words())
 
     def lemmatization(self, word):
@@ -41,19 +42,7 @@ class CompanyVariationsGenerator(object):
             print "in getNgramFreqCount"
             ngram_freq_dict = {}
             stemmed_word_dict = {}
-            # lemmatized_list_of_sentences = []
-            # for sentence in list_of_sentences:
-            #     # tokens = word_tokenize(sentence)
-            #     lemmatized_sentence = " ".join(map(lambda x : self.lemmatizer.lemmatize(x), word_tokenize(sentence)))
-            #     # for index, stemmed_word in enumerate(lemmatized_word_list):
-            #     #     if stemmed_word not in stemmed_word_dict:
-            #     #         stemmed_word_dict[stemmed_word] = []
-            #     #     if index < len(tokens):
-            #     #         stemmed_word_dict[stemmed_word].append(tokens[index])
-            #     #     else:
-            #     #         print "\n raise an error : ",
-            #     # sentence = " ".join(lemmatized_word_list)
-            #     lemmatized_list_of_sentences.append(lemmatized_sentence)
+
             print "-- 1 --"
             vect = CountVectorizer(ngram_range=(self.lower_gram_count, self.higher_gram_count))
             print "-- 2 --"
@@ -64,24 +53,7 @@ class CompanyVariationsGenerator(object):
             freqs = x_train_counts.sum(axis=0).A1
             print "-- 5 --"
             ngram_freq_dict = dict(zip(terms, freqs))
-            # for k,v in ngram_freq_dict.iteritems():
-            #     starts_with_count = 0
-            #     for doc in self.company_collection.find():
-            #         if self.cleaner(doc["company_name"]).startswith(k):
-            #             starts_with_count += 1
-            #     ngram_freq_dict[k] = {"total_freq" : v, "startswith_freq" : starts_with_count}
-                    
-            
-            # train_data_features = x_train_counts.toarray()
-            # vocab = vect.get_feature_names()
-            # dist = np.sum(train_data_features, axis=0)
-            # ngram_freq_dict = {}
-            # for tag, count in zip(vocab, dist):
-                # ngram_freq_dict[tag] = count
-            # print ngram_freq
 
-            # with open(key_name.split("_")[0] + "_ngram.json", "w") as wj:
-                # json.dump(ngram_freq, wj, indent = 4)
         except Exception as e:
             print "\n Error in getNgramFreqCount : ", traceback.format_exc(), e
         return ngram_freq_dict
@@ -109,24 +81,24 @@ class CompanyVariationsGenerator(object):
             key_peopel_values = json.load(open('tatabot/helper/key_people_variations.json','r'))
             person_keys = json.load(open('tatabot/helper/syn2.json', 'r'))
             mannual_blacklist_vals = json.load(open('tatabot/helper/mannual_blacklist.json', 'r'))
-            
+
             with open('geographic/countries.json') as f:
                 countries_list = json.load(f)
-                
-            
-            
+
+
+
             with codecs.open('geographic/country_city.json', "r",encoding='utf-8', errors='ignore') as f:
                 cities = json.load(f)
             all_city_data = cities.keys()
             for city_list in cities.values():
                 all_city_data.extend(city_list)
-            # all_city_data = [i.lower().strip() for i in all_city_data]    
+            # all_city_data = [i.lower().strip() for i in all_city_data]
             # all_city_data = list(set(all_city_data))
             city_unigrams = []
             city_unigram_mapping = {}
             for city in all_city_data:
                 city = city.lower().strip()
-                
+
                 unigrams = city.split()
                 unigrams = [self.lemmatization(i.strip()) for i in unigrams]
                 city_unigram_mapping[city] = unigrams
@@ -136,21 +108,21 @@ class CompanyVariationsGenerator(object):
             json.dump(city_unigram_mapping, open('city_unigram_mapping.json','w'), indent = 4)
             #------to remove cities named as - 'tata','reliance' ... etc-------
             print "removing bad city names"
-            
+
             city_company_common_lmmetized_unigram = []
             # all_city_data = list(set(all_city_data) - set(firstgram_freq_dict.keys())) # wont work coz needs splitting
             for word in firstgram_freq_dict.iterkeys():
                 if word in city_unigrams:
                     city_company_common_lmmetized_unigram.append(word)
                     city_unigrams.remove(word)
-                    
-            
+
+
             json.dump(city_company_common_lmmetized_unigram, open('city_company_common_lmmetized_unigram.json','w'), indent = 4)
             #------------------------------------------------------------------
             with open('geographic/Continent.json') as f:
                 continents = json.load(f)
-                
-            
+
+
             total_keys = swot_keys.keys() + finance_keys.keys() + ict_keys.keys() + people_keys.keys() + overview_keys.keys() + recnt_dev_keys.keys() + person_keys.keys()
             total_values = []
             total_values.extend(swot_keys.values())
@@ -206,26 +178,26 @@ class CompanyVariationsGenerator(object):
                 if "company_name" in doc and doc["company_name"]:
                     company_name_word_list = []
                     company_name_word_list = word_tokenize(self.cleaner(doc["company_name"].lower()))
-                    
+
                     if company_name_word_list and len(company_name_word_list) <= 2:
                         fcompany_name = " ".join(company_name_word_list[0]).lower().strip()
                         if fcompany_name:
                             lemmatized_fcompany_name = " ".join(map(lambda x : self.lemmatization(x), word_tokenize(fcompany_name)))
                             first_name_list.append(lemmatized_fcompany_name)
-                            
+
                     if len(company_name_word_list) == 2:
                         company_name = " ".join(company_name_word_list[-1:])
                         if company_name:
                             lemmatized_company_name = " ".join(map(lambda x : self.lemmatization(x), word_tokenize(company_name)))
                             modified_company_name_list.append(lemmatized_company_name)
-                    
+
                     elif len(company_name_word_list) > 2:
-                        count = int((len(company_name_word_list)/2) + 1) 
-                        
-                        fcompany_name = " ".join(company_name_word_list[:-count]).lower().strip()      
+                        count = int((len(company_name_word_list)/2) + 1)
+
+                        fcompany_name = " ".join(company_name_word_list[:-count]).lower().strip()
                         if fcompany_name:
                             lemmatized_fcompany_name = " ".join(map(lambda x : self.lemmatization(x), word_tokenize(fcompany_name)))
-                            first_name_list.append(lemmatized_fcompany_name)    
+                            first_name_list.append(lemmatized_fcompany_name)
 
                         company_name = " ".join(company_name_word_list[-count:])
                         if company_name:
@@ -241,7 +213,47 @@ class CompanyVariationsGenerator(object):
             print "\n Error in modifyCompanyName : ", traceback.format_exc(), e
         return modified_company_name_list, first_name_list
 
-            
+    def getVariations(self,company_name, blacklist):
+        variations = []
+        company_name = self.cleaner(company_name.lower())
+        company_word_list = word_tokenize(company_name)
+        blacklisted_found_flag = False
+        if company_word_list:
+            for index, word in enumerate(company_word_list):
+                if self.lemmatization(word) in blacklist:
+                    blacklisted_found_flag = True
+                    variation = " ".join(company_word_list[:index])
+                    variation = variation.strip()
+                    if variation:
+                        variations.append(variation)
+                    break
+
+            if (not blacklisted_found_flag) and (not variations):
+                variations.append(company_name.strip())
+            #---- to handle single letters ----
+            single_letter_flag = False
+            if variations:
+                if all(map(lambda x:len(x)==1, variations[0].split())) and len(variations[0].split()) == 1:
+                    single_letter_flag = True
+            if variations and len(variations[0]) == 1 or single_letter_flag:
+                new_var = []
+                for w in company_word_list:
+                    new_var.append(w)
+                    if len(w) >1:
+                        break
+                variations = [" ".join(new_var)]
+            if variations and variations[0].split()[-1] in ["&","and"]:
+                and_index = company_word_list.index(variations[0].split()[-1])
+                variations = [" ".join(company_word_list[:and_index+2])]
+
+            if variations and "&" in variations[0]:
+                without_space_var = ""
+                if len(variations[0].split()) == 3 and variations[0].split().index("&") == 1 and all(map(lambda x: len(x)<=2, variations[0].split(" & "))):
+                    without_space_var = "&".join(variations[0].split(" & "))
+                and_var = re.sub(r'\s+',' ',re.sub(r'&',' and ',variations[0]))
+                variations.append(and_var)
+                if without_space_var: variations.append(without_space_var)
+        return variations
 
     def generateCompanyVariations(self, blacklist):
         try:
@@ -253,63 +265,24 @@ class CompanyVariationsGenerator(object):
             #     {"company_name" : "a and s environment technology private limited"},
             #     {"company_name" : "t mobile polska"},
             #     {"company_name" : "t mobile (uk) limited (fka one2one)"},
-            #     {"company_name" : "r.u.granites private limited"} 
-            #     
+            #     {"company_name" : "r.u.granites private limited"}
+            #
             # ]
             for index, doc in enumerate(self.company_collection.find()):
             # for index, doc in enumerate(test_list):
-                if "_id" in doc:
-                    del doc["_id"]
+                # if "_id" in doc:
+                #     del doc["_id"]
                 doc["variations"] = []
-    
-                if "company_name" in doc and doc["company_name"]:
-                    company_name = self.cleaner(doc["company_name"].lower())
-                    # if company_name.startswith('abloy high security'):
-                    #     import pdb
-                    #     pdb.set_trace()
-                    company_word_list = word_tokenize(company_name)
-                    # lemmatized_word_list = map(lambda x : self.lemmatizer.lemmatize(x), company_word_list)
-                    # lemmatized_company_name = " ".join(lemmatized_word_list)
-                    blacklisted_found_flag = False
-                    if company_word_list:
-                        for index, word in enumerate(company_word_list):
-                            if self.lemmatization(word) in blacklist:
-                                blacklisted_found_flag = True
-                                variation = " ".join(company_word_list[:index])
-                                variation = variation.strip()
-                                if variation:
-                                    doc["variations"].append(variation)
-                                break
-                        
-                        if (not blacklisted_found_flag) and (not doc["variations"]):
-                            doc["variations"].append(company_name.strip())
-                        #---- to handle single letters ----
-                        single_letter_flag = False
-                        if doc["variations"]:
-                            single_letter_flag = all(map(lambda x:len(x)==1, doc["variations"][0].split()))
-                        if doc["variations"] and len(doc["variations"][0]) == 1 or single_letter_flag:
-                            new_var = []
-                            for w in company_word_list:
-                                new_var.append(w)
-                                if len(w) >1:
-                                    break
-                            doc["variations"] = [" ".join(new_var)]
-                            # doc["variations"] = [" ".join(company_word_list[:2])]
-                        
-                        
-                    # if not doc["variations"]:
-                    #     doc["variations"].append(company_name.strip())
-                    # doc["variations"].append(company_name)
-                    # for word in blacklist:
-                    #     if word in lemmatized_word_list:
-                    #         variation = " ".join(company_word_list[:lemmatized_word_list.index(word)])
-                    #         if variation:
-                    #             doc["variations"].append(variation.strip())
-                        # if " " + word + " " in  " " + lemmatized_company_name.lower() + " ":
-                            # if "variations" not in doc:
-                                # doc["variations"] = []
-                            # doc["variations"].append(company_name.split(" " + company_word_list[lemmatized_word_list.index(word)] + " ")[0])
-                doc["variations"] = list(set(doc["variations"]))
+                all_comp_names = []
+                all_comp_names.append(doc["company_name"])
+                all_comp_names.extend(doc.get("other_names",[]))
+                all_comp_names = filter(None, all_comp_names)
+
+                company_variations = []
+                for company_name in all_comp_names:
+                    company_variations.extend(self.getVariations(company_name, blacklist))
+
+                doc["variations"] = filter(None,list(set(company_variations)))
                 doc["variations"].sort(key=len)
                 # if index == 50:
                 #     break
@@ -317,7 +290,17 @@ class CompanyVariationsGenerator(object):
                 # print json.dumps(doc,indent=4)
                 # print "*"*30
                 # raw_input("---")
-                modified_company_db.append(doc)
+
+                ### update db ###
+                try:
+                    self.company_collection.update({"_id":doc["_id"]},doc)
+                    # self.company_collection_with_new_vars.insert(doc)
+                except Exception as e:
+                    if "duplicate key error" not in str(e):
+                        print "Error: ", traceback.format_exc(), e
+                ### update db ends ###
+
+                # modified_company_db.append(doc)
                 counter += 1
                 if counter%1000 == 0:
                     print "company_count : ", counter
@@ -328,17 +311,17 @@ class CompanyVariationsGenerator(object):
     def generateBlacklist(self, ngram_freq_dict, firstgram_freq_dict):
         try:
             print "in generate blacklist ... \n"
-            
+
             blacklist = []
             for gram, count in ngram_freq_dict.iteritems():
                 if (((len(gram) > 4 and gram in self.lemmatized_english_corpus) or len(gram) <= 4) and count >= self.count_threshold) and float(firstgram_freq_dict.get(gram, 0))/(float(count) + float(firstgram_freq_dict.get(gram, 0))) < self.starts_with_thershold:
                     blacklist.append(self.lemmatization(gram))
-                
-            
+
+
             blacklist.extend(self.black_list_unigrams)
             blacklist = [i for i in blacklist if i] # to remove blank entry
-            
-            
+
+
             with open("blacklist.json", "w") as wj:
                 json.dump(blacklist, wj, indent = 4)
                 # elif count >= self.count_threshold and gram in self.lemmatized_english_corpus:
@@ -346,14 +329,14 @@ class CompanyVariationsGenerator(object):
         except Exception as e:
             print "\n Error in generateBlacklist : ", traceback.format_exc(), e
         return blacklist
-    
+
     def writeJson(self, filename, di):
         try:
             with open(filename, "w") as wj:
                 json.dump(di, wj, indent = 4)
         except Exception as e:
             print "\n Error in writeJson : ", traceback.format_exc(), e
-    
+
 
     def main(self):
         try:
@@ -370,17 +353,17 @@ class CompanyVariationsGenerator(object):
             # a = time.time()
             # ngram_freq_dict = self.getNgramFreqCount(modified_company_name_list)
             # self.writeJson("ngram_freq_dict.json", ngram_freq_dict)
-            # 
+            #
             # print "time taken : ",time.time() - a
             # print "finding first word frequency"
             # a = time.time()
             # firstgram_freq_dict = self.getNgramFreqCount(first_name_list)
             # self.writeJson("firstgram_freq_dict.json", firstgram_freq_dict)
-            # 
+            #
             # print "time taken : ",time.time() - a
-            
-            firstgram_freq_dict = json.load(open("firstgram_freq_dict.json"))
-            self.black_list_ngrams = self.getBlackListNGrams(firstgram_freq_dict)
+
+            # firstgram_freq_dict = json.load(open("firstgram_freq_dict.json"))
+            # self.black_list_ngrams = self.getBlackListNGrams(firstgram_freq_dict)
             # self.black_list_unigrams = list(set([ self.lemmatization(word) for ngram in self.black_list_ngrams for word in ngram.split()]))
             # a = time.time()
             # print "sorting top 500 ngrams ..."
@@ -388,12 +371,12 @@ class CompanyVariationsGenerator(object):
             # self.writeJson("top_500.json", sorted_x[:500])
             # print "time taken : ",time.time() - a
             # a = time.time()
-            # 
+            #
             # blacklist = self.generateBlacklist(ngram_freq_dict, firstgram_freq_dict)
             # print "time taken : ",time.time() - a
             #------temporary------
-            ngram_freq_dict = json.load(open("ngram_freq_dict.json"))
-            firstgram_freq_dict = json.load(open("firstgram_freq_dict.json"))
+            # ngram_freq_dict = json.load(open("ngram_freq_dict.json"))
+            # firstgram_freq_dict = json.load(open("firstgram_freq_dict.json"))
             with open('blacklist.json', 'r') as f:
                 blacklist = json.load(f)
             #---------------------
@@ -402,7 +385,7 @@ class CompanyVariationsGenerator(object):
             print "time taken : ",time.time() - a
             a = time.time()
             print "writing variations to file ..."
-            self.writeJson("modified_company_db.json", modified_company_db)
+            # self.writeJson("modified_company_db.json", modified_company_db)
             print "time taken : ",time.time() - a
             # modified_company_collection = self.source_db[str("company_resolution")]
             # modified_company_collection.insert_many(modified_company_db)

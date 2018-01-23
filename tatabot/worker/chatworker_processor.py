@@ -17,7 +17,7 @@ from pymongo import MongoClient
 from gearman import GearmanClient, GearmanWorker
 from tatabot.helper.log_reg_clf_multilab import LogisticClassifier
 from tatabot.light_api.call_light_api import CallLightAPI
-from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, getFlattenDict, vendorFeature
+from tatabot.helper.get_feature import callProfileFinderActive
 from tatabot.helper.get_feature import personQueries
 from tatabot.helper.contact_lists_reader import write_contacts
 from tatabot.get_proxy import GetProxyClass
@@ -32,7 +32,6 @@ from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker.common_scripts import CommonScripts
-from tatabot.worker import newsletter_store
 from socketIO_client import SocketIO
 from helper.getCountryLatLong import addCountryLatLong
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
@@ -66,9 +65,6 @@ class TataChatProcessor(object):
         self.logo_crawler = LogoCrawler()
         self.proxy_dict = GetProxyClass().getProxy()
         self.common_scripts = CommonScripts()
-        self.callFeatureFunc = {"strategy" : strategyFeature, "finance": financeFeature, "overview": overviewFeature, "people": peopleFeature,
-                                "ict":ictFeature, "geographic" : geographyFeature, "swot":swotFeature,"recent_development":recentDevFeatures,
-                                "vendor": vendorFeature}
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj_comp_list = redis.StrictRedis(host='localhost', port=6379, db=9)
@@ -130,6 +126,7 @@ class TataChatProcessor(object):
             previous_company_name = json_data["processor_data"].get("previous_company_name","")
             previous_company_dict = json_data["processor_data"].get("previous_company_dict",[])
             current_person_name = json_data["processor_data"].get("current_person_name","")
+            resolved_comp_dict = json_data["processor_data"].get("resolved_comp_dict",{})
             sharepoint_query, user_query = self.checkSharepoint(user_query)
 
             ############# product query check ####################
@@ -166,6 +163,7 @@ class TataChatProcessor(object):
                         redis_data = self.default_company_obj.setDefaultCompany([user_query], redis_data["resolved_company_names"], redis_data)
                         if not previous_company_dict or (previous_company_dict and redis_data["company_dict"] and previous_company_dict[0].get("id") != redis_data["company_dict"][0].get("id") ):
                             redis_data["show_not_this_company"] = True
+                            print json.dumps(redis_data["company_dict"],indent=4)
                     elif all_options:
                         redis_data["company_dict"] = all_options
                         redis_data["company_name"] = all_options[0]["company_name"]
@@ -238,6 +236,7 @@ class TataChatProcessor(object):
                 print "-"*100, "\nBefore : ",user_query
                 current_query_companies = deepcopy(redis_data.get("resolved_company_names",[]))
                 current_query_companies.append(redis_data["company_name"])
+                current_query_companies.extend(resolved_comp_dict.keys())
                 current_query_companies = " ".join(filter(None, current_query_companies))
                 user_query = self.spell_correct.master(user_query, current_query_companies, redis_data["person_name"])
                 print "After : ",user_query, "\n","-"*100
@@ -253,7 +252,7 @@ class TataChatProcessor(object):
                 user_query = self.common_scripts.substitutePersonContex(user_query, person_name)
             redis_data["user_query"] = user_query
 
-            redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query)
+            redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query, resolved_comp_dict)
             tmp_query_list = redis_data["classifier_user_query"].split()
             if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query:
                 response["response_text"] = "Please specify, what do you want to know about this company?"
@@ -464,10 +463,9 @@ class TataChatProcessor(object):
         addition_needs = {"channel" : data_to_send["channel"]}
         redis_data["classifier_label"] = classifier_label
         if comp_data: company_id = comp_data[0]["id"]
-
         platform_cache = self.cache_obj.getTabData(classifier_label, company_id)
 
-        # if classifier_label in redis_data["fetched_data"] and redis_data["fetched_data"][classifier_label] and classifier_label in self.callFeatureFunc:
+        # if classifier_label in redis_data["fetched_data"] and redis_data["fetched_data"][classifier_label] and classifier_label in self.common_scripts.callFeatureFunc:
         if platform_cache:
             print "^-"*50, "data from platform cache"
             # data = redis_data["fetched_data"][classifier_label]
@@ -484,15 +482,18 @@ class TataChatProcessor(object):
 
             if classifier_label == "geographic":
                 redis_data["query_details"]["data_json"] = addCountryLatLong(data)
-            response_text, redis_data["query_details"]["attributes"], catched_keywords = self.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
+
+            response_text, redis_data["query_details"]["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, "", redis_data,addition_needs)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:
             try:
                 print "calling " + classifier_label +" worker..."
                 worker_name = str(self.worker_name_config[classifier_label])
-                if classifier_label in ["geographic", "recent_development", "overview", "swot"]:
-                    worker_name = "tata_source_caller"
+                # if classifier_label in ["geographic", "recent_development", "overview", "swot"]:
+                #     worker_name = "tata_source_caller"
+                if classifier_label in ["research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"]:
+                    worker_name = "tata_research_tab_reciever"
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
                 response_text = self.no_response
                 self.callRemainingWorkers(company_id, data_to_send, classifier_label)
@@ -503,19 +504,18 @@ class TataChatProcessor(object):
     def callAllWorkers(self, data_to_send):
         try:
             print "in multi job submit"
-            useless_list = []
-            list_of_jobs = []
-            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor"]:
+            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"]:
                 data_to_send["classifier"] = keys
                 worker_name = str(self.worker_name_config[keys])
                 print keys
-                if keys in ["geographic", "recent_development", "overview", "swot"]:
-                    worker_name = "tata_source_caller"
+                # if keys in ["geographic", "recent_development", "overview", "swot"]:
+                #     worker_name = "tata_source_caller"
+                if keys in ["research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"]:
+                    worker_name = "tata_research_tab_reciever"
                 print "calling", worker_name
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background= True)
         except Exception, e:
             print "Exception Occurred in gearman calls for calender", e
-            data_present_flag = False
 
     def callRemainingWorkers(self, company_id, data_for_gjob, current_worker):
         print "calling remaining workers to fetch and store company data in redis"
@@ -528,13 +528,15 @@ class TataChatProcessor(object):
         data_for_cache["channel"] = "save_cache"
         data_for_cache["ppt_found"] = False
         data_for_cache["feedback_flag"] = False
-        all_worker_list = ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor"]
+        all_worker_list = ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"]
         remaining_workers = list(set(all_worker_list) - set(existing_comp_data))
         for keys in remaining_workers:
             data_for_cache["classifier"] = keys
             worker_name = str(self.worker_name_config[keys])
-            if keys in ["geographic", "recent_development", "overview", "swot"]:
-                worker_name = "tata_source_caller"
+            # if keys in ["geographic", "recent_development", "overview", "swot"]:
+            #     worker_name = "tata_source_caller"
+            if keys in ["research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"]:
+                worker_name = "tata_research_tab_reciever"
             print "\tcalling", keys,"worker"
             self.gm_client.submit_job(worker_name, json.dumps(data_for_cache), background= True)
         del redis_obj_platform_data
@@ -600,7 +602,8 @@ class TataChatProcessor(object):
                 data_to_send["person_ppt_call"] = True
                 data_to_send["classifier"] = "overview"
                 print "Calling overview worker for person ppt"
-                self.gm_client.submit_job("tata_source_caller", json.dumps(data_to_send), background = True)
+                worker_name = str(self.worker_name_config["overview"])
+                self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
                 response_text = "Data extraction has been started for <b>" + str(person_name) + "</b>"
         return response_text
 
@@ -643,11 +646,12 @@ class TataChatProcessor(object):
         redis_data["query_context"] = user_query
         return classifier_label_list
 
-    def replaceCompanyName(self, redis_data, user_query):
+    def replaceCompanyName(self, redis_data, user_query, resolved_comp_dict):
         query = user_query.strip().lower()
         query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 ]', ' ', query))
         person = str(redis_data["person_name"]).strip().lower()
-        company = str(redis_data["company_name"]).strip().lower()
+        company = str(redis_data["company_name"])
+        company += " " + " ".join(resolved_comp_dict.keys()).strip().lower()
         company = re.sub(' +',' ', re.sub('[^A-Za-z0-9 ]', ' ', company))
         if company:
             query = re.sub(r'\b(' + '|'.join(company.split()) + r')\b', "company", query)
@@ -672,7 +676,11 @@ class TataChatProcessor(object):
     def pptExistenceVerifier(self, company_id):
         found_ppt = False
         ppt_name = ""
-        mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_obj = MongoClient()
+        # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
         mongo_doc = db.find_one({"company_id":company_id})
         mongo_obj.close()
@@ -693,7 +701,11 @@ class TataChatProcessor(object):
         flag = False
         ppt_link = ""
         try:
-            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            if self.config["mongo_security_flag"]:
+                mongo_obj = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            else:
+                mongo_obj = pymongo.MongoClient()
+            # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
             name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
             return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
@@ -849,7 +861,11 @@ class TataChatProcessor(object):
                 }
             }
         try:
-            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            if self.config["mongo_security_flag"]:
+                mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            else:
+                mongo_obj = MongoClient()
+            # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             people_db = mongo_obj["tata_comm"]
             people_collection = people_db["tata_people_profile"]
             check_keys = ["email", "mobile","phone","fax","address"]

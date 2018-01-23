@@ -19,7 +19,7 @@ from helper.cleaner import Cleaner
 from pymongo import MongoClient
 from copy import deepcopy
 import base64
-from pymongo import MongoClient
+# from pymongo import MongoClient
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -57,7 +57,7 @@ class Finalizer(object):
         ###############testing################
         # self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         # self.mongo_db = self.mongo_client["tata_company_data"]
-        # self.testing_collection = self.mongo_db["new_algo_in_flow_1"]
+        # self.testing_collection = self.mongo_db["new_algo_in_flow_January_NEW_DB_2"]
         # self.ref_dict = {
         # "missed":0,
         # "correct":0,
@@ -91,6 +91,7 @@ class Finalizer(object):
         try:
             json_data =  json.loads(gdata.data)
             socket_ID = json_data["uId"]
+            channel = json_data.get("channel","")
             print "====="*4
             print json_data.get("query","COMPANY SELECTED")
             # ####TESTING#########
@@ -139,7 +140,7 @@ class Finalizer(object):
                     print "No. of results after merger: ", len(results)
                     self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                     data = {}
-                    if results:
+                    if results and channel not in ["SFB","sfb_online"]: #disable channel condition for testing
                         data = {"company_dict":[], "company_name":"", "searched_company":[]}
                         data["searched_company"] = results
                         # data = self.default_company_obj.setDefaultCompany(company_name_list, company_name_list, data)
@@ -176,8 +177,8 @@ class Finalizer(object):
                 if comp_data:
                     comp_data[0]["resolved_company_name"] = resolved_company_name
                     self.sendSelectedCompany(comp_data[0],socket_ID)
-                    if resolved_company_name:
-                        self.default_company_obj.saveCompanySuggestions(resolved_comname_list, comp_data[0] ,update = True)
+                    if resolved_company_name and channel not in ["SFB","sfb_online"]:
+                        self.default_company_obj.saveCompanySuggestions(resolved_comname_list, comp_data[0])
                 returnResult["returnvalue"] = returnvalue
                 self.loadrunner(json_data)
                 returnResult["select_req"] = True
@@ -367,7 +368,7 @@ class Finalizer(object):
                     ticker = self.tickerFinder(stripped_name)
             except Exception as f:
                 print "Error in ticker generation", f
-            
+
             generate_id_string = company_name + "_" + "" + "_" + ""
             company_id = base64.b64encode(generate_id_string)
 
@@ -542,7 +543,11 @@ class Finalizer(object):
         # mongo_obj.close()
         channel = json_data.get("channel","")
         if channel not in ["SFB","sfb_online"]:#channel != "SFB":
-            self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
+            # self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
+            self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
+            self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
@@ -564,7 +569,11 @@ class Finalizer(object):
         found_ppt = False
         ppt_name = ""
         company_id = comp_data[0]["id"]
-        mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        if self.config["mongo_security_flag"]:
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_obj = MongoClient()
         db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]
         mongo_doc = db.find_one({"company_id":company_id})
         mongo_obj.close()
@@ -589,6 +598,7 @@ class Finalizer(object):
     #     selected_comp =  [i["company_name"] for i in data.get("company_dict","")]
     #     pattern = r'\b'+r"\b|\b".join(company_name_list)+r'\b'
     #     print pattern
+    #     result_value = ""
     #     matched_comp_list =  [res["company_name"] for res in data.get("searched_company",[]) if re.search(pattern,res["company_name"])]
     #     query_comp = query_dict[json_data["query"]]
     #     org_query_comp = deepcopy(query_comp)
@@ -632,6 +642,8 @@ class Finalizer(object):
     #     print "===>", result_dict.get("asked_question",False), removed_options
     #     # print json.dumps(result_dict, indent=4)
     #     self.testing_collection.insert(result_dict)
+    #     if self.testing_collection.find().count() == 1:
+    #         import pdb; pdb.set_trace()
     #     self.ref_dict[result_dict["result_value"]] += 1
     #     print json.dumps(self.ref_dict, indent=4)
     #
@@ -641,7 +653,7 @@ class Finalizer(object):
     #     # with open("query_result.json","w") as fw:
     #     #     json.dump(query_res_log, fw, indent=4)
     #     print "---------"*15
-
+    #
     # def checkCityComp(self, json_data, response):
     #     with open("tatabot/helper/big_population_cities.json") as fr:
     #         big_cities = json.load(fr)

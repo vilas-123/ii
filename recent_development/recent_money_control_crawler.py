@@ -6,9 +6,9 @@ import requests
 import gearman
 import json
 import re
+from pymongo import MongoClient
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class MoneyControlCrawler(object):
@@ -16,6 +16,10 @@ class MoneyControlCrawler(object):
         print "\n Inside MoneyControlCrawler "
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
+        # if self.config["mongo_security_flag"]:
+        #     self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        # else:
+        #     self.client = MongoClient()
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
@@ -24,9 +28,9 @@ class MoneyControlCrawler(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["recent_development_money_control"]), self.main)
         self.reqd_keys = [ "ANNUAL REPORT", "Shareholding Pattern", "Finished Products", "FINANCIALS"]
-        
+
         # self.money_control_finance = MoneyControlFinance()
-        self.functionCaller = {                                                                          
+        self.functionCaller = {
                                      # "Shareholding Pattern" : self.getShareHolding,
                                      # "Finished Products" : self.getCompanyProducts,
                                      # "FINANCIALS" : self.money_control_finance.main,
@@ -93,9 +97,9 @@ class MoneyControlCrawler(object):
                     result = self.functionCaller[each](link_dict[each], sId)
         except Exception as e:
             print "\nError in callAllCrawlers", traceback.format_exc(), e
-        
+
         return json.loads(result)
-    
+
     def getCompanyNews(self, link, sId):
         # import pdb;pdb.set_trace()
         data_to_send = {}
@@ -118,18 +122,18 @@ class MoneyControlCrawler(object):
                         date_time = reqd_div.select(".a_10dgry")
                         add_flag = False
                         if date_time:
-                            date_time = date_time[0].text        
+                            date_time = date_time[0].text
                             match = re.search(r'(\d{2} \w+ \d{1,4})', date_time)
                             if match :
                                 match = match.group()
-                                dates = datetime.datetime.strptime(match, '%d %b %Y').strftime('%d/%m/%Y')                                
+                                dates = datetime.datetime.strptime(match, '%d %b %Y').strftime('%d/%m/%Y')
                                 if dates :
                                     date_split= dates.split('/')
                                     if len(date_split)== 3:
                                         someday = datetime.date(int(date_split[2]), int(date_split[1]),int(date_split[0]))
                                         diff = today - someday
                                         if diff.days < 30:add_flag = True
-                            
+
                         if a_tag.has_attr('href') and a_tag.text and p_tag and p_tag.text and add_flag:
                             temp_dict["date"] = dates
                             temp_dict["heading"] = a_tag.text
@@ -145,13 +149,17 @@ class MoneyControlCrawler(object):
             # print json.dumps(data_to_send, indent = 4)
         except Exception as e:
             print "\nError in getCompanyNews", traceback.format_exc(), e
-        
+
         # return json.dumps(data_to_send)
         return json.dumps(news_list)
 
     def getDataFromMongo(self, company_id):
            company_data = ""
-           mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+           if self.config["mongo_security_flag"]:
+               mongo_data_yahoo_obj  = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+           else:
+               mongo_data_yahoo_obj = MongoClient()
+           # mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
            db = "tata_company_data"
            yahoo_collection = "yahoo_finance_data"
            company_data_mongo = mongo_data_yahoo_obj[db][yahoo_collection].find({"company_id" : str(company_id)})
@@ -286,7 +294,7 @@ class MoneyControlCrawler(object):
         except Exception as e:
             print "\n error in format changer : ", traceback.format_exc()
         return data_dict
-    
+
     # def main(self, company_dict):
     def main(self, gearman_job, gearman_data):
         try:
@@ -295,7 +303,7 @@ class MoneyControlCrawler(object):
             data.update({"data" : {}})
             data.update({"crawler_type" : "recent_development"})
             data.update({"crawler_name" : "money_control"})
-            data.update({"fresh_data" : False })           
+            data.update({"fresh_data" : False })
             sId = data.get("socket_id","")
             unique_id = data.get("unique_id","")
             data_from_mongo = data[unique_id].get("money_control", {})
@@ -305,7 +313,7 @@ class MoneyControlCrawler(object):
             stripped_comp_name = ""
             if crawl_status:
                 data.update({"fresh_data" : True })
-                try:            
+                try:
                     # import pdb; pdb.set_trace()
                     if "company_data" in data and data.get("company_data",[]):
                         company_data = data["company_data"][0]
@@ -340,10 +348,10 @@ class MoneyControlCrawler(object):
                 # data_dict["data"] = filterNews(data_dict["data"], company_name)
             except Exception:
                 print "ERROR in News Selection algorithm", traceback.format_exc()
-                
+
         except Exception as e:
             print "\nError in main", traceback.format_exc(), e
-        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data = json.dumps(data), background = True, wait_until_complete = False)    
+        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data = json.dumps(data), background = True, wait_until_complete = False)
         # print (json.dumps(data))
         print("Done......",company_name)
         return json.dumps({})

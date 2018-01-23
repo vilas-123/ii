@@ -127,7 +127,7 @@ class SWOTSender(object):
                     }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
-        if old_swot :
+        if old_swot and not self.swotBlank(old_swot):
             if data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
                 socketIO.emit('tata_swot', {'swot_data': {"company_data" : old_swot},
                             "replica" : {"company_data": replica_swot, "company_name" : company_name },
@@ -312,6 +312,13 @@ class SWOTSender(object):
         except:
             pass
         return id_val, down_vote, net_result, upvote
+
+    def swotBlank(self,swot):
+        bol_agent = True
+        if "swot" in swot and filter(lambda k: swot["swot"][k], swot["swot"].keys()): bol_agent = False
+        return bol_agent
+
+
 
 # def sendSWOT(self, timestamp, kable_source, summary_link, socket_id, mongo_compnay_name, data_dict, req_obj_dict, ppt_found_flag, company_id):
     #     swot_json = {}

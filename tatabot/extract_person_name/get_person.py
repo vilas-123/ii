@@ -15,19 +15,24 @@ from nltk import word_tokenize
 class PersonFinder():
 
 	def __init__(self, comp_identifier_obj):
+		with open("./web/config.json") as filename:
+			self.config = json.load(filename)
 		with open("tatabot/helper/key_ppl_comp.json", "r") as fr:
 			self.celebrities = json.load(fr)
 		with open("tatabot/helper/key_people_list.txt", "r") as fr:
 			self.key_people_list = fr.readlines()
+		if self.config["mongo_security_flag"]:
+			self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+		else:
+			self.mongo_client = pymongo.MongoClient()
+
 		self.lemmatizer = WordNetLemmatizer()
 		self.manyStopWords = many_stop_words.get_stop_words()
 		self.nltk_stopwords = stopwords.words('english')
 		self.modified_stopwords = [stopword for stopword in self.nltk_stopwords if len(stopword)>1]
 		list(self.manyStopWords).extend(self.nltk_stopwords)
-
-		# self.exclude_nouns = CompanyIdentifier().exclude_nouns
 		self.exclude_nouns = comp_identifier_obj.blacklist
-		self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+		# self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 		self.mongo_db = self.mongo_client["tata_comm"]
 		self.billionaires_db = self.mongo_client["tata_company_data"]
 		self.people_collection = self.mongo_db["tata_people_profile"]
@@ -63,7 +68,7 @@ class PersonFinder():
 
 			query_tokens = [i.strip() for i in re.split(r'\b(' + "|".join(self.modified_stopwords)+r')\b',query) if len(i.split())>1 and i.strip() not in self.modified_stopwords]
 			query_grams = list(chain.from_iterable([self.getQueryGrams(substring,2,len(substring.split())) for substring in query_tokens]))
-			print "\tperson query grams: ", query_grams
+			# print "\tperson query grams: ", query_grams
 
 			if query_grams and redis_data.get("company_dict",[]) and redis_data.get("fetched_data",{}).get("key_people_dict",{}):
 				comp_key_peoples = list(itertools.chain.from_iterable(redis_data["fetched_data"]["key_people_dict"].values()))

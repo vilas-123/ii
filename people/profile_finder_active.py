@@ -170,7 +170,11 @@ class ProfileFinder(object):
         flag = False
         ppt_link = ""
         try:
-            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            if self.config["mongo_security_flag"]:
+                self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            else:
+                self.mongo_obj = MongoClient()
+            # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
             name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
             return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
@@ -609,7 +613,11 @@ class ProfileFinder(object):
                 st = time.time()
                 twitter_link = ""
                 link = ""
-                obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+                if self.config["mongo_security_flag"]:
+                    obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+                else:
+                    obj = MongoClient()
+                # obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
                 collection_person_info = obj["tata_company_data"]["bloomberg_person_data"]
                 person_info_dict = collection_person_info.find_one(dict(company_name = comp_strip_name, name = name))
                 obj.close()

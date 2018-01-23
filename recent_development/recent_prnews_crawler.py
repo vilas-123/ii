@@ -10,10 +10,7 @@ from dateutil.parser import parse
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 import time
-
 import datetime
-
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class PrnewsCrawler(object):

@@ -45,7 +45,7 @@ class ProfileFinder(object):
             self.worker_config = json.load(filename)
         with open("./people/linkedIn_login.json") as filename:
             self.linkedin_config = json.load(filename)
-        
+
         self.session = requests.session()
         self.aws_server_ip = self.config["person_linkedin_ip"]
         self.proxy_dict = GetProxyClass().getProxy()
@@ -72,7 +72,7 @@ class ProfileFinder(object):
         # self.seleniumLogin()
         self.linkedinLogin()
         print "Now ready ..."
-    
+
     def serverMongoCheck(self):
         server_db = False
         try:
@@ -83,7 +83,7 @@ class ProfileFinder(object):
         except Exception:
             print traceback.format_exc()
         return server_db
-    
+
     def getCompaniesJSON(self):
         companies_list_data = []
         companies_dict = {}
@@ -91,7 +91,7 @@ class ProfileFinder(object):
             if "companies_list.json" in os.listdir("./"):
                 with open("companies_list.json", "r") as comp:
                     companies_list_data = json.load(comp)
-           
+
             for company in companies_list_data:
                 companies_dict[company["account_name"]] = company
         except:
@@ -99,7 +99,7 @@ class ProfileFinder(object):
         # print companies_dict
 
         return companies_dict
-    
+
     # def seleniumLogin(self):
     #     try:
     #         display = Display(visible=0, size=(1366, 768))
@@ -110,10 +110,10 @@ class ProfileFinder(object):
     #         self.headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.81 Safari/537.36'}
     #         self.driver.get("https://www.linkedin.com/")
     #         WebDriverWait(self.driver, 100).until(EC.presence_of_element_located((By.XPATH,'//*[@id="application-body"]')))
-    # 
+    #
     #         self.driver.find_element_by_xpath('//*[@id="login-email"]').send_keys(self.linkedin_config["username"])
     #         self.driver.find_element_by_xpath('//*[@id="login-password"]').send_keys(self.linkedin_config["password"])
-    #         
+    #
     #         self.driver.find_element_by_xpath('//*[@id="login-submit"]').click()
     #         print "Current URL: ", self.driver.current_url
     #         if "captcha" in self.driver.current_url:
@@ -146,7 +146,7 @@ class ProfileFinder(object):
                 "User-Agent": self.user_agent
                 }
             html = self.session.get(HOMEPAGE_URL, headers=headers, proxies = self.proxy_dict).content
-        
+
             soup = BeautifulSoup(html,'lxml')
             csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
             print "got content"
@@ -155,10 +155,10 @@ class ProfileFinder(object):
                 'session_password': self.linkedin_config["password"],
                 'loginCsrfParam': csrf_login_token
             }
-            print "Login CSRF ==> ", csrf_login_token 
+            print "Login CSRF ==> ", csrf_login_token
             print "sending request"
             res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
-            
+
             #for captcha and restricted account
             if "CaptchaV2ChallengeForm" in res.content:
                 print "Error in Login"
@@ -169,7 +169,7 @@ class ProfileFinder(object):
             else:
                 self.loggedin_flag = True
                 print "logged in successfully!"
-            
+
             code = soup.find("code", {"id":"__pageContext__"})
             if code.contents:
                 contents = json.loads(code.contents[0])
@@ -211,13 +211,13 @@ class ProfileFinder(object):
         profile = {}
         if not go_on_linkedin:
             return profile
-        
+
         link = data_dict["linkedIn_handle"]
-        
+
         if link and name:
             if link.startswith("www") or re.match(r'linkedin.com', link):
                 link = "https://" + link
-            
+
             if not link.startswith("http"):
                 link = "https://www.linkedin.com/in/" + link
             print "found linkedIn handle going on linkedIn ..."
@@ -240,9 +240,9 @@ class ProfileFinder(object):
         data_to_send = {}
         if person_in_db:
             print "data found in DB !!!"
-            data_to_send = db_data["profile"]    
+            data_to_send = db_data["profile"]
         return data_to_send
-    
+
     def addCompanyOverview(self, company_data):
         output = {}
         try:
@@ -254,13 +254,13 @@ class ProfileFinder(object):
         except Exception:
             print traceback.format_exc()
         return output
-    
+
     def getCompanyOverview(self, comp_strip_name):
         print "\n\nhitting Mongo for company OverView ... \n\n"
         company_overview = {}
         try:
             if self.server_flag:
-                
+
                 company_overview = self.overview_obj.getCompanyDataServer({
                     "collection_name" : self.config["overview_collection"],
                     "company_name" : comp_strip_name
@@ -275,16 +275,16 @@ class ProfileFinder(object):
         except Exception:
             print traceback.format_exc()
         return company_overview
-    
+
     def checkTataClient(self, company):
-        
+
         existing_customer = False,
-        
+
         if company in self.companies_dict:
             # company_dict = self.companies_dict[company]
             existing_customer = True
         return existing_customer
-    
+
     def logoutCheck(self):
         try:
             print "Number of requests reached: ", self.profile_counter
@@ -300,7 +300,7 @@ class ProfileFinder(object):
         wait_time = random.uniform(1,20)
         print "wait time : ",wait_time
         time.sleep(wait_time)
-    
+
     def csrfTokenCheck(self):
         if not self.csrf_token:
             if self.loggedin_flag:
@@ -328,7 +328,7 @@ class ProfileFinder(object):
         if "company" in data_dict and data_dict["company"]:
             company = data_dict["company"]
             comp_strip_name = self.cln_obj.synonymsMatch(company, True)
-        
+
         company_overview =  {}
         if "company_overview" in data_dict and data_dict["company_overview"]:
             company_overview = data_dict["company_overview"]
@@ -339,8 +339,8 @@ class ProfileFinder(object):
         name = ""
         if "name" in data_dict and data_dict["name"]:
             name = data_dict["name"]
-        
-        
+
+
         data_to_send = {}
         print json.dumps(data_dict,indent=4)
         try:
@@ -348,7 +348,11 @@ class ProfileFinder(object):
             if name and company:
                 twitter_link = ""
                 link = ""
-                obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+                if self.config["mongo_security_flag"]:
+                    obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+                else:
+                    obj = MongoClient()
+                # obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
                 collection_person_info = obj["tata_company_data"]["bloomberg_person_data"]
                 person_info_dict = collection_person_info.find_one(dict(company_name = comp_strip_name, name = name))
                 obj.close()
@@ -411,15 +415,15 @@ class ProfileFinder(object):
                     data_to_send["name"] = name
                 if "company" not in data_to_send:
                     data_to_send["company"] = company
-    
-                
+
+
                 if data_to_send["info"]["profile"]["name"]:
                     #--------------add tweets start----------------
                     if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
                         print "Found twitter_link from linkedin.py"
-                        twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]           
+                        twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]
                         data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link)
-    
+
                     if not data_to_send["info"]['twitter_details']:
                         if twitter_link:
                             print "Found twitter_link from get_linkedin.py"
@@ -444,8 +448,8 @@ class ProfileFinder(object):
                     self.mongo_obj.insertBlankProfile(data_to_send)
                 if "_id" in data_to_send:
                     del data_to_send["_id"]
-            
-                
+
+
         except Exception as e:
             print "ERROR : ",traceback.format_exc()
         if not ("info" in data_to_send and data_to_send["info"] and "profile" in data_to_send["info"] and data_to_send["info"]["profile"] and "name" in data_to_send["info"]["profile"] and data_to_send["info"]["profile"]["name"]):
@@ -460,8 +464,8 @@ class ProfileFinder(object):
             print traceback.format_exc()
         #     with open('profiles/' + name + '_' +company + '.json', 'w') as f:
         #         json.dump(data_to_send, f, indent = 2)
-        
-        
+
+
         if "channel" in data_dict and data_dict["channel"] == "ui_p":
             ip = ""
             try:
@@ -481,13 +485,13 @@ class ProfileFinder(object):
                 socketIO2.emit('tata_profile', {'profile_data': data_to_send, "sId" : data_dict["socket_id"]})
                 socketIO2.disconnect()
                 del socketIO2
-        
-        
+
+
         # self.driver.get("https://www.linkedin.com/")
         # time.sleep(2)
         return json.dumps(data_to_send)
-        
-        
+
+
 if __name__ == '__main__':
     obj = ProfileFinder()
     try:

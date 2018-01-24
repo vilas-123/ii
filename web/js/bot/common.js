@@ -1321,7 +1321,8 @@ function createTwitterchart(title, data, divId){
       if (checkObject(data)) {
             // console.log("swot" , data);
 
-              activateAcordian("research_tab_data");
+              activateAcordian("product_crisil");
+              $('.right_sec').show();
             // if (checkObject(data.company_overview)) {
             //       if (data.company_overview.description) {
             //           activateAcordian("company_overview_crisil");
@@ -1339,10 +1340,12 @@ function createTwitterchart(title, data, divId){
                       localStorage.setItem('product_crisil',JSON.stringify(data));
                       var html = '<div class="table-responsive"><table class="table table-striped" id="excelTable"></table></div>';
                       $('#research_tab_data').append(html);
+                      $('#research_title').text("Product");
                       tableForGivenData(data.product.table_list, "excelTable");
             }
             if (checkObject(data.plant_locations_list)) {
                     source_type["plant_locations"] = "moneycontrol";
+                    $('#research_title').text("Plant Locations");
                     var html = '<div id="plant_locations_list" class="renderPdf_container"></div>';
                     $('#research_tab_data').append(html);
                       localStorage.setItem('plant_locations',JSON.stringify(data));
@@ -1351,9 +1354,11 @@ function createTwitterchart(title, data, divId){
 
             if (data.plant_locations) {
                 if(source_type["plant_locations"] !== "moneycontrol") {
+                    $('#research_title').text("Plant Locations");
+
                   var html = '<div id="plant_locations_list" class="renderPdf_container"></div>';
                   $('#research_tab_data').append(html);
-                      activateAcordian("plant_locations");
+                    //   activateAcordian("plant_locations");
                       //createRecentNews(data.plant_locations);
 
                       localStorage.setItem('plant_locations',JSON.stringify(data));
@@ -1365,6 +1370,8 @@ function createTwitterchart(title, data, divId){
 
             if (data.shareholding_pattern) {
                 if(source_type["shareholding_pattern"] !== "moneycontrol") {
+                    $('#research_title').text("Shareholding Pattern");
+
                     var html = '<div id="shareholding_pattern_list" class="renderPdf_container"></div>';
                     $('#research_tab_data').append(html);
                     localStorage.setItem('shareholding_pattern',JSON.stringify(data));
@@ -1378,6 +1385,8 @@ function createTwitterchart(title, data, divId){
 
             if (checkObject(data.shareholding_pattern_table)) {
                 if(source_type["shareholding_pattern"] !== "moneycontrol") {
+                    $('#research_title').text("Shareholding Pattern");
+
                       var html = '<div id="shareholding_pattern_list" class="renderPdf_container"></div>';
                       $('#research_tab_data').append(html);
                       $("#shareholding_pattern_list").html("");
@@ -1390,6 +1399,7 @@ function createTwitterchart(title, data, divId){
             }
             if (checkObject(data.shareholding_pattern_table_heading)) {
                     source_type["shareholding_pattern"] = "moneycontrol";
+                    $('#research_title').text("Shareholding Pattern");
                     var html = '<div id="shareholding_pattern_list" class="renderPdf_container"></div>';
                     $('#research_tab_data').append(html);
                       $("#shareholding_pattern_list").html("");
@@ -1402,6 +1412,7 @@ function createTwitterchart(title, data, divId){
 
             if (checkObject(data.financial_results_table)) {
                       flag_source = true;
+                      $('#research_title').text("Financial Results");
                       var html = '<div id="financial_results_list" class="renderPdf_container"></div>';
                       $('#research_tab_data').append(html);
                       $("#financial_results_list").html("");
@@ -1411,6 +1422,7 @@ function createTwitterchart(title, data, divId){
 
             if (data.financial_results && !flag_source) {
                     // activateAcordian("financial_results");
+                    $('#research_title').text("Financial Results");
                     var html = '<div id="financial_results_list" class="renderPdf_container"></div>';
                     $('#research_tab_data').append(html);
                     localStorage.setItem('financial_results',JSON.stringify(data));
@@ -1425,6 +1437,7 @@ function createTwitterchart(title, data, divId){
             }
 
             if (data.expansion_data) {
+                $('#research_title').text("Expansion Details");
                   var html = '<div id="expansion_details_list" class="renderPdf_container"></div>';
                   $('#research_tab_data').append(html);
                       localStorage.setItem('expansion_details',JSON.stringify(data));
@@ -1435,6 +1448,7 @@ function createTwitterchart(title, data, divId){
             }
 
             if (data.technology_data) {
+                $('#research_title').text("Technology");
                       localStorage.setItem('technology',JSON.stringify(data));
                       var html = '<div id="technology_list" class="renderPdf_container"></div>';
                       $('#research_tab_data').append(html);
@@ -1630,7 +1644,7 @@ function createTwitterchart(title, data, divId){
 
   }
 
-  *
+  /*
   * this function creates html table for given data
   * params data {}
   * return string (html of table)

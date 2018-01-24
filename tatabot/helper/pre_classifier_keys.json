@@ -1,17 +1,17 @@
 {
   "finance": [
-		"finance",
+    "finance",
     "income",
     "revenue",
     "profit",
     "financial overview",
-		"financial insight",
-		"financial outcome"
+    "financial insight",
+    "financial outcome"
   ],
   "ict": [
-		"ict spendings",
-		"ict spending",
-		"ict spend",
+    "ict spendings",
+    "ict spending",
+    "ict spend",
     "spending",
     "expenditure",
     "expense",
@@ -46,36 +46,36 @@
     "twitter follower",
     "twitter detail",
     "twitter id",
-		"twitter account",
+    "twitter account",
     "twitter handle",
     "twitter username",
     "twitter name",
-		"twitter profile",
+    "twitter profile",
     "name in twitter",
-		"twitter analysis",
-		"analysis on twitter",
-		"analysis of twitter",
-		"twitter analytics",
-		"analysis on twitter",
-		"analysis of twitter",
-		"most used hashtag",
-		"most retweeted",
-        "tweets analysis",
-        "tweet analysis",
-        "tweets analytics",
-        "tweet analytics",
-        "analysis of tweets",
-        "analysis of tweets",
+    "twitter analysis",
+    "analysis on twitter",
+    "analysis of twitter",
+    "twitter analytics",
+    "analysis on twitter",
+    "analysis of twitter",
+    "most used hashtag",
+    "most retweeted",
+    "tweets analysis",
+    "tweet analysis",
+    "tweets analytics",
+    "tweet analytics",
+    "analysis of tweets",
+    "analysis of tweets",
     "honor",
     "award",
     "achievement",
     "publication",
     "facebook id",
     "facebook link",
-		"facebook profile",
+    "facebook profile",
     "fb id",
     "fb link",
-		"fb profile"
+    "fb profile"
   ],
   "swot": [
     "swot",
@@ -87,9 +87,9 @@
   ],
   "geographic": [
     "all location",
-		"geographical presence",
-		"global presence",
-		"operating location"
+    "geographical presence",
+    "global presence",
+    "operating location"
   ],
   "overview": [
     "overview",
@@ -99,10 +99,10 @@
     "headquarter",
     "head office",
     "how many employee",
-		"subsidiary",
-		"subordinate company",
-		"business line",
-		"business division"
+    "subsidiary",
+    "subordinate company",
+    "business line",
+    "business division"
   ],
   "strategy": [
     "strategy"
@@ -113,11 +113,17 @@
   "recent_development": [
     "merger",
     "acquisition",
-		"focus area",
-		"intent data",
-		"recent news"
+    "focus area",
+    "intent data",
+    "recent news"
   ],
-  "vendor":[
-	"vendor"
-  ]
+  "vendor": [
+    "vendor"
+  ],
+  "research_expansion":["expansion"],
+  "research_finance":["financial result"],
+  "research_locations":["plant location"],
+  "research_product":[],
+  "research_shareholding":["shareholding"],
+  "research_technology":[]
 }

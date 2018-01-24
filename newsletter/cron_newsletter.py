@@ -31,9 +31,18 @@ class CronForNews(object):
 
 
     def read_pickle(self):
-        with open('./para2vec/newsletters_dump.pkl', 'r') as pickle_file:
-            json_file = pickle.load(pickle_file)
+        json_file = []
+        if os.path.exists('./para2vec/newsletters_dump.pkl'):
+            with open('./para2vec/newsletters_dump.pkl', 'r') as pickle_file:
+                json_file = pickle.load(pickle_file)
         return json_file
+
+    def read_category(self):
+        category_indexer = []
+        if os.path.exists('./para2vec/category_indexer.json'):
+            with open('./para2vec/category_indexer.json', 'r') as json_file:
+                category_indexer = json.load(json_file)
+        return category_indexer
 
     def read_emails(self):
         all_labels = []
@@ -49,6 +58,7 @@ class CronForNews(object):
         directory_name = "./newsletter_mails/"
 
         json_file = self.read_pickle()
+        category_indexer = self.read_category()
         all_labels, tuple_data, category_indexer = self.prepareData(all_labels, tuple_data, files, category_indexer, directory_name)
 
         print json.dumps(all_labels,indent=4)
@@ -59,7 +69,7 @@ class CronForNews(object):
 
         with open("./para2vec/newsletters_dump.pkl",'wb') as f:
             pickle.dump(json_file,f)
-
+        print "newsletter_dump : ", len(json_file) , " category_index : ", len(category_indexer)
         # if mail_list:
         #     for each_file in mail_list:
         #         with open('C:/path/numbers.txt') as f:

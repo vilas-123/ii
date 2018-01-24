@@ -17,7 +17,6 @@ from recent_development.press_release_url_validator import UrlValidator
 from dateutil.parser import parse
 from recent_development.clf_news import Classifier
 from common.get_proxy import GetProxyClass
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class Extractor(object):
@@ -140,6 +139,8 @@ class Extractor(object):
                                     continue
 
                                 if news_date:
+                                    if news_date > datetime.datetime.today():
+                                        news_date = datetime.datetime(datetime.datetime.today().year -1, news_date.month , news_date.day)
                                     break
                         
                         if news_link and news_heading:

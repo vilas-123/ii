@@ -32,9 +32,14 @@
         "q30" : {"key":"Would you like to know focus area of this company?", "key_var": ["Focus area"]},
         "q31" : {"key":"What is country wise ict spendings?", "key_var": ["Country wise ict spendings"]},
         "q32" : {"key":"What is country wise revenue?", "key_var": ["Country wise revenue"]},
-        "q33" : {"key":"Show me all vendors of this company", "key_var": ["All vendors"]}
+        "q33" : {"key":"Show me all vendors of this company", "key_var": ["All vendors"]},
+        "q34" : {"key":"Show me all plant locations of this company", "key_var": ["All plant locations"]},
+        "q35" : {"key":"Give me product details of this company", "key_var": ["Product details"]},
+        "q36" : {"key":"Would you like to know shareholding pattern?", "key_var": ["Shareholding pattern"]},
+        "q37" : {"key":"Show me expansion details of this company", "key_var": ["Expansion details"]},
+        "q38" : {"key":"Would you like to know technology details on which company is working on?", "key_var": ["Technology details"]}
         },
-    "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development"],
+    "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"],
     "all_questions": {
                 "overview" : ["q3","q4","q5","q2","q27","q28","q29"],
                 "geographic":["q1"],
@@ -44,6 +49,12 @@
                 "swot":["q13","q14","q15","q16"],
                 "strategy" : ["q12"],
                 "vendor" : ["q33"],
-                "finance" : ["q8","q11", "q26", "q19","q32"]
+                "finance" : ["q8","q11", "q26", "q19","q32"],
+                "research_expansion": ["q37"],
+                "research_finance": [],
+                "research_locations": ["q34"],
+                "research_product": ["q35"],
+                "research_shareholding": ["q36"],
+                "research_technology": ["q38"]
     }
 }

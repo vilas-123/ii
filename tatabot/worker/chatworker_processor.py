@@ -279,7 +279,7 @@ class TataChatProcessor(object):
                             response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
                             person_name = redis_data["person_name"]
 
-            if redis_data["classifier_label"] == "recent_development" and response["response_text"] != self.no_response:
+            if redis_data["classifier_label"] == "recent_development" and response["response_text"] and response["response_text"] != self.no_response:
                 redis_data, response = self.common_scripts.askNewsletterSub(redis_data, response, user_id)
 
             if redis_data["asked_company"] and redis_data["company_suggestion_asked"]:

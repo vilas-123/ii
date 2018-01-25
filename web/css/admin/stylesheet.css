@@ -1,4 +1,4 @@
-body {background: #3588e9; font-size: 13px; font-family: 'Roboto', sans-serif; font-weight: 500; color: #08314a; padding-bottom: 50px;}
+body {background: #3588e9; font-size: 13px; font-family: 'Roboto', sans-serif; font-weight: 400; color: #08314a; padding-bottom: 50px;}
 .navbar {background: #0073bb; margin-bottom: 0px;}
 .navbar-brand {padding: 20px 15px; height: 60px;}
 a.tataCommunicationLogo {color:#fff; font-size: 22px; padding: 20px auto;}
@@ -207,7 +207,7 @@ button {outline: 0px!important;}
     width: 17px;
     height: 17px;
     background: #e4e6e3;
-    border: 1px solid #dfdfdd; 
+    border: 1px solid #dfdfdd;
 }*/
 
 /*************nice scrollbar style ends *********/
@@ -280,4 +280,3 @@ table tr td {overflow: hidden; text-overflow: ellipsis; /*word-break: normal;*/ 
   padding-right:0;
   padding-left:0;
 }
-

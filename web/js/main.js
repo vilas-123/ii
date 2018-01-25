@@ -1986,6 +1986,12 @@ function clearData(){
     source_type = {"shareholding_pattern":"", "plant_locations":""};
 
 
+    $("#save_comment").text("Edit");
+    $("#comment").val("");
+    $('#comment').attr('readonly', true);
+
+
+
 }
 
 function getBase64FromImageUrl(url) {

@@ -1,17 +1,11 @@
-from bs4 import BeautifulSoup
+import json, re, traceback, time
 import requests
+import gearman
 import datetime as DT
-import traceback
-import json
-import re
-from fuzzywuzzy import fuzz
-import gearman
-import time
+from bs4 import BeautifulSoup
 from dateutil.parser import parse
-import gearman
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class  Nojitter(object):
@@ -47,7 +41,7 @@ class  Nojitter(object):
                                             data_dict[str(final_news_date.split("/")[-1].strip())].append(element)
                                     else:
                                         element = dict_element["heading"] + " Source : " + dict_element["link"]
-                                        now = datetime.datetime.now()
+                                        now = DT.datetime.now()
                                         year = now.year
                                         if element:
                                             data_dict[year].append(element)

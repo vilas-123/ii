@@ -4,7 +4,6 @@ import datetime
 from common.mongo_get_store import MongoGetStore
 from common.bloombergCompanyInfo import BloombergCrawl
 from dateutil.parser import parse
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class RectDevBlmbergCrawler():

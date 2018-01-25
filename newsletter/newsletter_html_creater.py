@@ -6,27 +6,31 @@ from email.MIMEText import MIMEText
 from email.MIMEImage import MIMEImage
 import datetime
 import re
+import gearman
 
 
 class HtmlCreater(object):
     def __init__(self):
-        pass
-    def getDataFromJson(self):
-        json_list = os.listdir('./newsletter/companywiseoutput')
+        self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
+        self.gm_worker.register_task("newsletter_worker", self.sendmail)
+
+    def getDataFromJson(self, data):
         json_data = {}
-        for each_json in json_list:
-            with  open('./newsletter/companywiseoutput/'+each_json) as f:
-                json_file = json.load(f)
-            for key in json_file["company_data"].keys():
-                if key in json_data:
-                    json_data[key].extend([{"news":json_file["company_data"][key], "news_related_to":json_file["company_name"]}])
-                else:
-                    json_data[key] = [{"news":json_file["company_data"][key], "news_related_to":json_file["company_name"]}]
-            # data.append(json_data)
+
+        for each_value in data.values():
+            data["company_data"] = each_value["news"]
+            data["company_name"] = each_value["company_name"]
+
+        for key in data["company_data"].keys():
+            if key in json_data:
+                json_data[key].extend([{"news":data["company_data"][key], "news_related_to":data["company_name"]}])
+            else:
+                json_data[key] = [{"news":data["company_data"][key], "news_related_to":data["company_name"]}]
+        # data.append(json_data)
         return json_data
 
-    def createHtml(self):
-        json_data = self.getDataFromJson()
+    def createHtml(self, data):
+        json_data = self.getDataFromJson(data)
 
         add_category = """
         <div align="center">
@@ -173,7 +177,7 @@ class HtmlCreater(object):
         """
         html_mid = ""
         list_count = 0
-        for each_key in set(json_data.keys()):            
+        for each_key in set(json_data.keys()):
             link_flag = False
             # import pdb; pdb.set_trace()
             print each_key
@@ -196,22 +200,40 @@ class HtmlCreater(object):
         html = html_head + html_mid + html_end
         return html
 
-    def sendmail(self):
-        html = self.createHtml()
-        fromaddr = "nisha@lightinfosys.com"
-        toaddr = "nisha@lightinfosys.com"
-        # toaddr = "chinmaya@lightinfosys.com"
-        msg = MIMEMultipart()
-        msg['From'] = fromaddr
-        msg['To'] = toaddr
-        msg['Subject'] = "python mail"
-        # msg.attach(MIMEText(body, 'plain'))
-        msg.attach(MIMEText(html, 'html'))
+    def sendmail(self, gearman_job, gearman_data):
+        try:
+            fromaddr = "nikita@lightinfosys.com"
+            toaddr = ""
 
-        server = smtplib.SMTP_SSL('smtp.googlemail.com', 465)
-        server.login(fromaddr, "nisha2k9@light")
-        text = msg.as_string()
-        server.sendmail(fromaddr, toaddr, text)
-        server.quit()
+            news_data = json.load(gearman_data.data)
+            for email_id, company_id in news_data.items():
+                toaddr = email_id
 
-obj = HtmlCreater().sendmail()
+                html = self.createHtml(company_id)
+                # toaddr = "nikita@lightinfosys.com"
+                msg = MIMEMultipart()
+                msg['From'] = fromaddr
+                msg['To'] = toaddr
+                msg['Subject'] = "NEWSLETTER MAIL"
+                # msg.attach(MIMEText(body, 'plain'))
+                msg.attach(MIMEText(html, 'html'))
+
+                server = smtplib.SMTP_SSL('smtp.googlemail.com', 465)
+                server.login(fromaddr, "nikita@123")
+                text = msg.as_string()
+                if toaddr:
+                    server.sendmail(fromaddr, toaddr, text)
+                else:
+                    server.sendmail(fromaddr, "nikita@lightinfosys.com", text)
+
+                server.quit()
+
+        except Exception as e :
+            print "inside newsletter_worker", e
+
+        return json.dumps({})
+
+# obj = HtmlCreater().sendmail()
+if __name__ == '__main__':
+    newsletter_obj = HtmlCreater()
+    newsletter_obj.gm_worker.work()

@@ -7,10 +7,8 @@ import time,datetime
 from dateutil import relativedelta
 from pymongo import MongoClient
 from common.mongo_get_store import MongoGetStore
-from fuzzywuzzy import fuzz
 from common.agent3_script import Agent3Functions
 from dateutil.parser import parse
-from recent_development.relevant_checker import *
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 class Agent3Crawler(object):

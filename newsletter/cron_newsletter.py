@@ -74,8 +74,9 @@ class CronForNews(object):
             pickle.dump(json_file,f)
         print "newsletter_dump : ", len(json_file) , " category_index : ", len(category_indexer)
 
-        os.remove("./para2vec/pvs_e_newsletters.pkl")
-        print "removed pvs_e_newsletters.pkl...restarting para2vec..."
+        if os.path.exists("./para2vec/pvs_e_newsletters.pkl"):
+            os.remove("./para2vec/pvs_e_newsletters.pkl")
+            print "removed pvs_e_newsletters.pkl"
         self.restartWorker()
         # if mail_list:
         #     for each_file in mail_list:

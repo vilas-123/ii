@@ -1,5 +1,6 @@
 import json, traceback
 import pickle, os
+import subprocess
 from newsletter.read_newsletter_emails import AutoRespondToEmail
 # from newsletter.create_data import *
 
@@ -32,16 +33,18 @@ class CronForNews(object):
 
     def read_pickle(self):
         json_file = []
-        if os.path.exists('./para2vec/newsletters_dump.pkl'):
-            with open('./para2vec/newsletters_dump.pkl', 'r') as pickle_file:
+        if os.path.exists('./para2vec/original_set/newsletters_dump_original.pkl'):
+            with open('./para2vec/original_set/newsletters_dump_original.pkl', 'r') as pickle_file:
                 json_file = pickle.load(pickle_file)
+        print "original dump pkl", len(json_file)
         return json_file
 
     def read_category(self):
         category_indexer = []
-        if os.path.exists('./para2vec/category_indexer.json'):
-            with open('./para2vec/category_indexer.json', 'r') as json_file:
+        if os.path.exists('./para2vec/original_set/category_indexer.json'):
+            with open('./para2vec/original_set/category_indexer.json', 'r') as json_file:
                 category_indexer = json.load(json_file)
+        print "original category", len(category_indexer)
         return category_indexer
 
     def read_emails(self):
@@ -70,10 +73,20 @@ class CronForNews(object):
         with open("./para2vec/newsletters_dump.pkl",'wb') as f:
             pickle.dump(json_file,f)
         print "newsletter_dump : ", len(json_file) , " category_index : ", len(category_indexer)
+
+        os.remove("./para2vec/pvs_e_newsletters.pkl")
+        print "removed pvs_e_newsletters.pkl...restarting para2vec..."
+        self.restartWorker()
         # if mail_list:
         #     for each_file in mail_list:
         #         with open('C:/path/numbers.txt') as f:
         #             lines = f.read().splitlines()
+
+    def restartWorker(self):
+        print "\nRestarting para2vec worker.."
+        subprocess.call(['chmod', 'u+x', "newsletter/kill_para2vec.sh"])
+        subprocess.call("newsletter/kill_para2vec.sh", shell=True)
+        print "Done"
 
 if __name__ == '__main__':
     CronForNews().read_emails()

@@ -1,49 +1,57 @@
+import re
 import json
 import MySQLdb
 from pymongo import MongoClient
 
 with open("./web/config.json","r") as config_file:
     config = json.load(config_file)
-client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+if config["mongo_security_flag"]:
+    client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+else:
+    client = MongoClient()
 source_db = client["tata_company_data"]
-source_collection = source_db["newsletter_user_subscription"]
+user_details_collection = source_db["tata_user_details"]
 db = MySQLdb.connect("localhost", "root", str(config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
 db.ping(True)
 cursor = db.cursor()
 
 def getUserDetails(user_id):
-    user_id = 4
-    data = source_collection.find_one({"user_id": user_id})
-    if not data:
-        data = {
-            "user_id":"",
-            "email_id":"",
-            "subscribed_company_ids":[],
-            "time":"",
-            "day":"",
-            "type":""
-        }
+    data = {
+        "subscribed_company_ids":[],
+        "time":"",
+        "day":"",
+        "type":"",
+        "timezone":0,
+        "utc_time":"",
+        "utc_day":""
+    }
+    user_data = user_details_collection.find_one({"user_id": user_id})
+    if user_data and "newsletter_data" in user_data:
+        data = user_data["newsletter_data"]
     return data
 
-def updateUserDetails(user_data):
-    source_collection.update({"user_id" : user_data['user_id']}, user_data, upsert = True)
+def updateUserDetails(user_id, subscription_data):
+    user_details_collection.update({"user_id": user_id}, {"$set":{"newsletter_data":subscription_data}})
 
-def newsletterSection(redis_data, user_id, user_query, response):
-    user_id = 4
+def newsletterSection(redis_data, user_id, user_query, response, timezone=1330):
     subscription_data = getUserDetails(user_id)
     sub_day = subscription_data.get("day","")
     sub_type = subscription_data.get("type","")
     sub_time = subscription_data.get("time","")
     if redis_data["newsletter_subscription"] == "ask_subscription":
         subscription_data["subscribed_company_ids"].append(redis_data["company_dict"][0]["id"])
-        if not subscription_data.get("user_id",""):
-            subscription_data["user_id"] = user_id
-            fetch_query = "SELECT emailId FROM userDb WHERE id = " + str(user_id)
-            cursor.execute(fetch_query)
-            sql_results = cursor.fetchall()
-            db.commit()
-            if sql_results and sql_results[0] and sql_results[0][0]:
-                subscription_data["email_id"] = str(sql_results[0][0])
+        # if not subscription_data.get("user_id",""):
+        #     subscription_data["user_id"] = user_id
+        #     fetch_query = "SELECT emailId FROM userDb WHERE id = " + str(user_id)
+        #     cursor.execute(fetch_query)
+        #     sql_results = cursor.fetchall()
+        #     db.commit()
+        #     if sql_results and sql_results[0] and sql_results[0][0]:
+        #         subscription_data["email_id"] = str(sql_results[0][0])
+        #     redis_data["newsletter_subscription"] = "ask_type"
+        #     response = askQuestion(response, "type")
+        if not subscription_data.get("timezone",""):
+            subscription_data["timezone"] = timezone
             redis_data["newsletter_subscription"] = "ask_type"
             response = askQuestion(response, "type")
         elif not subscription_data["type"]:
@@ -66,17 +74,20 @@ def newsletterSection(redis_data, user_id, user_query, response):
             response = askQuestion(response, "time")
     elif redis_data["newsletter_subscription"] == "ask_day":
         subscription_data["day"] = user_query.strip().lower()
+        subscription_data["utc_day"] = user_query.strip().lower()
         redis_data["newsletter_subscription"] = "ask_time"
         response = askQuestion(response, "time")
     elif redis_data["newsletter_subscription"] == "ask_time":
         subscription_data["time"] = user_query.strip().lower()
+        subscription_data = modifyTime(subscription_data)
         redis_data["newsletter_subscription"] = ""
 
     if all(map(lambda x: bool(subscription_data[x]),["type","day","time"])) or (sub_type == "daily" and subscription_data["time"]):
         resp_day = " "+ subscription_data["day"].title() if sub_type == "weekly" else "day"
         response["response_text"] = "You will receive newsletters via mail every" +  resp_day + " at " + subscription_data["time"].lower()
-        
-    updateUserDetails(subscription_data)
+
+    updateUserDetails(user_id,subscription_data)
+    # print "NEWSLETTER: ", response
     return redis_data, response
 
 def askQuestion(response, ques_type):
@@ -89,7 +100,23 @@ def askQuestion(response, ques_type):
     return response
 
 def createButtons(button_list):
-    button_html = ""
+    button_html = " "
     for option in button_list:
         button_html += '''<input class= 'company_list' comp-data= ' '''+ option + ''' ' selection-type= 'newsletter_question' comp-name= ' ''' +str(option).title() + ''' ' type="button" value = ' ''' +option+ ''' ' />'''
     return button_html
+
+def modifyTime(data):
+    weekdays = ["monday", "tuesday", "wednesday", "thursday","friday", "saturday", "sunday"]
+    timezone = data["timezone"]
+    day = data["day"]
+    time = int(re.findall(r'\d{1,2}',data["time"])[0])
+    cleantime = re.sub(r'[^a-zA-Z0-9]','',data["time"])
+    if cleantime.endswith("pm") and time!=12: time += 12
+    actual_time = (time*60)-timezone
+    if actual_time < 0:
+        actual_time = 1440 + actual_time
+        if day: data["utc_day"] = weekdays[weekdays.index(day) - 1]
+    mod_time = str((actual_time/60).__format__("2"))+":"+str((actual_time%60).__format__("2"))
+    mod_time = mod_time.replace(' ','0')
+    data["utc_time"] = mod_time
+    return data

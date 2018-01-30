@@ -49,8 +49,9 @@ class Decider(object):
             key_people_values = self.readJson('tatabot/helper/key_people_variations.json')
             person_keys = self.readJson('tatabot/helper/syn2.json')
             blacklist_keywords = self.readJson("tatabot/helper/blacklist_keywords.json")
+            research_keys = self.readJson('tatabot/helper/research_spell_keys.json')
 
-            for attr_var in [swot_keys, finance_keys, ict_keys, people_keys, overview_keys, recnt_dev_keys, person_keys, blacklist_keywords]:
+            for attr_var in [swot_keys, finance_keys, ict_keys, people_keys, overview_keys, recnt_dev_keys, person_keys, blacklist_keywords,research_keys]:
                 attr_list.extend(list(itertools.chain.from_iterable(attr_var.values())))
 
             mannual_blacklist = ["about","report","budget","interest area"]

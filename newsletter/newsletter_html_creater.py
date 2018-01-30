@@ -11,8 +11,17 @@ import gearman
 
 class HtmlCreater(object):
     def __init__(self):
+        print ("HtmlCreater working ")
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        self.server_path = 'http://'+str(self.config["serverip"])+":"+ str(self.config["serverport"])+"/"
+        
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
-        self.gm_worker.register_task("newsletter_worker", self.sendmail)
+        self.gm_worker.register_task("newsletter_html_worker", self.sendmail)        
+        # self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        # self.gm_worker.register_task(str(self.worker_names["newsletter_worker"]), self.sendmail )
 
     def getDataFromJson(self, data):
         json_data = {}
@@ -20,16 +29,23 @@ class HtmlCreater(object):
         for each_value in data.values():
             data["company_data"] = each_value["news"]
             data["company_name"] = each_value["company_name"]
-
+            data["company_id"] = each_value.get("company_id","")
+            data["intent_chart_path"]=""
+            if data["company_id"] :                
+                intent_chart_path = "docs/All/"+data["company_id"]+"/intent_chart.png"
+                if os.path.exists("web/"+ intent_chart_path):
+                    data["intent_chart_path"] = self.server_path + intent_chart_path
+                    
         for key in data["company_data"].keys():
             if key in json_data:
-                json_data[key].extend([{"news":data["company_data"][key], "news_related_to":data["company_name"]}])
+                json_data[key].extend([{"news":data["company_data"][key], "news_related_to":data["company_name"],"intent_chart_path":data["intent_chart_path"]}])
             else:
-                json_data[key] = [{"news":data["company_data"][key], "news_related_to":data["company_name"]}]
+                json_data[key] = [{"news":data["company_data"][key], "news_related_to":data["company_name"],"intent_chart_path":data["intent_chart_path"]}]
         # data.append(json_data)
         return json_data
 
     def createHtml(self, data):
+
         json_data = self.getDataFromJson(data)
 
         add_category = """
@@ -177,20 +193,33 @@ class HtmlCreater(object):
         """
         html_mid = ""
         list_count = 0
+        intent_charts_list = list()
         for each_key in set(json_data.keys()):
             link_flag = False
             # import pdb; pdb.set_trace()
             print each_key
             print json_data[each_key],"\n\n"
+            intent_image_html = list()
             html_mid = html_mid + add_category.format(str(each_key))
             for each_value in json_data[each_key]:
-                value = re.search(r"(.*)\s?\|?(Source :)\s?(.*)",each_value["news"][0]).group(1)
-                link = re.search(r"(.*)\s?\|?(Source :)\s?(.*)",each_value["news"][0]).group(3)
+                value = re.search(r"(.*)\s?\|?(source\s?:)\s?(.*)",each_value["news"][0]).group(1)
+                link = re.search(r"(.*)\s?\|?(source\s?:)\s?(.*)",each_value["news"][0]).group(3)
                 image_link = "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
                 html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8'), link,3)
                 list_count += 1
-                if list_count == 5 : link_flag = True
-            if link_flag : html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot" >ASMI</a></p>'
+                if list_count == 5 : link_flag = True               
+                intent_chart = each_value.get('intent_chart_path','')
+                if intent_chart and intent_chart not in intent_charts_list :
+                    intent_image_html.append(intent_chart)
+                    intent_charts_list.append(intent_chart)
+            if intent_image_html :
+                html_mid = html_mid + '<p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;display:none"><u></u>&nbsp;<u></u></span></p><div align="center">'
+                for intent_image in intent_image_html:
+                    html_mid = html_mid + '<img src="'+intent_image.encode('utf-8')+'" alt="" style="width:400px">'
+                    
+                html_mid = html_mid + '</div >'
+            if link_flag : html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?company_id=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
+        if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?company_id=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
         # html_mid = html_mid + html_temp
 
                 # html_mid = html_mid + add_contents_for_category.format(str(each[each_key][0]))
@@ -205,12 +234,15 @@ class HtmlCreater(object):
             fromaddr = "nikita@lightinfosys.com"
             toaddr = ""
 
-            news_data = json.load(gearman_data.data)
+            news_data = json.loads(gearman_data.data)
             for email_id, company_id in news_data.items():
                 toaddr = email_id
 
                 html = self.createHtml(company_id)
-                # toaddr = "nikita@lightinfosys.com"
+                # Html_file= open("newsletter/"+company_id.get('company_id',"unknown")+".html","w")
+                # Html_file.write(html)
+                # Html_file.close()
+                toaddr = "nisha@lightinfosys.com"
                 msg = MIMEMultipart()
                 msg['From'] = fromaddr
                 msg['To'] = toaddr

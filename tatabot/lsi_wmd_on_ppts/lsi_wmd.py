@@ -30,7 +30,7 @@ from socketIO_client import SocketIO
 
 class Model(object):
     def __init__(self):
-        with open("../worker_name.config","r") as config_file:
+        with open("./tatabot/worker_name.config","r") as config_file:
             self.worker_name_config = json.load(config_file)
         self.first_init = 0
         self.wnl = WordNetLemmatizer()
@@ -74,7 +74,7 @@ class Helper(object):
     def read_dataset(self, file_name, dont_touch_wmd=False):
         print "FILE_NAME : ",file_name
         dataset = []
-        with open(file_name) as o_f:
+        with open("./tatabot/lsi_wmd_on_ppts/" + file_name) as o_f:
             data_pkl = dill.load(o_f)
             for d_i, dd_p in enumerate(data_pkl):
                 dataset_tmp = []
@@ -113,32 +113,32 @@ class LsiWmd(Helper, Model):
         
     def lcomp_train(self):
         self.all_trained_data = {}
-        self.companies_list = json.load(open("companies_list_" + self.build_date + ".json"))
+        self.companies_list = json.load(open("./tatabot/lsi_wmd_on_ppts/companies_list_" + self.build_date + ".json"))
         self.companies = [comp_data["companies"] for comp_data in self.companies_list]
-        files_stack = [comp_data["corpus"] for comp_data in self.companies_list if os.path.exists(comp_data["corpus"])]
-        if os.path.exists("all_trained_data_" + self.build_date + ".pkl"):
-            self.all_trained_data = dill.load(open("all_trained_data_" + self.build_date + ".pkl"))
+        files_stack = [comp_data["corpus"] for comp_data in self.companies_list if os.path.exists("./tatabot/lsi_wmd_on_ppts/" + comp_data["corpus"])]
+        if os.path.exists("./tatabot/lsi_wmd_on_ppts/all_trained_data_" + self.build_date + ".pkl"):
+            self.all_trained_data = dill.load(open("./tatabot/lsi_wmd_on_ppts/all_trained_data_" + self.build_date + ".pkl"))
         else:
             for file_name in files_stack:
                 tmp = self.load_data_set(file_name)
                 if tmp:
                     self.all_trained_data[file_name] = tmp
-            dill.dump(self.all_trained_data, open("all_trained_data_" + self.build_date + ".pkl", "w"))
+            dill.dump(self.all_trained_data, open("./tatabot/lsi_wmd_on_ppts/all_trained_data_" + self.build_date + ".pkl", "w"))
            
     def lprod_train(self):
         # import pdb; pdb.set_trace()
         self.all_trained_prod = {}
-        self.products_list = json.load(open("products_list_" + self.build_date + ".json"))
+        self.products_list = json.load(open("./tatabot/lsi_wmd_on_ppts/products_list_" + self.build_date + ".json"))
         self.products = [comp_data["products"] for comp_data in self.products_list]
-        files_stack = [comp_data["corpus"] for comp_data in self.products_list if os.path.exists(comp_data["corpus"])]
-        if os.path.exists("all_trained_prod_" + self.build_date + ".pkl"):
-            self.all_trained_prod = dill.load(open("all_trained_prod_" + self.build_date + ".pkl"))
+        files_stack = [comp_data["corpus"] for comp_data in self.products_list if os.path.exists("./tatabot/lsi_wmd_on_ppts/" + comp_data["corpus"])]
+        if os.path.exists("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date + ".pkl"):
+            self.all_trained_prod = dill.load(open("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date + ".pkl"))
         else:
             for file_name in files_stack:
                 tmp = self.load_data_set(file_name)
                 if tmp:
                     self.all_trained_prod[file_name] = tmp
-            dill.dump(self.all_trained_prod, open("all_trained_prod_" + self.build_date + ".pkl", "w"))
+            dill.dump(self.all_trained_prod, open("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date + ".pkl", "w"))
 
     def load_data_set(self, file_name):
         train_data = {}
@@ -159,7 +159,7 @@ class LsiWmd(Helper, Model):
         return train_data
 
     def load_w2v(self):
-        model = dill.load(open("word2vec_model100000.pkl"))
+        model = dill.load(open("./tatabot/lsi_wmd_on_ppts/word2vec_model100000.pkl"))
         self.word2vec_data = model
         return model
 
@@ -364,7 +364,7 @@ class LsiWmd(Helper, Model):
     def find_answer_cols(self, query, company, matched_companies, ngrams,comp_flag):
         newmatched_companies = []
         final_res = []
-        file_to_open = "content_tags_synnonyms.json" if comp_flag else "product_tags_synnonyms.json"
+        file_to_open = "./tatabot/lsi_wmd_on_ppts/content_tags_synnonyms.json" if comp_flag else "./tatabot/lsi_wmd_on_ppts/product_tags_synnonyms.json"
         with open(file_to_open) as rf:
             content_tags = json.load(rf)
         found_transaction = []

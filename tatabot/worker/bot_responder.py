@@ -105,7 +105,7 @@ class BotResponder(object):
 				if not response_text == "DONT_SEND_TO_DECIDER":
 					query_details["response_text"] = response_text
 					query_details["classifier"] = tab_name
-					if query_details["classifier"] == "recent_development":
+					if response_text and query_details["classifier"] == "recent_development":
 						redis_data, query_details = self.common_scripts.askNewsletterSub(redis_data, query_details, query_details["user_id"])
 					# print json.dumps(query_details, indent=4)
 					print "Response: ", response_text

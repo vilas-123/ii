@@ -1,24 +1,23 @@
 # -*- coding: utf-8 -*-
 import email
 import imaplib
-import smtplib
-from datetime import datetime
-import yagmail
+# import smtplib
+import datetime
+# import yagmail
 import re,os
 import gearman
 import json
 import traceback
-from unidecode import unidecode
-import requests
-import urllib2
+# from unidecode import unidecode
+# import requests
+# import urllib2
 import traceback, base64
 from bs4 import BeautifulSoup
 from copy import deepcopy
-from email.MIMEMultipart import MIMEMultipart
-from email.MIMEText import MIMEText
-from email.MIMEImage import MIMEImage
-from bs4 import BeautifulSoup
-from email.parser import Parser
+# from email.MIMEMultipart import MIMEMultipart
+# from email.MIMEText import MIMEText
+# from email.MIMEImage import MIMEImage
+# from email.parser import Parser
 
 class AutoRespondToEmail():
     def __init__(self):
@@ -32,15 +31,18 @@ class AutoRespondToEmail():
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
 
 
-
-    def getCategorisedNews(self, html, email_date):
+    def getCategorisedNews(self, html, email_date, last_date):
         print "in getCategorisedNews"
-        # import pdb;pdb.set_trace()
         soup = BeautifulSoup(html,"lxml")
         data = soup.find_all('div',{"align":'center'})
         data = data[3:]
         data = data[:-1]
         output = {}
+        category = ""
+        if os.path.exists('newsletter_mails/'+ last_date + '.json'):
+            with open('newsletter_mails/' + last_date + '.json', 'r') as f:
+                output = json.load(f)
+            os.remove("./newsletter_mails/"+ last_date + ".json")
 
         for item in data:
             table = item.find('table')
@@ -97,32 +99,60 @@ class AutoRespondToEmail():
         mail_ids = data[0]
 
         id_list = mail_ids.split()
-        first_email_id = int(id_list[0])
+        first_email_id = 9022
         latest_email_id = int(id_list[-1])
+        if os.path.exists("./newsletter_mails"):
+            mail_list = os.listdir("./newsletter_mails")
+            if mail_list:
+                first_email_id = mail_list[0]
+                first_email_id = re.sub(".json", "", first_email_id)
+                first_email_id = int(first_email_id.split("_")[-1])
 
-        for i in range(latest_email_id, first_email_id, -1):
+        for i in range(first_email_id ,latest_email_id + 1):
             typ, data = self.server.fetch(i, '(RFC822)' )
             email_data = data[0][1]
             break_flag = False
             msg_html = ""
             msg_text = ""
+            print "----------------------", i
             for response_part in data:
                 if isinstance(response_part, tuple):
                     email_message = email.message_from_string(response_part[1])
-                    email_subject = email_message['subject']
                     email_from = email_message['from']
-                    email_date = email_message['date'].lower().split(" ")
-                    check_date_str = "_" + email_date[1] + "_" + email_date[2]
-                    email_date = email_date[:-1]
-                    email_date = " ".join(email_date)
+                    if email_from not in ['marketing.insights <marketing.insights@tatacommunications.com>'] :
+                        continue
+
+                    email_date = email_message['date'].split(" ")
+                    email_date = " ".join(email_date[:-1])
+                    email_date = re.sub(r'[^\w\:]+', ' ', email_date)
+                    email_date = re.sub(r'\s+', ' ', email_date).strip()
+                    check_date_str = datetime.datetime.strptime(email_date, "%a %d %b %Y %H:%M:%S")
+
                     mail_list = []
+                    last_date = ""
+                    check_last_date_str = ""
                     if os.path.exists("./newsletter_mails"):
                         mail_list = os.listdir("./newsletter_mails")
-                        mail_list = [os.remove("./newsletter_mails/"+i) for i in mail_list]
+                        if mail_list:
+                            last_date = mail_list[0]
+                            last_date = re.sub(".json", "", last_date)
+                            # last_date = last_date.replace('_', " ")
+                            check_last_date_str = datetime.datetime.strptime(" ".join(last_date.split("_")[:-1]), "%a %d %b %Y %H:%M:%S")
+                    print "last date: ", last_date
+
+                    if check_last_date_str and check_date_str <= check_last_date_str:
+                        continue
+                    elif not last_date:
+                        last_date = email_date
+
+                    email_subject = email_message['subject']
+                    #email_from = email_message['from']
+                    # if os.path.exists("./newsletter_mails"):
+                    #     mail_list = os.listdir("./newsletter_mails")
+                        #mail_list = [os.remove("./newsletter_mails/"+i) for i in mail_list]
                         # mail_list = ["_" + i[1] + "_" + i[2] for i in mail_list]
                         # print json.dumps(mail_list, indent = 4)
-                    print "check date >>>>>",check_date_str
-                    if "TopX - Daily Newsletter" in email_subject and check_date_str not in mail_list:
+                    if "TopX - Daily Newsletter" in email_subject:
                     # if "TopX - Daily Newsletter - 29th Dec.'17" in email_subject:
 
                         print "Voila !!! got the mail "
@@ -130,9 +160,10 @@ class AutoRespondToEmail():
                         print 'Subject : ' + email_subject + '\n'
                         email_date = re.sub(r'[^\w\:]+', ' ', email_date)
                         email_date = re.sub(r'\s+', ' ', email_date)
-                        email_date = email_date.replace(' ', "_")
+                        email_date = email_date.replace(' ', "_") + "_" + str(i)
+                        last_date = last_date.replace(" ", "_")
                         print 'Date : ' + email_date + '\n'
-                        # raw_input("---")
+                        print 'Last Date : ' + last_date + '\n'
                         body_parts = {}
                         body = ""
 
@@ -159,7 +190,7 @@ class AutoRespondToEmail():
                                             msg_html = base64.urlsafe_b64decode(msg_instance.get_payload())
                                         elif msg_instance['Content-Transfer-Encoding'] == "quoted-printable":
                                             msg_html = msg_instance.get_payload(decode=1)
-                                        self.getCategorisedNews(msg_html, email_date)
+                                        self.getCategorisedNews(msg_html, email_date, last_date)
                                     if msg_instance.get_content_type() == 'text/plain':
                                         msg_text = base64.urlsafe_b64decode(msg_instance.get_payload())
 
@@ -169,10 +200,10 @@ class AutoRespondToEmail():
                         # print "msg_html", msg_html
                         print "*"*30
 
-                        break_flag = True
-                        break
-            if break_flag:
-                break
+                        #break_flag = True
+                        #break
+            #if break_flag:
+                #break
             # if break_flag:
             #     # temp_body_parts = deepcopy(body_parts)
             #     # if 'multipart/alternative' in temp_body_parts:
@@ -214,11 +245,9 @@ class AutoRespondToEmail():
         self.server.close()
         self.server.logout()
 
-
-
 if __name__ == '__main__':
     obj = AutoRespondToEmail()
-    obj.respondToEmail()
+    # obj.extractFromEmail()
 
     # with open('current_html.txt','r') as f:
     #     html = f.read()

@@ -111,7 +111,7 @@ class Helper(object):
                 if values:
                     if head not in temp_news: temp_news[head] = []
                     temp_news[head].extend(values)
-            news[comp_id] = {"news":temp_news,"company_name":comp_names[comp_id]}
+            news[comp_id] = {"news":temp_news,"company_name":comp_names[comp_id],"company_id":comp_id}
             self.mongoAccmltr(comp_id,str_news)
             
         indexs = sorted(indexs,reverse = True)

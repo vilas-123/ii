@@ -130,7 +130,8 @@ class ClassifierQueryPerson(object):
                             tmpstr = ""
             if tmpstr:
                 return_value.append(tmpstr.strip().lower())
-            if remove_person_flag and any(map(lambda x: bool(re.search(r'\b'+ to_check_comp.lower().strip() +r'\b', x.lower().strip())), company_name)):
+
+            if (remove_person_flag and any(map(lambda x: bool(re.search(r'\b'+ to_check_comp.lower().strip() +r'\b', x.lower().strip())), company_name))) or set(return_value).intersection(company_name):
                 return_value = []
 
         except Exception as e:

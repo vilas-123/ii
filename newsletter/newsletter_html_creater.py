@@ -20,34 +20,31 @@ class HtmlCreater(object):
         
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("newsletter_html_worker", self.sendmail)        
-        # self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        # self.gm_worker.register_task(str(self.worker_names["newsletter_worker"]), self.sendmail )
 
+    def intentPath(self,e_n):
+        intent_path = ""
+        if e_n["company_id"] :                
+                intent_chart_path = "docs/All/"+e_n["company_id"]+"/intent_chart.png"
+                if os.path.exists("web/"+ intent_chart_path):
+                     intent_path = self.server_path + intent_chart_path
+        return intent_path
+            
+    
     def getDataFromJson(self, data):
         json_data = {}
-
-        for each_value in data.values():
-            data["company_data"] = each_value["news"]
-            data["company_name"] = each_value["company_name"]
-            data["company_id"] = each_value.get("company_id","")
-            data["intent_chart_path"]=""
-            if data["company_id"] :                
-                intent_chart_path = "docs/All/"+data["company_id"]+"/intent_chart.png"
-                if os.path.exists("web/"+ intent_chart_path):
-                    data["intent_chart_path"] = self.server_path + intent_chart_path
-                    
-        for key in data["company_data"].keys():
-            if key in json_data:
-                json_data[key].extend([{"news":data["company_data"][key], "news_related_to":data["company_name"],"intent_chart_path":data["intent_chart_path"]}])
-            else:
-                json_data[key] = [{"news":data["company_data"][key], "news_related_to":data["company_name"],"intent_chart_path":data["intent_chart_path"]}]
-        # data.append(json_data)
-        return json_data
+        news_json = {}
+    
+        for each_dict in data:
+            for key, value in each_dict["news"].items():
+                temp = map(lambda x:{"news":x, "news_related_to":each_dict["company_name"],"intent_chart_path":self.intentPath(each_dict)}, filter(None,value))
+                if key in news_json:
+                    news_json[key].extend(temp)
+                else:
+                    news_json[key] = temp
+        return news_json
 
     def createHtml(self, data):
-
         json_data = self.getDataFromJson(data)
-
         add_category = """
         <div align="center">
         <table class="m_1204201370749609083MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="750" style="width:562.5pt;background:white">
@@ -194,16 +191,14 @@ class HtmlCreater(object):
         html_mid = ""
         list_count = 0
         intent_charts_list = list()
-        for each_key in set(json_data.keys()):
+    
+        for each_key in json_data.keys():
             link_flag = False
-            # import pdb; pdb.set_trace()
-            print each_key
-            print json_data[each_key],"\n\n"
-            intent_image_html = list()
+            intent_image_html = []
             html_mid = html_mid + add_category.format(str(each_key))
             for each_value in json_data[each_key]:
-                value = re.search(r"(.*)\s?\|?(source\s?:)\s?(.*)",each_value["news"][0]).group(1)
-                link = re.search(r"(.*)\s?\|?(source\s?:)\s?(.*)",each_value["news"][0]).group(3)
+                value = re.search(r"(.*)\s?\|?(source\s?:)\s?(.*)",each_value["news"]).group(1)
+                link = re.search(r"(.*)\s?\|?(source\s?:)\s?(.*)",each_value["news"]).group(3)
                 image_link = "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
                 html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8'), link,3)
                 list_count += 1
@@ -220,52 +215,37 @@ class HtmlCreater(object):
                 html_mid = html_mid + '</div >'
             if link_flag : html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?company_id=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
         if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?company_id=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
-        # html_mid = html_mid + html_temp
-
-                # html_mid = html_mid + add_contents_for_category.format(str(each[each_key][0]))
-            # print html_mid
-            # html_mid_str = "".join( html_mid)
-            # print html_mid_str
         html = html_head + html_mid + html_end
         return html
 
     def sendmail(self, gearman_job, gearman_data):
         try:
-            fromaddr = "nikita@lightinfosys.com"
+            fromaddr = "vishwvir@lightinfosys.com"
             toaddr = ""
 
             news_data = json.loads(gearman_data.data)
             for email_id, company_id in news_data.items():
                 toaddr = email_id
-
                 html = self.createHtml(company_id)
-                # Html_file= open("newsletter/"+company_id.get('company_id',"unknown")+".html","w")
-                # Html_file.write(html)
-                # Html_file.close()
-                toaddr = "nisha@lightinfosys.com"
                 msg = MIMEMultipart()
                 msg['From'] = fromaddr
                 msg['To'] = toaddr
                 msg['Subject'] = "NEWSLETTER MAIL"
-                # msg.attach(MIMEText(body, 'plain'))
                 msg.attach(MIMEText(html, 'html'))
-
                 server = smtplib.SMTP_SSL('smtp.googlemail.com', 465)
-                server.login(fromaddr, "nikita@123")
+                server.login(fromaddr, "2@Inception8*")
                 text = msg.as_string()
+                print "Notifing to : ",toaddr
                 if toaddr:
                     server.sendmail(fromaddr, toaddr, text)
                 else:
-                    server.sendmail(fromaddr, "nikita@lightinfosys.com", text)
-
+                    server.sendmail(fromaddr, "vishwvir@lightinfosys.com", text)
                 server.quit()
-
         except Exception as e :
             print "inside newsletter_worker", e
 
         return json.dumps({})
 
-# obj = HtmlCreater().sendmail()
 if __name__ == '__main__':
     newsletter_obj = HtmlCreater()
     newsletter_obj.gm_worker.work()

@@ -293,7 +293,7 @@ class RecentDevSender(object):
             print traceback.format_exc()
         for item in newsdata:
             item = item.strip().lower()
-            item = re.sub("\s+", "", item)
+            item = re.sub("\s+", " ", item)
             item_date = self.extract_date(item)
             try:
                 if item_date and curr_date and (curr_date - item_date).days <=7: s_news.append(item)
@@ -369,7 +369,7 @@ class RecentDevSender(object):
         newsdata = [re.sub(r"@company@.*", "", i) for i in newsdata]
         dates = []
         for item in newsdata:
-            item = re.sub("\s+", "", item)
+            item = re.sub("\s+", " ", item)
             # date = ""
             # date = re.search(r"\((\d{1,2}\/\d{1,2}\/\d{4})\)", item)
             # if date:

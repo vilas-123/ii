@@ -122,7 +122,30 @@ function clearHtml() {
     $("#product_crisil").find("a").css("cursor", "default");
     $("#product_crisil").find(".like-btn").hide();
   }
+  function urlify(text, channel) {
 
+
+    //console.log("\n urlify text = ",text);
+    var urlRegex = /(https?:\/\/[^<\s]+)/g;
+    if ( text.indexOf("<img src=") !== -1){
+        return text;
+    }else{
+        return text.replace(urlRegex, function(url) {
+            if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
+            }else if (url.indexOf("get the Report") !== -1) {
+                return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
+            }
+            else if (channel && channel == "light") {
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
+            }
+            else {
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+            }
+
+        });
+    }
+  }
 
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
@@ -843,30 +866,6 @@ $(window).on('click', function(){
     //}, 350);
   }
 
-  function urlify(text, channel) {
-
-
-  //console.log("\n urlify text = ",text);
-  var urlRegex = /(https?:\/\/[^<\s]+)/g;
-  if ( text.indexOf("<img src=") !== -1){
-      return text;
-  }else{
-      return text.replace(urlRegex, function(url) {
-          if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
-              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
-          }else if (url.indexOf("get the Report") !== -1) {
-              return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
-          }
-          else if (channel && channel == "light") {
-              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
-          }
-          else {
-              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
-          }
-
-      });
-  }
-}
 
 
 

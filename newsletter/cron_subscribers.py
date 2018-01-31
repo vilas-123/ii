@@ -96,12 +96,16 @@ class NLNotifier(Helper):
             day_str =  calendar.day_name[datetime.utcnow().weekday()].lower()
             b_time,p_time = datetime.utcnow().strftime("%H:%M"),str(int(datetime.utcnow().strftime("%H"))+3)+str(datetime.utcnow().strftime(":%M"))
             print b_time, "---------", p_time,day_str
-            subscribers = list(self.source_db["newsletter_user_subscription"].aggregate([{'$match':{'$and':[{'day':{'$in': [day_str,""]}},{ 'time': { '$gte':b_time,"$lt":p_time }}]}}]))
+            tmp_subs = list(self.source_db["tata_user_details"].aggregate([{'$match':{'$and':[{'newsletter_data.utc_day':{'$in': [day_str,""]}},{ 'newsletter_data.utc_time': { '$gte':b_time,"$lt":p_time }}]}}]))
+            subscribers = filter(None,map(lambda subs: dict([("email_id",subs["emailId"])] + subs["newsletter_data"].items()) if "newsletter_data" in subs and "emailId" in subs else {} ,tmp_subs))
         except Exception as e:
             print "EXCEPTION IN SUBSCRIBERS : ",e
         return subscribers
     
     def recentMerchant(self,comp_subs,subs_comp):
+        self.checkLoginObj()
+        print "Subscribers have been notifying :\n", json.dumps(subs_comp.keys(),indent = 4)
+
         for comp_id,comp_dict in comp_subs.items():
             timestamp = time.time()
             data_to_send = {
@@ -116,14 +120,16 @@ class NLNotifier(Helper):
                             "socket_id":"socket_id"+"123",
                             "ppt_flag": True
                         }
-            print json.dumps(data_to_send,indent = 4)
+            print "Request sent for :\n",json.dumps(comp_dict["company_data"],indent = 2)
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
     
     def tie_up(self,comp_id,comp_dict,subscribers):
         subs = filter(None,map(lambda subscriber: subscriber["email_id"] if "subscribed_company_ids" in subscriber and comp_id in subscriber["subscribed_company_ids"] else "",subscribers))
+        subs_time = dict(filter(None,map(lambda subscriber: (subscriber["email_id"],subscriber["utc_time"]) if "utc_time" in subscriber else (),subscribers)))
         response = {
             "subscribers": subs,
-            "company_data": comp_dict 
+            "company_data": comp_dict,
+            "subscribers_time":subs_time
         }
         return response
     

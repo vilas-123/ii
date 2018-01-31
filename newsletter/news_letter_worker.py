@@ -54,7 +54,7 @@ class Helper(object):
     def mongoTrustee(self,company_id):
         records = {}
         try:
-            source_collection = self.source_db["tata_newsletter"]
+            source_collection = self.source_db["tata_companies_newsletter"]
             records = source_collection.find_one({"company_id": company_id})
             if records and "company_data" in records:
                 records =  records["company_data"]
@@ -76,8 +76,10 @@ class Helper(object):
         try:
             source_collection = self.source_db["tata_subscribers_newsletter"]
             source_collection.update({"subs_email" : subs_email}, dataToMongo, upsert = True)
+            print "News updated for :",subs_email
         except Exception as e:
             print "Error in mongoAccmltr :", traceback.format_exc()
+        
         
     
     def grpSubs(self,comp_subs):
@@ -93,7 +95,8 @@ class Helper(object):
         redis_data = dict(map(lambda c_id: (c_id,self.redisTrustee(c_id)),redis_keys))
         comp_subs = dict(map(lambda (c_id,c_data):(c_id,c_data["subscribers"]) if c_data else (c_id,[]),redis_data.items()))
         subs_comp = self.grpSubs(comp_subs)
-        subs_time = reduce(lambda y,x : dict(y.items()+x.items()),filter(None,map(lambda (c_id,c_data): c_data["subscribers_time"] if "subscribers_time" in c_data else {}, redis_data.items())))
+        tsubs_time = filter(None,map(lambda (c_id,c_data): c_data["subscribers_time"] if "subscribers_time" in c_data else {}, redis_data.items()))
+        subs_time = reduce(lambda y,x : dict(y.items()+x.items()),tsubs_time) if tsubs_time else {}
         status = {"comp_calls":len(redis_keys),"comp_names":redis_keys}
         # self.saveStatus(status)
         return redis_keys,comp_subs,subs_comp,subs_time,status
@@ -146,6 +149,7 @@ class NLNotifier(Helper):
         comp_name = comp_news["company_data"][0]["company_name"]
         print "-----CALL RECEIVED FOR -------",comp_name
         print "-----ALL SUBSCRIBERS----------",subscribers
+        print "-----NEWS---------------------",json.dumps(news,indent = 4)
         notified = False
         for subs_email in subscribers:
             dataToMongo = {}

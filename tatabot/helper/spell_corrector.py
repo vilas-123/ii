@@ -5,7 +5,7 @@ from enchant.checker import SpellChecker
 import gearman
 import string
 import json
-
+import re
 
 class SpellCorrector():
 
@@ -52,15 +52,16 @@ class SpellCorrector():
 
     def master(self,query,company_name,person_name):
         print "---inside spell master with --query--", query,"--comp_nane--", company_name,"--prsn_nane--", person_name
-        bing_query =""
-        query = str(query).replace("'s","").lower()
+        bing_query = ""
+        # query = str(query).replace("'s","").lower()
         try:
-            query = query.translate(None, string.punctuation).lower().strip()
+            # query = query.translate(None, string.punctuation).lower().strip()
+            query = re.sub("\s+", " ",re.sub("[^A-Za-z0-9&\s]", " ",re.sub("\'s", " ", query))).strip()
             bing_request = self.gm_client.submit_job("target_being_spell_check",json.dumps({"query":query}), poll_timeout = 2)
             if bing_request.state == "COMPLETE" : bing_query = bing_request.result
             if not bing_query:
-
-                word_list = word_tokenize(query)
+                # word_list = word_tokenize(query)
+                word_list = query.split()
                 word_list = map(lambda word : self.normalizer_keys[word] if word in self.normalizer_keys and self.normalizer_keys[word] else word, word_list)
                 query = " ".join(word_list)
                 self.identifier.set_text(query)

@@ -226,6 +226,8 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 
         matched_company_dict = self.modifyMatchedDict(matched_company_dict, query)
         print "Resolved Company ==>", matched_company_dict
+        matched_company_dict = {k: map(lambda x:self.cleaner_obj.synonymsMatch(x,True),v) for k,v in matched_company_dict.items()}
+        # print "Resolved Company ==>", matched_company_dict
         if channel == "ui":
             return list(itertools.chain.from_iterable(matched_company_dict.values()))
         else:

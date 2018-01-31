@@ -736,8 +736,13 @@ app.get('/platform', ensureAuthenticated, function(req,res){
         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
     }
       if (req.session.username && req.session.type ) {
+        if (req.session.type == "anayst") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
+        } else if (req.session.type == "normal"){
+          res.redirect("/bot");
+        }
+
       }
 
 });
@@ -759,8 +764,13 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
       }
 
       if (req.session.username && req.session.type) {
+        if (req.session.type == "normal") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('bot', {message: ''});
+        } else if(req.session.type == "analyst"){
+            res.redirect("/platform");
+        }
+
       }
 
 
@@ -2424,7 +2434,7 @@ socket.on("connected", function(data) {
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-            // setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+            setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 
@@ -2513,6 +2523,7 @@ function sendRandomNot(id){
         final_obj['notification'] = "Hi! I see that you have a meeting coming up at 05:30 PM on 27-September with Rediff.com India. Would you like some information on the same?";
         final_obj['heading'] = "Rediff.com India";
         final_obj['flag'] = 'N';
+        final_obj['image_url'] = 'http://52.163.227.28:7054/images/bot/icon1.png';
         final_list.push(final_obj);
       }
   emitToDevice(id, {"notification_data":final_list}, "device_notifications");

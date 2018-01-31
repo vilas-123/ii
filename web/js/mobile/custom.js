@@ -142,7 +142,56 @@ $(document).ready(function() {
         $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');        
       }
       
-    });    
+    });
+ //bot city radio buttons
+                $(document).on('change','.radio-option', function(){
+                  var flag = false;
+                  var cls = $(this).attr("name");
+
+                  $(".message-wrapper.them:last").find(".radio-option").each(function(){
+
+                        if($(this).is(':checked')){
+                          flag = true;
+                      } else {
+
+                          if (cls == $(this).attr("name")) {
+                                flag = true;
+                          } else {
+                              flag = false;
+                          }
+
+                        }
+                  });
+
+                  if(flag){
+                    $(this).parents('.radio_container').find('.submit').removeAttr('disabled');
+                  }
+                });
+
+                $(document).on('click','.submit',function(){
+                  var data = [];
+                  var date = new Date();
+                  var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+                  date = new Date(timestamp);
+                  var time_stamp = date.getTime();
+                  time_stamp = time_stamp /1000;
+
+                  var dataTosSend = {'query': '', 'timestamp': time_stamp, 'channel':'ui', "remote_ip":"localhost"};
+
+                  $(this).parent('.radio_container').find('input[type=radio]:checked').each(function(){
+                    var radioName = $(this).attr('name');
+                    var radioVal =  $(this).val();
+                    data.push({"name":radioName, "val": radioVal});
+
+                  });
+                  if(checkObject(data)){
+                    dataTosSend['radio_options']= data;
+                     socket.emit('message_bot',dataTosSend);
+                     $(this).attr("disabled", "disabled");
+                     resetRadio();
+                  }
+
+                });	    
 
 
   // replace cloud images respective to time(on day/night)

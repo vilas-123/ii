@@ -8,8 +8,9 @@ var title_page = '';
 var title_header = '';
 var button_list = false;
 var bot_id_name = "";
-var show_comp_name = ""
-var show_person_name = ""
+var show_comp_name = "";
+var show_person_name = "";
+var show_product_name = "";
 var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><img src="images/bot/icon1.png"></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
@@ -111,14 +112,24 @@ function clearHtml() {
     $('.keyPeople_wrapper').hide();
     $('#helping_content').hide();
 
-
+    //added for research tab
+    flag_source = false;
+    source_type = {"shareholding_pattern":"", "plant_locations":""};
+    $('#accordion').hide();
+    $('#research_tab_data').html("");
+    $("#product_crisil").find("a").attr("data-toggle", "");
+    $("#product_crisil").find(".panel-collapse").removeClass("in");
+    $("#product_crisil").find("a").css("cursor", "default");
+    $("#product_crisil").find(".like-btn").hide();
   }
+
+  
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
         console.log("tab_data", tab_data);
         var source_links = "Source Link(s): ";
         for (var link_index in tab_data.source_link){
-            var source_number = parseInt(link_index)+1;
+
             var slink = (tab_data.source_link)[link_index];
 
             if (!(slink.indexOf("http://") !==-1 || slink.indexOf("https://") !==-1)) {
@@ -126,9 +137,15 @@ function clearHtml() {
                 if (slink.indexOf("www.") ==-1) {
                     prefix+= "www."
                 }
-                slink = prefix+slink;
+                if (slink) {
+                    slink = prefix+slink;
+                }
+
             }
-            source_links += '<a href="' +slink+ '" target="_blank"> source'+ source_number +'</a>&nbsp;&nbsp;&nbsp;';
+            if (slink) {
+                var source_number = parseInt(link_index)+1;
+                source_links += '<a href="' +slink+ '" target="_blank"> source'+ source_number +'</a>&nbsp;&nbsp;&nbsp;';
+            }
         }
 
         $(".source_links").html(source_links);
@@ -291,9 +308,12 @@ function sharePointFeedback(feedback_val){
       $(this).prop("disabled",true);
       setTimeout(function(){
           $('.alert-success').fadeOut();
+          $('#source_url').val('');
+          $('#key_points').val('');
           $('#feedback_submit').prop("disabled",false);
+          $('#feedback_modal').modal('toggle');
           resetAttributes();
-      },200);
+      },500);
     }
 }
 
@@ -823,26 +843,30 @@ $(window).on('click', function(){
     //}, 350);
   }
 
-  function urlify(text) {
+  function urlify(text, channel) {
 
-    //console.log("\n urlify text = ",text);
-    var urlRegex = /(https?:\/\/[^\s]+)/g;
-    if ( text.indexOf("<img src=") !== -1){
-        return text;
-    }else{
-        return text.replace(urlRegex, function(url) {
-            if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
-                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
-            }else if (url.indexOf("get the Report") !== -1) {
-                return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
-            }
-            else {
-                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
-            }
 
-        });
-    }
+  //console.log("\n urlify text = ",text);
+  var urlRegex = /(https?:\/\/[^<\s]+)/g;
+  if ( text.indexOf("<img src=") !== -1){
+      return text;
+  }else{
+      return text.replace(urlRegex, function(url) {
+          if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
+              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
+          }else if (url.indexOf("get the Report") !== -1) {
+              return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
+          }
+          else if (channel && channel == "light") {
+              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
+          }
+          else {
+              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+          }
+
+      });
   }
+}
 
 
 
@@ -999,11 +1023,19 @@ $(window).on('click', function(){
                 if (received_obj.type && received_obj.type == "user") {
                     messenger.send(received_obj.answer_text);
                 } else {
-                    messenger.recieve(received_obj.answer_text);
+                    var channel;
+                    if (received_obj.channel) {
+                        channel = received_obj.channel;
+                    }
+                    messenger.recieve(urlify(received_obj.answer_text, channel));
                 }
 
             } else {
-                messenger.recieve(urlify(received_obj.response_text));
+                var channel;
+                if (received_obj.channel) {
+                    channel = received_obj.channel;
+                }
+                messenger.recieve(urlify(received_obj.response_text, channel));
             }
 
 
@@ -1228,6 +1260,7 @@ $(window).on('click', function(){
     if(redis_obj){
       var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
+    var product_name = redis_obj.product_name
     logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
@@ -1267,6 +1300,16 @@ $(window).on('click', function(){
 
     }
 
+    if (product_name !== show_product_name) {
+        show_product_name = product_name
+        $("#prdct_btn_out").remove();
+        if (product_name) {
+
+            $(".filter-wrap").append('<div class="btn-flat2" id="prdct_btn_out" ><span>'+product_name+'</span><span  id="product_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
+        }
+
+    }
+
     console.log("\n contexts_name_to_ui part over ");
     }
 
@@ -1297,6 +1340,9 @@ $(window).on('click', function(){
         clearHtml();
         show_comp_name = "";
         removeName(val, "company_name");
+        if ($("#prsn_btn_out").length){
+            $("#prsn_btn_out").remove();
+        }
         $('.logo_middle1 , .logo_left').html('');
 
   });
@@ -1306,6 +1352,15 @@ $(window).on('click', function(){
         $("#prsn_btn_out").remove();
         show_person_name = "";
         removeName(val, "person_name");
+        $('.logo_middle1 , .logo_left').html('');
+  });
+
+
+  $(document).on('click','#product_btn_inner', function(){
+        var val = $(this).attr('data-value');
+        $("#prdct_btn_out").remove();
+        show_product_name = "";
+        removeName(val, "product_name");
         $('.logo_middle1 , .logo_left').html('');
   });
 

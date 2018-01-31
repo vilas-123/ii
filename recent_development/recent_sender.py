@@ -19,7 +19,11 @@ from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
-
+import pandas as pd
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import os
 
 class RecentDevSender(object):
 
@@ -152,7 +156,9 @@ class RecentDevSender(object):
                     "req_obj_discover" : data_dict["req_obj_discover"],
                     "feedback_flag": feedback_flag,
                     "update_flag": update_flag
-                    }
+                    }                
+                
+                self.intentChart(recent_dev_ppt.get("intent_data_graph",{}),company_id,company_name)
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
             bot_data_dict = {"timestamp": data_dict["timestamp"],
@@ -214,6 +220,69 @@ class RecentDevSender(object):
 
         return json.dumps({})
     
+    def intentChart(self,data,company_id,company_name):
+        try:
+            print("Genrating Intent Chart image")
+            path = ""
+            if data:
+                img_path = "web/docs/All/"+company_id+"/intent_chart.png"
+                if not os.path.exists(os.path.dirname(img_path)):
+                    try:
+                        os.makedirs(os.path.dirname(img_path))
+                    except Exception as er:
+                        print "INTENT CHART : ",traceback.format_exc()
+                        
+                array_dict={}
+                for key, value_list in data.items():
+                    array_dict.update({key:{}})
+                    for value in value_list:                
+                        score = value.get('score',0)
+                        week =  value.get('week',"")
+                        if week :
+                            array_dict[key].update({week:score})
+                                            
+                if array_dict:
+                    df = pd.DataFrame(array_dict)
+                    df.fillna(0, inplace=True)
+                    df.sort_index(inplace=True)
+                    
+                    df_max = max(df.max().values.tolist())
+                    df_max += 40
+                    df_min = min(df.min().values.tolist())
+                    if df_min > 5: df_min -= 5
+                    
+                    columns = df.columns.values.tolist()
+                    weeks = df.index.values.tolist()
+                    weeks = sorted(weeks, key=lambda x: datetime.strptime(x, '%d %b %Y'))
+                    weeks.insert(0, "")
+                    
+                    if weeks and columns:
+                        # fig = plt.figure(figsize=(8,4))
+                        fig = plt.figure()
+                        ax = fig.add_subplot(111)
+                        for each in columns:
+                            scores = [df[each][index] for index in weeks[1:]]
+                            ax.plot(scores,linewidth=0.8,label="%s"%(each,),marker = '.', ms = 5, mfc = '#EB1717')    
+                            ax.set_xticklabels(weeks)
+                            ax.set_yticklabels([])
+                        
+                        ax.set_ylim([df_min,df_max])    
+                        ax.legend(loc='upper right',fontsize = 'x-small')
+                        ax.grid(color='grey', linestyle='-.')                
+                        ticklabels = ax.get_xticklabels() + ax.get_yticklabels()
+                        ticklines = ax.get_xticklines() + ax.get_yticklines()                
+                        for label in ticklabels: label.set_fontsize('x-small')
+                        for line in ticklines:line.set_linewidth(3);line.set_color('grey')                
+                        fig.suptitle('Weekly Intent Chart for '+ company_name.title())    
+                        fig.savefig(img_path, dpi=fig.dpi, bbox_inches='tight', pad_inches=0.5)
+                        path = img_path
+            
+            else :print("No data found for genrating Intent Chart image")        
+            print (path)
+        except Exception as er3:
+            print "NEWSLETTER INTENT CHART RELATED : ",traceback.format_exc()
+
+    
     def weeklyNews(self,newsdata):
         s_news = []
         newsdata = [i.strip().lower() for i in newsdata]
@@ -224,7 +293,7 @@ class RecentDevSender(object):
             print traceback.format_exc()
         for item in newsdata:
             item = item.strip().lower()
-            item = re.sub("\s+", "", item)
+            item = re.sub("\s+", " ", item)
             item_date = self.extract_date(item)
             try:
                 if item_date and curr_date and (curr_date - item_date).days <=7: s_news.append(item)
@@ -300,7 +369,7 @@ class RecentDevSender(object):
         newsdata = [re.sub(r"@company@.*", "", i) for i in newsdata]
         dates = []
         for item in newsdata:
-            item = re.sub("\s+", "", item)
+            item = re.sub("\s+", " ", item)
             # date = ""
             # date = re.search(r"\((\d{1,2}\/\d{1,2}\/\d{4})\)", item)
             # if date:

@@ -196,7 +196,7 @@ class TataChatClass(object):
                     query_id = redis_data["query_context_id"]
                     redis_data["classifier_user_query"] = user_query
                     company_options = redis_data["searched_company"]
-                    selected_company_id = redis_data["company_dict"][0]["id"]
+                    selected_company_id = redis_data["company_dict"][0]["id"] if redis_data["company_dict"] else ""
                     remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options)
                     current_comp = [i for i in company_options if i not in remaining_companies]
                     remaining_companies = current_comp + remaining_companies

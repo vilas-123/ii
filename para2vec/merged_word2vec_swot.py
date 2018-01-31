@@ -133,27 +133,31 @@ def create_doc_vecs(para_tokens_tree, glove_dict):
 
 def test(test_para_z, pvs_word_appeard, dataset):
     sorted_results_overall = []
-    sorted_results = []
-    para_tokens_tree, word_counter = word_count(test_para_z)
-    glove_dir, glove_corpus, glove_vec_size = get_glove_args()
-    word_counter = filter_counter(word_counter, False)
-    # print("word_counter---->", word_counter)
-    if word_counter:
-        # glove_dict = get_glove_vec(glove_dir, glove_corpus, glove_vec_size, word_counter)
-        glove_dict = gearman_word2vec(word_counter)
-        test_pv_word_appeard = create_doc_vecs(para_tokens_tree, glove_dict)
-        for single_pv in test_pv_word_appeard:
-            test_pv = single_pv[0]
-            test_word_appeard = single_pv[1]
-            if para_tokens_tree and para_tokens_tree[0]:
-                results = {}
-                for td_i, (pv_wa, dt) in enumerate(zip(pvs_word_appeard, dataset)):
-                    pv = pv_wa[0]
-                    wa = pv_wa[1]
-                    results[td_i] = (cosine(pv, test_pv), wa)
-                    # results[td_i] = cos(pv, test_pv[0])
-                sorted_results = sorted(results.items(), key=lambda x: x[1][0])
-                sorted_results_overall.append(sorted_results)
+    try:
+        sorted_results = []
+        para_tokens_tree, word_counter = word_count(test_para_z)
+        glove_dir, glove_corpus, glove_vec_size = get_glove_args()
+        word_counter = filter_counter(word_counter, False)
+        # print("word_counter---->", word_counter)
+        if word_counter:
+            # glove_dict = get_glove_vec(glove_dir, glove_corpus, glove_vec_size, word_counter)
+            glove_dict = gearman_word2vec(word_counter)
+            test_pv_word_appeard = create_doc_vecs(para_tokens_tree, glove_dict)
+            for single_pv in test_pv_word_appeard:
+                test_pv = single_pv[0]
+                test_word_appeard = single_pv[1]
+                if para_tokens_tree and para_tokens_tree[0]:
+                    results = {}
+                    for td_i, (pv_wa, dt) in enumerate(zip(pvs_word_appeard, dataset)):
+                        pv = pv_wa[0]
+                        wa = pv_wa[1]
+                        results[td_i] = (cosine(pv, test_pv), wa)
+                        # results[td_i] = cos(pv, test_pv[0])
+                    sorted_results = sorted(results.items(), key=lambda x: x[1][0])
+                    sorted_results_overall.append(sorted_results)
+    except Exception as e:
+        print e
+        print traceback.format_exc()
     return sorted_results_overall
 
 def print_result(sorted_results_overall, test_para_z, overview_flag, newsletters_flag):
@@ -177,7 +181,7 @@ def print_result(sorted_results_overall, test_para_z, overview_flag, newsletters
                         if test_para[1] not in [t[0] for t in swot_ans_list]:
                             strat_ans_list.append((test_para[1], dataset[key_][0].replace("_dict", "")))
                             strat_found = 1
-                print "========== ", val_[0]
+                # print "========== ", val_[0]
                 if val_[0] <= OVERVIEW_TH and not overview_found and overview_flag and not newsletters_flag:
                     if dataset_overview[key_][0] == "overview_dict":
                         # if test_para[1] not in [t[0] for t in swot_ans_list] and test_para[1] not in [t[0] for t in strat_ans_list]:
@@ -253,7 +257,7 @@ def swot_strat(gearman_worker, gearman_job):
                 lll.append(data["swot_strategy_data"].values())
             list_combilned = list(set(flatten_lll(lll)))
             test_para_z = [('', each_sentence) for each_sentence in list_combilned]
-            print "Total Sents", len(test_para_z)
+            print "Total Sents", len(test_para_z), " overview flag : ", overview_flag, " newsletter flag : ", newsletters_flag
             if overview_flag:
                 sorted_results_overall = test(test_para_z, pvs_word_appeard_overview, dataset_overview)
             elif newsletters_flag:
@@ -298,7 +302,8 @@ def swot_strat(gearman_worker, gearman_job):
         #     data["strategy_output"] = ans_list_overall["strategy"]
         #     gm_client.submit_job("make_strategy_data", json.dumps(data), background = True)
 
-    except Exception:
+    except Exception as e:
+        print "#001 : ",  e
         print traceback.format_exc()
     return json.dumps(send_overview_newsletter_data)
 
@@ -306,22 +311,22 @@ gm_worker = gearman.GearmanWorker(['localhost:4730'])
 gm_worker.register_task("swot_strat", swot_strat)
 
 gm_worker.work()
-if __name__ == '__main__':
-    dataset, dataset_overview, dataset_newsletters = read_dataset()
-    load_db(dataset, "pvs_e.pkl")
-    load_db(dataset_overview, "pvs_e_overview.pkl")
-    load_db(dataset_newsletters, "pvs_e_newsletters.pkl")
-    overview_flag = False
-    newsletters_flag = False
-    while True:
-        with open("pvs_e.pkl", "rb") as pf:
-            pvs_word_appeard = pickle.load(pf)
-        with open("pvs_e_overview.pkl", "rb") as pf:
-            pvs_word_appeard_overview = pickle.load(pf)
-        with open("pvs_e_newsletters.pkl", "rb") as pf:
-            pvs_word_appeard_newsletters = pickle.load(pf)
-            
-        test_para = raw_input("\n\nType your question: ")
-        test_para_z = [('', test_para) for i in range(0,1)]
-        sorted_results_overall = test(test_para_z, pvs_word_appeard, dataset)
-        ans_list_overall = print_result(sorted_results_overall, test_para_z, overview_flag)
+# if __name__ == '__main__':
+    # dataset, dataset_overview, dataset_newsletters = read_dataset()
+    # load_db(dataset, "pvs_e.pkl")
+    # load_db(dataset_overview, "pvs_e_overview.pkl")
+    # load_db(dataset_newsletters, "pvs_e_newsletters.pkl")
+    # overview_flag = False
+    # newsletters_flag = False
+    # while True:
+    #     with open("pvs_e.pkl", "rb") as pf:
+    #         pvs_word_appeard = pickle.load(pf)
+    #     with open("pvs_e_overview.pkl", "rb") as pf:
+    #         pvs_word_appeard_overview = pickle.load(pf)
+    #     with open("pvs_e_newsletters.pkl", "rb") as pf:
+    #         pvs_word_appeard_newsletters = pickle.load(pf)
+    #         
+    #     test_para = raw_input("\n\nType your question: ")
+    #     test_para_z = [('', test_para) for i in range(0,1)]
+    #     sorted_results_overall = test(test_para_z, pvs_word_appeard, dataset)
+    #     ans_list_overall = print_result(sorted_results_overall, test_para_z, overview_flag)

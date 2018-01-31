@@ -409,10 +409,10 @@ function emitToDevice(id, data, event_name){
  return boolean
 */
 function checkUserValidation(oid){
-    if (allowedUsers.email.indexOf(oid)!== -1) {
-        return true;
-    }
-    return false;
+    // if (allowedUsers.email.indexOf(oid)!== -1) {
+    //     return true;
+    // }
+    return true;
 }
 
 
@@ -455,6 +455,7 @@ app.get('/device',function(req, res){
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
       req.session.deviceType = "mobile";
+      
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
       req.session.deviceType = "mobile";
@@ -581,7 +582,8 @@ app.post('/auth/openid/return',
                 }
                 if (req.session.type && req.session.type == "normal") {
                     if(req.session.deviceType && req.session.deviceType == "mobile"){
-                        // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                        var redirectUrl = "http://52.163.227.28:7054/device?fcmId=test&companyId=test&tabName=test"
+                        setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text" ,"redirectUrl": redirectUrl})}, 500);
                         res.redirect(tata_bot_url + "/mobile");
                     } else {
                         res.redirect(tata_bot_url + "/bot");

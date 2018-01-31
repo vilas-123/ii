@@ -23,7 +23,7 @@ class MoneyControlCrawler(object):
         self.functionCaller = {
                                      "Finished Products" : ["money_control_company_products", "moneycontrol_products"],
                                      "FINANCIALS" : ["money_control_company_finance", "moneycontrol_finance"],
-                                     "All News" : ["money_control_company_news", "moneycontrol_news"],
+                                     # "All News" : ["money_control_company_news", "moneycontrol_news"],
                                      "Shareholding Pattern" : ["money_control_company_share_holding", "moneycontrol_shareholding"],
                                      "Location" : ["money_control_company_locations", "moneycontrol_locations"]
                               }

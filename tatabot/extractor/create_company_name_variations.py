@@ -81,11 +81,9 @@ class CompanyVariationsGenerator(object):
             key_peopel_values = json.load(open('tatabot/helper/key_people_variations.json','r'))
             person_keys = json.load(open('tatabot/helper/syn2.json', 'r'))
             mannual_blacklist_vals = json.load(open('tatabot/helper/mannual_blacklist.json', 'r'))
-
+            research_keys = json.load(open('tatabot/helper/research_spell_keys.json','r'))
             with open('geographic/countries.json') as f:
                 countries_list = json.load(f)
-
-
 
             with codecs.open('geographic/country_city.json', "r",encoding='utf-8', errors='ignore') as f:
                 cities = json.load(f)
@@ -131,6 +129,7 @@ class CompanyVariationsGenerator(object):
             total_values.extend(people_keys.values())
             total_values.extend(overview_keys.values())
             total_values.extend(recnt_dev_keys.values())
+            total_values.extend(research_keys.values())
             total_values.append(key_peopel_values)
             total_values.append(countries_list)
             total_values.append(city_unigrams)

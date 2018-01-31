@@ -5,7 +5,7 @@
 	"group" : [ "group", "gp", "groups" ],
 	"cooperation" : [ "coop", "cooperation", "cooperations", "corp", "corporation", "co"],
 	"brothers" : [ "bros", "brothers"],
-	"company" : ["comp", "compan", "cmpny", "companies", "compa"],
+	"company" : ["company","comp", "compan", "cmpny", "companies", "compa"],
 	"plc" : ["plc"],
 	"llc" : ["llc", "gmbh"],
 	"incorporate": ["inc", "incorporated"]

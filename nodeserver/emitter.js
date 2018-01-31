@@ -10,7 +10,7 @@ var db_lib = require('./lib/db_lib');
 var common = require('./lib/common');
 var ui_config = JSON.parse(fs.readFileSync('../web/ui_config.json', 'utf8'));
 var config = JSON.parse(fs.readFileSync('../web/config.json', 'utf8'));
-
+var MongoClient = require('mongodb').MongoClient;
 var serverIp = ui_config.serverip;
 var serverPort = ui_config.serverport;
 //bot specific settings

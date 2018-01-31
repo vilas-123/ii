@@ -1,5 +1,5 @@
 import json, re,time
-import pymongo
+from pymongo import MongoClient
 import traceback
 import itertools
 import Levenshtein
@@ -22,9 +22,9 @@ class PersonFinder():
 		with open("tatabot/helper/key_people_list.txt", "r") as fr:
 			self.key_people_list = fr.readlines()
 		if self.config["mongo_security_flag"]:
-			self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+			self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 		else:
-			self.mongo_client = pymongo.MongoClient()
+			self.mongo_client = MongoClient()
 
 		self.lemmatizer = WordNetLemmatizer()
 		self.manyStopWords = many_stop_words.get_stop_words()
@@ -32,7 +32,6 @@ class PersonFinder():
 		self.modified_stopwords = [stopword for stopword in self.nltk_stopwords if len(stopword)>1]
 		list(self.manyStopWords).extend(self.nltk_stopwords)
 		self.exclude_nouns = comp_identifier_obj.blacklist
-		# self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 		self.mongo_db = self.mongo_client["tata_comm"]
 		self.billionaires_db = self.mongo_client["tata_company_data"]
 		self.people_collection = self.mongo_db["tata_people_profile"]
@@ -68,17 +67,18 @@ class PersonFinder():
 
 			query_tokens = [i.strip() for i in re.split(r'\b(' + "|".join(self.modified_stopwords)+r')\b',query) if len(i.split())>1 and i.strip() not in self.modified_stopwords]
 			query_grams = list(chain.from_iterable([self.getQueryGrams(substring,2,len(substring.split())) for substring in query_tokens]))
+
 			# print "\tperson query grams: ", query_grams
 
 			if query_grams and redis_data.get("company_dict",[]) and redis_data.get("fetched_data",{}).get("key_people_dict",{}):
 				comp_key_peoples = list(itertools.chain.from_iterable(redis_data["fetched_data"]["key_people_dict"].values()))
 				key_ppl_names = [{"name":each["fullName"].strip().lower()} for each in comp_key_peoples if "fullName" in each and each["fullName"]]
-				person_name = self.matchPersonName(key_ppl_names, query_grams, cleaned_query)
+				person_name = self.matchPersonName(key_ppl_names, query_grams, cleaned_query, match_levenshtein=True)
 
 			if query_grams and not person_name and company_name:
 				regex_pattern = "|".join(company_name)
 				current_comp_people = self.people_collection.find({"company":{"$regex": regex_pattern, "$options":"i"}},{"name":1})
-				person_name = self.matchPersonName(current_comp_people, query_grams, cleaned_query)
+				person_name = self.matchPersonName(current_comp_people, query_grams, cleaned_query, match_levenshtein=True)
 
 			if query_grams and not person_name:
 				billionaires_cursor = self.billionaires_collection.find({"name":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
@@ -97,13 +97,16 @@ class PersonFinder():
 					elif clened_person_name and re.findall(r'\b(' + re.escape(clened_person_name) + r')\b',cleaned_query):
 						person_name = each
 						break
+
 		except Exception, e:
 			print "Error in getPersonName:\n", traceback.format_exc()
 		return person_name
 
-	def matchPersonName(self, names_dict, query_grams, cleaned_query):
+	def matchPersonName(self, names_dict, query_grams, cleaned_query, match_levenshtein=False):
 		person_name = ""
 		names_to_check = {}
+		partial_match_names = []
+
 		for each in names_dict:
 			if "name" in each and each["name"]:
 				db_name = each["name"]
@@ -121,11 +124,17 @@ class PersonFinder():
 
 		for db_name in sorted_check_names_list:
 			for each_gram in query_grams:
-				if set(each_gram.split()) <= set(db_name.split()) and db_name.startswith(each_gram.split()[0]):
+				diff_len = len(set(db_name.split()) - set(each_gram.split()))
+				if each_gram == db_name:
 					person_name = names_to_check[db_name]
+				elif set(each_gram.split()) <= set(db_name.split()) and diff_len <=1 and db_name.startswith(each_gram.split()[0]):
+					partial_match_names.append(names_to_check[db_name])
 					break
 			if person_name:
 				break
+
+		if partial_match_names and not person_name:
+			person_name = partial_match_names[0]
 
 		# for db_name in sorted_check_names_list:
 		# 	if db_name and re.findall(r'\b(' + re.escape(db_name) + r')\b',query):
@@ -136,7 +145,7 @@ class PersonFinder():
 		# 		break
 
 		# query_without_stopwords = " ".join([word for word in cleaned_query.split() if word not in self.manyStopWords])
-		if not person_name and sorted_check_names_list:
+		if not person_name and sorted_check_names_list and match_levenshtein:
 			# query_grams = self.getGrams(query_without_stopwords, 2, len(sorted_check_names_list[0]))
 			for db_name in sorted_check_names_list:
 				for gram in query_grams:
@@ -251,15 +260,16 @@ class PersonFinder():
 			ngrams_list = self.find_ngrams(query.split(), i)
 			for _tuple in ngrams_list:
 				# if _tuple and _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:
-				filter_gram_list.append(" ".join(_tuple))
+				if not all(map(lambda x:len(x)==1,_tuple)): #to filter out all single letter grams like 'h p', 't c s'
+					filter_gram_list.append(" ".join(_tuple))
 		filter_gram_list = list(set(sorted(filter_gram_list)))
 		filter_gram_list.sort(key=lambda x:len(x.split()), reverse= True)
 		return filter_gram_list
 
 if __name__ == '__main__':
 	obj = PersonFinder("a")
-	while True:
-		name = raw_input("Enter query: ")
-		res = obj.getPersonName(name)
-		print json.dumps(res, indent=4)
-		print "-----"*10
+	# while True:
+	# 	name = raw_input("Enter query: ")
+	# 	res = obj.getPersonName(name)
+	# 	print json.dumps(res, indent=4)
+	# 	print "-----"*10

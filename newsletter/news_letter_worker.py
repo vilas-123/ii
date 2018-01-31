@@ -54,7 +54,7 @@ class Helper(object):
     def mongoTrustee(self,company_id):
         records = {}
         try:
-            source_collection = self.source_db["tata_newsletter"]
+            source_collection = self.source_db["tata_companies_newsletter"]
             records = source_collection.find_one({"company_id": company_id})
             if records and "company_data" in records:
                 records =  records["company_data"]
@@ -65,11 +65,22 @@ class Helper(object):
     
     def mongoAccmltr(self,company_id,comp_news):
         try:
-            source_collection = self.source_db["tata_newsletter"]
+            source_collection = self.source_db["tata_companies_newsletter"]
             comp_data = {"company_id" : company_id,"company_data":comp_news}
             source_collection.update({"company_id" : company_id}, comp_data, upsert = True)
         except Exception as e:
             print "Error in mongoAccmltr :", traceback.format_exc()
+    
+    def mongoSubsNews(self,dataToMongo):
+        subs_email = dataToMongo["subs_email"]
+        try:
+            source_collection = self.source_db["tata_subscribers_newsletter"]
+            source_collection.update({"subs_email" : subs_email}, dataToMongo, upsert = True)
+            print "News updated for :",subs_email
+        except Exception as e:
+            print "Error in mongoAccmltr :", traceback.format_exc()
+        
+        
     
     def grpSubs(self,comp_subs):
         subs_comp = {}
@@ -84,9 +95,11 @@ class Helper(object):
         redis_data = dict(map(lambda c_id: (c_id,self.redisTrustee(c_id)),redis_keys))
         comp_subs = dict(map(lambda (c_id,c_data):(c_id,c_data["subscribers"]) if c_data else (c_id,[]),redis_data.items()))
         subs_comp = self.grpSubs(comp_subs)
+        tsubs_time = filter(None,map(lambda (c_id,c_data): c_data["subscribers_time"] if "subscribers_time" in c_data else {}, redis_data.items()))
+        subs_time = reduce(lambda y,x : dict(y.items()+x.items()),tsubs_time) if tsubs_time else {}
         status = {"comp_calls":len(redis_keys),"comp_names":redis_keys}
         # self.saveStatus(status)
-        return redis_keys,comp_subs,subs_comp,status
+        return redis_keys,comp_subs,subs_comp,subs_time,status
     
     def comprNews(self,str_news,ret_news):
         if str_news and ret_news:
@@ -96,8 +109,8 @@ class Helper(object):
             str_news.extend(ret_news)
         return str_news,ret_news
     
-    def grpNews(self,e_comp,subs_email,subs_news):
-        news = {}
+    def newsConsolidator(self,e_comp,subs_email,subs_news):
+        news = {"subs_email":subs_email,"comp_news":[]}
         indexs = map(lambda c_id: subs_news["company_ids"].index(c_id) ,e_comp)
         ns_comp = dict(filter(None,map(lambda ind: (subs_news["company_ids"][ind],subs_news["news"][ind]) if len(subs_news["news"])>ind else (),indexs)))
         comp_names = dict(map(lambda ind: (subs_news["company_ids"][ind],subs_news["company_names"][ind]),indexs))
@@ -111,7 +124,7 @@ class Helper(object):
                 if values:
                     if head not in temp_news: temp_news[head] = []
                     temp_news[head].extend(values)
-            news[comp_id] = {"news":temp_news,"company_name":comp_names[comp_id]}
+            news["comp_news"].append({"company_id":comp_id,"news":temp_news,"company_name":comp_names[comp_id]})
             self.mongoAccmltr(comp_id,str_news)
             
         indexs = sorted(indexs,reverse = True)
@@ -126,7 +139,7 @@ class NLNotifier(Helper):
     def __init__(self):
         super(NLNotifier, self).__init__()
         self.subs_news = {}
-        self.companies,self.comp_subs,self.subs_comp,self.status = self.subsComp()
+        self.companies,self.comp_subs,self.subs_comp,self.subs_time,self.status = self.subsComp()
         print "Waiting........."
         
     def subscribersNews(self,comp_news):
@@ -136,9 +149,11 @@ class NLNotifier(Helper):
         comp_name = comp_news["company_data"][0]["company_name"]
         print "-----CALL RECEIVED FOR -------",comp_name
         print "-----ALL SUBSCRIBERS----------",subscribers
+        print "-----NEWS---------------------",json.dumps(news,indent = 4)
         notified = False
         for subs_email in subscribers:
-            dataToSend = {}
+            dataToMongo = {}
+            subs_time = self.subs_time[subs_email]
             if subs_email not in self.subs_news:self.subs_news[subs_email] = {"news":[],"company_ids":[],"company_names":[]}
             if comp_id not in self.subs_news[subs_email]["company_ids"]:
                 self.subs_news[subs_email]["news"].append(news)
@@ -151,10 +166,10 @@ class NLNotifier(Helper):
                 else:self.subs_news[subs_email]["news"].append(news)
             e_comp,e_status = self.getheredAll(subs_email,self.subs_news[subs_email]["company_ids"])
             if e_status and e_comp:
-                dataToSend, self.subs_news[subs_email] = self.grpNews(e_comp,subs_email,deepcopy(self.subs_news[subs_email]))    
-            if dataToSend:
-                notified = True
-                self.gearmanJob(subs_email,dataToSend)
+                dataToMongo, self.subs_news[subs_email] = self.newsConsolidator(e_comp,subs_email,deepcopy(self.subs_news[subs_email]))    
+            # if "comp_news" in dataToMongo and dataToMongo["comp_news"]:
+                dataToMongo.update({"time":subs_time,"notified":"no"})
+                self.mongoSubsNews(dataToMongo)
         return notified
         
             
@@ -164,19 +179,11 @@ class NLNotifier(Helper):
             e_comp =  company_ids
             e_status = True
         return e_comp,e_status                                    
-                
-    
-    def gearmanJob(self,subs_email,news):
-        send_news = {subs_email:news}
-        print "--M-->>",subs_email,"\n--D-->>",json.dumps(send_news,indent = 4)
-        self.gm_client.submit_job("newsletter_html_worker", json.dumps(send_news), background= True)
-        
-        
             
     def nLInterface(self,g_job,g_data):
         print "Got Call........."
         if not self.status["comp_calls"]:
-            self.companies,self.comp_subs,self.subs_comp,self.status = self.subsComp()
+            self.companies,self.comp_subs,self.subs_comp,self.subs_time,self.status = self.subsComp()
         if self.status["comp_calls"]:
             self.status["comp_calls"] -= 1
             # self.saveStatus(self.status)

@@ -237,12 +237,14 @@ class StrategySender():
 
     def mergeData(self,gross_dict):
         temp_dict ={ "data" : [], "source_link" : [] }
-
-        for key in ["sec","investor_release","annual_report_strategy"]:
-            if key in gross_dict:
-                sl = filter(lambda link : link not in temp_dict["source_link"],gross_dict[key].get("source_link", ""))
-                temp_dict["source_link"].extend(sl)
-                temp_dict["data"].extend(gross_dict[key]["data"])
+        try:
+            for key in ["sec","investor_release","annual_report_strategy"]:
+                if key in gross_dict:
+                    sl = filter(lambda link : link not in temp_dict["source_link"],gross_dict[key].get("source_link", ""))
+                    temp_dict["source_link"].extend(sl)
+                    temp_dict["data"].extend(gross_dict[key]["data"])
+        except Exception as e:
+            print traceback.format_exc()
 
         return temp_dict
 

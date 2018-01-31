@@ -409,10 +409,10 @@ function emitToDevice(id, data, event_name){
  return boolean
 */
 function checkUserValidation(oid){
-    if (allowedUsers.email.indexOf(oid)!== -1) {
-        return true;
-    }
-    return false;
+    // if (allowedUsers.email.indexOf(oid)!== -1) {
+    //     return true;
+    // }
+    return true;
 }
 
 
@@ -455,6 +455,7 @@ app.get('/device',function(req, res){
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
       req.session.deviceType = "mobile";
+      
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
       req.session.deviceType = "mobile";
@@ -581,7 +582,8 @@ app.post('/auth/openid/return',
                 }
                 if (req.session.type && req.session.type == "normal") {
                     if(req.session.deviceType && req.session.deviceType == "mobile"){
-                        // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
+                        var redirectUrl = "http://52.163.227.28:7054/device?fcmId=test&companyId=test&tabName=test"
+                        setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text" ,"redirectUrl": redirectUrl})}, 500);
                         res.redirect(tata_bot_url + "/mobile");
                     } else {
                         res.redirect(tata_bot_url + "/bot");
@@ -736,8 +738,13 @@ app.get('/platform', ensureAuthenticated, function(req,res){
         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
     }
       if (req.session.username && req.session.type ) {
+        if (req.session.type == "analyst") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
+        } else if (req.session.type == "normal"){
+          res.redirect("/bot");
+        }
+
       }
 
 });
@@ -759,8 +766,13 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
       }
 
       if (req.session.username && req.session.type) {
+        if (req.session.type == "normal") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('bot', {message: ''});
+        } else if(req.session.type == "analyst"){
+            res.redirect("/platform");
+        }
+
       }
 
 
@@ -2424,7 +2436,7 @@ socket.on("connected", function(data) {
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-            // setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+            setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 
@@ -2513,6 +2525,7 @@ function sendRandomNot(id){
         final_obj['notification'] = "Hi! I see that you have a meeting coming up at 05:30 PM on 27-September with Rediff.com India. Would you like some information on the same?";
         final_obj['heading'] = "Rediff.com India";
         final_obj['flag'] = 'N';
+        final_obj['image_url'] = 'http://52.163.227.28:7054/images/bot/icon1.png';
         final_list.push(final_obj);
       }
   emitToDevice(id, {"notification_data":final_list}, "device_notifications");

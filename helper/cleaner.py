@@ -40,7 +40,6 @@ class Cleaner(object):
 				exp = self.regexList(temp_syn_list)
 				if flag:
 					comp_name = re.sub(r''.join(exp), '', comp_name)
-					comp_name = re.sub(r'&', '', comp_name)
 				else:
 					comp_name = re.sub(r''.join(exp), ' ' + key + ' ', comp_name)
 			if flag:

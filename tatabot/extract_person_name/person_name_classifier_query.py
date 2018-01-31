@@ -94,7 +94,7 @@ class ClassifierQueryPerson(object):
         if not person_name and name_dict:
             person_name = self.matchedVal(name_dict, query)
         if not person_name:
-            person_name = self.nameMatchfromJson(query, redis_data["current_comp_found"])
+            person_name = self.nameMatchfromJson(query, redis_data.get("current_comp_found",[]))
         if person_name and set(person_name).intersection(self.comp_identifier.getCompanyListMongo()):
             person_name = []
         return person_name
@@ -116,7 +116,6 @@ class ClassifierQueryPerson(object):
                         if each[0].strip().lower() in self.blacklist:
                             to_check_comp += each[0] + " "
                             remove_person_flag = True
-
                             break
                         else:
                             tmpstr += each[0] + " "
@@ -131,7 +130,8 @@ class ClassifierQueryPerson(object):
                             tmpstr = ""
             if tmpstr:
                 return_value.append(tmpstr.strip().lower())
-            if remove_person_flag and any(map(lambda x: bool(re.search(r'\b'+ to_check_comp.lower().strip() +r'\b', x.lower().strip())), company_name)):
+
+            if (remove_person_flag and any(map(lambda x: bool(re.search(r'\b'+ to_check_comp.lower().strip() +r'\b', x.lower().strip())), company_name))) or set(return_value).intersection(company_name):
                 return_value = []
 
         except Exception as e:
@@ -139,7 +139,9 @@ class ClassifierQueryPerson(object):
         return return_value
 
 if __name__ == '__main__':
-    obj = ClassifierQueryPerson()
+    from tatabot.extractor.company_identifier import CompanyIdentifier
+    obj = ClassifierQueryPerson(CompanyIdentifier())
     # print obj.nameMatchfromJson("who is mark sunday of oracle systems")
-    print obj.run("tell me about mark zuckerberg of oracle")
+    # while True:
+    #     print obj.run(raw_input("Q: "),{})
     # obj.getCompanyData()

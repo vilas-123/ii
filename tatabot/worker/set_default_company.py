@@ -10,6 +10,8 @@ class SetDefaultCompany(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
+        with open('tatabot/extractor/company_abbreviations.json') as fr:
+            self.company_abbreviations = json.load(fr)
         if self.config["mongo_security_flag"]:
             mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
@@ -105,6 +107,9 @@ class SetDefaultCompany(object):
             resolved_company_name = ""
             if comp_suggestion_dict["search_term"] in company_names:
                 resolved_company_name = comp_suggestion_dict["search_term"]
+                abbr_found = filter(lambda x: set(x).intersection(company_names),self.company_abbreviations.items())
+                if abbr_found:
+                    resolved_company_name = "".join(set(company_names).intersection(self.company_abbreviations.keys()))
 
             # if len(company_names)>1:
             #     company_names = [{"company_name": each} for each in company_names]

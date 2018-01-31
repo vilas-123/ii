@@ -34,6 +34,7 @@ from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker.common_scripts import CommonScripts
 from socketIO_client import SocketIO
 from helper.getCountryLatLong import addCountryLatLong
+from helper.cleaner import Cleaner
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from ppt.tcsppt import GenPPT
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
@@ -52,6 +53,8 @@ class TataChatProcessor(object):
             self.designation_keys = json.load(fr2)
         with open("tatabot/product_marketing/inputs/products_names.json", "r") as fr3:
             self.products_names = json.load(fr3)
+        with open('tatabot/extractor/company_abbreviations.json') as fr:
+            self.company_abbreviations = json.load(fr)
         # with codecs.open('geographic/country_city.json', "r",encoding='utf-8', errors='ignore') as fr3:
         #     all_city_dict = json.load(fr3)
         #     self.all_cities = map(lambda x: x.strip().lower(), list(itertools.chain.from_iterable(all_city_dict.values())))
@@ -62,6 +65,7 @@ class TataChatProcessor(object):
         self.proactive_obj = SuggestQuest()
         self.classifier_obj = LogisticClassifier()
         self.light_api_obj = CallLightAPI()
+        self.cleaner_obj = Cleaner()
         self.logo_crawler = LogoCrawler()
         self.proxy_dict = GetProxyClass().getProxy()
         self.common_scripts = CommonScripts()
@@ -646,17 +650,22 @@ class TataChatProcessor(object):
         redis_data["query_context"] = user_query
         return classifier_label_list
 
-    def replaceCompanyName(self, redis_data, user_query, resolved_comp_dict):
-        query = user_query.strip().lower()
-        query = re.sub(' +',' ', re.sub('[^A-Za-z0-9 ]', ' ', query))
-        person = str(redis_data["person_name"]).strip().lower()
-        company = str(redis_data["company_name"])
-        company += " " + " ".join(resolved_comp_dict.keys()).strip().lower()
-        company = re.sub(' +',' ', re.sub('[^A-Za-z0-9 ]', ' ', company))
-        if company:
-            query = re.sub(r'\b(' + '|'.join(company.split()) + r')\b', "company", query)
-        if person:
-            query = re.sub(r'\b(' + '|'.join(person.split()) + r')\b', "person", query)
+    def replaceCompanyName(self, redis_data, query, resolved_comp_dict):
+        query = re.sub("\s+", " ",re.sub("[^A-Za-z0-9&\s]", " ",re.sub("\'s", " ", query))).strip()
+        if not redis_data["company_suggestion_asked"]:
+            company_name_list = []
+            query = self.cleaner_obj.synonymsMatch(query)
+            person = str(redis_data["person_name"]).strip().lower()
+            company_name_list.append(str(redis_data["company_name"]))
+            company_name_list.extend(resolved_comp_dict.keys())
+            company_name_list = filter(None,list(set(map(lambda x: self.cleaner_obj.synonymsMatch(x), company_name_list))))
+            if query in self.company_abbreviations:
+                query = "company"
+            if company_name_list and query != "company":
+                query = re.sub(r'\b(' + '|'.join(company_name_list) + r')\b', "company", query)
+            if person:
+                query = re.sub(r'\b(' + '|'.join(person.split()) + r')\b', "person", query)
+            print "CLASSIFIER QUERY ==>>>> ", query
         return query
 
     def callAlice(self, query, topic = "unknown"):

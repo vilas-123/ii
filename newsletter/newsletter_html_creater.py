@@ -191,7 +191,7 @@ class HtmlCreater(object):
         html_mid = ""
         list_count = 0
         intent_charts_list = list()
-    
+        link_flag = False
         for each_key in json_data.keys():
             link_flag = False
             intent_image_html = []
@@ -216,6 +216,7 @@ class HtmlCreater(object):
             if link_flag : html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?company_id=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
         if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?company_id=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
         html = html_head + html_mid + html_end
+        if not html_mid: html=""
         return html
 
     def sendmail(self, gearman_job, gearman_data):
@@ -226,7 +227,7 @@ class HtmlCreater(object):
             news_data = json.loads(gearman_data.data)
             for email_id, company_id in news_data.items():
                 toaddr = email_id
-                html = self.createHtml(company_id)
+                html = self.createHtml(company_id)              
                 msg = MIMEMultipart()
                 msg['From'] = fromaddr
                 msg['To'] = toaddr
@@ -236,7 +237,7 @@ class HtmlCreater(object):
                 server.login(fromaddr, "2@Inception8*")
                 text = msg.as_string()
                 print "Notifing to : ",toaddr
-                if toaddr:
+                if toaddr and html:
                     server.sendmail(fromaddr, toaddr, text)
                 else:
                     server.sendmail(fromaddr, "vishwvir@lightinfosys.com", text)

@@ -123,7 +123,7 @@ function clearHtml() {
     $("#product_crisil").find(".like-btn").hide();
   }
 
-  
+
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
         console.log("tab_data", tab_data);
@@ -291,11 +291,11 @@ function sharePointFeedback(feedback_val){
                     "query_id": QId,
                     "query": query,
                     "hyper_link": hyper_link,
-                    "source_name": "sharepoint" , 
-                    "downvote": "0", 
-                    "id": pptx, 
-                    "sentiment":choice , 
-                    "upvote": "0",                                 
+                    "source_name": "sharepoint" ,
+                    "downvote": "0",
+                    "id": pptx,
+                    "sentiment":choice ,
+                    "upvote": "0",
                     "feedback_text": feedback_val,
                     "net_result" : "0",
                     "company_name" : company_name,
@@ -347,13 +347,13 @@ socket.on('disconnect', function(msg) { //disconnect event
 socket.on('download_selected_ppt_bot', function(data) { //disconnect event
         // if(data && data.link)
         // window.open(data.link, '_blank');
-  if(data && data.link) {      
-      var popup = window.open(data.link, '_blank');        
+  if(data && data.link) {
+      var popup = window.open(data.link, '_blank');
       setTimeout(function(){ popup.close()},1000);
       $('#pdfIcon').hide();
       $('#pdfContainer').hide();
       count_f = 0;
-   
+
 
    }else {
       console.log("empty link");
@@ -361,7 +361,7 @@ socket.on('download_selected_ppt_bot', function(data) { //disconnect event
       setTimeout(function(){
         $('#ppt_error').hide();
       }, 2000);
-   }      
+   }
 
 });
 
@@ -973,8 +973,17 @@ $(window).on('click', function(){
                 jQuery('#mic').css('bottom', 14);
                 jQuery('#input').css('height', 56);
               }
-  function sendMessage() {
-    var text = $input.val().replace(/\n/, '');
+  function voiceSearch(msg){
+    $('.circleMic').hide();
+    $('.circleMic').removeClass('zoomIn');
+      if (msg) {
+
+          sendMessage(text);
+      }
+  }
+  function sendMessage(text) {
+    var textVal =  $input.val().replace(/\n/, '');
+    var text = textVal ? textVal : text;
     inital();
     if (stats.status === true) {
 
@@ -1171,7 +1180,11 @@ $(window).on('click', function(){
 
 
   $('.mic').on('click', function (e) {
-    startConverting();
+    // startConverting();
+    $('.circleMic').show();
+    $('.circleMic').addClass('zoomIn');
+    JSI.enableVoiceSearch();
+
   });
 
   $input.on('keyup', function (e) {

@@ -717,6 +717,52 @@ clearHtml();
   $('#PDF_container').html(html);
 }
 
+
+function voiceSearch(msg){
+  $('.circleMic').hide();
+  $('.circleMic').removeClass('zoomIn');
+    if (msg) {
+
+        sendMessage(text);
+    }
+}
+function sendMessage(text) {
+  var $input = $('#input');
+  var textVal =  $input.val().replace(/\n/, '');
+  var text = textVal ? textVal : text;
+  inital();
+  if (stats.status === true) {
+
+    if (text.trim() !== '') {
+
+      var date = new Date();
+      var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+      date = new Date(timestamp);
+      var time_stamp = date.getTime();
+      time_stamp = time_stamp /1000;
+
+      var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
+
+      socket.emit('message_bot', dataTosSend);
+      //messenger.send(text);
+      $input.val('');
+
+      $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
+      //$input.focus();
+      $("input.company_list").attr("disabled", true);
+      //$("#msgbox").append(typingHtml);
+    }
+  } else {
+    inital();
+    $input.val('');
+
+    $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
+    //$input.focus();
+    console.log("\n Communication status is offline!!!");
+    //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
+  }
+}
+
 var count_f = 0;
 $(document).ready(function () {
 
@@ -972,49 +1018,7 @@ $(window).on('click', function(){
                 jQuery('#mic').css('bottom', 14);
                 jQuery('#input').css('height', 56);
               }
-  function voiceSearch(msg){
-    $('.circleMic').hide();
-    $('.circleMic').removeClass('zoomIn');
-      if (msg) {
 
-          sendMessage(text);
-      }
-  }
-  function sendMessage(text) {
-    var textVal =  $input.val().replace(/\n/, '');
-    var text = textVal ? textVal : text;
-    inital();
-    if (stats.status === true) {
-
-      if (text.trim() !== '') {
-
-        var date = new Date();
-        var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
-        date = new Date(timestamp);
-        var time_stamp = date.getTime();
-        time_stamp = time_stamp /1000;
-
-        var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
-
-        socket.emit('message_bot', dataTosSend);
-        //messenger.send(text);
-        $input.val('');
-
-        $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
-        //$input.focus();
-        $("input.company_list").attr("disabled", true);
-        //$("#msgbox").append(typingHtml);
-      }
-    } else {
-      inital();
-      $input.val('');
-
-      $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
-      //$input.focus();
-      console.log("\n Communication status is offline!!!");
-      //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
-    }
-  }
 
   messenger.onSend = buildSent;
   messenger.onRecieve = buildRecieved;

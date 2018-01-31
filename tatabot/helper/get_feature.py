@@ -1403,6 +1403,7 @@ def getFlattenDict(result_json):
 
 def personQueries(result_json, redis_data, user_query, session_id,addition_needs):
     # print "result_json, redis_data, user_query, session_id"
+    result_json["key_people_html_response"] = ""
     channel = addition_needs["channel"]
     with open("tatabot/helper/key_people_variations.json", "r") as fr:
         key_people_queries = json.load(fr)
@@ -1446,7 +1447,6 @@ def personQueries(result_json, redis_data, user_query, session_id,addition_needs
                         if emp_dct["geography"] not in new_dct:
                             new_dct[emp_dct["geography"]] = []
                         new_dct[emp_dct["geography"]].append(emp_dct)
-
                 html_resp_right += container_html
                 for region, each_list in new_dct.items():
                     response_text += "<b>"+region+"</b><br><br>"
@@ -1457,8 +1457,8 @@ def personQueries(result_json, redis_data, user_query, session_id,addition_needs
                         btn_html = "&nbsp;"+ each["button_html"]
                         break_html = "<br>"
 
-                        name_html_right = '<div class="keyPeople"><ul><li><h3 class="keyperson">Name : '+ each["fullName"] + + "</h3>"
-                        title_html_right = '<p class="keyperson_title">Title : '+each["title"] + + "</p></li>"
+                        name_html_right = '<div class="keyPeople"><ul><li><h3 class="keyperson">Name : '+ each["fullName"] + "</h3>"
+                        title_html_right = '<p class="keyperson_title">Title : '+each["title"] + "</p></li>"
                         btn_html_right = "<li>"+ each["button_html"] + '</li></ul><div class="clear"></div></div>'
 
                         response_text += name_html+break_html+title_html+ btn_html+ break_html
@@ -1727,7 +1727,7 @@ def researchProduct(data, user_query, comp_data, addition_needs,proactive_flag=F
             "inner_keys": []
         }
     }
-    if data:
+    if data and isinstance(data,dict) and data.get("table_list",[]):
         resp = "These are the product details of company"
     return resp, attributes, catched_keywords
 

@@ -192,31 +192,41 @@ class HtmlCreater(object):
         list_count = 0
         intent_charts_list = list()
         link_flag = False
+        html_flag = False
+        news_flag = False
         for each_key in json_data.keys():
             link_flag = False
             intent_image_html = []
             html_mid = html_mid + add_category.format(str(each_key))
             for each_value in json_data[each_key]:
+                news_flag = False
                 value = re.search(r"(.*)\s?\|?(source\s?:)\s?(.*)",each_value["news"]).group(1)
                 link = re.search(r"(.*)\s?\|?(source\s?:)\s?(.*)",each_value["news"]).group(3)
                 image_link = "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
-                html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8'), link,3)
-                list_count += 1
-                if list_count == 5 : link_flag = True               
+                if value and link and image_link : news_flag = True; html_flag = True
+                if news_flag :
+                    html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8'), link,3)
+                    list_count += 1
+                if list_count == 5 : link_flag = True
+                
                 intent_chart = each_value.get('intent_chart_path','')
                 if intent_chart and intent_chart not in intent_charts_list :
                     intent_image_html.append(intent_chart)
                     intent_charts_list.append(intent_chart)
-            if intent_image_html :
+            
+            if intent_image_html:
                 html_mid = html_mid + '<p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;display:none"><u></u>&nbsp;<u></u></span></p><div align="center">'
                 for intent_image in intent_image_html:
-                    html_mid = html_mid + '<img src="'+intent_image.encode('utf-8')+'" alt="" style="width:400px">'
-                    
+                    html_mid = html_mid + '<img src="'+intent_image.encode('utf-8')+'" alt="" style="width:400px">'                    
                 html_mid = html_mid + '</div >'
+                
             if link_flag : html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?company_id=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
         if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?company_id=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
-        html = html_head + html_mid + html_end
-        if not html_mid: html=""
+        
+        if html_flag : html = html_head + html_mid + html_end
+        else :
+            print("No News To Send..........")
+            html=""
         return html
 
     def sendmail(self, gearman_job, gearman_data):
@@ -227,7 +237,7 @@ class HtmlCreater(object):
             news_data = json.loads(gearman_data.data)
             for email_id, company_id in news_data.items():
                 toaddr = email_id
-                html = self.createHtml(company_id)              
+                html = self.createHtml(company_id)           
                 msg = MIMEMultipart()
                 msg['From'] = fromaddr
                 msg['To'] = toaddr

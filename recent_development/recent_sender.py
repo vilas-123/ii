@@ -420,11 +420,11 @@ class RecentDevSender(object):
                 urls.append("")
         newsdata = [re.sub(r"\([\d]+\/[\d]+\/[\d]+\).*" ,"", i).strip() for i in newsdata]
         newsdata = [[re.sub(r"source :.*" ,"", i).strip()] for i in newsdata]
-        send_to_para2vec = { "newsletters_flag": True , "p2v_data" : { "swot_strategy_data" : { "newsletters": []}}}
-        send_to_para2vec["p2v_data"]["swot_strategy_data"]["newsletters"] = newsdata
+        send_to_para2vec = { "newsletters_flag": True , "p2v_data" : { "news_overview_data" : { "newsletters": []}}}
+        send_to_para2vec["p2v_data"]["news_overview_data"]["newsletters"] = newsdata
         print "no. of items before : ",len(newsdata)
         print "request to para2vec submitted"
-        job = self.gm_client.submit_job("swot_strat", json.dumps(send_to_para2vec))
+        job = self.gm_client.submit_job("news_overview", json.dumps(send_to_para2vec))
         res = json.loads(job.result)
         res = res.get("newsletter",[])
         res = sorted(res, key = lambda x:x[0])

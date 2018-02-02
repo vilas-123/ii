@@ -128,14 +128,14 @@ class ScrapOverview(object):
                 data_dict["data"] = self.dataFormater(sorted_length_overview)
                 
                 # Para to Vec
-                send_to_para2vec = { "overview_flag": True , "p2v_data" : { "swot_strategy_data" : { "overview": []}}}
-                send_to_para2vec["p2v_data"]["swot_strategy_data"]["overview"] = [data_dict["data"]["overview"]["description"].split("<br>")]
+                send_to_para2vec = { "overview_flag": True , "p2v_data" : { "news_overview_data" : { "overview": []}}}
+                send_to_para2vec["p2v_data"]["news_overview_data"]["overview"] = [data_dict["data"]["overview"]["description"].split("<br>")]
                 # print "#@#"*50
                 # print "sent :: "
                 # print json.dumps(send_to_para2vec["p2v_data"]["swot_strategy_data"]["overview"], indent =4 )
                 # print "#@#"*50
                 
-                job = self.gm_client.submit_job("swot_strat", json.dumps(send_to_para2vec))
+                job = self.gm_client.submit_job("news_overview", json.dumps(send_to_para2vec))
                 disc_p2v = ""
                 for i in json.loads(job.result)["overview"]:
                     if len(i) ==2:

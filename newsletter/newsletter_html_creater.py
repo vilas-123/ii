@@ -130,7 +130,8 @@ class HtmlCreater(object):
         </html>
 
         """
-
+        asmi_logo = self.server_path +"images/icon1.png"
+        tata_logo = 'https://logo.clearbit.com/tatacommunication.com'
         html_head = """<!DOCTYPE html>
         <html lang="en">
         <head>
@@ -166,17 +167,15 @@ class HtmlCreater(object):
                                 <tbody>
                                   <tr style="height:94.15pt">
                                     <td width="190" style="width:142.5pt;padding:0in 15.0pt 0in 15.0pt;height:94.15pt">
-                                      <p class="MsoNormal" align="center" style="text-align:center"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#1f497d"><img width="200" height="140" id="m_1204201370749609083_x0000_i1025" src="https://logo.clearbit.com/tatacommunication.com" alt="cid:image005.png@01D35318.3DFF0500" class="CToWUd"></span><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u><u></u></span></p>
+                                      <p class="MsoNormal" align="center" style="text-align:center"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#1f497d"><img width="200" height="140" id="m_1204201370749609083_x0000_i1025" src='"""+tata_logo+"""' alt="tata_logo" class="CToWUd"></span><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u><u></u></span></p>
                                     </td>
                                     <td width="404" style="width:303.0pt;padding:0in 15.0pt 0in 15.0pt;height:94.15pt">
                                       <p class="MsoNormal" align="center" style="text-align:center"><span style="font-size:1.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;<u></u></span></p>
                                       <p class="MsoNormal"><span style="font-size:1.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;<u></u></span></p>
-                                      <p class="MsoNormal"><span style="font-size:1.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;<u></u></span></p>
-                                      <p class="MsoNormal"><span style="font-size:1.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;<u></u></span></p>
-                                      <p class="MsoNormal"><span style="font-size:1.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;<u></u></span></p>
-                                      <p class="MsoNormal"><span style="font-size:20px;color:#fff;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u>TOP X ACCOUNTS -  NEWSLETTER <br/></u>"""+datetime.datetime.now().strftime("%a, %d %b %Y")+"""<u></u></span></p>
-                                    </td>
+                                      <p class="MsoNormal"><span style="font-size:20px;color:#fff;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u>ACCOUNTS -  NEWSLETTER <br/></u>"""+datetime.datetime.now().strftime("%a, %d %b %Y")+"""<u></u></span></p>
+                                    </td>                                    
                                     <td width="184" style="width:138.0pt;padding:0in 15.0pt 0in 15.0pt;height:94.15pt">
+                                      <p class="MsoNormal" align="center" style="text-align:center"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#1f497d"><img width="40" height="40" id="m_1204201370749609083_x0000_i1025" src='"""+asmi_logo+"""' alt="asmi_logo" class="CToWUd"></span><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u><u></u></span></p>
                                     </td>
                                   </tr>
                                 </tbody>
@@ -237,7 +236,7 @@ class HtmlCreater(object):
             news_data = json.loads(gearman_data.data)
             for email_id, company_id in news_data.items():
                 toaddr = email_id
-                html = self.createHtml(company_id)           
+                html = self.createHtml(company_id) 
                 msg = MIMEMultipart()
                 msg['From'] = fromaddr
                 msg['To'] = toaddr
@@ -251,6 +250,7 @@ class HtmlCreater(object):
                     server.sendmail(fromaddr, toaddr, text)
                 else:
                     server.sendmail(fromaddr, "vishwvir@lightinfosys.com", text)
+                   
                 server.quit()
         except Exception as e :
             print "inside newsletter_worker", e

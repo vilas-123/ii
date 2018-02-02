@@ -143,12 +143,9 @@ class NLNotifier(Helper):
         self.recentMerchant(comp_subs,subs_comp)
     
 
-if __name__ == '__main__':
-    NLNotifier().nl_notifier()
-    
-    
-
 ####################################*********** Notifier ***************###########################################
 
+if __name__ == '__main__':
+    NLNotifier().nl_notifier()
 
 

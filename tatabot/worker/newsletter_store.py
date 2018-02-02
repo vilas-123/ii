@@ -2,6 +2,8 @@ import re
 import json
 import MySQLdb
 from pymongo import MongoClient
+from datetime import datetime
+import pytz
 
 with open("./web/config.json","r") as config_file:
     config = json.load(config_file)
@@ -21,7 +23,8 @@ def getUserDetails(user_id):
         "time":"",
         "day":"",
         "type":"",
-        "timezone":0,
+        "timezone":"",
+        "time_diff":0,
         "utc_time":"",
         "utc_day":""
     }
@@ -33,7 +36,7 @@ def getUserDetails(user_id):
 def updateUserDetails(user_id, subscription_data):
     user_details_collection.update({"user_id": user_id}, {"$set":{"newsletter_data":subscription_data}})
 
-def newsletterSection(redis_data, user_id, user_query, response, timezone=1330):
+def newsletterSection(redis_data, user_id, user_query, response, json_data):
     subscription_data = getUserDetails(user_id)
     sub_day = subscription_data.get("day","")
     sub_type = subscription_data.get("type","")
@@ -51,7 +54,7 @@ def newsletterSection(redis_data, user_id, user_query, response, timezone=1330):
         #     redis_data["newsletter_subscription"] = "ask_type"
         #     response = askQuestion(response, "type")
         if not subscription_data.get("timezone",""):
-            subscription_data["timezone"] = timezone
+            subscription_data["time_diff"], subscription_data["timezone"] = getTimezoneDiff(json_data.get("time_zone","Asia/Kolkata"))
             redis_data["newsletter_subscription"] = "ask_type"
             response = askQuestion(response, "type")
         elif not subscription_data["type"]:
@@ -106,17 +109,32 @@ def createButtons(button_list):
     return button_html
 
 def modifyTime(data):
+    total_day_minutes = 1440
     weekdays = ["monday", "tuesday", "wednesday", "thursday","friday", "saturday", "sunday"]
-    timezone = data["timezone"]
+    timezone = (int(data["time_diff"][:3]) * 60) + int(data["time_diff"][3:])
     day = data["day"]
     time = int(re.findall(r'\d{1,2}',data["time"])[0])
     cleantime = re.sub(r'[^a-zA-Z0-9]','',data["time"])
     if cleantime.endswith("pm") and time!=12: time += 12
     actual_time = (time*60)-timezone
     if actual_time < 0:
-        actual_time = 1440 + actual_time
+        actual_time = total_day_minutes + actual_time
         if day: data["utc_day"] = weekdays[weekdays.index(day) - 1]
+    if actual_time >= total_day_minutes:
+        actual_time = actual_time % total_day_minutes
+        if day: data["utc_day"] = weekdays[(weekdays.index(day) + 1) % len(weekdays)]
     mod_time = str((actual_time/60).__format__("2"))+":"+str((actual_time%60).__format__("2"))
     mod_time = mod_time.replace(' ','0')
+    if mod_time == "00:00": mod_time = "24:00"
     data["utc_time"] = mod_time
     return data
+
+def getTimezoneDiff(timezone_name):
+    time_diff = "+0530" #time difference for timezone "Asia/Kolkata"
+    try:
+        time_diff = datetime.now(pytz.timezone(timezone_name)).strftime('%z')
+    except Exception as e:
+        print "Got Unexpected Timezone: ", timezone_name, e
+        print "setting Asia/Kolkata as default timezone.."
+        timezone_name = "Asia/Kolkata"
+    return time_diff, timezone_name

@@ -1575,7 +1575,8 @@ $(document).ready(function () {
         var time_stamp = date.getTime();
         time_stamp = time_stamp /1000;
         clearHtml()
-        var dataTosSend = {'query': comp_name,'btn_data':comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
+        var timezone = getTimeZone();
+        var dataTosSend = {'query': comp_name,'btn_data':comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type, "time_zone":timezone};
         if (value){
             dataTosSend['mapping_value'] = value
         }

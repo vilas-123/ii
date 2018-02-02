@@ -455,7 +455,7 @@ app.get('/device',function(req, res){
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
       req.session.deviceType = "mobile";
-      
+
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
       req.session.deviceType = "mobile";
@@ -582,8 +582,8 @@ app.post('/auth/openid/return',
                 }
                 if (req.session.type && req.session.type == "normal") {
                     if(req.session.deviceType && req.session.deviceType == "mobile"){
-                        var redirectUrl = "http://52.163.227.28:7054/device?fcmId=test&companyId=test&tabName=test"
-                        setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text" ,"redirectUrl": redirectUrl})}, 500);
+                        //var redirectUrl = "http://52.163.227.28:7054/device?fcmId=test&companyId=test&tabName=test"
+                        //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text" ,"redirectUrl": redirectUrl})}, 500);
                         res.redirect(tata_bot_url + "/mobile");
                     } else {
                         res.redirect(tata_bot_url + "/bot");
@@ -1171,15 +1171,15 @@ socket.on("connected", function(data) {
                               var send_data = {"notification_data":ndata.data, "type":"bot", user_id:socket.request.session.user_id }
                               emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
                               // if device id exists
-                              if (socket.request.session.uid) {
-                                  // common.sendAndroidNotification(socket.request.session.uid, ndata.data);
+                              if (socket.request.session.fcmId) {
+                                  common.sendAndroidNotification(socket.request.session.fcmId, ndata.data);
                               }
                             } else {
 
                               var send_data = {"notification_data":ndata, user_id:socket.request.session.user_id }
                               emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "platform_notifications");
                               // if device id exists
-                              if (socket.request.session.uid) {
+                              if (socket.request.session.deviceId) {
                                   var device_data = [];
                                   // send only new notifications
                                   if (!common.isEmpty(ndata.data)) {
@@ -1189,7 +1189,7 @@ socket.on("connected", function(data) {
                                           }
                                       }
                                   }
-                                  emitToDevice(socket.request.session.uid, {"notification_data":device_data}, "device_notifications");
+                                  emitToDevice(socket.request.session.deviceId, {"notification_data":device_data}, "device_notifications");
                               }
 
 
@@ -1665,6 +1665,10 @@ socket.on("connected", function(data) {
             //when sending json as query in case of company suggestions and city-comp radio buttons
             if (data.flag) {
                 query_obj.flag = data.flag
+            }
+            // get timezone of user for newsletter
+            if (data.time_zone) {
+                query_obj["time_zone"] = data.time_zone;
             }
 
             console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);

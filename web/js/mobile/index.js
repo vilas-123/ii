@@ -723,9 +723,15 @@ function voiceSearch(msg){
   $('.circleMic').removeClass('zoomIn');
     if (msg) {
 
-        sendMessage(text);
+        sendMessage(msg);
     }
 }
+function inital(){
+      jQuery('.bottom').css('height', 68);
+      jQuery('#send').css('bottom', 11);
+      jQuery('#mic').css('bottom', 14);
+      jQuery('#input').css('height', 56);
+    }
 function sendMessage(text) {
   var $input = $('#input');
   var textVal =  $input.val().replace(/\n/, '');
@@ -1012,12 +1018,7 @@ $(window).on('click', function(){
             // console.log('textarea height updated');
             resize_all();
           });
-          function inital(){
-                jQuery('.bottom').css('height', 68);
-                jQuery('#send').css('bottom', 11);
-                jQuery('#mic').css('bottom', 14);
-                jQuery('#input').css('height', 56);
-              }
+
 
 
   messenger.onSend = buildSent;
@@ -1402,7 +1403,8 @@ $(window).on('click', function(){
         var time_stamp = date.getTime();
         time_stamp = time_stamp /1000;
         clearHtml()
-        var dataTosSend = {'query': comp_name,'btn_data':comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
+        var timezone = getTimeZone();
+        var dataTosSend = {'query': comp_name,'btn_data':comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type, "time_zone":timezone};
         if (value){
             dataTosSend['mapping_value'] = value
         }

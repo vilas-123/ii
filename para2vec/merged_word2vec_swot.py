@@ -19,8 +19,6 @@ MIN_WORD_TH = 1
 MAX_RESULTS = 45
 STRATEGY_TH = 0.06
 SWOT_TH = 0.04
-OVERVIEW_TH = 0.09
-NEWSLETTERS_TH = 0.075
 
 stop_words = many_stop_words.get_stop_words("en")
 flatten = lambda l: [item for sublist in l for item in sublist]
@@ -62,17 +60,11 @@ def get_glove_args():
 
 def read_dataset():
     dataset = []
-    dataset_overview = []
-    dataset_newsletters = []
     with open("merged_dump.pkl", "rb") as o_f:
         dataset = pickle.load(o_f)
-    with open("overview_dump.pkl", "rb") as o_f:
-        dataset_overview = pickle.load(o_f)
-    with open("newsletters_dump.pkl", "rb") as o_f:
-        dataset_newsletters = pickle.load(o_f)
     # dataset = dataset[0:10]
     # print("dataset", dataset)
-    return dataset, dataset_overview, dataset_newsletters
+    return dataset
 
 def get_glove_vec(glove_dir, glove_corpus, glove_vec_size, word_counter):
     glove_path = os.path.join(glove_dir, "glove.{}.{}d.txt".format(glove_corpus, glove_vec_size))
@@ -143,7 +135,7 @@ def test(test_para_z, pvs_word_appeard, dataset):
             # glove_dict = get_glove_vec(glove_dir, glove_corpus, glove_vec_size, word_counter)
             glove_dict = gearman_word2vec(word_counter)
             test_pv_word_appeard = create_doc_vecs(para_tokens_tree, glove_dict)
-            for single_pv in test_pv_word_appeard:
+            for single_pv in tqdm(test_pv_word_appeard, total = len(test_pv_word_appeard) ):
                 test_pv = single_pv[0]
                 test_word_appeard = single_pv[1]
                 if para_tokens_tree and para_tokens_tree[0]:
@@ -160,43 +152,26 @@ def test(test_para_z, pvs_word_appeard, dataset):
         print traceback.format_exc()
     return sorted_results_overall
 
-def print_result(sorted_results_overall, test_para_z, overview_flag, newsletters_flag):
+def print_result(sorted_results_overall, test_para_z):
     ans_list_overall = {}
     strat_ans_list = []
     swot_ans_list = []
-    overview_ans_list = []
-    newsletters_ans_list = []
     for sorted_results, test_para in zip(sorted_results_overall, test_para_z):
         if sorted_results:
             swot_found = 0
             strat_found = 0
-            overview_found = 0
-            newsletter_found = 0
             for (key_, val_) in sorted_results[0:MAX_RESULTS]:
-                if val_[0] <= SWOT_TH and not swot_found and (not overview_flag or not newsletters_flag):
+                if val_[0] <= SWOT_TH and not swot_found:
                     swot_ans_list.append((test_para[1], dataset[key_][0].replace("_dict", "")))
                     swot_found = 1
-                if val_[0] <= STRATEGY_TH and not strat_found and (not overview_flag or not newsletters_flag):
+                if val_[0] <= STRATEGY_TH and not strat_found :
                     if len(dataset) > key_ and dataset[key_][0] == "strategy_dict":
                         if test_para[1] not in [t[0] for t in swot_ans_list]:
                             strat_ans_list.append((test_para[1], dataset[key_][0].replace("_dict", "")))
                             strat_found = 1
                 # print "========== ", val_[0]
-                if val_[0] <= OVERVIEW_TH and not overview_found and overview_flag and not newsletters_flag:
-                    if dataset_overview[key_][0] == "overview_dict":
-                        # if test_para[1] not in [t[0] for t in swot_ans_list] and test_para[1] not in [t[0] for t in strat_ans_list]:
-                            overview_ans_list.append((test_para[1], dataset_overview[key_][0].replace("_dict", "")))
-                            overview_found = 1
-                if not newsletter_found and newsletters_flag and not overview_flag: #val_[0] <= NEWSLETTERS_TH and 
-                # if val_[0] <= NEWSLETTERS_TH and newsletters_flag and not overview_flag:
-                    if dataset_newsletters[key_][0] == "newsletter":
-                        # newsletters_ans_list.append((test_para[1], dataset_newsletters[key_][0].replace("_dict", ""), news_cat_indexer[key_]))
-                        newsletters_ans_list.append((val_[0], test_para[1], news_cat_indexer[key_]))
-                        newsletter_found = 1
     ans_list_overall["strategy"] = strat_ans_list
     ans_list_overall["swot"] = swot_ans_list
-    ans_list_overall["overview"] = overview_ans_list
-    ans_list_overall["newsletter"] = newsletters_ans_list
     return ans_list_overall
 
 def load_db(dataset, file_path):
@@ -209,68 +184,38 @@ def load_db(dataset, file_path):
             # print("word_counter----->", len(word_counter))
             # glove_dict = get_glove_vec(glove_dir, glove_corpus, glove_vec_size, word_counter)
             glove_dict = gearman_word2vec(word_counter)
-            if file_path == "pvs_e_overview.pkl":
-                pvs_word_appeard_overview = create_doc_vecs(para_tokens_tree, glove_dict)
-                save_pvs(pvs_word_appeard_overview, file_path)
-            elif file_path == "pvs_e_newsletters.pkl":
-                pvs_word_appeard_newsletters = create_doc_vecs(para_tokens_tree, glove_dict)
-                save_pvs(pvs_word_appeard_newsletters, file_path)
-            else:
-                pvs_word_appeard = create_doc_vecs(para_tokens_tree, glove_dict)
-                save_pvs(pvs_word_appeard, file_path)
+            pvs_word_appeard = create_doc_vecs(para_tokens_tree, glove_dict)
+            save_pvs(pvs_word_appeard, file_path)
                 
 
-dataset, dataset_overview, dataset_newsletters = read_dataset()
+dataset = read_dataset()
 load_db(dataset, "pvs_e.pkl")
-load_db(dataset_overview, "pvs_e_overview.pkl")
-load_db(dataset_newsletters, "pvs_e_newsletters.pkl")
 
 with open("pvs_e.pkl", "rb") as pf:
     pvs_word_appeard = pickle.load(pf)
-with open("pvs_e_overview.pkl", "rb") as pf:
-    pvs_word_appeard_overview = pickle.load(pf)
-with open("pvs_e_newsletters.pkl", "rb") as pf:
-    pvs_word_appeard_newsletters = pickle.load(pf)
-with open("category_indexer.json") as f:
-    news_cat_indexer = json.load(f)
+
 def swot_strat(gearman_worker, gearman_job):
     try:
-        caller_tags = {"strategy":"make_strategy_data","swot":"make_swot_data"}
         print "call received...>!!!!!!!"
-        overview_flag = False
-        newsletters_flag = False
-        send_overview_newsletter_data = {}
+        # overview_flag = False
+        # newsletters_flag = False
+        # send_overview_newsletter_data = {}
         ans_list_overall = {}
         to_process_data = []
         json_data = json.loads(gearman_job.data)
         if "p2v_data" in json_data:
             data = json_data["p2v_data"]
-            if "overview_flag" in json_data:
-                overview_flag = json_data["overview_flag"]
-                del(json_data["overview_flag"])
-            elif "newsletters_flag" in json_data:
-                newsletters_flag = json_data["newsletters_flag"]
-                del(json_data["newsletters_flag"])
             del(json_data["p2v_data"])
             lll = []
             if data.has_key("swot_strategy_data"):
                 lll.append(data["swot_strategy_data"].values())
             list_combilned = list(set(flatten_lll(lll)))
             test_para_z = [('', each_sentence) for each_sentence in list_combilned]
-            print "Total Sents", len(test_para_z), " overview flag : ", overview_flag, " newsletter flag : ", newsletters_flag
-            if overview_flag:
-                sorted_results_overall = test(test_para_z, pvs_word_appeard_overview, dataset_overview)
-            elif newsletters_flag:
-                sorted_results_overall = test(test_para_z, pvs_word_appeard_newsletters, dataset_newsletters)
-            else:
-                sorted_results_overall = test(test_para_z, pvs_word_appeard, dataset)
-            ans_list_overall = print_result(sorted_results_overall, test_para_z, overview_flag, newsletters_flag)
+            print "Total Sents", len(test_para_z)
+        
+            sorted_results_overall = test(test_para_z, pvs_word_appeard, dataset)
+            ans_list_overall = print_result(sorted_results_overall, test_para_z)
             
-        if overview_flag:
-            send_overview_newsletter_data["overview"] = ans_list_overall["overview"]
-        elif newsletters_flag :
-            send_overview_newsletter_data["newsletter"] = ans_list_overall["newsletter"]
-        else:
             for each in data:
                 to_send_data = {}
                 if each in ["strategy","swot"]:
@@ -305,7 +250,7 @@ def swot_strat(gearman_worker, gearman_job):
     except Exception as e:
         print "#001 : ",  e
         print traceback.format_exc()
-    return json.dumps(send_overview_newsletter_data)
+    return json.dumps({})
 
 gm_worker = gearman.GearmanWorker(['localhost:4730'])
 gm_worker.register_task("swot_strat", swot_strat)

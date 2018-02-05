@@ -3,7 +3,6 @@ import traceback
 import redis
 from gearman import GearmanClient, GearmanWorker
 from tatabot.worker.common_scripts import CommonScripts
-from tatabot.light_api.call_light_api import CallLightAPI
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from tatabot.helper.get_feature import personQueries
 from helper.getCountryLatLong import addCountryLatLong
@@ -17,7 +16,6 @@ class BotResponder(object):
 			self.config = json.load(config_file)
 		with open("tatabot/worker_name.config","r") as config_file:
 			self.worker_name_config = json.load(config_file)
-		self.light_api_obj = CallLightAPI()
 		self.debug = 1
 		self.proactive_obj = SuggestQuest()
 		self.common_scripts = CommonScripts()

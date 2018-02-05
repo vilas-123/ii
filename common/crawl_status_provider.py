@@ -10,14 +10,16 @@ def retreiveCrawlStatus( record, source, tab_name):
         "recent_development" : {"kable": 604800, "bloomberg": 604800, "prnews": 604800, "agent3": 604800, "press_release" : 604800,"economics_times" : 604800,"capacity_media":604800,"telecoms":604800,"telecompaper":604800,"nojitter":604800,'money_control':604800,'hindu_news':604800},
         "ict" : {"kable": 2592000, "pivotal" : 2592000},
         # "finance" : {"kable" : 5260000, "yahoo": 5260000, "pivotal": 5260000 },
-        "finance" : {"kable" : 5260000, "yahoo": 5260000},
+        "finance" : {"kable" : 5260000, "yahoo": 5260000, "craft": 5260000},
         "people" : {"discover" : 1296000, "kable" : 1296000, "insideview" : 1296000, "zaubacorp" : 1296000, "bloomberg" : 1296000, "agent3" : 1296000 , "economics_times":1296000, "official_website": 1296000},
         "vendor" : {"pivotal" : 2592000},
         "research" : {"moneycontrol_products" : 5260000,  "moneycontrol_finance" : 5260000,
                      "moneycontrol_shareholdings" : 5260000,  "moneycontrol_plantlocations" : 5260000,
                      "smc_products" : 5260000, "smc_shareholdings" : 5260000, "smc_finance": 5260000,
                      "annualreport_expansion" : 5260000, "annualreport_shareholdings" : 5260000,
-                          "annualreport_finance" : 5260000, "annualreport_technology" : 5260000, "annualreport_plantlocations" : 5260000
+                          "annualreport_finance" : 5260000, "annualreport_technology" : 5260000, "annualreport_plantlocations" : 5260000,
+                          "financetabs_data": 5260000,
+                     "yahoo_finance_data":5260000, "kable_finance_data":5260000, "nasdaq_finance_data":5260000, "finance_ar_finance_data":5260000
                           }
     }
     crawl_status = False

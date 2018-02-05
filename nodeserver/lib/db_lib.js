@@ -55,11 +55,10 @@ module.exports = function(connection) {
       /*user related queries*/
       this.userDb = {
         getSession : function(session_id, cb) {
-
             var sql = 'SELECT ?? AS data FROM ?? WHERE ?? = ? LIMIT 1';
             console.log("params=========",session_id);
             if (!session_id) {
-                return  cb(null,session);
+                return  cb(null,0);
             }
             var params = [
               "data",

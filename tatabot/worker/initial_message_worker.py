@@ -1,24 +1,23 @@
-from gearman import GearmanWorker
+from gearman import GearmanWorker, GearmanClient
 import random
 import MySQLdb
 import json
-import gearman
 from pymongo import MongoClient
-from pprint import pprint
 from datetime import datetime
 from pytz import timezone
+import random
 
 class RandomMessage(object):
     #code
     def __init__(self, ):
         self.worker = GearmanWorker(["localhost:4730"])
+        self.client = GearmanClient(["localhost:4730"])
         self.config = json.load(open('../../web/config.json','r'))
         self.worker.register_task(str(self.config["initial_msg_worker"]), self.getString)
         self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]) , "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
-        client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-    
+
     def generateMessage(self, data):
         last_context_company = ""
         last_context_person = ""
@@ -38,7 +37,7 @@ class RandomMessage(object):
         except Exception as e:
             print "Exception in generateMessage ", e
         return last_context_company, last_context_person
-    
+
 
     def localTime(self, zone='Asia/Kolkata'):
         hour = ""
@@ -49,7 +48,7 @@ class RandomMessage(object):
         except Exception:
             print "UNEXPECTED TIME ZONE RECEIVED",zone
         return hour
-    
+
     def addName(self,data):
         try:
             name = ""
@@ -64,17 +63,20 @@ class RandomMessage(object):
         except Exception:
             print "error in addName"
         return name
-    
+
     def getString(self, gearman, user_data):
         data = json.loads(user_data.data)
+
         last_context_company, last_context_person = self.generateMessage(data)
         user_name = self.addName(data)
         print "\n data inside initial msg => ",data
         zone = data['timezone']
-       
+        redirection_call = False
+        if data.get("company_id",""):
+            redirection_call = True
         text_str = ""
         text_str_list = []
-        
+
         if last_context_company and last_context_person:
             # text_str_list = ["Do you have any more query related to "+last_context_person+" of "+ last_context_company+" ?" ]
             text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_person+" of "+ last_context_company+". You can continue to ask me information on any company that comes to mind." ]
@@ -85,10 +87,15 @@ class RandomMessage(object):
             elif last_context_person:
                 # text_str_list = ["Do you want to know more about "+ last_context_person]
                 text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+ last_context_person+". You can continue to ask me information on any company that comes to mind."]
-        else:    
-            text_str_list = ["Hi "+ user_name +", I am ASMI Bot. I'm here to help you with marketing insights. <br>You can ask me information on any company that comes to mind.",
-                        "Hi there, I'm ASMI Bot. Welcome to Marketing Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
-        
+        else:
+            ques_resp = ["You can ask me information on any company that comes to mind.",
+                        "Type in any company name and I'll try to fetch some key information for you."]
+            text_str_list = ["Hi "+ user_name +", I am ASMI Bot. I'm here to help you with marketing insights.",
+                        "Hi there, I'm ASMI Bot. Welcome to Marketing Insights at TATACOM." ]
+            if not redirection_call:
+                text_str_list = map(lambda x: x + "<br>" + random.choice(ques_resp),text_str_list)
+
+
         # text_str_list_sharepoint = ["Hi, I am TATA Sharepoint Bot. I'm here to help you search documents on sharepoint. <br>You can ask me information on any company that comes to mind.",
         #                 "Hi there, I'm TATA Sharepoint Bot. Welcome to Sharepoint Insights at TATACOM. <br>Type in any company name and I'll try to fetch some key information for you." ]
         # if data["token"] == "sharepointbot":
@@ -106,9 +113,17 @@ class RandomMessage(object):
             text_str = "<span>Good Afternoon. </span><br>" + random.choice(text_str_list)
         elif (hour >= 16 and hour < 24) or (hour >= 0 and hour < 4) :
             text_str = "<span>Good Evening. </span><br>" + random.choice(text_str_list)
-        
         data["response_text"] = text_str
 
+        if redirection_call:
+            tab_name = data.get("tab_name","")
+            if not tab_name: data["tab_name"] = "overview"
+            data["redirection_resp_flag"] = True
+            self.client.submit_job(str(self.config["bot_chat_worker"]), json.dumps(data))
+            print "\nCalling chatworker_bot.."
+            print "\tcompany_id: ", data["company_id"]
+            print "\ttab_name: ", data["tab_name"]
+        print "-------"*15
         return json.dumps(data)
 
 if __name__ == '__main__':

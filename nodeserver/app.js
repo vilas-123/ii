@@ -1584,8 +1584,11 @@ socket.on("connected", function(data) {
         if (data) {
             try {
                 data.user_id = socket.request.session.user_id;
+                data['uId'] = socket.id;
+                data['sessionId'] = socket.id;
+                data['channel'] = "SFB";
                 user_data = JSON.stringify(data);
-
+                // console.log("====!!!=====>",user_data)
                 var job_first_msg = gearman_client.submitJob(initial_msg_worker, user_data);
                 job_first_msg.on("data", function(data){
                     var jsonContent = JSON.parse(data);

@@ -91,10 +91,10 @@ class Decider():
         # print "emitted to ui"
         # print "channel: ", log_data["channel"]
         # print "Response: ", response_text
-        print json.dumps(log_data)
+
+        print json.dumps(log_data, indent = 4)
         data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json, "qid": unique_id, "user_id":log_data['user_id'], "company_id": company_id,
         "replica_json": replica_json, "channel": log_data.get("channel","")}
-        # import pdb; pdb.set_trace()
 
         if response_text == "Please go through help section.":
             data_to_send.update({"help_flag":True})
@@ -105,6 +105,7 @@ class Decider():
             print ":::::::: tata_bot_emit :::::::: "
             socketIO.emit(self.emit_on, data_to_send)
         try:
+
             data_for_dashboard = {
                 "qid": log_data["query_id"],
                 "answer": response_text,
@@ -112,8 +113,8 @@ class Decider():
             }
             socketIO.emit("update_answer_bot", data_for_dashboard)
 
-            #need to update this condition for product
-            if (selection_type not in ["sharepoint"] and (data_for_dashboard["source"] != "SFB" and data_for_dashboard["source"] != "sfb_online" ) and not suggestion) or (selection_type in ["sharepoint"] and data_for_dashboard["source"] != "sharepoint"):
+            #redirection_resp_flag is for redirecting bot link with company id and tab name to bot setting contexts in flow
+            if data_dict.get("redirection_resp_flag", False) and (selection_type not in ["sharepoint"] and (data_for_dashboard["source"] != "SFB" and data_for_dashboard["source"] != "sfb_online" ) and not suggestion) or (selection_type in ["sharepoint"] and data_for_dashboard["source"] != "sharepoint"):
                 data_for_dashboard["person_name"] = ""
                 data_for_dashboard["company"] = ""
                 data_for_dashboard["country"] = ""
@@ -180,7 +181,7 @@ class Decider():
             send_answer_flag = False
             append_light_resp = random.choice(self.light_append)
             meanwhile_resp = random.choice(self.light_meanwhile)
-            
+
             append_sharepoint_resp=meanwhile_resp_sharepoint = ""
             if channel not in ["product"] :
                 append_sharepoint_resp = random.choice( self.sharepoint_append )
@@ -228,7 +229,7 @@ class Decider():
                     channel_response = "Sorry. Currently, I dont have information you requested. Looking for information from external sources, this may take few minutes."
                     if company_name:
                         channel_response = "Sorry I dont have details of <b>" + company_name + "</b> in cache. Looking for information from external sources, this may take few minutes."
-                company_suggestions = True
+                company_suggestions = emitToUITrue
                 if channel and  channel in redis_data:
                     del redis_data[channel]
 
@@ -348,6 +349,7 @@ class Decider():
                 self.emitToUI(response_text, sessionId, suggestion, attributes, data_json, log_data, replica_json, company_id, unique_id, selection_type,data_dict,redis_data)
                 self.writeChatLog(log_data)
                 # if not company_suggestions and selection_type not in ["proactive_question"]:
+                if data_dict.get("redirection_resp_flag",False):time.sleep(1)
                 if not company_suggestions:
                     response_proactive, log_data_proactive =  self.createProactiveButtons(redis_data, log_data,data_dict)
                     if response_proactive:
@@ -363,6 +365,8 @@ class Decider():
                     if not "classifier" in redis_data[main_channel]:
                         redis_data["data_to_ui"] = False
 
+            if data_dict.get("redirection_resp_flag", False):
+                redis_data["data_to_ui"] = False
             # print "Suggestion: ", suggestion
             # print "Company Suggestion: ", company_suggestions
             # print "REDIS ==>", redis_data["data_to_ui"]

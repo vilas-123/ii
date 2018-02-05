@@ -257,6 +257,10 @@ app.use('/js',express.static('../web/js'));
 
 
 function ensureAuthenticated(req, res, next) {
+  if (req.query.companyId && req.query.tabName) {
+      req.session.companyId = req.query.companyId;
+      req.session.tabName = req.query.tabName;
+  }
    if (config.production_server){                //explicity for server
       if (req.isAuthenticated()) {
 
@@ -451,6 +455,10 @@ app.get('/device',function(req, res){
 
   var status_value = '';
   // req.session.did = req.params.id;
+  if (req.query.companyId && req.query.tabName) {
+      req.session.companyId = req.query.companyId;
+      req.session.tabName = req.query.tabName;
+  }
   if (req.query.mappingId && !req.query.fcmId) {
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
@@ -515,7 +523,10 @@ app.post('/auth/openid/return',
                     res.redirect("/notaccess");
                 }
           }
-
+          var urlParms = '';
+          if (req.session.companyId && req.session.tabName) {
+              urlParms = '?companyId='+encodeURIComponent(req.session.companyId)+'&tabName='+encodeURIComponent(req.session.tabName);
+          }
           // console.log("session", req.session);
           findByOid(oid,function(err, data){
             //console.log("09999999999999999",data);
@@ -565,9 +576,9 @@ app.post('/auth/openid/return',
 
                         if (req.session.type && req.session.type == "normal") {
                             if(req.session.deviceType && req.session.deviceType == "mobile"){
-                                res.redirect(tata_bot_url + "/mobile");
+                                res.redirect(tata_bot_url + "/mobile"+ urlParms);
                             } else {
-                                res.redirect(tata_bot_url + "/bot");
+                                res.redirect(tata_bot_url + "/bot" + urlParms);
                             }
 
                         } else if (req.session.type && req.session.type == "analyst") {
@@ -584,16 +595,16 @@ app.post('/auth/openid/return',
                     if(req.session.deviceType && req.session.deviceType == "mobile"){
                         //var redirectUrl = "http://52.163.227.28:7054/device?fcmId=test&companyId=test&tabName=test"
                         //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text" ,"redirectUrl": redirectUrl})}, 500);
-                        res.redirect(tata_bot_url + "/mobile");
+                        res.redirect(tata_bot_url + "/mobile" + urlParms);
                     } else {
-                        res.redirect(tata_bot_url + "/bot");
+                        res.redirect(tata_bot_url + "/bot" + urlParms);
                     }
 
                 } else if (req.session.type && req.session.type == "analyst") {
                     res.redirect(tata_bot_url + "/platform");
                 } else if(req.session.type && req.session.type == "normal" && (req.session.fcmId || data.mappingId)){
                     //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
-                    res.redirect(tata_bot_url + "/mobile");
+                    res.redirect(tata_bot_url + "/mobile" + urlParms);
 
                 }
               }
@@ -668,9 +679,9 @@ app.post('/auth/openid/return',
                          if (req.session.type && req.session.type == "normal") {
                             if(req.session.deviceType && req.session.deviceType == "mobile"){
                                 // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
-                                res.redirect(tata_bot_url + "/mobile");
+                                res.redirect(tata_bot_url + "/mobile" + urlParms);
                             } else {
-                                res.redirect(tata_bot_url + "/bot");
+                                res.redirect(tata_bot_url + "/bot" + urlParms);
                             }
 
                         } else if (req.session.type && req.session.type == "analyst") {
@@ -683,9 +694,9 @@ app.post('/auth/openid/return',
                  if (req.session.type && req.session.type == "normal") {
                     if(req.session.deviceType && req.session.deviceType == "mobile"){
                         // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
-                        res.redirect(tata_bot_url + "/mobile");
+                        res.redirect(tata_bot_url + "/mobile" + urlParms);
                     } else {
-                        res.redirect(tata_bot_url + "/bot");
+                        res.redirect(tata_bot_url + "/bot" + urlParms);
                     }
 
                 } else if (req.session.type && req.session.type == "analyst") {
@@ -906,14 +917,14 @@ function autocomplete(query, cb){
                 for (comp in response["response"]["docs"]){
                     suggestions[comp] = response["response"]["docs"][comp]["company_name"];
                 }
-                console.log("|||---YES---->>>" ,suggestions);
+                //console.log("|||---YES---->>>" ,suggestions);
                 cb(null,suggestions);
             }else{
-          console.log("|||---NO----->>>" ,suggestions);
+          //console.log("|||---NO----->>>" ,suggestions);
           cb(null,suggestions);
          }
          }else{
-          console.log("|||---NO----->>>" ,suggestions);
+          //console.log("|||---NO----->>>" ,suggestions);
           cb(null,suggestions);
          }
     });
@@ -1172,7 +1183,7 @@ socket.on("connected", function(data) {
                               emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
                               // if device id exists
                               if (socket.request.session.fcmId) {
-                                  common.sendAndroidNotification(socket.request.session.fcmId, ndata.data);
+                                  //common.sendAndroidNotification(socket.request.session.fcmId, ndata.data);
                               }
                             } else {
 
@@ -1573,8 +1584,11 @@ socket.on("connected", function(data) {
         if (data) {
             try {
                 data.user_id = socket.request.session.user_id;
+                data['uId'] = socket.id;
+                data['sessionId'] = socket.id;
+                data['channel'] = "SFB";
                 user_data = JSON.stringify(data);
-
+                // console.log("====!!!=====>",user_data)
                 var job_first_msg = gearman_client.submitJob(initial_msg_worker, user_data);
                 job_first_msg.on("data", function(data){
                     var jsonContent = JSON.parse(data);
@@ -1722,7 +1736,8 @@ socket.on("connected", function(data) {
                         } else {
                             if (!common.isEmpty(list)) {
                                 if (list.fcmId) {
-                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notificatio":data.response_text })
+                                    var notification = JSON.stringify({'msg' : data.response_text , 'redirectUrl' : ""});
+                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notification":notification })
                                 }
                                 if (list.deviceId) {
                                     var final_obj = {};
@@ -2291,7 +2306,8 @@ socket.on("connected", function(data) {
                                 if (udata[row].type == 'normal') {
 				   for (var i = 0; i < ndata.data.length; i++) {
                                     if (udata[row].fcmId) {
-                                        common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":ndata.data[i].notification })
+                                      var notification = JSON.stringify({'msg' : ndata.data[i].notification , 'redirectUrl' : ""});
+                                        common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification": notification})
                                     }
                                     var send_data = {"notification_data":ndata.data[i], "type":"bot", user_id:udata[row].id }
                                     emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");

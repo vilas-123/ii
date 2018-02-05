@@ -29,6 +29,7 @@ from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker import newsletter_store
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
+from common.mongo_get_store import MongoGetStore
 from socketIO_client import SocketIO
 import MySQLdb
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -54,6 +55,7 @@ class TataChatClass(object):
         self.proactive_obj = SuggestQuest()
         self.person_finder_obj = PersonFinder(self.comp_identifier)
         self.common_scripts = CommonScripts()
+        self.mongo_store_obj = MongoGetStore()
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
@@ -135,14 +137,14 @@ class TataChatClass(object):
             response = { "response_text" : "", "sessionId" : json_data["sessionId"], "channel" : json_data["channel"] , "suggestions": False, "selection_type": ""}
             company_name = ""
             person_name = ""
-            special_person = False
             session_id = json_data["uId"]
+            redis_data = self.common_scripts.getRedisData(session_id)
+            redis_data, json_data = self.handleRedirection(redis_data, json_data)
+            redis_data["session_id"] = session_id
             user_query = json_data["query"]
             query_id = json_data["qid"]
             user_id = json_data["user_id"]
             self.saveUserDetails(user_id)
-            redis_data = self.common_scripts.getRedisData(session_id)
-            redis_data["session_id"] = session_id
             if "proactive_selected" not in redis_data:
                 redis_data["proactive_selected"] = []
             if "classifier_label" not in redis_data:
@@ -206,7 +208,7 @@ class TataChatClass(object):
                     redis_data["company_suggestion_asked"] = True
                     redis_data = self.common_scripts.resetCompanyContext(redis_data)
                     redis_data["fetched_data"]["person_profile"] = {}
-                    # redis_data = self.common_scripts.callLightAPI(user_query, redis_data, query_id, user_id)
+                    # redis_data = self.common_scripts.callLightAPI(user_query, redis_data, query_id, user_id, json_data)
                 else:
                     call_crore_extraction = True
                     redis_data["classifier_user_query"] = user_query
@@ -284,7 +286,7 @@ class TataChatClass(object):
             if not json_data["selection_type"] == "proactive_question" and redis_data["newsletter_subscription"]:
                 if json_data.get("flag","") == "btn":
                     call_crore_extraction = False
-                    redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response)
+                    redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response, json_data)
                 else:
                     redis_data["newsletter_subscription"] = ""
                     call_crore_extraction = True
@@ -315,7 +317,7 @@ class TataChatClass(object):
         return json.dumps({})
 
     def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id, get_comp_search_flag):
-        # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, user_id)
+        # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, user_id, json_data)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         redis_data["resolved_company_names"] = []
@@ -523,7 +525,43 @@ class TataChatClass(object):
                 self.user_collection.insert_one(user_details)
                 print "user_details saved in mongo"
 
-
+    def handleRedirection(self, redis_data, json_data):
+        """To set company context in redis and process further when when any link is redirected to bot with parameters as company id and tab name."""
+        if "query" not in json_data: json_data["query"] = "hello"
+        if "qid" not in json_data: json_data["qid"] = ""
+        if "selection_type" not in json_data: json_data["selection_type"] = ""
+        try:
+            tab_query_mapping = {
+                "finance": "finance",
+                "ict": "ict spendings",
+                "people": "key people",
+                "swot": "swot",
+                "geographic": "geographical presence",
+                "overview": "overview",
+                "strategy": "strategy",
+                "recent_development": "recent news",
+                "vendor_landscape": "vendor",
+                "research_expansion": "expansion details",
+                "research_finance": "financial result",
+                "research_locations": "plant location",
+                "research_product": "product details",
+                "research_shareholding": "shareholding details",
+                "research_technology": "technology details"
+                }
+            if json_data.get("redirection_resp_flag", False):
+                tab_name = json_data.get("tab_name","overview")
+                company_id = json_data.get("company_id","")
+                if company_id and tab_query_mapping.get(tab_name,""):
+                    comp_dict = self.mongo_store_obj.getCompanyDict(company_id)
+                    if comp_dict:
+                        redis_data["company_dict"] = [comp_dict]
+                        redis_data["company_name"] = comp_dict["company_name"]
+                        json_data['query'] = tab_query_mapping[tab_name]
+                    else:
+                        print "*** Invalid company_id ***", company_id
+        except Exception as e:
+            print "Error in handleRedirection:\n", traceback.format_exc(),e
+        return redis_data, json_data
 
 
 if __name__ == '__main__':

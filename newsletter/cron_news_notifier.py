@@ -37,7 +37,7 @@ class Notifier(object):
             print "SLOT RANGE : ", b_time, "<<--------->>", p_time
             # b_time,p_time = "10:00","11:20"
             # print "SLOT RANGE : ", b_time, "<<--------->>", p_time
-            news = list(self.source_db["tata_subscribers_newsletter"].aggregate([{'$match':{'$and':[{'notified':{'$eq': "no"}},{ 'time': { '$gte':b_time,"$lt":p_time }}]}}]))
+            news = list(self.source_db["tata_subscribers_newsletter"].aggregate([{'$match':{'$and':[{'notified':{'$eq': "no"}},{ 'time': { '$gt':b_time,"$lte":p_time }}]}}]))
             if news: self.mongoStandardiser(news)
         except Exception as e:
             print "EXCEPTION IN SUBSCRIBERS : ",e

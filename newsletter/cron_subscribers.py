@@ -3,6 +3,7 @@ import json
 import time
 import redis
 import pickle
+import random
 import gearman
 import calendar
 from copy import deepcopy
@@ -20,6 +21,8 @@ class Helper(object):
         self.req_obj_iv = pickle.dumps("")
         self.req_obj_kable = pickle.dumps("")
         self.req_obj_agent3 = pickle.dumps("")
+        self.randon_socket = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z','A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
+        self.randon_number = ["1","2","3","4","5","6","7","8","9","0"]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=13)
         self.redis_obj_comp_list = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -108,6 +111,7 @@ class NLNotifier(Helper):
 
         for comp_id,comp_dict in comp_subs.items():
             timestamp = time.time()
+            socket_id = "".join(random.sample(self.randon_socket,10))+ "".join(random.sample(self.randon_number,7)) + "".join(random.sample(sum([self.randon_number,self.randon_socket],[]) ,4)) 
             data_to_send = {
                             "subscribers" : comp_dict["subscribers"],
                             "company_data" : [comp_dict["company_data"]],
@@ -117,7 +121,7 @@ class NLNotifier(Helper):
                             "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
                             "channel":"newsletter", "classifier":"", "timestamp" : timestamp,
                             "query" : "",
-                            "socket_id":"socket_id"+"123",
+                            "socket_id":socket_id,
                             "ppt_flag": True
                         }
             print "Request sent for :\n",json.dumps(comp_dict["company_data"],indent = 2)
@@ -143,12 +147,9 @@ class NLNotifier(Helper):
         self.recentMerchant(comp_subs,subs_comp)
     
 
-if __name__ == '__main__':
-    NLNotifier().nl_notifier()
-    
-    
-
 ####################################*********** Notifier ***************###########################################
 
+if __name__ == '__main__':
+    NLNotifier().nl_notifier()
 
 

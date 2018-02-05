@@ -38,6 +38,7 @@ class RecentDevelopmentReceiver():
         crawl_status_list = []
         crawler_calls = False
         relevancy_checked = True
+        skip_newsletter_call = False
         if company_dict:
             company_id = company_dict[0]["id"]
         try:
@@ -66,10 +67,14 @@ class RecentDevelopmentReceiver():
                         crawl_status_list.append(True)
         except Exception as e:
             print "Exception in recent receiver", e
+        
+        
+        
 
         if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False) or (not relevancy_checked):
             print "relevancy_checked : ", relevancy_checked
             crawler_calls = True
+            skip_newsletter_call = True
             data_dict_crawler = deepcopy(data_dict)
             data_dict_crawler["platform_redis_data"] = {}
             
@@ -88,11 +93,12 @@ class RecentDevelopmentReceiver():
             self.gm_client.submit_job(str(self.worker_names["recent_development_hindu_news"]), json.dumps(data_dict_crawler), background= True)
             print ":::-----CALL TO CRAWLERS------::::"
 
-        if data_dict[unique_id] or data_dict["platform_redis_data"]:
+        if (data_dict[unique_id] or data_dict["platform_redis_data"]):
             data_dict_sender = deepcopy(data_dict)
             data_dict_sender[unique_id]["fresh_data_keys"] = []
             data_dict_sender["bypass_crawler"] = True
             data_dict_sender["crawler_calls"] = crawler_calls
+            data_dict_sender["skip_newsletter_call"] = skip_newsletter_call
            
             self.gm_client.submit_job(str(self.worker_names["recent_sender"]), json.dumps(data_dict_sender), background= True)
             print ":::-----CALL TO SENDER------::::"

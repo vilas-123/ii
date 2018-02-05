@@ -18,7 +18,7 @@ class StrategyAnalyzer():
                     if stored_key in crawled_data[source_name] and stored_value and crawled_data[source_name][stored_key]:
                         crawled_data[source_name][stored_key],is_diff = self.func_on_key[stored_key](stored_value,crawled_data[source_name][stored_key],is_diff)
                     elif stored_value:
-                        crawled_data[source_name][stored_value] = stored_value
+                        crawled_data[source_name][stored_key] = stored_value
                         is_diff = True
 
             elif source_data:

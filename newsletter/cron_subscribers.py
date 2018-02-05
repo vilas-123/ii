@@ -96,7 +96,7 @@ class NLNotifier(Helper):
             day_str =  calendar.day_name[datetime.utcnow().weekday()].lower()
             b_time,p_time = datetime.utcnow().strftime("%H:%M"),str(int(datetime.utcnow().strftime("%H"))+3)+str(datetime.utcnow().strftime(":%M"))
             print b_time, "---------", p_time,day_str
-            tmp_subs = list(self.source_db["tata_user_details"].aggregate([{'$match':{'$and':[{'newsletter_data.utc_day':{'$in': [day_str,""]}},{ 'newsletter_data.utc_time': { '$gte':b_time,"$lt":p_time }}]}}]))
+            tmp_subs = list(self.source_db["tata_user_details"].aggregate([{'$match':{'$and':[{'newsletter_data.utc_day':{'$in': [day_str,""]}},{ 'newsletter_data.utc_time': { '$gt':b_time,"$lte":p_time }}]}}]))
             subscribers = filter(None,map(lambda subs: dict([("email_id",subs["emailId"])] + subs["newsletter_data"].items()) if "newsletter_data" in subs and "emailId" in subs else {} ,tmp_subs))
         except Exception as e:
             print "EXCEPTION IN SUBSCRIBERS : ",e

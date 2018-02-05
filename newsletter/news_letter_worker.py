@@ -1,5 +1,6 @@
 ###########################################
 import json
+import time
 import redis
 import random
 import gearman
@@ -51,36 +52,67 @@ class Helper(object):
             print "EXCEPTION IN REDISTRUSTEE: ", e
         return redis_data
     
-    def mongoTrustee(self,company_id):
-        records = {}
+    def mongoTrustee(self,subs_email):
+        records = []
         try:
-            source_collection = self.source_db["tata_companies_newsletter"]
-            records = source_collection.find_one({"company_id": company_id})
-            if records and "company_data" in records:
-                records =  records["company_data"]
-            else: records = {}
+            to_ts = int(time.time())
+            from_ts = to_ts - 604800
+            source_collection = self.source_db["tata_subscriber_news"]
+            records = list(source_collection.aggregate([{'$match':{'$and':[{'subs_email':{'$eq': subs_email}},{ 'time': { '$gte':from_ts,"$lt":to_ts }}]}}]))
         except:
             print "Exception in mongoTrustee: ", traceback.format_exc()
         return records
     
-    def mongoAccmltr(self,company_id,comp_news):
+    def mongoAccmltr(self,comp_news):
         try:
-            source_collection = self.source_db["tata_companies_newsletter"]
-            comp_data = {"company_id" : company_id,"company_data":comp_news}
-            source_collection.update({"company_id" : company_id}, comp_data, upsert = True)
+            ts = int(time.time())
+            source_collection = self.source_db["tata_subscriber_news"]
+            comp_news.update({"time":ts})
+            inserted_id = source_collection.insert_one(comp_news).inserted_id
+            print "DOCUMENT INSERTED IN TATA_SUBSCRIBER_NEWS AT :",str(inserted_id)
         except Exception as e:
             print "Error in mongoAccmltr :", traceback.format_exc()
+            
+    def mergeNtfgNews(self,dataToMongo,dataFromMongo):
+        print "......MERGING REQUIRED......."
+        merge = []
+        try:
+            mNews = dict(filter(None,map(lambda x: (x["company_id"],x) if x else (), dataFromMongo["comp_news"]))) if "comp_news" else {}
+            cNews = dict(filter(None,map(lambda x: (x["company_id"],x) if x else (), dataToMongo["comp_news"]))) if "comp_news" else {}
+            keys = list(set(sum([mNews.keys(),cNews.keys()],[])))
+            joint = map(lambda k: (mNews.get(k,{}),cNews.get(k,{})),keys)
+            for CNews,MNews in joint:
+                company_id = CNews["company_id"] if "company_id" in CNews else MNews["company_id"] if "company_id" in MNews else ""
+                company_name = CNews["company_name"] if "company_name" in CNews else MNews["company_name"] if "company_name" in MNews else ""
+                cnews = CNews["news"] if "news" in CNews else {}
+                mnews = MNews["news"] if "news" in MNews else {}
+                i_keys = list(set(sum([cnews.keys(),mnews.keys()],[])))
+                temp_news = dict(map(lambda k: (k, list(set(sum([cnews.get(k,[]),mnews.get(k,[])],[])))),i_keys))
+                if company_name or company_id or temp_news:
+                    merge.append({"company_id":company_id,"company_name":company_name,"news":temp_news})
+        except Exception:
+            print traceback.format_exc()
+        if merge:
+            dataToMongo["comp_news"] = merge
+        return dataToMongo
+        
     
     def mongoSubsNews(self,dataToMongo):
         subs_email = dataToMongo["subs_email"]
+        source_collection = self.source_db["tata_subscribers_newsletter"]
+        records = {}
         try:
-            source_collection = self.source_db["tata_subscribers_newsletter"]
+            records = list(source_collection.aggregate([{'$match':{'$and':[{'subs_email':{'$eq': subs_email}},{ 'notified': { '$eq':"no" }}]}}]))
+            records = records[0] if records else {}
+            if "_id" in records : del records["_id"]
+        except Exception:
+            print traceback.format_exc()
+        if records: dataToMongo = self.mergeNtfgNews(dataToMongo,records)    
+        try:
             source_collection.update({"subs_email" : subs_email}, dataToMongo, upsert = True)
-            print "News updated for :",subs_email
+            print "NEWS UPDATED FOR :",subs_email
         except Exception as e:
             print "Error in mongoAccmltr :", traceback.format_exc()
-        
-        
     
     def grpSubs(self,comp_subs):
         subs_comp = {}
@@ -107,31 +139,25 @@ class Helper(object):
         if ret_news:
             ret_news = random.sample(ret_news,4) if len(ret_news)>4 else ret_news
             str_news.extend(ret_news)
-        return str_news,ret_news
+        return ret_news
     
-    def newsConsolidator(self,e_comp,subs_email,subs_news):
+    def sentNews(self,subs_email):
+        sent_news = []
+        raw = self.mongoTrustee(subs_email)
+        sent_news = sum(map(lambda x: sum(map(lambda y: sum(y["news"].values(),[]) if "news" in y and y["news"] else [],x["comp_news"]),[]) if "comp_news" in x and x["comp_news"] else [],raw),[])
+        return sent_news
+    
+    def newsSelector(self,comp_news,sent_news):
+        scomp_news = map(lambda n_d: dict(filter(lambda x: all(x),map(lambda (k,v):(k,self.comprNews(sent_news,v)),n_d.items()))),comp_news)
+        return scomp_news
+    
+    def newsConsolidator(self,subs_email,subs_news):
         news = {"subs_email":subs_email,"comp_news":[]}
-        indexs = map(lambda c_id: subs_news["company_ids"].index(c_id) ,e_comp)
-        ns_comp = dict(filter(None,map(lambda ind: (subs_news["company_ids"][ind],subs_news["news"][ind]) if len(subs_news["news"])>ind else (),indexs)))
-        comp_names = dict(map(lambda ind: (subs_news["company_ids"][ind],subs_news["company_names"][ind]),indexs))
-        for comp_id,comp_news in ns_comp.items():
-            temp_news = {}
-            str_news = self.mongoTrustee(comp_id)
-            for head,values in comp_news.items():
-                h_o_news = str_news[head] if head in str_news else []
-                h_o_news,values = self.comprNews(h_o_news,values)
-                if h_o_news : str_news[head] = h_o_news
-                if values:
-                    if head not in temp_news: temp_news[head] = []
-                    temp_news[head].extend(values)
-            news["comp_news"].append({"company_id":comp_id,"news":temp_news,"company_name":comp_names[comp_id]})
-            self.mongoAccmltr(comp_id,str_news)
-            
-        indexs = sorted(indexs,reverse = True)
-        for ind in indexs:
-            if len(subs_news["company_ids"]) > ind: subs_news["company_ids"].pop(ind)
-            if len(subs_news["news"]) > ind: subs_news["news"].pop(ind)
-        return news,subs_news
+        sent_news = self.sentNews(subs_email)
+        subs_news["news"] = self.newsSelector(subs_news["news"],sent_news)
+        news["comp_news"] = filter(None,map(lambda x: {"company_id":x[0],"company_name":x[1],"news":x[2]},list(zip(subs_news["company_ids"],subs_news["company_names"],subs_news["news"]))))
+        self.mongoAccmltr(deepcopy(news))
+        return news
     
     
     
@@ -149,8 +175,8 @@ class NLNotifier(Helper):
         comp_name = comp_news["company_data"][0]["company_name"]
         print "-----CALL RECEIVED FOR -------",comp_name
         print "-----ALL SUBSCRIBERS----------",subscribers
-        print "-----NEWS---------------------",json.dumps(news,indent = 4)
-        notified = False
+        print "-----NEWS---------------------","YES" if news else "NO"
+        notified = []
         for subs_email in subscribers:
             dataToMongo = {}
             subs_time = self.subs_time[subs_email]
@@ -160,14 +186,17 @@ class NLNotifier(Helper):
                 self.subs_news[subs_email]["company_ids"].append(comp_id)
                 self.subs_news[subs_email]["company_names"].append(comp_name)
             elif comp_id in self.subs_news[subs_email]["company_ids"]:
-                index = self.subs_news[subs_email]["company_ids"].index(comp_id)
-                if len(self.subs_news[subs_email]["news"]) > index:
-                    self.subs_news[subs_email]["news"][index] = news
-                else:self.subs_news[subs_email]["news"].append(news)
+                try:
+                    index = self.subs_news[subs_email]["company_ids"].index(comp_id)
+                    if len(self.subs_news[subs_email]["news"]) > index:
+                        self.subs_news[subs_email]["news"][index] = news
+                    else:self.subs_news[subs_email]["news"].append(news)
+                except Exception as e: print "EXCEPTION IN SUBSCRIBERSNEWS :",e
             e_comp,e_status = self.getheredAll(subs_email,self.subs_news[subs_email]["company_ids"])
             if e_status and e_comp:
-                dataToMongo, self.subs_news[subs_email] = self.newsConsolidator(e_comp,subs_email,deepcopy(self.subs_news[subs_email]))    
-            # if "comp_news" in dataToMongo and dataToMongo["comp_news"]:
+                notified.append(subs_email)
+                dataToMongo = self.newsConsolidator(subs_email,deepcopy(self.subs_news[subs_email]))    
+                if subs_email in self.subs_news : del self.subs_news[subs_email]
                 dataToMongo.update({"time":subs_time,"notified":"no"})
                 self.mongoSubsNews(dataToMongo)
         return notified
@@ -189,6 +218,7 @@ class NLNotifier(Helper):
             # self.saveStatus(self.status)
         comp_news = json.loads(g_data.data)
         notified = self.subscribersNews(comp_news)
+        print "ALL REQUESTS ACCUMULATED FOR :",notified
         return json.dumps({})
         
         

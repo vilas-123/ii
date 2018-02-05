@@ -59,7 +59,7 @@ module.exports = function(connection) {
             var sql = 'SELECT ?? AS data FROM ?? WHERE ?? = ? LIMIT 1';
             console.log("params=========",session_id);
             if (!session_id) {
-                return 0;
+                return  cb(null,session);
             }
             var params = [
               "data",

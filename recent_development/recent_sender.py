@@ -66,8 +66,9 @@ class RecentDevSender(object):
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["socket_id"]
             crawler_calls = data_dict.get("crawler_calls", True)
-            bypass_crawlers = data_dict.get("bypass_crawler", False)
+            bypass_crawler = data_dict.get("bypass_crawler", False)
             feedback_flag = data_dict.get("feedback_flag", False)
+            skip_newsletter_call = data_dict.get("skip_newsletter_call",False)
             weekly_newsletter = True if channel in ["newsletter"] else False
             if feedback_flag: ppt_found_flag = False
             update_flag = False
@@ -200,11 +201,13 @@ class RecentDevSender(object):
 
         try:
             # print "+++++++",len(list(set(self.total_sources)-set(all_received_sources))), list(set(self.total_sources)-set(all_received_sources))
-            if channel == "newsletter" and (bypass_crawlers or acmlr_endmost_call):
+            if channel == "newsletter" and (bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call:
                 newsletter_flag = True
+            elif channel == "newsletter" and (bypass_crawler):
+                print "\n\n\n---------SKIPPED SENDER CALL----------"
 
             if newsletter_flag:
-                print "\n\ncalled newsletter: "
+                print "--------CALLED NEWSLETTER------ \n\n\n"
                 if "intent_data_graph" in recent_development:
                     del recent_development["intent_data_graph"]
                 if "intent_data" in recent_development:
@@ -278,7 +281,7 @@ class RecentDevSender(object):
                         path = img_path
             
             else :print("No data found for genrating Intent Chart image")        
-            print (path)
+            # print (path)
         except Exception as er3:
             print "NEWSLETTER INTENT CHART RELATED : ",traceback.format_exc()
 
@@ -539,7 +542,7 @@ class RecentDevSender(object):
 
         try:
             final_json = self.sorted_news_by_keywords(final_json)
-            print json.dumps(final_json)
+            # print json.dumps(final_json)
         except:
             print "error in sorting by keyword!"
         recent_development = self.categorizeNews(final_json, weekly_newsletter)

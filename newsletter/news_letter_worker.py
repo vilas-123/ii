@@ -72,11 +72,43 @@ class Helper(object):
             print "DOCUMENT INSERTED IN TATA_SUBSCRIBER_NEWS AT :",str(inserted_id)
         except Exception as e:
             print "Error in mongoAccmltr :", traceback.format_exc()
+            
+    def mergeNtfgNews(self,dataToMongo,dataFromMongo):
+        print "......MERGING REQUIRED......."
+        merge = []
+        try:
+            mNews = dict(filter(None,map(lambda x: (x["company_id"],x) if x else (), dataFromMongo["comp_news"]))) if "comp_news" else {}
+            cNews = dict(filter(None,map(lambda x: (x["company_id"],x) if x else (), dataToMongo["comp_news"]))) if "comp_news" else {}
+            keys = list(set(sum([mNews.keys(),cNews.keys()],[])))
+            joint = map(lambda k: (mNews.get(k,{}),cNews.get(k,{})),keys)
+            for CNews,MNews in joint:
+                company_id = CNews["company_id"] if "company_id" in CNews else MNews["company_id"] if "company_id" in MNews else ""
+                company_name = CNews["company_name"] if "company_name" in CNews else MNews["company_name"] if "company_name" in MNews else ""
+                cnews = CNews["news"] if "news" in CNews else {}
+                mnews = MNews["news"] if "news" in MNews else {}
+                i_keys = list(set(sum([cnews.keys(),mnews.keys()],[])))
+                temp_news = dict(map(lambda k: (k, list(set(sum([cnews.get(k,[]),mnews.get(k,[])],[])))),i_keys))
+                if company_name or company_id or temp_news:
+                    merge.append({"company_id":company_id,"company_name":company_name,"news":temp_news})
+        except Exception:
+            print traceback.format_exc()
+        if merge:
+            dataToMongo["comp_news"] = merge
+        return dataToMongo
+        
     
     def mongoSubsNews(self,dataToMongo):
         subs_email = dataToMongo["subs_email"]
+        source_collection = self.source_db["tata_subscribers_newsletter"]
+        records = {}
         try:
-            source_collection = self.source_db["tata_subscribers_newsletter"]
+            records = list(source_collection.aggregate([{'$match':{'$and':[{'subs_email':{'$eq': subs_email}},{ 'notified': { '$eq':"no" }}]}}]))
+            records = records[0] if records else {}
+            if "_id" in records : del records["_id"]
+        except Exception:
+            print traceback.format_exc()
+        if records: dataToMongo = self.mergeNtfgNews(dataToMongo,records)    
+        try:
             source_collection.update({"subs_email" : subs_email}, dataToMongo, upsert = True)
             print "NEWS UPDATED FOR :",subs_email
         except Exception as e:

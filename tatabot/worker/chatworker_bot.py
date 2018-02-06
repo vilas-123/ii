@@ -29,7 +29,6 @@ from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker import newsletter_store
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-from common.mongo_get_store import MongoGetStore
 from socketIO_client import SocketIO
 import MySQLdb
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -55,7 +54,6 @@ class TataChatClass(object):
         self.proactive_obj = SuggestQuest()
         self.person_finder_obj = PersonFinder(self.comp_identifier)
         self.common_scripts = CommonScripts()
-        self.mongo_store_obj = MongoGetStore()
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
@@ -530,37 +528,10 @@ class TataChatClass(object):
         if "query" not in json_data: json_data["query"] = "hello"
         if "qid" not in json_data: json_data["qid"] = ""
         if "selection_type" not in json_data: json_data["selection_type"] = ""
-        try:
-            tab_query_mapping = {
-                "finance": "finance",
-                "ict": "ict spendings",
-                "people": "key people",
-                "swot": "swot",
-                "geographic": "geographical presence",
-                "overview": "overview",
-                "strategy": "strategy",
-                "recent_development": "recent news",
-                "vendor_landscape": "vendor",
-                "research_expansion": "expansion details",
-                "research_finance": "financial result",
-                "research_locations": "plant location",
-                "research_product": "product details",
-                "research_shareholding": "shareholding details",
-                "research_technology": "technology details"
-                }
-            if json_data.get("redirection_resp_flag", False):
-                tab_name = json_data.get("tab_name","overview")
-                company_id = json_data.get("company_id","")
-                if company_id and tab_query_mapping.get(tab_name,""):
-                    comp_dict = self.mongo_store_obj.getCompanyDict(company_id)
-                    if comp_dict:
-                        redis_data["company_dict"] = [comp_dict]
-                        redis_data["company_name"] = comp_dict["company_name"]
-                        json_data['query'] = tab_query_mapping[tab_name]
-                    else:
-                        print "*** Invalid company_id ***", company_id
-        except Exception as e:
-            print "Error in handleRedirection:\n", traceback.format_exc(),e
+        if json_data.get("redirection_resp_flag", False) and json_data.get("company_dict",{}):
+            comp_dict = json_data.get("company_dict",{})
+            redis_data["company_dict"] = [comp_dict]
+            redis_data["company_name"] = comp_dict["company_name"]
         return redis_data, json_data
 
 

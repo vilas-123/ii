@@ -2,17 +2,18 @@ from gearman import GearmanWorker, GearmanClient
 import random
 import MySQLdb
 import json
-from pymongo import MongoClient
 from datetime import datetime
+from common.mongo_get_store import MongoGetStore
 from pytz import timezone
-import random
+import traceback
 
 class RandomMessage(object):
     #code
     def __init__(self, ):
+        self.mongo_store_obj = MongoGetStore()
         self.worker = GearmanWorker(["localhost:4730"])
         self.client = GearmanClient(["localhost:4730"])
-        self.config = json.load(open('../../web/config.json','r'))
+        self.config = json.load(open('./web/config.json','r'))
         self.worker.register_task(str(self.config["initial_msg_worker"]), self.getString)
         self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]) , "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
@@ -66,14 +67,11 @@ class RandomMessage(object):
 
     def getString(self, gearman, user_data):
         data = json.loads(user_data.data)
-
         last_context_company, last_context_person = self.generateMessage(data)
         user_name = self.addName(data)
         print "\n data inside initial msg => ",data
         zone = data['timezone']
-        redirection_call = False
-        if data.get("company_id",""):
-            redirection_call = True
+        redirection_call, data = self.checkRedirection(data)
         text_str = ""
         text_str_list = []
 
@@ -116,15 +114,50 @@ class RandomMessage(object):
         data["response_text"] = text_str
 
         if redirection_call:
-            tab_name = data.get("tab_name","")
-            if not tab_name: data["tab_name"] = "overview"
-            data["redirection_resp_flag"] = True
             self.client.submit_job(str(self.config["bot_chat_worker"]), json.dumps(data))
             print "\nCalling chatworker_bot.."
             print "\tcompany_id: ", data["company_id"]
             print "\ttab_name: ", data["tab_name"]
         print "-------"*15
         return json.dumps(data)
+
+    def checkRedirection(self, initial_data):
+        """To set company context in redis and process further when when any link is redirected to bot with parameters as company id and tab name."""
+        redirection_call = False
+        tab_query_mapping = {
+            "finance": "finance",
+            "ict": "ict spendings",
+            "people": "key people",
+            "swot": "swot",
+            "geographic": "geographical presence",
+            "overview": "overview",
+            "strategy": "strategy",
+            "recent_development": "recent news",
+            "vendor_landscape": "vendor",
+            "research_expansion": "expansion details",
+            "research_finance": "financial result",
+            "research_locations": "plant location",
+            "research_product": "product details",
+            "research_shareholding": "shareholding details",
+            "research_technology": "technology details"
+            }
+        try:
+            company_id = initial_data.get("company_id","")
+            tab_name = initial_data.get("tab_name","")
+            if tab_name not in tab_query_mapping: tab_name = "overview"
+            if company_id and tab_query_mapping.get(tab_name,""):
+                comp_dict = self.mongo_store_obj.getCompanyDict(company_id)
+                if comp_dict:
+                    initial_data["company_dict"] = comp_dict
+                    initial_data["tab_name"] = tab_name
+                    initial_data['query'] = tab_query_mapping[tab_name]
+                    initial_data["redirection_resp_flag"] = True
+                    redirection_call = True
+                else:
+                    print "*** Invalid company_id ***", company_id
+        except Exception as e:
+            print "Error in checkRedirection:\n", traceback.format_exc(),e
+        return redirection_call, initial_data
 
 if __name__ == '__main__':
 

@@ -4,13 +4,17 @@ import MySQLdb
 import json
 from datetime import datetime
 from common.mongo_get_store import MongoGetStore
+from common.platform_redis import PlatfromCacheDb
+from tatabot.worker.common_scripts import CommonScripts
 from pytz import timezone
 import traceback
 
 class RandomMessage(object):
     #code
     def __init__(self, ):
+        self.cache_obj = PlatfromCacheDb()
         self.mongo_store_obj = MongoGetStore()
+        self.common_scripts = CommonScripts()
         self.worker = GearmanWorker(["localhost:4730"])
         self.client = GearmanClient(["localhost:4730"])
         self.config = json.load(open('./web/config.json','r'))
@@ -124,6 +128,25 @@ class RandomMessage(object):
     def checkRedirection(self, initial_data):
         """To set company context in redis and process further when when any link is redirected to bot with parameters as company id and tab name."""
         redirection_call = False
+        try:
+            company_id = initial_data.get("company_id","")
+            if company_id:
+                comp_dict = self.mongo_store_obj.getCompanyDict(company_id)
+                if comp_dict:
+                    tab_name, query = self.getTabQuery(initial_data, comp_dict)
+                    initial_data["company_dict"] = comp_dict
+                    initial_data["tab_name"] = tab_name
+                    initial_data['query'] = query
+                    initial_data["redirection_resp_flag"] = True
+                    redirection_call = True
+                else:
+                    print "*** Invalid company_id ***", company_id
+        except Exception as e:
+            print "Error in checkRedirection:\n", traceback.format_exc(),e
+        return redirection_call, initial_data
+
+    def getTabQuery(self, initial_data, comp_dict):
+        preference_list = ['overview','people','recent_development','geographic','finance','ict','swot','strategy','vendor_landscape']
         tab_query_mapping = {
             "finance": "finance",
             "ict": "ict spendings",
@@ -141,23 +164,20 @@ class RandomMessage(object):
             "research_shareholding": "shareholding details",
             "research_technology": "technology details"
             }
-        try:
-            company_id = initial_data.get("company_id","")
-            tab_name = initial_data.get("tab_name","")
-            if tab_name not in tab_query_mapping: tab_name = "overview"
-            if company_id and tab_query_mapping.get(tab_name,""):
-                comp_dict = self.mongo_store_obj.getCompanyDict(company_id)
-                if comp_dict:
-                    initial_data["company_dict"] = comp_dict
-                    initial_data["tab_name"] = tab_name
-                    initial_data['query'] = tab_query_mapping[tab_name]
-                    initial_data["redirection_resp_flag"] = True
-                    redirection_call = True
-                else:
-                    print "*** Invalid company_id ***", company_id
-        except Exception as e:
-            print "Error in checkRedirection:\n", traceback.format_exc(),e
-        return redirection_call, initial_data
+        tab_name = initial_data.get("tab_name","")
+        if not tab_name:
+            for classifier_label in preference_list:
+                platform_cache = self.cache_obj.getTabData(classifier_label, comp_dict["id"])
+                if platform_cache:
+                    addition_needs = {"channel": initial_data["channel"]}
+                    data = platform_cache.get("company_data", {})
+                    response_text, _, _ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)
+                    if response_text:
+                        tab_name = classifier_label
+                        break
+        if tab_name not in tab_query_mapping: tab_name = "overview"
+        query = tab_query_mapping[tab_name]
+        return tab_name, query
 
 if __name__ == '__main__':
 

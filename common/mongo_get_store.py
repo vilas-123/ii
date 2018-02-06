@@ -264,6 +264,20 @@ class MongoGetStore(object):
             print "ERROR in saveAgent3TopicScores", traceback.format_exc()
 
 
+    def getFinData(self, company_id):
+        all_data = {}
+        try:
+            for source in ["yahoo_finance_data", "kable_finance_data"]:
+                source_collection = self.source_db[source]
+                docs = source_collection.find({"company_id": company_id})
+                all_data[source] = {}
+                for doc in docs:
+                    del doc["_id"]
+                    all_data[source] = doc
+        except Exception as e:
+            print "Exception in getFinData", e
+            
+        return all_data
 
 
 

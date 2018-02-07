@@ -47,7 +47,7 @@
 	"swot_sources": ["kable","annual_report_swot", "mbaskool"],
 	"recent_sources": ["bloomberg", "kable", "prnews", "agent3","press_release","economics_times","capacity_media","telecoms","telecompaper","nojitter","money_control","hindu_news"],
 	"overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal", "zaubacorp", "reuters", "economics_times" ],
-	"geographic_sources": ["kable", "excel", "ask"],
+	"geographic_sources": ["kable", "excel", "ask", "craft"],
 	"strategy_sources": ["sec","investor_release","annual_report_strategy"],
 	"vendor_sources" : ["pivotal"],
 	"bot_feedback_data_gearman": "tata_bot_feedback_data_gearman",

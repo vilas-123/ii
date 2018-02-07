@@ -72,6 +72,8 @@ class GeographicReceiver():
             self.gm_client.submit_job(str(self.worker_names["geographic_kable"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["geographic_excel"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["geographic_ask"]), json.dumps(data_dict_crawler), background= True)
+            #Call to SearchCraftId ????
+            self.gm_client.submit_job(str(self.worker_names["geographic_craft"]), json.dumps(data_dict_crawler), background= True)
             print ":::-----CALL TO CRAWLERS------::::"
         
         if data_dict[unique_id] or data_dict["platform_redis_data"]:

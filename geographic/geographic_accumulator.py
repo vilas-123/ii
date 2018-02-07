@@ -76,5 +76,6 @@ class GeographicAccumulator(object):
         return redis_data
     
 if __name__ == '__main__':
+    print "Waiting for request..."
     GeographicAccumulator().gm_worker.work()
     

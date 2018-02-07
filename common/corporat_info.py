@@ -7,7 +7,7 @@ import re
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
-from html_table_extractor.extractor import Extractor
+# from html_table_extractor.extractor import Extractor
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from copy import deepcopy
 

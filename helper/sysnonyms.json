@@ -1,5 +1,5 @@
 {
-	"private" : [ "pvt", "private", "priva", "privat", "pri" ],
+	"private" : [ "pvt", "private", "priva", "privat", "pri", "pte" ],
 	"public" : ["pub", "public"],
 	"limited" : [ "ltd", "limited", "limi", "limite", "lim" ],
 	"group" : [ "group", "gp", "groups" ],

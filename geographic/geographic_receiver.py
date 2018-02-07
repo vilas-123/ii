@@ -67,12 +67,12 @@ class GeographicReceiver():
             print "Exception in Geo receiver", e
             
         if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
+        # if True: #For testing purposes
             data_dict_crawler =  deepcopy(data_dict)
             data_dict_crawler["platform_redis_data"] = {}
             self.gm_client.submit_job(str(self.worker_names["geographic_kable"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["geographic_excel"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["geographic_ask"]), json.dumps(data_dict_crawler), background= True)
-            #Call to SearchCraftId ????
             self.gm_client.submit_job(str(self.worker_names["geographic_craft"]), json.dumps(data_dict_crawler), background= True)
             print ":::-----CALL TO CRAWLERS------::::"
         
@@ -86,6 +86,7 @@ class GeographicReceiver():
         return json.dumps({})
 
 if __name__ == '__main__':
+    print "Waiting for request..."
     GeographicReceiver().gm_worker.work()
     
     

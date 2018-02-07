@@ -6,7 +6,7 @@ var db_lib = require('./lib/db_lib');
 var common = require('./lib/common');
 var app = express();
 var auto_req = require('request');
-var auto_re = /[\s]?[^a-zA-Z0-9]?[^a-zA-Z0-9]+/g;
+var auto_re = /[\s]?[^a-zA-Z0-9&]?[^a-zA-Z0-9&]+/g;
 var cryo = require('cryo');
 var session = require('express-session');
 var bodyParser = require('body-parser');
@@ -257,6 +257,10 @@ app.use('/js',express.static('../web/js'));
 
 
 function ensureAuthenticated(req, res, next) {
+  if (req.query.companyId && req.query.tabName) {
+      req.session.companyId = req.query.companyId;
+      req.session.tabName = req.query.tabName;
+  }
    if (config.production_server){                //explicity for server
       if (req.isAuthenticated()) {
 
@@ -409,10 +413,10 @@ function emitToDevice(id, data, event_name){
  return boolean
 */
 function checkUserValidation(oid){
-    if (allowedUsers.email.indexOf(oid)!== -1) {
-        return true;
-    }
-    return false;
+    // if (allowedUsers.email.indexOf(oid)!== -1) {
+    //     return true;
+    // }
+    return true;
 }
 
 
@@ -451,10 +455,15 @@ app.get('/device',function(req, res){
 
   var status_value = '';
   // req.session.did = req.params.id;
+  if (req.query.companyId && req.query.tabName) {
+      req.session.companyId = req.query.companyId;
+      req.session.tabName = req.query.tabName;
+  }
   if (req.query.mappingId && !req.query.fcmId) {
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
       req.session.deviceType = "mobile";
+
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
       req.session.deviceType = "mobile";
@@ -514,7 +523,10 @@ app.post('/auth/openid/return',
                     res.redirect("/notaccess");
                 }
           }
-
+          var urlParms = '';
+          if (req.session.companyId && req.session.tabName) {
+              urlParms = '?companyId='+encodeURIComponent(req.session.companyId)+'&tabName='+encodeURIComponent(req.session.tabName);
+          }
           // console.log("session", req.session);
           findByOid(oid,function(err, data){
             //console.log("09999999999999999",data);
@@ -564,9 +576,9 @@ app.post('/auth/openid/return',
 
                         if (req.session.type && req.session.type == "normal") {
                             if(req.session.deviceType && req.session.deviceType == "mobile"){
-                                res.redirect(tata_bot_url + "/mobile");
+                                res.redirect(tata_bot_url + "/mobile"+ urlParms);
                             } else {
-                                res.redirect(tata_bot_url + "/bot");
+                                res.redirect(tata_bot_url + "/bot" + urlParms);
                             }
 
                         } else if (req.session.type && req.session.type == "analyst") {
@@ -581,17 +593,18 @@ app.post('/auth/openid/return',
                 }
                 if (req.session.type && req.session.type == "normal") {
                     if(req.session.deviceType && req.session.deviceType == "mobile"){
-                        // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
-                        res.redirect(tata_bot_url + "/mobile");
+                        //var redirectUrl = "http://52.163.227.28:7054/device?fcmId=test&companyId=test&tabName=test"
+                        //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text" ,"redirectUrl": redirectUrl})}, 500);
+                        res.redirect(tata_bot_url + "/mobile" + urlParms);
                     } else {
-                        res.redirect(tata_bot_url + "/bot");
+                        res.redirect(tata_bot_url + "/bot" + urlParms);
                     }
 
                 } else if (req.session.type && req.session.type == "analyst") {
                     res.redirect(tata_bot_url + "/platform");
                 } else if(req.session.type && req.session.type == "normal" && (req.session.fcmId || data.mappingId)){
                     //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
-                    res.redirect(tata_bot_url + "/mobile");
+                    res.redirect(tata_bot_url + "/mobile" + urlParms);
 
                 }
               }
@@ -666,9 +679,9 @@ app.post('/auth/openid/return',
                          if (req.session.type && req.session.type == "normal") {
                             if(req.session.deviceType && req.session.deviceType == "mobile"){
                                 // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
-                                res.redirect(tata_bot_url + "/mobile");
+                                res.redirect(tata_bot_url + "/mobile" + urlParms);
                             } else {
-                                res.redirect(tata_bot_url + "/bot");
+                                res.redirect(tata_bot_url + "/bot" + urlParms);
                             }
 
                         } else if (req.session.type && req.session.type == "analyst") {
@@ -681,9 +694,9 @@ app.post('/auth/openid/return',
                  if (req.session.type && req.session.type == "normal") {
                     if(req.session.deviceType && req.session.deviceType == "mobile"){
                         // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
-                        res.redirect(tata_bot_url + "/mobile");
+                        res.redirect(tata_bot_url + "/mobile" + urlParms);
                     } else {
-                        res.redirect(tata_bot_url + "/bot");
+                        res.redirect(tata_bot_url + "/bot" + urlParms);
                     }
 
                 } else if (req.session.type && req.session.type == "analyst") {
@@ -736,8 +749,13 @@ app.get('/platform', ensureAuthenticated, function(req,res){
         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
     }
       if (req.session.username && req.session.type ) {
+        if (req.session.type == "analyst") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
+        } else if (req.session.type == "normal"){
+          res.redirect("/bot");
+        }
+
       }
 
 });
@@ -759,8 +777,13 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
       }
 
       if (req.session.username && req.session.type) {
+        if (req.session.type == "normal") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('bot', {message: ''});
+        } else if(req.session.type == "analyst"){
+            res.redirect("/platform");
+        }
+
       }
 
 
@@ -894,14 +917,14 @@ function autocomplete(query, cb){
                 for (comp in response["response"]["docs"]){
                     suggestions[comp] = response["response"]["docs"][comp]["company_name"];
                 }
-                console.log("|||---YES---->>>" ,suggestions);
+                //console.log("|||---YES---->>>" ,suggestions);
                 cb(null,suggestions);
             }else{
-          console.log("|||---NO----->>>" ,suggestions);
+          //console.log("|||---NO----->>>" ,suggestions);
           cb(null,suggestions);
          }
          }else{
-          console.log("|||---NO----->>>" ,suggestions);
+          //console.log("|||---NO----->>>" ,suggestions);
           cb(null,suggestions);
          }
     });
@@ -1159,15 +1182,15 @@ socket.on("connected", function(data) {
                               var send_data = {"notification_data":ndata.data, "type":"bot", user_id:socket.request.session.user_id }
                               emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
                               // if device id exists
-                              if (socket.request.session.uid) {
-                                  // common.sendAndroidNotification(socket.request.session.uid, ndata.data);
+                              if (socket.request.session.fcmId) {
+                                  //common.sendAndroidNotification(socket.request.session.fcmId, ndata.data);
                               }
                             } else {
 
                               var send_data = {"notification_data":ndata, user_id:socket.request.session.user_id }
                               emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "platform_notifications");
                               // if device id exists
-                              if (socket.request.session.uid) {
+                              if (socket.request.session.deviceId) {
                                   var device_data = [];
                                   // send only new notifications
                                   if (!common.isEmpty(ndata.data)) {
@@ -1177,7 +1200,7 @@ socket.on("connected", function(data) {
                                           }
                                       }
                                   }
-                                  emitToDevice(socket.request.session.uid, {"notification_data":device_data}, "device_notifications");
+                                  emitToDevice(socket.request.session.deviceId, {"notification_data":device_data}, "device_notifications");
                               }
 
 
@@ -1561,8 +1584,11 @@ socket.on("connected", function(data) {
         if (data) {
             try {
                 data.user_id = socket.request.session.user_id;
+                data['uId'] = socket.id;
+                data['sessionId'] = socket.id;
+                data['channel'] = "SFB";
                 user_data = JSON.stringify(data);
-
+                // console.log("====!!!=====>",user_data)
                 var job_first_msg = gearman_client.submitJob(initial_msg_worker, user_data);
                 job_first_msg.on("data", function(data){
                     var jsonContent = JSON.parse(data);
@@ -1654,6 +1680,10 @@ socket.on("connected", function(data) {
             if (data.flag) {
                 query_obj.flag = data.flag
             }
+            // get timezone of user for newsletter
+            if (data.time_zone) {
+                query_obj["time_zone"] = data.time_zone;
+            }
 
             console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 
@@ -1706,7 +1736,8 @@ socket.on("connected", function(data) {
                         } else {
                             if (!common.isEmpty(list)) {
                                 if (list.fcmId) {
-                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notificatio":data.response_text })
+                                    var notification = JSON.stringify({'msg' : data.response_text , 'redirectUrl' : ""});
+                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notification":notification })
                                 }
                                 if (list.deviceId) {
                                     var final_obj = {};
@@ -2275,7 +2306,8 @@ socket.on("connected", function(data) {
                                 if (udata[row].type == 'normal') {
 				   for (var i = 0; i < ndata.data.length; i++) {
                                     if (udata[row].fcmId) {
-                                        common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":ndata.data[i].notification })
+                                      var notification = JSON.stringify({'msg' : ndata.data[i].notification , 'redirectUrl' : ""});
+                                        common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification": notification})
                                     }
                                     var send_data = {"notification_data":ndata.data[i], "type":"bot", user_id:udata[row].id }
                                     emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
@@ -2424,7 +2456,7 @@ socket.on("connected", function(data) {
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-            // setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+            setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 
@@ -2513,6 +2545,7 @@ function sendRandomNot(id){
         final_obj['notification'] = "Hi! I see that you have a meeting coming up at 05:30 PM on 27-September with Rediff.com India. Would you like some information on the same?";
         final_obj['heading'] = "Rediff.com India";
         final_obj['flag'] = 'N';
+        final_obj['image_url'] = 'http://52.163.227.28:7054/images/bot/icon1.png';
         final_list.push(final_obj);
       }
   emitToDevice(id, {"notification_data":final_list}, "device_notifications");

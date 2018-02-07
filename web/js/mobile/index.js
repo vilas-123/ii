@@ -8,8 +8,9 @@ var title_page = '';
 var title_header = '';
 var button_list = false;
 var bot_id_name = "";
-var show_comp_name = ""
-var show_person_name = ""
+var show_comp_name = "";
+var show_person_name = "";
+var show_product_name = "";
 var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><img src="images/bot/icon1.png"></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
@@ -36,7 +37,7 @@ $.ajax({
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
-var socket = io.connect(serverUrl);
+var socket = io.connect(serverUrl, {transports:['websocket']});
 // var socket = io.connect("http://52.163.227.28:8054",{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -111,14 +112,47 @@ function clearHtml() {
     $('.keyPeople_wrapper').hide();
     $('#helping_content').hide();
 
-
+    //added for research tab
+    flag_source = false;
+    source_type = {"shareholding_pattern":"", "plant_locations":""};
+    $('#accordion').hide();
+    $('#research_tab_data').html("");
+    $("#product_crisil").find("a").attr("data-toggle", "");
+    $("#product_crisil").find(".panel-collapse").removeClass("in");
+    $("#product_crisil").find("a").css("cursor", "default");
+    $("#product_crisil").find(".like-btn").hide();
   }
+  function urlify(text, channel) {
+
+
+    //console.log("\n urlify text = ",text);
+    var urlRegex = /(https?:\/\/[^<\s]+)/g;
+    if ( text.indexOf("<img src=") !== -1){
+        return text;
+    }else{
+        return text.replace(urlRegex, function(url) {
+            if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
+            }else if (url.indexOf("get the Report") !== -1) {
+                return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
+            }
+            else if (channel && channel == "light") {
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
+            }
+            else {
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+            }
+
+        });
+    }
+  }
+
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
         console.log("tab_data", tab_data);
         var source_links = "Source Link(s): ";
         for (var link_index in tab_data.source_link){
-            var source_number = parseInt(link_index)+1;
+
             var slink = (tab_data.source_link)[link_index];
 
             if (!(slink.indexOf("http://") !==-1 || slink.indexOf("https://") !==-1)) {
@@ -126,9 +160,15 @@ function clearHtml() {
                 if (slink.indexOf("www.") ==-1) {
                     prefix+= "www."
                 }
-                slink = prefix+slink;
+                if (slink) {
+                    slink = prefix+slink;
+                }
+
             }
-            source_links += '<a href="' +slink+ '" target="_blank"> source'+ source_number +'</a>&nbsp;&nbsp;&nbsp;';
+            if (slink) {
+                var source_number = parseInt(link_index)+1;
+                source_links += '<a href="' +slink+ '" target="_blank"> source'+ source_number +'</a>&nbsp;&nbsp;&nbsp;';
+            }
         }
 
         $(".source_links").html(source_links);
@@ -193,6 +233,17 @@ function checkObject(object){
         createFinancialData(tab_data.quarterly, "quarterly", tab_data.currency, tab_data.format);
   }
 
+  function getParameterByName(name, url) {
+      if (!url) {
+        url = window.location.href;
+      }
+      name = name.replace(/[\[\]]/g, "\\$&");
+      var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+          results = regex.exec(url);
+      if (!results) return null;
+      if (!results[2]) return '';
+      return decodeURIComponent(results[2].replace(/\+/g, " "));
+  }
 
 
 
@@ -220,9 +271,12 @@ function checkObject(object){
 socket.on('connect', function(){
     var timestmp = new Date().getHours();
     socket.emit("connected",{});
+    company_id = getParameterByName("companyId") ? getParameterByName("companyId") : '';
+    tab_name = getParameterByName("tabName") ? getParameterByName("tabName") : '' ;
+    var
     if (initial_flag != 1) {
-	var timezone = getTimeZone();
-        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone});
+        var timezone = getTimeZone();
+        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone, company_id : company_id, tab_name : tab_name});
     }
 
     initial_flag = 1;
@@ -274,11 +328,11 @@ function sharePointFeedback(feedback_val){
                     "query_id": QId,
                     "query": query,
                     "hyper_link": hyper_link,
-                    "source_name": "sharepoint" , 
-                    "downvote": "0", 
-                    "id": pptx, 
-                    "sentiment":choice , 
-                    "upvote": "0",                                 
+                    "source_name": "sharepoint" ,
+                    "downvote": "0",
+                    "id": pptx,
+                    "sentiment":choice ,
+                    "upvote": "0",
                     "feedback_text": feedback_val,
                     "net_result" : "0",
                     "company_name" : company_name,
@@ -291,9 +345,12 @@ function sharePointFeedback(feedback_val){
       $(this).prop("disabled",true);
       setTimeout(function(){
           $('.alert-success').fadeOut();
+          $('#source_url').val('');
+          $('#key_points').val('');
           $('#feedback_submit').prop("disabled",false);
+          $('#feedback_modal').modal('toggle');
           resetAttributes();
-      },200);
+      },500);
     }
 }
 
@@ -327,13 +384,13 @@ socket.on('disconnect', function(msg) { //disconnect event
 socket.on('download_selected_ppt_bot', function(data) { //disconnect event
         // if(data && data.link)
         // window.open(data.link, '_blank');
-  if(data && data.link) {      
-      var popup = window.open(data.link, '_blank');        
+  if(data && data.link) {
+      var popup = window.open(data.link, '_blank');
       setTimeout(function(){ popup.close()},1000);
       $('#pdfIcon').hide();
       $('#pdfContainer').hide();
       count_f = 0;
-   
+
 
    }else {
       console.log("empty link");
@@ -341,7 +398,7 @@ socket.on('download_selected_ppt_bot', function(data) { //disconnect event
       setTimeout(function(){
         $('#ppt_error').hide();
       }, 2000);
-   }      
+   }
 
 });
 
@@ -674,6 +731,58 @@ clearHtml();
   $('#PDF_container').html(html);
 }
 
+
+function voiceSearch(msg){
+  $('.circleMic').hide();
+  $('.circleMic').removeClass('zoomIn');
+    if (msg) {
+
+        sendMessage(msg);
+    }
+}
+function inital(){
+      jQuery('.bottom').css('height', 68);
+      jQuery('#send').css('bottom', 11);
+      jQuery('#mic').css('bottom', 14);
+      jQuery('#input').css('height', 56);
+    }
+function sendMessage(text) {
+  var $input = $('#input');
+  var textVal =  $input.val().replace(/\n/, '');
+  var text = textVal ? textVal : text;
+  inital();
+  if (stats.status === true) {
+
+    if (text.trim() !== '') {
+
+      var date = new Date();
+      var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
+      date = new Date(timestamp);
+      var time_stamp = date.getTime();
+      time_stamp = time_stamp /1000;
+
+      var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
+
+      socket.emit('message_bot', dataTosSend);
+      //messenger.send(text);
+      $input.val('');
+
+      $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
+      //$input.focus();
+      $("input.company_list").attr("disabled", true);
+      //$("#msgbox").append(typingHtml);
+    }
+  } else {
+    inital();
+    $input.val('');
+
+    $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
+    //$input.focus();
+    console.log("\n Communication status is offline!!!");
+    //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
+  }
+}
+
 var count_f = 0;
 $(document).ready(function () {
 
@@ -823,26 +932,6 @@ $(window).on('click', function(){
     //}, 350);
   }
 
-  function urlify(text) {
-
-    //console.log("\n urlify text = ",text);
-    var urlRegex = /(https?:\/\/[^\s]+)/g;
-    if ( text.indexOf("<img src=") !== -1){
-        return text;
-    }else{
-        return text.replace(urlRegex, function(url) {
-            if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
-                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
-            }else if (url.indexOf("get the Report") !== -1) {
-                return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
-            }
-            else {
-                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
-            }
-
-        });
-    }
-  }
 
 
 
@@ -943,46 +1032,8 @@ $(window).on('click', function(){
             // console.log('textarea height updated');
             resize_all();
           });
-          function inital(){
-                jQuery('.bottom').css('height', 68);
-                jQuery('#send').css('bottom', 11);
-                jQuery('#mic').css('bottom', 14);
-                jQuery('#input').css('height', 56);
-              }
-  function sendMessage() {
-    var text = $input.val().replace(/\n/, '');
-    inital();
-    if (stats.status === true) {
 
-      if (text.trim() !== '') {
 
-        var date = new Date();
-        var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
-        date = new Date(timestamp);
-        var time_stamp = date.getTime();
-        time_stamp = time_stamp /1000;
-
-        var dataTosSend = {'query': text, 'timestamp': time_stamp, 'channel':'ui', "remote_ip":remote_ip};
-
-        socket.emit('message_bot', dataTosSend);
-        //messenger.send(text);
-        $input.val('');
-
-        $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
-        //$input.focus();
-        $("input.company_list").attr("disabled", true);
-        //$("#msgbox").append(typingHtml);
-      }
-    } else {
-      inital();
-      $input.val('');
-
-      $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
-      //$input.focus();
-      console.log("\n Communication status is offline!!!");
-      //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
-    }
-  }
 
   messenger.onSend = buildSent;
   messenger.onRecieve = buildRecieved;
@@ -999,11 +1050,19 @@ $(window).on('click', function(){
                 if (received_obj.type && received_obj.type == "user") {
                     messenger.send(received_obj.answer_text);
                 } else {
-                    messenger.recieve(received_obj.answer_text);
+                    var channel;
+                    if (received_obj.channel) {
+                        channel = received_obj.channel;
+                    }
+                    messenger.recieve(urlify(received_obj.answer_text, channel));
                 }
 
             } else {
-                messenger.recieve(urlify(received_obj.response_text));
+                var channel;
+                if (received_obj.channel) {
+                    channel = received_obj.channel;
+                }
+                messenger.recieve(urlify(received_obj.response_text, channel));
             }
 
 
@@ -1139,7 +1198,11 @@ $(window).on('click', function(){
 
 
   $('.mic').on('click', function (e) {
-    startConverting();
+    // startConverting();
+    $('.circleMic').show();
+    $('.circleMic').addClass('zoomIn');
+    JSI.enableVoiceSearch();
+
   });
 
   $input.on('keyup', function (e) {
@@ -1228,6 +1291,7 @@ $(window).on('click', function(){
     if(redis_obj){
       var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name
+    var product_name = redis_obj.product_name
     logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
@@ -1267,6 +1331,16 @@ $(window).on('click', function(){
 
     }
 
+    if (product_name !== show_product_name) {
+        show_product_name = product_name
+        $("#prdct_btn_out").remove();
+        if (product_name) {
+
+            $(".filter-wrap").append('<div class="btn-flat2" id="prdct_btn_out" ><span>'+product_name+'</span><span  id="product_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
+        }
+
+    }
+
     console.log("\n contexts_name_to_ui part over ");
     }
 
@@ -1297,6 +1371,9 @@ $(window).on('click', function(){
         clearHtml();
         show_comp_name = "";
         removeName(val, "company_name");
+        if ($("#prsn_btn_out").length){
+            $("#prsn_btn_out").remove();
+        }
         $('.logo_middle1 , .logo_left').html('');
 
   });
@@ -1306,6 +1383,15 @@ $(window).on('click', function(){
         $("#prsn_btn_out").remove();
         show_person_name = "";
         removeName(val, "person_name");
+        $('.logo_middle1 , .logo_left').html('');
+  });
+
+
+  $(document).on('click','#product_btn_inner', function(){
+        var val = $(this).attr('data-value');
+        $("#prdct_btn_out").remove();
+        show_product_name = "";
+        removeName(val, "product_name");
         $('.logo_middle1 , .logo_left').html('');
   });
 
@@ -1331,7 +1417,8 @@ $(window).on('click', function(){
         var time_stamp = date.getTime();
         time_stamp = time_stamp /1000;
         clearHtml()
-        var dataTosSend = {'query': comp_name,'btn_data':comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type};
+        var timezone = getTimeZone();
+        var dataTosSend = {'query': comp_name,'btn_data':comp_data, 'timestamp': time_stamp,'channel':'ui', "remote_ip":remote_ip, "selection_type" : selection_type, "time_zone":timezone};
         if (value){
             dataTosSend['mapping_value'] = value
         }

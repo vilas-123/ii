@@ -187,6 +187,9 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             final_matched_dict[focus] = []
             for each_comp in complist:
                 final_matched_dict[focus].append(self.modifyMatchedComp(each_comp, query))
+
+        #to remove common company terms like pvt, limited ==> False is for not removing country names
+        final_matched_dict = {k: filter(None,map(lambda x:self.cleaner_obj.synonymsMatch(x,True, False),v)) for k,v in final_matched_dict.items()}
         for each in final_matched_dict.keys():
             if not final_matched_dict[each]:
                 del final_matched_dict[each]
@@ -226,8 +229,6 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 
         matched_company_dict = self.modifyMatchedDict(matched_company_dict, query)
         print "Resolved Company ==>", matched_company_dict
-        matched_company_dict = {k: map(lambda x:self.cleaner_obj.synonymsMatch(x,True),v) for k,v in matched_company_dict.items()}
-        # print "Resolved Company ==>", matched_company_dict
         if channel == "ui":
             return list(itertools.chain.from_iterable(matched_company_dict.values()))
         else:

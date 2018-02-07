@@ -3,7 +3,7 @@
     {
       "name": "tatanode",
       "script": "app.js",
-      "instances": 6,
+      "instances": 4,
       "exec_mode": "cluster",
       "log_file": "./log/combined.outerr.log",
       "out_file": "./log/out.log",

@@ -10,7 +10,7 @@ var db_lib = require('./lib/db_lib');
 var common = require('./lib/common');
 var ui_config = JSON.parse(fs.readFileSync('../web/ui_config.json', 'utf8'));
 var config = JSON.parse(fs.readFileSync('../web/config.json', 'utf8'));
-
+var MongoClient = require('mongodb').MongoClient;
 var serverIp = ui_config.serverip;
 var serverPort = ui_config.serverport;
 //bot specific settings
@@ -388,7 +388,7 @@ io.sockets.on("connection", function(socket) {
         if (dataToNode) {
      	    var dataToNode = JSON.parse(dataToNode);
           var socket_id = dataToNode.sId;
-          var params = {"companyId":dataToNode['company_id']}
+          var params = {"companyId":dataToNode['company_id']};
           var analystPointOfview = getStore.logDb.getAnalystPointOfView(params, function(err ,data){
             if (err) {
                 console.log("error in get analyst point of view", err);

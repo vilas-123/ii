@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title></title>
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
 
   <!--<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>-->
@@ -28,6 +28,7 @@
   <script src="js/d3.v3.min.js"></script>
   <script src="js/pdf.js"></script>
   <script src="js/nv.d3.min.js"></script>
+  <script src="js/topojson.v0.min.js"></script>
   <script src="js/jquery.actual.min.js"></script>
   <script src="js/responsivevoice.js"></script>
 
@@ -52,7 +53,7 @@
 
 
   <!-- /modal- for overall feed back -->
-  <div class="modal fade" id="overall_feedbackModal" tabindex="-1" role="dialog">            
+  <div class="modal fade" id="overall_feedbackModal" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
       <div class="modal-header">
@@ -67,7 +68,7 @@
           <div class="form-group">
             <label for="inputEmail3" class="col-sm-2 control-label">Feedback</label>
             <div class="col-sm-10 textareaContainer">
-              <textarea class="form-control"  id="overall_feedback_text" rows="5" required></textarea>              
+              <textarea class="form-control"  id="overall_feedback_text" rows="5" required></textarea>
             </div>
           </div>
 
@@ -188,14 +189,14 @@
           <div class="bottom" id="bottom">
                   <div class="filter-wrap"></div>
                   <textarea class="input" id="input" rows='2' cols="1" placeholder="Type in any company name and I will fetch awesome information for you!"></textarea>
-                  <a class="starFeedback" data-toggle="modal" data-target="#overall_feedbackModal" style="color:#000; word-wrap: normal;">                       
+                  <a class="starFeedback" data-toggle="modal" data-target="#overall_feedbackModal" style="color:#000; word-wrap: normal;">
                       <span data-toggle="tooltip" data-placement="top" title="Help us to improve ourself.">
                         <img src="images/bot/reviews-over.png">
                       </span>
                      <!--  <span data-toggle="popover" data-content="Help us to improve ourself." style="color:#000;">
                         <img src="images/bot/reviews-over.png">
                       </span> -->
-                    </a> 
+                    </a>
                   <div class="mic" id="mic">
                     <div class="circleMic animated infinite"></div>
                     <img src="images/cHidSVu.gif"></div>
@@ -231,7 +232,7 @@
             </button>
             <div class="clear"></div> -->
             <div id="ppt_error" style=" color:red; padding: 5px 0; display:none;font-weight: lighter;"><p>Zip download is aborted. Please try again!!</p></div>
-            
+
             <div class="pdfContaier">
             <ul>
             <li class="pdfName" style="font-size:14px; color:#266398;">File name
@@ -261,63 +262,63 @@
 
         <div class="help_content" id="helping_content" style="display:none; clear:both;">
         <div class="help_row">
-          <div class="query">Please tell me something about Starbucks</div>          
+          <div class="query">Please tell me something about Starbucks</div>
           <div class="query_description">To get basic Overview of the company</div>
         </div>
 
         <div class="help_row">
-          <div class="query">Can you tell me the countries where it has a presence in</div>          
+          <div class="query">Can you tell me the countries where it has a presence in</div>
           <div class="query_description">To see the geographic spread of the company’s offices</div>
         </div>
 
         <div class="help_row">
-          <div class="query">Give me some financial insights about the company</div>          
+          <div class="query">Give me some financial insights about the company</div>
           <div class="query_description">To get Details and insights about key financial metrics</div>
      </div>
 
       <div class="help_row">
-        <div class="query">Do you have some ICT spend information</div>          
+        <div class="query">Do you have some ICT spend information</div>
         <div class="query_description">To get a view of the IT budget of a company (by function and channel), This information helps  gauge the Target addressable market within the company</div>
       </div>
 
       <div class="help_row">
-        <div class="query">Show me the focus areas that are trending</div>          
-        <div class="query_description">Only for a selected few companies to understand what Intent Topics are trending in the company</div>      
+        <div class="query">Show me the focus areas that are trending</div>
+        <div class="query_description">Only for a selected few companies to understand what Intent Topics are trending in the company</div>
      </div>
 
      <div class="help_row">
-      <div class="query">What are the recent developments</div>          
-        <div class="query_description">To see recent news on the company</div>       
+      <div class="query">What are the recent developments</div>
+        <div class="query_description">To see recent news on the company</div>
      </div>
 
       <div class="help_row">
-        <div class="query">Tell me about the strategy of Starbucks</div>          
-        <div class="query_description">To get the strategic focus areas of the company</div>      
+        <div class="query">Tell me about the strategy of Starbucks</div>
+        <div class="query_description">To get the strategic focus areas of the company</div>
      </div>
 
      <div class="help_row">
-      <div class="query">Can you show me the SWOT analysis</div>          
-        <div class="query_description">To understand the Strengths, Weaknesses, Opportunities and Threats of a company (only selected companies)</div>       
+      <div class="query">Can you show me the SWOT analysis</div>
+        <div class="query_description">To understand the Strengths, Weaknesses, Opportunities and Threats of a company (only selected companies)</div>
      </div>
 
      <div class="help_row">
-      <div class="query">Who are the key executives</div>          
-        <div class="query_description">To get a list of key decision makers within a company</div>       
+      <div class="query">Who are the key executives</div>
+        <div class="query_description">To get a list of key decision makers within a company</div>
      </div>
 
      <div class="help_row">
-      <div class="query">Give me the contact details of Airtel</div>          
+      <div class="query">Give me the contact details of Airtel</div>
         <div class="query_description">To get the list of contacts that we have from the company</div>
      </div>
 
      <div class="help_row">
-      <div class="query">Give me a report on Julie Woods-Moss from Tata Communications</div>          
+      <div class="query">Give me a report on Julie Woods-Moss from Tata Communications</div>
         <div class="query_description">To get an executive profile of any top executive within a company
-        </div>       
+        </div>
      </div>
 
      <div class="help_row">
-      <div class="query">Give me a report on starbucks</div>          
+      <div class="query">Give me a report on starbucks</div>
         <div class="query_description">To get a downloadable ppt of the insights about a company</div>
      </div>
 
@@ -325,7 +326,7 @@
        For sharepoint search to access the existing knowledge base of Insights – use ‘@Sharepoint’ followed by the query
 
           </div>
-          
+
 
           <div class= "source_links"></div>
 
@@ -572,6 +573,24 @@
         <!-- <iframe id="pdf_show" style="width: 100%; height: 820px; display: none;" src=""></iframe> -->
 
         <div class="keyPeople_wrapper" style="display:none;"></div>
+        <div class="panel-group" id="accordion" style="display:none;;">
+            <div class="panel panel-default" id="product_crisil">
+              <div class="panel-heading">
+                <h5 class="panel-title">
+                  <a  data-parent="#accordion" style="cursor:default;" href="#collapse3" id="research_title"></a>
+                  <div class="like-btn" style="display:none;">
+                    <a href="" class="up-btn" style="color: azure;" data-value="research"  ><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
+                    <a href="" class="down-btn" style="color: azure;" data-value="research"  ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
+                  </div>
+                </h5>
+
+              </div>
+              <div id="collapse3" class="panel-collapse collapse" >
+                <div class="panel-body" id="research_tab_data">
+                </div>
+              </div>
+            </div>
+          </div>
 
         <div id="pdf_show" style="display:none;">
           <div class="pdf_loader"><img src="images/bot/45.gif"/></div>

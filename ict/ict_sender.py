@@ -252,7 +252,8 @@ class IctSender(object):
                     "replica_data": replica_dict,
                     "company_id": comp_id,
                     "company_dict": json_data["company_data"],
-                    "channel":json_data["channel"]}
+                    "channel":json_data["channel"],
+                    "query_details": json_data.get("query_details",{})}
 
             if len(json_data["company_data"]) >= 0:
                 if "stripped_name" in json_data["company_data"][0]: mongo_company_name = json_data["company_data"][0]["stripped_name"]

@@ -41,12 +41,13 @@ class BotResponder(object):
 			send_to_ui = True
 		redis_data = self.getRedisData(socket_id)
 		comp_data = redis_data["company_dict"]
-		query_details = redis_data["query_details"]
+		# query_details = redis_data["query_details"]
+		query_details = bot_json["query_details"] #getting query details in flow
 		query_details["data_json"] = bot_json["data"]
 		query_details["replica_data"] = bot_json["replica_data"]
 		query_details["company_id"] = bot_json["company_id"]
-		# user_query = query_details["query"]
-		user_query = redis_data["query_context"]
+		user_query = query_details["query"]
+		# user_query = redis_data["query_context"]
 		print "\nQuery: ", user_query
 		print "Tab Name: ", tab_name
 		response_text = ""
@@ -90,7 +91,7 @@ class BotResponder(object):
 				query_details["person_name"] = redis_data["person_name"]
 				query_details["company_name"] = redis_data["company_name"]
 				query_details["send_to_ui"] = send_to_ui
-				redis_data["query_details"] = query_details
+				# redis_data["query_details"] = query_details
 
 				if redis_data["show_not_this_company"]:
 					not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''

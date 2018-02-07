@@ -156,7 +156,8 @@ class OverviewSender(object):
                     "company_id": company_id,
                     "tab_name": "overview",
                     "company_dict": company_dict,
-                    "channel" :data_dict["channel"]}
+                    "channel" :data_dict["channel"],
+                    "query_details": data_dict.get("query_details",{})}
 
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())) :
             if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):

@@ -73,6 +73,7 @@ class RecentDevSender(object):
             if feedback_flag: ppt_found_flag = False
             update_flag = False
             newsletter_flag = False
+            analyst_newsletter_flag =  False
             intent_data_graph = {}
             for temp_source_name , temp_source_val in recent_json.items():
                 if temp_source_name == "agent3":
@@ -172,7 +173,7 @@ class RecentDevSender(object):
                         "tab_name": "recent_development",
                         "company_dict": company_dict,
                         "channel": channel}
-            if channel != "newsletter":
+            if channel not in ["newsletter","analyst_newsletter"]:
                 if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
                     if channel in ["SFB","sfb_online"]:
                         # return json.dumps(recent_development)
@@ -204,7 +205,13 @@ class RecentDevSender(object):
             if channel == "newsletter" and (bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call:
                 newsletter_flag = True
             elif channel == "newsletter" and (bypass_crawler):
-                print "\n\n\n---------SKIPPED SENDER CALL----------"
+                print "\n\n\n---------SKIPPED SENDER's DIRECT REQUEST----------"
+            
+            if channel == "analyst_newsletter" and (bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call:
+                analyst_newsletter_flag = True
+            elif channel == "analyst_newsletter" and (bypass_crawler):
+                print "\n\n\n---------SKIPPED SENDER's DIRECT REQUEST----------"
+            
 
             if newsletter_flag:
                 print "--------CALLED NEWSLETTER------ \n\n\n"
@@ -215,8 +222,22 @@ class RecentDevSender(object):
                 news_to_send = {"company_data": company_dict,
                                 "recent_development" : recent_development,
                                 "subscribers"  : data_dict.get("subscribers",[])}
-
                 self.gm_client.submit_job("newsletter_gather", json.dumps(news_to_send), background= True)
+            if analyst_newsletter_flag:
+                print "--------CALLED ANALYST NEWSLETTER------ \n\n\n"
+                if "intent_data_graph" in recent_development:
+                    del recent_development["intent_data_graph"]
+                if "intent_data" in recent_development:
+                    del recent_development["intent_data"]
+                news_to_send = {"company_data": company_dict,
+                                "threads"  : data_dict["threads"],
+                                "socket_id" :data_dict["socket_id"],
+                                "recipients" :data_dict["recipients"],
+                                "recent_development" : recent_development,
+                                "newsletter_id" :data_dict["newsletter_id"],
+                                "accumulate_id" :data_dict["accumulate_id"],
+                                }
+                self.gm_client.submit_job("tata_analyst_newsletter_accumulator", json.dumps(news_to_send), background= True)
 
         except Exception as er3:
             print "NEWSLETTER RELATED : ",traceback.format_exc()
@@ -288,14 +309,13 @@ class RecentDevSender(object):
     
     def weeklyNews(self,newsdata):
         s_news = []
-        newsdata = [i.strip().lower() for i in newsdata]
+        newsdata = [i.strip() for i in newsdata]
         curr_date = ""
         try:
             curr_date = datetime.now()
         except Exception:
             print traceback.format_exc()
         for item in newsdata:
-            item = item.strip().lower()
             item = re.sub("\s+", " ", item)
             item_date = self.extract_date(item)
             try:
@@ -352,7 +372,7 @@ class RecentDevSender(object):
 
     def callPara2Vec(self, newsdata):
         org_data = deepcopy(newsdata)
-        newsdata = [i.strip().lower() for i in newsdata]
+        newsdata = [i.strip() for i in newsdata]
         companys = []
         for item in newsdata:
             company = re.search(r"@company@(.*)",item)
@@ -450,7 +470,6 @@ class RecentDevSender(object):
                 date = dates[index]
                 # if date > datetime(2017, 12, 11, 0, 0) and "ct.moreover.com" not in url and not url.endswith(".pdf") and companys[index] not in comp_added[category]:
                 if companys[index] not in comp_added[category]:
-
                     comp_added[category].append(companys[index])
                     comp_added[category] = list(set(comp_added[category]))
                 if not len(newsletter[category]) >= 3:

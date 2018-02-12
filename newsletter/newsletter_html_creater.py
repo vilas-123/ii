@@ -1,25 +1,52 @@
-import json
+import re
 import os
+import json
+import gearman
 import smtplib
-from email.MIMEMultipart import MIMEMultipart
+import datetime
+import requests
+import traceback
 from email.MIMEText import MIMEText
 from email.MIMEImage import MIMEImage
-import datetime
-import re
-import gearman
+from email.MIMEMultipart import MIMEMultipart
+from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 
 class HtmlCreater(object):
     def __init__(self):
         print ("HtmlCreater working ")
-        with open("./web/config.json") as filename:
-            self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
+        with open("./web/config.json") as filename: self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names: self.worker_names = json.load(worker_names)
         self.server_path = 'http://'+str(self.config["serverip"])+":"+ str(self.config["serverport"])+"/"
-        
+        self.telegram_alarm = TelegramAlarm()
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
-        self.gm_worker.register_task("newsletter_html_worker", self.sendmail)        
+        self.gm_worker.register_task("newsletter_html_worker", self.nlInterface)
+        self.gm_worker.register_task("tata_analyst_newsletter_html", self.analystInterface)
+        self.server = smtplib.SMTP_SSL('smtp.googlemail.com', 465)
+        self.fromaddr = "asmi.marketing.insights@gmail.com"
+        self.login()
+        print "Waiting For Requests............"
+
+
+    def telegramAlert(self,error):
+        try:
+            error_dict = {"worker_name" : str(self.worker_names["recent_sender"]), "error_desc" : str(error)}
+            if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
+        except Exception:
+            print "TELEGRAM ALARM ERROR : ",traceback.format_exc()
+
+    def login(self):
+        try:
+            self.server.login(self.fromaddr, "TAta12#$")
+            print "LOGGED IN"
+        except Exception:
+            print "Login Error : ",traceback.format_exc()
+            self.telegramAlert(str(traceback.format_exc()))
+    
+    def logout(self):
+        try:
+            self.server.quit()
+        except Exception: print "FAILED TO LOGOUT"
 
     def intentPath(self,e_n):
         intent_path = ""
@@ -29,22 +56,28 @@ class HtmlCreater(object):
                      intent_path = self.server_path + intent_chart_path
         return intent_path
             
-    
-    def getDataFromJson(self, data):
-        json_data = {}
+    def changeStructure(self, data):
         news_json = {}
-    
+        company_names = filter(None,map(lambda x: x["company_name"] if "company_name" in x else "" , data))
         for each_dict in data:
             for key, value in each_dict["news"].items():
-                temp = map(lambda x:{"news":x, "news_related_to":each_dict["company_name"],"intent_chart_path":self.intentPath(each_dict)}, filter(None,value))
+                temp = map(lambda x:{"news":x,"company_id":each_dict["company_id"], "news_related_to":each_dict["company_name"],"intent_chart_path":self.intentPath(each_dict)}, filter(None,value))
                 if key in news_json:
                     news_json[key].extend(temp)
                 else:
                     news_json[key] = temp
-        return news_json
-
-    def createHtml(self, data):
-        json_data = self.getDataFromJson(data)
+        return news_json,company_names
+    
+    def exists(self,path):
+        status = False
+        try:
+            r = requests.get(path)
+            if r.status_code == requests.codes.ok : status = True
+        except Exception:
+            pass
+        return status
+    
+    def createHtml(self, json_data, company_names):
         add_category = """
         <div align="center">
         <table class="m_1204201370749609083MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="750" style="width:562.5pt;background:white">
@@ -101,7 +134,7 @@ class HtmlCreater(object):
                     </td>
                     <td width="574" valign="top" style="width:430.5pt;border:none;padding:0in 0in 0in 0in;height:105.0pt">
                       <p><span style="font-size:10.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#3d86c6"> {}<u></u><u></u></span></p>
-                     <p><span class="m_1204201370749609083MsoHyperlink"><b><span style="font-size:9.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#3d86c6;text-decoration:none"><a href="{}"target="_blank" data-saferedirecturl="{}"><span style="color:#3d86c6;text-decoration:none">View
+                     <p><span class="m_1204201370749609083MsoHyperlink"><b><span style="font-size:9.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#3d86c6;text-decoration:none"><a href="{}"target="_blank" data-saferedirecturl=""><span style="color:#3d86c6;text-decoration:none">View
                        more</span></a></span></b></span><span style="font-size:9.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u><u></u></span></p>
                     </td>
                   </tr>
@@ -110,7 +143,9 @@ class HtmlCreater(object):
                       <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;">&nbsp;<u></u><u></u></span></p>
                     </td>
                     <td width="17" style="width:12.65pt;border:none;padding:0in 0in 0in 0in"></td>
-                    <td width="574" style="width:430.5pt;border:none;padding:0in 0in 0in 0in"></td>
+                    <td width="574" style="width:430.5pt;border:none;padding:0in 0in 0in 0in">
+                    {}
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -172,8 +207,8 @@ class HtmlCreater(object):
                                     <td width="404" style="width:303.0pt;padding:0in 15.0pt 0in 15.0pt;height:94.15pt">
                                       <p class="MsoNormal" align="center" style="text-align:center"><span style="font-size:1.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;<u></u></span></p>
                                       <p class="MsoNormal"><span style="font-size:1.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;<u></u></span></p>
-                                      <p class="MsoNormal"><span style="font-size:20px;color:#fff;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u>ACCOUNTS -  NEWSLETTER <br/></u>"""+datetime.datetime.now().strftime("%a, %d %b %Y")+"""<u></u></span></p>
-                                    </td>                                    
+                                      <p class="MsoNormal"><span style="font-size:20px;color:#fff;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u>ASMI ACCOUNT -  NEWSLETTER <br/></u>"""+datetime.datetime.now().strftime("%a, %d %b %Y")+"""<u></u></span></p>
+                                    </td>
                                     <td width="184" style="width:138.0pt;padding:0in 15.0pt 0in 15.0pt;height:94.15pt">
                                       <p class="MsoNormal" align="center" style="text-align:center"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#1f497d"><img width="125" height="50" id="m_1204201370749609083_x0000_i1025" src='"""+asmi_logo+"""' alt="asmi_logo" class="CToWUd"></span><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u><u></u></span></p>
                                     </td>
@@ -193,69 +228,167 @@ class HtmlCreater(object):
         link_flag = False
         html_flag = False
         news_flag = False
-        for each_key in json_data.keys():
-            link_flag = False
-            intent_image_html = []
-            html_mid = html_mid + add_category.format(str(each_key))
-            for each_value in json_data[each_key]:
-                news_flag = False
-                value = re.search(r"(.*)\s?\|?(source\s?:)\s?(.*)",each_value["news"]).group(1)
-                link = re.search(r"(.*)\s?\|?(source\s?:)\s?(.*)",each_value["news"]).group(3)
-                image_link = "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
-                if value and link and image_link : news_flag = True; html_flag = True
-                if news_flag :
-                    html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8'), link,3)
-                    list_count += 1
-                if list_count == 5 : link_flag = True
-                
-                intent_chart = each_value.get('intent_chart_path','')
-                if intent_chart and intent_chart not in intent_charts_list :
-                    intent_image_html.append(intent_chart)
-                    intent_charts_list.append(intent_chart)
-            
-            if intent_image_html:
-                html_mid = html_mid + '<p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;display:none"><u></u>&nbsp;<u></u></span></p><div align="center">'
-                for intent_image in intent_image_html:
-                    html_mid = html_mid + '<img src="'+intent_image.encode('utf-8')+'" alt="" style="width:400px">'                    
-                html_mid = html_mid + '</div >'
-                
-            if link_flag : html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?company_id=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
-        if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?company_id=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
-        
+        link_list = []
+        link_div_old = '''
+        <p style ="float: right;margin-right: 5px;margin-top: 10px;">For more information about {} please visit our bot at <a href="asmiuat.com/bot?companyId={}&tabName=recent_development" >ASMI</a></p>
+        '''
+        intent_div = '''
+
+        <table class="m_-2014596343659881558m_1204201370749609083MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="750" style="width:562.5pt;background:white">
+        <tbody>
+          <tr>
+            <td width="100%" style="background:#3d86c6;">
+              <p align="center" style="margin:0in;margin-bottom:.0001pt;text-align:center"><b><span style="font-size:10.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:white">Know what employees of {} are searching for <u></u></span></b></p>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+        '''
+        image_div = '''
+        <table class="m_-2014596343659881558m_1204201370749609083MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="750" style="width:562.5pt;background:white">
+        <tbody>
+          <tr>
+            <td width="100%" >
+              <p align="center" style="margin:0in;margin-bottom:.0001pt;text-align:center">{}</p>
+            </td>
+          </tr>
+          <tr>
+            <td width="100%" >
+              <p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information about {} please visit our bot at <a href="asmiuat.com/bot?companyId={}&tabName=recent_development" >ASMI</a></p>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+        '''
+        try:
+            for each_key in json_data.keys():
+                link_flag = False
+                intent_image_html = []
+                html_mid = html_mid + add_category.format(str(each_key))
+                for each_value in json_data[each_key]:
+                    news_flag = False
+                    link_found = False
+                    v_l = re.search(r"(.*)\s?[Ss]ource\s?\:\s?(.*)",each_value["news"])
+                    if v_l: v_l = v_l.groups()
+                    value = v_l[0] if v_l else ""
+                    link = str(v_l[1]).strip() if v_l else ""
+                    if link and link.startswith("//") and len(link)>1:
+                        link = link[2:]
+                    image_link = "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
+                    if value and link and image_link : news_flag = True; html_flag = True
+                    # print each_value["news_related_to"], " >>>>>>>>>>>>>>>> ID >>>>>>>>>> ", each_value["company_id"]
+                    if not each_value.get('intent_chart_path','') and not self.exists(each_value.get('intent_chart_path','')) and each_value.get("company_id","") not in link_list :
+                        link_div = link_div_old.format(each_value.get("news_related_to", ""), each_value.get("company_id",""))
+                        link_list.append(each_value["company_id"])
+                        link_found = True
+
+                    if news_flag :
+                        html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8'), link, link_div if link_found else "")
+                        list_count += 1
+                        link_found = False
+                    if list_count == 5 : link_flag = True
+
+
+                    intent_chart = [each_value.get('intent_chart_path',''), each_value.get('news_related_to', ''), each_value.get('company_id','')]
+                    # print self.exists(intent_chart[0]),"--->",intent_chart
+
+                    if self.exists(intent_chart[0]) and all(intent_chart) and intent_chart not in intent_charts_list :
+                        intent_image_html.append(intent_chart)
+                        intent_charts_list.append(intent_chart)
+
+                if intent_image_html:
+                    html_mid = html_mid + '<p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;display:none"><u></u>&nbsp;<u></u></span></p><div align="center">'
+                    for intent_image in intent_image_html:
+                        html_mid = html_mid + intent_div.format(intent_image[1])
+                        html_mid = html_mid + image_div.format('<img src="'+intent_image[0].encode('utf-8')+'" alt="" style="width:400px">', intent_image[1],intent_image[2])
+                    html_mid = html_mid + '</div >'
+
+            if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?companyId=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
+        except Exception:
+            print "EXCEPTION :", traceback.format_exc()
+
         if html_flag : html = html_head + html_mid + html_end
         else :
             print("No News To Send..........")
             html=""
         return html
-
-    def sendmail(self, gearman_job, gearman_data):
-        try:
-            fromaddr = "vishwvir@lightinfosys.com"
-            toaddr = ""
-
-            news_data = json.loads(gearman_data.data)
-            for email_id, company_id in news_data.items():
-                toaddr = email_id
-                html = self.createHtml(company_id) 
+    
+    
+    def mailStructure(self,email_id,newsletter,company_names):
+        text = ""
+        if newsletter:
+            try:    
                 msg = MIMEMultipart()
-                msg['From'] = fromaddr
-                msg['To'] = toaddr
-                msg['Subject'] = "NEWSLETTER MAIL"
-                msg.attach(MIMEText(html, 'html'))
-                server = smtplib.SMTP_SSL('smtp.googlemail.com', 465)
-                server.login(fromaddr, "2@Inception8*")
+                msg['To'] = email_id
+                msg['Subject'] = "Asmi Accounts Newsletter Mail for " +", ".join(company_names[:-1]) + " and "+ str(company_names[-1]) if company_names else "NEWSLETTER MAIL"
+                msg.attach(MIMEText(newsletter, 'html'))
                 text = msg.as_string()
-                print "Notifing to : ",toaddr
-                if toaddr and html:
-                    server.sendmail(fromaddr, toaddr, text)
-                else:
-                    server.sendmail(fromaddr, "vishwvir@lightinfosys.com", text)
-                   
-                server.quit()
+            except Exception:
+                print "Error in Mail Struture : ",traceback.format_exc()
+                self.telegramAlert(str(traceback.format_exc()))
+        return text
+    
+    def mailNewsletter(self,email_id,text):
+        status = False
+        try:
+            if email_id and text:
+                print "Notified to : ",email_id
+                self.reLoginStatus()
+                self.server.sendmail(self.fromaddr, email_id, text)
+            else:
+                print "Skipped to : ",email_id
+                text = "MAIL NOT SENT TO :"+ str(email_id)
+                status = True
         except Exception as e :
-            print "inside newsletter_worker", e
-
-        return json.dumps({})
+            status = True
+        return status
+    
+    def reLoginStatus(self):
+        try:
+            status = self.server.noop()[0]
+            if not (status == 250):
+                print "SESSION TIMEOUT"
+                self.logout()
+                self.login()
+                print "ACTIVE SESSION"
+            else: print "ACTIVE SESSION"
+        except Exception:
+            print '\n\n """IMPORTANT""" Error on Sending'
+    
+    def nlInterface(self,g_j,g_d):
+        subscribed_news = json.loads(g_d.data)
+        print "SUBSCRIBED NEWSLETTER REQUEST.........."
+        for email_id,newsletter in subscribed_news.items():
+            miss_newsletter = True
+            if newsletter:
+                newsletter,company_names = self.changeStructure(newsletter)
+                html_newsletter = self.createHtml(newsletter,company_names)
+                # Html_file= open("newsletter/"+"11111"+".html","w")
+                # Html_file.write(html_newsletter)
+                # Html_file.close()
+                text = self.mailStructure(email_id,html_newsletter,company_names)
+                miss_newsletter = self.mailNewsletter(email_id,text)
+            if miss_newsletter:
+                print "MISSED TO NOTIFY :",str(email_id)
+        return ""
+    
+    def analystInterface(self,g_j,g_d):
+        analyst_news = json.loads(g_d.data)
+        print "ANALYST NEWSLETTER REQUEST.........."
+        recipients = analyst_news["recipients"]
+        newsletter = analyst_news["news"]
+        preview = analyst_news.get("preview",False)
+        miss_newsletter = []
+        newsletter,company_names = self.changeStructure(newsletter)
+        if preview:
+            print "SOCKET CALL TO PREVIEW"
+        else:
+            html_newsletter = self.createHtml(newsletter,company_names)
+            miss_newsletter = filter(None,map(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients))
+        if miss_newsletter or not newsletter:
+            print "MISSED TO NOTIFY :",json.dumps(miss_newsletter,indent = 4)
+        return ""
+    
 
 if __name__ == '__main__':
     newsletter_obj = HtmlCreater()

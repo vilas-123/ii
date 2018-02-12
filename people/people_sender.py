@@ -493,7 +493,8 @@ class PeopleSender(object):
 								"replica_data": replica,
 								"company_id" : company_id,
 								"query": data_dict.get("worker_data",{}).get("query",""),
-								"channel" :channel
+								"channel" :channel,
+								"query_details": data_dict.get("query_details",{})
 							}
 
 			data_for_ppt = {

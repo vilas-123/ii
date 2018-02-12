@@ -162,7 +162,8 @@ class ResearchFinanceSender(object):
                         "company_id": company_id,
                         "tab_name": "research_finance",
                         "company_dict": company_dict,
-                        "channel": channel}
+                        "channel": channel,
+                        "query_details": data_dict.get("query_details",{})}
 
             # if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
             #     if channel in ["SFB","sfb_online"]:

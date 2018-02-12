@@ -353,12 +353,15 @@ class TataChatProcessor(object):
         updated_company_name = updated_redis["company_name"]
         updated_person_name = updated_redis["person_name"]
         updated_proactive = redis_data["proactive_questions"]
+        updated_newsletter_sub = redis_data["newsletter_subscription"]
         if updated_company_name.strip():
             redis_data["company_name"] = updated_company_name
         if updated_person_name.strip():
             redis_data["person_name"] = updated_person_name
         if updated_proactive:
             redis_data["proactive_questions"] = updated_proactive
+        if updated_newsletter_sub:
+            redis_data["newsletter_subscription"] = updated_newsletter_sub
         modified_fetched_data = updated_redis["fetched_data"]
         for key,data in modified_fetched_data.items():
             if data:
@@ -428,7 +431,8 @@ class TataChatProcessor(object):
                         "socket_id" : json_data["uId"],
                         "channel":channel, "classifier":classifier_label, "timestamp" : json_data["timestamp"],
                         "query" : user_query,
-                        "ppt_flag": True
+                        "ppt_flag": True,
+                        "query_details": redis_data["query_details"]
 
                     }
         if self.checkWho(user_query):

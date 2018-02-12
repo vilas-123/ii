@@ -151,7 +151,8 @@ class SWOTSender(object):
                         "company_id": company_id,
                         "tab_name": "swot",
                         "company_dict": company_dict,
-                        "channel" : data_dict["channel"]}
+                        "channel" : data_dict["channel"],
+                        "query_details": data_dict.get("query_details",{})}
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
             # return json.dumps(old_swot)

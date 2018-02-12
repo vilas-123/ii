@@ -69,8 +69,8 @@ class ResearchTabReceiver(object):
 
                     temp_sources_to_crawl = []
                     temp_sources_to_sender = []
-                        req_obj = { "collection_name": "tata_research_collection",  "company_id": company_id }
-                        if not data_dict["platform_redis_data"][each_redis_data] or any(crawl_status_list):
+                    req_obj = { "collection_name": "tata_research_collection",  "company_id": company_id }
+                    if not data_dict["platform_redis_data"][each_redis_data] or any(crawl_status_list):
                         records = self.mongo_obj.getCompanyData(req_obj)
                         data_dict["stored_data"] = records
                         # self.source_names

@@ -73,6 +73,7 @@ class RecentDevSender(object):
             if feedback_flag: ppt_found_flag = False
             update_flag = False
             newsletter_flag = False
+            analyst_newsletter_flag =  False
             intent_data_graph = {}
             for temp_source_name , temp_source_val in recent_json.items():
                 if temp_source_name == "agent3":
@@ -157,8 +158,8 @@ class RecentDevSender(object):
                     "req_obj_discover" : data_dict["req_obj_discover"],
                     "feedback_flag": feedback_flag,
                     "update_flag": update_flag
-                    }                
-                
+                    }
+
                 self.intentChart(recent_dev_ppt.get("intent_data_graph",{}),company_id,company_name)
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
@@ -171,8 +172,10 @@ class RecentDevSender(object):
                         "company_id": company_id,
                         "tab_name": "recent_development",
                         "company_dict": company_dict,
-                        "channel": channel}
-            if channel != "newsletter":
+                        "channel": channel,
+                        "query_details": data_dict.get("query_details",{})}
+
+            if channel not in ["newsletter","analyst_newsletter"]:
                 if any(len(val)>0  for k, val in recent_development.iteritems()) and any(data_changed):
                     if channel in ["SFB","sfb_online"]:
                         # return json.dumps(recent_development)
@@ -204,7 +207,13 @@ class RecentDevSender(object):
             if channel == "newsletter" and (bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call:
                 newsletter_flag = True
             elif channel == "newsletter" and (bypass_crawler):
-                print "\n\n\n---------SKIPPED SENDER CALL----------"
+                print "\n\n\n---------SKIPPED SENDER's DIRECT REQUEST----------"
+            
+            if channel == "analyst_newsletter" and (bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call:
+                analyst_newsletter_flag = True
+            elif channel == "analyst_newsletter" and (bypass_crawler):
+                print "\n\n\n---------SKIPPED SENDER's DIRECT REQUEST----------"
+            
 
             if newsletter_flag:
                 print "--------CALLED NEWSLETTER------ \n\n\n"
@@ -215,14 +224,28 @@ class RecentDevSender(object):
                 news_to_send = {"company_data": company_dict,
                                 "recent_development" : recent_development,
                                 "subscribers"  : data_dict.get("subscribers",[])}
-
                 self.gm_client.submit_job("newsletter_gather", json.dumps(news_to_send), background= True)
+            if analyst_newsletter_flag:
+                print "--------CALLED ANALYST NEWSLETTER------ \n\n\n"
+                if "intent_data_graph" in recent_development:
+                    del recent_development["intent_data_graph"]
+                if "intent_data" in recent_development:
+                    del recent_development["intent_data"]
+                news_to_send = {"company_data": company_dict,
+                                "threads"  : data_dict["threads"],
+                                "socket_id" :data_dict["socket_id"],
+                                "recipients" :data_dict["recipients"],
+                                "recent_development" : recent_development,
+                                "newsletter_id" :data_dict["newsletter_id"],
+                                "accumulate_id" :data_dict["accumulate_id"],
+                                }
+                self.gm_client.submit_job("tata_analyst_newsletter_accumulator", json.dumps(news_to_send), background= True)
 
         except Exception as er3:
             print "NEWSLETTER RELATED : ",traceback.format_exc()
 
         return json.dumps({})
-    
+
     def intentChart(self,data,company_id,company_name):
         try:
             print("Genrating Intent Chart image")
@@ -234,68 +257,67 @@ class RecentDevSender(object):
                         os.makedirs(os.path.dirname(img_path))
                     except Exception as er:
                         print "INTENT CHART : ",traceback.format_exc()
-                        
+
                 array_dict={}
                 for key, value_list in data.items():
                     array_dict.update({key:{}})
-                    for value in value_list:                
+                    for value in value_list:
                         score = value.get('score',0)
                         week =  value.get('week',"")
                         if week :
                             array_dict[key].update({week:score})
-                                            
+
                 if array_dict:
                     df = pd.DataFrame(array_dict)
                     df.fillna(0, inplace=True)
                     df.sort_index(inplace=True)
-                    
+
                     df_max = max(df.max().values.tolist())
                     df_max += 40
                     df_min = min(df.min().values.tolist())
                     if df_min > 5: df_min -= 5
-                    
+
                     columns = df.columns.values.tolist()
                     weeks = df.index.values.tolist()
                     weeks = sorted(weeks, key=lambda x: datetime.strptime(x, '%d %b %Y'))
                     weeks.insert(0, "")
-                    
+
                     if weeks and columns:
                         # fig = plt.figure(figsize=(8,4))
                         fig = plt.figure()
                         ax = fig.add_subplot(111)
                         for each in columns:
                             scores = [df[each][index] for index in weeks[1:]]
-                            ax.plot(scores,linewidth=0.8,label="%s"%(each,),marker = '.', ms = 5, mfc = '#EB1717')    
+                            ax.plot(scores,linewidth=0.8,label="%s"%(each,),marker = '.', ms = 5, mfc = '#EB1717')
                             ax.set_xticklabels(weeks)
                             ax.set_yticklabels([])
-                        
-                        ax.set_ylim([df_min,df_max])    
+
+                        ax.set_ylim([df_min,df_max])
                         ax.legend(loc='upper right',fontsize = 'x-small')
-                        ax.grid(color='grey', linestyle='-.')                
+                        ax.grid(color='grey', linestyle='-.')
                         ticklabels = ax.get_xticklabels() + ax.get_yticklabels()
-                        ticklines = ax.get_xticklines() + ax.get_yticklines()                
+                        ticklines = ax.get_xticklines() + ax.get_yticklines()
                         for label in ticklabels: label.set_fontsize('x-small')
-                        for line in ticklines:line.set_linewidth(3);line.set_color('grey')                
-                        fig.suptitle('Weekly Intent Chart for '+ company_name.title())    
+                        for line in ticklines:line.set_linewidth(3);line.set_color('grey')
+                        fig.suptitle('Weekly Intent Chart for '+ company_name.title())
                         fig.savefig(img_path, dpi=fig.dpi, bbox_inches='tight', pad_inches=0.5)
                         path = img_path
-            
-            else :print("No data found for genrating Intent Chart image")        
+
+            else :print("No data found for genrating Intent Chart image")
             # print (path)
         except Exception as er3:
             print "NEWSLETTER INTENT CHART RELATED : ",traceback.format_exc()
 
-    
+
     def weeklyNews(self,newsdata):
         s_news = []
-        newsdata = [i.strip().lower() for i in newsdata]
+        newsdata = [i.strip() for i in newsdata]
         curr_date = ""
         try:
             curr_date = datetime.now()
         except Exception:
             print traceback.format_exc()
         for item in newsdata:
-            item = item.strip().lower()
             item = re.sub("\s+", " ", item)
             item_date = self.extract_date(item)
             try:
@@ -315,7 +337,7 @@ class RecentDevSender(object):
             news = self.callPara2Vec(all_data)
             recent_development.update(news)
         return recent_development
-    
+
     def extract_date(self,item):
         date = ""
         try:
@@ -327,7 +349,7 @@ class RecentDevSender(object):
                 except Exception as e:
                     date = ""
                     print traceback.format_exc()
-    
+
             if not date:
                 date = re.search(r"\((\d{4}\/\d{1,2}\/\d{1,2})\)", item)
                 if date:
@@ -337,7 +359,7 @@ class RecentDevSender(object):
                     except Exception as e:
                         date = ""
                         print traceback.format_exc()
-    
+
             if not date:
                 date = re.search(r"\((\d+hoursago)\)", item)
                 if date:
@@ -352,7 +374,7 @@ class RecentDevSender(object):
 
     def callPara2Vec(self, newsdata):
         org_data = deepcopy(newsdata)
-        newsdata = [i.strip().lower() for i in newsdata]
+        newsdata = [i.strip() for i in newsdata]
         companys = []
         for item in newsdata:
             company = re.search(r"@company@(.*)",item)
@@ -382,7 +404,7 @@ class RecentDevSender(object):
             #     except Exception as e:
             #         date = ""
             #         print traceback.format_exc()
-            # 
+            #
             # if not date:
             #     date = re.search(r"\((\d{4}\/\d{1,2}\/\d{1,2})\)", item)
             #     if date:
@@ -392,7 +414,7 @@ class RecentDevSender(object):
             #         except Exception as e:
             #             date = ""
             #             print traceback.format_exc()
-            # 
+            #
             # if not date:
             #     date = re.search(r"\((\d+hoursago)\)", item)
             #     if date:
@@ -450,7 +472,6 @@ class RecentDevSender(object):
                 date = dates[index]
                 # if date > datetime(2017, 12, 11, 0, 0) and "ct.moreover.com" not in url and not url.endswith(".pdf") and companys[index] not in comp_added[category]:
                 if companys[index] not in comp_added[category]:
-
                     comp_added[category].append(companys[index])
                     comp_added[category] = list(set(comp_added[category]))
                 if not len(newsletter[category]) >= 3:

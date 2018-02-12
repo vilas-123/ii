@@ -181,8 +181,9 @@ class GeographicSender(object):
                          "replica_data": replica_geo,
                          "company_id": company_id,
                          "socket_id" : socket_id,
-                         "channel" : channel}
-        
+                         "channel" : channel,
+                         "query_details": data_dict.get("query_details",{})}
+
         if old_geo and any(len(val)>0 for k, val in old_geo.iteritems()) and any(data_changed):
             if channel in ["SFB","sfb_online"]:
                 # return json.dumps(geographic_presence)
@@ -194,7 +195,6 @@ class GeographicSender(object):
                 Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
                 if Count_data:
                     old_geo_with_latlong, Count_data = self.GetCountryCount(deepcopy(old_geo_with_latlong), Count_data)
-                
                 socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo_with_latlong},
                                                         "replica" : {"company_data": replica_geo, "company_name" : company_name },
                                                         "company_name": company_name,
@@ -238,12 +238,12 @@ class GeographicSender(object):
                                 else:
                                     eachCountry["actual_name"] = eachCountry["name"]
                                     eachCountry["name"] = eachCountry["actual_name"] + " (" + str(Count_data["company_data"]["CountryCodeWiseCount"][str(eachCountry["code"])]) + ")"
-                                    
+
         except Exception as e:
             print e
         
         return old_geo_with_latlong, {}
-    
+
     def dataMerger(self, recent_json):
         final_dict = {}
         kable_data = recent_json.get("kable", {})

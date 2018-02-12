@@ -131,7 +131,7 @@ class GeographicSender(object):
 
                 self.cache_obj.storeTabData("geographic", company_id, old_geo, replica_geo, crawled_timestamp_dict, old_geo.get("source_link", []))
                 #putting craft data
-                if data_dict.get("crawler_name", "") == "craft":
+                if data_dict.get("crawler_name", "") == "craft" or data_dict.get("craft_data", ""):
                     if data_dict["data"]:
                         self.cache_obj.storeTabData("geographic_craft", company_id, data_dict["data"]["complete_craft_data"], data_dict["data"]["complete_craft_data"], crawled_timestamp_dict, old_geo.get("source_link", []))
                         print "Special Craft data written in geography craft"
@@ -193,7 +193,7 @@ class GeographicSender(object):
                 old_geo_with_latlong = addCountryLatLong(old_geo)
                 Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
                 if Count_data:
-                    old_geo_with_latlong = self.GetCountryCount(old_geo_with_latlong, Count_data)
+                    old_geo_with_latlong, Count_data = self.GetCountryCount(deepcopy(old_geo_with_latlong), Count_data)
                 
                 socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo_with_latlong},
                                                         "replica" : {"company_data": replica_geo, "company_name" : company_name },
@@ -242,7 +242,7 @@ class GeographicSender(object):
         except Exception as e:
             print e
         
-        return old_geo_with_latlong
+        return old_geo_with_latlong, {}
     
     def dataMerger(self, recent_json):
         final_dict = {}
@@ -515,4 +515,5 @@ class GeographicSender(object):
 
         return companies_dict
 if __name__ == '__main__':
+    print "Waiting for request..."
     GeographicSender().gm_worker.work()

@@ -7,6 +7,9 @@ from people.WordCloudTata import GenerateWordCloud
 from datetime import datetime, timedelta
 from common.get_proxy import GetProxyClass
 from gearman import GearmanClient
+from people.twitterclassifier import TwitterClassifier
+
+
 
 class Twitter(object):
 
@@ -40,6 +43,7 @@ class Twitter(object):
 				auth.set_access_token(self.access_token, self.access_token_secret)
 				api = tweepy.API(auth, proxy = self.proxy_url)
 				user = api.get_user(screen_name)
+				
 
 				tweets_list = []
 				alltweets = api.user_timeline(screen_name = screen_name,count=100)
@@ -88,7 +92,10 @@ class Twitter(object):
 							user_info["most_retweeted"] = worker_data["most_retweeted"]
 						if worker_data and "hashtags_most_used" in worker_data and worker_data["hashtags_most_used"]:
 							user_info["hashtags_most_used"] = worker_data["hashtags_most_used"]
-
+							user_info["twitterIntrests"] = [{"TwitterMostUsedTag":str(eachTag), "TwitterIntrest":str(TwitterClassifier.TwitterInterestTest(eachTag))} for eachTag in worker_data["hashtags_most_used"]]
+							print "Twitter Classifir result>>", user_info["twitterInterests"]
+							
+						
 			except TweepError:
 				print "User has protected tweets"
 		return user_info

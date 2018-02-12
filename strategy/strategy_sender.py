@@ -160,7 +160,8 @@ class StrategySender():
                         "company_id": company_id,
                         "tab_name": "strategy",
                         "company_dict": data_dict["company_data"],
-                        "channel" : data_dict["channel"]}
+                        "channel" : data_dict["channel"],
+                        "query_details": data_dict.get("query_details",{})}
                     # socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
                     # del socketIOBot

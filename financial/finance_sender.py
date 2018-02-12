@@ -200,7 +200,8 @@ class PriorityCallandCheck(object):
                         "replica_data": "",
                         "company_id": "",
                         "company_dict": data_dict["company_data"],
-                        "channel" : data_dict["channel"] }
+                        "channel" : data_dict["channel"],
+                        "query_details": data_dict.get("query_details",{})}
 
 
             # data_dict = data_dict[data_dict["unique_id"]]
@@ -426,9 +427,8 @@ class PriorityCallandCheck(object):
                     #print "replica :: ", replica
                     if data_dict["channel"] in ["SFB","sfb_online"]:
                         # return json.dumps(dataToSend_ppt)
-
+                        if "ppt_flag" in data_dict:
                             bot_data_dict["data"] = dataToSend_ppt
-
                             bot_data_dict["replica_data"] = dataToSend["replica"]
                             bot_data_dict["company_id"] = company_id
                             socketIO.emit('platform_tab_data_bot', bot_data_dict)

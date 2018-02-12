@@ -33,14 +33,14 @@ class ResearchTabReceiver(object):
             "research_locations_sender" : ["moneycontrol_plantlocations", "annualreport_plantlocations"],
             "research_finance_sender" : ["moneycontrol_finance", "smc_finance", "annualreport_finance"],
             "research_expansion_sender" : ["annualreport_expansion"],
-            "research_technology_sender" : ["annualreport_technology"]
+            "research_technology_sender" : ["annualreport_technology"],
+            "research_financial_analysis_sender" : ["research_financial_analysis_collector", "research_financial_analysis_ar_crawler"]
             }
-        self.redis_data_list = ["research_product", "research_locations", "research_shareholding", "research_finance", "research_expansion","research_technology"]
+        self.redis_data_list = ["research_product", "research_locations", "research_shareholding", "research_finance", "research_expansion","research_technology", "research_financial_analysis"]
 
     def researchTabReceiver(self, gjob, gdata):
         try:
             data_dict = json.loads(gdata.data)
-
             company_dict = data_dict["company_data"]
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["socket_id"]
@@ -49,6 +49,10 @@ class ResearchTabReceiver(object):
             data_dict[unique_id] = {}
             data_dict["stored_data"] = []
             crawl_status_list = []
+            finance_analyser_flag = False
+            if "finance_analyser_flag" in data_dict:
+                finance_analyser_flag = data_dict["finance_analyser_flag"]
+
             if company_dict:
                 company_id = company_dict[0]["id"]
             try:
@@ -58,7 +62,6 @@ class ResearchTabReceiver(object):
                 for each_redis_data in self.redis_data_list:
                     # if each_redis_data == "research_product" :
                     #     print "research_product"
-                    # import pdb; pdb.set_trace()
                     data_dict["platform_redis_data"][each_redis_data] = self.cache_obj.getTabData(each_redis_data, company_id)
                     if data_dict["platform_redis_data"][each_redis_data]:
                         crawl_status_list = data_dict["platform_redis_data"][each_redis_data]["crawled_timestamp_dict"].values()
@@ -66,14 +69,11 @@ class ResearchTabReceiver(object):
 
                     temp_sources_to_crawl = []
                     temp_sources_to_sender = []
-                    # import pdb; pdb.set_trace()
+                    req_obj = { "collection_name": "tata_research_collection",  "company_id": company_id }
                     if not data_dict["platform_redis_data"][each_redis_data] or any(crawl_status_list):
-                        req_obj = { "collection_name": "tata_research_collection",  "company_id": company_id }
                         records = self.mongo_obj.getCompanyData(req_obj)
                         data_dict["stored_data"] = records
-                        # import pdb; pdb.set_trace()
                         # self.source_names
-                        # import pdb; pdb.set_trace()
                         for source in self.source_names:
                             print ">>>>>>>>", source
                             for record in records:
@@ -84,7 +84,6 @@ class ResearchTabReceiver(object):
                                     print "\n>>>>"
                                     print "\n calling retreiveCrawlStatus"
                                     print record
-                                    # import pdb; pdb.set_trace()
                                     crawl_status = retreiveCrawlStatus(record, source, "research")
                                     data_dict[unique_id][source + "_crawl_status"] = crawl_status
                                     crawl_status_list.append(crawl_status)
@@ -98,26 +97,35 @@ class ResearchTabReceiver(object):
 
                 print "Exception in recent receiver", traceback.format_exc(), e
 
-            # import pdb; pdb.set_trace()
             ############ Need to call all crawler main scripts
             if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
                 data_dict_crawler = deepcopy(data_dict)
                 data_dict_crawler["platform_redis_data"] = {}
+                call_research_financial_analysis_collector = True
                 # self.gm_client.submit_job("money_control_worker", json.dumps(data_dict_crawler), background= True)
+                print "*"*100, temp_sources_to_crawl
                 if temp_sources_to_crawl:
                     temp_sources_to_crawl = list(set(map(lambda x: x.split("_")[0], temp_sources_to_crawl)))
 
+
+
                     for each_sources in temp_sources_to_crawl:
                         each_sources_splitted_name = each_sources.split("_")[0]
-                        if each_sources_splitted_name == "smc":
+                        if each_sources_splitted_name == "smc" and not finance_analyser_flag:
                             self.gm_client.submit_job("smc_crawler_worker", json.dumps(data_dict_crawler), background= True)
                             print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
-                        elif each_sources_splitted_name == "moneycontrol":
+                        elif each_sources_splitted_name == "moneycontrol" and not finance_analyser_flag:
                             self.gm_client.submit_job("money_control_worker", json.dumps(data_dict_crawler), background= True)
                             print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
-                        if each_sources_splitted_name == "annualreport":
+                        if each_sources_splitted_name == "annualreport" and not finance_analyser_flag:
                             self.gm_client.submit_job("research_annual_report_crawler", json.dumps(data_dict_crawler), background= True)
+                        elif each_sources in ["yahoo", "kable"] and call_research_financial_analysis_collector and finance_analyser_flag:
                             print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
+                            call_research_financial_analysis_collector = False
+                            self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_collector"]), json.dumps(data_dict_crawler), background= True)
+                            print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
+                        elif each_sources == "finance" and not finance_analyser_flag:
+                            self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_ar_crawler"]), json.dumps(data_dict_crawler), background= True)
 
 
             ############ Need to call all different senders
@@ -127,7 +135,6 @@ class ResearchTabReceiver(object):
                 data_dict_sender["bypass_crawler"] = True
                 sender_worker_list = []
                 # self.gm_client.submit_job(str(self.worker_names["recent_sender"]), json.dumps(data_dict_sender), background= True)
-                # import pdb;pdb.set_trace()
                 if data_dict["platform_redis_data"]:
                     for each_key in data_dict["platform_redis_data"]:
                         if data_dict["platform_redis_data"][each_key]:
@@ -137,7 +144,6 @@ class ResearchTabReceiver(object):
                             print ":::-----CALL TO SENDER------::::---- from redis", each_key
 
                 if data_dict[unique_id]:
-                    # import pdb;pdb.set_trace()
                     # already_send = []
                     for key, values in self.sender_worker_mapper.items():
                         worker_name_list = list(set(values) & set(data_dict[unique_id].keys()))
@@ -156,8 +162,18 @@ class ResearchTabReceiver(object):
 
         except Exception as e:
             print "Error in researchTabReceiver", traceback.format_exc(), e
-            # import pdb; pdb.set_trace()
         return json.dumps({})
+
+    def researchTabFinanceReceiver(self, gjob, gdata):
+        data_dict = json.loads(gdata.data)
+        company_dict = data_dict["company_data"]
+        timestamp = data_dict["timestamp"]
+        socket_id = data_dict["socket_id"]
+        unique_id = socket_id + "_" + str(timestamp)
+        data_dict["unique_id"] = unique_id
+        self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_collector"]), json.dumps(data_dict), background= True)
+
+        return ({})
 
 if __name__ == '__main__':
     ResearchTabReceiver().gm_worker.work()

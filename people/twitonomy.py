@@ -59,6 +59,7 @@ class twit(object):
             print traceback.format_exc()
             self.restartWorker()
 
+    #def extract(self,job,gearman_job):
     def extract(self,job,gearman_job):
         current_time = time.time()
         print "Login Time: ", self.login_time
@@ -122,5 +123,6 @@ class twit(object):
 
 
 if __name__ == '__main__':
-    # twit().extract("",{"screen_name":"sachin_rt"})
-    twit().gm_worker.work()
+    print "running in foreground"
+    twit().extract("",{"screen_name":"sachin_rt"})
+    # twit().gm_worker.work()

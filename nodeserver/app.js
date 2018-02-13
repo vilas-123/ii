@@ -846,6 +846,13 @@ app.get('/feedback', function(req, res) {
     }
 });
 
+// for feedback pagemitToAllSocketse
+app.get('/newsletter', function(req, res) {
+    
+        res.render('newsletter', {});
+    
+});
+
 
 // for top_account_searches page
 app.get('/topaccount', function(req, res) {

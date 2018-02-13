@@ -177,7 +177,8 @@ class KeyPeople(object):
                         "channel": data_dict["channel"],
                         "ppt_found" : ppt_found_flag,
                         "ppt_flag" : data_dict.get("ppt_flag", False),
-                        "worker_data" : data_dict
+                        "worker_data" : data_dict,
+                        "query_details": data_dict.get("query_details",{})
                     }
                 unique_id = str(socket_id) + "_" + str(data_dict["timestamp"])
                 #---- get all source data from mongo start ----

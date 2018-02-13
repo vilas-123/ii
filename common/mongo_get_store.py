@@ -264,6 +264,20 @@ class MongoGetStore(object):
             print "ERROR in saveAgent3TopicScores", traceback.format_exc()
 
 
+    def getFinData(self, company_id):
+        all_data = {}
+        try:
+            for source in ["yahoo_finance_data", "kable_finance_data"]:
+                source_collection = self.source_db[source]
+                docs = source_collection.find({"company_id": company_id})
+                all_data[source] = {}
+                for doc in docs:
+                    del doc["_id"]
+                    all_data[source] = doc
+        except Exception as e:
+            print "Exception in getFinData", e
+            
+        return all_data
 
 
 
@@ -401,6 +415,20 @@ class MongoGetStore(object):
         except Exception:
             print "Error in getDistinctResults:\n", traceback.format_exc()
         return comp_results
+
+    def getCompanyDict(self, company_id):
+        # to get company dict by company id from tata_company_search collection
+        company_dict = {}
+        try:
+            collection = self.source_db[str(self.config["company_search_list_collection"])]
+            search_results = filter(None,collection.find({},{"company_data_list":{"$elemMatch":{"id":company_id}},"_id":0}))
+            search_results = map(lambda x:x['company_data_list'][0],search_results)
+            search_length_dict = {len(str(comp_dict)):comp_dict for comp_dict in search_results}
+            if search_length_dict:
+                company_dict = search_length_dict[max(search_length_dict.keys())]
+        except Exception as e:
+            print "Error in getCompanyDict:\n", traceback.format_exc(),e
+        return company_dict
 
     # company_crawled_list
     #

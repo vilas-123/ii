@@ -38,8 +38,7 @@ $.ajax({
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
 
-
-var socket = io.connect("http://52.163.227.28:8054",{transports:['websocket']});
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
 var myId = '';
@@ -252,9 +251,13 @@ function checkObject(object){
 socket.on('connect', function(){
     var timestmp = new Date().getHours();
     socket.emit("connected",{});
+    var company_id = '';
+    var tab_name = '';
+    company_id = getParameterByName("companyId") ? getParameterByName("companyId") : '';
+    tab_name = getParameterByName("tabName") ? getParameterByName("tabName") : '' ;
     if (initial_flag != 1) {
         var timezone = getTimeZone();
-        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone});
+        socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone, company_id : company_id, tab_name : tab_name});
     }
 
     initial_flag = 1;
@@ -410,6 +413,17 @@ socket.on('download_selected_ppt_bot', function(data) { //disconnect event
 
 });
 
+function getParameterByName(name, url) {
+    if (!url) {
+      url = window.location.href;
+    }
+    name = name.replace(/[\[\]]/g, "\\$&");
+    var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+        results = regex.exec(url);
+    if (!results) return null;
+    if (!results[2]) return '';
+    return decodeURIComponent(results[2].replace(/\+/g, " "));
+}
 
 
 function removeName(sid, context_name) {
@@ -923,7 +937,6 @@ $(document).ready(function () {
     //  $content.find('.message-wrapper').last().find('.text-wrapper').addClass('animated fadeIn');
     //}, 350);
   }
-
 
 
 

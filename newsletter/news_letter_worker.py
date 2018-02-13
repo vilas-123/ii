@@ -14,28 +14,41 @@ class Helper(object):
         super(Helper, self).__init__()
         with open("./web/config.json") as filename: self.config = json.load(filename)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=13)
-        self.bup_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=15)
+        self.bup_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
         self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("newsletter_gather", self.nLInterface)
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
+        self.ttl = 800000
  
     def reloadStatus(self):
-        redis_data = {}
+        redis_data,redis_status = {}, {}
         try:
-            redis_key = "status"
+            redis_key = "tata_newsletter_worker"
             if self.bup_redis_obj.exists(redis_key):
-                redis_data = json.loads(self.bup_redis_obj.get(redis_key))
+                redis_data_temp = json.loads(self.bup_redis_obj.get(redis_key))
+                if redis_data_temp: redis_data = redis_data_temp
         except Exception as e:
             print "EXCEPTION IN REDISTRUSTEE: ", e
-        if not redis_data: pass #load default
-        return redis_data
-    
-    def saveStatus(self,status):
         try:
-            redis_key = "status"
-            self.bup_redis_obj.setex(redis_key, self.ttl, json.dumps(status))
+            redis_key = "tata_newsletter_call_status"
+            if self.bup_redis_obj.exists(redis_key):
+                redis_data_temp = json.loads(self.bup_redis_obj.get(redis_key))
+                if redis_data_temp and "comp_calls" in redis_data_temp and redis_data_temp["comp_calls"]: redis_status = redis_data_temp
+        except Exception as e:
+            print "EXCEPTION IN REDISTRUSTEE: ", e
+        return redis_data,redis_status
+    
+    def saveStatus(self,redis_data,redis_status):
+        try:
+            redis_key = "tata_newsletter_worker"
+            self.bup_redis_obj.setex(redis_key, self.ttl, json.dumps(redis_data))
+        except Exception as e:
+            print "EXCEPTION IN REDISACCMTOR : ",e
+        try:
+            redis_key = "tata_newsletter_call_status"
+            self.bup_redis_obj.setex(redis_key, self.ttl, json.dumps(redis_status))
         except Exception as e:
             print "EXCEPTION IN REDISACCMTOR : ",e
     
@@ -72,11 +85,43 @@ class Helper(object):
             print "DOCUMENT INSERTED IN TATA_SUBSCRIBER_NEWS AT :",str(inserted_id)
         except Exception as e:
             print "Error in mongoAccmltr :", traceback.format_exc()
+            
+    def mergeNtfgNews(self,dataToMongo,dataFromMongo):
+        print "......MERGING REQUIRED......."
+        merge = []
+        try:
+            mNews = dict(filter(None,map(lambda x: (x["company_id"],x) if x else (), dataFromMongo["comp_news"]))) if "comp_news" else {}
+            cNews = dict(filter(None,map(lambda x: (x["company_id"],x) if x else (), dataToMongo["comp_news"]))) if "comp_news" else {}
+            keys = list(set(sum([mNews.keys(),cNews.keys()],[])))
+            joint = map(lambda k: (mNews.get(k,{}),cNews.get(k,{})),keys)
+            for CNews,MNews in joint:
+                company_id = CNews["company_id"] if "company_id" in CNews else MNews["company_id"] if "company_id" in MNews else ""
+                company_name = CNews["company_name"] if "company_name" in CNews else MNews["company_name"] if "company_name" in MNews else ""
+                cnews = CNews["news"] if "news" in CNews else {}
+                mnews = MNews["news"] if "news" in MNews else {}
+                i_keys = list(set(sum([cnews.keys(),mnews.keys()],[])))
+                temp_news = dict(map(lambda k: (k, list(set(sum([cnews.get(k,[]),mnews.get(k,[])],[])))),i_keys))
+                if company_name or company_id or temp_news:
+                    merge.append({"company_id":company_id,"company_name":company_name,"news":temp_news})
+        except Exception:
+            print traceback.format_exc()
+        if merge:
+            dataToMongo["comp_news"] = merge
+        return dataToMongo
+        
     
     def mongoSubsNews(self,dataToMongo):
         subs_email = dataToMongo["subs_email"]
+        source_collection = self.source_db["tata_subscribers_newsletter"]
+        records = {}
         try:
-            source_collection = self.source_db["tata_subscribers_newsletter"]
+            records = list(source_collection.aggregate([{'$match':{'$and':[{'subs_email':{'$eq': subs_email}},{ 'notified': { '$eq':"no" }}]}}]))
+            records = records[0] if records else {}
+            if "_id" in records : del records["_id"]
+        except Exception:
+            print traceback.format_exc()
+        if records: dataToMongo = self.mergeNtfgNews(dataToMongo,records)    
+        try:
             source_collection.update({"subs_email" : subs_email}, dataToMongo, upsert = True)
             print "NEWS UPDATED FOR :",subs_email
         except Exception as e:
@@ -97,9 +142,9 @@ class Helper(object):
         subs_comp = self.grpSubs(comp_subs)
         tsubs_time = filter(None,map(lambda (c_id,c_data): c_data["subscribers_time"] if "subscribers_time" in c_data else {}, redis_data.items()))
         subs_time = reduce(lambda y,x : dict(y.items()+x.items()),tsubs_time) if tsubs_time else {}
-        status = {"comp_calls":len(redis_keys),"comp_names":redis_keys}
-        # self.saveStatus(status)
-        return redis_keys,comp_subs,subs_comp,subs_time,status
+        accumulated,accumulated_status = self.reloadStatus()
+        status = {"comp_calls":len(redis_keys),"comp_names":redis_keys} if not accumulated_status else accumulated_status
+        return redis_keys,comp_subs,subs_comp,subs_time,status,accumulated
     
     def comprNews(self,str_news,ret_news):
         if str_news and ret_news:
@@ -132,8 +177,8 @@ class Helper(object):
 class NLNotifier(Helper):
     def __init__(self):
         super(NLNotifier, self).__init__()
-        self.subs_news = {}
-        self.companies,self.comp_subs,self.subs_comp,self.subs_time,self.status = self.subsComp()
+        # self.accumulate = {}
+        self.companies,self.comp_subs,self.subs_comp,self.subs_time,self.status,self.accumulate = self.subsComp()
         print "Waiting........."
         
     def subscribersNews(self,comp_news):
@@ -148,23 +193,23 @@ class NLNotifier(Helper):
         for subs_email in subscribers:
             dataToMongo = {}
             subs_time = self.subs_time[subs_email]
-            if subs_email not in self.subs_news:self.subs_news[subs_email] = {"news":[],"company_ids":[],"company_names":[]}
-            if comp_id not in self.subs_news[subs_email]["company_ids"]:
-                self.subs_news[subs_email]["news"].append(news)
-                self.subs_news[subs_email]["company_ids"].append(comp_id)
-                self.subs_news[subs_email]["company_names"].append(comp_name)
-            elif comp_id in self.subs_news[subs_email]["company_ids"]:
+            if subs_email not in self.accumulate:self.accumulate[subs_email] = {"news":[],"company_ids":[],"company_names":[]}
+            if comp_id not in self.accumulate[subs_email]["company_ids"]:
+                self.accumulate[subs_email]["news"].append(news)
+                self.accumulate[subs_email]["company_ids"].append(comp_id)
+                self.accumulate[subs_email]["company_names"].append(comp_name)
+            elif comp_id in self.accumulate[subs_email]["company_ids"]:
                 try:
-                    index = self.subs_news[subs_email]["company_ids"].index(comp_id)
-                    if len(self.subs_news[subs_email]["news"]) > index:
-                        self.subs_news[subs_email]["news"][index] = news
-                    else:self.subs_news[subs_email]["news"].append(news)
+                    index = self.accumulate[subs_email]["company_ids"].index(comp_id)
+                    if len(self.accumulate[subs_email]["news"]) > index:
+                        self.accumulate[subs_email]["news"][index] = news
+                    else:self.accumulate[subs_email]["news"].append(news)
                 except Exception as e: print "EXCEPTION IN SUBSCRIBERSNEWS :",e
-            e_comp,e_status = self.getheredAll(subs_email,self.subs_news[subs_email]["company_ids"])
+            e_comp,e_status = self.getheredAll(subs_email,self.accumulate[subs_email]["company_ids"])
             if e_status and e_comp:
                 notified.append(subs_email)
-                dataToMongo = self.newsConsolidator(subs_email,deepcopy(self.subs_news[subs_email]))    
-                if subs_email in self.subs_news : del self.subs_news[subs_email]
+                dataToMongo = self.newsConsolidator(subs_email,deepcopy(self.accumulate[subs_email]))    
+                if subs_email in self.accumulate : del self.accumulate[subs_email]
                 dataToMongo.update({"time":subs_time,"notified":"no"})
                 self.mongoSubsNews(dataToMongo)
         return notified
@@ -180,13 +225,13 @@ class NLNotifier(Helper):
     def nLInterface(self,g_job,g_data):
         print "Got Call........."
         if not self.status["comp_calls"]:
-            self.companies,self.comp_subs,self.subs_comp,self.subs_time,self.status = self.subsComp()
+            self.companies,self.comp_subs,self.subs_comp,self.subs_time,self.status,self.accumulate = self.subsComp()
         if self.status["comp_calls"]:
             self.status["comp_calls"] -= 1
-            # self.saveStatus(self.status)
         comp_news = json.loads(g_data.data)
         notified = self.subscribersNews(comp_news)
         print "ALL REQUESTS ACCUMULATED FOR :",notified
+        self.saveStatus(deepcopy(self.accumulate),deepcopy(self.status))
         return json.dumps({})
         
         

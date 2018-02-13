@@ -176,7 +176,7 @@ class CommonScripts(object):
         return user_query
 
 
-    def callLightAPI(self, user_query, redis_data,query_id, user_id):
+    def callLightAPI(self, user_query, redis_data,query_id, user_id, json_data):
         print "----"*10
         session_id = redis_data["session_id"]
         person_name = redis_data["person_name"]
@@ -189,6 +189,7 @@ class CommonScripts(object):
                           "company_name": company_name,
                           "user_id": user_id,
                           "company_suggestions": redis_data["company_suggestion_asked"],
+                          "redirection_resp_flag": json_data.get("redirection_resp_flag",False),
                           "channel": "light"}
         if not self.allStopwordQuery(user_query):
             print "Background call to LightAPI"

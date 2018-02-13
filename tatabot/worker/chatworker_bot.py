@@ -135,14 +135,14 @@ class TataChatClass(object):
             response = { "response_text" : "", "sessionId" : json_data["sessionId"], "channel" : json_data["channel"] , "suggestions": False, "selection_type": ""}
             company_name = ""
             person_name = ""
-            special_person = False
             session_id = json_data["uId"]
+            redis_data = self.common_scripts.getRedisData(session_id)
+            redis_data, json_data = self.handleRedirection(redis_data, json_data)
+            redis_data["session_id"] = session_id
             user_query = json_data["query"]
             query_id = json_data["qid"]
             user_id = json_data["user_id"]
             self.saveUserDetails(user_id)
-            redis_data = self.common_scripts.getRedisData(session_id)
-            redis_data["session_id"] = session_id
             if "proactive_selected" not in redis_data:
                 redis_data["proactive_selected"] = []
             if "classifier_label" not in redis_data:
@@ -206,7 +206,7 @@ class TataChatClass(object):
                     redis_data["company_suggestion_asked"] = True
                     redis_data = self.common_scripts.resetCompanyContext(redis_data)
                     redis_data["fetched_data"]["person_profile"] = {}
-                    # redis_data = self.common_scripts.callLightAPI(user_query, redis_data, query_id, user_id)
+                    # redis_data = self.common_scripts.callLightAPI(user_query, redis_data, query_id, user_id, json_data)
                 else:
                     call_crore_extraction = True
                     redis_data["classifier_user_query"] = user_query
@@ -284,7 +284,7 @@ class TataChatClass(object):
             if not json_data["selection_type"] == "proactive_question" and redis_data["newsletter_subscription"]:
                 if json_data.get("flag","") == "btn":
                     call_crore_extraction = False
-                    redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response)
+                    redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response, json_data)
                 else:
                     redis_data["newsletter_subscription"] = ""
                     call_crore_extraction = True
@@ -315,7 +315,7 @@ class TataChatClass(object):
         return json.dumps({})
 
     def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id, get_comp_search_flag):
-        # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, user_id)
+        # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, user_id, json_data)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
         redis_data["resolved_company_names"] = []
@@ -523,7 +523,16 @@ class TataChatClass(object):
                 self.user_collection.insert_one(user_details)
                 print "user_details saved in mongo"
 
-
+    def handleRedirection(self, redis_data, json_data):
+        """To set company context in redis and process further when when any link is redirected to bot with parameters as company id and tab name."""
+        if "query" not in json_data: json_data["query"] = "hello"
+        if "qid" not in json_data: json_data["qid"] = ""
+        if "selection_type" not in json_data: json_data["selection_type"] = ""
+        if json_data.get("redirection_resp_flag", False) and json_data.get("company_dict",{}):
+            comp_dict = json_data.get("company_dict",{})
+            redis_data["company_dict"] = [comp_dict]
+            redis_data["company_name"] = comp_dict["company_name"]
+        return redis_data, json_data
 
 
 if __name__ == '__main__':

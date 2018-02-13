@@ -16,7 +16,6 @@ from unidecode import unidecode
 from pymongo import MongoClient
 from gearman import GearmanClient, GearmanWorker
 from tatabot.helper.log_reg_clf_multilab import LogisticClassifier
-from tatabot.light_api.call_light_api import CallLightAPI
 from tatabot.helper.get_feature import callProfileFinderActive
 from tatabot.helper.get_feature import personQueries
 from tatabot.helper.contact_lists_reader import write_contacts
@@ -64,7 +63,6 @@ class TataChatProcessor(object):
         self.city_comp_obj = CityCompResolution()
         self.proactive_obj = SuggestQuest()
         self.classifier_obj = LogisticClassifier()
-        self.light_api_obj = CallLightAPI()
         self.cleaner_obj = Cleaner()
         self.logo_crawler = LogoCrawler()
         self.proxy_dict = GetProxyClass().getProxy()
@@ -209,14 +207,14 @@ class TataChatProcessor(object):
                         redis_data = self.common_scripts.resetCompanyContext(redis_data)
                         redis_data['company_name'] = previous_company_name
                         redis_data['company_dict'] = previous_company_dict
-                    # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id)
+                    # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, json_data)
 
                 ############################ sharepoint section ##########################
                 data_for_sharepoint = deepcopy(json_data)
                 if "company_name" in data_for_sharepoint: del data_for_sharepoint['company_name']
                 data_for_sharepoint["query_id"] = data_for_sharepoint["qid"]
                 data_for_sharepoint["query"] = user_query
-                redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, user_id)
+                redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, user_id, json_data)
                 if redis_data["company_dict"]:
                     data_for_sharepoint["company"] = redis_data["company_dict"][0].get("stripped_name","")
                 else:
@@ -246,7 +244,7 @@ class TataChatProcessor(object):
                 print "After : ",user_query, "\n","-"*100
                 #########################################################################
 
-            if not called_alice_flag and redis_data["company_dict"]:
+            if not called_alice_flag and redis_data["company_dict"] and not json_data.get("redirection_resp_flag",False):
                 self.update_company_dashboard(redis_data["company_dict"], redis_data["person_name"], query_id)
 
             person_name = redis_data["person_name"]
@@ -312,6 +310,7 @@ class TataChatProcessor(object):
             response["person_name"] = person_name
             response["company_name"] = company_name
             response["user_id"] = redis_data["query_details"].get("user_id",0)
+            response["redirection_resp_flag"] = json_data.get("redirection_resp_flag",False)
 
             if redis_data["show_not_this_company"] and channel != "sharepointbot":
                 not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
@@ -354,12 +353,15 @@ class TataChatProcessor(object):
         updated_company_name = updated_redis["company_name"]
         updated_person_name = updated_redis["person_name"]
         updated_proactive = redis_data["proactive_questions"]
+        updated_newsletter_sub = redis_data["newsletter_subscription"]
         if updated_company_name.strip():
             redis_data["company_name"] = updated_company_name
         if updated_person_name.strip():
             redis_data["person_name"] = updated_person_name
         if updated_proactive:
             redis_data["proactive_questions"] = updated_proactive
+        if updated_newsletter_sub:
+            redis_data["newsletter_subscription"] = updated_newsletter_sub
         modified_fetched_data = updated_redis["fetched_data"]
         for key,data in modified_fetched_data.items():
             if data:
@@ -429,7 +431,8 @@ class TataChatProcessor(object):
                         "socket_id" : json_data["uId"],
                         "channel":channel, "classifier":classifier_label, "timestamp" : json_data["timestamp"],
                         "query" : user_query,
-                        "ppt_flag": True
+                        "ppt_flag": True,
+                        "query_details": redis_data["query_details"]
 
                     }
         if self.checkWho(user_query):

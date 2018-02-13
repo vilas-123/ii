@@ -107,7 +107,6 @@ class Finalizer(object):
             company_name_list = json_data.get("company_name",[])
             results = json_data["results"]
             returnResult = json_data["returnResult"]
-
             self.req_obj_kable = pickle.loads(json_data["req_objects"]["req_obj_kable"])
             self.req_obj_iv = pickle.loads(json_data["req_objects"]["req_obj_iv"])
             self.req_obj_discover = pickle.loads(json_data["req_objects"]["req_obj_discover"])
@@ -177,6 +176,7 @@ class Finalizer(object):
                 if comp_data:
                     comp_data[0]["resolved_company_name"] = resolved_company_name
                     self.sendSelectedCompany(comp_data[0],socket_ID)
+                    
                     if resolved_company_name and channel not in ["SFB","sfb_online"]:
                         self.default_company_obj.saveCompanySuggestions(resolved_comname_list, comp_data[0])
                 returnResult["returnvalue"] = returnvalue
@@ -184,9 +184,16 @@ class Finalizer(object):
                 returnResult["select_req"] = True
         except Exception as e:
             print e, traceback.format_exc()
+        
+        
         if "processor_data" in json_data:
             json_data["searched_results"] = results
             self.gm_client.submit_job(str(self.worker_name_bot["chatworker_bot_processor"]), json.dumps(json_data), background = True)
+        if results and channel == "outlook_notification" :
+            json_data["company_details"] = self.getCompData (json_data)
+            print json_data["company_details"], "\n", "*"*50
+            json_data.update({"search_flag":False,"update_flag":True})
+            self.gm_client.submit_job(str(self.worker_names["outlook_company_information_worker"]), json.dumps(json_data), background = True)
         else:
             if not json_data.get("comp_select_from_list",False): #not to show empty result msg in case of selecting company from list of options
                 socketIO.emit("platform_return_data", returnResult)
@@ -229,6 +236,14 @@ class Finalizer(object):
         # kable_iv.extend(other_list)
         # with open("search_res.json","w") as fw: json.dump(kable_iv,fw, indent=4)
         return kable_iv
+    
+    def getCompData(self, json_data):
+        redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
+        comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
+        if comp_data:
+            return comp_data
+        else:
+            return []
 
     def searchResults(self, query, json_data):
         original_query = json_data["query"]
@@ -559,6 +574,7 @@ class Finalizer(object):
         # if found_flag:
         #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)
+        
 
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)

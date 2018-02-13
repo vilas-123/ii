@@ -47,7 +47,7 @@
 	"swot_sources": ["kable","annual_report_swot", "mbaskool"],
 	"recent_sources": ["bloomberg", "kable", "prnews", "agent3","press_release","economics_times","capacity_media","telecoms","telecompaper","nojitter","money_control","hindu_news"],
 	"overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal", "zaubacorp", "reuters", "economics_times" ],
-	"geographic_sources": ["kable", "excel", "ask"],
+	"geographic_sources": ["kable", "excel", "ask", "craft"],
 	"strategy_sources": ["sec","investor_release","annual_report_strategy"],
 	"vendor_sources" : ["pivotal"],
 	"bot_feedback_data_gearman": "tata_bot_feedback_data_gearman",
@@ -64,6 +64,7 @@
 	"mbaskool_login": "mbaskool_login",
 	"chatworker_processor": "tata_chatworker_processor",
 	"yahoo_finance_login": "tata_yahoo_finance_login",
+    "research_financial_analysis_sources": ["finance_ar_finance_data", "financetabs_data"],
 	"research_product_sources" : ["moneycontrol_products","smc_products"],
 	"research_shareholdings_sources" : ["moneycontrol_shareholdings", "smc_shareholdings", "annualreport_shareholdings"],
 	"research_locations_sources" : ["moneycontrol_plantlocations", "annualreport_plantlocations"],
@@ -79,7 +80,11 @@
 	                  "annualreport_shareholdings",
 	                  "annualreport_technology",
 	                  "annualreport_finance",
-	                  "annualreport_plantlocations"],
+	                  "annualreport_plantlocations",
+                      "finance_ar_finance_data",
+					  "kable_finance_data",
+					  "yahoo_finance_data"
+                      ],
 	"research_expansion_sources" : ["annualreport_expansion"],
 	"research_technology_sources" : ["annualreport_technology"]
 }

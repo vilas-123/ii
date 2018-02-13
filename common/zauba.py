@@ -7,7 +7,6 @@ import gearman
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
-from html_table_extractor.extractor import Extractor
 from copy import deepcopy
 from pymongo import MongoClient
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm

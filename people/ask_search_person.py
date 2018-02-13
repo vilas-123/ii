@@ -34,13 +34,13 @@ class GetAskData():
         link_dict = self.getLinks(name,company)
         try:
             if "news_blog" in link_dict and link_dict["news_blog"]:
-                link_dict["news_blog"] = self.getData(name,company, link_dict["news_blog"])
+                link_dict["news_blog"] = self.getData(name, company, link_dict["news_blog"])
                 print "Fetching Data from ASK completed...!!"
                 person_sents = self.extract_personal_sents(name, link_dict["news_blog"])
                 user_info = self.extractAwards(person_sents, user_info)
                 # user_info["triplets"] = self.triplet_obj.main_other(name, company, link_dict["news_blog"])
                 user_info["info"]["hobbies"] = self.hobbies_obj.getHobbies(person_sents)
-
+                user_info["interests"]["techInterest"] = self.fetchCentroidTechInterets()
             user_info["info"]["ask_search_data"] = deepcopy(link_dict)
             if "wikipedia" in link_dict and link_dict["wikipedia"]:
                 wikidata = self.getWikiData(link_dict["wikipedia"])
@@ -227,6 +227,27 @@ class GetAskData():
         matched_type = map(lambda x: x if re.search(r'\b'+x+r'\b',body_text) else '',to_check_types)
         detected_type = ", ".join(filter(None, matched_type))
         return detected_type
+    
+    def fetchCentroidTechInterets(self):
+        # gm_client = gearman.GearmanClient(['localhost:4730'])
+        cursor = db["ask_data"].find({})
+        for document in cursor:
+            news_blog_data = document.get("info", {"ask_search_data":""}).get("ask_search_data", "").get("news_blog", [])
+            # print news_blog_data, "\n\n"
+            if news_blog_data:
+                for each_news in news_blog_data:
+                    # print each_news, type(each_news)
+                    if each_news.get("data", []):
+                        article = ""
+                        for values_dict in each_news.get("data", ""):
+                            if not "h" in "".join(values_dict.keys()) or not "address" in "".join(values_dict.keys()) or not "figcaption" in "".join(values_dict.keys()):
+                                article = article + " ".join(values_dict.values())
+                        gearman_submit_job_data = {"article":article, "exec_name":document["name"], "company_name":document["company"]}
+                        # import pdb; pdb.set_trace()
+                        completed_job_req =  self.gm_client.submit_job("hobbiesCentroidWorker", json.dumps(gearman_submit_job_data))
+                        # print json.loads(completed_job_req)
+                        print type(completed_job_req)
+                        
 
     def modifyOutput(self,each_link_details):
         try:

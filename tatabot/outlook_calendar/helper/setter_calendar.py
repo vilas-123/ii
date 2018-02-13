@@ -148,7 +148,8 @@ class TcsCalendar(object):
                         if attendee_dict["emailAddress"]["address"] != json_data["user_email"]:
                             corrected_dict  = {}
                             company_name, city, country, company_details,domain_name,company_details_flag = self.getCompanyName(attendee_dict["emailAddress"]["address"])
-                            company_id = company_details.get("id","")
+                            if isinstance(company_details,dict) : company_id = company_details.get("id","")
+                            else : company_id=""
                             corrected_dict = {"name" : attendee_dict["emailAddress"]["name"], "email" : attendee_dict["emailAddress"]["address"], "company_name" : company_name, "city" : city, "country" : country,"company_id":company_id,"company_details":company_details,"domain_name":domain_name,"company_details_flag":company_details_flag}
                             if corrected_dict:
                                 corrected_dict["old_timezone"] = di["start"]["timeZone"]

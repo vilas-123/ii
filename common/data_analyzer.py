@@ -34,11 +34,12 @@ class DataAnalyzer(object):
         return current_data_dict, data_changed
     
     def recentGeoAnalyzer(self, stored_data_list, current_data_dict, ctype):
+        # import pdb; pdb.set_trace()
         data_changed = []
         for past_data_dict in stored_data_list:
             past_data = past_data_dict["company_data"]
-            source_name = past_data.get("source_name", "")
-            source_link = past_data.get("source_link", [])
+            source_name = past_data_dict.get("source_name", "")
+            source_link = past_data_dict.get("source_link", [])
             
             if source_name and source_name in current_data_dict:
                 current_data = current_data_dict[source_name]
@@ -64,9 +65,13 @@ class DataAnalyzer(object):
 
                         current_data_dict[source_name][pkey] = new_list
                         
-                if ctype == "geographic" and current_data and not any(element_changed) :
+                if ctype == "geographic" and current_data and not any(element_changed):
                     current_data_dict[source_name]["source_link"] = source_link
-                    
+                
+        #MakeShiftJugaad, works tho! Beacuse previous code
+        if "craft" in current_data_dict.keys() and len(stored_data_list)<=3 :
+            data_changed.append(True)
+                   
         if not stored_data_list:
             data_changed.append(True)
             

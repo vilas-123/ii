@@ -46,7 +46,7 @@ class GeographicSender(object):
         error_dict = {"worker_name" : str(self.worker_names["geographic_sender"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
-    def geographicSender (self, gjob, gdata):
+    def geographicSender(self, gjob, gdata):
         # import pdb; pdb.set_trace()
         data_dict = json.loads(gdata.data)
         # copy paste emit logic
@@ -132,6 +132,7 @@ class GeographicSender(object):
 
                 self.cache_obj.storeTabData("geographic", company_id, old_geo, replica_geo, crawled_timestamp_dict, old_geo.get("source_link", []))
                 #putting craft data
+                # import pdb; pdb.set_trace()
                 if data_dict.get("crawler_name", "") == "craft" or data_dict.get("craft_data", ""):
                     if data_dict["data"]:
                         self.cache_obj.storeTabData("geographic_craft", company_id, data_dict["data"]["complete_craft_data"], data_dict["data"]["complete_craft_data"], crawled_timestamp_dict, old_geo.get("source_link", []))
@@ -192,9 +193,11 @@ class GeographicSender(object):
                 if "ppt_flag" in data_dict:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
             else:
+
                 old_geo_with_latlong = addCountryLatLong(old_geo)
                 Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
                 if Count_data:
+                    print "COUNT DATA FOUND", data_dict.get("crawler_name")
                     old_geo_with_latlong, Count_data = self.GetCountryCount(deepcopy(old_geo_with_latlong), Count_data)
                 print "Emitting data"
                 socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo_with_latlong},
@@ -243,7 +246,7 @@ class GeographicSender(object):
 
         except Exception as e:
             print e
-        
+
         return old_geo_with_latlong, {}
 
     # def dataMerger(self, recent_json):
@@ -256,19 +259,19 @@ class GeographicSender(object):
     #             if key in kable_data: final_dict.setdefault(key, []).extend(kable_data[key])
     #             if key in iv_data: final_dict.setdefault(key, []).extend(iv_data[key])
     #             if key in bloomberg_data: final_dict.setdefault(key, []).extend(bloomberg_data[key])
-    # 
+    #
     #         for year in final_dict:
     #             history_list = list(set(final_dict[year]))
     #             history_list.sort()
     #             final_dict[year] = history_list
-    # 
+    #
     #     except:
     #         print traceback.format_exc()
-    # 
+    #
     #     if len(final_dict.keys()) > 1:
     #         for years in sorted(final_dict.keys(), reverse = True)[1:]:
     #             del final_dict[years]
-    # 
+    #
     #     return final_dict
 
     def arrangeCountry(self, country_list):
@@ -393,9 +396,9 @@ class GeographicSender(object):
         return old_data
 
     # def getDataFromMongo(self, company_name, collection, company_id):
-    # 
+    #
     #     data_from_mongo = {}
-    # 
+    #
     #     req_obj = { "collection_name" : str(collection), "company_name" : str(company_name), "company_id" : company_id}
     #     records = self.mongo_obj.getCompanyData(req_obj)
     #     for record in records:

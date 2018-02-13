@@ -1,13 +1,13 @@
 import re
 import json
 class DataAnalyzer(object):
-    
+
     def __init__(self):
         self.func_on_key ={
             "source_link" : self.str_list,
             "data" : self.dic_list
         }
-    
+
     def overviewAnalyzer(self, stored_data_list, current_data_dict):
         data_changed = []
         for past_data_dict in stored_data_list:
@@ -32,7 +32,7 @@ class DataAnalyzer(object):
         if not stored_data_list:
             data_changed.append(True)
         return current_data_dict, data_changed
-    
+
     def recentGeoAnalyzer(self, stored_data_list, current_data_dict, ctype):
         # import pdb; pdb.set_trace()
         data_changed = []
@@ -40,12 +40,12 @@ class DataAnalyzer(object):
             past_data = past_data_dict["company_data"]
             source_name = past_data_dict.get("source_name", "")
             source_link = past_data_dict.get("source_link", [])
-            
+
             if source_name and source_name in current_data_dict:
                 current_data = current_data_dict[source_name]
                 if ctype == "geographic":
                     current_data = current_data_dict[source_name]["country_list"]
-                    
+
                 element_changed = []
                 for pkey, pval in past_data.items():
                     if pkey in current_data:
@@ -64,19 +64,20 @@ class DataAnalyzer(object):
                                 new_list.append(temp_elem_dct[temp_current_elem])
 
                         current_data_dict[source_name][pkey] = new_list
-                        
+
                 if ctype == "geographic" and current_data and not any(element_changed):
                     current_data_dict[source_name]["source_link"] = source_link
-                
+
         #MakeShiftJugaad, works tho! Beacuse previous code
-        if "craft" in current_data_dict.keys() and len(stored_data_list)<=3 :
+        # import pdb; pdb.set_trace()
+        if "craft" in current_data_dict.keys() and len(stored_data_list) <= 4:
             data_changed.append(True)
-                   
+
         if not stored_data_list:
             data_changed.append(True)
-            
+
         return current_data_dict, data_changed
-            
+
     def is_diffIct(self,stored_key_list,target_key_list):
         diff = False
         if len(stored_key_list) == len(target_key_list):
@@ -93,17 +94,17 @@ class DataAnalyzer(object):
                         diff = True
                         break
         else: diff = True
-        return diff                
+        return diff
 
     def ictAnalyzer(self, stored_list, target_dict):
         # impo
         data_diff = True if not stored_list else False
         # data_diff = False
         target_key_map = {}
-        
+
         for key in target_dict.keys():
             target_key_map[re.sub(r'^ict.*_',"",key)] = key
-        
+
         for stored_dict in stored_list:
             source_name = stored_dict.get("source_name","")
             company_data = stored_dict.get("company_data",{})
@@ -121,11 +122,11 @@ class DataAnalyzer(object):
                                 if isinstance(source_crawled_data[key],list) and self.is_diffIct(source_stored_data[key],source_crawled_data[key]):
                                     data_diff =True
                                     break
-                                
+
                                 elif isinstance(source_crawled_data[key],dict) and (list(set(source_stored_data[key].keys()).difference(set(source_crawled_data[key].keys())))):
                                     data_diff =True
                                     break
-                                
+
                                 elif isinstance(source_crawled_data[key],dict):
                                     for segment in source_crawled_data[key]:
                                         if segment not in source_stored_data[key]:
@@ -134,15 +135,15 @@ class DataAnalyzer(object):
                                         elif ("subSegment" in source_crawled_data[key][segment] and "subSegment" in source_stored_data[key][segment]) and self.is_diff(source_stored_data[key][segment]["subSegment"],source_crawled_data[key][segment]["subSegment"]):
                                             data_diff = True
                                             break
-                
+
                             else : diff = True
                 else:
                     target_dict[data_key] = source_stored_data
                     data_diff = True
-        
+
         print data_diff,target_dict
         return  target_dict, [data_diff]
-    
+
 
     def swotdic_analyzer(self,swot_stored_dic,swot_target_dic,is_diff):
         is_diff_data = is_diff
@@ -158,11 +159,11 @@ class DataAnalyzer(object):
             if not got_data:
                 swot_target_dic[swot_stored_key] = swot_stored_dic[swot_stored_key]
         return is_diff_data,swot_target_dic
-                
-    
+
+
     def swotAnalyzer(self,stored_list,target_dict):
         is_diff = True if not stored_list else False
-        
+
         for stored_dic in stored_list:
             stored_data = stored_dic["company_data"]
             source_name = stored_dic.get("source_name", "")
@@ -187,14 +188,14 @@ class DataAnalyzer(object):
                                 print "____----____"
                                 is_diff, target_dict[source_name][target_data_key] = self.swotdic_analyzer(source_key_value,target_key_value,is_diff)
                             break
-                                
+
                     if not got_data:
                         target_data[source_data_key] = stored_data[source_data_key]
                         is_diff = True
             elif stored_data and source_name:
                 target_dict[source_name] = stored_data
                 is_diff = True
-                
+
         return target_dict, [is_diff]
 
     def strategyAnalyzer(self,stored_data,crawled_data):
@@ -202,27 +203,27 @@ class DataAnalyzer(object):
         for stored_dict in stored_data:
             source_name = stored_dict["source_name"]
             source_data = stored_dict["company_data"]
-            if source_name in crawled_data and crawled_data[source_name]: 
+            if source_name in crawled_data and crawled_data[source_name]:
                 for stored_key , stored_value in source_data.items():
                     if stored_key and stored_key in crawled_data[source_name] and stored_value and crawled_data[source_name][stored_key]:
                         crawled_data[source_name][stored_key],is_diff = self.func_on_key[stored_key](stored_value,crawled_data[source_name][stored_key],is_diff)
                     elif stored_value:
                         crawled_data[source_name][stored_value] = stored_value
                         is_diff = True
-            
+
             elif source_data:
                 crawled_data[source_name] = source_data
                 is_diff = True
         return crawled_data,is_diff
         # return is_diff
-                
-    
+
+
     def str_list(self,stored_list,crawled_list,is_diff):
         return_value = []
         is_diff = True if (list(set(stored_list).difference(set(crawled_list)))) or (list(set(crawled_list).difference(set(stored_list)))) else is_diff
         return_value = (list(set(sum([stored_list,crawled_list],[]))))
         return return_value,is_diff
-    
+
     def dic_list(self,stored_list,crawled_list,is_diff):
         is_diff = is_diff
         for each_stored in stored_list:
@@ -251,13 +252,13 @@ class DataAnalyzer(object):
                                 is_diff = True
                                 crawled_list[index]["subtext"] = each_stored["subtext"]
                             break
-                                
+
                         elif "subtext" in each_sub_stored and each_sub_stored["subtext"]:
                             is_diff = True
                             crawled_list[index] = each_stored
                     # elif "subtext" in each_stored and each_stored["subtext"]:
                     #     each_crawled.append(each_stored)
-                
+
                 if not has_key:
                     is_diff = True
                     crawled_list.append(each_stored)

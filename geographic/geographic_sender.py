@@ -47,6 +47,7 @@ class GeographicSender(object):
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
     def geographicSender (self, gjob, gdata):
+        # import pdb; pdb.set_trace()
         data_dict = json.loads(gdata.data)
         # copy paste emit logic
         unique_id = data_dict["unique_id"]
@@ -195,6 +196,7 @@ class GeographicSender(object):
                 Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
                 if Count_data:
                     old_geo_with_latlong, Count_data = self.GetCountryCount(deepcopy(old_geo_with_latlong), Count_data)
+                print "Emitting data"
                 socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo_with_latlong},
                                                         "replica" : {"company_data": replica_geo, "company_name" : company_name },
                                                         "company_name": company_name,
@@ -205,7 +207,7 @@ class GeographicSender(object):
 
         elif channel not in ["SFB","sfb_online"] and any(data_changed):
             socketIO.emit('tata_geographic_presence', {'geographic_presence_data': {}, "sId" : socket_id,"company_id": company_id})
-        elif  any(data_changed):
+        elif any(data_changed):
             # return json.dumps(geographic_presence)
 
             if "ppt_flag" in data_dict:
@@ -244,30 +246,30 @@ class GeographicSender(object):
         
         return old_geo_with_latlong, {}
 
-    def dataMerger(self, recent_json):
-        final_dict = {}
-        kable_data = recent_json.get("kable", {})
-        iv_data = recent_json.get("iv", {})
-        bloomberg_data = recent_json.get("bloomberg", {})
-        try:
-            for key in set().union(kable_data, iv_data, bloomberg_data):
-                if key in kable_data: final_dict.setdefault(key, []).extend(kable_data[key])
-                if key in iv_data: final_dict.setdefault(key, []).extend(iv_data[key])
-                if key in bloomberg_data: final_dict.setdefault(key, []).extend(bloomberg_data[key])
-
-            for year in final_dict:
-                history_list = list(set(final_dict[year]))
-                history_list.sort()
-                final_dict[year] = history_list
-
-        except:
-            print traceback.format_exc()
-
-        if len(final_dict.keys()) > 1:
-            for years in sorted(final_dict.keys(), reverse = True)[1:]:
-                del final_dict[years]
-
-        return final_dict
+    # def dataMerger(self, recent_json):
+    #     final_dict = {}
+    #     kable_data = recent_json.get("kable", {})
+    #     iv_data = recent_json.get("iv", {})
+    #     bloomberg_data = recent_json.get("bloomberg", {})
+    #     try:
+    #         for key in set().union(kable_data, iv_data, bloomberg_data):
+    #             if key in kable_data: final_dict.setdefault(key, []).extend(kable_data[key])
+    #             if key in iv_data: final_dict.setdefault(key, []).extend(iv_data[key])
+    #             if key in bloomberg_data: final_dict.setdefault(key, []).extend(bloomberg_data[key])
+    # 
+    #         for year in final_dict:
+    #             history_list = list(set(final_dict[year]))
+    #             history_list.sort()
+    #             final_dict[year] = history_list
+    # 
+    #     except:
+    #         print traceback.format_exc()
+    # 
+    #     if len(final_dict.keys()) > 1:
+    #         for years in sorted(final_dict.keys(), reverse = True)[1:]:
+    #             del final_dict[years]
+    # 
+    #     return final_dict
 
     def arrangeCountry(self, country_list):
         # print "country_list",country_list
@@ -390,15 +392,15 @@ class GeographicSender(object):
 
         return old_data
 
-    def getDataFromMongo(self, company_name, collection, company_id):
-
-        data_from_mongo = {}
-
-        req_obj = { "collection_name" : str(collection), "company_name" : str(company_name), "company_id" : company_id}
-        records = self.mongo_obj.getCompanyData(req_obj)
-        for record in records:
-            source_name = record.get("source_name", "kable")
-            data_from_mongo = record["company_data"]
+    # def getDataFromMongo(self, company_name, collection, company_id):
+    # 
+    #     data_from_mongo = {}
+    # 
+    #     req_obj = { "collection_name" : str(collection), "company_name" : str(company_name), "company_id" : company_id}
+    #     records = self.mongo_obj.getCompanyData(req_obj)
+    #     for record in records:
+    #         source_name = record.get("source_name", "kable")
+    #         data_from_mongo = record["company_data"]
 
         return data_from_mongo
 

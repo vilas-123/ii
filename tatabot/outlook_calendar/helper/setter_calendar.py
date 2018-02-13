@@ -70,16 +70,19 @@ class TcsCalendar(object):
         plea["collection_name"] = "tata_calendar_comp_info"
         plea["company_domian"] = domain_name
         plea["company_details"] = company_details
+        company_details_flag = True
         response = self.mongo_obj.duplexCalendarDomainDB(plea)
         if response:
             print "Got The Company Name From DataBase"
-            company_name,city,country = response["company_name"],response["city"],response["country"]
+            company_name,city,country,company_details = response["company_name"],response["city"],response["country"],response.get('company_details',{})
             crawled_timestamp = response.get("crawled_timestamp",0)
             if (crawled_timestamp - time.time()) > 5260000:
                 contented = False
             else:
                 contented = True
-        return company_name,city,country,contented
+            if "company_details_flag" in response:company_details_flag = response.get("company_details_flag")
+
+        return company_name,city,country,contented,company_details,company_details_flag
 
     def getCompanyName(self, mail_id = ""):
         try:
@@ -87,13 +90,15 @@ class TcsCalendar(object):
             city = ""
             country = ""
             domain_name = ""
+            company_details={}
+            company_details_flag=""
             if "@" in mail_id:
                 domain_name = mail_id.split("@")[1:]
                 if len(domain_name) > 0:
                     domain_name = domain_name[0]
             if domain_name:
                 print "Searching Company Name In DataBase"
-                company_name,city,country,contented =  self.duplex_database(domain_name,"READ",{})
+                company_name,city,country,contented,company_details,company_details_flag =  self.duplex_database(domain_name,"READ",{})
                 if contented:
                     print "Selected DataBase Data"
                 else:
@@ -130,7 +135,7 @@ class TcsCalendar(object):
             #             country = company_name_list[0]["country"]
         except Exception as e:
             print "\n Error in namefromMail : ", traceback.format_exc()
-        return company_name,city,country
+        return company_name,city,country,company_details,domain_name,company_details_flag
 
     def main(self, json_data):
         print "Inside Setter Calendar ............"
@@ -142,8 +147,9 @@ class TcsCalendar(object):
                     for attendee_dict in di["attendees"]:
                         if attendee_dict["emailAddress"]["address"] != json_data["user_email"]:
                             corrected_dict  = {}
-                            company_name, city, country = self.getCompanyName(attendee_dict["emailAddress"]["address"])
-                            corrected_dict = {"name" : attendee_dict["emailAddress"]["name"], "email" : attendee_dict["emailAddress"]["address"], "company_name" : company_name, "city" : city, "country" : country}
+                            company_name, city, country, company_details,domain_name,company_details_flag = self.getCompanyName(attendee_dict["emailAddress"]["address"])
+                            company_id = company_details.get("id","")
+                            corrected_dict = {"name" : attendee_dict["emailAddress"]["name"], "email" : attendee_dict["emailAddress"]["address"], "company_name" : company_name, "city" : city, "country" : country,"company_id":company_id,"company_details":company_details,"domain_name":domain_name,"company_details_flag":company_details_flag}
                             if corrected_dict:
                                 corrected_dict["old_timezone"] = di["start"]["timeZone"]
                                 corrected_dict["id"] = di["id"]

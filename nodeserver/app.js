@@ -2537,6 +2537,35 @@ socket.on("connected", function(data) {
  });
 
 
+ socket.on('send_addrs_list', function(dataToNode){
+   if (dataToNode) {
+     dataToNode = JSON.stringify(dataToNode);
+      job = gearman_client.submitJob("tata_geographic_address", dataToSend, background = false);
+
+          job.on("data", function(data){
+           job.on("end", function(){
+            if (data) {
+
+              data = JSON.parse(data);              
+              io.to(socket.id).emit("receivedAddrsList", final_data);
+            }else{
+              io.to(socket.id).emit("receivedAddrsList", {});
+            }
+
+           job.on("error", function(error){
+              console.log(error.message);
+           });
+
+         });
+        });
+     
+   }
+
+ });
+
+ 
+
+
 
   socket.on('display_help', function(data){
    if (data.help_flag && socket.request.session.user_id) {

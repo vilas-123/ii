@@ -90,19 +90,20 @@ function resetRadio() {
   function renderAddrList(data){
     //alert('asdfasd');
     var html;    
-    for(var row in data) {        
+    if(data){
+      for(var row in data) {        
         html += '<tr>';
         html += '<td>'+row+'</td>';
         html += '<td>'+data[row];+'</td>';
         html += '</tr>';
     }
-    
+    $('#addrs_list').modal('show'); 
     $('#city_adrr_list').html(html);
+    }
+    return false;    
   }
 
-  // socket.on('receivedAddrsList', function(data){
-  //  renderAddrList(data);
-  // });
+  
 
 
 $(document).ready(function() {
@@ -121,31 +122,32 @@ $(document).ready(function() {
 
 
 
-var data = {
-               "edinburgh" : [ 
-                   "9-10 St Andrew Square, Edinburgh, EH2 2AF, Scotland, United Kingdom"
-               ],
-               "belfast" : [ 
-                   "Cromac St, Belfast, Northern Ireland, United Kingdom"
-               ],
-               "manchester airport" : [ 
-                   "Kingsley Hall 20 Bailey Ln, Manchester Airport, M90 4AN, England, United Kingdom"
-               ],
-               "greater london" : [ 
-                   "30 Fenchurch St, Greater London, EC3M 3AD, England, United Kingdom"
-               ],
-               "tyne and wear" : [ 
-                   "15A Cobalt Business Park 1 Quick Silver Way, Tyne and Wear, NE27 0QQ, England, United Kingdom"
-               ]
-           }
-    // renderAddrList(data);
+// var data = {
+//                "edinburgh" : [ 
+//                    "9-10 St Andrew Square, Edinburgh, EH2 2AF, Scotland, United Kingdom"
+//                ],
+//                "belfast" : [ 
+//                    "Cromac St, Belfast, Northern Ireland, United Kingdom"
+//                ],
+//                "manchester airport" : [ 
+//                    "Kingsley Hall 20 Bailey Ln, Manchester Airport, M90 4AN, England, United Kingdom"
+//                ],
+//                "greater london" : [ 
+//                    "30 Fenchurch St, Greater London, EC3M 3AD, England, United Kingdom"
+//                ],
+//                "tyne and wear" : [ 
+//                    "15A Cobalt Business Park 1 Quick Silver Way, Tyne and Wear, NE27 0QQ, England, United Kingdom"
+//                ]
+//            }
+//     renderAddrList(data);
 
   $(document).on("click", ".countryTd", function(){
+    var comp_id = getCurrentCompany();
     var countryCode = $(this).attr('data-attr');
-    var dataToSend = {'countrycode':countryCode};
-    //console.log('99999999', dataToSend);
-    socket.emit('sendAddrsList', dataToSend);
-    renderAddrList(data);
+    var dataToSend = {'country_code':countryCode, 'company_id': comp_id};
+    
+    console.log('99999999', dataToSend);
+    socket.emit('send_addrs_list', dataToSend);
   });
 
     //

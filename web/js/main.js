@@ -718,7 +718,9 @@ function setSource(sec, source){
         return decodeURIComponent(results[2].replace(/\+/g, " "));
     }
 
-
+socket.on('receivedAddrsList', function(data){
+   renderAddrList(data);
+  });
 
 socket.on('connect', function(){
     var timestmp = new Date().getHours();

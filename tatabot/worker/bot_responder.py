@@ -1,11 +1,14 @@
 import json
 import traceback
 import redis
+from copy import deepcopy
 from gearman import GearmanClient, GearmanWorker
 from tatabot.worker.common_scripts import CommonScripts
+from common.platform_redis import PlatfromCacheDb
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from tatabot.helper.get_feature import personQueries
 from helper.getCountryLatLong import addCountryLatLong
+from geographic.geographic_sender import GeographicSender
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class BotResponder(object):
@@ -19,6 +22,8 @@ class BotResponder(object):
 		self.debug = 1
 		self.proactive_obj = SuggestQuest()
 		self.common_scripts = CommonScripts()
+		self.cache_obj = PlatfromCacheDb()
+		self.geographic_sender_obj = GeographicSender()
 		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -85,7 +90,10 @@ class BotResponder(object):
 						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 
 				if tab_name == "geographic":
-					query_details["data_json"] = addCountryLatLong( query_details["data_json"] )
+					query_details["data_json"] = addCountryLatLong(data)
+					Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
+					if Count_data:
+						query_details["data_json"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(query_details["data_json"]), Count_data)
 
 				query_details["proactive_questions"] = redis_data["proactive_questions"]
 				query_details["person_name"] = redis_data["person_name"]

@@ -1,0 +1,93 @@
+body {font-size: 14px; font-family: 'Roboto', sans-serif; font-weight: 400; color: #08314a;}
+.header {background: #307cbe; padding: 15px 15px;}
+.header h1 {color: #fff; font-size: 24px; float: left; margin: 0px;}
+.addNewsletter {display: block; float: right; color: #fff; font-size: 24px; }
+.addNewsletter:hover {color: #c2daf0;}
+.newsletterList {background: #f2f2f2; padding: 15px; font-size: 15px;}
+.table > thead > tr > th, .table > tbody > tr > th, .table > tfoot > tr > th, .table > thead > tr > td, .table > tbody > tr > td, .table > tfoot > tr > td {padding: 15px;}
+.table tr:hover {background-color: #fff; cursor: pointer;}
+.survey_action_col {width: 300px;}
+.survey_action {list-style-type: none; margin: 0px; padding: 0px;}
+.survey_action li {display: block; float: right;}
+.survey_action li a {display: block; background: #307cbe; color: #fff; margin-left: 10px;}
+.survey_action li a:hover {background: #1f507a; color: #fff;}
+.clear {clear: both;}
+.modal-content {box-shadow: none; border: 0px;}
+/******************switch toggle button start********************/
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 32px;
+  margin-left: 10px;
+  margin-bottom: 0px;
+}
+
+.switch input {display:none;}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 25px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: #29a329;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(26px);
+  -ms-transform: translateX(26px);
+  transform: translateX(26px);
+}
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 32px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+/******************switch toggle button end********************/
+.news_img {    
+    max-width: 150px;
+    float: left;
+    margin: 0px 15px 0px 0;
+    border: 1px solid #ccc;
+    padding: 5px;}
+.news {    border-bottom: 1px solid #e5e5e5;
+    padding: 0px 15px 15px 15px;
+    margin-bottom: 15px;}
+.news h3{margin: 0px 0 10px 0; font-size: 16px; color:#307cbe;}
+.news_list_container {height: 100%; overflow: auto;}
+@media only screen and (max-width: 992px) {
+
+}
+
+@media only screen and (max-width: 767px) {
+	
+}
+

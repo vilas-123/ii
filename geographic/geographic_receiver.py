@@ -14,7 +14,7 @@ from common.platform_redis import PlatfromCacheDb
 
 class GeographicReceiver():
     def __init__(self):
-        
+
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
@@ -25,9 +25,9 @@ class GeographicReceiver():
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic"]), self.geographicReceiver )
-        
+
     def geographicReceiver(self, gjob, gdata):
-        
+
         data_dict = json.loads(gdata.data)
         company_id = ""
         company_dict = data_dict["company_data"]
@@ -38,14 +38,14 @@ class GeographicReceiver():
         data_dict[unique_id] = {}
         data_dict["stored_data"] = []
         crawl_status_list = []
-        
+
         if company_dict:
             company_id = company_dict[0]["id"]
         try:
             data_dict["platform_redis_data"] = self.cache_obj.getTabData("geographic", company_id)
             if data_dict["platform_redis_data"]:
                 crawl_status_list = data_dict["platform_redis_data"]["crawled_timestamp_dict"].values()
-                
+
             if not data_dict["platform_redis_data"] or any(crawl_status_list):
                 req_obj = { "collection_name": self.config["geographic_collection"],  "company_id": company_id }
                 records = self.mongo_obj.getCompanyData(req_obj)
@@ -64,31 +64,28 @@ class GeographicReceiver():
                     else:
                         crawl_status_list.append(True)
         except Exception as e:
-            print "Exception in Geo receiver", e
-            
+            print "Exception in Geo receiver", e 
+        print "Calling Craft"
+        data_dict_crawler =  deepcopy(data_dict)
+        data_dict_crawler["platform_redis_data"] = {}
+        if not self.cache_obj.getTabData("geographic_craft", company_id):
+            self.gm_client.submit_job(str(self.worker_names["geographic_craft"]), json.dumps(data_dict_crawler), background= True)
         if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
         # if True: #For testing purposes
-            data_dict_crawler =  deepcopy(data_dict)
-            data_dict_crawler["platform_redis_data"] = {}
             self.gm_client.submit_job(str(self.worker_names["geographic_kable"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["geographic_excel"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["geographic_ask"]), json.dumps(data_dict_crawler), background= True)
-            self.gm_client.submit_job(str(self.worker_names["geographic_craft"]), json.dumps(data_dict_crawler), background= True)
             print ":::-----CALL TO CRAWLERS------::::"
-        
+
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
             data_dict_sender = deepcopy(data_dict)
             data_dict_sender[unique_id]["fresh_data_keys"] = []
             data_dict_sender["bypass_crawler"] = True
             self.gm_client.submit_job(str(self.worker_names["geographic_sender"]), json.dumps(data_dict_sender), background= True)
             print ":::-----CALL TO SENDER------::::"
-            
+
         return json.dumps({})
 
 if __name__ == '__main__':
     print "Waiting for request..."
     GeographicReceiver().gm_worker.work()
-    
-    
-    
-    

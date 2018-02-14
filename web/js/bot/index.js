@@ -37,7 +37,7 @@ $.ajax({
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
-
+serverUrl = "http://52.163.227.28:8054";
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -247,6 +247,9 @@ function checkObject(object){
         return data_to_convert
     }
 
+socket.on('receivedAddrsList', function(data){
+   renderAddrList(data);
+  });
 
 socket.on('connect', function(){
     var timestmp = new Date().getHours();

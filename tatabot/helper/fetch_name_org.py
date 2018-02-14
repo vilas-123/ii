@@ -24,7 +24,7 @@ class Organisation(object):
         self.exclude_words = [ "key peoples","key people", "key executives", "reports", "analysis", "financial","information", "results", "strategy", "year", "data", "analytic", "analyse", "details", "ict", "spendings", "merger","acquisition", "expenditure", "expense", "budget", "income", "revenue", "profit", "swot", "strength", "weakness", "opportunity", "threat", "risk", "overview", "headquarter"]
 
     def findOrgPrsn(self, query, redis_data):
-        print "\n\n","*-"*20, "\n", query, "\n", "*-"*20
+        print "\n","*-"*15, "\n", query, "\n", "*-"*15
 
         # exclude_phrases = [singularize(i) for i in self.exclude_words]
         # singularize_query = " ".join([singularize(i) for i in query.split()])

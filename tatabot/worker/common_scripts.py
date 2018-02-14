@@ -57,6 +57,17 @@ class CommonScripts(object):
         redis_data["proactive_questions"] = {}
         return redis_data
 
+    def resetPersonContext(self, redis_data):
+        redis_data["person_name"] = ""
+        redis_data["fetched_data"]["person_profile"] = {}
+        return redis_data
+
+    def resetProductContext(self, redis_data):
+        redis_data["product_name"] = ""
+        redis_data["product_comp_name"] = ""
+        redis_data["product_context"] = False
+        redis_data["product_proactive_questions"] = []
+        return redis_data
 
     def callRandomBot(self, query, topic = "unknown"):
         result = "0"
@@ -177,7 +188,7 @@ class CommonScripts(object):
 
 
     def callLightAPI(self, user_query, redis_data,query_id, user_id, json_data):
-        print "----"*10
+        # print "----"*10
         session_id = redis_data["session_id"]
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
@@ -192,7 +203,7 @@ class CommonScripts(object):
                           "redirection_resp_flag": json_data.get("redirection_resp_flag",False),
                           "channel": "light"}
         if not self.allStopwordQuery(user_query):
-            print "Background call to LightAPI"
+            print ":"*4,"Background call to LightAPI",":"*4
             if person_name and not company_name:
                 ques_patterns = ["information about"]
                 user_query = random.choice(ques_patterns) + " " + person_name
@@ -209,7 +220,7 @@ class CommonScripts(object):
             self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data_for_decider), background = True)
         redis_data["query_details"] = data_for_decider
         redis_data["query_details"]["channel"] = "SFB"
-        print "----"*10
+        # print "----"*10
         return redis_data
 
     def allStopwordQuery(self,query):

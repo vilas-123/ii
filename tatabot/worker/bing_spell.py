@@ -16,15 +16,15 @@ class BingSpellChecker():
         data = json.loads(notification_data.data)
         # query = notification_data
         query = str(data['query'])
-        print "Actual Query -->", query
+        # print "Actual Query -->", query
         query = self.checkIfWrong(query)
-        print "Corrected Query -->", query
+        # print "Corrected Query -->", query
         return query
 
     def checkIfWrong(self, query):
         corrected_list = []
         query_split_list = query.split()
-        
+
         for words in query_split_list:
             if not self.enchat_ob.check(words) and len(words)>1:
                 query = self.bingApiCall(query)
@@ -33,7 +33,7 @@ class BingSpellChecker():
 
 
     def bingApiCall(self, query):
-        
+
         headers = {
             'Ocp-Apim-Subscription-Key': '5a66a1e3ee87458897d42c972966e4e2',
         }
@@ -57,9 +57,9 @@ class BingSpellChecker():
             return ""
 
         corrected_query = self.postProcessing(query,data)
-        print "==" * 50
-        print "\nuser query => \t",query,"\ncorrected_query => \t",corrected_query,"\n"
-        print "==" * 50
+        # print "==" * 50
+        # print "\nuser query => \t",query,"\ncorrected_query => \t",corrected_query,"\n"
+        # print "==" * 50
         return corrected_query
 
     def postProcessing(self, query, data):

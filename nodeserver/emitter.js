@@ -382,6 +382,20 @@ io.sockets.on("connection", function(socket) {
       });
 
       /*
+      * this event added for send data sharepoint to platform
+      */
+      socket.on('get_address_details', function(dataToNode){
+        dataToNode = JSON.parse(dataToNode);
+        console.log("In get_address_details", dataToNode, dataToNode["address_details"]);
+        if (dataToNode && dataToNode.address_details) {
+          console.log("In if Condition");
+          var socket_id = dataToNode.sId;
+           io_redis.to(socket_id).emit("receivedAddrsList",dataToNode.address_details);
+        }
+      });
+
+
+      /*
       * this event added for send data research tab to platform
       */
       socket.on('company_details_accenture', function(dataToNode){

@@ -346,6 +346,7 @@ class CraftLocation(object):
 
         session = self.checkSessionValidty()
         company_store = self.process_craft_json(session, stripped_name)
+        company_slug_link = company_store['company_data_list'][0]["site_link"].get('craft', "")
         # print company_store
         # print company_store['company_data_list'][0]["craft_id"], company_store.get('company_data_list', [{}])[0].get("craft_id", "")
         final_result_dict = {}
@@ -360,7 +361,7 @@ class CraftLocation(object):
                 #updating the final result with necessary keys
                 final_result_dict.update(data_dic)
                 final_result_dict.update({"unique_id":unique_id, "country_list":country_list, "crawler_name":"craft", "crawler_type":"geographic", "fresh_data": True})
-                final_result_dict.update({"data":{"country_list":country_list, "source_link":final_response["source_link"], "complete_craft_data":final_response}})
+                final_result_dict.update({"data":{"country_list":country_list, "source_link":["https://craft.co/" + company_slug_link], "complete_craft_data":final_response}})
                 # print json.dumps(final_result_dict)
                 self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(final_result_dict), background= True)
             else:

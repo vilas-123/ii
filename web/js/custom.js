@@ -181,14 +181,14 @@ function create_sharepoint_list(data){
 
 
 
-  ffunction renderAddrList(data){
+  function renderAddrList(data){
     //alert('asdfasd');
     var html;    
     if(data){
       for(var row in data) {        
         html += '<tr>';
         html += '<td>'+row+'</td>';
-        html += '<td>'+data[row];+'</td>';
+        html += '<td>'+data[row]+'</td>';
         html += '</tr>';
     }
     $('#addrs_list').modal('show'); 
@@ -227,7 +227,8 @@ $(document).ready(function() {
   $(document).on("click", ".countryTd", function(){
     var comp_id = getCurrentCompany();
     var countryCode = $(this).attr('data-attr');
-    var dataToSend = {'country_code':countryCode, 'company_id': comp_id};
+    var socket_id = socket.id;
+    var dataToSend = {'country_code':countryCode, 'company_id': comp_id, 'sId': socket_id};
     
     console.log('99999999', dataToSend);
     socket.emit('send_addrs_list', dataToSend);

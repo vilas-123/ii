@@ -44,9 +44,9 @@ class GeographicAddressReceiver():
         data_dict_crawler.update(data_dict)
         if country_code and company_id:
             self.gm_client.submit_job(str(self.worker_names["geographic_address_sender"]), json.dumps(data_dict_crawler), background= True)
-            print ":::-----CALL TO SENDER SENT------::::"
+            print ":::-----CALL TO SENDER SENT------::::\n\n\n"
         else:
-            print "Invalid Company..."
+            print "Invalid Company...\n\n\n"
             
         return json.dumps({})
 

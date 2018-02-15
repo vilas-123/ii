@@ -70,7 +70,7 @@ class DataAnalyzer(object):
 
         #MakeShiftJugaad, works tho! Beacuse previous code
         # import pdb; pdb.set_trace()
-        if "craft" in current_data_dict.keys() and len(stored_data_list) <= 4:
+        if "craft" in current_data_dict.keys() and (len(stored_data_list) == 4 or len(stored_data_list) == 3):
             data_changed.append(True)
 
         if not stored_data_list:

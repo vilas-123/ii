@@ -46,18 +46,18 @@ class GeographicAddressSender(object):
                 country_response = address_details.get(country_name.lower(), {})
                 for Key, Value in country_response.iteritems():
                     country_response[Key] = "<br>".join(Value)
-                    print "Values of address String >>>", country_response[Key]
+                    # print "Values of address String >>>", country_response[Key]
         except Exception as e:
             traceback.format_exc()
             print e
         data_for_ui.update({"sId":data_dict.get("sId", ""), "address_details":country_response})
-        print "data_for_ui>>>", data_for_ui
+        #print "data_for_ui>>>", data_for_ui
         if country_response:
             socketIO.emit('get_address_details', json.dumps(data_for_ui))
-            print "Correct Data Sent to Node"
+            print "Correct Data Sent to Node\n\n\n"
         else:
             socketIO.emit('get_address_details', json.dumps({}))
-            print "Empty Data Sent to Node"
+            print "Empty Data Sent to Node\n\n\n"
         
         return json.dumps({})
 if __name__ == '__main__':

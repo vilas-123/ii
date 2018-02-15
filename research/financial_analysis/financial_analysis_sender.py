@@ -16,7 +16,7 @@ from socketIO_client import SocketIO
 from common.platform_redis import PlatfromCacheDb
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from research.finance_merger import FinanceMerger
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 """
     Parameters required for derivation of other parameters:
@@ -96,6 +96,7 @@ class FinancialAnalysisSender(object):
         }
 
     def financial_anlaysis_sender(self, curr_quarter, curr_year, fdata ):
+        print "inside financial_anlaysis_sender"
 
         formulas_dct = {}
         prev_quarter = curr_quarter
@@ -280,6 +281,7 @@ class FinancialAnalysisSender(object):
 
 
     def map_kable_data(self, kable_data, fdata, call_type):
+        print "inside map_kable_data"
         # fdata = self.mapping_dct
         # with open("./research/financial_analysis/kable.json", "r") as f:
         #     kable_data = json.load(f)
@@ -315,6 +317,7 @@ class FinancialAnalysisSender(object):
 
     # def map_yahoo_nasdaq_data(self, yahoo_data, fdata):
     def map_yahoo_data(self, yahoo_data, fdata, call_type):
+        print "inside map_yahoo_data"
         # fdata = self.mapping_dct
         # with open("./research/financial_analysis/yahoo.json", "r") as f:
         #     yahoo_data = json.load(f)
@@ -345,6 +348,7 @@ class FinancialAnalysisSender(object):
         return fdata
 
     def gather_quarter(self, data):
+        print "inside gather_quarter"
         gather_dct = {}
         all_quarter_period = []
 
@@ -358,13 +362,16 @@ class FinancialAnalysisSender(object):
 
             max_key = max(gather_dct.keys())
             all_quarter_period = gather_dct[str(max_key)][0].keys()
-            all_quarter_period = [ (int(prd.split("_")[0].replace("Q", "")), int(prd.split("_")[1])) for prd in all_quarter_period ]
+            all_quarter_period = [ prd.split(" ")[0] for prd in all_quarter_period if "_" in prd.split(" ")[0] ]
+            all_quarter_period = [ (int(prd.replace("\n\r","").split("_")[0].replace("Q", "")), int(prd.replace("\n\r","").split("_")[1])) for prd in all_quarter_period ]
         except Exception as e:
             print "Exception in gather_quarter", e, traceback.format_exc()
 
         return all_quarter_period
 
     def main(self, data_dict, fresh_ikey):
+        print "inside main", "\n\n\n"
+        print data_dict
 
         funmap_dct = {
             "kable_finance_data": self.map_kable_data,
@@ -381,7 +388,9 @@ class FinancialAnalysisSender(object):
 
             for q, y in all_quarter_period:
                 formulas_dct["Q"+str(q)+"_"+str(y)] = self.financial_anlaysis_sender(q, y, fdata)
-
+            for key in formulas_dct.keys():
+                for kv,vv in formulas_dct[key].items():
+                    formulas_dct[key][kv] = round(vv, 3)
             data_dict["formula_dct"] = formulas_dct
 
         print json.dumps(data_dict, indent = 4)
@@ -390,6 +399,7 @@ class FinancialAnalysisSender(object):
 
 
     def add_feedback_parameters(self, data_dict, fresh_ikey):
+        print "inside add_feedback_parameters"
         try:
             if "formula_dct" in data_dict:
                 k = "formula_dct"+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(int(time.time()))+"_"+str(fresh_ikey.split("_")[0])+"_finance"
@@ -402,6 +412,7 @@ class FinancialAnalysisSender(object):
 
 
     def getParameter(self, return_key):
+        print "inside getParameter"
         id_val = ""
         down_vote = ""
         net_result = ""
@@ -418,7 +429,7 @@ class FinancialAnalysisSender(object):
 
 
     def get_replica(self, fin_json):
-
+        print "inside get_replica"
         priority = ["finance_ar_finance_data", "kable_finance_data", "yahoo_finance_data", "nasdaq_finance_data"]
         final_json = {}
         replica_json = {
@@ -469,7 +480,7 @@ class FinancialAnalysisSender(object):
         return fin_json, final_json, replica_json
 
     def data_op(self, data_to_calculate, fin_json, fresh_ikey):
-
+        print "inside data_op"
         calculated_data = self.main(data_to_calculate, fresh_ikey)
         converted_data = self.add_feedback_parameters(calculated_data, fresh_ikey)
         fin_json[fresh_ikey] = converted_data
@@ -477,6 +488,7 @@ class FinancialAnalysisSender(object):
         return fin_json
 
     def jsonToList(self, data_to_send):
+        print "inside jsonToList"
         financial_results_table = data_to_send["formula_dct"]
         final_list, key_list = [], []
         for key, val in data_to_send["formula_dct"].items():
@@ -494,7 +506,6 @@ class FinancialAnalysisSender(object):
 
     def main_function(self, gjob, gdata):
         try:
-
             print "called research"
             data_dict = json.loads(gdata.data)
             # copy paste emit logic
@@ -629,6 +640,7 @@ class FinancialAnalysisSender(object):
         return json.dumps({})
 
     def getCrawledTimestamp(self, fin_dict, crawled_timestamp_dict):
+        print "inside getCrawledTimestamp"
         for source, source_val in fin_dict.items():
             if "_crawled_timestamp" in source:
                 temp_source = source.split("_crawled_timestamp")[0]
@@ -641,6 +653,7 @@ class FinancialAnalysisSender(object):
         return crawled_timestamp_dict, fin_dict
 
     def makeFinalJson(self, input_json, timestamp, replica_json, company_name, socket_id, company_id):
+        print "inside makeFinalJson"
         try:
             input_json["replica"] = {"company_data": replica_json, "company_name" : company_name }
             input_json["company_name"] = company_name

@@ -17,7 +17,7 @@ class SocketConnection(object):
 
     def disconnect(self):
         socketIO.disconnect()
-        
+
 
 class PriorityCallandCheck(object):
     def __init__(self):
@@ -31,7 +31,7 @@ class PriorityCallandCheck(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
-        self.source_names = ["yahoo","kable"]
+        self.source_names = ["yahoo","kable", "craft"]
 
 
     def parallelCrawling(self, company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag, duns_id):
@@ -54,12 +54,12 @@ class PriorityCallandCheck(object):
             company_json['kable_url'] = company_dict[0]["site_link"]["kable"]
         else:
             company_json['kable_url'] = ""
-            
+
         # sendData = {"company_json" : company_json, "mongo_company_name" : mongo_company_name, "req_obj_kable_pkl" :req_obj_kable_pkl, "timestamp" : time_stamp, "ppt_found_flag": ppt_found_flag, "channel": channel, "socket_id":socket_id, "company_id": company_id , "mongo_data" : mongo_data, "original_company_name" : original_company_name}
         data_dict['duns'] = duns_id
         data_dict["company_json"] = company_json
         data_dict["mongo_company_name" ] =  mongo_company_name
-        data_dict["req_obj_kable_pkl" ] = pickle.dumps(req_obj_kable_pkl)           
+        data_dict["req_obj_kable_pkl" ] = pickle.dumps(req_obj_kable_pkl)
         data_dict["timestamp" ] =  time_stamp
         data_dict["ppt_found_flag"] =  ppt_found_flag
         data_dict["channel"] =  channel
@@ -86,15 +86,17 @@ class PriorityCallandCheck(object):
             self.gm_client.submit_job(str(self.worker_names["kableCrawl"]), json.dumps(data_dict), background= True)
             print "step 4"
             self.gm_client.submit_job(str(self.worker_names["pivotalCrawl"]), json.dumps(data_dict), background= True)
-        if mongo_flag:
+            print "step 5"
+            self.gm_client.submit_job(str(self.worker_names["craftCrawl"]), json.dumps(data_dict), background= True)
+        if mongo_flag :
             data_dict["recrawling"] = False
             print "Data Found In DataBase"
             self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
- 
+
 
     def run(self, gearman_job, gearman_data):
         print "in run"
-        
+
         try:
             mongo_data = []
             data_dict =  json.loads(gearman_data.data)
@@ -112,26 +114,26 @@ class PriorityCallandCheck(object):
             original_company_name = company_dict[0]["company_name"]
             mongo_flag = False
             redis_dict = {}
-            
+
             if len(company_dict) >= 0:
                 if "stripped_name" in company_dict[0]: mongo_company_name = company_dict[0]["stripped_name"]
             # company_dict = [
             # 				{
-            # 					"city": "minato-ku", 
-            # 					"stripped_country": "JP", 
+            # 					"city": "minato-ku",
+            # 					"stripped_country": "JP",
             # 					"company_url": "oracle.com/jp",
-            # 					"country": "japan", 
-            # 					"pid": "1624", 
+            # 					"country": "japan",
+            # 					"pid": "1624",
             # 					"site_link": {
-            # 						"kable": "oracle_corporation_japan", 
+            # 						"kable": "oracle_corporation_japan",
             # 						"iv": "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=814073&searchString=oracle&searchIndex=13&pageIndex=0"
-            # 					}, 
-            # 					"stripped_name": "oracle corporation", 
-            # 					"company_name": "oracle corporation japan", 
-            # 					"address": "2-5-8 kita-aoyama,minato-ku,tokyo,japan", 
-            # 					"result_page": 1, 
-            # 					"search_term": "oracle", 
-            # 					"ticker": "4716, 4716.tyo, 4716:tyo, tyo.4716, tyo:4716", 
+            # 					},
+            # 					"stripped_name": "oracle corporation",
+            # 					"company_name": "oracle corporation japan",
+            # 					"address": "2-5-8 kita-aoyama,minato-ku,tokyo,japan",
+            # 					"result_page": 1,
+            # 					"search_term": "oracle",
+            # 					"ticker": "4716, 4716.tyo, 4716:tyo, tyo.4716, tyo:4716",
             # 					"id": 0
             # 				}
             # 			]
@@ -146,7 +148,7 @@ class PriorityCallandCheck(object):
                     flow_status = True
             # if not ppt_found_flag:
             #     flow_status = False
-            
+
             if flow_status:
                 print "redis data found"
                 redis_dict["socket_id"] = socket_id
@@ -167,9 +169,9 @@ class PriorityCallandCheck(object):
                                 break
                         else:
                             data_dict["crawl_sources"].append(source)
-                
+
                 self.parallelCrawling(company_dict, req_obj_iv_pkl, req_obj_kable_pkl, mongo_company_name, time_stamp, ppt_found_flag, channel, socket_id, company_id, mongo_data, original_company_name, data_dict,mongo_flag, duns_id)
-            
+
         except Exception as e:
             print "Exception in financial worker run : ", traceback.format_exc()
             print traceback.format_exc()
@@ -184,4 +186,3 @@ if __name__=='__main__':
         obj.gm_worker.work()
     except Exception as e:
         print e
-        

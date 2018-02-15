@@ -22,12 +22,12 @@ class GeneratePattern():
         self.key_mapper_dict = {}
         self.org_dict = {}
         self.mongo_obj = MongoGetStore()
-        
-        
+
+
     def selectKey(self, key_list):
         key = random.choice(key_list)
         return key
-    
+
     def startProcess(self, json_data):
         merged_dict = {}
         try:
@@ -44,7 +44,7 @@ class GeneratePattern():
             print traceback.format_exc()
         # print json.dumps(merged_dict,indent = 4)
         return merged_dict
-        
+
     def generate_template(self, select_key):
         self.selected_key = select_key
         to_send_template = {}
@@ -62,7 +62,7 @@ class GeneratePattern():
                 to_send_template[template_key] =self.quarterly(template, template_key)
         self.final_dict[select_key] = to_send_template
         return self.final_dict
-    
+
     def yearlyTemplateMaker(self, template, template_key):
         to_send_template = {}
         for key in self.key_list:
@@ -102,7 +102,7 @@ class GeneratePattern():
                     template = template.replace('[this_year]', str(max_year))
             template = template.replace('[currency]', str(str(str(self.data['format'].lower())[0:-1] if str(self.data['format']).lower().endswith("s") else self.data['format'].lower()) +" "+ self.data['currency']))
         return template
-            
+
     def quarterly(self, template, template_key):
         to_send_template = {}
         for key in self.key_list:
@@ -136,7 +136,7 @@ class GeneratePattern():
             template = template.replace('[currency]', str(str(str(self.data['format'].lower())[0:-1] if str(self.data['format']).lower().endswith("s") else self.data['format'].lower()) +" "+ self.data['currency']))
             template = template.replace('-', '')
         return template
-            
+
     def mergeDict(self, to_send_template):
         for key in self.data['yearly']:
             key_list = sorted(self.data['yearly'][key].keys())
@@ -156,13 +156,13 @@ class GeneratePattern():
                     if i in to_send_template[key]:
                         self.data[key][i].append({ 'text' : to_send_template[key][i] })
         return self.data
-            
+
     def sortQuarter(self, data):
         temp = [int(i.split("'")[1]+i.split("'")[0][1]) for i in data]
         temp.sort()
         output = ["Q"+str(i)[-1]+"'"+str(i)[:4] for i in temp]
         return output
-    
+
     def dataChanger(self):
         changed_data = {}
         for keyz in self.org_dict:
@@ -176,7 +176,7 @@ class GeneratePattern():
             else:
                 changed_data[keyz] = self.org_dict[keyz]
         return changed_data
-    
+
     def keyChanger(self, data):
         new_data = {}
         for keyz in data:
@@ -189,7 +189,7 @@ class GeneratePattern():
                 new_data[keyz] = data[keyz]
         # print json.dumps(new_data, indent = 4)
         return new_data
-    
+
     def insight_process(self,company_id, company,source):
         insight = []
         collection_name = ""
@@ -197,11 +197,12 @@ class GeneratePattern():
         try:
             if source == 'yahoo':collection_name = 'yahoo_finance_data'
             if source == 'kable':collection_name = 'kable_finance_data'
+            if source == 'craft':collection_name = 'craft_finance_data'
             if collection_name:
                 j_data = self.mongo_obj.getFinanceData(company_id,collection_name)
             # with open("./financial/" + file_name,"r") as json_data:
-            #     j_data = json.load(json_data)            
-                clean = cleanDataOfKableInsideYahoo()            
+            #     j_data = json.load(json_data)
+                clean = cleanDataOfKableInsideYahoo()
                 # print raw_input([d.get('company_name') for d in j_data])
                 data = {}
                 if source == 'kable':
@@ -210,7 +211,7 @@ class GeneratePattern():
                     # print "data_list : : ", data_list
                     if data_list:
                         data = clean.kable1([d for d in j_data if d.get('company_name') == company][0])
-                    # data = self.clean_data_from_kable([d for d in j_data if d.get('company_name') == company][0])     
+                    # data = self.clean_data_from_kable([d for d in j_data if d.get('company_name') == company][0])
                         selected_key = {
                             'yearly':{
                                     'FinanceSSL':["Total Equity","Total Liabilities","Total Assets","Cash from Financing Activities"],
@@ -231,17 +232,28 @@ class GeneratePattern():
                             'yearly':{'yearly':yahoo_lst },
                             'quarterly':{ 'quarterly':yahoo_lst}
                         }
-                    
-            # year_temp = ["[KEY] was [VALUE] in year [this_year]", "[KEY] in [this_year] was [VALUE]","[KEY] [this_year] was [VALUE]"]        
+
+                if source == "craft":
+                    data = j_data[0]
+                    # data_list_craft = [d for d in j_data if d.get('company_id') == company_id]
+                    # if data_list_craft:
+                        # data = clean.craftFinance(data_list_craft[0])
+                    selected_key = {
+                    'yearly':{'yearly':['Gross profit','EBIT','Income Taxes Paid','Net Income',"Current Liabilities", "Free Cash Flow"] },
+                    'quarterly':{'quarterly': ['Gross profit','EBIT','Income Taxes Paid','Net Income','Current Liabilities', "Free Cash Flow"]}
+                    }
+
+                    # print data
+            # year_temp = ["[KEY] was [VALUE] in year [this_year]", "[KEY] in [this_year] was [VALUE]","[KEY] [this_year] was [VALUE]"]
             # quarter_temp = ["[KEY] for the [this_quarter] quarter was [VALUE] [currency].","[KEY] is [VALUE] for [this_quarter].","[KEY] for the company for the [this_quarter] quarter was [VALUE] [currency]."]
-            
-            year_temp = ["[KEY] was [VALUE] [currency] in year [this_year]", "[KEY] in [this_year] was [VALUE] [currency]","[KEY] [this_year] was [VALUE] [currency]","[KEY] has [EFFECT] by [diff] [currency] from [previous_year] to [this_year]"]        
-            quarter_temp = ["[KEY] for the [this_quarter] quarter was [VALUE] [currency].","[KEY] is [VALUE] [currency] for [this_quarter].","[KEY] for the company for the [this_quarter] quarter was [VALUE] [currency].","[KEY] for the [this_quarter] and [previous_quarter] quarter was [EFFECT] by [diff] [currency]."]            
-            
+
+            year_temp = ["[KEY] was [VALUE] [currency] in year [this_year]", "[KEY] in [this_year] was [VALUE] [currency]","[KEY] [this_year] was [VALUE] [currency]","[KEY] has [EFFECT] by [diff] [currency] from [previous_year] to [this_year]"]
+            quarter_temp = ["[KEY] for the [this_quarter] quarter was [VALUE] [currency].","[KEY] is [VALUE] [currency] for [this_quarter].","[KEY] for the company for the [this_quarter] quarter was [VALUE] [currency].","[KEY] for the [this_quarter] and [previous_quarter] quarter was [EFFECT] by [diff] [currency]."]
+
             if data:
                 self.data = data
                 insight=[]
-                selected_data = ""        
+                selected_data = ""
                 for key, value in self.data.items():
                     flag=0
                     year_flag = 0
@@ -250,7 +262,7 @@ class GeneratePattern():
                     if self.data['format']:
                         currency = str(str(self.data['format'].lower())[0:-1] if str(self.data['format']).lower().endswith("s") else self.data['format'].lower()) +" "
                     if self.data['currency']:
-                        currency +=  self.data['currency'] 
+                        currency +=  self.data['currency']
                     if key in selected_key['yearly'].keys():
                         flag = 1
                         data_list = selected_key['yearly'][key]
@@ -261,14 +273,14 @@ class GeneratePattern():
                         data_list = selected_key['quarterly'][key]
                         template_for = quarter_temp
                         year_flag = 0
-                    # if flag == 1 :  
+                    # if flag == 1 :
                     #     for ke, ve in self.data[key].items():
                     #         if ke in data_list:
                     #             dictlist=[]
                     #             for k, v in self.data[key][ke].iteritems():
                     #                 temp = [ke,k,v]
                     #                 dictlist.append(temp)
-                    #             
+                    #
                     #             selected_temp = random.choice(template_for)
                     #             selected_temp = random.choice(template_for)
                     #             if dictlist:
@@ -280,39 +292,39 @@ class GeneratePattern():
                     #                 selected_temp = selected_temp.replace('[VALUE]', str(selected_data[2]))
                     #                 selected_temp = selected_temp.replace('[currency]', str(currency))
                     #                 insight.append(selected_temp)
-                        
-                    if flag == 1 :  
+
+                    if flag == 1 :
                         for ke, ve in self.data[key].items():
                             if ke in data_list:
                                 dictlist=[]
                                 for k, v in self.data[key][ke].iteritems():
                                     dictlist.append([k,v])
-                                    
-                                if len(dictlist) > 2 :    
-                                    selected_temp = random.choice(template_for)                                
+
+                                if len(dictlist) > 2 :
+                                    selected_temp = random.choice(template_for)
                                     temp_key = ke
                                     val, value1, value2 = 0,0,0
                                     this_year, previous_year = "",""
                                     this_quarter ,previous_quarter = "",""
                                     this_value = ""
-                                    
+
                                     if  year_flag == 1 :
                                         dictlist.sort(key=lambda x: x[0],reverse=True)
                                         this_year = str(dictlist[0][0])
-                                        previous_year = str(dictlist[1][0])                                        
+                                        previous_year = str(dictlist[1][0])
                                     if  year_flag == 0 :
                                         dictlist.sort(key=lambda x: x[0].split("'")[0])
                                         this_quarter = str(dictlist[0][0])
                                         previous_quarter = str(dictlist[1][0])
-                                        
+
                                     if dictlist[0][1] and dictlist[1][1]:
-                                        this_value = str(dictlist[0][1])  
+                                        this_value = str(dictlist[0][1])
                                         value1 = Decimal(dictlist[0][1])
-                                        value2 = Decimal(dictlist[1][1])                           
+                                        value2 = Decimal(dictlist[1][1])
                                         val = value1 - value2
                                         if value2 < value1 : effect = 'increased'
                                         if value2 > value1 : effect = 'decreased'
-                                        
+
                                         selected_temp = selected_temp.replace('[currency]', currency)
                                         selected_temp = selected_temp.replace('[KEY]', temp_key)
                                         selected_temp = selected_temp.replace('[this_year]', this_year)
@@ -320,24 +332,24 @@ class GeneratePattern():
                                         selected_temp = selected_temp.replace('[this_quarter]', this_quarter)
                                         selected_temp = selected_temp.replace('[previous_quarter]', previous_quarter)
                                         selected_temp = selected_temp.replace('[VALUE]', this_value)
-                                        
+
                                         if '[diff]' in selected_temp:
                                             selected_temp = selected_temp.replace('[diff]',str(abs(val)) )
                                             if val == 0:
                                                 if  year_flag == 0 : selected_temp = temp_key + " is same for [this_quarter] and [previous_quarter]"
                                                 if  year_flag == 0 : selected_temp = temp_key + " is same for [this_year] and [previous_year]"
                                             else : selected_temp = selected_temp.replace('[EFFECT]',effect)
-        
-                                        insight.append(selected_temp)                
+
+                                        insight.append(selected_temp)
                 if insight:
-                    random.shuffle(insight)                
+                    random.shuffle(insight)
                     return insight[:10]
                 else:
                     insight=[]
         except Exception as e:
             print "Exception in insight ", e
         return insight
-    
+
 if __name__ == '__main__':
     obj = GeneratePattern()
     json_data = {
@@ -385,12 +397,12 @@ if __name__ == '__main__':
                 "2016" : "1797.00"
             }
         },
-        "source_name" : [ 
-            "kable", 
+        "source_name" : [
+            "kable",
             "yahoo"
         ],
         "format" : "MILLION",
-        "source_link" : [ 
+        "source_link" : [
             "https://technology.globaldata.com/Company/Summary/, https://in.finance.yahoo.com/quote/"
         ],
         "currency" : "USD",

@@ -27,12 +27,16 @@ class FinancialAnalysisCollector(object):
             unique_id = data_dict["unique_id"]
             yahoo_crawl_status = data_dict[unique_id].get("yahoo_finance_data", True)
             kable_crawl_status = data_dict[unique_id].get("kable_finance_data", True)
+            craft_crawl_status = data_dict[unique_id].get("craft_finance_data", True)
+
 
             data_from_mongo = {}
             data_from_mongo["yahoo_finance_data"] = data_dict[unique_id].get("yahoo_finance_data", {})
             data_from_mongo["kable_finance_data"] = data_dict[unique_id].get("kable_finance_data", {})
+            data_from_mongo["craft_finance_data"] = data_dict[unique_id].get("craft_finance_data", {})
 
-            if yahoo_crawl_status or kable_crawl_status:
+
+            if any([yahoo_crawl_status, kable_crawl_status, craft_crawl_status]):
                 company_dict = data_dict["company_data"]
                 company_id = ""
                 fin_data = {}

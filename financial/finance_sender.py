@@ -35,7 +35,7 @@ class PriorityCallandCheck(object):
         self.mongo_obj = MongoGetStore()
         self.finance_analyser_obj = FinancialAnalyser()
         self.cache_obj = PlatfromCacheDb()
-        self.original_keys = { "kable": {}, "insideview" : {}, "yahoo" : {}, "pivotal": {}}
+        self.original_keys = { "kable": {}, "insideview" : {}, "yahoo" : {}, "pivotal": {}, "craft": {}}
         self.attribute_list = ["Net Income", "Income After Tax", "Total Revenue","Cost of Revenue",
                           "Income Before Tax", "Gross Profit","Operating Income"]
         self.path = './financial/all_company_info.json'
@@ -164,6 +164,11 @@ class PriorityCallandCheck(object):
         mongo_data = []
         data_dict =  json.loads(gearman_data.data)
         final_crawler_call = data_dict.get("endmost", True)
+        if final_crawler_call or ("redis_flag" in data_dict and data_dict["redis_flag"]):
+            data_dict["finance_analyser_flag"] = True
+            # print "call to research tab receiver from finance sender"
+            # self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_dict), background= True)
+
         if "redis_flag" in data_dict and data_dict["redis_flag"]:
             print "redis data received"
             company_name = ""
@@ -240,7 +245,7 @@ class PriorityCallandCheck(object):
                     print "step 1"
                     source_data = data_dict["source_data"]
                     original_source_data = [self.original_keys[key] for key in source_data]
-                    # print "original_source_data\n", original_source_data,"\n\n"
+                    print "original_source_data\n", original_source_data,"\n\n"
                     # print "source_data : : \n", source_data,"\n\n"
                     pivotal_flag = False
                     pivotal_source_link = ''
@@ -344,6 +349,7 @@ class PriorityCallandCheck(object):
                 mergedData = {}
                 merged_with_changed_keys_text = {}
                 merged_data_clean_text = {}
+
                 if mongo_data and not data_dict["recrawling"]:
                     print "if mongo data"
                     checked_data = []
@@ -500,8 +506,6 @@ class PriorityCallandCheck(object):
                     if data_dict["channel"] in ["SFB","sfb_online"]:
                         # return json.dumps(dataToSend_ppt)
                         if "ppt_flag" in data_dict:
-
-
                             bot_data_dict["data"] = ""
                             bot_data_dict["replica_data"] = ""
                             bot_data_dict["company_id"] = company_id
@@ -583,44 +587,77 @@ class PriorityCallandCheck(object):
         yearly_source_dict = {}
         quarterly_source_dict = {}
         try:
-            if len(dataToSend) > 1:
-                val1 = dataToSend[0]
-                val2 = dataToSend[1]
-                if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1 and 'source_name' in val2 and val2['source_name'] and len(val2['source_name']) >= 1:
-                    source = {val1['source_name'][0]:val1['source_link'][0],val2['source_name'][0]:val2['source_link'][0]}
-                    val1_yearly_source_name = self.createSourceDict(val1,'yearly')
-                    val2_yearly_source_name = self.createSourceDict(val2,'yearly')
-                    final_dict['yearly'], yearly_source_dict = self.chooseGreater(val1['yearly'],val2['yearly'],val1_yearly_source_name,val2_yearly_source_name)
-                    val1_quarterly_source_name = val1_yearly_source_name
-                    val2_quarterly_source_name = val2_yearly_source_name
-                    final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(val1['quarterly'],val2['quarterly'],val1_quarterly_source_name,val2_quarterly_source_name)
-                    final_dict["insights"] = self.chooseInsights(val1['insights'], val2['insights'])
-                    if len(dataToSend) == 3:
-                        val3 = dataToSend[-1]
-                        if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1:
-                            source[val3['source_name'][0]] = val3['source_link'][0]
-                        val3_yearly_source_name = self.createSourceDict(val3,'yearly')
-                        final_dict['yearly'], yearly_source_dict = self.chooseGreater(final_dict['yearly'],val3['yearly'],yearly_source_dict, val3_yearly_source_name)
-                        val3_quarterly_source_name = val3_yearly_source_name
-                        final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(final_dict['quarterly'],val3['quarterly'],quarterly_source_dict, val3_quarterly_source_name)
-                        final_dict["insights"] = self.chooseInsights(final_dict,val3)
-                    final_dict['format'] = val1['format']
-                    final_dict['currency'] = val1['currency']
-                    final_dict['country_pie_dict'] = val1['country_pie_dict'] if ('country_pie_dict' in val1) and val1['country_pie_dict'] else []
+            for i in range(1,len(dataToSend)):
+                if len(dataToSend) == 1:
+                    val1 = dataToSend[0]
+                    if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1:
+                        source = {val1['source_name'][0]:val1['source_link'][0]}
+                    yearly_source_dict = self.createSourceDict(val1,'yearly')
+                    quarterly_source_dict = yearly_source_dict
+                    final_dict = val1
                     final_dict['company_name'] = mongo_company_name
                     final_dict['company_id'] = company_id
-                    final_dict['source_name'] = list(set(yearly_source_dict.values() + quarterly_source_dict.values()))
-                    final_dict['source_link'] = [source[name] for name in list(set(yearly_source_dict.values() + quarterly_source_dict.values()))]
-                    final_dict['crawled_timestamp'] = val1['crawled_timestamp']
-            elif len(dataToSend) == 1:
-                val1 = dataToSend[0]
-                if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1:
-                    source = {val1['source_name'][0]:val1['source_link'][0]}
-                yearly_source_dict = self.createSourceDict(val1,'yearly')
-                quarterly_source_dict = yearly_source_dict
-                final_dict = val1
-                final_dict['company_name'] = mongo_company_name
-                final_dict['company_id'] = company_id
+
+                elif len(dataToSend) > 1:
+                    val1 = dataToSend[0]
+                    val2 = dataToSend[i]
+                    if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1 and 'source_name' in val2 and val2['source_name'] and len(val2['source_name']) >= 1:
+                        source = {val1['source_name'][0]:val1['source_link'][0],val2['source_name'][0]:val2['source_link'][0]}
+                        val1_yearly_source_name = self.createSourceDict(val1,'yearly')
+                        val2_yearly_source_name = self.createSourceDict(val2,'yearly')
+                        final_dict['yearly'], yearly_source_dict = self.chooseGreater(val1['yearly'],val2['yearly'],val1_yearly_source_name,val2_yearly_source_name)
+                        val1_quarterly_source_name = val1_yearly_source_name
+                        val2_quarterly_source_name = val2_yearly_source_name
+                        final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(val1['quarterly'],val2['quarterly'],val1_quarterly_source_name,val2_quarterly_source_name)
+                        final_dict["insights"] = self.chooseInsights(val1['insights'], val2['insights'])
+                        final_dict['format'] = val1['format']
+                        final_dict['currency'] = val1['currency']
+                        final_dict['country_pie_dict'] = val1['country_pie_dict'] if ('country_pie_dict' in val1) and val1['country_pie_dict'] else []
+                        final_dict['company_name'] = mongo_company_name
+                        final_dict['company_id'] = company_id
+                        final_dict['source_name'] = list(set(yearly_source_dict.values() + quarterly_source_dict.values()))
+                        final_dict['source_link'] = [source[name] for name in list(set(yearly_source_dict.values() + quarterly_source_dict.values()))]
+                        final_dict['crawled_timestamp'] = val1['crawled_timestamp']
+
+            # if len(dataToSend) > 1:
+            #
+            #     val1 = dataToSend[0]
+            #     val2 = dataToSend[1]
+            #     if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1 and 'source_name' in val2 and val2['source_name'] and len(val2['source_name']) >= 1:
+            #         source = {val1['source_name'][0]:val1['source_link'][0],val2['source_name'][0]:val2['source_link'][0]}
+            #         val1_yearly_source_name = self.createSourceDict(val1,'yearly')
+            #         val2_yearly_source_name = self.createSourceDict(val2,'yearly')
+            #         final_dict['yearly'], yearly_source_dict = self.chooseGreater(val1['yearly'],val2['yearly'],val1_yearly_source_name,val2_yearly_source_name)
+            #         val1_quarterly_source_name = val1_yearly_source_name
+            #         val2_quarterly_source_name = val2_yearly_source_name
+            #         final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(val1['quarterly'],val2['quarterly'],val1_quarterly_source_name,val2_quarterly_source_name)
+            #         final_dict["insights"] = self.chooseInsights(val1['insights'], val2['insights'])
+            #         if len(dataToSend) == 3:
+            #             val3 = dataToSend[-1]
+            #             if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1:
+            #                 source[val3['source_name'][0]] = val3['source_link'][0]
+            #             val3_yearly_source_name = self.createSourceDict(val3,'yearly')
+            #             final_dict['yearly'], yearly_source_dict = self.chooseGreater(final_dict['yearly'],val3['yearly'],yearly_source_dict, val3_yearly_source_name)
+            #             val3_quarterly_source_name = val3_yearly_source_name
+            #             final_dict['quarterly'], quarterly_source_dict = self.chooseGreater(final_dict['quarterly'],val3['quarterly'],quarterly_source_dict, val3_quarterly_source_name)
+            #             final_dict["insights"] = self.chooseInsights(final_dict,val3)
+            #         final_dict['format'] = val1['format']
+            #         final_dict['currency'] = val1['currency']
+            #         final_dict['country_pie_dict'] = val1['country_pie_dict'] if ('country_pie_dict' in val1) and val1['country_pie_dict'] else []
+            #         final_dict['company_name'] = mongo_company_name
+            #         final_dict['company_id'] = company_id
+            #         final_dict['source_name'] = list(set(yearly_source_dict.values() + quarterly_source_dict.values()))
+            #         final_dict['source_link'] = [source[name] for name in list(set(yearly_source_dict.values() + quarterly_source_dict.values()))]
+            #         final_dict['crawled_timestamp'] = val1['crawled_timestamp']
+            # elif len(dataToSend) == 1:
+            #     val1 = dataToSend[0]
+            #     if 'source_name' in val1 and val1['source_name'] and len(val1['source_name']) >= 1:
+            #         source = {val1['source_name'][0]:val1['source_link'][0]}
+            #     yearly_source_dict = self.createSourceDict(val1,'yearly')
+            #     quarterly_source_dict = yearly_source_dict
+            #     final_dict = val1
+            #     final_dict['company_name'] = mongo_company_name
+            #     final_dict['company_id'] = company_id
         except Exception as e:
             print "Exception in mergedata : : ", e
             print traceback.format_exc()

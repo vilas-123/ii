@@ -51,7 +51,7 @@ class SpellCorrector():
 
 
     def master(self,query,company_name,person_name):
-        print "---inside spell master with --query--", query,"--comp_nane--", company_name,"--prsn_nane--", person_name
+        # print "---inside spell master with --query--", query,"--comp_nane--", company_name,"--prsn_nane--", person_name
         bing_query = ""
         # query = str(query).replace("'s","").lower()
         try:

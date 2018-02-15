@@ -267,6 +267,9 @@ function checkObject(object){
         return data_to_convert
     }
 
+socket.on('receivedAddrsList', function(data){
+   renderAddrList(data);
+  });
 
 socket.on('connect', function(){
     var timestmp = new Date().getHours();

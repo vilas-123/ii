@@ -20,7 +20,7 @@ $.ajax({
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
-//serverUrl = "http://52.163.227.28:8054";
+serverUrl = "http://52.163.227.28:8054";
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
 console.log("-----------------------",serverUrl);
@@ -654,7 +654,6 @@ function setSource(sec, source){
         var final_html = '<table><tbody>' + table_html + '</tbody></table>';
         $("#client_table").html(final_html);
 
-
     } // client relation end
 
     // swot analysis
@@ -719,7 +718,9 @@ function setSource(sec, source){
         return decodeURIComponent(results[2].replace(/\+/g, " "));
     }
 
-
+socket.on('receivedAddrsList', function(data){
+   renderAddrList(data);
+  });
 
 socket.on('connect', function(){
     var timestmp = new Date().getHours();

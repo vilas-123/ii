@@ -454,11 +454,17 @@ app.post('/test', function(req, res){
 app.get('/device',function(req, res){
 
   var status_value = '';
+  var url_param = '';
   // req.session.did = req.params.id;
   if (req.query.companyId && req.query.tabName) {
       req.session.companyId = req.query.companyId;
       req.session.tabName = req.query.tabName;
   }
+  
+  if(req.session.companyId && req.session.tabName){
+     url_param = "?companyId="+encodeURIComponent(req.session.companyId)+"&tabName="+encodeURIComponent(req.session.tabName);	
+  }	
+	
   if (req.query.mappingId && !req.query.fcmId) {
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
@@ -468,14 +474,14 @@ app.get('/device',function(req, res){
       status_value = "mobile@#@"+req.query.fcmId;
       req.session.deviceType = "mobile";
       req.session.status_value = status_value;
-      res.redirect("/mobile");
+      res.redirect("/mobile"+url_param);
   }
 
   else if (req.query.guid) {
       req.session.deviceType = "web";
       status_value = "web@#@"+req.query.guid;
       req.session.status_value = status_value;
-      res.redirect("/bot");
+      res.redirect("/bot"+url_param);
   }
   //req.session.status_value = status_value;
 
@@ -855,6 +861,13 @@ app.get('/feedback', function(req, res) {
     } else{
     res.redirect("/admin");
     }
+});
+
+// for feedback pagemitToAllSocketse
+app.get('/newsletter', function(req, res) {
+    
+        res.render('newsletter', {});
+    
 });
 
 
@@ -2524,6 +2537,26 @@ socket.on("connected", function(data) {
  });
 
 
+ socket.on('send_addrs_list', function(dataToNode){
+   if (dataToNode) {
+     dataToNode = JSON.stringify(dataToNode);
+      job = gearman_client.submitJob("tata_geographic_address", dataToNode, background = true);
+
+          
+           job.on("end", function(){
+
+           job.on("error", function(error){
+              console.log(error.message);
+           });
+
+         });     
+   }
+
+ });
+
+ 
+
+
 
   socket.on('display_help', function(data){
    if (data.help_flag && socket.request.session.user_id) {
@@ -2545,7 +2578,10 @@ function sendRandomNot(id){
         final_obj['notification'] = "Hi! I see that you have a meeting coming up at 05:30 PM on 27-September with Rediff.com India. Would you like some information on the same?";
         final_obj['heading'] = "Rediff.com India";
         final_obj['flag'] = 'N';
-        final_obj['image_url'] = 'http://52.163.227.28:7054/images/bot/icon1.png';
+	var image_array = ['https://logo.clearbit.com/inmarsat.com', 'https://logo.clearbit.com/paytm.com', 'https://logo.clearbit.com/accenture.com', 'https://logo.clearbit.com/alibaba.com', 'https://logo.clearbit.com/apple.com', 'https://logo-core.clearbit.com/tcs.com', 'https://logo-core.clearbit.com/hp.com']
+var item = image_array[Math.floor(Math.random()*image_array.length)];
+        final_obj['image_url'] = item;
+	final_obj['redirect_url'] = 'http://52.163.227.28:7054/device?guid='+id+'&ompanyId=YWNjZW50dXJlIHBsY19faXJlbGFuZA%3D%3D&tabName=overview';
         final_list.push(final_obj);
       }
   emitToDevice(id, {"notification_data":final_list}, "device_notifications");

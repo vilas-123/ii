@@ -126,7 +126,7 @@ class Decider():
                 socketIO.emit("update_answer_bot", data_for_dashboard)
                 print "===> updating answer"
 
-                if (selection_type not in ["sharepoint"] and (data_for_dashboard["source"] != "SFB" and data_for_dashboard["source"] != "sfb_online" ) and not suggestion) or (selection_type in ["sharepoint"] and data_for_dashboard["source"] != "sharepoint"):
+                if (selection_type not in ["sharepoint","product"] and (data_for_dashboard["source"] != "SFB" and data_for_dashboard["source"] != "sfb_online" ) and not suggestion) or (selection_type in ["sharepoint"] and data_for_dashboard["source"] != "sharepoint") or (selection_type in ["product"] and data_for_dashboard["source"] != "product"):
                     data_for_dashboard["person_name"] = ""
                     data_for_dashboard["company"] = ""
                     data_for_dashboard["country"] = ""
@@ -331,6 +331,7 @@ class Decider():
                     main_channel = filter(lambda key : key in ["SFB","sfb_online"] , redis_data.keys())
                     if main_channel: main_channel = main_channel[0]
                     if main_channel and main_channel in redis_data and not redis_data[main_channel]["response_text"]:
+                        selection_type = redis_data[main_channel].get("selection_type","")
                         if selection_type in ["sharepoint","product"]:
                             if selection_type in redis_data and not redis_data[selection_type]["response_text"]:
                                 if channel_response:
@@ -376,7 +377,9 @@ class Decider():
                     if not "classifier" in redis_data[main_channel]:
                         redis_data["data_to_ui"] = False
 
-            if data_dict.get("redirection_resp_flag", False):
+            if data_dict.get("redirection_resp_flag", False) or data_dict.get("outside_question",False):
+                #outside_question flag is used to maintain context when we asked question from channel other than SFB/sfb_online
+                #redirection_resp_flag is used to handle the scenario when bot is redirected by link containing company id for newsletter/calender notification etc
                 redis_data["data_to_ui"] = False
             # print "Suggestion: ", suggestion
             # print "Company Suggestion: ", company_suggestions

@@ -2186,7 +2186,7 @@ function geograph(data){
             }
             if (chart.series[1].data[key]){
 
-               table_html += '<td class="geo-hd countryTd" >'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"><img style="" src="images/bot/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/bot/downvote.png"></i></a></div></td>';
+               table_html += '<td class="geo-hd countryTd" data-attr="'+data[key].code+'">'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"><img style="" src="images/bot/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/bot/downvote.png"></i></a></div></td>';
             }
             i++;
             if (i==4) {

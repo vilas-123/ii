@@ -1131,7 +1131,7 @@ var Common = function () {};
             * this function used for get notifications for a user
             * return data object
             */
-            Common.prototype.getNotificationforUser = function(type, getStore, user_id, t_zone, limit, offset, tz_flag, cb){
+            Common.prototype.getNotificationforUser = function(type, getStore, user_id, t_zone, limit, offset, tz_flag, redirect_url,cb){
                var params = {"type":type,"user_id":user_id};
                if (limit) {
                  params['limit'] = limit;
@@ -1157,7 +1157,10 @@ var Common = function () {};
                                   } else {
                                       final_obj['heading'] = "Notification";
                                   }
-
+				  if(redirect_url) {
+					final_obj['redirect_url'] = redirect_url;
+				  }
+				  final_obj['image_url'] = 'http://52.163.227.28:7054/images/bot/icon1.png';
                                   final_obj['flag'] = data[i].send_flag;
                                   final_data.push(final_obj);
                                   if (last_timestamp <= 0 || last_timestamp > data[i].createdOn) {

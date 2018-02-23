@@ -142,12 +142,15 @@ $(document).ready(function() {
 //     renderAddrList(data);
 
   $(document).on("click", ".countryTd", function(){
-    var comp_id = getCurrentCompany();
+    var comp_id = c_id;
     var countryCode = $(this).attr('data-attr');
     var dataToSend = {'country_code':countryCode, 'company_id': comp_id};
     
     console.log('99999999', dataToSend);
-    socket.emit('send_addrs_list', dataToSend);
+    if(comp_id){
+      socket.emit('send_addrs_list', dataToSend);
+    }
+    
   });
 
     //
@@ -2172,6 +2175,7 @@ function geograph(data){
         }]
     },function(chart) {
       if (checkObject(chart.series[1].data)) {
+      	// alert("'clicked");
         var table_html = '';
         var i = 1;
         // table_html += '<tr class="geo-row"><td class="geo-td"><strong>Presence</strong></td><td class="text-center geo-td">Feedback</td></tr>';

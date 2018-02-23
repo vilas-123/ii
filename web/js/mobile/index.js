@@ -276,7 +276,7 @@ socket.on('connect', function(){
     socket.emit("connected",{});
     company_id = getParameterByName("companyId") ? getParameterByName("companyId") : '';
     tab_name = getParameterByName("tabName") ? getParameterByName("tabName") : '' ;
-    var
+    
     if (initial_flag != 1) {
         var timezone = getTimeZone();
         socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone, company_id : company_id, tab_name : tab_name});

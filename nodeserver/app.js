@@ -1,7 +1,7 @@
 var config_node = require('./config');
 var express = require('express');
 var mysql = require('mysql');
-var moment = require('moment');
+var moment = require('moment-timezone');
 var db_lib = require('./lib/db_lib');
 var common = require('./lib/common');
 var app = express();
@@ -443,10 +443,13 @@ app.get('/', function(req, res){
    }
 });
 
-app.post('/test', function(req, res){
+app.get('/test', function(req, res){
 
     console.log("data============", req.params);
-    res.send("got an request");
+    // res.send("got an request");
+    // var param = {name:"t", description:"test descriptions", id:1,limit:10,offset:0, link:"test link", status:"status",user_list:[4,5,3],comp_list:[1,2,"ff"] }
+    // getStore.newsletterDb.getNewsletterCount(param,function(err, data){ console.log("herehre", data);});
+    // res.send("got an request");
 
 });
 
@@ -859,9 +862,9 @@ app.get('/feedback', function(req, res) {
 
 // for feedback pagemitToAllSocketse
 app.get('/newsletter', function(req, res) {
-    
-        res.render('newsletter', {});
-    
+
+        res.render('newsletter', {host: serverIp, port: serverPort});
+
 });
 
 
@@ -1616,6 +1619,7 @@ socket.on("connected", function(data) {
 
       //Message Event
       socket.on('message_bot', function(data){
+        if (socket.request.session.user_id) {
           // console.log("data on message = ",data);
           var dataToSend = '';
 
@@ -1705,6 +1709,8 @@ socket.on("connected", function(data) {
 
 
           });
+        }
+
 
       });
 
@@ -2368,7 +2374,7 @@ socket.on("connected", function(data) {
                  var error = false;
                   if (err) {
                       error = true;
-                      // console.log("error");
+
                   } else {
                       error = false;
                   }
@@ -2506,7 +2512,7 @@ socket.on("connected", function(data) {
 	  dataToNode = JSON.parse(dataToNode);
      var socket_id = dataToNode.sId;
      if (dataToNode['company_id']) {
-          getStore.queryDb.getAnalystPointOfView(dataToNode['company_id'], function(err, vdata){
+          getStore.logDb.getAnalystPointOfView(dataToNode['company_id'], function(err, vdata){
                   if (err) {
                       console.log("error in get view");
 
@@ -2529,8 +2535,34 @@ socket.on("connected", function(data) {
    }
 
  });
+ socket.on('get_newsletter', function(data){
+    var param = {name:data.name, limit:data.limit, offset:data.offset};
+    getStore.newsletterDb.getNewsletter(param, function(err, ndata){
+        if (err) {
+            console.log("error in get newsletter", err);
+        } else {
+            console.log("nnnnn", ndata);
+          if (!common.isEmpty(ndata)) {
+              getStore.newsletterDb.getNewsletterCount(param, function(err, count){
+                if (err) {
+                    console.log("error in get newsletter", err);
+                } else {
+                  for (var i = 0; i < ndata.length; i++) {
+                      ndata[i].createdOn = moment.unix(ndata[i].createdOn).tz(data.timezone).format('DD-MM-YYYY hh:mm A');
+                      ndata[i].updatedOn = moment.unix(ndata[i].updatedOn).tz(data.timezone).format('DD-MM-YYYY hh:mm A');
 
-
+                  }
+                  var send_data = {data:ndata, count:count.count}
+                  io.to(socket.id).emit('newsletter_list', send_data);
+               }
+            });
+          } else {
+            var send_data = {data:ndata, count:0}
+            io.to(socket.id).emit('newsletter_list', send_data);
+          }
+        }
+    });
+ });
 
   socket.on('display_help', function(data){
    if (data.help_flag && socket.request.session.user_id) {

@@ -32,6 +32,76 @@ module.exports = function(connection) {
           cbf(null, session);
       });
     };
+
+    // insert newsletter userdb mapping
+    function insertMapping(){
+      db.query(del_user_sql,[params_data.id],function(err) {
+        var values = [];
+        // add users to newsletter
+        for (var i = 0; i < data.user_list.length; i++) {
+               values.push([rows, parseInt(data.user_list[i])]);
+        }
+        var sub_sql = 'INSERT INTO newsletter_userDb (newsletterId, userId) VALUES ?';
+
+        db.query(sub_sql, values ,function(err) {
+            return next(err);
+        });
+      });
+    }
+
+
+    /**
+     * Convenience wrapper for database connection in a transaction
+    */
+    function inTransaction(pool, body, callback) {
+        withConnection(pool, function(db, done) {
+
+            db.beginTransaction(function(err) {
+                debug_log(err);
+                if (err) return done(err);
+
+                body(db, finished)
+            })
+
+            // Commit or rollback transaction, then proxy callback
+            function finished(err) {
+                var context = this;
+                var args = arguments;
+
+                if (err) {
+                  debug_log("innnn",err)
+                    if (err == 'rollback') {
+                        args[0] = err = null;
+                    }
+                    db.rollback(function() { done.apply(context, args) });
+                } else {
+                    db.commit(function(err) {
+                        args[0] = err;
+                        done.apply(context, args)
+                    })
+                }
+            }
+        }, callback)
+    }
+
+    /**
+     * Convenience wrapper for database connection from pool
+     */
+    function withConnection(pool, body, callback) {
+        pool.getConnection(function(err, db) {
+          debug_log("===============",err);
+
+            if (err) return callback(err);
+
+            body(db, finished);
+
+            function finished() {
+                //db.release();
+                callback.apply(this, arguments);
+            }
+        })
+    }
+
     var getResult = function(sql, params, flag, cb){
       getquery(sql, params, function(err, data){
            if(err){
@@ -840,6 +910,208 @@ console.log(sql);
         });
         },
 
+
+
+    },
+    /*
+    *used to store logs (answers from bot)
+    */
+    this.newsletterDb = {
+      setNewsletter: function(params_data, cb){
+        // added for execute queries in transaction rollback all if one fails
+        inTransaction(connection, function(db, next) {
+          var starttime = moment().utc().unix();
+          var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?)';
+          var params = [
+                "newsLetterDb",
+                "name",
+                "description",
+                "link",
+                "status",
+                "createdOn",
+                "updatedOn",
+                params_data.name,
+                params_data.description,
+                params_data.link,
+                params_data.status,
+                starttime,
+                starttime
+
+          ];
+          debug_log("here params ");
+            var q = db.query(sql,params,function(err, rows) {
+                debug_log("after query", rows);
+
+                var values = [];
+                // add users to newsletter
+                for (var i = 0; i < params_data.user_list.length; i++) {
+                       values.push([rows.insertId, parseInt(params_data.user_list[i])]);
+                }
+                var sub_sql = 'INSERT INTO newsLetter_userDb (newsletterId, userId) VALUES ?';
+
+                db.query(sub_sql, [values] ,function(err) {
+                    if (err) return next(err);
+                    var comp_values = [];
+                    // add companies to newsletter
+                   for (var i = 0; i < params_data.comp_list.length; i++) {
+                          comp_values.push([rows.insertId, params_data.comp_list[i]]);
+                   }
+                   var sub_sql = 'INSERT INTO newsLetter_companyDb (newsletterId, companyId) VALUES ?';
+                   db.query(sub_sql, [comp_values]  ,function(err) {
+                       return next(err);
+                   });
+                });
+
+
+            });
+            //debug_log("--------",q);
+          }, function(err) {
+
+            debug_log("All done, transaction ended and connection released");
+
+
+          });
+          return cb(null, null);
+      },
+      updateNewsletter: function(params_data, cb){
+        // added for execute queries in transaction rollback all if one fails
+        inTransaction(connection, function(db, next) {
+          var starttime = moment().utc().unix();
+          var sql = 'UPDATE ?? SET ?? = ?, ?? = ?, ?? = ?, ?? = ?, ?? = ? WHERE id = ?';
+          var params = [
+                "newsLetterDb",
+                "name",
+                params_data.name,
+                "description",
+                params_data.description,
+                "link",
+                params_data.link,
+                "status",
+                params_data.status,
+                "updatedOn",
+                starttime,
+                params_data.id
+
+          ];
+
+            db.query(sql,params,function(err) {
+                if (err) return next(err);
+
+                var del_user_sql = "DELETE FROM newsLetter_userDb WHERE newsletterId = ?";
+
+                db.query(del_user_sql,[params_data.id],function(err) {
+                    if (err) return next(err);
+                   var values = [];
+                   // add companies to newsletter
+                  for (var i = 0; i < params_data.user_list.length; i++) {
+                         values.push([params_data.id, params_data.user_list[i]]);
+                  }
+                  var sub_sql = 'INSERT INTO newsLetter_userDb (newsletterId, userId) VALUES ?';
+                  db.query(sub_sql, [values] ,function(err) {
+                      if (err) return next(err);
+                      var del_comp_sql = "DELETE FROM newsLetter_companyDb WHERE newsletterId = ?";
+                      db.query(del_comp_sql,[params_data.id],function(err) {
+                            if (err) return next(err);
+                           var comp_values = [];
+                           // add companies to newsletter
+                          for (var i = 0; i < params_data.comp_list.length; i++) {
+                                 comp_values.push([params_data.id, params_data.comp_list[i]]);
+                          }
+                          var sub_sql = 'INSERT INTO newsLetter_companyDb (newsletterId, companyId) VALUES ?';
+                          db.query(sub_sql, [comp_values] ,function(err) {
+                              return next(err);
+                          });
+                      });
+                  });
+                });
+
+
+
+            });
+          }, function(err) {
+
+            debug_log("All done, transaction ended and connection released in update");
+
+          });
+
+      },
+      deleteNewsletter: function(params_data, cb){
+        // added for execute queries in transaction rollback all if one fails
+        inTransaction(connection, function(db, next) {
+          var starttime = moment().utc().unix();
+          var sql = 'DELETE FROM newsLetterDb WHERE id = ?';
+
+
+            db.query(sql,[params_data.id],function(err) {
+                if (err) return next(err);
+
+                var del_user_sql = "DELETE FROM newsLetter_userDb WHERE newsletterId = ?";
+
+                db.query(del_user_sql,[params_data.id],function(err) {
+                    if (err) return next(err);
+                    var del_comp_sql = "DELETE FROM newsLetter_companyDb WHERE newsletterId = ?";
+                    db.query(del_comp_sql,[params_data.id],function(err) {
+                          return next(err);
+                    });
+
+                });
+
+
+
+            });
+          }, function(err) {
+
+            debug_log("All done, transaction ended and connection released in update");
+
+          });
+
+      },
+      getNewsletter: function(data,cb){
+        console.log("data", data);
+        if (data.name) {
+          var sql = 'SELECT * FROM newsLetterDb WHERE name LIKE ? ORDER BY id DESC LIMIT ? OFFSET ?';
+
+          var params = [
+                //data.type,
+                // data.userIds,
+                '%'+data.name+'%',
+                data.limit,
+                data.offset
+          ];
+
+
+        } else {
+          var sql = 'SELECT * FROM newsLetterDb ORDER BY id DESC LIMIT ? OFFSET ?';
+
+          var params = [
+                //data.type,
+                // data.userIds,
+                data.limit,
+                data.offset
+          ];
+        }
+
+
+        getResult(sql, params,0, cb);
+      },
+      getNewsletterCount: function(data,cb){
+        if (data.name) {
+          var sql = 'SELECT COUNT(id) AS count FROM newsLetterDb WHERE name LIKE ? ORDER BY id DESC ';
+
+          var params = [
+
+          ];
+          params.push('%'+data.name+'%');
+        } else {
+          var sql = 'SELECT count(id) AS count FROM newsLetterDb ORDER BY id DESC';
+
+          var params = [
+
+          ];
+        }
+
+        getResult(sql, params,1, cb);
+      },
     }
 
 

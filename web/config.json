@@ -64,7 +64,7 @@
 	"mbaskool_login": "mbaskool_login",
 	"chatworker_processor": "tata_chatworker_processor",
 	"yahoo_finance_login": "tata_yahoo_finance_login",
-    "research_financial_analysis_sources": ["finance_ar_finance_data", "financetabs_data"],
+    "research_financial_analysis_sources": ["financetabs_data"],
 	"research_product_sources" : ["moneycontrol_products","smc_products"],
 	"research_shareholdings_sources" : ["moneycontrol_shareholdings", "smc_shareholdings", "annualreport_shareholdings"],
 	"research_locations_sources" : ["moneycontrol_plantlocations", "annualreport_plantlocations"],
@@ -81,7 +81,6 @@
 	                  "annualreport_technology",
 	                  "annualreport_finance",
 	                  "annualreport_plantlocations",
-                      "finance_ar_finance_data",
 					  "kable_finance_data",
 					  "yahoo_finance_data"
                       ],

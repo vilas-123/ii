@@ -19,9 +19,8 @@ from common.crawl_status_provider import cleanData
 from common.platform_redis import PlatfromCacheDb
 from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
+
 class GeographicSender(object):
-
-
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -384,7 +383,7 @@ class GeographicSender(object):
 
         for continent, country_list in geo_data.items():
             if continent == "source_link":
-                old_data["source_link"] = country_list
+                old_data["source_link"] = country_list #Putting source link in the right key
             else:
                 for each in country_list:
                     each = re.sub(r"@#@upvote.*$", "", each)

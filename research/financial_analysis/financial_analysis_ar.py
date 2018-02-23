@@ -37,6 +37,8 @@ class FinInfoFromAnnualReport(object):
         self.gm_worker.register_task(str(self.worker_names["research_financial_analysis_ar_crawler"]), self.annual_crawler)
 
     def quarter_formatter(self, string):
+
+        print "inside quarter_formatter"
         converted_period = ""
 
         try:
@@ -54,6 +56,8 @@ class FinInfoFromAnnualReport(object):
 
     def annual_crawler(self, gjob, gdata):
         try:
+
+            print "inside annual_crawler"
             data_dict = json.loads(gdata.data)
             data_dict["crawler_type"] = "research"
             data_dict["crawler_name"] = "finance_ar_finance_data"
@@ -79,6 +83,8 @@ class FinInfoFromAnnualReport(object):
         return json.dumps({})
 
     def annual_report_path(self, company_dict):
+
+        print "inside annual_report_path"
         input_path = ""
         link = ""
         try:
@@ -93,6 +99,8 @@ class FinInfoFromAnnualReport(object):
         return input_path, link
 
     def number_of_pages(self, file_path):
+
+        print "inside number_of_pages"
         page_nums = 0
         try:
             reader = pyPdf.PdfFileReader(open(file_path))
@@ -103,8 +111,10 @@ class FinInfoFromAnnualReport(object):
         return page_nums
 
     def get_relevant_tables(self, page_nums, file_path):
+
+        print "inside get_relevant_tables"
         all_required_pages = []
-        for page_num in range(page_nums+1)[1:]:
+        for page_num in range(1, page_nums+1):
             print "\rpage_num", page_num
             try:
                 try:
@@ -125,6 +135,8 @@ class FinInfoFromAnnualReport(object):
         return all_required_pages
 
     def convert_pdf2html(self, all_required_pages, file_path):
+
+        print "inside convert_pdf2html"
         try:
             unique_id = ""
             all_required_pages_pdf = []
@@ -164,6 +176,8 @@ class FinInfoFromAnnualReport(object):
         return all_required_pages_pdf, unique_id
 
     def top_val_json(self, d_json):
+
+        print "inside top_val_json"
         top_value = 0
         try:
             if d_json and "data" in d_json[0]:
@@ -175,6 +189,8 @@ class FinInfoFromAnnualReport(object):
         return top_value
 
     def all_header_data(self, soup, json_top_val):
+
+        print "inside all_header_data"
         all_p = []
         all_text = []
 
@@ -199,6 +215,8 @@ class FinInfoFromAnnualReport(object):
         return all_p
 
     def get_features(self, all_p):
+
+        print "inside get_features"
         tmp = {  }
 
         try:
@@ -223,6 +241,8 @@ class FinInfoFromAnnualReport(object):
 
 
     def feature_mapper(self, df, feature_dct):
+
+        print "inside feature_mapper"
         final_dct = {}
         all_cols_del = []
         time_periods = []
@@ -277,6 +297,8 @@ class FinInfoFromAnnualReport(object):
         return final_dct, time_periods
 
     def normal_mapper(self, df):
+
+        print "inside normal_mapper"
         final_dct = {}
         time_periods = []
 
@@ -305,6 +327,8 @@ class FinInfoFromAnnualReport(object):
         return final_dct, time_periods
 
     def get_format(self, feature_dct):
+
+        print "inside get_format"
         currency_format = ""
         try:
             if "format" in feature_dct and feature_dct["format"]:
@@ -316,6 +340,8 @@ class FinInfoFromAnnualReport(object):
         return currency_format, feature_dct
 
     def get_period_type(self, time_periods):
+
+        print "inside get_period_type"
         period_type = "yearly"
         try:
             for qrtr in self.rqx_pattern["quarter_regex"]:
@@ -328,8 +354,8 @@ class FinInfoFromAnnualReport(object):
         return period_type
 
     def main(self, file_path):
-        # pdb.set_trace()
 
+        print "inside main"
         all_json = {"yearly": {}, "quarterly": {}, "format": []}
         all_formats = []
         # file_path = "./out2.pdf"

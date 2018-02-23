@@ -13,7 +13,7 @@ import sys
 reload(sys)
 sys.setdefaultencoding("utf-8")
 
-socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class MoneyControlCrawler(object):
     def __init__(self):

@@ -151,7 +151,8 @@ $(document).ready(function() {
   $(document).on("click", ".countryTd", function(){
     var comp_id = c_id;
     var countryCode = $(this).attr('data-attr');
-    var dataToSend = {'country_code':countryCode, 'company_id': comp_id};
+    var socket_id = socket.id;
+    var dataToSend = {'country_code':countryCode, 'company_id': comp_id, 'sId': socket_id};
     
     console.log('99999999', dataToSend);
     if(comp_id){

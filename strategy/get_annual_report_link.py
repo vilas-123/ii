@@ -10,6 +10,7 @@ import json
 import re
 import os
 import gearman
+import subprocess
 
 class GetLink(object):
     def __init__(self):
@@ -47,7 +48,6 @@ class GetLink(object):
         return abbr_name
 
     def getData(self, company ,stripped_comp_name, company_url ,company_stripped_url):
-        # import pdb; pdb.set_trace()
         # key_word_to_hit = ["About Us","company information" , "company overview" , "Information" , "overview" , "Company profile"]
         tmp_company_dict={}
         current_year = datetime.now().year
@@ -173,6 +173,7 @@ class GetLink(object):
 
         new_dict = {}
         score_dict = {}
+        print "inside keyWordChecker"
         search_keywords = company+" annual report "+ str(last_year)+ " "+str(current_year)
         search_keywords = search_keywords.split(' ')
         matched_percent = 100/len(search_keywords)
@@ -191,13 +192,20 @@ class GetLink(object):
         for key_link, value_details in new_dict.items():
             score = 0
             for each_word in search_keywords:
-                if each_word in value_details["key_title"]:
+                if each_word in key_link:
                     score = score + matched_percent
+                elif each_word in value_details["key_title"]:
+                    score = score + (matched_percent/2)
+                elif each_word in value_details["snippet"]:
+                    score = score + (matched_percent/4)
             score_dict[key_link] = score
 
-        most_suitable_link = max(score_dict, key=score_dict.get)
+        # most_suitable_links = max(score_dict, key=score_dict.get)
+        max_score = score_dict[max(score_dict, key=score_dict.get)]
+        most_suitable_links = [k for k, v in score_dict.items() if v == max_score]
+
         print "\n\n score dict :: ",score_dict
-        print "\n\n", most_suitable_link, "\n\n"
+        print "\n\n", most_suitable_links, "\n\n"
             # if any(map(lambda x: x in self.cleaner(key_link), self.key_list_all_check)) or (re.search(r"annual ?\d+ ?report", self.cleaner(key_link))):
             #     new_dict[key_link] = value_details
             # if any(map(lambda x: x in company.split(), self.cleaner(key_link))):
@@ -231,7 +239,8 @@ class GetLink(object):
         #                 final_dict[key] = new_dict[key]
         #
         # if new_dict:
-        final_dict = {most_suitable_link: new_dict[most_suitable_link] }
+        for each in most_suitable_links:
+            final_dict[each] = new_dict[each]
         #
         print json.dumps(final_dict, indent =4)
         return final_dict
@@ -247,9 +256,9 @@ class GetLink(object):
         return company_stripped_url
 
 
-    def storePdfLinks(self, filepath, link):
+    def storePdfLinks(self, filepath, link, company_id, valid_flag):
         source_collection = self.source_db["annual_report_links"]
-        data = { "filepath": filepath, "link": link}
+        data = { "filepath": filepath, "link": link, "company_id":company_id, "validity" : valid_flag}
         try:
             source_collection.insert_one(data)
             print ":==>> data inserted in mongo!"
@@ -258,26 +267,99 @@ class GetLink(object):
 
     def getPdfLinks(self, filepath):
         link = ""
+        pdf_path = ""
+        update_flag = False
         try:
             source_collection = self.source_db["annual_report_links"]
             records = source_collection.find({"filepath": filepath})
             for record  in records:
+                if not "company_id" in record:
+                    update_flag = True
+                    # source_collection.update({"link":record["link"]},{$set: {"company_id": company_id, "validity": valid_flag}})
                 if "link" in record and record["link"]:
                     link = record["link"]
                     pdf_path = record["filepath"]
                     break
         except Exception:
             print "\t\t Exception in getPdfLinks: ", traceback.format_exc()
-        return link, pdf_path
+        return link, pdf_path, update_flag
 
-    def downloadPdf(self, links, company_name, filepath, link):
+    def validateAnnualReport(self, company_name, company_url, company_id):
+        try:
+            valid_flag = False
+            year_found = False
+            report_found = False
+            current_year = datetime.now().year
+            last_year = current_year - 1
+            prev_year = last_year - 1
+            keywords_to_check = {"comp_name":company_name,"company_url": company_url,"annual_report":["annual report", "annual financial report", "yearly report", "yearly summary", "yearly financial report", "financial report", "annual summary", "summary report", "financial summary", "summary", "white paper"],
+            "year":[str(current_year), str(last_year), str(prev_year)], "not_half_yearly":["semi annual report", "half year financial report", "half year financial statement"]}
+            pdf_path = "companyPdfs/" + company_id + "_" + company_name +"/"+ company_name+ "_annualreport.pdf"
+            if not os.path.exists("companyPdfs/" + company_id + "_" + company_name +"/"):
+                os.mkdir("companyPdfs/" + company_id + "_" + company_name +"/")
+            txt_path = "companyPdfs/" + company_id + "_" + company_name +"/" + company_name + "_annualreport.txt"
+
+            if os.path.exists(pdf_path):
+                subprocess.call(['pdftotext', '-f', '1', '-l', '50', pdf_path, txt_path])
+
+            ##### first pass
+            if os.path.isfile(txt_path):
+                with open(txt_path, "r") as txt_file:
+                    file_content = [line.decode('utf-8').strip() for line in txt_file.readlines()]
+
+                    print company_name, ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+                    company_name_found = any(map (lambda x:x in " ".join(file_content).lower(), keywords_to_check["comp_name"]))
+                    company_url_found = any(map (lambda x:x in " ".join(file_content).lower(), keywords_to_check["company_url"]))
+                    year_found = any(map (lambda x:x in " ".join(file_content).lower(), keywords_to_check["year"]))
+                    report_found = any(map (lambda x:x in " ".join(file_content).lower(), keywords_to_check["annual_report"]))
+                    if (company_name_found or company_url_found) and year_found and report_found:
+                        valid_flag = True
+                    print "company_name matched",company_name_found,"\n\n\n"
+                    print "year", year_found
+                    print "report", report_found
+                    print "valid report ", valid_flag
+                    print "*"*50,"\n"
+            else:
+                print "file not found :: ", txt_path
+
+            return valid_flag, year_found, report_found
+        except Exception as e:
+            print e
+
+    def validationSecondCheck(self, company_name, company_id, year_found, report_found):
+        try:
+            valid_flag = False
+            report_words = ["annual report", "annual financial report", "yearly report", "yearly summary", "yearly financial report", "financial report", "annual summary", "summary report", "financial summary", "summary", "white paper"]
+            txt_path = "companyPdfs/" + company_id + "_" + company_name +"/" + company_name + "_annualreport.txt"
+            generic_words = ["global", "international", "worldwide"]
+            company_name = company_name.split()
+            company_name = [each for each in company_name if each not in generic_words]
+            if os.path.isfile(txt_path):
+                with open(txt_path, "r") as txt_file:
+                    file_content = [line.decode('utf-8').strip() for line in txt_file.readlines()]
+                    company_name_found = all(map(lambda x:x in " ".join(file_content).lower(), company_name))
+                    for each in report_words:
+                        report_found = all(map(lambda x:x in " ".join(file_content).lower(), each.split()))
+                        if report_found:break
+                    if company_name_found and year_found and report_found:
+                        valid_flag = True
+            return valid_flag
+        except Exception as e:
+            print "Exception occured",e
+
+    def downloadPdf(self, links, company_name, filepath, link, company_url, company_id):
+        valid_flag = False
+        year_found = False
+        report_found = False
         try:
             if not os.path.exists("companyPdfs"):
                 os.mkdir("companyPdfs")
+            if not os.path.exists("companyPdfs/" + company_id + "_" + company_name +"/"):
+                os.mkdir("companyPdfs/" + company_id + "_" + company_name +"/")
             # link = links.keys()
             download_flag = False
             download_failed_retry = False
-            for each in links.keys():
+            for each in sorted(links, key = len):
                 path = ""
                 try:
                     report = requests.get("http://" + str(each), stream=True, proxies = self.proxy_dict)
@@ -288,10 +370,10 @@ class GetLink(object):
 
                 print "link---->   ", each, "\n status code: ", report.status_code
                 if report.status_code == 200:
-                    path = "companyPdfs/" + company_name + "_annualreport.pdf"
+                    path = "companyPdfs/" + company_id + "_" + company_name +"/"+ company_name+ "_annualreport.pdf"
 
                     try:
-                        with open("companyPdfs/"+company_name + "_annualreport.pdf", 'wb') as fr:
+                        with open("companyPdfs/" + company_id + "_" + company_name +"/"+ company_name+ "_annualreport.pdf", 'wb') as fr:
                             fr.write(report.content)
                     except Exception as e:
                         print e
@@ -301,10 +383,21 @@ class GetLink(object):
                     download_flag = True
                     download_failed_retry = False
                     link = each
-                    self.storePdfLinks(filepath, link)
                     # save link in mongo
                     print "downloaded...!!!"
-                    break
+                    valid_flag, year_found, report_found  = self.validateAnnualReport(company_name, company_url, company_id)
+                    if valid_flag:
+                        self.storePdfLinks(filepath, link, company_id, valid_flag)
+                        break
+                    else:
+                        print "Entering second validation check"
+                        valid_flag = self.validationSecondCheck(company_name, company_id, year_found, report_found)
+                        if valid_flag:
+                            break
+                        else:
+                            subprocess.call(['rm', '-r' , path])
+                        print "annual report deleted for ",company_name,"due to false validity"
+
             print("Completed.......................!!")
         except Exception as e:
             print "\nError in downloading pdf\n", traceback.format_exc(), e
@@ -315,24 +408,37 @@ class GetLink(object):
         company = data["company_name"]
         stripped_comp_name = data["stripped_name"]
         company_url = data["company_url"]
+        company_id = data["id"]
         company_stripped_url = data["stripped_url"]
         link = ""
+        update_flag = False
         download_flag = False
-        filepath = "companyPdfs/" + company + "_annualreport.pdf"
+        recrawl_flag = False
+        filepath = "companyPdfs/" + company_id + "_" + company +"/"+ company+ "_annualreport.pdf"
         pdf_path = ""
-        # import pdb; pdb.set_trace()
-        if os.path.exists("companyPdfs/" +company + "_annualreport.pdf"):
+        if os.path.exists(filepath):
+        # if os.path.exists("companyPdfs/" +company + "_annualreport.pdf"):
             download_flag = True
-            link, pdf_path = self.getPdfLinks(filepath)
+            link, pdf_path, update_flag = self.getPdfLinks(filepath)
+        if not os.path.exists("companyPdfs/" + company_id + "_" + company +"/"):
+            os.mkdir("companyPdfs/" + company_id + "_" + company +"/")
 
-        if not link:
+        if update_flag and link:
+            valid_flag, year_found, report_found = self.validateAnnualReport(company_name, company_url)
+            if not valid_flag:
+                recrawl_flag = True
+                self.source_db["annual_report_links"].remove({"link":link})
+                subprocess.call(["rm","-rf",pdf_path])
+            else:
+                self.source_db["annual_report_links"].update({"link":link},{"$set":{"company_id":company_id, "validity":valid_flag}})
+
+        if not link or recrawl_flag:
             link_data_dict = self.getData(company ,stripped_comp_name, company_url , company_stripped_url)
             tempr_dict = {}
             try:
                 if company_url:
                     stripped_url = self.cleanStrippedUrl(company_stripped_url)
                     for url, details in link_data_dict.items():
-                        # import pdb; pdb.set_trace()
                         print url,"\n", details, "\n"
                         # check_url = url.split("/")[0]
                         # if company_stripped_url and " " + self.cleaner(stripped_url) + " " in " " + self.cleaner(check_url) + " ":
@@ -342,7 +448,8 @@ class GetLink(object):
                     tempr_dict = self.keyWordChecker(tempr_dict, company)
                 elif not company_url:
                     print "inside name checker"
-                    tempr_dict = link_data_dict
+                    # tempr_dict = link_data_dict
+                    tempr_dict = self.keyWordChecker(link_data_dict, company)
 
                     # tempr_dict = self.intitialFilterLinks(link_data_dict, company)
 
@@ -360,7 +467,7 @@ class GetLink(object):
                 print "Error: ", e, traceback.format_exc()
 
             if tempr_dict:
-                download_flag, link, pdf_path = self.downloadPdf(tempr_dict, company, filepath, link)
+                download_flag, link, pdf_path = self.downloadPdf(tempr_dict, company, filepath, link, company_url, company_id)
 
         return json.dumps({"download_flag": download_flag, "link" : link, "pdf_path" : pdf_path})
 

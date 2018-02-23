@@ -149,12 +149,15 @@ $(document).ready(function() {
 //     renderAddrList(data);
 
   $(document).on("click", ".countryTd", function(){
-    var comp_id = getCurrentCompany();
+    var comp_id = c_id;
     var countryCode = $(this).attr('data-attr');
     var dataToSend = {'country_code':countryCode, 'company_id': comp_id};
     
     console.log('99999999', dataToSend);
-    socket.emit('send_addrs_list', dataToSend);
+    if(comp_id){
+      socket.emit('send_addrs_list', dataToSend);
+    }
+    
   });
 
 

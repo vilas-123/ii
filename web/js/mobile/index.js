@@ -16,7 +16,7 @@ var typingHtml = '<div class="typing" style="float:left; clear:both; padding-rig
 var data_json = "";
 var replica_json = "";
 var company_id = "";
-
+var c_id = "";
 // history variables
 var limit = 10;
 var timestamp = 0;
@@ -1290,6 +1290,10 @@ $(window).on('click', function(){
       redis_obj = data.redis_data;
       sid = data.session_id;
     }
+    if(redis_obj.company_dict && redis_obj.company_dict[0] && redis_obj.company_dict[0].id)
+     {
+      c_id = redis_obj.company_dict[0].id; 
+     }
     console.log("====>", redis_obj)
     if(redis_obj){
       var company_name = redis_obj.company_name

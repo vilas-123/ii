@@ -1,3 +1,16 @@
+  function getTimeLocalFormat(time) {
+    var a = moment.unix(time).tz(getTimeZone()).calendar(null,{
+      sameDay: 'LT',
+      nextDay: '[Tomorrow]',
+      nextWeek: 'dddd MMM DD',
+      lastDay: '[Yesterday] LT',
+      lastWeek: '[Last] dddd LT',
+      sameElse: 'D/M/YYYY LT'});
+
+      return a;
+  }
+
+
   function countrySelector(data, all_flag){
       var html = "";
       if(checkObject(data)){
@@ -43,7 +56,8 @@
       for(var row in data){
 
             if(data[row].flag == 'N'){
-                latestCount += 1;
+                  latestCount += 1;
+
                   if(data[row].heading){
                         html += '<h3 class="blue_color">'+data[row].heading+'</h3>';
                   }
@@ -51,7 +65,9 @@
                     html += '<p class="newsDetails blue_color">'+data[row].notification+'</p>';
                   }
                   if(data[row].time){
-                    html += '<div class="timing blue_color">'+data[row].time+'</div>';
+                    var time_converted = getTimeLocalFormat(data[row].time);
+                    var time_local =  time_converted ? time_converted : ''
+                    html += '<div class="timing blue_color">'+time_local+'</div>';
                   } else {
                     html += '<div class="timing blue_color">'+getCurrentTime()+'</div>';
                   }
@@ -63,7 +79,9 @@
                         html += '<p class="newsDetails">'+data[row].notification+'</p>';
                   }
                   if(data[row].time){
-                      html += '<div class="timing">'+data[row].time+'</div>';
+                    var time_converted = getTimeLocalFormat(data[row].time);
+                    var time_local =  time_converted ? time_converted : ''
+                      html += '<div class="timing">'+time_local+'</div>';
                   } else {
                     html += '<div class="timing">'+getCurrentTime()+'</div>';
                   }

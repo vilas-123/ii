@@ -73,7 +73,7 @@ module.exports = function(connection) {
                  } else {
                    if (rows) {
                      try {
-                          console.log("roowwws",JSON.parse(rows[0].data));
+                          //console.log("roowwws",JSON.parse(rows[0].data));
                           var session = rows[0] ? JSON.parse(rows[0].data) : null;
                           cb(null,session);
                      } catch (e) {
@@ -281,6 +281,30 @@ module.exports = function(connection) {
                       getResult(sql, params, 0, cb);
 
                   },
+                  // get userDeatils by id
+                  getUserListByDevice : function(Ids,flag, cb) {
+
+                        var sql = 'SELECT ??, CONCAT(userDb.firstName) as name, type, deviceId, fcmId FROM ?? WHERE ?? = ? LIMIT 1';
+                        if (flag) { // if true then get user by desktop device
+                          var params = [
+                                "id",
+                                "userDb",
+                                "deviceId",
+                                Ids,
+                          ];
+                        } else { // get device by fcm id
+                          var params = [
+                                "id",
+                                "userDb",
+                                "fcmId",
+                                Ids,
+                          ];
+                        }
+
+
+                      getResult(sql, params, 0, cb);
+
+                    },
 
 
           /*store start timestamp to session*/
@@ -613,7 +637,7 @@ console.log(sql);
           getResult(sql, params,0, cb);
         },
         UpdateAnalystPointOfView: function(data, cb) {
-          console.log("---------------------",data);
+          //console.log("---------------------",data);
           var sql = 'UPDATE ?? SET ?? = ?, ?? = ?   WHERE ?? = ?';
             var params = [
               "analystPointOfviewDb",
@@ -721,8 +745,11 @@ console.log(sql);
 
           var starttime;
           starttime = moment().utc().unix();
+          var companyId = data.company_id ? data.company_id : '';
+          var tabName = data.tabName ? data.tabName : '';
+          var image = data.imageUrl ? data.imageUrl : '';
           if (data.heading) {
-            var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+            var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?, ?)';
 
             var params = [
               "notificationDB",
@@ -730,22 +757,34 @@ console.log(sql);
               "heading",
               "userId",
               "createdOn",
+              "companyId",
+              "tabName",
+              "image",
               data.comment,
               data.heading,
               data.id,
-              starttime
+              starttime,
+              companyId,
+              tabName,
+              image
             ];
           } else {
-            var sql = 'INSERT INTO ?? (??, ??, ??) VALUES (?, ?, ?)';
+            var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?)';
 
             var params = [
               "notificationDB",
               "notification",
               "userId",
               "createdOn",
+              "companyId",
+              "tabName",
+              "image",
               data.comment,
               data.id,
-              starttime
+              starttime,
+              companyId,
+              tabName,
+              image
             ];
           }
 
@@ -786,7 +825,7 @@ console.log(sql);
         },
         getNotificationforUser: function(params_data, cb){
           if (params_data.limit) {
-              var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notification_userDB.send_flag    FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ?  ORDER BY notificationDB.createdOn DESC  LIMIT ?  OFFSET ?';
+              var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notification_userDB.send_flag    FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND notification_userDB.send_flag = \'N\' OR \'D\'  ORDER BY notificationDB.createdOn DESC  LIMIT ?  OFFSET ?';
 
               var params = [
                 params_data.user_id,
@@ -796,7 +835,7 @@ console.log(sql);
 
           } else {
             // console.log("here in condition in notification",params_data);
-            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\'';
+            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\' OR \'D\'';
 
             var params = [
                   params_data.user_id,
@@ -812,32 +851,45 @@ console.log(sql);
             var nids = [];
             // console.log("herere------------",data);
             if (data) {
-              for(row in data){
-                  nids.push(data[row].nid);
-              }
-              if (nids && nids.length) {
-                  var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?)';
-                    var params = [
-                      "notification_userDB",
-                      "send_flag",
-                      "Y",
-                      "id",
-                      nids,
-                    ];
-                  getResult(sql, params,0, function(err, sdata){
-                      if (err) {
-                          console.log("Errrr",err);
-                          return cb && cb(err, null);
-                      } else{
-                          cb(null, data);
-                      }
-
-                  });
-
-                }
+              // for(row in data){
+              //     nids.push(data[row].nid);
+              // }
+              // if (nids && nids.length) {
+              //     var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?)';
+              //       var params = [
+              //         "notification_userDB",
+              //         "send_flag",
+              //         "Y",
+              //         "id",
+              //         nids,
+              //       ];
+              //     getResult(sql, params,0, function(err, sdata){
+              //         if (err) {
+              //             console.log("Errrr",err);
+              //             return cb && cb(err, null);
+              //         } else{
+              //             cb(null, data);
+              //         }
+              //
+              //     });
+              //
+              //   }
             }
+            cb(null, data);
 
         });
+        },
+        updateNotificationforUser: function(params, cb){
+          var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?)';
+                var params = [
+                  "notification_userDB",
+                  "send_flag",
+                  params.flag,
+                  "userId",
+                  params.uids,
+                ];
+              getResult(sql, params,0, cb);
+
         },
 
     }

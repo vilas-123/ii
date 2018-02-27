@@ -372,7 +372,7 @@ var Common = function () {};
 
                         final_list.push(final_data);
                     }
-                    console.log("account",final_list);
+                    //console.log("account",final_list);
                 }
                 cb(null,final_list);
             }
@@ -916,7 +916,7 @@ var Common = function () {};
                             }
 
                           }
-                          // console.log("all_chat",final_data,last_timestamp);
+                          console.log("all_chat",final_data,last_timestamp);
                           cb(null,{"data":final_data, "timestamp":last_timestamp});
 
                     } else {
@@ -937,7 +937,7 @@ var Common = function () {};
                var final_data = [];
                var ofline_users = [];
                var online_users = [];
-              //  console.log("type",params);
+              //console.log("type",params);
                redisclient.get(type, function(err, reply) {
                  if (err) {
                      console.log("error",err);
@@ -965,10 +965,10 @@ var Common = function () {};
                              }
 
                            }
-                          //  console.log("user--",online_users);
+                           //console.log("user--",online_users);
                            // add notification from calandar for analyst
                            if (!isEmpty(online_users) && save_flag) {
-                              var param = {user_list: online_users, id:params.id, comment:params.comment};
+                              var param = {user_list: online_users, id:params.id, comment:params.comment, companyId:params.company_id, tabName: params.tab_name, imageUrl: params.image_url};
                               if (params.heading) {
                                   param['heading'] = params.heading;
                               }
@@ -982,7 +982,7 @@ var Common = function () {};
                            }
                            // store it for ofline users
                            if (!isEmpty(ofline_users)) {
-                              var param = {user_list: ofline_users, id:params.id, comment:params.comment};
+                              var param = {user_list: ofline_users, id:params.id, comment:params.comment, companyId:params.company_id, tabName: params.tab_name, imageUrl: params.image_url};
                               if (params.heading) {
                                   param['heading'] = params.heading;
                               }
@@ -1008,7 +1008,7 @@ var Common = function () {};
                        } else {
                          //  no user is online
                           if (!isEmpty(params.user_list)) {
-                            var param = {user_list: params.user_list, id:params.id, comment:params.comment};
+                            var param = {user_list: params.user_list, id:params.id, comment:params.comment, companyId:params.company_id, tabName: params.tab_name, imageUrl: params.image_url};
                             if (params.heading) {
                                 param['heading'] = params.heading;
                             }
@@ -1048,7 +1048,7 @@ var Common = function () {};
                               var name = data.firstName;
                               if ((!data.deviceId || !data.fcmId) && param.uid) {
                                   var uid = param.uid.split("@#@");
-				  console.log("-------",uid)
+				  //console.log("-------",uid)
                                   getStore.userDb.updateUser({"type":data.type, "id":data.id, "uid":uid}, function(err){});
                               }
                               var response = {"user_id":user_id, "type": type, "name":name};
@@ -1103,7 +1103,7 @@ var Common = function () {};
                       cb(err,null);
                   } else {
                       try {
-                        console.log("parse",reply);
+                        //console.log("parse",reply);
                         var user = JSON.parse(reply);
 
                           return cb(null, user);
@@ -1150,17 +1150,36 @@ var Common = function () {};
                             for (var i = 0; i <data.length; i++) {
                                   var final_obj = {};
                                   final_obj['nid'] = data[i].nid;
-                                  final_obj['time'] = createCalander(data[i].createdOn, t_zone);
+                                  if (redirect_url && redirect_url=="addtime") {
+                                      final_obj['time'] = createCalander(data[i].createdOn, t_zone);
+                                  }
+                                  final_obj['time'] = data[i].createdOn;
                                   final_obj['notification'] = data[i].notification;
                                   if (data[i].heading) {
                                       final_obj['heading'] = data[i].heading;
                                   } else {
                                       final_obj['heading'] = "Notification";
                                   }
-				  if(redirect_url) {
-					final_obj['redirect_url'] = redirect_url;
-				  }
-				  final_obj['image_url'] = 'http://52.163.227.28:7054/images/bot/icon1.png';
+                        				  if(redirect_url) {
+                        					final_obj['redirect_url'] = redirect_url;
+                        				  }
+                                  if (data[i].image) {
+                                      final_obj['image_url'] = data[i].image;
+                                  } else {
+                                      final_obj['image_url'] = '';
+                                  }
+
+                                  if (data[i].companyId) {
+                                      final_obj['companyId'] = data[i].companyId;
+                                  } else {
+                                      final_obj['companyId'] = "";
+                                  }
+                                  if (data[i].tabName) {
+                                      final_obj['tabName'] = data[i].tabName;
+                                  } else {
+                                      final_obj['tabName'] = "";
+                                  }
+
                                   final_obj['flag'] = data[i].send_flag;
                                   final_data.push(final_obj);
                                   if (last_timestamp <= 0 || last_timestamp > data[i].createdOn) {
@@ -1343,7 +1362,7 @@ var Common = function () {};
                        body: data.notification
                      }
                    };
-		 console.log("payload",payload);
+		 //console.log("payload",payload);
                   // Send a message to the device corresponding to the provided
                   // registration token.
                   firebase.messaging()
@@ -1369,13 +1388,13 @@ var Common = function () {};
              */
              Common.prototype.getOverallFeedback = function(getStore ,param,cb){
                var final_list = [];
-                console.log("ids list", param);
+                //console.log("ids list", param);
                  getStore.queryDb.getOverallFeedback(param,function(err, data){
                      if(err){
                        console.log("erro occured",err);
                        return cb(err, null);
                      } else {
-                       console.log("ids list", data);
+                       //console.log("ids list", data);
                        if (data) {
                          for (var j = 0; j < data.length; j++) {
                                var final_data = {};

@@ -50,6 +50,12 @@ input.company_list {
 .inner-bot-chat h6 {
     font-size: 15px;
 }
+.addrsList td:first-child , .addrsList th:first-child {background: #3D86C6; color:#fff; border-color: #fff;}
+.addrsList td:last-child ,.addrsList th:last-child {background: #D8E7F4; border-color: #fff;}
+.table.addrsList > thead > tr > th {border-bottom: 2px solid #fff;}
+.countryTd {cursor: pointer;}
+.keyfact-table .table tbody tr td.countryTd:hover {color: #d7e6f4}
+
 input.company_list:hover {background: #6EA3D1;}
 input.company_list:active {outline:none;}
 input.company_list:disabled:hover , input.company_list:disabled {background: #6EA3D1!important;}
@@ -1317,6 +1323,26 @@ z-index: 9999; display: none;}
     font-size: 15px;
     z-index: 9;
     position: relative;}
+
+
+/*****Notification list style*******/
+.newsDetails {border-bottom: 1px solid #D6D9DD; font-weight: normal; /*padding: 20px 0 10px 0;*/}    
+.newsDetails h3 {
+    font-size: 16px;
+    color: #1F629F;
+    margin-bottom: 5px;
+    margin-top: 10px;
+}
+.newsDetails p {
+    margin-bottom: 0px;
+    font-size: 13px;
+    font-weight: 400;
+}
+.newsDetails .timing {
+    font-size: 10px;
+    text-align: right;
+    padding-bottom: 5px;
+}    
 
 /*********key people************/
 .keyPeopleContainer {

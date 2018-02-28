@@ -1572,6 +1572,7 @@ function getNotification(){
 * get notification fron server
 */
 socket.on('platform_notifications', function(data) {
+  console.log("platform_notifications", data);
     if (checkObject(data) && checkObject(data.notification_data)) {
         timestamp = data.notification_data.timestamp;
         if (data.flag) {

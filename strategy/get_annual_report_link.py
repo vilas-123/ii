@@ -424,7 +424,7 @@ class GetLink(object):
             os.mkdir("companyPdfs/" + company_id + "_" + "_".join(company.split()) +"/")
 
         if update_flag and link:
-            valid_flag, year_found, report_found = self.validateAnnualReport(company_name, company_url)
+            valid_flag, year_found, report_found = self.validateAnnualReport(company_name, company_url,company_id)
             if not valid_flag:
                 recrawl_flag = True
                 self.source_db["annual_report_links"].remove({"link":link})
@@ -436,20 +436,21 @@ class GetLink(object):
             link_data_dict = self.getData(company ,stripped_comp_name, company_url , company_stripped_url)
             tempr_dict = {}
             try:
-                if company_url:
-                    stripped_url = self.cleanStrippedUrl(company_stripped_url)
-                    for url, details in link_data_dict.items():
-                        print url,"\n", details, "\n"
-                        # check_url = url.split("/")[0]
-                        # if company_stripped_url and " " + self.cleaner(stripped_url) + " " in " " + self.cleaner(check_url) + " ":
-                        tempr_dict[url] = details
-                        print "second time ::  ",url
-                    print "\n\n\nBefore Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
-                    tempr_dict = self.keyWordChecker(tempr_dict, company)
-                elif not company_url:
-                    print "inside name checker"
-                    # tempr_dict = link_data_dict
-                    tempr_dict = self.keyWordChecker(link_data_dict, company)
+                # if company_url:
+                #     stripped_url = self.cleanStrippedUrl(company_stripped_url)
+                #     for url, details in link_data_dict.items():
+                #         print url,"\n", details, "\n"
+                #         # check_url = url.split("/")[0]
+                #         # if company_stripped_url and " " + self.cleaner(stripped_url) + " " in " " + self.cleaner(check_url) + " ":
+                #         tempr_dict[url] = details
+                #         print "second time ::  ",url
+                #     print "\n\n\nBefore Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
+                #     tempr_dict = self.keyWordChecker(tempr_dict, company)
+                # elif not company_url:
+                #     print "inside name checker"
+                #     # tempr_dict = link_data_dict
+                #     tempr_dict = self.keyWordChecker(link_data_dict, company)
+                tempr_dict = self.keyWordChecker(link_data_dict, company)
 
                     # tempr_dict = self.intitialFilterLinks(link_data_dict, company)
 

@@ -69,11 +69,11 @@ class GeographicSender(object):
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-
+        print "Comapny Name passed >>>>", company_name, "*-"*15
         try:
             if not data_dict["platform_redis_data"]:
+                print "In if, got NO data from Redis"
                 crawled_timestamp_dict, geo_json = self.getCrawledTimestamp(geo_json, crawled_timestamp_dict)
-
 
                 if fresh_data_keys:
                     for sk, sd in geo_json.items():
@@ -132,17 +132,23 @@ class GeographicSender(object):
                 self.cache_obj.storeTabData("geographic", company_id, old_geo, replica_geo, crawled_timestamp_dict, old_geo.get("source_link", []))
                 #putting craft data
                 # import pdb; pdb.set_trace()
-                if data_dict.get("crawler_name", "") == "craft" or data_dict.get("craft_data", ""):
+                if data_dict.get("crawler_name", "") == "craft":
                     if data_dict["data"]:
                         self.cache_obj.storeTabData("geographic_craft", company_id, data_dict["data"]["complete_craft_data"], data_dict["data"]["complete_craft_data"], crawled_timestamp_dict, old_geo.get("source_link", []))
-                        print "Special Craft data written in geography craft"
+                        print "Special Craft data written in geography craft from Crawler"
+
+                elif data_dict.get("craft_data", ""):
+                    self.cache_obj.storeTabData("geographic_craft", company_id, data_dict.get("craft_data", {"CountryCodeWiseCount":{}}), data_dict.get("craft_data", {"CountryCodeWiseCount":{}}), crawled_timestamp_dict, old_geo.get("source_link", []))
+                    print "Special Craft data written in geography craft From Mongo"
             else:
+                print "In Else, got data from Redis"
                 source_link = data_dict["platform_redis_data"]["source_link"]
                 old_geo = data_dict["platform_redis_data"]["company_data"]
                 replica_geo = data_dict["platform_redis_data"]["replica"]
                 company_id = data_dict["platform_redis_data"]["company_id"]
 
         except Exception as e:
+            import traceback; print traceback.format_exc()
             print "Exception in geo sender", e
             self.telegramAlert(e)
 

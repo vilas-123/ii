@@ -88,7 +88,7 @@ function resetRadio() {
 }
 
   function renderAddrList(data){
-    //alert('asdfasd');
+    alert('asdfasd');
     var html;    
     if(data){
       for(var row in data) {        
@@ -144,7 +144,8 @@ $(document).ready(function() {
   $(document).on("click", ".countryTd", function(){
     var comp_id = c_id;
     var countryCode = $(this).attr('data-attr');
-    var dataToSend = {'country_code':countryCode, 'company_id': comp_id};
+    var socket_id = socket.id;
+    var dataToSend = {'country_code':countryCode, 'company_id': comp_id, 'sId': socket_id};
     
     console.log('99999999', dataToSend);
     if(comp_id){
@@ -2186,7 +2187,7 @@ function geograph(data){
             }
             if (chart.series[1].data[key]){
 
-               table_html += '<td class="geo-hd countryTd" >'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"><img style="" src="images/bot/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/bot/downvote.png"></i></a></div></td>';
+               table_html += '<td class="geo-hd countryTd" data-attr="'+data[key].code+'">'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"><img style="" src="images/bot/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/bot/downvote.png"></i></a></div></td>';
             }
             i++;
             if (i==4) {

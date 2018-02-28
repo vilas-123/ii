@@ -14,6 +14,19 @@ function heading_processor(key){
        return final_key;
    }
 
+//To show files which are ready to download on clicking download buttons
+function fileReadyToDownload(url){
+  var html = '';
+  if(url){
+    alert(Total_downloadLink);
+    Total_downloadLink = Total_downloadLink+1;
+    $('.download_file_ready_msg').show();
+    html += '<li>Your file is ready to download. Click <a href="'+url+'" class="downloadLink" download>here<!--<i class="fa fa-download"></i>--></a> to Download</li>';
+  }
+  $('#download_FileList').append(html);
+}   
+
+
 
 
      // swot analysis
@@ -148,6 +161,26 @@ $(document).ready(function() {
 //            }
 //     renderAddrList(data);
 
+
+
+ // $(document).on('scroll','.newsContainer', function(){
+ //   console.log("pos===========", $(this).scrollTop());
+ //    if ($(this).scrollTop() == 0) {
+ //        socket.emit("get_notifications", {t_zone:getTimeZone(), limit:limit, offset: offset});
+ //    }
+ // });
+
+
+  $(document).on("click", ".countryTd", function(){
+    var comp_id = getCurrentCompany();
+    var countryCode = $(this).attr('data-attr');
+    var dataToSend = {'country_code':countryCode, 'company_id': comp_id};
+    
+    console.log('99999999', dataToSend);
+    socket.emit('send_addrs_list', dataToSend);
+  });
+
+
   $(document).on("click", ".countryTd", function(){
     var comp_id = c_id;
     var countryCode = $(this).attr('data-attr');
@@ -160,6 +193,31 @@ $(document).ready(function() {
     }
     
   });
+
+
+
+    $(document).on('click', '.close_msg_panel', function(){
+      $('#download_FileList').html('');
+      $('.download_file_ready_msg').hide();
+    });
+
+    // var Total_downloadLink = $('#download_FileList li').length;
+    $(document).on('click', '.downloadLink', function(){
+      $(this).parents('li').remove();
+      alert(Total_downloadLink);
+      Total_downloadLink = Total_downloadLink -1;
+      if(Total_downloadLink < 1){
+        $('.download_file_ready_msg').hide();
+      }      
+    });
+
+
+    $(document).on('click', '.notification_close', function(){
+      $(this).removeClass('notification_close');
+      $('.newsDetails h3').removeClass('blue');
+      $('.newsDetails p').removeClass('blue');
+      $('.newsDetails .timing').removeClass('blue');
+    });
 
 
     $(document).on('click', '.help', function(){
@@ -333,7 +391,7 @@ $(document).on('click','#development_table a.down-btn',function(e){
     });
 
 
- $(document).on('click',".right_sec .close",function() {
+ $(document).on('click',".right_sec .close",function() {      
       $('.right_sec').hide();
       $('.popOverlay').hide();
 

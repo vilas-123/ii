@@ -48,6 +48,16 @@
 </head>
 <body>
 
+  <div class="offline_msg">Bot is offline now!!</div>
+
+  <div class="download_file_ready_msg" style="display:none;">
+    <a href="javascript:void(0)" class="close_msg_panel">x</a>
+    <ul id="download_FileList">
+      <!-- <li>Your file is ready to download. Click <a href="" class="downloadLink" download><i class="fa fa-download"></i></a> to Download</li>
+      <li>Your file is ready to download. Click <a href="" class="downloadLink" download><i class="fa fa-download"></i></a> to Download</li> -->
+    </ul>
+  </div>
+
 
   <!-- geolocation addrs list modal -->
   <div class="modal fade" id="addrs_list" role="dialog">
@@ -211,7 +221,7 @@
           <div class="help" title="Help"></div>
 
            <div class="notification">
-           <div class="notification_no">0</div>
+           <div class="notification_no" id="notification_no">0</div>
            </div>
             <!-- <span>Communication Status</span>
             <span class="status online"></span> -->
@@ -299,6 +309,46 @@
 
 
       <div class="wrapper_graph">
+
+        <div class="newsContainer" id="newsContainer" style="display:none">
+          
+          <!-- <div class="newsDetails">
+            <h3>Google</h3>
+            <p>Hi! I see that you have a meeting coming up at 05:00 PM on 22-February with Google. You can try searching for Google to get more deatils.</p>
+            <div class="timing">Yesterday 4:45 PM</div>
+          </div>
+          
+          <div class="newsDetails">
+            <h3>Google</h3>
+            <p>Hi! I see that you have a meeting coming up at 05:00 PM on 22-February with Google. You can try searching for Google to get more deatils.</p>
+            <div class="timing">Yesterday 4:45 PM</div>
+          </div>
+
+          <div class="newsDetails">
+            <h3>Google</h3>
+            <p>Hi! I see that you have a meeting coming up at 05:00 PM on 22-February with Google. You can try searching for Google to get more deatils.</p>
+            <div class="timing">Yesterday 4:45 PM</div>
+          </div>
+
+          <div class="newsDetails">
+            <h3>Google</h3>
+            <p>Hi! I see that you have a meeting coming up at 05:00 PM on 22-February with Google. You can try searching for Google to get more deatils.</p>
+            <div class="timing">Yesterday 4:45 PM</div>
+          </div>
+
+          <div class="newsDetails">
+            <h3>Google</h3>
+            <p>Hi! I see that you have a meeting coming up at 05:00 PM on 22-February with Google. You can try searching for Google to get more deatils.</p>
+            <div class="timing">Yesterday 4:45 PM</div>
+          </div>
+
+          <div class="newsDetails">
+            <h3>Google</h3>
+            <p>Hi! I see that you have a meeting coming up at 05:00 PM on 22-February with Google. You can try searching for Google to get more deatils.</p>
+            <div class="timing">Yesterday 4:45 PM</div>
+          </div> -->
+
+        </div>
 
 
         <div class="help_content" id="helping_content" style="display:none; clear:both;">

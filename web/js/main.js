@@ -1557,6 +1557,7 @@ function getNotification(){
 * get notification fron server
 */
 socket.on('platform_notifications', function(data) {
+  console.log("platform_notifications", data);
     if (checkObject(data) && checkObject(data.notification_data)) {
         timestamp = data.notification_data.timestamp;
         if (data.flag) {
@@ -1678,6 +1679,17 @@ socket.on('tata_company_overview_crisil', function(data) {
                   localStorage.setItem('financial_results',JSON.stringify(data));
 
                   tableForFinanceMoney(data.financial_results_table);
+
+
+        }
+
+         if (checkObject(data.financial_analysis_table)) {
+                  flag_source = true;
+                  activateAcordian("financial_analysis");
+                  $("#financial_analysis_list").html("");
+                  localStorage.setItem('financial_analysis',JSON.stringify(data));
+
+                  tableForFinanceMoney(data.financial_analysis_table);
 
 
         }

@@ -1185,7 +1185,7 @@ socket.on("connected", function(data) {
             var offset = data.offset ? data.offset : 0;
             var limit = data.limit ;
             // send notification if any to conected user
-            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,false, function(err, ndata){
+            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,false, '',function(err, ndata){
                 if (err) {
                     console.log("error in get notification", err);
                 } else{
@@ -1696,6 +1696,9 @@ socket.on("connected", function(data) {
             // get timezone of user for newsletter
             if (data.time_zone) {
                 query_obj["time_zone"] = data.time_zone;
+            }
+            if (socket.request.session.type) {
+                query_obj["user_type"] = socket.request.session.type;
             }
 
             console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
@@ -2469,7 +2472,7 @@ socket.on("connected", function(data) {
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-            setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+         ///   setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 
@@ -2484,7 +2487,7 @@ socket.on("connected", function(data) {
 
 
   socket.on("device_readreceipt", function(data) {
-    // console.log('socket.io device connect',data.nid);
+     console.log('read receipt',data.nid);
       // common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,data){
       //     if (err) {
       //         console.log("error in device socket store");

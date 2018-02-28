@@ -159,7 +159,10 @@ class TcsCalendar(object):
                             if isinstance(company_details,dict) : company_id = company_details.get("id","")
                             else : company_id=""
                             if domain_name : image_url =  self.logo_crawler.image_link(domain_name)
-                            corrected_dict = {"name" : attendee_dict["emailAddress"]["name"], "email" : attendee_dict["emailAddress"]["address"], "company_name" : company_name, "city" : city, "country" : country,"company_id":company_id,"company_details":company_details,"domain_name":domain_name,"company_details_flag":company_details_flag,'crawled_timestamp':crawled_timestamp,"image_url":self.server_path+image_url,"created":created}
+                            if image_url:
+                                # image_url = self.server_path + image_url
+                                image_url = image_url.split('/')[1]
+                            corrected_dict = {"name" : attendee_dict["emailAddress"]["name"], "email" : attendee_dict["emailAddress"]["address"], "company_name" : company_name, "city" : city, "country" : country,"company_id":company_id,"company_details":company_details,"domain_name":domain_name,"company_details_flag":company_details_flag,'crawled_timestamp':crawled_timestamp,"image_url":image_url,"created":created}
                             if corrected_dict:
                                 corrected_dict["old_timezone"] = di["start"]["timeZone"]
                                 corrected_dict["id"] = di["id"]

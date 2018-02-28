@@ -20,7 +20,8 @@ $.ajax({
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
-serverUrl = "http://52.163.227.28:8054";
+// serverUrl = "http://52.163.227.28:8054";
+serverUrl = "http://localhost:8054";
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
 console.log("-----------------------",serverUrl);
@@ -332,6 +333,20 @@ function tableForFinanceMoney(data)
   }
 }
 
+
+function tableForFinanceAnalysis(data)
+{
+   var html = "";
+  if (checkObject(data)) {
+    html += '<div class="table-responsive">';
+    html += '<table class="table table-striped" id="finance_results_table">';
+    html += '</table>';
+    html+= '</div>';
+    $('#financial_analysis_list').append(html)
+    var html = createTable(data, "financial_analysis" , 0);
+    $('#finance_results_table').append(html);
+  }
+}
 
 
 function tableForFinance(data){
@@ -1678,6 +1693,17 @@ socket.on('tata_company_overview_crisil', function(data) {
                   localStorage.setItem('financial_results',JSON.stringify(data));
 
                   tableForFinanceMoney(data.financial_results_table);
+
+
+        }
+
+         if (checkObject(data.financial_analysis_table)) {
+                  //flag_source = true;
+                  activateAcordian("financial_analysis");
+                  $("#financial_analysis_list").html("");
+                  localStorage.setItem('financial_analysis',JSON.stringify(data));
+
+                  tableForFinanceAnalysis(data.financial_analysis_table);
 
 
         }

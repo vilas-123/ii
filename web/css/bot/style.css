@@ -1318,6 +1318,26 @@ z-index: 9999; display: none;}
     z-index: 9;
     position: relative;}
 
+
+/*****Notification list style*******/
+.newsDetails {border-bottom: 1px solid #D6D9DD; font-weight: normal; /*padding: 20px 0 10px 0;*/}    
+.newsDetails h3 {
+    font-size: 16px;
+    color: #1F629F;
+    margin-bottom: 5px;
+    margin-top: 10px;
+}
+.newsDetails p {
+    margin-bottom: 0px;
+    font-size: 13px;
+    font-weight: 400;
+}
+.newsDetails .timing {
+    font-size: 10px;
+    text-align: right;
+    padding-bottom: 5px;
+}    
+
 /*********key people************/
 .keyPeopleContainer {
   width: 100%;

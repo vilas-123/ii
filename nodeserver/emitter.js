@@ -445,7 +445,7 @@ io.sockets.on("connection", function(socket) {
                 for(var row in udata){
                   // if company_id present in notification
                   var c_id = '';
-                  user_list.push(user.id);
+                  user_list.push(udata[row].id);
                   if(data[udata[row].emailId][0].company_id){
                     c_id = data[udata[row].emailId][0].company_id;
                   }

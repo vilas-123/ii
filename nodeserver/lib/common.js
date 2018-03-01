@@ -1137,6 +1137,9 @@ var Common = function () {};
                  params['limit'] = limit;
                  params['offset'] = offset;
                }
+               if (redirect_url) {
+                 params['redirect_url'] = redirect_url;
+               }
                var final_data = [];
                var last_timestamp = 0;
               //  console.log("____",params);
@@ -1152,8 +1155,10 @@ var Common = function () {};
                                   final_obj['nid'] = data[i].nid;
                                   if (redirect_url && redirect_url=="addtime") {
                                       final_obj['time'] = createCalander(data[i].createdOn, t_zone);
+                                  } else {
+                                      final_obj['time'] = data[i].createdOn;
                                   }
-                                  final_obj['time'] = data[i].createdOn;
+
                                   final_obj['notification'] = data[i].notification;
                                   if (data[i].heading) {
                                       final_obj['heading'] = data[i].heading;
@@ -1188,10 +1193,10 @@ var Common = function () {};
                               }
 
                             // console.log("all_chat",final_data,last_timestamp);
-                            cb(null,{"data":final_data,"timestamp":last_timestamp});
+                            return cb(null,{"data":final_data,"timestamp":last_timestamp});
 
                       } else {
-                        cb(null,{});
+                        return cb(null,{});
                       }
 
                     }

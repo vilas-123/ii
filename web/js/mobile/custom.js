@@ -24,7 +24,7 @@ function fileReadyToDownload(url){
     html += '<li>Your file is ready to download. Click <a href="'+url+'" class="downloadLink" download>here<!--<i class="fa fa-download"></i>--></a> to Download</li>';
   }
   $('#download_FileList').append(html);
-}   
+}
 
 
 
@@ -88,18 +88,18 @@ function fileReadyToDownload(url){
 
   function renderAddrList(data){
     //alert('asdfasd');
-    var html;    
+    var html;
     if(data){
-      for(var row in data) {        
+      for(var row in data) {
         html += '<tr>';
         html += '<td>'+row+'</td>';
         html += '<td>'+data[row];+'</td>';
         html += '</tr>';
     }
-    $('#addrs_list').modal('show'); 
+    $('#addrs_list').modal('show');
     $('#city_adrr_list').html(html);
     }
-    return false;    
+    return false;
   }
 
 
@@ -143,19 +143,19 @@ $(document).ready(function() {
     // });
 
 // var data = {
-//                "edinburgh" : [ 
+//                "edinburgh" : [
 //                    "9-10 St Andrew Square, Edinburgh, EH2 2AF, Scotland, United Kingdom"
 //                ],
-//                "belfast" : [ 
+//                "belfast" : [
 //                    "Cromac St, Belfast, Northern Ireland, United Kingdom"
 //                ],
-//                "manchester airport" : [ 
+//                "manchester airport" : [
 //                    "Kingsley Hall 20 Bailey Ln, Manchester Airport, M90 4AN, England, United Kingdom"
 //                ],
-//                "greater london" : [ 
+//                "greater london" : [
 //                    "30 Fenchurch St, Greater London, EC3M 3AD, England, United Kingdom"
 //                ],
-//                "tyne and wear" : [ 
+//                "tyne and wear" : [
 //                    "15A Cobalt Business Park 1 Quick Silver Way, Tyne and Wear, NE27 0QQ, England, United Kingdom"
 //                ]
 //            }
@@ -163,20 +163,15 @@ $(document).ready(function() {
 
 
 
- // $(document).on('scroll','.newsContainer', function(){
- //   console.log("pos===========", $(this).scrollTop());
- //    if ($(this).scrollTop() == 0) {
- //        socket.emit("get_notifications", {t_zone:getTimeZone(), limit:limit, offset: offset});
- //    }
- // });
+ 
 
 
   $(document).on("click", ".countryTd", function(){
     var comp_id = getCurrentCompany();
     var countryCode = $(this).attr('data-attr');
     var dataToSend = {'country_code':countryCode, 'company_id': comp_id};
-    
-    console.log('99999999', dataToSend);
+
+    // console.log('99999999', dataToSend);
     socket.emit('send_addrs_list', dataToSend);
   });
 
@@ -186,12 +181,12 @@ $(document).ready(function() {
     var countryCode = $(this).attr('data-attr');
     var socket_id = socket.id;
     var dataToSend = {'country_code':countryCode, 'company_id': comp_id, 'sId': socket_id};
-    
-    console.log('99999999', dataToSend);
+
+    // console.log('99999999', dataToSend);
     if(comp_id){
       socket.emit('send_addrs_list', dataToSend);
     }
-    
+
   });
 
 
@@ -208,7 +203,7 @@ $(document).ready(function() {
       Total_downloadLink = Total_downloadLink -1;
       if(Total_downloadLink < 1){
         $('.download_file_ready_msg').hide();
-      }      
+      }
     });
 
 
@@ -229,7 +224,7 @@ $(document).ready(function() {
     });
 
 
-    $.getJSON("../config.json", function(data){      
+    $.getJSON("../config.json", function(data){
       productionServer = data.production_server;
       //alert(productionServer);
 
@@ -238,16 +233,16 @@ $(document).ready(function() {
         $('.comp_logo').html('<img src="images/bot/logo.png">');
         $('.beta').show();
         $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
-        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');        
+        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
       }
       else if(productionServer == 0){
         $('title').text("Insights");
         $('.comp_logo').html('Insights');
         $('.beta').hide();
         $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon0.png)  center 2px no-repeat');
-        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');        
+        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');
       }
-      
+
     });
  //bot city radio buttons
                 $(document).on('change','.radio-option', function(){
@@ -297,7 +292,7 @@ $(document).ready(function() {
                      resetRadio();
                   }
 
-                });	    
+                });
 
 
   // replace cloud images respective to time(on day/night)
@@ -391,7 +386,7 @@ $(document).on('click','#development_table a.down-btn',function(e){
     });
 
 
- $(document).on('click',".right_sec .close",function() {      
+ $(document).on('click',".right_sec .close",function() {
       $('.right_sec').hide();
       $('.popOverlay').hide();
 
@@ -509,7 +504,7 @@ $(document).on('click','.like-btn1 a',function(e){
         overallFeedback_val = $('#overall_feedback_text').val();
         $('#overall_feedback_text').val("");
         var data = {"feedback" : overallFeedback_val, "channel" : "bot"}
-        
+
         if (overallFeedback_val) {
                     socket.emit('set_ovarall_feedback',data);
                     $('.alert-success2').fadeIn("slow");
@@ -518,7 +513,7 @@ $(document).on('click','.like-btn1 a',function(e){
                       $('#overall_feedbackModal').modal('toggle');
                     }, 1500);
                     console.log("++++____",data);
-                }        
+                }
       });
 
        $(document).on('click', '.close', function(){

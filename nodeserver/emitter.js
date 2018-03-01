@@ -531,7 +531,7 @@ io.sockets.on("connection", function(socket) {
                                       }
                                       // update notifications pushed to devices to avoid resend
                                       if (user_list) {
-                                        getStore.logDb.updateNotificationforUser({flag:'D',user_list},function(err, data){
+                                        getStore.logDb.updateNotificationforUser({flag:'D',user_list, nid:0},function(err, data){
                                            if (err) {
                                                console.log("error in read reciept");
                                            } else {

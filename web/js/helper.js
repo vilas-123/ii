@@ -1,3 +1,8 @@
+
+var not_offset = 0;
+var not_limit = 0;
+var scroll_flag = false;
+
   function getTimeLocalFormat(time) {
     var a = moment.unix(time).tz(getTimeZone()).calendar(null,{
       sameDay: 'LT',
@@ -57,12 +62,13 @@
 
             if(data[row].flag == 'N'){
                   latestCount += 1;
+                  html += '<div class="newsDetails" style="cursor:pointer;" data-nid="'+data[row].nid+'" data-cid="'+data[row].companyId+'" data-tab="'+data[row].tabName+'">';
 
                   if(data[row].heading){
                         html += '<h3 class="blue_color">'+data[row].heading+'</h3>';
                   }
                   if(data[row].notification){
-                    html += '<p class="newsDetails blue_color">'+data[row].notification+'</p>';
+                    html += '<p class=" blue_color">'+data[row].notification+'</p>';
                   }
                   if(data[row].time){
                     var time_converted = getTimeLocalFormat(data[row].time);
@@ -72,11 +78,13 @@
                     html += '<div class="timing blue_color">'+getCurrentTime()+'</div>';
                   }
             }else{
+              html += '<div class="newsDetails" style="cursor:default;">';
+
                   if(data[row].heading){
                   html += '<h3>'+data[row].heading+'</h3>';
                   }
                   if(data[row].notification){
-                        html += '<p class="newsDetails">'+data[row].notification+'</p>';
+                        html += '<p class="">'+data[row].notification+'</p>';
                   }
                   if(data[row].time){
                     var time_converted = getTimeLocalFormat(data[row].time);
@@ -86,6 +94,7 @@
                     html += '<div class="timing">'+getCurrentTime()+'</div>';
                   }
             }
+            html += "</div>";
 
       }
       return {html : html , count: latestCount};
@@ -124,37 +133,7 @@
 
 
 
-      //Opening closing news container scritp
-      var count_i = 0;
-      $('#news_notification').on('click', function(){
-            if(count_i==0){
-                  $('#newsContainer').show();
-                  $('.newNotification').hide();
-                  count_i=1;
-            }else if(count_i==1){
-                  $('#newsContainer').hide();
-                  $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
-                  $('#notification_no').text('0');
-                  count_i=0;
-            }
 
-            });
-
-      //$(window).on('click', function(){
-      //      $('#newsContainer').hide();
-      //});
-
-      $('.notification_close').on('click' , function(){
-                  $('#newsContainer').hide();
-                  $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
-                  $('#notification_no').text('0');
-                  count_i=0;
-      });
-
-      $('#newsContainer , #news_notification').on('click',function(event){
-          //event.stopPropagation();
-
-      });
       listenForScrollEvent($(".newsContainer"));
 
     }
@@ -183,11 +162,70 @@ $(document).ready(function(){
  $("body").on("custom-scroll", ".newsContainer", function(){
     if (($(this).scrollTop() + $(this).prop('clientHeight')) == $(this).prop('scrollHeight')) {
 
-        getNotification();
+      if (scroll_flag) {
+          getNotification();
+          scroll_flag = false;
+      }
     }
 })
 
+//Opening closing news container scritp
+var count_i = 0;
+$('#news_notification').on('click', function(){
 
+  if ($('.newsDetails').find("*").length > 0) {
+      if(count_i==0){
+            $('#newsContainer').show();
+            $('.newNotification').hide();
+            count_i=1;
+      }else if(count_i==1){
+            $('#newsContainer').hide();
+            $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
+            $('#notification_no').text('0');
+            count_i=0;
+      }
+  }
+  });
+
+
+//$(window).on('click', function(){
+//      $('#newsContainer').hide();
+//});
+
+$(document).on('click','.notification_close', function(){
+
+            $('#newsContainer').hide();
+            // $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
+            // $('#notification_no').text('0');
+            count_i=0;
+});
+
+$('#newsContainer , #news_notification').on('click',function(event){
+    //event.stopPropagation();
+
+});
+
+// event for notification click
+$(document).on('click','.newsDetails',function(){
+  $(this).find("*").removeClass("blue_color");
+  $(this).css("cursor", "default");
+  var old_cnt = parseInt($('#notification_no').html());
+  if (old_cnt && old_cnt > 0) {
+      $('#notification_no').html(old_cnt - 1);
+  }
+  $('#newsContainer').hide();
+
+  var nid = $(this).attr("data-nid") ? $(this).attr("data-nid") : "";
+  var cid = $(this).attr("data-cid") ? $(this).attr("data-cid") : "";
+  var tab = $(this).attr("data-tab") ? $(this).attr("data-tab") : "";
+
+  if (nid && cid && tab) {
+     var param = {"nid": nid};
+     socket.emit("web_notification_readreceipt",param);
+     var timezone = getTimeZone();
+     //socket.emit('initial_msg_send', {token: "" , timestamp : 123456 , initial_flag : 0, timezone:timezone, company_id : cid, tab_name : tab});
+  }
+});
 
 
 

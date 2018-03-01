@@ -20,7 +20,7 @@ $.ajax({
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
-serverUrl = "http://52.163.227.28:8054";
+// serverUrl = "http://52.163.227.28:8054";
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
 console.log("-----------------------",serverUrl);
@@ -1559,6 +1559,7 @@ function getNotification(){
 socket.on('platform_notifications', function(data) {
   console.log("platform_notifications", data);
     if (checkObject(data) && checkObject(data.notification_data)) {
+      scroll_flag = true;
         timestamp = data.notification_data.timestamp;
         if (data.flag) {
             newsNotification(data.notification_data.data, 0);

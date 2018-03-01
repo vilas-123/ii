@@ -824,18 +824,18 @@ console.log(sql);
 
         },
         getNotificationforUser: function(params_data, cb){
-          if (params_data.limit) {
-              var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notification_userDB.send_flag    FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND notification_userDB.send_flag = \'N\' OR \'D\'  ORDER BY notificationDB.createdOn DESC  LIMIT ?  OFFSET ?';
+          if (params_data.limit && !params_data.redirect_url) {
+              var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag    FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\')  ORDER BY notificationDB.createdOn DESC  LIMIT ?  OFFSET ?';
 
               var params = [
                 params_data.user_id,
                 params_data.limit,
                 params_data.offset,
               ];
-
+              console.log("here in condition in notification22222",params_data);
           } else {
-            // console.log("here in condition in notification",params_data);
-            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\' OR \'D\'';
+            console.log("here in condition in notification",params_data);
+            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\') AND notificationDB.companyId is NULL';
 
             var params = [
                   params_data.user_id,
@@ -875,19 +875,33 @@ console.log(sql);
               //
               //   }
             }
-            cb(null, data);
+            return cb(null, data);
 
         });
         },
+
         updateNotificationforUser: function(params, cb){
-          var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?)';
-                var params = [
-                  "notification_userDB",
-                  "send_flag",
-                  params.flag,
-                  "userId",
-                  params.uids,
-                ];
+          if (params.nid) { // if only on notification need to be mark as read
+            var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?) AND notificationId = ?';
+                  var params = [
+                    "notification_userDB",
+                    "send_flag",
+                    params.flag,
+                    "userId",
+                    params.uids,
+                    params.nid
+                  ];
+          } else { // for all notification for user marked as read
+            var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?)';
+                  var params = [
+                    "notification_userDB",
+                    "send_flag",
+                    params.flag,
+                    "userId",
+                    params.uids,
+                  ];
+          }
+
               getResult(sql, params,0, cb);
 
         },

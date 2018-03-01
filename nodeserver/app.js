@@ -1183,39 +1183,69 @@ socket.on("connected", function(data) {
           if (socket.request.session.user_id) {
             var t_zone = data.t_zone;
             var offset = data.offset ? data.offset : 0;
-            var limit = data.limit ;
-            // send notification if any to conected user
-            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,false, 'addtime',function(err, ndata){
+            var limit = data.limit ? data.limit : 10;
+            if (socket.request.session.type == 'normal') {
+              // only for notification sent by admin i.e msgs
+              common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,false, 'addtime',function(err, andata){
                 if (err) {
                     console.log("error in get notification", err);
                 } else{
+                  // console.log("here re not1111111111111", socket.request.session.user_id, andata);
+                    if (!common.isEmpty(andata)) {
+                      if (!common.isEmpty(andata.data)) {
+
+                            var send_data = {"notification_data":andata.data, "type":"bot", user_id:socket.request.session.user_id }
+                            emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+
+                          for (var i = 0; i < andata.data.length; i++) {
+                            getStore.logDb.updateNotificationforUser({flag:'Y',uids:[socket.request.session.user_id],nid:andata.data[i].nid },function(err, data){
+                               if (err) {
+                                   console.log("error in read reciept");
+                               } else {
+
+                               }
+                            });
+                          }
+
+                    }
+                }
+              }
+              });
+            }
+            // send notification if any to conected user
+            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,false, '',function(err, ndata){
+                if (err) {
+                    console.log("error in get notification", err);
+                } else{
+                    // console.log("here re not",  ndata,socket.request.session.user_id);
                     if (!common.isEmpty(ndata)) {
                       if (!common.isEmpty(ndata.data)) {
                           console.log("called here");
 
-                          for (var i = 0; i < ndata.data.length; i++) {
+                          // for (var i = 0; i < ndata.data.length; i++) {
+                            // var flag = false;
+                            // if (i==0) {
+                            //     flag = false;
+                            // } else {
+                            //     flag = true;
+                            // }
                             if (socket.request.session.type == 'normal') {
-                              if (!ndata.data[i].companyId) {
-                                var send_data = {"notification_data":[ndata.data[i]], "type":"bot", user_id:socket.request.session.user_id }
-                                emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
-                              } else {
+                              // if (!ndata.data[i].companyId) {
+                              //   // var send_data = {"notification_data":[ndata.data[i]], "type":"bot", user_id:socket.request.session.user_id }
+                              //   // emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+                              // } else {
                                   // add list event on bot page
-                                  //var send_data = {"notification_data":ndata.data, "type":"bot", user_id:socket.request.session.user_id }
-                                  //emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
-                              }
+                                  var send_data = {"notification_data":{"data":ndata.data},user_id:socket.request.session.user_id, flag:false }
+                                  emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "bot_notifications");
+                              // }
 
                               // if device id exists
                               if (socket.request.session.fcmId) {
                                   //common.sendAndroidNotification(socket.request.session.fcmId, ndata.data);
                               }
                             } else {
-                              var flag = false;
-                              if (i==0) {
-                                  flag = false;
-                              } else {
-                                  flag = true;
-                              }
-                              var send_data = {"notification_data":{"data":[ndata.data[i]]}, user_id:socket.request.session.user_id, flag:flag }
+
+                              var send_data = {"notification_data":{"data":ndata.data}, user_id:socket.request.session.user_id, flag:false }
                               emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "platform_notifications");
                               // if device id exists
                               if (socket.request.session.deviceId) {
@@ -1223,25 +1253,26 @@ socket.on("connected", function(data) {
                                   // send only new notifications
 
 
-                                          if (ndata.data[i].flag == "N") {
-                                              device_data.push(ndata.data[i]);
-
-                                            }
+                                          // if (ndata.data[i].flag == "N") {
+                                          //     device_data.push(ndata.data[i]);
+                                          //
+                                          //   }
 
                                   //emitToDevice(socket.request.session.deviceId, {"notification_data":device_data}, "device_notifications");
                               }
 
 
                             }
-                        }
-
-                        getStore.logDb.updateNotificationforUser({flag:'Y',uids:[socket.request.session.user_id]},function(err, data){
+                        // }
+                        for (var i = 0; i < ndata.data.length; i++) {
+                        getStore.logDb.updateNotificationforUser({flag:'D',uids:[socket.request.session.user_id], nid:ndata.data[i].nid},function(err, data){
                            if (err) {
                                console.log("error in read reciept");
                            } else {
 
                            }
                         });
+                      }
 
                     }
                 }
@@ -2512,7 +2543,7 @@ socket.on("connected", function(data) {
   socket.on("web_notification_readreceipt", function(data) {
       var user_id = socket.request.session.user_id;
       if (data.nid && user_id) {
-        getStore.logDb.updateNotificationforUser({flag:'Y',uids:[user_id]},function(err, data){
+        getStore.logDb.updateNotificationforUser({flag:'Y',uids:[user_id], nid:data.nid},function(err, data){
            if (err) {
                console.log("error in read reciept");
            } else {
@@ -2533,7 +2564,7 @@ socket.on("connected", function(data) {
                if (!common.isEmpty(udata)) {
                    for (var i = 0; i < udata.length; i++) {
                         var id = udata[i].id;
-                        getStore.logDb.updateNotificationforUser({flag:'Y',uids:[id]},function(err, data){
+                        getStore.logDb.updateNotificationforUser({flag:'Y',uids:[id], nid:data.nid},function(err, data){
                            if (err) {
                                console.log("error in read reciept");
                            } else {

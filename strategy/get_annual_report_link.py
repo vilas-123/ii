@@ -294,10 +294,10 @@ class GetLink(object):
             prev_year = last_year - 1
             keywords_to_check = {"comp_name":company_name,"company_url": company_url,"annual_report":["annual report", "annual financial report", "yearly report", "yearly summary", "yearly financial report", "financial report", "annual summary", "summary report", "financial summary", "summary", "white paper"],
             "year":[str(current_year), str(last_year), str(prev_year)], "not_half_yearly":["semi annual report", "half year financial report", "half year financial statement"]}
-            pdf_path = "companyPdfs/" + company_id + "_" + company_name +"/"+ company_name+ "_annualreport.pdf"
-            if not os.path.exists("companyPdfs/" + company_id + "_" + company_name +"/"):
-                os.mkdir("companyPdfs/" + company_id + "_" + company_name +"/")
-            txt_path = "companyPdfs/" + company_id + "_" + company_name +"/" + company_name + "_annualreport.txt"
+            pdf_path = "companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf"
+            if not os.path.exists("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"):
+                os.mkdir("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/")
+            txt_path = "companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/" + "_".join(company_name.split()) + "_annualreport.txt"
 
             if os.path.exists(pdf_path):
                 subprocess.call(['pdftotext', '-f', '1', '-l', '50', pdf_path, txt_path])
@@ -330,7 +330,7 @@ class GetLink(object):
         try:
             valid_flag = False
             report_words = ["annual report", "annual financial report", "yearly report", "yearly summary", "yearly financial report", "financial report", "annual summary", "summary report", "financial summary", "summary", "white paper"]
-            txt_path = "companyPdfs/" + company_id + "_" + company_name +"/" + company_name + "_annualreport.txt"
+            txt_path = "companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/" + "_".join(company_name.split()) + "_annualreport.txt"
             generic_words = ["global", "international", "worldwide"]
             company_name = company_name.split()
             company_name = [each for each in company_name if each not in generic_words]
@@ -354,8 +354,8 @@ class GetLink(object):
         try:
             if not os.path.exists("companyPdfs"):
                 os.mkdir("companyPdfs")
-            if not os.path.exists("companyPdfs/" + company_id + "_" + company_name +"/"):
-                os.mkdir("companyPdfs/" + company_id + "_" + company_name +"/")
+            if not os.path.exists("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"):
+                os.mkdir("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/")
             # link = links.keys()
             download_flag = False
             download_failed_retry = False
@@ -370,10 +370,10 @@ class GetLink(object):
 
                 print "link---->   ", each, "\n status code: ", report.status_code
                 if report.status_code == 200:
-                    path = "companyPdfs/" + company_id + "_" + company_name +"/"+ company_name+ "_annualreport.pdf"
+                    path = "companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf"
 
                     try:
-                        with open("companyPdfs/" + company_id + "_" + company_name +"/"+ company_name+ "_annualreport.pdf", 'wb') as fr:
+                        with open("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf", 'wb') as fr:
                             fr.write(report.content)
                     except Exception as e:
                         print e
@@ -414,14 +414,14 @@ class GetLink(object):
         update_flag = False
         download_flag = False
         recrawl_flag = False
-        filepath = "companyPdfs/" + company_id + "_" + company +"/"+ company+ "_annualreport.pdf"
+        filepath = "companyPdfs/" + company_id + "_" + "_".join(company.split()) +"/"+ "_".join(company.split())+ "_annualreport.pdf"
         pdf_path = ""
         if os.path.exists(filepath):
         # if os.path.exists("companyPdfs/" +company + "_annualreport.pdf"):
             download_flag = True
             link, pdf_path, update_flag = self.getPdfLinks(filepath)
-        if not os.path.exists("companyPdfs/" + company_id + "_" + company +"/"):
-            os.mkdir("companyPdfs/" + company_id + "_" + company +"/")
+        if not os.path.exists("companyPdfs/" + company_id + "_" + "_".join(company.split()) +"/"):
+            os.mkdir("companyPdfs/" + company_id + "_" + "_".join(company.split()) +"/")
 
         if update_flag and link:
             valid_flag, year_found, report_found = self.validateAnnualReport(company_name, company_url,company_id)

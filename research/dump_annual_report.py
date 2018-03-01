@@ -28,10 +28,6 @@ class DumpAnnualReport(object):
                 os.mkdir(op_dir_path + "/" + create_dir)
             op_dir_path = op_dir_path + "/" + create_dir + "/"
             #print "op_dir_path ======"
-            #print op_dir_path
-            #raw_input()
-            #import pdb
-            #pdb.set_trace()
             #shutil.copyfile(input_file_path, op_dir_path + "/")
             #os.chdir(op_dir_path)
             if not already_present:

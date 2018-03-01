@@ -34,7 +34,7 @@ class ResearchTabReceiver(object):
             "research_finance_sender" : ["moneycontrol_finance", "smc_finance", "annualreport_finance"],
             "research_expansion_sender" : ["annualreport_expansion"],
             "research_technology_sender" : ["annualreport_technology"],
-            "research_financial_analysis_sender" : ["research_financial_analysis_collector", "research_financial_analysis_ar_crawler"]
+            "research_financial_analysis_sender" : ["research_financial_analysis_collector"] #, "research_financial_analysis_ar_crawler"]
             }
         self.redis_data_list = ["research_product", "research_locations", "research_shareholding", "research_finance", "research_expansion","research_technology", "research_financial_analysis"]
 
@@ -116,18 +116,18 @@ class ResearchTabReceiver(object):
                         elif each_sources_splitted_name == "moneycontrol" and not finance_analyser_flag:
                             self.gm_client.submit_job("money_control_worker", json.dumps(data_dict_crawler), background= True)
                             print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
-                        if each_sources_splitted_name == "annualreport" and not finance_analyser_flag:
-                            self.gm_client.submit_job("research_annual_report_crawler", json.dumps(data_dict_crawler), background= True)
-                        # finance_analyser_flag = True
+                        # if each_sources_splitted_name == "annualreport" and not finance_analyser_flag:
+                        #     self.gm_client.submit_job("research_annual_report_crawler", json.dumps(data_dict_crawler), background= True)
+                        finance_analyser_flag = True
                         if each_sources in ["yahoo", "kable", "craft"] and call_research_financial_analysis_collector and finance_analyser_flag:
                             print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
                             call_research_financial_analysis_collector = False
                             self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_collector"]), json.dumps(data_dict_crawler), background= True)
                             finance_analyser_flag = False
 
-                            print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
-                        elif each_sources == "finance" and not finance_analyser_flag:
-                            self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_ar_crawler"]), json.dumps(data_dict_crawler), background= True)
+                        #     print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
+                        # elif each_sources == "finance" and not finance_analyser_flag:
+                        #     self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_ar_crawler"]), json.dumps(data_dict_crawler), background= True)
 
 
             ############ Need to call all different senders
@@ -178,4 +178,5 @@ class ResearchTabReceiver(object):
         return ({})
 
 if __name__ == '__main__':
+    print "inside research receiver"
     ResearchTabReceiver().gm_worker.work()

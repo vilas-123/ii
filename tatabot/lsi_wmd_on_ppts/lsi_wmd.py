@@ -32,6 +32,8 @@ class Model(object):
     def __init__(self):
         with open("./tatabot/worker_name.config","r") as config_file:
             self.worker_name_config = json.load(config_file)
+        with open("./common/worker_name.config","r") as config_file:
+            self.worker_name = json.load(config_file)
         self.first_init = 0
         self.wnl = WordNetLemmatizer()
         self.min_sent_size = 2
@@ -575,10 +577,11 @@ class LsiWmd(Helper, Model):
         if data["channel"] not in ["product"] : data["channel"] = "sharepoint"
         channel = data["source_caller"]
         print "CALLED BY ..... ",channel
-        # import pdb;pdb.set_trace()
         try:
             if not comp_flag:
-                data["response_text"] = self.respProdBOT(sharepoint_result,data)
+                if "response" in data : del data["response"]
+                data["source_name"] = "product_sharepoint"
+                data.setdefault("response",{}.fromkeys(["chat_panel","panel","prefix"],""))["chat_panel"] = self.respProdBOT(sharepoint_result,data) 
             elif channel in ["sfb_online"]:
                 data["response_text"] = self.responseSFB(sharepoint_result)
             elif channel in ["ui"]:
@@ -591,6 +594,10 @@ class LsiWmd(Helper, Model):
         print "==================================================================================="
         print data["response_text"]
         print "==================================================================================="
+        
+        if channel in ["product"]:
+            print "DATA SENT TO PRODUCT ACCUMULATOR"
+            self.gm_client.submit_job(str(self.worker_name["product_accumulator"]), json.dumps(data), background = True)
         
         if channel in ["sfb_online","SFB"]:
             print "DATA SENT TO DECIDER"

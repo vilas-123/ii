@@ -2585,7 +2585,6 @@ socket.on("connected", function(data) {
        });
      }
 
->>>>>>> 0bc53aa4399d05e6d1d2c229f4c695984d6d7a7c
 
   });
 
@@ -2681,7 +2680,7 @@ var comp_id = comp[Math.floor(Math.random()*comp.length)];
         final_obj['image_url'] = item;
 	final_obj['redirect_url'] = 'http://52.163.227.28:7054/device?guid='+id+'&companyId='+comp_id+'&tabName=overview'; final_list.push(final_obj);
       }
-   //console.log("yyyyyyyy", final_list);	
+   //console.log("yyyyyyyy", final_list);
   emitToDevice(id, {"notification_data":final_list}, "device_notifications");
 }
 

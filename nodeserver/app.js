@@ -633,6 +633,10 @@ app.post('/auth/openid/return',
                         res.redirect("/notaccess");
                     }
               }
+	        var urlParms = '';
+          if (req.session.companyId && req.session.tabName) {
+              urlParms = '?companyId='+encodeURIComponent(req.session.companyId)+'&tabName='+encodeURIComponent(req.session.tabName);
+          }
               // console.log("session", req.session);
               findByOid(oid,function(err, data){
 
@@ -2529,7 +2533,7 @@ socket.on("connected", function(data) {
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-         ///   setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+           //setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 
@@ -2555,7 +2559,11 @@ socket.on("connected", function(data) {
 
 
   socket.on("device_readreceipt", function(data) {
-     console.log('read receipt',data.nid);
+      // common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,data){
+      //     if (err) {
+      //         console.log("error in device socket store");
+      //     }
+      // });
      if (data.guid && data.nid) {
        getStore.userDb.getUserListByDevice(data.guid, true,function(err,udata){
            if (err) {
@@ -2577,6 +2585,7 @@ socket.on("connected", function(data) {
        });
      }
 
+>>>>>>> 0bc53aa4399d05e6d1d2c229f4c695984d6d7a7c
 
   });
 
@@ -2667,10 +2676,12 @@ function sendRandomNot(id){
         final_obj['flag'] = 'N';
 	var image_array = ['https://logo.clearbit.com/inmarsat.com', 'https://logo.clearbit.com/paytm.com', 'https://logo.clearbit.com/accenture.com', 'https://logo.clearbit.com/alibaba.com', 'https://logo.clearbit.com/apple.com', 'https://logo-core.clearbit.com/tcs.com', 'https://logo-core.clearbit.com/hp.com']
 var item = image_array[Math.floor(Math.random()*image_array.length)];
+var comp = ["YWNjZW50dXJlIHBsY19faXJlbGFuZA%3D%3D","b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E%3D","dGF0YSBzdGVlbCBncm91cF9tdW1iYWlfaW5kaWE%3D", "c3ltZW50ZWMgbGltaXRlZF9f"]
+var comp_id = comp[Math.floor(Math.random()*comp.length)];
         final_obj['image_url'] = item;
-	final_obj['redirect_url'] = 'http://52.163.227.28:7054/device?guid='+id+'&ompanyId=YWNjZW50dXJlIHBsY19faXJlbGFuZA%3D%3D&tabName=overview';
-        final_list.push(final_obj);
+	final_obj['redirect_url'] = 'http://52.163.227.28:7054/device?guid='+id+'&companyId='+comp_id+'&tabName=overview'; final_list.push(final_obj);
       }
+   //console.log("yyyyyyyy", final_list);	
   emitToDevice(id, {"notification_data":final_list}, "device_notifications");
 }
 

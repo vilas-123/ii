@@ -476,7 +476,7 @@ io.sockets.on("connection", function(socket) {
                           		// 		 redirect_url = ui_config.serverProtocol + ui_config.serverip +serverPort+ "/device?guid="+udata[row].deviceId+"&companyId="+encodeURIComponent(data[udata[row].emailId][0].company_id) + "&tabName=overview";
                           		// 		}
                       			  // }
-                              common.getNotificationforUser(udata[row].type, getStore, udata[row].id, "Asia/Kolkata", 0, 0, true, redirect_url, function(err, ndata){
+                              common.getNotificationforUser(udata[row].type, getStore, udata[row].id, "Asia/Kolkata", 0, 0, false, "", function(err, ndata){
 
                                 if (err) {
                                     console.log("error in get notification", err);
@@ -498,8 +498,8 @@ io.sockets.on("connection", function(socket) {
                                                 common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})})
                                               }
                                           }
-                                          var send_data = {"notification_data":[ndata.data[i]], "type":"bot", user_id:udata[row].id }
-                                          emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
+                                          var send_data = {"notification_data":{"data":ndata.data},user_id:socket.request.session.user_id, flag:false }
+                                          emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "bot_notifications");
                                         } else {
                                           var send_data = {"notification_data":{"data":[ndata.data[i]]}, user_id:udata[row].id, flag:1 }
                                           emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");

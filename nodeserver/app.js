@@ -1186,7 +1186,7 @@ socket.on("connected", function(data) {
             var limit = data.limit ? data.limit : 10;
             if (socket.request.session.type == 'normal') {
               // only for notification sent by admin i.e msgs
-              common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,false, 'addtime',function(err, andata){
+              common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,true, 'addtime',function(err, andata){
                 if (err) {
                     console.log("error in get notification", err);
                 } else{
@@ -1213,7 +1213,7 @@ socket.on("connected", function(data) {
               });
             }
             // send notification if any to conected user
-            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,false, '',function(err, ndata){
+            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,true, '',function(err, ndata){
                 if (err) {
                     console.log("error in get notification", err);
                 } else{

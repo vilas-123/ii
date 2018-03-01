@@ -1137,9 +1137,12 @@ var Common = function () {};
                  params['limit'] = limit;
                  params['offset'] = offset;
                }
+               params['tz_flag'] = tz_flag;
                if (redirect_url) {
                  params['redirect_url'] = redirect_url;
                }
+
+
                var final_data = [];
                var last_timestamp = 0;
               //  console.log("____",params);

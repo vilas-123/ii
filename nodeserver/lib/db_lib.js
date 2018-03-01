@@ -745,7 +745,7 @@ console.log(sql);
 
           var starttime;
           starttime = moment().utc().unix();
-          var companyId = data.company_id ? data.company_id : '';
+          var companyId = data.companyId ? data.companyId : '';
           var tabName = data.tabName ? data.tabName : '';
           var image = data.imageUrl ? data.imageUrl : '';
           if (data.heading) {
@@ -833,6 +833,12 @@ console.log(sql);
                 params_data.offset,
               ];
               console.log("here in condition in notification22222",params_data);
+          } else if(!params_data.tz_flag){
+            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\')';
+
+            var params = [
+                  params_data.user_id,
+            ];
           } else {
             console.log("here in condition in notification",params_data);
             var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\') AND notificationDB.companyId is NULL';

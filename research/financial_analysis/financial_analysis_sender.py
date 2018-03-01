@@ -1,6 +1,5 @@
 import sys # sys.setdefaultencoding() does not exist, here!
 import json
-import pdb
 import re
 import sys
 import datetime
@@ -97,7 +96,6 @@ class FinancialAnalysisSender(object):
 
     def financial_anlaysis_sender(self, curr_quarter, curr_year, fdata ):
         print "inside financial_anlaysis_sender"
-
         formulas_dct = {}
         prev_quarter = curr_quarter
         prev_year = curr_year
@@ -380,7 +378,7 @@ class FinancialAnalysisSender(object):
             "finance_ar_finance_data": self.map_yahoo_data,
         }
 
-
+        print "inside main function"
         if fresh_ikey in funmap_dct:
             formulas_dct = {}
             fdata = funmap_dct[fresh_ikey](data_dict, deepcopy(self.mapping_dct),fresh_ikey )
@@ -501,7 +499,7 @@ class FinancialAnalysisSender(object):
                 val_list.append(vv)
             final_list.append(val_list)
         final_list.insert(0,key_list)
-        data_to_send["financial_results_table"] = final_list
+        data_to_send["financial_analysis_table"] = final_list
         return data_to_send
 
     def main_function(self, gjob, gdata):

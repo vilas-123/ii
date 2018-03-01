@@ -1,0 +1,13 @@
+{
+    "query":"",
+    "customer_name":"",
+    "product_name":"",
+    "blank_response":false,
+    "asked_to_out":false,
+    "exit_product_flow":false,
+    "playbook_productive":[],
+    "show_product_customer":"",
+    "show_product_playbook" :"",
+    "show_product_sharepoint" : ""
+    
+}

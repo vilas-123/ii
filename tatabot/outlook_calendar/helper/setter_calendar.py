@@ -10,15 +10,17 @@ import shutil
 from copy import deepcopy
 from tatabot.outlook_calendar.helper.company_api import CompanyAPI
 from common.mongo_get_store import MongoGetStore
-
+from tatabot.worker.company_logo_crawler import LogoCrawler
 class TcsCalendar(object):
 
     def __init__(self):
         print "\n Inside Calendar Worker....."
         self.company_api = CompanyAPI()
         self.mongo_obj = MongoGetStore()
-
-
+        self.logo_crawler = LogoCrawler()
+        with open("./web/config.json") as filename: self.config = json.load(filename)
+        self.server_path = 'http://'+str(self.config["serverip"])+":"+ str(self.config["serverport"])+"/"
+        
     def updateEvents(self, filename,old_dict,new_dict):
         mod_dict = deepcopy(old_dict)
         try:
@@ -63,6 +65,7 @@ class TcsCalendar(object):
         return flag
 
     def duplex_database(self,domain_name,perform_task,company_details):
+        crawled_timestamp = 0
         contented = False
         company_name = city = country = ""
         plea = {}
@@ -76,16 +79,17 @@ class TcsCalendar(object):
             print "Got The Company Name From DataBase"
             company_name,city,country,company_details = response["company_name"],response["city"],response["country"],response.get('company_details',{})
             crawled_timestamp = response.get("crawled_timestamp",0)
-            if (crawled_timestamp - time.time()) > 5260000:
+            if (crawled_timestamp - time.time()) > 5260000:#60.88 Day(s)
                 contented = False
             else:
                 contented = True
             if "company_details_flag" in response:company_details_flag = response.get("company_details_flag")
 
-        return company_name,city,country,contented,company_details,company_details_flag
+        return company_name,city,country,contented,company_details,company_details_flag,crawled_timestamp
 
     def getCompanyName(self, mail_id = ""):
         try:
+            crawled_timestamp=0
             company_name = ""
             city = ""
             country = ""
@@ -98,7 +102,7 @@ class TcsCalendar(object):
                     domain_name = domain_name[0]
             if domain_name:
                 print "Searching Company Name In DataBase"
-                company_name,city,country,contented,company_details,company_details_flag =  self.duplex_database(domain_name,"READ",{})
+                company_name,city,country,contented,company_details,company_details_flag,crawled_timestamp =  self.duplex_database(domain_name,"READ",{})
                 if contented:
                     print "Selected DataBase Data"
                 else:
@@ -109,7 +113,9 @@ class TcsCalendar(object):
                         "city" : city,
                         "country" : country,
                         "company_domian" : domain_name,
-                        "crawled_timestamp" : time.time()
+                        "crawled_timestamp" : 0
+                        # "crawled_timestamp" : time.time()
+                        # "crawled_timestamp" : (time.time() + 691200)
                     }
                     print "Storing In DataBase"
                     self.duplex_database(domain_name,"STORE",company_details)
@@ -135,7 +141,7 @@ class TcsCalendar(object):
             #             country = company_name_list[0]["country"]
         except Exception as e:
             print "\n Error in namefromMail : ", traceback.format_exc()
-        return company_name,city,country,company_details,domain_name,company_details_flag
+        return company_name,city,country,company_details,domain_name,company_details_flag,crawled_timestamp
 
     def main(self, json_data):
         print "Inside Setter Calendar ............"
@@ -143,14 +149,20 @@ class TcsCalendar(object):
             ans_dict = {"attendees_list" : [], "user_email" : json_data["user_email"], "asked_company_name" : [], "asked_id" : []}
             attendees_list = []
             for di in json_data["events"]:
+                created = di.get("created","")
                 if "attendees" in di and di["attendees"]:
                     for attendee_dict in di["attendees"]:
                         if attendee_dict["emailAddress"]["address"] != json_data["user_email"]:
                             corrected_dict  = {}
-                            company_name, city, country, company_details,domain_name,company_details_flag = self.getCompanyName(attendee_dict["emailAddress"]["address"])
+                            image_url=""
+                            company_name, city, country, company_details,domain_name,company_details_flag,crawled_timestamp = self.getCompanyName(attendee_dict["emailAddress"]["address"])
                             if isinstance(company_details,dict) : company_id = company_details.get("id","")
                             else : company_id=""
-                            corrected_dict = {"name" : attendee_dict["emailAddress"]["name"], "email" : attendee_dict["emailAddress"]["address"], "company_name" : company_name, "city" : city, "country" : country,"company_id":company_id,"company_details":company_details,"domain_name":domain_name,"company_details_flag":company_details_flag}
+                            if domain_name : image_url =  self.logo_crawler.image_link(domain_name)
+                            if image_url:
+                                # image_url = self.server_path + image_url
+                                image_url = image_url.split('/')[1]
+                            corrected_dict = {"name" : attendee_dict["emailAddress"]["name"], "email" : attendee_dict["emailAddress"]["address"], "company_name" : company_name, "city" : city, "country" : country,"company_id":company_id,"company_details":company_details,"domain_name":domain_name,"company_details_flag":company_details_flag,'crawled_timestamp':crawled_timestamp,"image_url":image_url,"created":created}
                             if corrected_dict:
                                 corrected_dict["old_timezone"] = di["start"]["timeZone"]
                                 corrected_dict["id"] = di["id"]

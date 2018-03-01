@@ -10,6 +10,7 @@ from common.mongo_get_store import MongoGetStore
 import gearman
 import pickle
 import redis
+import dateutil.parser
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class CronCalendarNotification(object):
@@ -81,58 +82,70 @@ class CronCalendarNotification(object):
                 asked_company_name = filter(None,each_user.get("asked_company_name",[]))                
                 asked_id = filter(None,each_user.get("asked_id",[]))
                 mapped_email = each_user.get('user_email',"")
-                                         
-                attendees_list = [attendee_dict for attendee_dict in each_user.get("attendees_list",[]) if (attendee_dict.get("company_name","") or attendee_dict.get("name","")) and not attendee_dict.get("sent_notify",False) and not attendee_dict.get("data_present",False) and attendee_dict.get("id","") not in asked_id and attendee_dict.get("company_name","") not in asked_company_name]
-
-                print("For .................."+mapped_email)                
+                
+                print("For ______________"+mapped_email)                         
+                attendees_list = [attendee_dict for attendee_dict in each_user.get("attendees_list",[]) if (attendee_dict.get("company_name","") or attendee_dict.get("name","")) and not attendee_dict.get("sent_notify",False) and not attendee_dict.get("data_present",False) and (attendee_dict.get("id","") not in asked_id or attendee_dict.get("company_name","") not in asked_company_name)]                
                 for attendee_dict in attendees_list:                    
                     event_id = attendee_dict.get("id","")                    
                     company_name = attendee_dict.get("company_name","")
                     name = attendee_dict.get("name","")
                     company_id = attendee_dict.get("company_id","")
                     company_details = attendee_dict.get('company_details',{})
+                    crawled_timestamp = attendee_dict.get('crawled_timestamp',0)
                     company_details_flag = attendee_dict.get('company_details_flag',True)                    
                     event_company_list_element = [event_id,company_name]
                     terminate_operation = False
-                    time_flag = False
-                    # time_flag = True
-                                            
-                    if event_company_list_element in event_company_list : terminate_operation = True
-                    print("_________"+name+"__________"),                        
+                    time_flag = False                     
+                                          
                     if attendee_dict.get("start_time",''):
+                        old_timezone = attendee_dict.get("old_timezone","")
                         event_time = datetime.datetime.strptime(attendee_dict["start_time"].replace('T',' ').split('.')[0], self.fmt)
                         current_time = datetime.datetime.now(pytz.timezone('Asia/Kolkata'))
                         event_time_ts = time.mktime(event_time.timetuple())
                         current_time_ts = time.mktime(current_time.timetuple())
                         time_diff_min = int(event_time_ts - current_time_ts) / 60
-                        if time_diff_min <= 60 and time_diff_min >= 0: time_flag = True
-
-                    if not company_id and company_details_flag and not terminate_operation and time_flag:
-                        print ("Updating company details for............."+company_name), 
+                        if current_time.hour == 7 and time_diff_min <= 1020 and time_diff_min >= 0:
+                            time_flag = True
+                            # print("************************** CRON FOR 7 AM **************************")
+                        elif time_diff_min <= 60 and time_diff_min >= 0:                            
+                            time_flag = True
+                            # print("************************** CRON FOR 1 Hour **************************")
+                    
+                    print("_________"+name+"__________"),
+                    # if company_name=="Outlook.com":crawled_timestamp = crawled_timestamp+691200
+                    if event_company_list_element[1] in [each[1] for each in event_company_list] : terminate_operation = True
+                    if not company_id and company_details_flag and not terminate_operation and time_flag and (crawled_timestamp == 0 or (crawled_timestamp - time.time()) > 604800):    # 604800 = 7days
+                        print(" Updating company details for ++++++"+company_name+"++++++"), 
                         self.gm_client.submit_job(
                             str(self.worker_names["outlook_company_information_worker"]),
                             json.dumps({"query":company_name,"company_name":[company_name],"channel":"outlook_notification","uId":mapped_email,"returnResult":{},"req_objects":self.req_objects,"timestamp":str(time.time()),"search_flag":True,"update_flag":False,"company_domian":attendee_dict.get('domain_name',"")}),
                             background = True
                         )
                     else:
-                        print "*"*10 ,"IGNORING updating company details", "*"*10
-                        
+                        print "*"*6 ,"IGNORING updating company details", "*"*6,
+                                        
                     if time_flag :
+                        terminate_operation = False
+                        if event_company_list_element in event_company_list : terminate_operation = True
                         message = ''
                         channel = 'Calendar'
                         query = "report on " + company_name
                         data_present_flag = False
                         data_dict = {"timestamp" : str(time.time()), "company_name": company_name , "city" : attendee_dict.get("city","") , "country": attendee_dict.get("country","") ,"channel": channel, "query" : query, "uId": mapped_email,  "data_present_flag" : data_present_flag}
-
+                        created = attendee_dict.get('created',"")
+                        if created:
+                            timezone = dateutil.parser.parse(created)
+                            if timezone: timezone =" ("+ str(timezone.tzname()) +")"
+                        else : timezone= ""
                         if company_name and company_id :
-                            message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + company_name + '. You can try searching for ' + company_name + ' to get more deatils.'
+                            message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") +timezone+ " on " + event_time.strftime('%d-%B') + " with " + company_name + '. You can try searching for ' + company_name + ' to get more details.'
                         elif name and not company_id:
-                            message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + name + ". Sorry, I can't recognise the attendee's company name. please specify the name of the company to get more details."            
+                            message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") +timezone+ " on " + event_time.strftime('%d-%B') + " with " + name + ". Sorry, I can't recognise the attendee's company name. please specify the name of the company to get more details."            
                         
                         if not (str(attendee_dict['email']).endswith("@tatacommunications.com") and str(mapped_email).endswith("@tatacommunications.com")):
                             if mapped_email not in dataToSend: dataToSend[mapped_email] = []
                             if message and message not in [d.get('message',"") for d in dataToSend[mapped_email]] and not terminate_operation:
-                                dataToSend[mapped_email].append({'user_email':mapped_email,'response_text':message,'company_name':company_name,'name':name,'company_id':company_id} )
+                                dataToSend[mapped_email].append({'user_email':mapped_email,'response_text':message,'company_name':company_name,'name':name,'company_id':company_id,"image_url":attendee_dict.get('image_url',""),"created":attendee_dict.get('created',"")} )
                             attendee_dict["sent_notify"] = True                            
                             event_company_list.append(event_company_list_element)
                         else:

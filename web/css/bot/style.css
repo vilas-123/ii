@@ -956,6 +956,26 @@ margin-right:8px;
 }
 
 
+/*****Notification list style*******/
+.newsDetails {border-bottom: 1px solid #D6D9DD; font-weight: normal; /*padding: 20px 0 10px 0;*/}
+.newsDetails h3 {
+    font-size: 16px;
+    /*color: #1F629F;*/
+    margin-bottom: 5px;
+    margin-top: 10px;
+}
+.newsDetails p {
+    margin-bottom: 0px;
+    font-size: 13px;
+    font-weight: 400;
+}
+.newsDetails .timing {
+    font-size: 10px;
+    text-align: right;
+    padding-bottom: 5px;
+}
+.blue {color: #1F629F; }
+
 /****************************** NEW STYLE BEGINS *****************************/
 .navbar {background: #0073bb; margin-bottom: 0px;}
 .navbar-brand {padding: 20px 15px; height: 60px;}
@@ -1326,7 +1346,7 @@ z-index: 9999; display: none;}
 
 
 /*****Notification list style*******/
-.newsDetails {border-bottom: 1px solid #D6D9DD; font-weight: normal; /*padding: 20px 0 10px 0;*/}    
+.newsDetails {border-bottom: 1px solid #D6D9DD; font-weight: normal; /*padding: 20px 0 10px 0;*/}
 .newsDetails h3 {
     font-size: 16px;
     color: #1F629F;
@@ -1342,7 +1362,47 @@ z-index: 9999; display: none;}
     font-size: 10px;
     text-align: right;
     padding-bottom: 5px;
-}    
+}
+
+.newsMainContainer {width: 400px; border: 1px solid #ccc; padding: 10px 0 10px 10px; height: 70%;
+position: fixed; top: 43px;right: 54px; z-index: 999; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.2);
+display: none;}
+.notification_close {font-size: 18px; font-weight: 700; color:#333; float: right; margin-top: -5px; text-decoration: none; margin-right: 20px;}
+.newsContainer {max-height: 95%;overflow-y: scroll;padding-right: 10px;}
+.newsMainContainer h3 {font-size: 14px; margin-bottom: 5px; margin-top: 10px;}
+.clear {clear:both;}
+.newsMainContainer p {font-size: 12px;}
+.fixed_notification span {display: inline-block; padding: 0 5px; width: 25px; text-align: center;}
+.newsMainContainer p {margin-bottom:0px;}
+.timing {font-size: 9px; text-align: right;}
+.blue_color {color: #3D86C6;}
+.trngle_01{    border-color: transparent;
+    border-style: dashed dashed solid;
+    border-width: 0 8.5px 8.5px;
+    position: absolute;
+    right: 6.5px;
+    z-index: 1;
+    height: 0;
+    width: 0;
+    -webkit-animation: gb__a .2s;
+    animation: gb__a .2s;
+    border-bottom-color: #ccc;
+    border-bottom-color: rgba(0,0,0,.2);
+    top: -10px;}
+.trngle_02{    border-color: transparent;
+border-bottom-color: #fff;
+    border-style: dashed dashed solid;
+    border-width: 0 8.5px 8.5px;
+    position: absolute;
+    right: 6.5px;
+    top: -8px;
+    z-index: 1;
+    height: 0;
+    width: 0;
+    -webkit-animation: gb__a .2s;
+    animation: gb__a .2s;}
+
+
 
 /*********key people************/
 .keyPeopleContainer {

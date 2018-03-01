@@ -110,9 +110,9 @@ io.sockets.on("connection", function(socket) {
         //console.log("received response from response_decider1111",data);
         //return;
         sid = data.sessionId;
-	if(data.user_type && data.user_type == 'analyst')
+	    if(data.user_type && data.user_type == 'analyst')
        {
-           emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");           
+           emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
        } else {
         common.getOnlineIDs('normal',redisclient, data.user_id,data.response_text, getStore, function(err, sdata){
             if (err) {
@@ -436,15 +436,26 @@ io.sockets.on("connection", function(socket) {
             if (err) {
                 console.log("error in get user email", err);
             } else {
-              console.log("udata ",udata);
+            //console.log("udata ",udata);
               if(!common.isEmpty(udata)){
                 var user_list = [];
                 // for(var user in udata){
                 //     user_list.push(user.id);
                 // }
                 for(var row in udata){
+                  // if company_id present in notification
+                  var c_id = '';
+                  user_list.push(user.id);
+                  if(data[udata[row].emailId][0].company_id){
+                    c_id = data[udata[row].emailId][0].company_id;
+                  }
+                  var image_url = '';
+                  if(data[udata[row].emailId][0].image_url){
+                    image_url = data[udata[row].emailId][0].image_url;
+                  }
+
                   //get heading and text
-                var params = {comment:data[udata[row].emailId][0].response_text, id: 0, user_list:[udata[row].id], heading:data[udata[row].emailId][0].company_name, company_id: data[udata[row].emailId][0].company_id }
+                var params = {comment:data[udata[row].emailId][0].response_text, id: 0, user_list:[udata[row].id], heading:data[udata[row].emailId][0].company_name, company_id: c_id, tab_name:"overview", image_url:image_url }
                 common.sendComments(params, getStore, redisclient, udata[row].type, 1,function(err, sdata){
                     if (err) {
                         console.log("error in get user notification", err);
@@ -453,58 +464,83 @@ io.sockets.on("connection", function(socket) {
                             // send notification to all users for wich notifiation is recieved
 
                               var final_list = [];
-                              // if (!common.isEmpty(data[udata[row].emailId])) {
-                              //     for (var i = 0; i < data[udata[row].emailId].length; i++) {
-                              //       var final_obj = {};
-                              //       final_obj['nid'] = 0;//not inserted still, saved after database call
-                              //       final_obj['time'] = 0;
-                              //       final_obj['notification'] = data[udata[row].emailId][i].response_text;
-                              //       final_obj['heading'] = data[udata[row].emailId][i].company_name;
-                              //       final_obj['flag'] = 'N';
-                              //       final_list.push(final_obj);
-                              //     }
                               var redirect_url = "";
-			      var sereverPort = "";
+			                        var sereverPort = "";
                               // path for asmi
                               if(ui_config.serverip.indexOf("asmi") === -1){
-					serverPort = ":"+config.serverport;
-			      } 	
-  			      if(data[udata[row].emailId][0].company_id)
-			      {
-				if(udata[row].deviceId) {
-				 redirect_url = ui_config.serverProtocol + ui_config.serverip +serverPort+ "/device?guid="+udata[row].deviceId+"&companyId="+encodeURIComponent(data[udata[row].emailId][0].company_id) + "&tabName=overview";
-				}		
-			      }	  
+			                                serverPort = ":"+config.serverport;
+			                         }
+  			                      // if(data[udata[row].emailId][0].company_id)
+			                        // {
+                          		// 		if(udata[row].deviceId) {
+                          		// 		 redirect_url = ui_config.serverProtocol + ui_config.serverip +serverPort+ "/device?guid="+udata[row].deviceId+"&companyId="+encodeURIComponent(data[udata[row].emailId][0].company_id) + "&tabName=overview";
+                          		// 		}
+                      			  // }
                               common.getNotificationforUser(udata[row].type, getStore, udata[row].id, "Asia/Kolkata", 0, 0, true, redirect_url, function(err, ndata){
 
                                 if (err) {
                                     console.log("error in get notification", err);
                                 } else{
-                                       console.log("data",ndata);
+                                       //console.log("data",ndata);
                                   if (!common.isEmpty(ndata)) {
-					 
-                                    if (udata[row].type == 'normal') {
-    				                          for (var i = 0; i < ndata.data.length; i++) {
-                                        if (udata[row].fcmId) {
-					    if(data[udata[row].emailId][0].company_id)	{
-						redirect_url = ui_config.serverProtocol + ui_config.serverip + serverPort+"/device?fcmId="+udata[row].fcmId+"&companyId="+encodeURIComponent(data[udata[row].emailId][0].company_id) + "&tabName=overview";
-					     } else 
-						{
-							redirect_url = "";
-						}
-                                            common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})})
-                                        }
-                                        var send_data = {"notification_data":[ndata.data[i]], "type":"bot", user_id:udata[row].id }
-                                        emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
-                                      }
-                                    } else {
-                                      var send_data = {"notification_data":{"data":ndata.data}, user_id:udata[row].id, flag:1 }
-                                      emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
 
-                                    }
-                                    if (udata[row].deviceId) {
-                                        emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
-                                    }
+
+    				                          for (var i = 0; i < ndata.data.length; i++) {
+                                        nids.push(ndata.data.nid);
+                                        if (udata[row].type == 'normal') {
+                                          if (udata[row].fcmId) {
+                                              if (ndata.data[i].flag = "N") {
+                                    					    if(ndata.data[i].companyId)	{
+                                    						        redirect_url = ui_config.serverProtocol + ui_config.serverip + serverPort+"/device?fcmId="+udata[row].fcmId+"&companyId="+encodeURIComponent(ndata.data[i].companyId) + "&tabName="+ encodeURIComponent(ndata.data[i].tabName);
+                                    					     } else{
+                                    							      redirect_url = "";
+                                    						   }
+                                                common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})})
+                                              }
+                                          }
+                                          var send_data = {"notification_data":[ndata.data[i]], "type":"bot", user_id:udata[row].id }
+                                          emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
+                                        } else {
+                                          var send_data = {"notification_data":{"data":[ndata.data[i]]}, user_id:udata[row].id, flag:1 }
+                                          emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
+
+                                        }
+                                        if (udata[row].deviceId) {
+                                            var device_ndata = {};
+                                            // send msgs only once
+                                            if (ndata.data[i].flag = "N") {
+                                              device_ndata["nid"] = ndata.data[i].nid;
+                                              device_ndata["time"] = ndata.data[i].time;
+                                              device_ndata["notification"] = ndata.data[i].notification;
+                                              device_ndata["heading"] = ndata.data[i].heading;
+                                              if (ndata.data[i].image_url) {
+                                                  device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort+ "/logo_iamges/"+ndata.data[i].image_url;
+                                              } else {
+                                                  device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort+ "/images/bot/icon1.png";
+                                              }
+                                              if (ndata.data[i].companyId) {
+                                                  device_ndata["redirect_url"] = ui_config.serverProtocol + ui_config.serverip +serverPort+ "/device?guid="+udata[row].deviceId+"&companyId="+encodeURIComponent(ndata.data[i].companyId) + "&tabName=" + encodeURIComponent(ndata.data[i].tabName);
+                                              } else {
+                                                    device_ndata["redirect_url"]  = "";
+                                              }
+
+                                              emitToDevice(udata[row].deviceId, {"notification_data":[device_ndata]}, "device_notifications");
+                                            }
+
+                                        }
+                                      }
+                                      // update notifications pushed to devices to avoid resend
+                                      if (user_list) {
+                                        getStore.logDb.updateNotificationforUser({flag:'D',user_list, nid:0},function(err, data){
+                                           if (err) {
+                                               console.log("error in read reciept");
+                                           } else {
+
+                                           }
+                                        });
+                                      }
+
+
 
                                      //common.sendAndroidNotification(udata[row].fcmId, {"heading":"New message","notification":"test" })
                                   }

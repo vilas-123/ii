@@ -51,7 +51,7 @@ function createChats(data){
     scroll_flag = true;
     if($(".space-div").length)
         $(".space-div").remove();
-    console.log("===",timestamp);
+    // console.log("===",timestamp);
     if (timestamp > 0) {
       if(!jQuery(".scroll-div").length)
           jQuery("#content").find(".message-wrapper:first").addClass("scroll-div");
@@ -94,7 +94,7 @@ function createChats(data){
 function scrollToDiv(){
    scroll_flag = true;
   if ($('.scroll-div').length) {
-    console.log("----------",$('.scroll-div').offset().top);
+    // console.log("----------",$('.scroll-div').offset().top);
     $('#content').animate({
            scrollTop:$('.scroll-div').offset().top - 100 },
            10);
@@ -119,9 +119,9 @@ function scrollToDiv(){
     if (checkObject(data)) {
         var count = data.notification_data.length;
         // $('.notification').attr('title' , '');
-        $('.notification_no').show();
-        var old_cnt = parseInt($('.notification_no').html());
-        $('.notification_no').html(count + old_cnt);
+        // $('.notification_no').show();
+        // var old_cnt = parseInt($('.notification_no').html());
+        // $('.notification_no').html(count + old_cnt);
         if($(".space-div").length)
             $(".space-div").remove();
 
@@ -129,20 +129,20 @@ function scrollToDiv(){
               jQuery("#content").find(".message-wrapper:last").addClass("scroll-div");
 
         for (var i = 0; i < data.notification_data.length; i++) {
-            console.log("dataaaa",data.notification_data[i]);
+            // console.log("dataaaa",data.notification_data[i]);
             buildAppend({ text:data.notification_data[i].notification, time: data.notification_data[i].time },'bot', 0);
         }
 
-        if(count> 0){
-          $('.newNotification').show();
-        }
+        // if(count> 0){
+        //   $('.newNotification').show();
+        // }
 
 
-        setTimeout(function(){
-          $('.newNotification').hide();
-          $('.notification_no').html("0");
-          $('.notification_no').hide();
-        }, 5000);
+        // setTimeout(function(){
+        //   $('.newNotification').hide();
+        //   $('.notification_no').html("0");
+        //   $('.notification_no').hide();
+        // }, 5000);
 
     }
 
@@ -153,12 +153,12 @@ function scrollToDiv(){
              10);
       $("#content").find(".scroll-div").removeClass("scroll-div");
     }
-      $('.newNotification').on('click', function(){
-        $(this).hide();
-        $('.notification_no').html("0");
-        $('.notification_no').hide();
-        $('.notification').attr('title' , '0 notifications');
-      });
+      // $('.newNotification').on('click', function(){
+      //   $(this).hide();
+      //   $('.notification_no').html("0");
+      //   $('.notification_no').hide();
+      //   $('.notification').attr('title' , '0 notifications');
+      // });
 
 
 

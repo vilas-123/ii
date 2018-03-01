@@ -1395,7 +1395,7 @@ $(document).ready(function () {
 
     // $("#pdf_show").attr("src", "").html("");
     // $("#pdf_show").hide();
-     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
+    //  console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
 
 
@@ -1465,9 +1465,9 @@ $(document).ready(function () {
 
     if(redis_obj.company_dict && redis_obj.company_dict[0] && redis_obj.company_dict[0].id)
      {
-      c_id = redis_obj.company_dict[0].id; 
-     } 
-    console.log("====>", redis_obj)
+      c_id = redis_obj.company_dict[0].id;
+     }
+    // console.log("====>", redis_obj)
     if(redis_obj){
     var company_name = redis_obj.company_name
     var person_name = redis_obj.person_name

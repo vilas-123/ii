@@ -1,11 +1,12 @@
-##########
+########## ###############################################################
 import json
 import gearman
 import traceback
 from copy import deepcopy
 from tatabot.product_marketing.db.redis_handler import DBase
-##########
+########## #################################################################
 
+#***************************************************************************************************************#
 
 class Responder(object):
     def __init__(self):
@@ -18,8 +19,7 @@ class Responder(object):
         self.sources = ["product_playbook","product_sharepoint","product_customer"]
         print "Waiting for requests on {} ........".format(str(self.worker_names["product_responder"]))
     
-    
-    
+#################################################################   
     def prefix(self,instant,response):
         # import pdb; pdb.set_trace()
         prefix = ""
@@ -66,21 +66,11 @@ class Responder(object):
         self.gm_client.submit_job("tatabot_response_decider", json.dumps(instant), background = True)
         print "Forwarded data to decider..!!"
         self.redis_ref.saveStatus(instant["session_id"],replica)
-        print "*+*"*100
-        print json.dumps(replica, indent=4)
+        # print "*+*"*100
+        # print json.dumps(replica, indent=4)
         return json.dumps({})
     
-    
-    
-    def analysis(self,instant):
-        # import pdb; pdb.set_trace()
-        product_response = instant["product_response"]
-        sources_response = dict(map(lambda r: (r["source_name"],r["response"]), product_response))
-        if "product_chatworker" in sources_response:
-            self.merchant(instant,sources_response["product_chatworker"])
-        else:
-            self.decisionMaking(instant)
-            
+#################################################################            
     def askUserToSee(self,instant,source_response,source_name):
         try:
             chat_panel = "<b>Click to see more from :</b><br>" + '''<input class= 'company_list'  id= ' ''' +instant["query"]+ ''' ' comp-data= ' ''' +instant["query"]+ ''' ' selection-type= 'show_product_customer'  comp-name= ' ''' +instant["query"]+ ''' ' type="button" value = ' ''' +"Customer Reference"+ ''' ' /><br>'''
@@ -90,11 +80,13 @@ class Responder(object):
         return chat_panel
         
     def organise(self,instant,response,sources_response,source_name,need_to_ask):
+        # import pdb; pdb.set_trace()
         if sources_response[source_name]["panel"]:
             response["panel"] = sources_response[source_name]["panel"] 
         if sources_response[source_name]["chat_panel"]:
             response["chat_panel"] += (str(sources_response[source_name]["chat_panel"]),self.askUserToSee(instant,sources_response,source_name))[bool(need_to_ask)] + "<br>"
-            
+
+#################################################################          
     def rules(self,instant):
         response = {}.fromkeys(["chat_panel","panel","prefix"],"")
         selected_sources = []
@@ -120,16 +112,41 @@ class Responder(object):
         return response
     
     def decisionMaking(self,instant):
+        # import pdb; pdb.set_trace()
         product_response = instant["product_response"]
         sources_response = dict(map(lambda r: (r["source_name"],r["response"]), product_response))
         combine_response = self.rules(instant)
-        self.merchant(instant,combine_response)
+        return combine_response
         
+ #################################################################       
+    def updateReplica(self,instant,sources_response):
+        try:# print "REPLICA BEFORE :", json.dumps(instant["replica"],indent=4)
+            map(lambda (k,v): instant["replica"].update(v["redis_changes"]) if bool("redis_changes" in v) else "",sources_response.items())
+        # print "REPLICA AFTER :", json.dumps(instant["replica"],indent=4)
+        except Exception:
+            print "EXCEPTION IN UPDATEREPLICA :", traceback.format_exc()
+
+#################################################################   
     def interface(self,g_j,g_d):
-        instant = json.loads(g_d.data)
-        self.analysis(instant)
+        merchant_response = {}.fromkeys(["chat_panel","panel","prefix"],"")
+        try:
+            instant = json.loads(g_d.data)
+            # import pdb; pdb.set_trace()
+            product_response = instant["product_response"]
+            sources_response = dict(map(lambda r: (r["source_name"],r["response"]), product_response))
+            self.updateReplica(instant,sources_response)
+            if "product_chatworker" in sources_response:
+                merchant_response = sources_response["product_chatworker"]
+            else:
+                merchant_response = self.decisionMaking(instant)
+        except Exception:
+            print "EXCEPTION IN INTERFACE : ",traceback.format_exc()
+        self.merchant(instant,merchant_response)
         return ""
     
+#***************************************************************************************************************#
     
 if __name__ == '__main__':
     Responder().gm_worker.work()
+    
+#***************************************************************************************************************#

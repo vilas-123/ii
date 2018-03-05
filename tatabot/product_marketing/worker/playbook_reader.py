@@ -1,4 +1,4 @@
-#################
+################# ###################################################
 import re
 import json
 import random
@@ -6,9 +6,11 @@ import gearman
 import traceback
 from nltk import ngrams
 from copy import deepcopy
+from unidecode import unidecode
 from difflib import SequenceMatcher
-#################
+################# ##################################################
 
+#***************************************************************************************************************#
 
 class Helper(object):
     def __init__(self):
@@ -83,6 +85,7 @@ class Helper(object):
         return f_resp
     
     def negotiator(self,resp,prod_name):
+        # import pdb; pdb.set_trace()
         response = {}.fromkeys(["chat_panel","panel","prefix"],"");
         k = self.selectKey(resp,prod_name)
         print "SELECTED KEY : ",k
@@ -97,7 +100,8 @@ class Helper(object):
                 if response["panel"] and response["prefix"] in resp[k] and resp[k]["prefix"]:
                     response["prefix"] = resp[k]["prefix"] + "<br>"
             except Exception as e:
-                print "Exception In Merchant : ",e
+                print "Exception In Merchant : ",e   
+        map(lambda k:  response.update({k:str(unidecode(response[k]))}) if isinstance(response[k],unicode) else "",response.keys())
         return response       
 
 
@@ -109,9 +113,8 @@ class Helper(object):
             print "EXCEPTION DURING BUSINESS"
         print "REQUEST SENT"
 
-
-    ###################################################################################################
     
+#***************************************************************************************************************#
     
 class Playbook(Helper):
     def __init__(self):
@@ -218,6 +221,7 @@ class Playbook(Helper):
     #################################### TEXT EXTRACTION ##############################################
 
     def itsGenealogy(self,text_json,key,values,asked,sel_keys):
+        # import pdb; pdb.set_trace()
         prefix, response, t_d = "", {}, {}
         if key in text_json: t_d = text_json[key]
         if t_d and values:
@@ -258,6 +262,7 @@ class Playbook(Helper):
     def interface(self,g_j,g_d):
         response = {}
         instant = json.loads(g_d.data)
+        # import pdb; pdb.set_trace()
         q_grams = deepcopy(instant["diary"]["ngrams"])#self.grams(instant["query"])
         playbook_productive = instant["replica"]["playbook_productive"]
         struct_json,text_json = self.readProd(instant["product_name"])
@@ -282,6 +287,7 @@ class Playbook(Helper):
 if __name__ == '__main__':
     Playbook().gm_worker.work()
                 
-    
+ #***************************************************************************************************************#
+   
     
     

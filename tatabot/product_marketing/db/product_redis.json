@@ -8,6 +8,8 @@
     "playbook_productive":[],
     "show_product_customer":"",
     "show_product_playbook" :"",
-    "show_product_sharepoint" : ""
-    
+    "show_product_sharepoint" : "",
+    "latest_product_customer_raw" : {},
+    "latest_product_playbook_raw" : {}
+
 }

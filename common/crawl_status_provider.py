@@ -28,7 +28,6 @@ def retreiveCrawlStatus( record, source, tab_name):
     current_time = int(time.time())
 
     try:
-        # import pdb;pdb.set_trace()
         if last_crawled_time:
             last_crawled_time = repr(float(str(last_crawled_time)))
             last_crawled_time = last_crawled_time.split(".")[0]
@@ -37,7 +36,7 @@ def retreiveCrawlStatus( record, source, tab_name):
                 last_crawled_time = last_crawled_time[:10]
 
             last_crawled_time = int(last_crawled_time)
-            
+
             if tab_name != "geographic_craft":
                 if current_time-last_crawled_time >= crawl_threshold[tab_name][source]:
                     crawl_status = True
@@ -47,10 +46,6 @@ def retreiveCrawlStatus( record, source, tab_name):
         print "Exception in Crawl status", traceback.format_exc(), e
         crawl_status = True
     return crawl_status
-
-
-
-
 
 
 def cleanData(data_dict, unique_id):

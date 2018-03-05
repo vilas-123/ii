@@ -446,17 +446,14 @@ io.sockets.on("connection", function(socket) {
                   // if company_id present in notification
                   var c_id = '';
                   user_list.push(udata[row].id);
-                  if(data[udata[row].emailId][0].company_id){
-                    c_id = data[udata[row].emailId][0].company_id;
-                  }
-                  var image_url = '';
-                  if(data[udata[row].emailId][0].image_url){
-                    image_url = data[udata[row].emailId][0].image_url;
-                  }
+
+
+
+
 
                   //get heading and text
-                var params = {comment:data[udata[row].emailId][0].response_text, id: 0, user_list:[udata[row].id], heading:data[udata[row].emailId][0].company_name, company_id: c_id, tab_name:"overview", image_url:image_url }
-                common.sendComments(params, getStore, redisclient, udata[row].type, 1,function(err, sdata){
+                var params = { events : data[udata[row].emailId], id: 0, user_id :udata[row].id, tab_name:"overview" }
+                common.sendNotifications(params, getStore,function(err, sdata){
                     if (err) {
                         console.log("error in get user notification", err);
                     } else {
@@ -498,7 +495,7 @@ io.sockets.on("connection", function(socket) {
                                                 //common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})})
                                               }
                                           }
-					   if (ndata.data[i].flag == "N") {	
+					   if (ndata.data[i].flag == "N") {
                                           var send_data = {"notification_data":{"data":[ndata.data[i]]},user_id:udata[row].id, flag:1 };
 					//console.log("senddd",send_data);
                                           emitToAllSockets(null, udata[row].id, udata[row].type, send_data, "bot_notifications");
@@ -529,7 +526,7 @@ io.sockets.on("connection", function(socket) {
                                               } else {
                                                     device_ndata["redirect_url"]  = "";
                                               }
-					      console.log("dvice data",device_ndata);	
+					      console.log("dvice data",device_ndata);
                                               emitToDevice(udata[row].deviceId, {"notification_data":[device_ndata]}, "device_notifications");
                                             }
 
@@ -560,6 +557,8 @@ io.sockets.on("connection", function(socket) {
                     } // end else
 
                 }); // end sendcomments function
+
+
               }// end for
 
               } // end if

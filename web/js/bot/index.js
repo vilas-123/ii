@@ -1470,9 +1470,10 @@ $(document).ready(function () {
      }
     // console.log("====>", redis_obj)
     if(redis_obj){
-    var company_name = redis_obj.company_name
-    var person_name = redis_obj.person_name
-    var product_name = redis_obj.product_name
+    var company_name = redis_obj.company_name;
+    var person_name = redis_obj.person_name;
+    var product_name = redis_obj.product_name;
+    var customer_name = redis_obj.customer_name;
     logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);

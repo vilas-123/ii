@@ -11,6 +11,7 @@ var bot_id_name = "";
 var show_comp_name = "";
 var show_person_name = "";
 var show_product_name = "";
+var show_customer_name = "";
 var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><!--<img src="images/bot/icon1.png">--></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
@@ -1502,8 +1503,10 @@ $(document).ready(function () {
 
 
     if (person_name !== show_person_name) {
-        show_person_name = person_name
-        $("#prsn_btn_out").remove();
+        show_person_name = person_name;
+        if ($("#prsn_btn_out").length) {
+          $("#prsn_btn_out").remove();
+        }
         if (person_name) {
 
             $(".filter-wrap").append('<div class="btn-flat2" id="prsn_btn_out" ><span>'+person_name+'</span><span  id="prsn_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
@@ -1512,11 +1515,27 @@ $(document).ready(function () {
     }
 
     if (product_name !== show_product_name) {
-        show_product_name = product_name
-        $("#prdct_btn_out").remove();
+        show_product_name = product_name;
+        if ($("#prdct_btn_out").length) {
+            $("#prdct_btn_out").remove();
+        }
+
         if (product_name) {
 
             $(".filter-wrap").append('<div class="btn-flat2" id="prdct_btn_out" ><span>'+product_name+'</span><span  id="product_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
+        }
+
+    }
+
+    if (customer_name !== show_customer_name) {
+        show_customer_name = customer_name;
+        if ($("#customer_btn_out").length) {
+          $("#customer_btn_out").remove();
+
+        }
+        if (customer_name) {
+
+            $(".filter-wrap").append('<div class="btn-flat2" id="customer_btn_out" ><span>'+customer_name+'</span><span  id="customer_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
         }
 
     }
@@ -1572,6 +1591,14 @@ $(document).ready(function () {
         $("#prdct_btn_out").remove();
         show_product_name = "";
         removeName(val, "product_name");
+        $('.logo_middle1 , .logo_left').html('');
+  });
+
+  $(document).on('click','#customer_btn_inner', function(){
+        var val = $(this).attr('data-value');
+        $("#customer_btn_out").remove();
+        show_customer_name = "";
+        removeName(val, "customer_name");
         $('.logo_middle1 , .logo_left').html('');
   });
 

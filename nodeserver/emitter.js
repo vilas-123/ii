@@ -481,12 +481,12 @@ io.sockets.on("connection", function(socket) {
                                 if (err) {
                                     console.log("error in get notification", err);
                                 } else{
-                                       //console.log("data",ndata);
+                                      //console.log("data",ndata);
                                   if (!common.isEmpty(ndata)) {
-
-
+					//console.log("coune", ndata.data.length);
+					//var nids = [];
     				                          for (var i = 0; i < ndata.data.length; i++) {
-                                        nids.push(ndata.data.nid);
+                                        //nids.push(ndata.data[i].nid);
                                         if (udata[row].type == 'normal') {
                                           if (udata[row].fcmId) {
                                               if (ndata.data[i].flag = "N") {
@@ -495,20 +495,26 @@ io.sockets.on("connection", function(socket) {
                                     					     } else{
                                     							      redirect_url = "";
                                     						   }
-                                                common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})})
+                                                //common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})})
                                               }
                                           }
-                                          var send_data = {"notification_data":{"data":ndata.data},user_id:socket.request.session.user_id, flag:false }
-                                          emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "bot_notifications");
+					   if (ndata.data[i].flag == "N") {	
+                                          var send_data = {"notification_data":{"data":[ndata.data[i]]},user_id:udata[row].id, flag:1 };
+					//console.log("senddd",send_data);
+                                          emitToAllSockets(null, udata[row].id, udata[row].type, send_data, "bot_notifications");
+					}
                                         } else {
+					  if (ndata.data[i].flag == "N") {
                                           var send_data = {"notification_data":{"data":[ndata.data[i]]}, user_id:udata[row].id, flag:1 }
                                           emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
+					}
 
                                         }
+					//console.log("her in ", udata[row].deviceId)
                                         if (udata[row].deviceId) {
                                             var device_ndata = {};
                                             // send msgs only once
-                                            if (ndata.data[i].flag = "N") {
+                                            if (ndata.data[i].flag == "N") {
                                               device_ndata["nid"] = ndata.data[i].nid;
                                               device_ndata["time"] = ndata.data[i].time;
                                               device_ndata["notification"] = ndata.data[i].notification;
@@ -523,7 +529,7 @@ io.sockets.on("connection", function(socket) {
                                               } else {
                                                     device_ndata["redirect_url"]  = "";
                                               }
-
+					      console.log("dvice data",device_ndata);	
                                               emitToDevice(udata[row].deviceId, {"notification_data":[device_ndata]}, "device_notifications");
                                             }
 

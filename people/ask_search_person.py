@@ -40,7 +40,7 @@ class GetAskData():
                 user_info = self.extractAwards(person_sents, user_info)
                 # user_info["triplets"] = self.triplet_obj.main_other(name, company, link_dict["news_blog"])
                 user_info["info"]["hobbies"] = self.hobbies_obj.getHobbies(person_sents)
-                user_info["interests"]["techInterest"] = self.fetchCentroidTechInterets()
+                #user_info["interests"]["techInterest"] = self.fetchCentroidTechInterets()
             user_info["info"]["ask_search_data"] = deepcopy(link_dict)
             if "wikipedia" in link_dict and link_dict["wikipedia"]:
                 wikidata = self.getWikiData(link_dict["wikipedia"])

@@ -1,4 +1,5 @@
 ###########################################
+import re
 import json
 import time
 import redis
@@ -7,6 +8,7 @@ import gearman
 import traceback
 from copy import deepcopy
 from pymongo import MongoClient
+from tatabot.worker.company_logo_crawler import LogoCrawler
 ###########################################
 
 class Helper(object):
@@ -20,6 +22,7 @@ class Helper(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("newsletter_gather", self.nLInterface)
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
+        self.logo_crawler = LogoCrawler()
         self.ttl = 800000
  
     def reloadStatus(self):
@@ -97,12 +100,13 @@ class Helper(object):
             for CNews,MNews in joint:
                 company_id = CNews["company_id"] if "company_id" in CNews else MNews["company_id"] if "company_id" in MNews else ""
                 company_name = CNews["company_name"] if "company_name" in CNews else MNews["company_name"] if "company_name" in MNews else ""
+                company_domain = CNews["company_domain"] if "company_domain" in CNews else MNews["company_domain"] if "company_domain" in MNews else ""
                 cnews = CNews["news"] if "news" in CNews else {}
                 mnews = MNews["news"] if "news" in MNews else {}
                 i_keys = list(set(sum([cnews.keys(),mnews.keys()],[])))
                 temp_news = dict(map(lambda k: (k, list(set(sum([cnews.get(k,[]),mnews.get(k,[])],[])))),i_keys))
                 if company_name or company_id or temp_news:
-                    merge.append({"company_id":company_id,"company_name":company_name,"news":temp_news})
+                    merge.append({"company_domain":company_domain,"company_id":company_id,"company_name":company_name,"news":temp_news})
         except Exception:
             print traceback.format_exc()
         if merge:
@@ -168,7 +172,8 @@ class Helper(object):
         news = {"subs_email":subs_email,"comp_news":[]}
         sent_news = self.sentNews(subs_email)
         subs_news["news"] = self.newsSelector(subs_news["news"],sent_news)
-        news["comp_news"] = filter(None,map(lambda x: {"company_id":x[0],"company_name":x[1],"news":x[2]},list(zip(subs_news["company_ids"],subs_news["company_names"],subs_news["news"]))))
+        # news["comp_news"] = filter(None,map(lambda x: {"company_id":x[0],"company_name":x[1],"news":x[2]},list(zip(subs_news["company_ids"],subs_news["company_names"],subs_news["news"]))))
+        news["comp_news"] = filter(None,map(lambda x: {"company_id":x[0],"company_domain":x[1],"company_name":x[2],"news":x[3]},list(zip(subs_news["company_ids"],subs_news["company_domains"],subs_news["company_names"],subs_news["news"]))))
         self.mongoAccmltr(deepcopy(news))
         return news
     
@@ -186,18 +191,24 @@ class NLNotifier(Helper):
         news =  comp_news["recent_development"]
         subscribers = comp_news["subscribers"]
         comp_name = comp_news["company_data"][0]["company_name"]
+        comp_domain = re.search(r'www.(.+)',comp_news["company_data"][0]["company_url"]).groups()[0] if re.search(r'www.(.+)',comp_news["company_data"][0]["company_url"]) else ""
+        comp_domain =  self.logo_crawler.image_link(comp_domain) if comp_domain else ""
         print "-----CALL RECEIVED FOR -------",comp_name
         print "-----ALL SUBSCRIBERS----------",subscribers
         print "-----NEWS---------------------","YES" if news else "NO"
+        print "-----DOMAIN-------------------",comp_domain
+        
         notified = []
         for subs_email in subscribers:
             dataToMongo = {}
             subs_time = self.subs_time[subs_email]
-            if subs_email not in self.accumulate:self.accumulate[subs_email] = {"news":[],"company_ids":[],"company_names":[]}
+            # if subs_email not in self.accumulate:self.accumulate[subs_email] = {"news":[],"company_ids":[],"company_names":[]}
+            if subs_email not in self.accumulate:self.accumulate[subs_email] = {"news":[],"company_ids":[],"company_names":[],"company_domains":[]}
             if comp_id not in self.accumulate[subs_email]["company_ids"]:
                 self.accumulate[subs_email]["news"].append(news)
                 self.accumulate[subs_email]["company_ids"].append(comp_id)
                 self.accumulate[subs_email]["company_names"].append(comp_name)
+                self.accumulate[subs_email]["company_domains"].append(comp_domain)
             elif comp_id in self.accumulate[subs_email]["company_ids"]:
                 try:
                     index = self.accumulate[subs_email]["company_ids"].index(comp_id)
@@ -230,7 +241,7 @@ class NLNotifier(Helper):
             self.status["comp_calls"] -= 1
         comp_news = json.loads(g_data.data)
         notified = self.subscribersNews(comp_news)
-        print "ALL REQUESTS ACCUMULATED FOR :",notified
+        if notified : print "ALL REQUESTS ACCUMULATED FOR :",notified
         self.saveStatus(deepcopy(self.accumulate),deepcopy(self.status))
         return json.dumps({})
         

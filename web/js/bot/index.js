@@ -11,7 +11,7 @@ var bot_id_name = "";
 var show_comp_name = "";
 var show_person_name = "";
 var show_product_name = "";
-var show_customer_name = "";
+var show_product_comp_name = "";
 var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><!--<img src="images/bot/icon1.png">--></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
@@ -1473,7 +1473,7 @@ $(document).ready(function () {
     var company_name = redis_obj.company_name;
     var person_name = redis_obj.person_name;
     var product_name = redis_obj.product_name;
-    var customer_name = redis_obj.customer_name;
+    var product_comp_name = redis_obj.product_comp_name;
     logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
@@ -1528,15 +1528,15 @@ $(document).ready(function () {
 
     }
 
-    if (customer_name !== show_customer_name) {
-        show_customer_name = customer_name;
+    if (product_comp_name !== show_product_comp_name) {
+        show_product_comp_name = product_comp_name;
         if ($("#customer_btn_out").length) {
           $("#customer_btn_out").remove();
 
         }
-        if (customer_name) {
+        if (product_comp_name) {
 
-            $(".filter-wrap").append('<div class="btn-flat2" id="customer_btn_out" ><span>'+customer_name+'</span><span  id="customer_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
+            $(".filter-wrap").append('<div class="btn-flat2" id="customer_btn_out" ><span>'+product_comp_name+'</span><span  id="customer_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
         }
 
     }
@@ -1598,8 +1598,8 @@ $(document).ready(function () {
   $(document).on('click','#customer_btn_inner', function(){
         var val = $(this).attr('data-value');
         $("#customer_btn_out").remove();
-        show_customer_name = "";
-        removeName(val, "customer_name");
+        show_product_comp_name = "";
+        removeName(val, "product_comp_name");
         $('.logo_middle1 , .logo_left').html('');
   });
 

@@ -1,6 +1,6 @@
 var moment = require('moment-timezone');
 var firebase = require("firebase-admin");
-
+var asyncLoop = require('node-async-loop');
 var serviceAccount = require("../serviceAccountKey.json");
 
 // Initialize the app with a service account, granting admin privileges
@@ -1031,34 +1031,44 @@ var Common = function () {};
             * this function used for save notification if user is offline and send online users socket
             * return list of sockets
             */
-            Common.prototype.sendNotifications = function(params, getStore, redisclient, type, save_flag,cb){
-
+            Common.prototype.sendNotifications = function(params, getStore,cb){
+              console.log("========in common");  
               var c_id = "";
                var image_url = "";
-               for (var i = 0; i < params.events.length; i++) {
-                 if(params.events[i].company_id){
-                   c_id = params.events[i].company_id;
+		asyncLoop(params.events, function (events, next)
+		{
+		   if(events.company_id){
+                   c_id = events.company_id;
                  }
                  var image_url = '';
-                 if(params.events[i].image_url){
-                   image_url = params.events[i].image_url;
+                 if(events.image_url){
+                   image_url = events.image_url;
                  }
 
-                  var param = {user_list: [user_id], id:params.id, comment:params.events[i].response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url};
-                  if (params.events[i].company_name) {
-                      param['heading'] = params.events[i].company_name;
+                  var param = {user_list: [params.user_id], id:params.id, comment:events.response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url};
+                  if (events.company_name) {
+                      param['heading'] = events.company_name;
                   }
                   getStore.logDb.setNotificationLog(param,true, function(err){
                       if (err) {
                           console.log("error in save notification",err);
-                            cb(err,null);
+                            next(err);
+			    return;	
                       } else {
-                          cb(null, []);
+                             // cb(null, []);
                       }
+		      next();	
                   });
-               }
-
-
+	
+		},function (err) 
+		{
+		   if(err) {
+			cb(err, null);	
+		   } else {
+		      cb(null,[]);
+		   }
+		});
+		
 
 
 

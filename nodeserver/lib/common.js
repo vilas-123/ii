@@ -968,7 +968,7 @@ var Common = function () {};
                            //console.log("user--",online_users);
                            // add notification from calandar for analyst
                            if (!isEmpty(online_users) && save_flag) {
-                              var param = {user_list: online_users, id:params.id, comment:params.comment, companyId:params.company_id, tabName: params.tab_name, imageUrl: params.image_url};
+                              var param = {user_list: online_users, id:params.id, comment:params.comment, companyId:params.company_id, tabName: params.tab_name, imageUrl: params.image_url, type: params.type};
                               if (params.heading) {
                                   param['heading'] = params.heading;
                               }
@@ -982,7 +982,7 @@ var Common = function () {};
                            }
                            // store it for ofline users
                            if (!isEmpty(ofline_users)) {
-                              var param = {user_list: ofline_users, id:params.id, comment:params.comment, companyId:params.company_id, tabName: params.tab_name, imageUrl: params.image_url};
+                              var param = {user_list: ofline_users, id:params.id, comment:params.comment, companyId:params.company_id, tabName: params.tab_name, imageUrl: params.image_url, type: params.type};
                               if (params.heading) {
                                   param['heading'] = params.heading;
                               }
@@ -1008,7 +1008,7 @@ var Common = function () {};
                        } else {
                          //  no user is online
                           if (!isEmpty(params.user_list)) {
-                            var param = {user_list: params.user_list, id:params.id, comment:params.comment, companyId:params.company_id, tabName: params.tab_name, imageUrl: params.image_url};
+                            var param = {user_list: params.user_list, id:params.id, comment:params.comment, companyId:params.company_id, tabName: params.tab_name, imageUrl: params.image_url, type:params.type};
                             if (params.heading) {
                                 param['heading'] = params.heading;
                             }
@@ -1044,7 +1044,7 @@ var Common = function () {};
                    image_url = params.events[i].image_url;
                  }
 
-                  var param = {user_list: [user_id], id:params.id, comment:params.events[i].response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url};
+                  var param = {user_list: [user_id], id:params.id, comment:params.events[i].response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url, type:params.type};
                   if (params.events[i].company_name) {
                       param['heading'] = params.events[i].company_name;
                   }

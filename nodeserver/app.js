@@ -2288,7 +2288,7 @@ socket.on("connected", function(data) {
         id = socket.request.session.user_id;
     }
     //console.log("here only for user");
-    var params = {"user_list":user_list, t_zone:t_zone, comment:comment, id: id, company_id: "", tab_name:""}
+    var params = {"user_list":user_list, t_zone:t_zone, comment:comment, id: id, company_id: "", tab_name:"", type:"msg"}
     common.sendComments(params, getStore, redisclient,'normal',0,function(err, sdata){
       if (err) {
           console.log("error in sending notification", err);

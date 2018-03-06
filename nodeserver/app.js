@@ -755,12 +755,12 @@ app.get('/platform', ensureAuthenticated, function(req,res){
         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
     }
       if (req.session.username && req.session.type ) {
-        if (req.session.type == "analyst") {
+        //if (req.session.type == "analyst") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
-        } else if (req.session.type == "normal"){
-          res.redirect("/bot");
-        }
+        //} else if (req.session.type == "normal"){
+         // res.redirect("/bot");
+        //}
 
       }
 
@@ -783,12 +783,12 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
       }
 
       if (req.session.username && req.session.type) {
-        if (req.session.type == "normal") {
+       // if (req.session.type == "normal") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('bot', {message: ''});
-        } else if(req.session.type == "analyst"){
-            res.redirect("/platform");
-        }
+        //} else if(req.session.type == "analyst"){
+         //   res.redirect("/platform");
+        //}
 
       }
 
@@ -1697,6 +1697,9 @@ socket.on("connected", function(data) {
             if (data.time_zone) {
                 query_obj["time_zone"] = data.time_zone;
             }
+            if (socket.request.session.type) {
+                query_obj["user_type"] = socket.request.session.type;
+            }
 
             console.log("dataToSend dataToSend dataToSend \n\n" , query_obj);
 
@@ -2469,7 +2472,7 @@ socket.on("connected", function(data) {
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-            setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+            //setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 

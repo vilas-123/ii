@@ -132,7 +132,7 @@ class TataChatClass(object):
         try:
             json_data = json.loads(gearman_data.data)
             channel = json_data["channel"]
-            response = { "response_text" : "", "sessionId" : json_data["sessionId"], "channel" : json_data["channel"] , "suggestions": False, "selection_type": ""}
+            response = { "response_text" : "", "sessionId" : json_data["sessionId"], "channel" : json_data["channel"] , "suggestions": False, "selection_type": "", "user_type" : json_data.get("user_type", "analyst")}
             company_name = ""
             person_name = ""
             session_id = json_data["uId"]

@@ -130,7 +130,7 @@ class TataChatProcessor(object):
             current_person_name = json_data["processor_data"].get("current_person_name","")
             resolved_comp_dict = json_data["processor_data"].get("resolved_comp_dict",{})
             sharepoint_query, user_query = self.checkSharepoint(user_query)
-
+	    user_type = json_data.get("user_type", "analyst")  ########Adding user type for analyst and normal
             ############# product query check ####################
             product_query = False
             if not sharepoint_query:
@@ -569,6 +569,7 @@ class TataChatProcessor(object):
         person_name = redis_data["person_name"]
         data_to_send = {
             "company_data" : comp_data,
+	    "user_type":json_data.get("user_type", ""),	
             "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
             "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
             "channel": channel, "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
@@ -579,6 +580,7 @@ class TataChatProcessor(object):
 
             data_to_send = {
                             "company_data" : comp_data,
+			    "user_type":json_data.get("user_type", ""),	
                             "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
                             "req_obj_discover" : pickle.dumps(self.req_obj_discover),
                             "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),

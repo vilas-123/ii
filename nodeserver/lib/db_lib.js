@@ -825,7 +825,7 @@ console.log(sql);
         },
         getNotificationforUser: function(params_data, cb){
           if (params_data.limit && !params_data.redirect_url) {
-              var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag    FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\')  ORDER BY notificationDB.createdOn DESC  LIMIT ?  OFFSET ?';
+              var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag    FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\') AND notificationDB.companyId !=\'\' ORDER BY notificationDB.createdOn DESC  LIMIT ?  OFFSET ?';
 
               var params = [
                 params_data.user_id,
@@ -888,6 +888,7 @@ console.log(sql);
         },
 
         updateNotificationforUser: function(params, cb){
+	console.log("=============", params);
           if (params.nid) { // if only on notification need to be mark as read
             var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? IN (?) AND notificationId = ?';
                   var params = [

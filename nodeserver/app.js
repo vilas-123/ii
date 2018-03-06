@@ -2384,7 +2384,7 @@ socket.on("connected", function(data) {
 				                          for (var i = 0; i < ndata.data.length; i++) {
                                     if (udata[row].fcmId) {
                                       var notification = JSON.stringify({'msg' : ndata.data[i].notification , 'redirectUrl' : ""});
-                                        common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification": notification})
+                                        //common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification": notification})
                                     }
                                     var send_data = {"notification_data":ndata.data[i], "type":"bot", user_id:udata[row].id }
                                     emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
@@ -2395,6 +2395,7 @@ socket.on("connected", function(data) {
 
                                 }
                                 if (udata[row].deviceId) {
+					console.log("=========device",ndata);
                                     emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
                                 }
 
@@ -2525,7 +2526,7 @@ socket.on("connected", function(data) {
   socket.on("connect_device", function(data) {
 
     data  = JSON.parse(data);
-    //console.log('socket.io device connect',data.GUID);
+    console.log('socket.io device connect',data.GUID);
     socket.join("device"+data.GUID);
 
       common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,sdata){
@@ -2666,7 +2667,7 @@ socket.on("connected", function(data) {
 
 function sendRandomNot(id){
   var final_list = [];
-  for (var i = 0; i < 1; i++) {
+  for (var i = 0; i < 3; i++) {
         var final_obj = {};
         final_obj['nid'] = 0;//not inserted still, saved after database call
         final_obj['time'] = "1:00 PM";
@@ -2679,9 +2680,9 @@ var comp = ["YWNjZW50dXJlIHBsY19faXJlbGFuZA%3D%3D","b3JhY2xlIGNvcnBvcmF0aW9uX3Jl
 var comp_id = comp[Math.floor(Math.random()*comp.length)];
         final_obj['image_url'] = item;
 	final_obj['redirect_url'] = 'http://52.163.227.28:7054/device?guid='+id+'&companyId='+comp_id+'&tabName=overview'; final_list.push(final_obj);
+	emitToDevice(id, {"notification_data":[final_obj]}, "device_notifications");
       }
    //console.log("yyyyyyyy", final_list);
-  emitToDevice(id, {"notification_data":final_list}, "device_notifications");
 }
 
 

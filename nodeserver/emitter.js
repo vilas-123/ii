@@ -436,7 +436,7 @@ io.sockets.on("connection", function(socket) {
             if (err) {
                 console.log("error in get user email", err);
             } else {
-            //console.log("udata ",udata);
+            console.log("udata ",udata);
               if(!common.isEmpty(udata)){
                 var user_list = [];
                 // for(var user in udata){
@@ -474,13 +474,13 @@ io.sockets.on("connection", function(socket) {
                           		// 		}
                       			  // }
                               common.getNotificationforUser(udata[row].type, getStore, udata[row].id, "Asia/Kolkata", 0, 0, false, "", function(err, ndata){
-
+				console.log("called here");	
                                 if (err) {
                                     console.log("error in get notification", err);
                                 } else{
                                       //console.log("data",ndata);
                                   if (!common.isEmpty(ndata)) {
-					//console.log("coune", ndata.data.length);
+					console.log("coune", ndata.data.length);
 					//var nids = [];
     				                          for (var i = 0; i < ndata.data.length; i++) {
                                         //nids.push(ndata.data[i].nid);
@@ -507,7 +507,7 @@ io.sockets.on("connection", function(socket) {
 					}
 
                                         }
-					//console.log("her in ", udata[row].deviceId)
+					console.log("her in ", udata[row].deviceId)
                                         if (udata[row].deviceId) {
                                             var device_ndata = {};
                                             // send msgs only once
@@ -517,7 +517,7 @@ io.sockets.on("connection", function(socket) {
                                               device_ndata["notification"] = ndata.data[i].notification;
                                               device_ndata["heading"] = ndata.data[i].heading;
                                               if (ndata.data[i].image_url) {
-                                                  device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort+ "/logo_iamges/"+ndata.data[i].image_url;
+                                                  device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort+ "/logo_images/"+ndata.data[i].image_url;
                                               } else {
                                                   device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort+ "/images/bot/icon1.png";
                                               }
@@ -534,7 +534,8 @@ io.sockets.on("connection", function(socket) {
                                       }
                                       // update notifications pushed to devices to avoid resend
                                       if (user_list) {
-                                        getStore.logDb.updateNotificationforUser({flag:'D',user_list, nid:0},function(err, data){
+				       console.log("users", user_list);
+                                        getStore.logDb.updateNotificationforUser({flag:'D',uids:user_list, nid:0},function(err, data){
                                            if (err) {
                                                console.log("error in read reciept");
                                            } else {

@@ -52,7 +52,6 @@ class SuggestQuest(object):
 
     def domainTipOff(self, domain_data, comp_data, domain, catched_keywords1, session_id, redis_data_bot,addition_needs): #pass domain_data as dict and key will be like swot , recent development
         suggested_quest_ans = {}
-
         attributes = ""
         for domain_name , domain_quests in self.domain_quest["all_questions"].items():
             if domain_name in domain_data:
@@ -77,7 +76,7 @@ class SuggestQuest(object):
                                     suggested_quest_ans[original_quest]["replica_data"] = deepcopy(domain_data[domain_name]["replica_data"])
                                     if domain_name == "geographic":
                                         suggested_quest_ans[original_quest]["json_data"] = deepcopy(addCountryLatLong(domain_data[domain_name]["json_data"]))
-                                        Count_data = self.cache_obj.getTabData("geographic_craft", comp_data.get("id",""))
+                                        Count_data = self.cache_obj.getTabData("geographic_craft", comp_data[0].get("id",""))
                                         if Count_data:
                                             suggested_quest_ans[original_quest]["json_data"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(suggested_quest_ans[original_quest]["json_data"]), Count_data)
 

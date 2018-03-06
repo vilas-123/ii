@@ -54,10 +54,11 @@ class GeographicReceiver():
                     for record in records:
                         if source in record.get("source_name", ""):
                             data_dict[unique_id][source] = {}
+                            data_dict[unique_id][source]["location_info"] = record.get("location_info",{})
                             data_dict[unique_id][source]["country_list"] = record["company_data"]
-                            data_dict[unique_id][source+"_crawled_timestamp"] = record["crawled_timestamp"]
+                            data_dict[unique_id][source+"_crawled_timestamp"] =record["crawled_timestamp"]
                             data_dict[unique_id][source]["source_link"] = record.get("source_link", "")
-                            crawl_status = retreiveCrawlStatus(record, source, "geographic")
+                            crawl_status = (retreiveCrawlStatus(record, source, "geographic"),True)[bool(source in ["craft","ask"] and "location_info" not in record)]
                             data_dict[unique_id][source+"_crawl_status"] = crawl_status
                             crawl_status_list.append(crawl_status)
                             if "craft_data" in record.keys():

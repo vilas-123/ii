@@ -37,7 +37,7 @@ def retreiveCrawlStatus( record, source, tab_name):
 
             last_crawled_time = int(last_crawled_time)
 
-            if tab_name != "geographic_craft":
+            if tab_name not in [ "geographic_craft","geographic_ask"]:
                 if current_time-last_crawled_time >= crawl_threshold[tab_name][source]:
                     crawl_status = True
         else:

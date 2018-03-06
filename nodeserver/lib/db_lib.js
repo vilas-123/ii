@@ -834,7 +834,8 @@ console.log(sql);
               ];
               console.log("here in condition in notification22222",params_data);
           } else if(!params_data.tz_flag){
-            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\')';
+	    console.log("============ in tz condition")	
+            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\' ';
 
             var params = [
                   params_data.user_id,

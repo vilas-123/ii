@@ -124,6 +124,7 @@ class CraftLocation(object):
         # dataDump = []
         complete_results = {}
         address_details = {}
+        countryWiseCityCount = {}
         continent_wise_company_data = {"Asia":[], "Africa":[], "Antarctica":[], "Oceania":[], "Europe":[], "North America":[], "South America":[], "other":[]}
         totalOfficeCount = len(craftContent)
         for eachLocation in craftContent:
@@ -183,7 +184,6 @@ class CraftLocation(object):
                 temp_country_obj = Country(pycountry.countries.get(name=formatted_country_name).alpha_2)
                 country_code = temp_country_obj.alpha2
                 continent_name = temp_country_obj.continent.name
-
                 #Store Country Count based on country Code
                 CountryCodeWiseCount[country_code] = CountryWiseCount[value["country"]]
             except Exception as e:
@@ -191,7 +191,8 @@ class CraftLocation(object):
                 # self.telegramAlert(e)
                 continent_name, country_code = self.getCountryCont(formatted_country_name)
                 # country_code = "XX"
-
+            if country_code:
+                    countryWiseCityCount[country_code] = address_details[value["country"]].keys()
             total_office_count = len(value["city_list"])
             city_wise_count = dict(Counter(value["city_list"]))
             city_set = list(set(value["city_list"]))
@@ -203,7 +204,7 @@ class CraftLocation(object):
         # for eachCountKey, eachCountValue in CountryCodeWiseCount.iteritems():
         #     CountryCode = eachCountKey
         #     CountryCodeWiseCount[CountryCode] = eachCountValue
-        finaldict = {"CityWiseCount":CityWiseCount, "StateWiseCount":StateWiseCount,  "CountryWiseCount":CountryWiseCount,  "source_link":[url_to_hit], "total_offices":totalOfficeCount, "complete_results":continent_wise_company_data, "CountryCodeWiseCount":CountryCodeWiseCount, "address_details": address_details}
+        finaldict = {"countryWiseCityCount":countryWiseCityCount,"CityWiseCount":CityWiseCount, "StateWiseCount":StateWiseCount,  "CountryWiseCount":CountryWiseCount,  "source_link":[url_to_hit], "total_offices":totalOfficeCount, "complete_results":continent_wise_company_data, "CountryCodeWiseCount":CountryCodeWiseCount, "address_details": address_details}
 
         # print json.dumps(complete_results)
         # print dict(Counter(StateWiseCount))
@@ -292,10 +293,10 @@ class CraftLocation(object):
                          word in self.company_name_norm(i['name'].lower()).split()
                          for word in cmp_split
                          ]
-                        print truth_table
+                        # print truth_table
 
                         prob = truth_table.count(True) / float(len(truth_table))
-                        print 'probability : ', prob
+                        # print 'probability : ', prob
                         if prob >= 0.5:
                             items.append(i)
 
@@ -308,7 +309,7 @@ class CraftLocation(object):
                         craft_id = image_url.split('/')[-2]
                         store['craft_id'] = craft_id if craft_id.isdigit else None
                         company_store['company_data_list'].append(store)
-                        print store
+                        # print store
 
                     if items:
                         return company_store
@@ -361,7 +362,7 @@ class CraftLocation(object):
                 #updating the final result with necessary keys
                 final_result_dict.update(data_dic)
                 final_result_dict.update({"unique_id":unique_id, "country_list":country_list, "crawler_name":"craft", "crawler_type":"geographic", "fresh_data": True})
-                final_result_dict.update({"data":{"country_list":country_list, "source_link":["https://craft.co/" + company_slug_link], "complete_craft_data":final_response}})
+                final_result_dict.update({"data":{"country_list":country_list, "source_link":["https://craft.co/" + company_slug_link], "location_info":final_response}})
                 # print json.dumps(final_result_dict)
                 self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(final_result_dict), background= True)
             else:

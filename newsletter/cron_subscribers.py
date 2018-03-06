@@ -33,7 +33,7 @@ class Helper(object):
         with open("./common/worker_name.config") as worker_names: self.worker_names = json.load(worker_names)
     
     def redisAccmtor(self,comp_subs):
-        self.redis_obj.flushall()                    #Important
+        self.redis_obj.flushdb()                    #Important
         for comp_id,comp_data in comp_subs.items():
             try:
                 redis_key = comp_id

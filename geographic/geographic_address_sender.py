@@ -20,15 +20,38 @@ class GeographicAddressSender(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic_address_sender"]), self.geographicAddressSender )
 
+    def cCodeToCName(self,country_code):
+        country_name = ""
+        try:
+            country_name = countries.get(alpha_2=str(country_code)).name
+        except Exception:
+            print traceback.format_exc()
+        return country_name.lower()
+
+    def mergeCities(self,ask_cities,craft_cities):
+        map(lambda city: craft_cities.update({city:[]}) if city.lower() not in craft_cities and city not in craft_cities else "" ,ask_cities)
+        return craft_cities
+
+    def mergeCountry(self,ask_countryWiseCity,craft_countryWiseCity):
+        merged_country = {}
+        try:
+            ask_countryWiseCityM = dict(filter(lambda p: p[0],map(lambda (k,v): (self.cCodeToCName(k), v), ask_countryWiseCity.items())))
+
+            countries = set(sum([ask_countryWiseCityM.keys(),craft_countryWiseCity.keys()],[]))
+
+            merged_country = dict(map(lambda cn: (cn.lower(),self.mergeCities(ask_countryWiseCityM.get(cn,[]),craft_countryWiseCity.get(cn,{}))), countries))
+        except Exception:
+            print traceback.format_exc()
+        return merged_country
 
     def geographicAddressSender (self, gjob, gdata):
-        # import pdb; pdb.set_trace()
         data_dict = json.loads(gdata.data)
         # copy paste emit logic
         # company_dict = data_dict["company_data"]
         company_id = data_dict["company_id"]
         country_code = data_dict["country_code"]
         data_for_ui = {}
+        response = {}
         # city_name = data_dict["city_name"]
         # fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
         # timestamp = data_dict["timestamp"]
@@ -40,26 +63,27 @@ class GeographicAddressSender(object):
 
         try:
             country_name = countries.get(alpha_2=str(country_code)).name
-            redis_address_data = self.cache_obj.getTabData("geographic_craft", company_id)
-            if redis_address_data:
-                address_details = redis_address_data.get("company_data", {"address_details": {}})["address_details"]
-                country_response = address_details.get(country_name.lower(), {})
-                for Key, Value in country_response.iteritems():
-                    country_response[Key] = "<br>".join(Value)
+            craft_redis = self.cache_obj.getTabData("geographic_craft", company_id)
+            ask_redis = self.cache_obj.getTabData("geographic_ask", company_id)
+            craft_countryWiseCity = craft_redis["company_data"]["address_details"] if "company_data" in craft_redis and "address_details" in craft_redis["company_data"] else {}
+            ask_countryWiseCity = ask_redis["company_data"]["countryWiseCityCount"] if "company_data" in ask_redis and "countryWiseCityCount" in ask_redis["company_data"] else {}
+            merged_country = self.mergeCountry(ask_countryWiseCity,craft_countryWiseCity)
+            for Key, Value in merged_country.get(country_name.lower(), {}).iteritems():
+                response[Key.title()] = "<br>".join(Value)
                     # print "Values of address String >>>", country_response[Key]
         except Exception as e:
             traceback.format_exc()
             print e
-        data_for_ui.update({"sId":data_dict.get("sId", ""), "address_details":country_response})
         #print "data_for_ui>>>", data_for_ui
-        if country_response:
+        if response:
+            data_for_ui.update({"sId":data_dict.get("sId", ""), "address_details":response})
             socketIO.emit('get_address_details', json.dumps(data_for_ui))
             print "Correct Data Sent to Node\n\n\n"
         else:
             socketIO.emit('get_address_details', json.dumps({}))
             print "Empty Data Sent to Node\n\n\n"
-        
         return json.dumps({})
+
 if __name__ == '__main__':
     print "Waiting for request..."
     GeographicAddressSender().gm_worker.work()

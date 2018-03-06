@@ -452,7 +452,7 @@ io.sockets.on("connection", function(socket) {
 
 
                   //get heading and text
-                var params = { events : data[udata[row].emailId], id: 0, user_id :udata[row].id, tab_name:"overview" }
+                var params = { events : data[udata[row].emailId], id: 0, user_id :udata[row].id, tab_name:"overview", type:"notification" }
                 common.sendNotifications(params, getStore,function(err, sdata){
                     if (err) {
                         console.log("error in get user notification", err);
@@ -474,7 +474,7 @@ io.sockets.on("connection", function(socket) {
                           		// 		}
                       			  // }
                               common.getNotificationforUser(udata[row].type, getStore, udata[row].id, "Asia/Kolkata", 0, 0, false, "", function(err, ndata){
-				console.log("called here");	
+				console.log("called here");
                                 if (err) {
                                     console.log("error in get notification", err);
                                 } else{

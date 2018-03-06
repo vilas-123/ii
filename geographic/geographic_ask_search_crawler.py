@@ -16,7 +16,7 @@ import time
 import json
 import re
 import pdb
-from geographic.GEODATASOURCE.corpus_creater import citiesOfCountriesJson
+# from geographic.GEODATASOURCE.corpus_creater import citiesOfCountriesJson
 from common.shortform_url import ShortFormChecker
 
 class AskReport(object):
@@ -26,7 +26,7 @@ class AskReport(object):
 		self.proxy_dict = GetProxyClass().getProxy()
 		with codecs.open("./geographic/country_city.json", "r",encoding='utf-8', errors='ignore') as fdata:
 			self.city_syn = json.loads(fdata.read())
-			self.city_syn = citiesOfCountriesJson(self.city_syn)
+			# self.city_syn = citiesOfCountriesJson(self.city_syn)
 			self.city_syn = self.cityStateCleaner(self.city_syn)
 		with codecs.open("./geographic/state_country.json", "r",encoding='utf-8', errors='ignore') as fdata1:
 			self.state_country_syn = json.loads(fdata1.read())

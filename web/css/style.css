@@ -626,6 +626,25 @@ div.tooltip {
 
 
 
+/*****Notification list style*******/
+.newsDetails {border-bottom: 1px solid #D6D9DD; font-weight: normal; /*padding: 20px 0 10px 0;*/}
+.newsDetails h3 {
+    font-size: 16px;
+    color: #1F629F;
+    margin-bottom: 5px;
+    margin-top: 10px;
+}
+.newsDetails p {
+    margin-bottom: 0px;
+    font-size: 13px;
+    font-weight: 400;
+}
+.newsDetails .timing {
+    font-size: 10px;
+    text-align: right;
+    padding-bottom: 5px;
+}
+
 .newsMainContainer {width: 400px; border: 1px solid #ccc; padding: 10px 0 10px 10px; height: 70%;
 position: fixed; top: 96px; right: 7px; z-index: 999; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.2);
 display: none;}

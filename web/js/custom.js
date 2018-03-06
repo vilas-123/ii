@@ -233,6 +233,13 @@ $(document).ready(function() {
     console.log('99999999', dataToSend);
     socket.emit('send_addrs_list', dataToSend);
   });
+
+    $(document).on('click', '.notification', function(){
+      $('.right_sec').show();
+      $('.popOverlay').show();
+      $('#newsContainer').show();
+
+    });  
   
 
 $(document).on("click", ".iframe_open", function(){

@@ -26,7 +26,6 @@ class PlatfromCacheDb(object):
 
 
     def getTabData(self, tab_name, company_id):
-
         redis_data = {}
         redis_key = str(company_id) + "_" + str(tab_name)
         try:

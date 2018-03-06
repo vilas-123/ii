@@ -43,28 +43,39 @@
   <script src="js/mobile/index.js"></script>
   <script src="js/mobile/common.js"></script>
   <script src="js/mobile/custom.js"></script>
+  <script src="js/mobile/helper.js"></script>
 
 
 </head>
 <body>
 
+  <div class="offline_msg">Bot is offline now!!</div>
+
+  <div class="download_file_ready_msg" style="display:none;">
+    <a href="javascript:void(0)" class="close_msg_panel">x</a>
+    <ul id="download_FileList">
+      <!-- <li>Your file is ready to download. Click <a href="" class="downloadLink" download><i class="fa fa-download"></i></a> to Download</li>
+      <li>Your file is ready to download. Click <a href="" class="downloadLink" download><i class="fa fa-download"></i></a> to Download</li> -->
+    </ul>
+  </div>
+
 
   <!-- geolocation addrs list modal -->
   <div class="modal fade" id="addrs_list" role="dialog">
     <div class="modal-dialog">
-    
+
       <!-- Modal content-->
       <div class="modal-content">
         <div class="modal-header">
           <button type="button" class="close" data-dismiss="modal">&times;</button>
           <!-- <h4 class="modal-title">Presence in Russia</h4> -->
         </div>
-        <div class="modal-body" style="padding:0px;">          
+        <div class="modal-body" style="padding:0px;">
           <table class="table table-striped addrsList">
             <thead>
               <tr>
                 <th>City</th>
-                <th>Address</th>        
+                <th>Address</th>
               </tr>
             </thead>
             <tbody id="city_adrr_list">
@@ -78,16 +89,16 @@
               </tr>
               <tr>
                 <td>3</td>
-                <td>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</td>                
+                <td>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</td>
               </tr> -->
             </tbody>
           </table>
-        </div>        
+        </div>
       </div>
-      
+
     </div>
   </div>
-  
+
 <div class="hiddenDiv"></div>
 <div class="page-wrapper">
 
@@ -211,7 +222,7 @@
           <div class="help" title="Help"></div>
 
            <div class="notification">
-           <div class="notification_no">0</div>
+           <div class="notification_no" id="notification_no">0</div>
            </div>
             <!-- <span>Communication Status</span>
             <span class="status online"></span> -->
@@ -299,6 +310,11 @@
 
 
       <div class="wrapper_graph">
+
+        <div class="newsContainer" id="newsContainer" style="display:none">
+
+
+        </div>
 
 
         <div class="help_content" id="helping_content" style="display:none; clear:both;">

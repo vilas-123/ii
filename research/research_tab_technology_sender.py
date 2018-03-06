@@ -4,7 +4,6 @@ sys.setdefaultencoding('UTF8')
 import json
 import pdb
 import re
-import sys
 from copy import deepcopy
 import traceback
 import gearman

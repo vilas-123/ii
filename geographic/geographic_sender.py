@@ -46,7 +46,6 @@ class GeographicSender(object):
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
     def geographicSender(self, gjob, gdata):
-        # import pdb; pdb.set_trace()
         data_dict = json.loads(gdata.data)
         # copy paste emit logic
         unique_id = data_dict["unique_id"]
@@ -65,25 +64,25 @@ class GeographicSender(object):
         if feedback_flag: ppt_found_flag = False
         company_name ,company_id = "" , ""
         crawled_timestamp_dict = {}
+        old_geo_with_latlong = {}
         data_changed = []
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-
+        print "Comapny Name passed >>>>", company_name, "*-"*15
         try:
             if not data_dict["platform_redis_data"]:
+                print "In if, got NO data from Redis"
+                # import pdb; pdb.set_trace()
+                map(lambda s_name:   self.cache_obj.storeTabData("geographic_"+ s_name, company_id, geo_json[s_name]["location_info"], geo_json[s_name]["location_info"], crawled_timestamp_dict, geo_json[s_name].get("source_link", [])) if s_name in ["craft","ask"] else ""     ,geo_json.keys())
                 crawled_timestamp_dict, geo_json = self.getCrawledTimestamp(geo_json, crawled_timestamp_dict)
-
-
                 if fresh_data_keys:
                     for sk, sd in geo_json.items():
-
                         sv = sd["country_list"]
                         if sk not in fresh_data_keys:
                             continue
                         sv = self.arrangeCountry(sv)
                         new_geo_dct = {}
-
                         for continent, cont_list in sv.items():
                             if isinstance(cont_list, list):
                                 country_code = []
@@ -108,41 +107,26 @@ class GeographicSender(object):
                         source_link = source_data_dct["source_link"]
                         if source in fresh_data_keys:
                             crawled_timestamp_dict[source] = timestamp
-                            if source == "craft":
-                                self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp,
-                                                    "source_name" : source,
-                                                    "collection_name" : self.config["geographic_collection"],
-                                                    "company_name" : company_name,
-                                                    "source_link": source_link,
-                                                    "company_data" : source_data,
-                                                    "craft_data": source_data_dct.get("complete_craft_data", ""),
-                                                    "company_id" : company_id
-                                                    })
-                            else:
-                                self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp,
-                                                    "source_name" : source,
-                                                    "collection_name" : self.config["geographic_collection"],
-                                                    "company_name" : company_name,
-                                                    "source_link": source_link,
-                                                    "company_data" : source_data,
-                                                    "company_id" : company_id
-                                                    })
-
+                            self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp,
+                                                "source_name" : source,
+                                                "collection_name" : self.config["geographic_collection"],
+                                                "company_name" : company_name,
+                                                "source_link": source_link,
+                                                "company_data" : source_data,
+                                                "location_info" : source_data_dct.get("location_info", {}),
+                                                "company_id" : company_id
+                                                })
 
                 self.cache_obj.storeTabData("geographic", company_id, old_geo, replica_geo, crawled_timestamp_dict, old_geo.get("source_link", []))
-                #putting craft data
-                # import pdb; pdb.set_trace()
-                if data_dict.get("crawler_name", "") == "craft" or data_dict.get("craft_data", ""):
-                    if data_dict["data"]:
-                        self.cache_obj.storeTabData("geographic_craft", company_id, data_dict["data"]["complete_craft_data"], data_dict["data"]["complete_craft_data"], crawled_timestamp_dict, old_geo.get("source_link", []))
-                        print "Special Craft data written in geography craft"
             else:
+                print "In Else, got data from Redis"
                 source_link = data_dict["platform_redis_data"]["source_link"]
                 old_geo = data_dict["platform_redis_data"]["company_data"]
                 replica_geo = data_dict["platform_redis_data"]["replica"]
                 company_id = data_dict["platform_redis_data"]["company_id"]
 
         except Exception as e:
+            import traceback; print traceback.format_exc()
             print "Exception in geo sender", e
             self.telegramAlert(e)
 
@@ -192,12 +176,14 @@ class GeographicSender(object):
                 if "ppt_flag" in data_dict:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
             else:
-
+                # import pdb; pdb.set_trace()
                 old_geo_with_latlong = addCountryLatLong(old_geo)
                 Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
+                ask_data = self.cache_obj.getTabData("geographic_ask", company_id)
+                Count_data = self.count_data_merger(Count_data, ask_data)
                 if Count_data:
-                    print "COUNT DATA FOUND", data_dict.get("crawler_name")
                     old_geo_with_latlong, Count_data = self.GetCountryCount(deepcopy(old_geo_with_latlong), Count_data)
+                
                 print "Emitting data"
                 socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo_with_latlong},
                                                         "replica" : {"company_data": replica_geo, "company_name" : company_name },
@@ -216,6 +202,8 @@ class GeographicSender(object):
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
         return json.dumps({})
+    
+
 
     def getCrawledTimestamp(self, geo_dict, crawled_timestamp_dict):
         for source, source_val in geo_dict.items():
@@ -228,21 +216,42 @@ class GeographicSender(object):
                 del geo_dict[k]
         return crawled_timestamp_dict, geo_dict
 
+    
+    def count_data_merger(self, Count_data, ask_data):
+        print "in count_data_merger"
+        merged_count = {}
+        ask_count = ask_data["company_data"].get("CountryCodeWiseCount", {}) if "company_data" in ask_data else {}
+        Craft_count = Count_data["company_data"].get("CountryCodeWiseCount", {}) if "company_data" in Count_data else {}
+        if Craft_count and ask_count:
+            print "Merging Craft and Ask"
+            ask_country_cities = ask_data["company_data"].get("countryWiseCityCount", {})
+            craft_country_cities  = Count_data["company_data"].get("countryWiseCityCount", {})
+            union_counties = list(set(sum([ask_country_cities.keys(),craft_country_cities.keys()],[])))
+            merged_count = dict(map(lambda c: (c,len(set(filter(None,map(lambda l_c: l_c.lower(),sum([ask_country_cities.get(c,[]),craft_country_cities.get(c,[])],[])))))),union_counties))
+            print json.dumps(merged_count,indent = 4)
+        elif ask_count:
+            print "only ask count found"
+            merged_count = ask_count
+        elif Craft_count:
+            print "only Craft count found"
+            merged_count = Craft_count
+        return merged_count
+    
+    
+    
     def GetCountryCount(self, old_geo_with_latlong, Count_data):
-        # import pdb; pdb.set_trace()
         print "in GetCountryCount"
         try:
-            if Count_data.get("company_data", ""): #Check if company data is there
-                for eachContinent, Countries_list in old_geo_with_latlong.iteritems():
-                    if eachContinent != "source_link": #work only if eachContinent is a continent
-                        for eachCountry in Countries_list:
-                            if eachCountry["code"] in Count_data["company_data"]["CountryCodeWiseCount"]:
-                                if "actual_name" in eachCountry:
-                                    eachCountry["name"] = eachCountry["actual_name"] + " (" + str(Count_data["company_data"]["CountryCodeWiseCount"][str(eachCountry["code"])]) + ")"
-                                else:
-                                    eachCountry["actual_name"] = eachCountry["name"]
-                                    eachCountry["name"] = eachCountry["actual_name"] + " (" + str(Count_data["company_data"]["CountryCodeWiseCount"][str(eachCountry["code"])]) + ")"
-
+            for eachContinent, Countries_list in old_geo_with_latlong.iteritems():
+                if eachContinent != "source_link":
+                    for eachCountry in Countries_list:
+                        if eachCountry["code"] in Count_data:
+                            if "actual_name" in eachCountry:
+                                eachCountry["name"] = eachCountry["actual_name"] + " (" + str(Count_data[str(eachCountry["code"])]) + ")"
+                            else:
+                                eachCountry["actual_name"] = eachCountry["name"]
+                                eachCountry["name"] = eachCountry["actual_name"] + " (" + str(Count_data[str(eachCountry["code"])]) + ")"
+            
         except Exception as e:
             print e
 

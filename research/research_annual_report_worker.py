@@ -53,7 +53,6 @@ class ShareHolderExtractor(object):
         input_path = ""
         link = ""
         try:
-            # import pdb;pdb.set_trace()
             company_dict = data["company_data"][0]
             result = self.gm_client.submit_job("get_annual_report_link", json.dumps(company_dict))
             if result.complete:
@@ -66,13 +65,12 @@ class ShareHolderExtractor(object):
 
     def find_shareholder(self,gearman_worker, gearmanjob):
         try:
-            # import pdb; pdb.set_trace()
             print "got data ====>"
             data_to_send = {}
             pprint.pprint(gearmanjob.data)
             data = json.loads(gearmanjob.data)
             # input_path = data["path"]
-            craled_path_flag = False
+            crawled_path_flag = False
             data["crawler_type"] = "research"
             data["fresh_data"] = False
             unique_id = data["unique_id"]
@@ -83,7 +81,6 @@ class ShareHolderExtractor(object):
                 # input_path = data["path"]
                 # input_path = "companyPdfs/jsw steel ltd_annualreport.pdf"
                 input_path, link =  self.getAnnualReportPath(data)
-                # import pdb;pdb.set_trace()
                 if input_path and link:
                     if not os.path.exists(self.output_path):
                         os.mkdir(self.output_path)
@@ -94,7 +91,6 @@ class ShareHolderExtractor(object):
                     ####calls tech abs, seperate worker, emit
                     # self.gm_client.submit_job('get_tech', json.dumps({"path" : output_name, "sId" : data.get("sId", ""), "company_dict": data.get("company_dict", {}) }), background=True)
                     data_for_tech_abs = {}
-                    # import pdb; pdb.set_trace()
                     data_for_tech_abs.update(data)
                     data_for_tech_abs["path"] = output_name
 
@@ -102,7 +98,6 @@ class ShareHolderExtractor(object):
                     self.gm_client.submit_job('get_tech', json.dumps(data_for_tech_abs), background=True)
 
                     print "output_name", output_name
-                    # import pdb; pdb.set_trace()
                     ###calls
                     result = self.rhobj.read_data(output_name)
                     data["css"] = result.get("css", [])
@@ -116,7 +111,7 @@ class ShareHolderExtractor(object):
                     data_to_send_plant_locations = result.get("plantlocations", "")
                     plant_locations_data = self.makeEachTabData(data, "plant_locations", data_to_send_plant_locations, link, "plantlocations")
 
-                    craled_path_flag = True
+                    crawled_path_flag = True
                 else:
                     shareholding_data = self.makeEachTabData(data, "shareholding_pattern", "", link, "shareholdings")
 
@@ -145,7 +140,7 @@ class ShareHolderExtractor(object):
 
             self.gm_client.submit_job(str(self.worker_names["research_locations_accumulator"]), data=json.dumps(plant_locations_data), background = True, wait_until_complete=False)
 
-            if not craled_path_flag:
+            if not crawled_path_flag:
                 self.gm_client.submit_job(str(self.worker_names["research_technology_accumulator"]), data=json.dumps(technology_tab_data), background = True, wait_until_complete = False)
 
                 self.gm_client.submit_job(str(self.worker_names["research_expansion_accumulator"]), data=json.dumps(expansion_tab_data), background = True, wait_until_complete = False)

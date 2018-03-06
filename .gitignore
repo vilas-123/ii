@@ -22,3 +22,4 @@ http_server/node_modules
 *stderr.log*
 */logo_images/*
 */people_images/*
+tatabot/logs/*

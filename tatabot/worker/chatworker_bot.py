@@ -29,6 +29,8 @@ from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.worker import newsletter_store
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
+from tatabot.product_marketing.helpers.product_identifier import ProductIdentifier
+from tatabot.product_marketing.db.redis_handler import DBase
 from socketIO_client import SocketIO
 import MySQLdb
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -54,10 +56,12 @@ class TataChatClass(object):
         self.proactive_obj = SuggestQuest()
         self.person_finder_obj = PersonFinder(self.comp_identifier)
         self.common_scripts = CommonScripts()
+        self.product_identifier_obj = ProductIdentifier()
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
         self.skype_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
+        self.product_redis_script = DBase()
         self.gm_worker.register_task(str(self.config["bot_chat_worker"]), self.gearmanMain)
         self.telegram_alarm = TelegramAlarm()
         if self.config["mongo_security_flag"]:
@@ -127,7 +131,7 @@ class TataChatClass(object):
         return json_data
 
     def gearmanMain(self, gearman_job, gearman_data):
-
+        print "-----------"*10
         if self.debug : print "\n-=-=-=-=-=-=-=-Inside gearman main function-=-=-=-=-=-=-=-"
         try:
             json_data = json.loads(gearman_data.data)
@@ -137,26 +141,13 @@ class TataChatClass(object):
             person_name = ""
             session_id = json_data["uId"]
             redis_data = self.common_scripts.getRedisData(session_id)
+            redis_data = self.updateRedisStructure(redis_data)
             redis_data, json_data = self.handleRedirection(redis_data, json_data)
             redis_data["session_id"] = session_id
             user_query = json_data["query"]
             query_id = json_data["qid"]
             user_id = json_data["user_id"]
             self.saveUserDetails(user_id)
-            if "proactive_selected" not in redis_data:
-                redis_data["proactive_selected"] = []
-            if "classifier_label" not in redis_data:
-                redis_data["classifier_label"] = ""
-            if "asked_city_comp_question" not in redis_data:
-                redis_data["asked_city_comp_question"] = False
-            if "product_name" not in redis_data:
-                redis_data["product_name"] = ""
-            if "product_proactive_questions" not in redis_data:
-                redis_data["product_proactive_questions"] = []
-            if "newsletter_subscription" not in redis_data:
-                redis_data["newsletter_subscription"] = False
-            if "newsletter_data" not in redis_data:
-                redis_data["newsletter_data"] = {}
             call_crore_extraction = False
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             print "Session id: ", session_id
@@ -170,10 +161,10 @@ class TataChatClass(object):
 
             if redis_data["person_name"]: person_name = redis_data["person_name"]
             if redis_data["company_name"]: company_name = redis_data["company_name"]
-            if json_data["selection_type"] == "product_question":
-                redis_data["product_proactive_questions"].append(user_query.strip().lower())
-                user_query = "@product " + user_query.strip()
-            elif json_data["selection_type"] == "proactive_question":
+            # if json_data["selection_type"] == "product_question":
+            #     redis_data["product_proactive_questions"].append(user_query.strip().lower())
+            #     user_query = "@product " + user_query.strip()
+            if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
                 if user_query in redis_data["proactive_questions"]:
@@ -289,9 +280,35 @@ class TataChatClass(object):
                     redis_data["newsletter_subscription"] = ""
                     call_crore_extraction = True
 
+            ############# sharepoint/product query check ####################
+            # import pdb; pdb.set_trace()
+            product_redis_data = self.product_redis_script.reloadStatus(session_id)
+            print json.dumps(product_redis_data,indent=4)
+            if product_redis_data["exit_product_flow"] and self.checkExitConfirm(user_query):
+                redis_data = self.common_scripts.resetProductContext(redis_data)
+                user_query = redis_data["query_context"]
+                query_id = redis_data["query_context_id"]
+                print "Exit from product flow"
+
+            sharepoint_query, user_query = self.checkSharepoint(user_query)
+            product_query, user_query, redis_data = self.checkProduct(user_query, redis_data, sharepoint_query)
+            if product_query:
+                # json_data["selection_type"] = "product"
+                redis_data = self.handleProduct(user_query,redis_data)
+            if not redis_data["product_context"] or sharepoint_query:
+                redis_data = self.common_scripts.resetProductContext(redis_data)
+            ############# sharepoint/product query check ends ###############
+
             get_comp_search_flag = False
-            if call_crore_extraction:
-                redis_data, response, user_query, get_comp_search_flag = self.coreExtraction(json_data, redis_data, response, user_query, query_id, user_id, get_comp_search_flag)
+            if call_crore_extraction and not product_query:
+                query_data = {
+                    "user_query": user_query,
+                    "query_id": query_id,
+                    "user_id": user_id,
+                    "sharepoint_query": sharepoint_query,
+                    "product_query": product_query
+                }
+                redis_data, response, user_query, get_comp_search_flag = self.coreExtraction(json_data, redis_data, response, query_data, get_comp_search_flag)
 
             print "Flag====", get_comp_search_flag
             if not get_comp_search_flag:
@@ -302,7 +319,9 @@ class TataChatClass(object):
                         "user_id": user_id,
                         "response": response,
                         "company_name": redis_data["company_name"],
-                        "comp_search_flag": get_comp_search_flag
+                        "comp_search_flag": get_comp_search_flag,
+                        "sharepoint_query": sharepoint_query,
+                        "product_query": product_query
                     }
                 json_data["processor_data"] = data_for_processor
                 self.gm_client.submit_job(str(self.worker_name_config["chatworker_bot_processor"]), json.dumps(json_data), background = True)
@@ -314,7 +333,10 @@ class TataChatClass(object):
             self.telegramAlert(e)
         return json.dumps({})
 
-    def coreExtraction(self, json_data, redis_data, response, user_query,query_id, user_id, get_comp_search_flag):
+    def coreExtraction(self, json_data, redis_data, response, query_data, get_comp_search_flag):
+        user_query = query_data["user_query"]
+        query_id = query_data["query_id"]
+        user_id = query_data["user_id"]
         # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, user_id, json_data)
         person_name = redis_data["person_name"]
         company_name = redis_data["company_name"]
@@ -384,7 +406,9 @@ class TataChatClass(object):
                     "company_name": company_name,
                     "current_person_name": current_query_person,
                     "comp_search_flag": get_comp_search_flag,
-                    "resolved_comp_dict": company_name_dict
+                    "resolved_comp_dict": company_name_dict,
+                    "sharepoint_query": query_data["sharepoint_query"],
+                    "product_query": query_data["product_query"]
                 }
                 redis_data = self.getCompaniesList(redis_data, json_data, company_name_list, data_for_processor)
         return redis_data, response, user_query, get_comp_search_flag
@@ -534,6 +558,75 @@ class TataChatClass(object):
             redis_data["company_name"] = comp_dict["company_name"]
         return redis_data, json_data
 
+    def updateRedisStructure(self, redis_data):
+        if "proactive_selected" not in redis_data:
+            redis_data["proactive_selected"] = []
+        if "classifier_label" not in redis_data:
+            redis_data["classifier_label"] = ""
+        if "asked_city_comp_question" not in redis_data:
+            redis_data["asked_city_comp_question"] = False
+        if "product_name" not in redis_data:
+            redis_data["product_name"] = ""
+        if "product_proactive_questions" not in redis_data:
+            redis_data["product_proactive_questions"] = []
+        if "newsletter_subscription" not in redis_data:
+            redis_data["newsletter_subscription"] = False
+        if "newsletter_data" not in redis_data:
+            redis_data["newsletter_data"] = {}
+        if "product_context" not in redis_data:
+            redis_data["product_context"] = False
+        if "product_comp_name" not in redis_data:
+            redis_data["product_comp_name"] = ""
+        return redis_data
+
+    def handleProduct(self,user_query,redis_data):
+        product_name = self.product_identifier_obj.getProductName(user_query)
+        product_comp_name = self.product_identifier_obj.getProductComp(user_query)
+        if not product_name and redis_data["product_name"]:
+            product_name = redis_data["product_name"]
+
+        if not product_comp_name and redis_data["product_comp_name"]:
+            product_comp_name = redis_data["product_comp_name"]
+
+        if product_name != redis_data["product_name"]:
+            redis_data["product_proactive_questions"] = []
+
+        redis_data["product_name"] = product_name
+        redis_data["product_comp_name"] = product_comp_name
+        return redis_data
+
+    def checkSharepoint(self, query):
+        query = re.sub(r'\s+', ' ', query)
+        query = query.strip()
+        report_flag = False
+
+        regex_pattern = [ "@sharepoint", "#sharepoint"]
+        if re.search(r'' + '|'.join(regex_pattern), query, re.I):
+            report_flag = True
+
+        query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
+        return report_flag, query
+
+    def checkProduct(self, query, redis_data, sharepoint_query):
+        query = re.sub(r'\s+', ' ', query)
+        query = query.strip()
+        report_flag = False
+
+        regex_pattern = [ "@product", "#product"]
+        if not sharepoint_query and (redis_data["product_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
+            report_flag = True
+            redis_data["product_context"] = True
+            redis_data = self.common_scripts.resetPersonContext(redis_data)
+            redis_data = self.common_scripts.resetCompanyContext(redis_data)
+
+        query = re.sub(r'(@\product\b|#\product\b)', "", query, flags = re.IGNORECASE)
+        return report_flag, query, redis_data
+
+    def checkExitConfirm(self, query):
+        exit_flag = False
+        if re.search("(no|nope|nay|naa|na|nah|naaa)(s*)(\s|$)", query, re.I):
+                exit_flag = True
+        return exit_flag
 
 if __name__ == '__main__':
     obj = TataChatClass()

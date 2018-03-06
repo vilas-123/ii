@@ -41,6 +41,7 @@ class ResearchTabReceiver(object):
     def researchTabReceiver(self, gjob, gdata):
 
         try:
+            # import pdb; pdb.set_trace()
             data_dict = json.loads(gdata.data)
             company_dict = data_dict["company_data"]
             timestamp = data_dict["timestamp"]
@@ -77,14 +78,11 @@ class ResearchTabReceiver(object):
                         data_dict["stored_data"] = records
                         # self.source_names
                         for source in self.source_names:
-                            print ">>>>>>>>", source
                             for record in records:
                                 if source in record.get("source_name", ""):
                                     data_dict[unique_id][source] = record["company_data"]
                                     data_dict[unique_id][source+"_crawled_timestamp"] = record["crawled_timestamp"]
                                     print "record>>"
-                                    print "\n>>>>"
-                                    print "\n calling retreiveCrawlStatus"
                                     print record
                                     crawl_status = retreiveCrawlStatus(record, source, "research")
                                     data_dict[unique_id][source + "_crawl_status"] = crawl_status
@@ -127,7 +125,7 @@ class ResearchTabReceiver(object):
                             self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_collector"]), json.dumps(data_dict_crawler), background= True)
                             finance_analyser_flag = False
 
-                            print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
+                        #     print ":::-----CALL TO CRAWLERS------::::" , each_sources_splitted_name
                         # elif each_sources == "finance" and not finance_analyser_flag:
                         #     self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_ar_crawler"]), json.dumps(data_dict_crawler), background= True)
 
@@ -180,4 +178,5 @@ class ResearchTabReceiver(object):
         return ({})
 
 if __name__ == '__main__':
+    print "inside research receiver"
     ResearchTabReceiver().gm_worker.work()

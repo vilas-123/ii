@@ -88,22 +88,22 @@ function resetRadio() {
 }
 
   function renderAddrList(data){
-    //alert('asdfasd');
-    var html;    
+    // alert('asdfasd');
+    var html;
     if(data){
-      for(var row in data) {        
+      for(var row in data) {
         html += '<tr>';
         html += '<td>'+row+'</td>';
         html += '<td>'+data[row];+'</td>';
         html += '</tr>';
     }
-    $('#addrs_list').modal('show'); 
+    $('#addrs_list').modal('show');
     $('#city_adrr_list').html(html);
     }
-    return false;    
+    return false;
   }
 
-  
+
 
 
 $(document).ready(function() {
@@ -123,31 +123,35 @@ $(document).ready(function() {
 
 
 // var data = {
-//                "edinburgh" : [ 
+//                "edinburgh" : [
 //                    "9-10 St Andrew Square, Edinburgh, EH2 2AF, Scotland, United Kingdom"
 //                ],
-//                "belfast" : [ 
+//                "belfast" : [
 //                    "Cromac St, Belfast, Northern Ireland, United Kingdom"
 //                ],
-//                "manchester airport" : [ 
+//                "manchester airport" : [
 //                    "Kingsley Hall 20 Bailey Ln, Manchester Airport, M90 4AN, England, United Kingdom"
 //                ],
-//                "greater london" : [ 
+//                "greater london" : [
 //                    "30 Fenchurch St, Greater London, EC3M 3AD, England, United Kingdom"
 //                ],
-//                "tyne and wear" : [ 
+//                "tyne and wear" : [
 //                    "15A Cobalt Business Park 1 Quick Silver Way, Tyne and Wear, NE27 0QQ, England, United Kingdom"
 //                ]
 //            }
 //     renderAddrList(data);
 
   $(document).on("click", ".countryTd", function(){
-    var comp_id = getCurrentCompany();
+    var comp_id = c_id;
     var countryCode = $(this).attr('data-attr');
-    var dataToSend = {'country_code':countryCode, 'company_id': comp_id};
-    
+    var socket_id = socket.id;
+    var dataToSend = {'country_code':countryCode, 'company_id': comp_id, 'sId': socket_id};
+
     console.log('99999999', dataToSend);
-    socket.emit('send_addrs_list', dataToSend);
+    if(comp_id){
+      socket.emit('send_addrs_list', dataToSend);
+    }
+
   });
 
     //
@@ -163,9 +167,9 @@ $(document).ready(function() {
       $('#helping_content').show();
 
     });
-    
 
-    $.getJSON("../config.json", function(data){      
+
+    $.getJSON("../config.json", function(data){
       productionServer = data.production_server;
       //alert(productionServer);
 
@@ -174,16 +178,16 @@ $(document).ready(function() {
         $('.comp_logo').html('<img src="images/bot/logo.png">');
         $('.beta').show();
         $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
-        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');        
+        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
       }
       else if(productionServer == 0){
         $('title').text("Insights");
         $('.comp_logo').html('Insights');
         $('.beta').hide();
         $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon0.png)  center 2px no-repeat');
-        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');        
+        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');
       }
-      
+
     });
 
 
@@ -2172,6 +2176,7 @@ function geograph(data){
         }]
     },function(chart) {
       if (checkObject(chart.series[1].data)) {
+      	// alert("'clicked");
         var table_html = '';
         var i = 1;
         // table_html += '<tr class="geo-row"><td class="geo-td"><strong>Presence</strong></td><td class="text-center geo-td">Feedback</td></tr>';
@@ -2182,7 +2187,7 @@ function geograph(data){
             }
             if (chart.series[1].data[key]){
 
-               table_html += '<td class="geo-hd countryTd" >'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"><img style="" src="images/bot/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/bot/downvote.png"></i></a></div></td>';
+               table_html += '<td class="geo-hd countryTd" data-attr="'+data[key].code+'">'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"><img style="" src="images/bot/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/bot/downvote.png"></i></a></div></td>';
             }
             i++;
             if (i==4) {

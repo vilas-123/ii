@@ -1,51 +1,45 @@
-####################################
-from difflib import SequenceMatcher
-from copy import deepcopy
-from nltk import ngrams
-import random
-import json
+################# ###################################################
 import re
-####################################
+import json
+import random
+import gearman
+import traceback
+from nltk import ngrams
+from copy import deepcopy
+from unidecode import unidecode
+from difflib import SequenceMatcher
+################# ##################################################
 
-class PbReader():
+#***************************************************************************************************************#
+
+class Helper(object):
     def __init__(self):
-        with open("data/heading_synonyms.json","r") as json_file:
-            self.sys_json = json.load(json_file)
-    
+        try:
+            super(Helper,self).__init__()
+            with open("./web/config.json") as filename: self.config = json.load(filename)
+            with open("./common/worker_name.config") as worker_names: self.worker_names = json.load(worker_names)
+            self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+            self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+            self.gm_worker.register_task(str(self.worker_names["product_playbook"]), self.interface)
+            self.readHeading()
+            print "HELPER LOADED"
+        except Exception:
+            print "EXCEPTION : ",traceback.format_exc()
+            
     #################################### FILE READER ###########################################
-
-    def readJson(self,prod_name):
-        with open("data/"+prod_name + "_heading.json","r") as json_file:
-            struct_json = json.load(json_file)
-        with open("data/"+prod_name + "_text.json","r") as json_file:
-            text_json = json.load(json_file)
+    
+    def readProd(self,prod_name):
+        struct_json,text_json = {}, {}
+        if prod_name:
+            with open("tatabot/product_marketing/data/"+prod_name + "_heading.json","r") as json_file:
+                struct_json = json.load(json_file)
+            with open("tatabot/product_marketing/data/"+prod_name + "_text.json","r") as json_file:
+                text_json = json.load(json_file)
         return struct_json,text_json
     
-    ###################################################################################################
+    def readHeading(self):
+        with open("tatabot/product_marketing/data/heading_synonyms.json","r") as json_file: self.sys_json = json.load(json_file)
 
-
-    #################################### SIMILARITIES MATCH ###########################################
-    def similar(self,a, b):
-        cnc_as = False
-        if SequenceMatcher(None, a, b).ratio() > 0.92:
-            cnc_as = True
-        return  cnc_as
-    
-    def matchRules(self,key,q_gram):
-        cnc_as = False
-        key = key.lower()
-        q_gram = q_gram.lower()
-        key = re.sub('[^A-Za-z0-9& ]+', '', key)
-        q_gram = re.sub('[^A-Za-z0-9& ]+', '', q_gram)
-        if key in [q_gram]: cnc_as = True
-        elif self.similar(key,q_gram): cnc_as = True
-        return cnc_as
-
-    def sysnonymsMatch(self,key,q_gram):
-        if key in self.sys_json and any(filter(lambda sys: self.matchRules(sys,q_gram),self.sys_json[key])): return True
-        return False
-
-    ###################################################################################################
     
     #################################### FORMATING ####################################################
     
@@ -69,8 +63,7 @@ class PbReader():
         return resp
     
     def htmlButton(self,question,prod_name):
-        user_question = "@product "+question#+" "+prod_name
-        return '''<input class= 'company_list'  id= ' ''' +question+ ''' ' comp-data= ' ''' +question+ ''' ' selection-type= 'product_question'  comp-name= ' ''' +user_question+ ''' ' type="button" value = ' ''' +question+ ''' ' /><br>'''
+        return '''<input class= 'company_list'  id= ' ''' +question+ ''' ' comp-data= ' ''' +question+ ''' ' selection-type= 'product_playbook_productive'  comp-name= ' ''' +question+ ''' ' type="button" value = ' ''' +question+ ''' ' /><br>'''
     
     def htmlQuest(self,iv):
         resp = ""
@@ -91,26 +84,70 @@ class PbReader():
             print "Exception ",e
         return f_resp
     
-    def merchant(self,resp,prod_name):
-        plyBook = pBSuggest = prefix = ""
+    def negotiator(self,resp,prod_name):
+        # import pdb; pdb.set_trace()
+        response = {}.fromkeys(["chat_panel","panel","prefix"],"");
         k = self.selectKey(resp,prod_name)
         print "SELECTED KEY : ",k
-        if not k: return prefix,plyBook,pBSuggest
+        if k: 
+            try:
+                if "table" in resp[k] and resp[k]["table"]:
+                    response["panel"] = "<br><b>"+k.upper()+"&nbsp;:</b><br>"+self.htmlTable(resp[k]["table"],resp[k]["sequence"]) #self.htmlGen(resp[k]["table"],prod_name)
+                if "text" in resp[k] and resp[k]["text"]:
+                    response["panel"] = "<br><b>"+k.upper()+"&nbsp;:</b><br>"+self.htmlGen(resp[k]["text"],prod_name)
+                if "suggestions" in resp[k] and resp[k]["suggestions"]:
+                    response["chat_panel"] = "<b>Have Some Suggestions From "+ prod_name.title() +" :</b><br>" + self.htmlGen(resp[k]["suggestions"],prod_name)
+                if response["panel"] and response["prefix"] in resp[k] and resp[k]["prefix"]:
+                    response["prefix"] = resp[k]["prefix"] + "<br>"
+            except Exception as e:
+                print "Exception In Merchant : ",e   
+        map(lambda k:  response.update({k:str(unidecode(response[k]))}) if isinstance(response[k],unicode) else "",response.keys())
+        return response       
+
+
+    def merchant(self,instant):
         try:
-            if "table" in resp[k] and resp[k]["table"]:
-                plyBook = "<br><b>"+k.upper()+"&nbsp;:</b><br>"+self.htmlTable(resp[k]["table"],resp[k]["sequence"]) #self.htmlGen(resp[k]["table"],prod_name)
-            if "text" in resp[k] and resp[k]["text"]:
-                plyBook = "<br><b>"+k.upper()+"&nbsp;:</b><br>"+self.htmlGen(resp[k]["text"],prod_name)
-            if "suggestions" in resp[k] and resp[k]["suggestions"]:
-                pBSuggest = "<b>Have Some Suggestions From "+ prod_name.title() +" :</b><br>" + self.htmlGen(resp[k]["suggestions"],prod_name)
-            if plyBook and "prefix" in resp[k] and resp[k]["prefix"]:
-                prefix = resp[k]["prefix"] + "<br>"
-        except Exception as e:
-            print "Exception In Merchant : ",e
-        return prefix,plyBook,pBSuggest        
+            instant["source_name"] = "product_playbook"
+            self.gm_client.submit_job(str(self.worker_names["product_accumulator"]),json.dumps(instant),background = True)
+        except Exception:
+            print "EXCEPTION DURING BUSINESS"
+        print "REQUEST SENT"
 
-    ###################################################################################################
+    
+#***************************************************************************************************************#
+    
+class Playbook(Helper):
+    def __init__(self):
+        try:
+            super(Playbook,self).__init__()
+            print "Waiting for requests on {} ........".format(str(self.worker_names["product_playbook"]))
 
+        except Exception:
+            print "EXCEPTION :", traceback.format_exc()
+            
+        
+    #################################### SIMILARITIES MATCH ###########################################
+    def similar(self,a, b):
+        cnc_as = False
+        if SequenceMatcher(None, a, b).ratio() > 0.92:
+            cnc_as = True
+        return  cnc_as
+    
+    def matchRules(self,key,q_gram):
+        cnc_as = False
+        key = key.lower()
+        q_gram = q_gram.lower()
+        key = re.sub('[^A-Za-z0-9& ]+', '', key)
+        q_gram = re.sub('[^A-Za-z0-9& ]+', '', q_gram)
+        if key in [q_gram]: cnc_as = True
+        elif self.similar(key,q_gram): cnc_as = True
+        return cnc_as
+
+    def sysnonymsMatch(self,key,q_gram):
+        if key in self.sys_json and any(filter(lambda sys: self.matchRules(sys,q_gram),self.sys_json[key])): return True
+        return False
+        
+        
     #################################### SEARCH ALGORITHMS ############################################
     
     def predSuggest(self,text_json,values,asked,sel_keys):
@@ -181,11 +218,10 @@ class PbReader():
         cluster = self.cluster(matches)
         return cluster,matches
 
-    ###################################################################################################
-
     #################################### TEXT EXTRACTION ##############################################
 
     def itsGenealogy(self,text_json,key,values,asked,sel_keys):
+        # import pdb; pdb.set_trace()
         prefix, response, t_d = "", {}, {}
         if key in text_json: t_d = text_json[key]
         if t_d and values:
@@ -220,40 +256,38 @@ class PbReader():
         response["prefix"] = prefix if response else "" 
         return response
     
-    ###################################################################################################
+    ######################################## INTERFACE ################################################    
+        
     
-    ################################### INTERFACE #####################################################
-    
-    def botInterface(self,query,prod_name,asked=[]):
-        query = query.lower()
-        prod_name = prod_name.lower()
+    def interface(self,g_j,g_d):
         response = {}
-        if prod_name : struct_json,text_json = self.readJson(prod_name)
-        else: struct_json,text_json = {},{}
-        q_grams = self.grams(query)
+        instant = json.loads(g_d.data)
+        # import pdb; pdb.set_trace()
+        q_grams = deepcopy(instant["diary"]["ngrams"])#self.grams(instant["query"])
+        playbook_productive = instant["replica"]["playbook_productive"]
+        struct_json,text_json = self.readProd(instant["product_name"])
         cluster, matches = self.searchAlgo(q_grams,struct_json)
-        # print matches
+        print "*+*"*10
+        print matches
         print "*+*"*10
         print cluster
-        print "*+*"*10
         sel_keys = cluster.keys()
-        response.update(dict(map(lambda (k,v): (str(k),self.itsGenealogy(text_json,k,v,asked,sel_keys)),cluster.items())))
+        response.update(dict(map(lambda (k,v): (str(k),self.itsGenealogy(text_json,k,v,playbook_productive,sel_keys)),cluster.items())))
         print "PB READER : ",json.dumps(response,indent = 4)
-        prefix,response,suggest = self.merchant(response,prod_name)
-        # print "-----------------",type(prefix),type(response),type(suggest)
-        # prefix,response,suggest = str(prefix),str(response),str(suggest)
-        return prefix,response,suggest
+        instant["response"] = self.negotiator(response,instant["product_name"])
+        self.merchant(instant)
+        return ""
     
-    ###################################################################################################
     
+    
+    
+    
+#***************************************************************************************************************#
+
 if __name__ == '__main__':
-    while True:
-        query = raw_input("QUERY : ").lower()
-        prod = raw_input("PROD : ").lower()
-        PbReader().botInterface(query,prod)
-        
-        
-    
-    
+    Playbook().gm_worker.work()
+                
+ #***************************************************************************************************************#
+   
     
     

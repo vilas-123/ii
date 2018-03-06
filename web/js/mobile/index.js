@@ -11,16 +11,19 @@ var bot_id_name = "";
 var show_comp_name = "";
 var show_person_name = "";
 var show_product_name = "";
+var show_product_comp_name = "";
 var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><img src="images/bot/icon1.png"></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
 var replica_json = "";
 var company_id = "";
-
+var Total_downloadLink = 0;
+var c_id = "";
 // history variables
 var limit = 10;
 var timestamp = 0;
 var scroll_flag = false;
+var offset = 0;
 $.ajax({
     type: 'GET',
     url: '../../ui_config_bot.json',
@@ -37,6 +40,7 @@ $.ajax({
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
+//serverUrl = "http://52.163.227.28:8054";
 var socket = io.connect(serverUrl, {transports:['websocket']});
 // var socket = io.connect("http://52.163.227.28:8054",{transports:['websocket']});
 
@@ -147,6 +151,11 @@ function clearHtml() {
     }
   }
 
+
+function getTimeZone(){
+  return jstz.determine().name();
+}
+
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
         console.log("tab_data", tab_data);
@@ -178,11 +187,15 @@ function clearHtml() {
 function statusToShow(){
     var status = stats.status;
     if (status == true) {
+      // alert('online');
       $('.status').removeClass('online , offline');
       $('.content').find('.message-wrapper').last().find('.circle-wrapper').find('.status').addClass('online');
+      $('.offline_msg').hide();
     }else if (status == false){
+      // alert('offline');
       $('.status').removeClass('online , offline');
       $('.content').find('.message-wrapper').last().find('.circle-wrapper').find('.status').addClass('offline');
+      $('.offline_msg').show();
   }
   }
 
@@ -276,7 +289,7 @@ socket.on('connect', function(){
     socket.emit("connected",{});
     company_id = getParameterByName("companyId") ? getParameterByName("companyId") : '';
     tab_name = getParameterByName("tabName") ? getParameterByName("tabName") : '' ;
-    var
+
     if (initial_flag != 1) {
         var timezone = getTimeZone();
         socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone, company_id : company_id, tab_name : tab_name});
@@ -284,6 +297,14 @@ socket.on('connect', function(){
 
     initial_flag = 1;
 });
+
+
+
+
+
+
+
+
  function patternClean(data){
     data = data.replace("/<[\s\w=\"\/]*>/",'')
     return data;
@@ -388,12 +409,13 @@ socket.on('download_selected_ppt_bot', function(data) { //disconnect event
         // if(data && data.link)
         // window.open(data.link, '_blank');
   if(data && data.link) {
-      var popup = window.open(data.link, '_blank');
-      setTimeout(function(){ popup.close()},1000);
+      // var popup = window.open(data.link, '_blank');
+      // setTimeout(function(){ popup.close()},1000);
+      var data2 = data.link;
+      fileReadyToDownload(data2);
       $('#pdfIcon').hide();
       $('#pdfContainer').hide();
       count_f = 0;
-
 
    }else {
       console.log("empty link");
@@ -798,7 +820,8 @@ $(window).on('click', function(){
            e.preventDefault();
            var url = $(this).attr("file-name");
            if(url) {
-                window.open(url, '_blank');
+                // window.open(url, '_blank');
+                fileReadyToDownload(url)
            }
 
         });
@@ -1290,11 +1313,16 @@ $(window).on('click', function(){
       redis_obj = data.redis_data;
       sid = data.session_id;
     }
+    if(redis_obj.company_dict && redis_obj.company_dict[0] && redis_obj.company_dict[0].id)
+     {
+      c_id = redis_obj.company_dict[0].id;
+     }
     console.log("====>", redis_obj)
     if(redis_obj){
-      var company_name = redis_obj.company_name
-    var person_name = redis_obj.person_name
-    var product_name = redis_obj.product_name
+      var company_name = redis_obj.company_name;
+    var person_name = redis_obj.person_name;
+    var product_name = redis_obj.product_name;
+    var product_comp_name = redis_obj.product_comp_name;
     logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
@@ -1340,6 +1368,18 @@ $(window).on('click', function(){
         if (product_name) {
 
             $(".filter-wrap").append('<div class="btn-flat2" id="prdct_btn_out" ><span>'+product_name+'</span><span  id="product_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
+        }
+
+    }
+    if (product_comp_name !== show_product_comp_name) {
+        show_product_comp_name = product_comp_name;
+        if ($("#customer_btn_out").length) {
+          $("#customer_btn_out").remove();
+
+        }
+        if (product_comp_name) {
+
+            $(".filter-wrap").append('<div class="btn-flat2" id="customer_btn_out" ><span>'+product_comp_name+'</span><span  id="customer_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
         }
 
     }
@@ -1395,6 +1435,14 @@ $(window).on('click', function(){
         $("#prdct_btn_out").remove();
         show_product_name = "";
         removeName(val, "product_name");
+        $('.logo_middle1 , .logo_left').html('');
+  });
+
+  $(document).on('click','#customer_btn_inner', function(){
+        var val = $(this).attr('data-value');
+        $("#customer_btn_out").remove();
+        show_product_comp_name = "";
+        removeName(val, "product_comp_name");
         $('.logo_middle1 , .logo_left').html('');
   });
 

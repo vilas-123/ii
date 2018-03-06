@@ -11,12 +11,13 @@ var bot_id_name = "";
 var show_comp_name = "";
 var show_person_name = "";
 var show_product_name = "";
+var show_product_comp_name = "";
 var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><!--<img src="images/bot/icon1.png">--></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
 var replica_json = "";
 var company_id = "";
-
+var c_id = "";
 // history variables
 var limit = 10;
 var timestamp = 0;
@@ -37,7 +38,7 @@ $.ajax({
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
-serverUrl = "http://52.163.227.28:8054";
+//serverUrl = "http://52.163.227.28:8054";
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -1395,7 +1396,7 @@ $(document).ready(function () {
 
     // $("#pdf_show").attr("src", "").html("");
     // $("#pdf_show").hide();
-     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
+    //  console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
 
 
@@ -1461,11 +1462,18 @@ $(document).ready(function () {
       redis_obj = data.redis_data;
       sid = data.session_id;
     }
-    console.log("====>", redis_obj)
+
+
+    if(redis_obj.company_dict && redis_obj.company_dict[0] && redis_obj.company_dict[0].id)
+     {
+      c_id = redis_obj.company_dict[0].id;
+     }
+    // console.log("====>", redis_obj)
     if(redis_obj){
-    var company_name = redis_obj.company_name
-    var person_name = redis_obj.person_name
-    var product_name = redis_obj.product_name
+    var company_name = redis_obj.company_name;
+    var person_name = redis_obj.person_name;
+    var product_name = redis_obj.product_name;
+    var product_comp_name = redis_obj.product_comp_name;
     logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
@@ -1496,8 +1504,10 @@ $(document).ready(function () {
 
 
     if (person_name !== show_person_name) {
-        show_person_name = person_name
-        $("#prsn_btn_out").remove();
+        show_person_name = person_name;
+        if ($("#prsn_btn_out").length) {
+          $("#prsn_btn_out").remove();
+        }
         if (person_name) {
 
             $(".filter-wrap").append('<div class="btn-flat2" id="prsn_btn_out" ><span>'+person_name+'</span><span  id="prsn_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
@@ -1506,11 +1516,27 @@ $(document).ready(function () {
     }
 
     if (product_name !== show_product_name) {
-        show_product_name = product_name
-        $("#prdct_btn_out").remove();
+        show_product_name = product_name;
+        if ($("#prdct_btn_out").length) {
+            $("#prdct_btn_out").remove();
+        }
+
         if (product_name) {
 
             $(".filter-wrap").append('<div class="btn-flat2" id="prdct_btn_out" ><span>'+product_name+'</span><span  id="product_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
+        }
+
+    }
+
+    if (product_comp_name !== show_product_comp_name) {
+        show_product_comp_name = product_comp_name;
+        if ($("#customer_btn_out").length) {
+          $("#customer_btn_out").remove();
+
+        }
+        if (product_comp_name) {
+
+            $(".filter-wrap").append('<div class="btn-flat2" id="customer_btn_out" ><span>'+product_comp_name+'</span><span  id="customer_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
         }
 
     }
@@ -1566,6 +1592,14 @@ $(document).ready(function () {
         $("#prdct_btn_out").remove();
         show_product_name = "";
         removeName(val, "product_name");
+        $('.logo_middle1 , .logo_left').html('');
+  });
+
+  $(document).on('click','#customer_btn_inner', function(){
+        var val = $(this).attr('data-value');
+        $("#customer_btn_out").remove();
+        show_product_comp_name = "";
+        removeName(val, "product_comp_name");
         $('.logo_middle1 , .logo_left').html('');
   });
 

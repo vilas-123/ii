@@ -21,19 +21,19 @@ $(document).ready(function(){
             if ($('.newsDetails').find("*").length > 0) {
               if(count_i==0){
                     $('#newsContainer').show();
-                    $('.newNotification').hide();
+                    //$('.newNotification').hide();
                     count_i=1;
               }else if(count_i==1){
                     $('#newsContainer').hide();
-                    $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
-                    $('#notification_no').text('0');
+                   // $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
+                    //$('#notification_no').text('0');
                     count_i=0;
               }
            }
 
 
             });
-            $("body").on("custom-scroll", ".newsMainContainer", function(){
+            $("body").on("custom-scroll", ".newsContainer", function(){
               console.log("=========", $(this).prop('clientHeight'));
                if (($(this).scrollTop() + $(this).prop('clientHeight')) == $(this).prop('scrollHeight')) {
                   if (scroll_flag) {
@@ -144,7 +144,7 @@ function newsNotification(data, flag){
       $('#newsContainer , #news_notification').on('click',function(event){
 
       });
-      listenForScrollEvent($(".newsMainContainer"));
+      listenForScrollEvent($(".newsContainer"));
     }
 
     function listenForScrollEvent(el){

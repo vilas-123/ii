@@ -1027,6 +1027,46 @@ var Common = function () {};
 
             };
 
+            /*
+            * this function used for save notification if user is offline and send online users socket
+            * return list of sockets
+            */
+            Common.prototype.sendNotifications = function(params, getStore, redisclient, type, save_flag,cb){
+
+              var c_id = "";
+               var image_url = "";
+               for (var i = 0; i < params.events.length; i++) {
+                 if(params.events[i].company_id){
+                   c_id = params.events[i].company_id;
+                 }
+                 var image_url = '';
+                 if(params.events[i].image_url){
+                   image_url = params.events[i].image_url;
+                 }
+
+                  var param = {user_list: [user_id], id:params.id, comment:params.events[i].response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url};
+                  if (params.events[i].company_name) {
+                      param['heading'] = params.events[i].company_name;
+                  }
+                  getStore.logDb.setNotificationLog(param,true, function(err){
+                      if (err) {
+                          console.log("error in save notification",err);
+                            cb(err,null);
+                      } else {
+                          cb(null, []);
+                      }
+                  });
+               }
+
+
+
+
+
+
+            };
+
+
+
 
             /*
             * this function used set outlook users if new then store also find type using analystDB

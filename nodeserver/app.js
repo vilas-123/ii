@@ -759,12 +759,12 @@ app.get('/platform', ensureAuthenticated, function(req,res){
         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
     }
       if (req.session.username && req.session.type ) {
-        if (req.session.type == "analyst") {
+        //if (req.session.type == "analyst") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
-        } else if (req.session.type == "normal"){
-          res.redirect("/bot");
-        }
+        //} else if (req.session.type == "normal"){
+         // res.redirect("/bot");
+        //}
 
       }
 
@@ -787,12 +787,12 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
       }
 
       if (req.session.username && req.session.type) {
-        if (req.session.type == "normal") {
+       // if (req.session.type == "normal") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('bot', {message: ''});
-        } else if(req.session.type == "analyst"){
-            res.redirect("/platform");
-        }
+        //} else if(req.session.type == "analyst"){
+         //   res.redirect("/platform");
+        //}
 
       }
 

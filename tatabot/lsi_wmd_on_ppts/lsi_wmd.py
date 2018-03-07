@@ -26,7 +26,7 @@ import base64
 from sklearn.feature_extraction.text import CountVectorizer
 from bigram import Grams
 from socketIO_client import SocketIO
-# socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Model(object):
     def __init__(self):

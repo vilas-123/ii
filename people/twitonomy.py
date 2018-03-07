@@ -124,5 +124,5 @@ class twit(object):
 
 if __name__ == '__main__':
     print "running in foreground"
-    twit().extract("",{"screen_name":"sachin_rt"})
-    # twit().gm_worker.work()
+    #twit().extract("",{"screen_name":"sachin_rt"})
+    twit().gm_worker.work()

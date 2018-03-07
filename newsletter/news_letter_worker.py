@@ -172,7 +172,6 @@ class Helper(object):
         news = {"subs_email":subs_email,"comp_news":[]}
         sent_news = self.sentNews(subs_email)
         subs_news["news"] = self.newsSelector(subs_news["news"],sent_news)
-        # news["comp_news"] = filter(None,map(lambda x: {"company_id":x[0],"company_name":x[1],"news":x[2]},list(zip(subs_news["company_ids"],subs_news["company_names"],subs_news["news"]))))
         news["comp_news"] = filter(None,map(lambda x: {"company_id":x[0],"company_domain":x[1],"company_name":x[2],"news":x[3]},list(zip(subs_news["company_ids"],subs_news["company_domains"],subs_news["company_names"],subs_news["news"]))))
         self.mongoAccmltr(deepcopy(news))
         return news
@@ -202,7 +201,6 @@ class NLNotifier(Helper):
         for subs_email in subscribers:
             dataToMongo = {}
             subs_time = self.subs_time[subs_email]
-            # if subs_email not in self.accumulate:self.accumulate[subs_email] = {"news":[],"company_ids":[],"company_names":[]}
             if subs_email not in self.accumulate:self.accumulate[subs_email] = {"news":[],"company_ids":[],"company_names":[],"company_domains":[]}
             if comp_id not in self.accumulate[subs_email]["company_ids"]:
                 self.accumulate[subs_email]["news"].append(news)

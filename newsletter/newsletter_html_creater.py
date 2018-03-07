@@ -356,11 +356,7 @@ class HtmlCreater(object):
     
     def reLoginStatus(self):
         try:
-            status = 0
-            try:
-                status = self.server.noop()[0]
-            except Exception:
-                status = 0
+            status = self.server.noop()[0]
             if not (status == 250):
                 print "SESSION TIMEOUT"
                 self.login()
@@ -380,12 +376,6 @@ class HtmlCreater(object):
                 if newsletter:
                     newsletter_,company_names = self.changeStructure(newsletter)
                     html_newsletter = self.createHtml(newsletter_,company_names)
-                    try:    
-                        Html_file= open("newsletter/"+str(email_id)+".html","w")
-                        Html_file.write(html_newsletter)
-                        Html_file.close()
-                    except Exception:
-                        print "Error During Saving Html_file",traceback.format_exc()
                     text = self.mailStructure(email_id,html_newsletter,company_names)
                     miss_newsletter = self.mailNewsletter(email_id,text)
                 if miss_newsletter:

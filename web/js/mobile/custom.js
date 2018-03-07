@@ -163,7 +163,7 @@ $(document).ready(function() {
 
 
 
- 
+
 
 
   $(document).on("click", ".countryTd", function(){
@@ -354,6 +354,12 @@ $(document).on('click' , '#closeRightSection', function(){
         $('.popOverlay').hide();
 
     });
+    $(document).on('click' , '#closeNotification', function(){
+            // clearHtml();
+            // $('.right_sec').hide();
+            $('.popOverlayn').hide();
+
+        });
 
 
 

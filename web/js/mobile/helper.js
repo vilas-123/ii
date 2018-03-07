@@ -13,23 +13,65 @@ $(document).ready(function(){
 
       //newsNotification(newsdata,1);
       var count_i = 0;
-      $(document).on('click','.notification' ,function(){
-      //   if ($('.newsDetails').find("*").length > 0) {
-      //     if(count_i==0){
-      //           $('#newsContainer').show();
-      //           $('.right_sec').show();
-      //           $('.popOverlay').show();
-      //           count_i=1;
-      //     }else if(count_i==1){
-      //           $('#newsContainer').hide();
-      //           $('.right_sec').hide();
-      //           $('.popOverlay').hide();
-      //           $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
-      //           $('#notification_no').text('0');
-      //           count_i=0;
-      //     }
-      //  }
-      });
+      $('.notification').on('click', function(){
+          // console.log($('.newsDetails').find("*").length);
+            if ($('.newsDetails').find("*").length > 0) {
+              if(count_i==0){
+                    // $('#newsContainer').show();
+                    $('.popOverlayn').show();
+                    //$('.newNotification').hide();
+                    count_i=1;
+              }else if(count_i==1){
+                    $('.popOverlayn').hide();
+
+                    // $('#newsContainer').hide();
+                   // $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
+                    //$('#notification_no').text('0');
+                    count_i=0;
+              }
+           }
+        });
+        // $('body').on('.newsContainer',{
+        //   'touchmove': function(e) {
+        //       console.log("asdasdkasdkjasdkasdk");
+        //       if (($(this).scrollTop() + $(this).prop('clientHeight')) == $(this).prop('scrollHeight')) {
+        //         console.log("9999999999999");
+        //       }
+        //    }
+        // });
+        $("body").on("custom-scroll", ".newsContainer", function(){
+          // console.log("=========", $(this).prop('clientHeight'));
+           if (($(this).scrollTop() + $(this).prop('clientHeight')) == $(this).prop('scrollHeight')) {
+              if (scroll_flag) {
+                  getNotification();
+                  scroll_flag = false;
+              }
+
+
+           }
+       });
+
+       // event for notification click
+       $(document).on('click','.newsDetails',function(){
+         $(this).find("*").removeClass("blue_color");
+         $(this).css("cursor", "default");
+         var old_cnt = parseInt($('#notification_no').html());
+         if (old_cnt && old_cnt > 0) {
+             $('#notification_no').html(old_cnt - 1);
+         }
+
+         $('.popOverlayn').hide();
+         var nid = $(this).attr("data-nid") ? $(this).attr("data-nid") : "";
+         var cid = $(this).attr("data-cid") ? $(this).attr("data-cid") : "";
+         var tab = $(this).attr("data-tab") ? $(this).attr("data-tab") : "";
+
+         if (nid && cid && tab) {
+            var param = {"nid": nid};
+            socket.emit("web_notification_readreceipt",param);
+            var timezone = getTimeZone();
+            //socket.emit('initial_msg_send', {token: "" , timestamp : 123456 , initial_flag : 0, timezone:timezone, company_id : cid, tab_name : tab});
+         }
+       });
 
 });
 
@@ -38,7 +80,17 @@ function listenForScrollEvent(el){
             el.trigger("custom-scroll");
         })
     }
+    function getTimeLocalFormat(time) {
+      var a = moment.unix(time).tz(getTimeZone()).calendar(null,{
+        sameDay: 'LT',
+        nextDay: '[Tomorrow]',
+        nextWeek: 'dddd MMM DD',
+        lastDay: '[Yesterday] LT',
+        lastWeek: '[Last] dddd LT',
+        sameElse: 'D/M/YYYY LT'});
 
+        return a;
+    }
 
 function createNotList(data){
   // console.log("ddddddddddddddddddddddddddddd" , data);
@@ -56,7 +108,9 @@ function createNotList(data){
                     html += '<p class="blue_color">'+data[row].notification+'</p>';
                   }
                   if(data[row].time){
-                    html += '<div class="timing blue_color">'+data[row].time+'</div>';
+                    var time_converted = getTimeLocalFormat(data[row].time);
+                    var time_local =  time_converted ? time_converted : '';
+                    html += '<div class="timing blue_color">'+time_local+'</div>';
                   } else {
                     html += '<div class="timing blue_color">'+getCurrentTime()+'</div>';
                   }
@@ -71,7 +125,9 @@ function createNotList(data){
                         html += '<p>'+data[row].notification+'</p>';
                   }
                   if(data[row].time){
-                      html += '<div class="timing">'+data[row].time+'</div>';
+                    var time_converted = getTimeLocalFormat(data[row].time);
+                    var time_local =  time_converted ? time_converted : '';
+                    html += '<div class="timing">'+time_local+'</div>';
                   } else {
                     html += '<div class="timing">'+getCurrentTime()+'</div>';
                   }
@@ -95,14 +151,14 @@ function newsNotification(data, flag){
       if (offset <= 0) {
         // alert("asdf");
           //html += '<a href="#" class="notification_close">x</a><div class="clear"></div>';
-          html += '<div class="newsContainer">';
+          //html += '<div class="newsContainer">';
           if(checkObject(data)){
             // alert("asdf");
                count_data = createNotList(data);
                html += count_data.html;
 
           }
-          html += '</div>';
+          //html += '</div>';
 
           $("#newsContainer").html(html);
           $('#notification_no').text(count_data.count);
@@ -123,12 +179,12 @@ function newsNotification(data, flag){
       //      $('#newsContainer').hide();
       //});
 
-      $('.notification_close').on('click' , function(){
-            $('#newsContainer').hide();
-            $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
-            $('#notification_no').text('0');
-            count_i=0;
-      });
+      // $('.notification_close').on('click' , function(){
+      //       $('#newsContainer').hide();
+      //       //$('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
+      //       //$('#notification_no').text('0');
+      //       count_i=0;
+      // });
 
       $('#newsContainer , #news_notification').on('click',function(event){
 

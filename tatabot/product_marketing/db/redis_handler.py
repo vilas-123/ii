@@ -13,7 +13,8 @@ class DBase(object):
     def replicaStruct(self):
         replica_struct = {}
         try:
-            with open("tatabot/product_marketing/db/product_redis.json") as def_redis: replica_struct = json.load(def_redis)
+            with open("tatabot/product_marketing/db/product_redis.json") as def_redis:
+                replica_struct = json.load(def_redis)
         except Exception as e:
             print "\n\n Error In Loading Default Replica Structure :",e
         return replica_struct

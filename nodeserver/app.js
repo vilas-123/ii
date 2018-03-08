@@ -460,11 +460,11 @@ app.get('/device',function(req, res){
       req.session.companyId = req.query.companyId;
       req.session.tabName = req.query.tabName;
   }
-  
+
   if(req.session.companyId && req.session.tabName){
-     url_param = "?companyId="+encodeURIComponent(req.session.companyId)+"&tabName="+encodeURIComponent(req.session.tabName);	
-  }	
-	
+     url_param = "?companyId="+encodeURIComponent(req.session.companyId)+"&tabName="+encodeURIComponent(req.session.tabName);
+  }
+
   if (req.query.mappingId && !req.query.fcmId) {
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
@@ -633,6 +633,10 @@ app.post('/auth/openid/return',
                         res.redirect("/notaccess");
                     }
               }
+	        var urlParms = '';
+          if (req.session.companyId && req.session.tabName) {
+              urlParms = '?companyId='+encodeURIComponent(req.session.companyId)+'&tabName='+encodeURIComponent(req.session.tabName);
+          }
               // console.log("session", req.session);
               findByOid(oid,function(err, data){
 
@@ -755,12 +759,12 @@ app.get('/platform', ensureAuthenticated, function(req,res){
         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
     }
       if (req.session.username && req.session.type ) {
-        if (req.session.type == "analyst") {
+        //if (req.session.type == "analyst") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('platform', {message: ''});
-        } else if (req.session.type == "normal"){
-          res.redirect("/bot");
-        }
+        //} else if (req.session.type == "normal"){
+         // res.redirect("/bot");
+        //}
 
       }
 
@@ -783,12 +787,12 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
       }
 
       if (req.session.username && req.session.type) {
-        if (req.session.type == "normal") {
+       // if (req.session.type == "normal") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
           res.render('bot', {message: ''});
-        } else if(req.session.type == "analyst"){
-            res.redirect("/platform");
-        }
+        //} else if(req.session.type == "analyst"){
+         //   res.redirect("/platform");
+        //}
 
       }
 
@@ -865,9 +869,9 @@ app.get('/feedback', function(req, res) {
 
 // for feedback pagemitToAllSocketse
 app.get('/newsletter', function(req, res) {
-    
+
         res.render('newsletter', {});
-    
+
 });
 
 
@@ -1183,46 +1187,102 @@ socket.on("connected", function(data) {
           if (socket.request.session.user_id) {
             var t_zone = data.t_zone;
             var offset = data.offset ? data.offset : 0;
-            var limit = data.limit ;
-            // send notification if any to conected user
-            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,false, '',function(err, ndata){
+            var limit = data.limit ? data.limit : 10;
+            if (socket.request.session.type == 'normal') {
+              // only for notification sent by admin i.e msgs
+              common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,true, 'addtime',function(err, andata){
                 if (err) {
                     console.log("error in get notification", err);
                 } else{
-                    if (!common.isEmpty(ndata)) {
+                  // console.log("here re not1111111111111", socket.request.session.user_id, andata);
+                    if (!common.isEmpty(andata)) {
+                      if (!common.isEmpty(andata.data)) {
 
+                            var send_data = {"notification_data":andata.data, "type":"bot", user_id:socket.request.session.user_id }
+                            emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+
+                          for (var i = 0; i < andata.data.length; i++) {
+                            getStore.logDb.updateNotificationforUser({flag:'Y',uids:[socket.request.session.user_id],nid:andata.data[i].nid },function(err, data){
+                               if (err) {
+                                   console.log("error in read reciept");
+                               } else {
+
+                               }
+                            });
+                          }
+
+                    }
+                }
+              }
+              });
+            }
+            // send notification if any to conected user
+            common.getNotificationforUser(socket.request.session.type, getStore, socket.request.session.user_id, t_zone, limit, offset,true, '',function(err, ndata){
+                if (err) {
+                    console.log("error in get notification", err);
+                } else{
+                    // console.log("here re not",  ndata,socket.request.session.user_id);
+                    if (!common.isEmpty(ndata)) {
+                      if (!common.isEmpty(ndata.data)) {
+                          console.log("called here");
+
+                          // for (var i = 0; i < ndata.data.length; i++) {
+                            // var flag = false;
+                            // if (i==0) {
+                            //     flag = false;
+                            // } else {
+                            //     flag = true;
+                            // }
                             if (socket.request.session.type == 'normal') {
-                              var send_data = {"notification_data":ndata.data, "type":"bot", user_id:socket.request.session.user_id }
-                              emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+                              // if (!ndata.data[i].companyId) {
+                              //   // var send_data = {"notification_data":[ndata.data[i]], "type":"bot", user_id:socket.request.session.user_id }
+                              //   // emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
+                              // } else {
+                                  // add list event on bot page
+                                  var send_data = {"notification_data":{"data":ndata.data},user_id:socket.request.session.user_id, flag:false }
+                                  emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "bot_notifications");
+                              // }
+
                               // if device id exists
                               if (socket.request.session.fcmId) {
                                   //common.sendAndroidNotification(socket.request.session.fcmId, ndata.data);
                               }
                             } else {
 
-                              var send_data = {"notification_data":ndata, user_id:socket.request.session.user_id }
+                              var send_data = {"notification_data":{"data":ndata.data}, user_id:socket.request.session.user_id, flag:false }
                               emitToAllSockets(null, socket.request.session.user_id, socket.request.session.type, send_data, "platform_notifications");
                               // if device id exists
                               if (socket.request.session.deviceId) {
                                   var device_data = [];
                                   // send only new notifications
-                                  if (!common.isEmpty(ndata.data)) {
-                                      for (var i = 0; i < ndata.data.length; i++) {
-                                          if (ndata.data[i].flag == "N") {
-                                              device_data.push(ndata.data[i]);
-                                          }
-                                      }
-                                  }
-                                  emitToDevice(socket.request.session.deviceId, {"notification_data":device_data}, "device_notifications");
+
+
+                                          // if (ndata.data[i].flag == "N") {
+                                          //     device_data.push(ndata.data[i]);
+                                          //
+                                          //   }
+
+                                  //emitToDevice(socket.request.session.deviceId, {"notification_data":device_data}, "device_notifications");
                               }
 
 
                             }
+                        // }
+                        for (var i = 0; i < ndata.data.length; i++) {
+                        getStore.logDb.updateNotificationforUser({flag:'D',uids:[socket.request.session.user_id], nid:ndata.data[i].nid},function(err, data){
+                           if (err) {
+                               console.log("error in read reciept");
+                           } else {
+
+                           }
+                        });
+                      }
 
                     }
                 }
+              }
             });
-          }
+        }
       }
   });
 
@@ -2190,7 +2250,7 @@ socket.on("connected", function(data) {
 
   // event for get data for to download page
   socket.on('get_chat_log', function(filter){
-    // console.log("filter",filter);
+     //console.log("filter",filter);
     var time_stamp = filter.timestamp ? filter.timestamp : 0;
     var limit = filter.limit ? filter.limit : 10;
     var offset = filter.offset ? filter.offset : 0;
@@ -2203,7 +2263,7 @@ socket.on("connected", function(data) {
           } else{
 
                 io.to(socket.id).emit("send_chat_log", {"user_chat":data});
-                // console.log('++--', data);
+                 //console.log('++--', data);
 
           }
 
@@ -2227,7 +2287,8 @@ socket.on("connected", function(data) {
     if (socket.request.session.user_id) {
         id = socket.request.session.user_id;
     }
-    var params = {"user_list":user_list, t_zone:t_zone, comment:comment, id: id}
+    //console.log("here only for user");
+    var params = {"user_list":user_list, t_zone:t_zone, comment:comment, id: id, company_id: "", tab_name:"", type:"msg"}
     common.sendComments(params, getStore, redisclient,'normal',0,function(err, sdata){
       if (err) {
           console.log("error in sending notification", err);
@@ -2284,7 +2345,7 @@ socket.on("connected", function(data) {
         if (err) {
             console.log("error in get user email", err);
         } else {
-          console.log("udata ",udata);
+          //console.log("udata ",udata);
           if(!common.isEmpty(udata)){
             var user_list = [];
             // for(var user in udata){
@@ -2316,14 +2377,14 @@ socket.on("connected", function(data) {
                             if (err) {
                                 console.log("error in get notification", err);
                             } else{
-                                   console.log("data",ndata);
+                                   //console.log("data",ndata);
                               if (!common.isEmpty(ndata)) {
 
                                 if (udata[row].type == 'normal') {
-				   for (var i = 0; i < ndata.data.length; i++) {
+				                          for (var i = 0; i < ndata.data.length; i++) {
                                     if (udata[row].fcmId) {
                                       var notification = JSON.stringify({'msg' : ndata.data[i].notification , 'redirectUrl' : ""});
-                                        common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification": notification})
+                                        //common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification": notification})
                                     }
                                     var send_data = {"notification_data":ndata.data[i], "type":"bot", user_id:udata[row].id }
                                     emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
@@ -2334,6 +2395,7 @@ socket.on("connected", function(data) {
 
                                 }
                                 if (udata[row].deviceId) {
+					console.log("=========device",ndata);
                                     emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
                                 }
 
@@ -2389,7 +2451,7 @@ socket.on("connected", function(data) {
   });
 
   socket.on('analyst_comment', function(data){
-    console.log("sasasasasas",socket.request.session.user_id);
+    //console.log("sasasasasas",socket.request.session.user_id);
     if (data && socket.request.session.user_id) {
       data['userId'] = socket.request.session.user_id;
       getStore.logDb.getAnalystPointOfView(data, function(err,vdata){
@@ -2472,7 +2534,7 @@ socket.on("connected", function(data) {
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-         ///   setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+           //setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 
@@ -2483,16 +2545,47 @@ socket.on("connected", function(data) {
 
   });
 
+  socket.on("web_notification_readreceipt", function(data) {
+      var user_id = socket.request.session.user_id;
+      if (data.nid && user_id) {
+        getStore.logDb.updateNotificationforUser({flag:'Y',uids:[user_id], nid:data.nid},function(err, data){
+           if (err) {
+               console.log("error in read reciept");
+           } else {
 
+           }
+        });
+      }
+  });
 
 
   socket.on("device_readreceipt", function(data) {
-     console.log('read receipt',data.nid);
       // common.setOnlineDevices(data.GUID,socket.id,0, redisclient, function(err,data){
       //     if (err) {
       //         console.log("error in device socket store");
       //     }
       // });
+     if (data.guid && data.nid) {
+       getStore.userDb.getUserListByDevice(data.guid, true,function(err,udata){
+           if (err) {
+               console.log("error in device socket store");
+           } else {
+               if (!common.isEmpty(udata)) {
+                   for (var i = 0; i < udata.length; i++) {
+                        var id = udata[i].id;
+                        getStore.logDb.updateNotificationforUser({flag:'Y',uids:[id], nid:data.nid},function(err, data){
+                           if (err) {
+                               console.log("error in read reciept");
+                           } else {
+
+                           }
+                        });
+                   }
+               }
+           }
+       });
+     }
+
 
   });
 
@@ -2545,19 +2638,19 @@ socket.on("connected", function(data) {
      dataToNode = JSON.stringify(dataToNode);
       job = gearman_client.submitJob("tata_geographic_address", dataToNode, background = true);
 
-          
+
            job.on("end", function(){
 
            job.on("error", function(error){
               console.log(error.message);
            });
 
-         });     
+         });
    }
 
  });
 
- 
+
 
 
 
@@ -2574,7 +2667,7 @@ socket.on("connected", function(data) {
 
 function sendRandomNot(id){
   var final_list = [];
-  for (var i = 0; i < 1; i++) {
+  for (var i = 0; i < 3; i++) {
         var final_obj = {};
         final_obj['nid'] = 0;//not inserted still, saved after database call
         final_obj['time'] = "1:00 PM";
@@ -2583,11 +2676,13 @@ function sendRandomNot(id){
         final_obj['flag'] = 'N';
 	var image_array = ['https://logo.clearbit.com/inmarsat.com', 'https://logo.clearbit.com/paytm.com', 'https://logo.clearbit.com/accenture.com', 'https://logo.clearbit.com/alibaba.com', 'https://logo.clearbit.com/apple.com', 'https://logo-core.clearbit.com/tcs.com', 'https://logo-core.clearbit.com/hp.com']
 var item = image_array[Math.floor(Math.random()*image_array.length)];
+var comp = ["YWNjZW50dXJlIHBsY19faXJlbGFuZA%3D%3D","b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E%3D","dGF0YSBzdGVlbCBncm91cF9tdW1iYWlfaW5kaWE%3D", "c3ltZW50ZWMgbGltaXRlZF9f"]
+var comp_id = comp[Math.floor(Math.random()*comp.length)];
         final_obj['image_url'] = item;
-	final_obj['redirect_url'] = 'http://52.163.227.28:7054/device?guid='+id+'&ompanyId=YWNjZW50dXJlIHBsY19faXJlbGFuZA%3D%3D&tabName=overview';
-        final_list.push(final_obj);
+	final_obj['redirect_url'] = 'http://52.163.227.28:7054/device?guid='+id+'&companyId='+comp_id+'&tabName=overview'; final_list.push(final_obj);
+	emitToDevice(id, {"notification_data":[final_obj]}, "device_notifications");
       }
-  emitToDevice(id, {"notification_data":final_list}, "device_notifications");
+   //console.log("yyyyyyyy", final_list);
 }
 
 

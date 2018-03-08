@@ -10,6 +10,7 @@ from common.mongo_get_store import MongoGetStore
 import gearman
 import pickle
 import redis
+import dateutil.parser
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class CronCalendarNotification(object):
@@ -131,11 +132,15 @@ class CronCalendarNotification(object):
                         query = "report on " + company_name
                         data_present_flag = False
                         data_dict = {"timestamp" : str(time.time()), "company_name": company_name , "city" : attendee_dict.get("city","") , "country": attendee_dict.get("country","") ,"channel": channel, "query" : query, "uId": mapped_email,  "data_present_flag" : data_present_flag}
-
+                        created = attendee_dict.get('created',"")
+                        if created:
+                            timezone = dateutil.parser.parse(created)
+                            if timezone: timezone =" ("+ str(timezone.tzname()) +")"
+                        else : timezone= ""
                         if company_name and company_id :
-                            message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + company_name + '. You can try searching for ' + company_name + ' to get more deatils.'
+                            message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") +timezone+ " on " + event_time.strftime('%d-%B') + " with " + company_name + '. You can try searching for ' + company_name + ' to get more details.'
                         elif name and not company_id:
-                            message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") + " on " + event_time.strftime('%d-%B') + " with " + name + ". Sorry, I can't recognise the attendee's company name. please specify the name of the company to get more details."            
+                            message = "Hi! I see that you have a meeting coming up at " + event_time.strftime("%I:%M %p") +timezone+ " on " + event_time.strftime('%d-%B') + " with " + name + ". Sorry, I can't recognise the attendee's company name. please specify the name of the company to get more details."            
                         
                         if not (str(attendee_dict['email']).endswith("@tatacommunications.com") and str(mapped_email).endswith("@tatacommunications.com")):
                             if mapped_email not in dataToSend: dataToSend[mapped_email] = []

@@ -107,22 +107,25 @@ io.sockets.on("connection", function(socket) {
     // });
 
     socket.on("response_decider", function(data){
-        //console.log("received response from response_decider1111",data);
+        console.log("received response from response_decider1111",data);
         //return;
         sid = data.sessionId;
-	if(data.user_type && data.user_type == 'analyst')
-       {
-           emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");           
-       } else {
+        if(data.user_type && data.user_type == 'analyst')
+	{
+	     emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");		
+	} else {
+
         common.getOnlineIDs('normal',redisclient, data.user_id,data.response_text, getStore, function(err, sdata){
             if (err) {
 
             } else{
-              //console.log("called here", sdata);
+              console.log("called here", sdata);
               if (!sdata) { // user is offline so no need to send msgs
+		console.log("ooooooooooo");
                 emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
+			
                   //io.to(sid).emit('resp_message_bot', data);
-              } else {
+	      } else {
                   // send notification to bot
                   getStore.userDb.getUserListById([data.user_id],1, function(err, list){
                       if (err) {
@@ -436,16 +439,24 @@ io.sockets.on("connection", function(socket) {
             if (err) {
                 console.log("error in get user email", err);
             } else {
-              console.log("udata ",udata);
+            console.log("udata ",udata);
               if(!common.isEmpty(udata)){
                 var user_list = [];
                 // for(var user in udata){
                 //     user_list.push(user.id);
                 // }
                 for(var row in udata){
+                  // if company_id present in notification
+                  var c_id = '';
+                  user_list.push(udata[row].id);
+
+
+
+
+
                   //get heading and text
-                var params = {comment:data[udata[row].emailId][0].response_text, id: 0, user_list:[udata[row].id], heading:data[udata[row].emailId][0].company_name, company_id: data[udata[row].emailId][0].company_id }
-                common.sendComments(params, getStore, redisclient, udata[row].type, 1,function(err, sdata){
+                var params = { events : data[udata[row].emailId], id: 0, user_id :udata[row].id, tab_name:"overview", type:"notification" }
+                common.sendNotifications(params, getStore,function(err, sdata){
                     if (err) {
                         console.log("error in get user notification", err);
                     } else {
@@ -453,58 +464,90 @@ io.sockets.on("connection", function(socket) {
                             // send notification to all users for wich notifiation is recieved
 
                               var final_list = [];
-                              // if (!common.isEmpty(data[udata[row].emailId])) {
-                              //     for (var i = 0; i < data[udata[row].emailId].length; i++) {
-                              //       var final_obj = {};
-                              //       final_obj['nid'] = 0;//not inserted still, saved after database call
-                              //       final_obj['time'] = 0;
-                              //       final_obj['notification'] = data[udata[row].emailId][i].response_text;
-                              //       final_obj['heading'] = data[udata[row].emailId][i].company_name;
-                              //       final_obj['flag'] = 'N';
-                              //       final_list.push(final_obj);
-                              //     }
                               var redirect_url = "";
-			      var sereverPort = "";
+			                        var sereverPort = "";
                               // path for asmi
                               if(ui_config.serverip.indexOf("asmi") === -1){
-					serverPort = ":"+config.serverport;
-			      } 	
-  			      if(data[udata[row].emailId][0].company_id)
-			      {
-				if(udata[row].deviceId) {
-				 redirect_url = ui_config.serverProtocol + ui_config.serverip +serverPort+ "/device?guid="+udata[row].deviceId+"&companyId="+encodeURIComponent(data[udata[row].emailId][0].company_id) + "&tabName=overview";
-				}		
-			      }	  
-                              common.getNotificationforUser(udata[row].type, getStore, udata[row].id, "Asia/Kolkata", 0, 0, true, redirect_url, function(err, ndata){
-
+			                                serverPort = ":"+config.serverport;
+			                         }
+  			                      // if(data[udata[row].emailId][0].company_id)
+			                        // {
+                          		// 		if(udata[row].deviceId) {
+                          		// 		 redirect_url = ui_config.serverProtocol + ui_config.serverip +serverPort+ "/device?guid="+udata[row].deviceId+"&companyId="+encodeURIComponent(data[udata[row].emailId][0].company_id) + "&tabName=overview";
+                          		// 		}
+                      			  // }
+                              common.getNotificationforUser(udata[row].type, getStore, udata[row].id, "Asia/Kolkata", 0, 0, false, "", function(err, ndata){
+				console.log("called here");
                                 if (err) {
                                     console.log("error in get notification", err);
                                 } else{
-                                       console.log("data",ndata);
+                                      //console.log("data",ndata);
                                   if (!common.isEmpty(ndata)) {
-					 
-                                    if (udata[row].type == 'normal') {
+					console.log("coune", ndata.data.length);
+					//var nids = [];
     				                          for (var i = 0; i < ndata.data.length; i++) {
-                                        if (udata[row].fcmId) {
-					    if(data[udata[row].emailId][0].company_id)	{
-						redirect_url = ui_config.serverProtocol + ui_config.serverip + serverPort+"/device?fcmId="+udata[row].fcmId+"&companyId="+encodeURIComponent(data[udata[row].emailId][0].company_id) + "&tabName=overview";
-					     } else 
-						{
-							redirect_url = "";
-						}
-                                            common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})})
-                                        }
-                                        var send_data = {"notification_data":[ndata.data[i]], "type":"bot", user_id:udata[row].id }
-                                        emitToAllSockets(null, udata[row].id, "normal", send_data, "resp_message_bot");
-                                      }
-                                    } else {
-                                      var send_data = {"notification_data":{"data":ndata.data}, user_id:udata[row].id, flag:1 }
-                                      emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
+                                        //nids.push(ndata.data[i].nid);
+                                        if (udata[row].type == 'normal') {
+                                          if (udata[row].fcmId) {
+                                              if (ndata.data[i].flag = "N") {
+                                    					    if(ndata.data[i].companyId)	{
+                                    						        redirect_url = ui_config.serverProtocol + ui_config.serverip + serverPort+"/device?fcmId="+udata[row].fcmId+"&companyId="+encodeURIComponent(ndata.data[i].companyId) + "&tabName="+ encodeURIComponent(ndata.data[i].tabName);
+                                    					     } else{
+                                    							      redirect_url = "";
+                                    						   }
+                                                //common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})})
+                                              }
+                                          }
+					   if (ndata.data[i].flag == "N") {
+                                          var send_data = {"notification_data":{"data":[ndata.data[i]]},user_id:udata[row].id, flag:1 };
+					//console.log("senddd",send_data);
+                                          emitToAllSockets(null, udata[row].id, udata[row].type, send_data, "bot_notifications");
+					}
+                                        } else {
+					  if (ndata.data[i].flag == "N") {
+                                          var send_data = {"notification_data":{"data":[ndata.data[i]]}, user_id:udata[row].id, flag:1 }
+                                          emitToAllSockets(null, udata[row].id, "analyst", send_data, "platform_notifications");
+					}
 
-                                    }
-                                    if (udata[row].deviceId) {
-                                        emitToDevice(udata[row].deviceId, {"notification_data":ndata.data}, "device_notifications");
-                                    }
+                                        }
+					console.log("her in ", udata[row].deviceId)
+                                        if (udata[row].deviceId) {
+                                            var device_ndata = {};
+                                            // send msgs only once
+                                            if (ndata.data[i].flag == "N") {
+                                              device_ndata["nid"] = ndata.data[i].nid;
+                                              device_ndata["time"] = ndata.data[i].time;
+                                              device_ndata["notification"] = ndata.data[i].notification;
+                                              device_ndata["heading"] = ndata.data[i].heading;
+                                              if (ndata.data[i].image_url) {
+                                                  device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort+ "/logo_images/"+ndata.data[i].image_url;
+                                              } else {
+                                                  device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort+ "/images/bot/icon1.png";
+                                              }
+                                              if (ndata.data[i].companyId) {
+                                                  device_ndata["redirect_url"] = ui_config.serverProtocol + ui_config.serverip +serverPort+ "/device?guid="+udata[row].deviceId+"&companyId="+encodeURIComponent(ndata.data[i].companyId) + "&tabName=" + encodeURIComponent(ndata.data[i].tabName);
+                                              } else {
+                                                    device_ndata["redirect_url"]  = "";
+                                              }
+					      console.log("dvice data",device_ndata);
+                                              emitToDevice(udata[row].deviceId, {"notification_data":[device_ndata]}, "device_notifications");
+                                            }
+
+                                        }
+                                      }
+                                      // update notifications pushed to devices to avoid resend
+                                      if (user_list) {
+				       console.log("users", user_list);
+                                        getStore.logDb.updateNotificationforUser({flag:'D',uids:user_list, nid:0},function(err, data){
+                                           if (err) {
+                                               console.log("error in read reciept");
+                                           } else {
+
+                                           }
+                                        });
+                                      }
+
+
 
                                      //common.sendAndroidNotification(udata[row].fcmId, {"heading":"New message","notification":"test" })
                                   }
@@ -518,6 +561,8 @@ io.sockets.on("connection", function(socket) {
                     } // end else
 
                 }); // end sendcomments function
+
+
               }// end for
 
               } // end if

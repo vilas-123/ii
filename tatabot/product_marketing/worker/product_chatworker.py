@@ -1,4 +1,4 @@
-#############
+############# ##################################################################### 
 import json
 import time
 import gearman
@@ -6,16 +6,20 @@ import traceback
 from nltk import ngrams
 from copy import deepcopy
 from tatabot.product_marketing.db.redis_handler import DBase
-#############
+############# ##################################################################### 
     
     
     
-############ PRODUCT HELPER CLASS            
+############ PRODUCT HELPER CLASS #####################################################################            
 class Helper(object):
+
+##################################################################### 
     def __init__(self):
         try:
             super(Helper,self).__init__()
             self.redis_ref = DBase()
+            self.sources = 3
+            self.source_names = ["product_playbook","product_customer","product_sharepoint"]
             with open("./web/config.json") as filename: self.config = json.load(filename)
             with open("./common/worker_name.config") as worker_names: self.worker_names = json.load(worker_names)
             with open("tatabot/product_marketing/db/diary_structure.json") as diary_json: self.diary = json.load(diary_json)
@@ -25,7 +29,8 @@ class Helper(object):
             print "HELPER LOADED"
         except Exception:
             print "EXCEPTION : ",traceback.format_exc()
-            
+
+##################################################################### 
     def grams(self,query):
         q_grams = {}
         words_num = len(query.split())
@@ -33,21 +38,44 @@ class Helper(object):
         q_grams = dict(map(lambda grams: (grams,map(lambda ngram : " ".join(ngram),ngrams(query.split(), grams))),range(1,g_limit,1)))
         return q_grams
 
-############ PRODUCT CHAT WORKER CLASS            
+##################################################################### 
+    def messenger(self,instant,replica,diary):
+        # import pdb; pdb.set_trace()
+        accumulate_id = "{0}*_*{1}".format(instant["session_id"], instant["timestamp"])
+        to_crawlers = deepcopy(instant)
+        to_crawlers.update({
+            "diary" : diary,
+            "replica" : replica,
+            "accumulate_id" :accumulate_id,
+            "threads" : len(diary["specific"]) if diary["specific"] else self.sources                       
+        })
+        try:
+            map(lambda k: self.gm_client.submit_job(str(self.worker_names[k]), json.dumps(to_crawlers), background = True),diary["specific"] if diary["specific"] else self.source_names)
+            print "REQUEST SENT TO" , diary["specific"] if diary["specific"] else "ALL CRWALERS"
+        except Exception:
+            print "EXCEPTION IN MESSENGER"
+
+############ PRODUCT CHAT WORKER CLASS #####################################################################             
 class ProductChatWorker(Helper):
-    
+
+#####################################################################     
     def __init__(self):
         try:
             super(ProductChatWorker, self).__init__()
-            self.sources = 3
-            self.source_names = ["product_playbook","product_customer","product_sharepoint"]
         except Exception:
             print "EXCEPTION : ",traceback.format_exc()
         print "Waiting for requests on {} ........".format(str(self.worker_names["product_chatworker"]))
 
-    
+    def initialize(self,instant,replica,diary):
+        instant["session_id"] = instant["uId"]
+        diary["product_name"] =  instant["product_name"]
+        diary["customer_name"] = instant["customer_name"]
+        instant["channel"] = "product"
+        instant["query"] = instant["query"].lower()
+        replica.update(self.redis_ref.reloadStatus(instant["session_id"]))
+        print "Initialized Diary : ", json.dumps(diary,indent =4 )
+
     def receptionist(self,instant,replica,diary):
-        # import pdb; pdb.set_trace()
         operate, resp_struct = True, {}.fromkeys(["chat_panel","panel","prefix"],"")
         #on unsure state
         if replica["exit_product_flow"] and instant["query"].lower() in ["yes"]:
@@ -57,7 +85,8 @@ class ProductChatWorker(Helper):
             operate, instant.setdefault("product_response",[{"source_name":"product_chatworker","response":resp_struct}])[0]["response"] = False, replica["show_product_customer"]
         if not operate : diary["specific"].append("product_responder")
         return operate
-    
+
+#####################################################################     
     def assist(self,instant,replica,diary):
         try:
             diary["ngrams"] = self.grams(instant["query"])
@@ -81,44 +110,16 @@ class ProductChatWorker(Helper):
         except Exception:
             print "EXCEPTION IN ASSIST :",traceback.format_exc()
         
-    def analyzer(self,instant,replica,diary):
-        pass
-    
-    def messenger(self,instant,replica,diary):
-        # import pdb; pdb.set_trace()
-        accumulate_id = "{0}*_*{1}".format(instant["session_id"], instant["timestamp"])
-        to_crawlers = deepcopy(instant)
-        to_crawlers.update({
-            "diary" : diary,
-            "replica" : replica,
-            "accumulate_id" :accumulate_id,
-            "threads" : len(diary["specific"]) if diary["specific"] else self.sources                       
-        })
-        try:
-            map(lambda k: self.gm_client.submit_job(str(self.worker_names[k]), json.dumps(to_crawlers), background = True),diary["specific"] if diary["specific"] else self.source_names)
-            # else:
-            #     self.gm_client.submit_job(str(self.worker_names["product_responder"]), json.dumps(to_crawlers), background = True)
-            print "REQUEST SENT TO" , diary["specific"] if diary["specific"] else "ALL CRWALERS"
-        except Exception:
-            print "EXCEPTION IN MESSENGER"
-        
-    
-        
+#####################################################################         
     def interface(self,g_j,g_d):
-        # import pdb; pdb.set_trace()
-        instant = json.loads(g_d.data)
-        instant["channel"] = "product"
-        instant["query"] = instant["query"].lower()
-        diary = deepcopy(self.diary)
-        print instant['selection_type']
-        instant["session_id"] = instant["uId"]
-        replica = self.redis_ref.reloadStatus(instant["session_id"])
-        operate = self.receptionist(instant,replica,diary) #chatworker direct call need to handle
+        instant, diary, replica = json.loads(g_d.data), deepcopy(self.diary), {}
+        self.initialize(instant,replica,diary)
+        operate = self.receptionist(instant,replica,diary) #handling chatworker direct call need to responder
         if operate :
             self.assist(instant,replica,diary)
         self.messenger(instant,replica,diary)
         return ""
-        
+#####################################################################         
         
 if __name__ == '__main__':
     # ProductChatWorker().interface()
@@ -132,5 +133,6 @@ if __name__ == '__main__':
         #     "query" : "tell me about cisco spark"
         # }
     
-    
+ #***************************************************************************************************************#
+   
     

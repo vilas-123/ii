@@ -11,6 +11,7 @@ var bot_id_name = "";
 var show_comp_name = "";
 var show_person_name = "";
 var show_product_name = "";
+var show_product_comp_name = "";
 var logo_path = "";
 var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><img src="images/bot/icon1.png"></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
@@ -39,7 +40,7 @@ $.ajax({
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
-serverUrl = "http://52.163.227.28:8054";
+//serverUrl = "http://52.163.227.28:8054";
 var socket = io.connect(serverUrl, {transports:['websocket']});
 // var socket = io.connect("http://52.163.227.28:8054",{transports:['websocket']});
 
@@ -288,7 +289,7 @@ socket.on('connect', function(){
     socket.emit("connected",{});
     company_id = getParameterByName("companyId") ? getParameterByName("companyId") : '';
     tab_name = getParameterByName("tabName") ? getParameterByName("tabName") : '' ;
-    
+
     if (initial_flag != 1) {
         var timezone = getTimeZone();
         socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone, company_id : company_id, tab_name : tab_name});
@@ -297,132 +298,9 @@ socket.on('connect', function(){
     initial_flag = 1;
 });
 
-function listenForScrollEvent(el){
-        el.on("scroll", function(){
-            el.trigger("custom-scroll");
-        })
-    }
 
 
-function createNotList(data){
-  console.log("ddddddddddddddddddddddddddddd" , data);
-      var html = '';
-      var latestCount = 0;
-      offset = offset + data.length;
-      for(var row in data){
-            html += '<div class="newsDetails">';
-            if(data[row].flag == 'N'){
 
-                latestCount += 1;
-                  if(data[row].heading){
-                        html += '<h3 class="blue_color">'+data[row].heading+'</h3>';
-                  }
-                  if(data[row].notification){
-                    html += '<p class="blue_color">'+data[row].notification+'</p>';
-                  }
-                  if(data[row].time){
-                    html += '<div class="timing blue_color">'+data[row].time+'</div>';
-                  } else {
-                    html += '<div class="timing blue_color">'+getCurrentTime()+'</div>';
-                  }
-                  
-            }else{
-               console.log("hhhhhhhhhhhhhhhhhhhhhhhhhh" , data[row].heading);
-                  if(data[row].heading){
-                  html += '<h3>'+data[row].heading+'</h3>';
-                  }
-                  if(data[row].notification){
-                        html += '<p>'+data[row].notification+'</p>';
-                  }
-                  if(data[row].time){
-                      html += '<div class="timing">'+data[row].time+'</div>';
-                  } else {
-                    html += '<div class="timing">'+getCurrentTime()+'</div>';
-                  }
-            }
-
-            html += '</div>';
-
-      }
-      console.log("htmlllllllllllllllllll", html);
-      return {html : html , count: latestCount};
-
-    }
-
-
-function newsNotification(data, flag){
-  // alert("asdf");     
-
-      var html = "";
-      var count_data = {};
-      var latestCount = 0;
-      if (offset <= 0) {
-        // alert("asdf");
-          //html += '<a href="#" class="notification_close">x</a><div class="clear"></div>';
-          html += '<div class="newsContainer">';
-          if(checkObject(data)){
-            // alert("asdf");
-               count_data = createNotList(data);
-               html += count_data.html;
-
-          }
-          html += '</div>';
-          $("#newsContainer").html(html);
-          $('#notification_no').text(count_data.count);
-      } else {
-          count_data = createNotList(data);
-          var old_cnt = parseInt($('#notification_no').text());
-          $('#notification_no').text(count_data.count + old_cnt);
-          if (flag) {
-                $('.newsContainer').append(count_data.html);
-          } else {
-                $('.newsContainer').prepend(count_data.html);
-          }
-
-      }
-
-
-      //$(window).on('click', function(){
-      //      $('#newsContainer').hide();
-      //});
-
-      $('.notification_close').on('click' , function(){
-                  $('#newsContainer').hide();
-                  $('.newsContainer h3 , .newsContainer p , .newsContainer div').removeClass('blue_color');
-                  $('#notification_no').text('0');
-                  count_i=0;
-      });
-
-      $('#newsContainer , #news_notification').on('click',function(event){
-
-      });
-      listenForScrollEvent($(".newsContainer"));
-    }
-
-// socket.on('bot_mobile_notifications', function(data) {
-//     if (checkObject(data) && checkObject(data.notification_data)) {
-//         timestamp = data.notification_data.timestamp;
-//         if (data.flag) {
-//             newsNotification(data.notification_data.data, 0);
-//         } else {
-//            newsNotification(data.notification_data.data, 1);
-//         }
-//     }
-// });
-
-$(document).ready(function() {
-
-var newsdata  =        [{"heading": "1 What is Lorem Ipsum?" , "notification":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown", "time": "", "flag":"latest"},
-                        {"heading": "2 What is Lorem Ipsum?" , "notification":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's e the 1500s, when an unknown", "time": "09:51" , "flag":"latest"},
-                        {"heading": "3 What is Lorem Ipsum?" , "notification":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text evan unknown", "time": "05:57"},
-                        {"heading": "4 What is Lorem Ipsum?" , "notification":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the d dummy text ever since the 1500s, when an unknown", "time": "07:57"},
-                        {"heading": "5 What is Lorem Ipsum?" , "notification":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since thewn", "time": "02:57"},
-                        {"heading": "6 What is Lorem Ipsum?" , "notification":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy te the 1500s, when an unknown", "time": "06:57"}
-                  ];                
-
-      newsNotification(newsdata);
-
-});
 
 
 
@@ -1437,13 +1315,14 @@ $(window).on('click', function(){
     }
     if(redis_obj.company_dict && redis_obj.company_dict[0] && redis_obj.company_dict[0].id)
      {
-      c_id = redis_obj.company_dict[0].id; 
+      c_id = redis_obj.company_dict[0].id;
      }
     console.log("====>", redis_obj)
     if(redis_obj){
-      var company_name = redis_obj.company_name
-    var person_name = redis_obj.person_name
-    var product_name = redis_obj.product_name
+      var company_name = redis_obj.company_name;
+    var person_name = redis_obj.person_name;
+    var product_name = redis_obj.product_name;
+    var product_comp_name = redis_obj.product_comp_name;
     logo_path = redis_obj.logo_path;
 
     console.log("\n company_name = ", show_person_name);
@@ -1489,6 +1368,18 @@ $(window).on('click', function(){
         if (product_name) {
 
             $(".filter-wrap").append('<div class="btn-flat2" id="prdct_btn_out" ><span>'+product_name+'</span><span  id="product_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
+        }
+
+    }
+    if (product_comp_name !== show_product_comp_name) {
+        show_product_comp_name = product_comp_name;
+        if ($("#customer_btn_out").length) {
+          $("#customer_btn_out").remove();
+
+        }
+        if (product_comp_name) {
+
+            $(".filter-wrap").append('<div class="btn-flat2" id="customer_btn_out" ><span>'+product_comp_name+'</span><span  id="customer_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>')
         }
 
     }
@@ -1544,6 +1435,14 @@ $(window).on('click', function(){
         $("#prdct_btn_out").remove();
         show_product_name = "";
         removeName(val, "product_name");
+        $('.logo_middle1 , .logo_left').html('');
+  });
+
+  $(document).on('click','#customer_btn_inner', function(){
+        var val = $(this).attr('data-value');
+        $("#customer_btn_out").remove();
+        show_product_comp_name = "";
+        removeName(val, "product_comp_name");
         $('.logo_middle1 , .logo_left').html('');
   });
 

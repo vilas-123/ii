@@ -63,11 +63,15 @@
 
   <script src="js/socket.js"></script>
   <script src="js/jstz.min.js"></script>
+  <script src="js/moment.min.js"></script>
+  <script src="js/moment-timezone.min.js"></script>
+  <script src="js/moment-timezone-data.min.js"></script>
   <script src="js/autosize.min.js"></script>
   <script src="js/enscroll-0.6.2.min.js"></script>
   <script src="js/bot/common.js"></script>
   <script src="js/bot/custom.js"></script>
   <script src="js/bot/index.js"></script>
+  <script src="js/bot/helper.js"></script>
   <script type="text/javascript">
             // When the document is ready
             $(document).ready(function () {
@@ -89,19 +93,19 @@
   <!-- geolocation addrs list modal -->
   <div class="modal fade" id="addrs_list" role="dialog">
     <div class="modal-dialog">
-    
+
       <!-- Modal content-->
       <div class="modal-content">
         <div class="modal-header">
           <button type="button" class="close" data-dismiss="modal">&times;</button>
           <!-- <h4 class="modal-title">Presence in Russia</h4> -->
         </div>
-        <div class="modal-body" style="padding:0px;">          
+        <div class="modal-body" style="padding:0px;">
           <table class="table table-striped addrsList">
             <thead>
               <tr>
                 <th>City</th>
-                <th>Address</th>        
+                <th>Address</th>
               </tr>
             </thead>
             <tbody id="city_adrr_list">
@@ -115,13 +119,13 @@
               </tr>
               <tr>
                 <td>3</td>
-                <td>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</td>                
+                <td>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</td>
               </tr> -->
             </tbody>
           </table>
-        </div>        
+        </div>
       </div>
-      
+
     </div>
   </div>
 
@@ -333,7 +337,9 @@
         </div>
         <div class="clear"></div>
       </div> -->
+      <div class="newsMainContainer" id="newsContainer" style="display:none">
 
+      </div>
       <div class = "logo_middle1" style=""></div>
 
       <div class="right_sec">

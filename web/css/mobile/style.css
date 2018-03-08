@@ -285,7 +285,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .wrapper {
   height: 100%;
   width: 100%;
-  overflow: hidden;  
+  overflow: hidden;
   top:0px;
   left: 0%;
   -webkit-transform: translateX(-0%);
@@ -309,12 +309,12 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   height: 150px;*/
 }
 .logoTop {
-  /*width: 75px; 
-  height: 75px; 
-  margin: 40px 0 20px 0; 
-  position: static; 
-  top: auto; 
-  left: auto; 
+  /*width: 75px;
+  height: 75px;
+  margin: 40px 0 20px 0;
+  position: static;
+  top: auto;
+  left: auto;
   float: right;*/}
 
 .logoTop img , .logo_left img {width: 40px!important; height: 40px!important;}
@@ -324,7 +324,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 }
 
-.offline_msg {    
+.offline_msg {
     position: fixed;
     width: 100%;
     padding: 10px 10px;
@@ -347,10 +347,10 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .download_file_ready_msg ul li {display: block; width: 100%; padding: 2px 0;}
 .download_file_ready_msg ul li a {color: orange;}
 .download_file_ready_msg ul li a:hover {color: #ffff00;}
-.close_msg_panel {position: absolute; top:3px; right:5px; font-size: 12px; color: #fff;}  
+.close_msg_panel {position: absolute; top:3px; right:5px; font-size: 12px; color: #fff;}
 
 /*****Notification list style*******/
-.newsDetails {border-bottom: 1px solid #D6D9DD; font-weight: normal; /*padding: 20px 0 10px 0;*/}    
+.newsDetails {border-bottom: 1px solid #D6D9DD; font-weight: normal; /*padding: 20px 0 10px 0;*/}
 .newsDetails h3 {
     font-size: 16px;
     /*color: #1F629F;*/
@@ -615,10 +615,10 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
     line-height: 21px;
     float: left;}
 
-.btn-flat2 .close a{ 
+.btn-flat2 .close a{
   color: #08314A;
   font-size: 20px;
-  display: inline-block; 
+  display: inline-block;
   margin-left: 5px;
   text-decoration: none;}
   #comp_btn_inner {color: #fff; text-decoration: none;}
@@ -1145,7 +1145,7 @@ a.tataCommunicationLogo {
   background: #CEDCE7 url(../../images/mobile/bell-icon.png) center center no-repeat; position: relative; border-radius: 10px;}
 .historyBtn {width: 20px; height: 20px;  float: right; margin: 0px; cursor: pointer;
   background:  url(../../images/mobile/history-icon.png) center center no-repeat; position: relative; border-radius: 10px;}
-.historyBtn:hover {background: #CEDCE7 url(../../images/mobile/history-icon.png) center center no-repeat;}  
+.historyBtn:hover {background: #CEDCE7 url(../../images/mobile/history-icon.png) center center no-repeat;}
 .notification:hover {background: #CEDCE7 url(../../images/mobile/bell-icon.png) center center no-repeat;}
 .notification_no {    background: #2EAB1A;
     border-radius: 10px;
@@ -1156,7 +1156,7 @@ a.tataCommunicationLogo {
     font-size: 9px;
     padding: 3px 5px;
     cursor: pointer;
-    display: none;
+    /*display: none;*/
   }
   .navbar {
     border-radius: 0px;
@@ -1195,7 +1195,7 @@ a.tataCommunicationLogo {
     bottom: 10px;
     height: auto!important;
     /*border-top: 1px solid #999;*/
-    background-color: #CCD6DF; 
+    background-color: #CCD6DF;
     z-index: 999;
 }
 .well {background: none; margin: 0px; padding: 0px; border:0px; box-shadow: none;}
@@ -1214,11 +1214,11 @@ a.tataCommunicationLogo {
 /*.fa-thumbs-down:before , .fa-thumbs-up:before {
   content: "";
 }*/
-.bottom .send {    
+.bottom .send {
     position: absolute;
     position: absolute;
     bottom: 11px;
-    right: 11px!important;    
+    right: 11px!important;
     cursor: pointer;
     z-index: 999;
     height: 30px;
@@ -1237,13 +1237,13 @@ a.tataCommunicationLogo {
   height: 30px;
 }
 .modal-content .form-group {margin-bottom: 0px;}
-.right_sec { 
+.right_sec {
       padding: 10px;
     position: relative;
     background-color: #eef2f6;
     margin:0px -15px 0 -15px;
     display: none;
-    
+
 }
 .right_sec .close {margin: -10px -20px 0 0;
   position: absolute;
@@ -1262,19 +1262,19 @@ svg {margin 0 auto;}
 .leftCol {background-color: #CCD6DF; overflow: hidden;}
 .chatHeader {height: 56px; background-color: #307cbe; margin: 0 -15px; position: relative;}
 .rightCol {background-color: #eef2f6; box-shadow: -3px 6px 12px 0px rgba(50, 50, 50, 0.5); position: relative;}
-.comp_logo {    
+.comp_logo {
     font-weight: 700;
     color: #fff;
     float: left;
     padding: 18px 10px 18px 10px;
     width: 150px;}
-.comp_logo img {width: 100%;}    
+.comp_logo img {width: 100%;}
 .me .rightCorner {background: url(../../images/mobile/corner_right.png) left bottom no-repeat!important; background: url(../../images/mobile/corner_right.png) left bottom no-repeat;
     width: 20px;
     height: 20px;
     position: absolute;
     right: -15px;
-    bottom: -2px;}    
+    bottom: -2px;}
 
 .them .rightCorner {background: url(../../images/mobile/corner-icon.png) left bottom no-repeat!important; background: url(../../images/mobile/corner_right.png) left bottom no-repeat;
     width: 20px;
@@ -1282,7 +1282,7 @@ svg {margin 0 auto;}
     position: absolute;
     left: -9px;
     bottom: auto;
-    top: -9px;;}   
+    top: -9px;;}
 
 .mvoingItem {position: absolute;
 background-position: left top;
@@ -1345,7 +1345,7 @@ background-repeat: no-repeat!important;}
     overflow: visible;
     margin-left: 22px;
     float: left;
-  -webkit-backface-visibility: hidden;} 
+  -webkit-backface-visibility: hidden;}
 
 .bubble {width: 2px;
     left: -20px;
@@ -1363,11 +1363,11 @@ background-repeat: no-repeat!important;}
     50%  {transform: translate(-20px, -40px) scale(10,10);  opacity: 0.4;}
     100% {transform: translate(-10px, -100px) scale(18,18); opacity: 0.05;}
 }
-.bubble1 {bottom: 0px; animation: bubbles 2s 2s linear infinite;}    
-.bubble2 {bottom: 0px; animation: bubbles 2s 1.5s linear infinite;}    
-.bubble3 {bottom: 0px; animation: bubbles 2s 1s linear infinite;}    
+.bubble1 {bottom: 0px; animation: bubbles 2s 2s linear infinite;}
+.bubble2 {bottom: 0px; animation: bubbles 2s 1.5s linear infinite;}
+.bubble3 {bottom: 0px; animation: bubbles 2s 1s linear infinite;}
 .bubble4 {bottom: 0px; animation: bubbles 2s 0.5s linear infinite;}
-.clear {clear:both;}    
+.clear {clear:both;}
 .rightHeader {border-bottom: 1px solid #DBE6F0; height: 56px; display: none;}
 .circleMic {
     width: 30px;
@@ -1379,16 +1379,29 @@ background-repeat: no-repeat!important;}
     display: none;
 }
 .mic img {position: absolute; z-index: 2; margin:5px 8px;}
-.popOverlay {position: fixed; 
-  width: 100%; 
-  height: 100%; 
-  top:0px; 
-  bottom: 0px; 
-  left: 0px; 
+.popOverlay {position: fixed;
+  width: 100%;
+  height: 100%;
+  top:0px;
+  bottom: 0px;
+  left: 0px;
   right: 0px;
   background-color: #eef2f6;
 z-index: 999;
 display: none;}
+.popOverlayn {position: fixed;
+  width: 100%;
+  height: 100%;
+  top:0px;
+  bottom: 0px;
+  left: 0px;
+  right: 0px;
+  background-color: #fff;
+z-index: 999;
+}
+
+.newsContainer {max-height: 95%;overflow-y: scroll;padding-right: 0px;}
+.blue_color {color: #3D86C6;}
 #feedback_form.form-horizontal .form-group {margin: 0px!important;}
 .typing {position: relative; overflow: visible;}
 .typingBot {
@@ -1460,7 +1473,7 @@ display: none;}
     z-index: 999;
     background: #fff;
     box-shadow: 0 2px 10px rgba(0,0,0,.8);
-    z-index: 9999; 
+    z-index: 9999;
     display: none;}
 .pdfCartContainerInner {height: 100%; overflow: auto;}
 /*.notification_close {font-size: 18px; font-weight: 700; color:#333; float: right; margin-top: -5px; text-decoration: none; margin-right: 20px;}*/
@@ -1473,7 +1486,7 @@ display: none;}
 .blue_color {color: #3D86C6;}
 .trngle_01{    border-color: transparent;
     border-style: dashed dashed solid;
-    border-width: 0 8.5px 8.5px;   
+    border-width: 0 8.5px 8.5px;
     position: absolute;
     right: 15%;
     z-index: 1;
@@ -1496,7 +1509,7 @@ display: none;}
     width: 0;
     -webkit-animation: gb__a .2s;
     animation: gb__a .2s;}
-.pdfContaier  ul {width: 100%; margin: 0px; padding: 0px; list-style-type: none; display: flex;}    
+.pdfContaier  ul {width: 100%; margin: 0px; padding: 0px; list-style-type: none; display: flex;}
 .pdfContaier  ul li {padding: 5px 10px; float: left; border-bottom: 1px solid #E5E9EC; font-size: 12px; color: #08314A;}
 .pdfContaier  ul:hover {background-color: #DAE3EB;}
 .pdfName {width: 60%; text-align: left;}
@@ -1510,12 +1523,12 @@ display: none;}
     cursor: pointer;
     display: inline-block;}
 
-.fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}    
+.fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}
 .pdf_loader {width: 72px;
     margin: 40% auto;
-    z-index: 999999999;} 
-.canvas_container {width: 100%; overflow: auto; border: 2px solid #ccc;}    
-.download_current_Pdf {float: left; 
+    z-index: 999999999;}
+.canvas_container {width: 100%; overflow: auto; border: 2px solid #ccc;}
+.download_current_Pdf {float: left;
     margin-left: 20px;
     color: red!important;
     font-size: 12px;
@@ -1524,12 +1537,12 @@ display: none;}
     cursor: pointer;
     display: inline-block;}
 
-/*********key people************/    
+/*********key people************/
 .keyPeopleContainer {
   width: 100%;
   margin: 10px 0px;
   float: left;
-}    
+}
 .keyPeopleContainer h4 {margin: 25px 0 10px 0;}
 .keyPeople {padding: 10px 2% 5px 2%; width: 100%; border-bottom: 1px solid #fff; clear: both; background-color: #D8E7F4;}
 .keyPeople h3.keyperson {font-size: 13px; margin: 0px; padding: 0 0 5px 0;}
@@ -1540,7 +1553,7 @@ display: none;}
 .keyPeople ul {list-style-type: none; margin: 0px; padding:0px;}
 
 .keyPeople ul li {float: left; width: 80px; float: right;}
-.keyPeople ul li:first-child {width: 70%;float: left;} 
+.keyPeople ul li:first-child {width: 70%;float: left;}
 .readMoreBtn  {float: right; margin-top: 5px; margin-bottom: 5px;}
 .hiddenDiv {width: 80%; position: fixed; opacity:0;}
 #intent_chart_svg {margin: 0 auto;}
@@ -1571,7 +1584,7 @@ ul.overviewDescription {list-style-type: none; padding: 0px;}
 ul.overviewDescription li {display: block; border-bottom: 1px solid #fff; padding: 10px;}
 ul.overviewDescription li:nth-child(even) {background-color: #D8E7F4;} {background-color: #D8E7F4;}
 ul.overviewDescription li .like-btn {float: left; margin: 10px 0;}
-.starFeedback {  
+.starFeedback {
     position: absolute;
     color: #ffffff;
     bottom: 20px;
@@ -1582,6 +1595,6 @@ ul.overviewDescription li .like-btn {float: left; margin: 10px 0;}
     height: 20px;
   }
 
-.help_row {border-bottom: 1px solid #D6D9DD; font-weight: normal; padding: 20px 0 10px 0;}    
+.help_row {border-bottom: 1px solid #D6D9DD; font-weight: normal; padding: 20px 0 10px 0;}
 .query  {color: #1F629F; padding-left: 20px; background: url(../../images/mobile/bullet.jpg) 2px 7px no-repeat;}
-.query_description {padding-left: 20px; font-size: 13px; color: #515354; background: url(../../images/mobile/arrow.png) left 4px no-repeat;}  
+.query_description {padding-left: 20px; font-size: 13px; color: #515354; background: url(../../images/mobile/arrow.png) left 4px no-repeat;}

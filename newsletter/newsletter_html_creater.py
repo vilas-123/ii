@@ -22,21 +22,20 @@ class HtmlCreater(object):
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("newsletter_html_worker", self.nlInterface)
         self.gm_worker.register_task("tata_analyst_newsletter_html", self.analystInterface)
-        self.server = smtplib.SMTP_SSL('smtp.googlemail.com', 465)
         self.fromaddr = "asmi.marketing.insights@gmail.com"
-        self.login()
         print "Waiting For Requests............"
 
 
     def telegramAlert(self,error):
         try:
-            error_dict = {"worker_name" : str(self.worker_names["recent_sender"]), "error_desc" : str(error)}
+            error_dict = {"worker_name" : "newsletter_html_worker", "error_desc" : str(error)}
             if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
         except Exception:
             print "TELEGRAM ALARM ERROR : ",traceback.format_exc()
 
     def login(self):
         try:
+            self.server = smtplib.SMTP_SSL('smtp.googlemail.com', 465)
             self.server.login(self.fromaddr, "TAta12#$")
             print "LOGGED IN"
         except Exception:
@@ -46,7 +45,9 @@ class HtmlCreater(object):
     def logout(self):
         try:
             self.server.quit()
-        except Exception: print "FAILED TO LOGOUT"
+            print "LOGOUT"
+        except Exception:
+            print "FAILED TO LOGOUT",traceback.format_exc()
 
     def intentPath(self,e_n):
         intent_path = ""
@@ -58,14 +59,21 @@ class HtmlCreater(object):
 
     def changeStructure(self, data):
         news_json = {}
-        company_names = filter(None,map(lambda x: x["company_name"] if "company_name" in x else "" , data))
-        for each_dict in data:
-            for key, value in each_dict["news"].items():
-                temp = map(lambda x:{"news":x,"company_id":each_dict["company_id"], "news_related_to":each_dict["company_name"],"intent_chart_path":self.intentPath(each_dict)}, filter(None,value))
-                if key in news_json:
-                    news_json[key].extend(temp)
-                else:
-                    news_json[key] = temp
+        company_names = []
+        try:
+            company_names = filter(None,map(lambda x: x["company_name"] if "company_name" in x else "" , data))
+            for each_dict in data:
+                for key, value in each_dict["news"].items():
+                    # temp = map(lambda x:{"news":x,"company_id":each_dict["company_id"], "news_related_to":each_dict["company_name"],"intent_chart_path":self.intentPath(each_dict)}, filter(None,value))
+                    temp = map(lambda x:{"company_domain":each_dict["company_domain"],"news":x,"company_id":each_dict["company_id"], "news_related_to":each_dict["company_name"],"intent_chart_path":self.intentPath(each_dict)}, filter(None,value))
+                    if key in news_json:
+                        news_json[key].extend(temp)
+                    else:
+                        news_json[key] = temp
+        except Exception:
+            print "-------IMPORTANT-------",traceback.format_exc()
+            self.telegramAlert(str(traceback.format_exc()))
+
         return news_json,company_names
 
     def exists(self,path):
@@ -609,7 +617,8 @@ class HtmlCreater(object):
                     link = str(v_l[1]).strip() if v_l else ""
                     if link and link.startswith("//") and len(link)>1:
                         link = link[2:]
-                    image_link = "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
+                    # image_link = "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
+                    image_link =  (self.server_path + str(each_value["company_domain"])) if each_value["company_domain"] else "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
                     if value and link and image_link : news_flag = True; html_flag = True
                     # print each_value["news_related_to"], " >>>>>>>>>>>>>>>> ID >>>>>>>>>> ", each_value["company_id"]
                     if not each_value.get('intent_chart_path','') and not self.exists(each_value.get('intent_chart_path','')) and each_value.get("company_id","") not in link_list :
@@ -648,6 +657,7 @@ class HtmlCreater(object):
             if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?companyId=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
         except Exception:
             print "EXCEPTION :", traceback.format_exc()
+            self.telegramAlert(str(traceback.format_exc()))
 
         if html_flag : html = html_head + html_mid + html_end
         else :
@@ -683,6 +693,7 @@ class HtmlCreater(object):
                 status = True
         except Exception as e :
             status = True
+            self.telegramAlert(str(traceback.format_exc()))
         return status
 
     def reLoginStatus(self):
@@ -690,28 +701,31 @@ class HtmlCreater(object):
             status = self.server.noop()[0]
             if not (status == 250):
                 print "SESSION TIMEOUT"
-                self.logout()
                 self.login()
                 print "ACTIVE SESSION"
             else: print "ACTIVE SESSION"
         except Exception:
             print '\n\n """IMPORTANT""" Error on Sending'
+            self.telegramAlert(str(traceback.format_exc()))
 
     def nlInterface(self,g_j,g_d):
         subscribed_news = json.loads(g_d.data)
         print "SUBSCRIBED NEWSLETTER REQUEST.........."
-        for email_id,newsletter in subscribed_news.items():
-            miss_newsletter = True
-            if newsletter:
-                newsletter,company_names = self.changeStructure(newsletter)
-                html_newsletter = self.createHtml(newsletter,company_names)
-                # Html_file= open("newsletter/"+"11111"+".html","w")
-                # Html_file.write(html_newsletter)
-                # Html_file.close()
-                text = self.mailStructure(email_id,html_newsletter,company_names)
-                miss_newsletter = self.mailNewsletter(email_id,text)
-            if miss_newsletter:
-                print "MISSED TO NOTIFY :",str(email_id)
+        self.login()
+        try:
+            for email_id,newsletter in subscribed_news.items():
+                miss_newsletter = True
+                if newsletter:
+                    newsletter_,company_names = self.changeStructure(newsletter)
+                    html_newsletter = self.createHtml(newsletter_,company_names)
+                    text = self.mailStructure(email_id,html_newsletter,company_names)
+                    miss_newsletter = self.mailNewsletter(email_id,text)
+                if miss_newsletter:
+                    print "MISSED TO NOTIFY :",str(email_id)
+            print "---------------"
+        except Exception:
+            print "EXCEPTION IN NLINTERFACE : ",traceback.format_exc()
+        self.logout()
         return ""
 
     def analystInterface(self,g_j,g_d):
@@ -722,6 +736,7 @@ class HtmlCreater(object):
         preview = analyst_news.get("preview",False)
         miss_newsletter = []
         newsletter,company_names = self.changeStructure(newsletter)
+        self.login()
         if preview:
             print "SOCKET CALL TO PREVIEW"
         else:
@@ -729,6 +744,7 @@ class HtmlCreater(object):
             miss_newsletter = filter(None,map(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients))
         if miss_newsletter or not newsletter:
             print "MISSED TO NOTIFY :",json.dumps(miss_newsletter,indent = 4)
+        self.logout()
         return ""
 
 

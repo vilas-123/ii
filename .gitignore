@@ -18,3 +18,8 @@ people/linkedIn_login.json
 *.pptx
 nodeserver/node_modules
 http_server/node_modules
+*stdout.log*
+*stderr.log*
+*/logo_images/*
+*/people_images/*
+tatabot/logs/*

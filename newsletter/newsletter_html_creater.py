@@ -41,7 +41,7 @@ class HtmlCreater(object):
         except Exception:
             print "Login Error : ",traceback.format_exc()
             self.telegramAlert(str(traceback.format_exc()))
-    
+
     def logout(self):
         try:
             self.server.quit()
@@ -51,12 +51,12 @@ class HtmlCreater(object):
 
     def intentPath(self,e_n):
         intent_path = ""
-        if e_n["company_id"] :                
+        if e_n["company_id"] :
                 intent_chart_path = "docs/All/"+e_n["company_id"]+"/intent_chart.png"
                 if os.path.exists("web/"+ intent_chart_path):
                      intent_path = self.server_path + intent_chart_path
         return intent_path
-            
+
     def changeStructure(self, data):
         news_json = {}
         company_names = []
@@ -73,9 +73,9 @@ class HtmlCreater(object):
         except Exception:
             print "-------IMPORTANT-------",traceback.format_exc()
             self.telegramAlert(str(traceback.format_exc()))
-            
+
         return news_json,company_names
-    
+
     def exists(self,path):
         status = False
         try:
@@ -84,152 +84,433 @@ class HtmlCreater(object):
         except Exception:
             pass
         return status
-    
+
     def createHtml(self, json_data, company_names):
+
         add_category = """
-        <div align="center">
-        <table class="m_1204201370749609083MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="750" style="width:562.5pt;background:white">
-        <tbody>
-          <tr>
-            <td style="padding:0in 0in 0in 0in">
-              <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;">&nbsp;<u></u><u></u></span></p>
-            </td>
-            <td width="782" colspan="2" style="width:586.5pt;padding:0in 0in 0in 0in">
-              <p class="MsoNormal">&nbsp;<u></u><u></u></p>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:0in 0in 0in 0in">
-              <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><img width="17" height="34" id="m_1204201370749609083_x0000_i1027" src="https://ci4.googleusercontent.com/proxy/TX4fpP07If3-DpX78eQg13a-N-HI2sRQ9zY6dQOz4wTMjpq-ybEZgsjAXpX9PVFmZnaEdvOZiDlqEPrEeo7DQtmQwFeQS0afygFzIioBz-3fh8W1mE0o-QDuazUT6efB1GZR-g1ZXqljJAQAVID_5ZkooNcgFN1WMe-3xZ4=s0-d-e1-ft#https://gallery.mailchimp.com/bc2f3f778d5a441f3107caa05/images/c1dab234-e3d7-4372-a1e3-66a6f3f5352b.png" alt="https://gallery.mailchimp.com/bc2f3f778d5a441f3107caa05/images/c1dab234-e3d7-4372-a1e3-66a6f3f5352b.png" class="CToWUd"><u></u><u></u></span></p>
-            </td>
-            <td width="100%" style="width:100.0%;background:#b0bc25;padding:0in 0in 0in 0in">
-              <p align="center" style="margin:0in;margin-bottom:.0001pt;text-align:center"><b><span style="font-size:10.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:white"> {}<u></u><u></u></span></b></p>
-            </td>
-            <td style="padding:0in 0in 0in 0in">
-              <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><img width="17" height="34" id="m_1204201370749609083_x0000_i1028" src="https://ci5.googleusercontent.com/proxy/akdo0fC2VwAQR80gDC0F6gjqx1BJfLeAMb-rrwQjLlUJ9PgEL1e-iPYqwJvLjTBEe-SM7IJFqU5GYcIbnDPBEv5aGSI1UKLNKt5ChmEzOzz7k_cEB29RMpdYGX0Y91Z6erRMOaLkC_qqBz__t77HxEB1Xb926wjfcdWtJJA=s0-d-e1-ft#https://gallery.mailchimp.com/bc2f3f778d5a441f3107caa05/images/8a3f7fbb-6439-4b5b-87a5-232349b42df9.png" alt="https://gallery.mailchimp.com/bc2f3f778d5a441f3107caa05/images/8a3f7fbb-6439-4b5b-87a5-232349b42df9.png" class="CToWUd"><u></u><u></u></span></p>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:0in 0in 0in 0in">
-              <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;">&nbsp;<u></u><u></u></span></p>
-            </td>
-            <td style="padding:0in 0in 0in 0in"></td>
-            <td style="padding:0in 0in 0in 0in"></td>
-          </tr>
-          </tbody>
-        </table>
+        <div class="movableContent" style="border: 0px; padding-top: 0px; position: relative;">
+            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                <tr>
+                    <td align="center" bgcolor="#b0bc25" style="padding:20px;">
+                        <div class="contentEditableContainer contentTextEditable">
+                            <div class="contentEditable" style="color:#ffffff;font-size:16px;line-height:19px;">
+                                {}
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
         </div>
         """
         add_contents_for_category = """
-          <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;display:none"><u></u>&nbsp;<u></u></span></p>
-          <div align="center">
-              <table class="m_1204201370749609083MsoNormalTable" border="1" cellspacing="0" cellpadding="0" width="740" style="width:555.0pt;background:white;border:none;border-bottom:solid #cccccc 1.0pt">
-                <tbody>
-                  <tr>
-                    <td width="149" style="width:111.85pt;border:none;padding:0in 0in 0in 0in">
-                      <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;">&nbsp;<u></u><u></u></span></p>
-                    </td>
-                    <td width="591" colspan="2" style="width:443.25pt;border:none;padding:0in 0in 0in 0in">
-                      <p class="MsoNormal">&nbsp;<u></u><u></u></p>
-                    </td>
-                  </tr>
-                  <tr style="height:70pt">
-                    <td width="100" style="width:111.85pt;border:solid #cccccc 1.0pt;padding:0in 0in 0in 0in;height:105.0pt">
-                      <p class="MsoNormal" align="center" style="text-align:center"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#1f497d"><img border="0" width="120" height="75" id="m_1204201370749609083_x0000_i1030" src="{}" alt="Image could not be loaded" class="CToWUd"></span><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u><u></u></span></p>
-                    </td>
-                    <td width="17" style="width:12.65pt;border:none;padding:0in 0in 0in 0in;height:105.0pt">
-                      <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;">&nbsp;<u></u><u></u></span></p>
-                    </td>
-                    <td width="574" valign="top" style="width:430.5pt;border:none;padding:0in 0in 0in 0in;height:105.0pt">
-                      <p><span style="font-size:10.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#3d86c6"> {}<u></u><u></u></span></p>
-                     <p><span class="m_1204201370749609083MsoHyperlink"><b><span style="font-size:9.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#3d86c6;text-decoration:none"><a href="{}"target="_blank" data-saferedirecturl=""><span style="color:#3d86c6;text-decoration:none">View
-                       more</span></a></span></b></span><span style="font-size:9.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u><u></u></span></p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td width="149" style="width:111.85pt;border:none;padding:0in 0in 0in 0in">
-                      <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;">&nbsp;<u></u><u></u></span></p>
-                    </td>
-                    <td width="17" style="width:12.65pt;border:none;padding:0in 0in 0in 0in"></td>
-                    <td width="574" style="width:430.5pt;border:none;padding:0in 0in 0in 0in">
-                    {}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-          </div>
-
+          <div class="movableContent" style="border: 0px; padding-top: 0px; position: relative;">
+        	<table border="0" cellpadding="0" cellspacing="0" width="100%">
+				<tbody>
+					<tr>
+						<td height="25"></td>
+					</tr>
+					<tr>
+						<td>
+							<table align="center" border="0" cellpadding="0" cellspacing="0" valign="top" width="100%">
+								<tbody>
+									<tr>
+										<td valign="top" width="175" class="specbundle">
+											<table align="left" bgcolor="#fff" border="0" cellpadding="0" cellspacing="0" valign="top" width="100%" style="border: 1px solid #dddddd">
+												<tbody>
+													<tr>
+														<td colspan="3" height="35">
+														</td>
+													</tr>
+													<tr>
+														<td width="18">
+														</td>
+														<td width="139">
+															<div class="contentEditable" align="center">
+																	<img alt="product image" data-default="placeholder" data-max-width="82" height="82" src="{}" width="82" style="display: block;max-width:100%;height: 100%"></div>
+														</td>
+														<td width="18">
+														</td>
+													</tr>
+														<tr>
+														<td colspan="3" height="35">
+														</td>
+													</tr>
+												</tbody>
+											</table>
+										</td>
+										<td width="18" class="specbundle">
+										</td>
+										<td bgcolor="#ffffff" style="border:1px solid #dddddd;" valign="top" width="365" class="specbundle">
+											<table align="center" border="0" cellpadding="0" cellspacing="0" valign="top" width="100%">
+												<tbody>
+													<tr>
+														<td colspan="3" height="15">
+														</td>
+													</tr>
+													<tr>
+														<td width="20">
+														</td>
+														<td width="325">
+															<table align="center" border="0" cellpadding="0" cellspacing="0" valign="top" width="100%">
+																<tbody>
+																	<tr>
+																		<td>
+																			<div class="contentEditableContainer contentTextEditable">
+																				<div class="contentEditable">
+																					<h2>{}</h2>
+																				</div>
+																			</div>
+																		</td>
+																	</tr>
+																	<tr>
+																		<td height="13">
+																		</td>
+																	</tr>
+																	<tr>
+																		<td>
+																			<div class="contentEditableContainer contentTextEditable">
+																				<div class="contentEditable">
+																					<p></p>
+																				</div>
+																			</div>
+																		</td>
+																	</tr>
+																	<tr>
+																		<td height="16">
+																		</td>
+																	</tr>
+																	<tr>
+																		<td>
+																			<div class="contentEditableContainer contentTextEditable">
+																				<div class="contentEditable">
+																					<a target="_blank" href="{}" class="link3">View more</a></div>
+																			</div>
+																		</td>
+																	</tr>
+																	<tr>
+																		<td height="16">
+																		</td>
+																	</tr>
+																	{}
+																</tbody>
+															</table>
+														</td>
+														<td width="20">
+														</td>
+													</tr>
+													<tr>
+														<td colspan="3" height="15">
+														</td>
+													</tr>
+												</tbody>
+											</table>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+        </div>
+        <hr style="border-top: 1px solid #dddddd;margin-top:40px;margin-bottom:10px;">
         """
 
         html_end = """
-                    </tbody>
-                  </table>
-              </div>
+                            <div class="movableContent" style="border: 0px; padding-top: 0px; position: relative;">
+                            	<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                    						<tr>
+                    							<td height="28">
+                    							</td>
+                    						</tr>
+                    						<tr>
+                    							<td align="center" valign="top">
+                    								<div class="contentEditableContainer contentTextEditable">
+                    									<div class="contentEditable">
+                    										<p style="color:#A8B0B6; font-size:13px;line-height: 16px;">
+                    											For any feedback and queries on this newsletter please contact</p>
+                    									</div>
+                    								</div>
+                    							</td>
+                    						</tr>
+                    					</table>
+                            </div>
+                            <div class="movableContent" style="border: 0px; padding-top: 0px; position: relative;">
+                            	<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                    						<tr>
+                    							<td height="28">
+                    							</td>
+                    						</tr>
+                    						<tr>
+                    							<td align="center" valign="top">
+                    								<div class="contentEditableContainer contentTextEditable">
+                    									<div class="contentEditable">
+                    										<p style="color:#A8B0B6; font-weight:bold;font-size:13px;line-height: 30px;">
 
-            <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;</span></p>
-            <p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;<u></u></span></p>
-          </div>
-          </body>
-        </html>
-
-        """
-        asmi_logo = self.server_path +"images/icon1.png"
-        tata_logo = 'https://logo.clearbit.com/tatacommunication.com'
-        html_head = """<!DOCTYPE html>
-        <html lang="en">
-        <head>
-          <title>Bootstrap Example</title>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
-          <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-          <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
-        </head>
-        <body>
-
-        <div class="container">
-          <div bgcolor="#D8E7F4" lang="EN-US" link="blue" vlink="purple">
-            <div class="adM">
-            </div>
-            <div class="m_1204201370749609083WordSection1"><div class="adM">
-            </div>
-            <div align="center">
-              <div class="adM">
-              </div>
-
-                <table class="m_1204201370749609083MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="820" style="width:615.0pt;background:white">
-                  <tbody>
-
-                    <div align="center">
-                  <table class="m_1204201370749609083MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="820" style="width:615.0pt;background:#3d86c6">
-                    <tbody>
-                      <tr>
-                        <td style="padding:0in 15.0pt 0in 15.0pt">
-                          <div align="center">
-                              <table class="m_1204201370749609083MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="778" style="width:583.5pt;background:#3d86c6">
+                    												<a target='_blank' href="mailto:marketing.insights@tatacommunications.com" style="line-height: 20px;color:#A8B0B6; font-size:13px;">marketing.insights@tatacommunications.com</a>
+                    											</p>
+                    									</div>
+                    								</div>
+                    								<div class="contentEditableContainer contentTextEditable">
+                    									<div class="contentEditable">
+                    										<a target='_blank' href="[UNSUBSCRIBE]" style="line-height: 20px;color:#A8B0B6; font-size:13px;">Unsubscribe</a>
+                                      </div>
+                    								</div>
+                    							</td>
+                    						</tr>
+                    					</table>
+                            </div>
+                            <div class="movableContent" style="border: 0px; padding-top: 0px; position: relative;">
+                            	<table width="100%" border="0" cellspacing="0" cellpadding="0">
                                 <tbody>
-                                  <tr style="height:94.15pt">
-                                    <td width="190" style="width:142.5pt;padding:0in 15.0pt 0in 15.0pt;height:94.15pt">
-                                      <p class="MsoNormal" align="center" style="text-align:center"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#1f497d"><img width="200" height="140" id="m_1204201370749609083_x0000_i1025" src='"""+tata_logo+"""' alt="tata_logo" class="CToWUd"></span><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u><u></u></span></p>
-                                    </td>
-                                    <td width="404" style="width:303.0pt;padding:0in 15.0pt 0in 15.0pt;height:94.15pt">
-                                      <p class="MsoNormal" align="center" style="text-align:center"><span style="font-size:1.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;<u></u></span></p>
-                                      <p class="MsoNormal"><span style="font-size:1.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u>&nbsp;<u></u></span></p>
-                                      <p class="MsoNormal"><span style="font-size:20px;color:#fff;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u>ASMI ACCOUNT -  NEWSLETTER <br/></u>"""+datetime.datetime.now().strftime("%a, %d %b %Y")+"""<u></u></span></p>
-                                    </td>
-                                    <td width="184" style="width:138.0pt;padding:0in 15.0pt 0in 15.0pt;height:94.15pt">
-                                      <p class="MsoNormal" align="center" style="text-align:center"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:#1f497d"><img width="125" height="50" id="m_1204201370749609083_x0000_i1025" src='"""+asmi_logo+"""' alt="asmi_logo" class="CToWUd"></span><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;"><u></u><u></u></span></p>
-                                    </td>
+                                  <tr>
+                                    <td height="28"></td>
                                   </tr>
                                 </tbody>
                               </table>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  </div>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    </td>
+                          <td valign="top" width="20">&nbsp;</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    </body>
+                    </html>
         """
+        asmi_logo = self.server_path +"images/asmi-logo.jpg"
+        print asmi_logo, ">"
+        tata_logo = 'https://logo.clearbit.com/tatacommunication.com'
+        html_head = '''
+        <!doctype html>
+        <html>
+        <head>
+        <meta charset="utf-8">
+        <title>[Tata-Newsletter]</title>
+        <style type="text/css">
+        body {
+           padding-top: 0 !important;
+           padding-bottom: 0 !important;
+           padding-top: 0 !important;
+           padding-bottom: 0 !important;
+           margin:0 !important;
+           width: 100% !important;
+           -webkit-text-size-adjust: 100% !important;
+           -ms-text-size-adjust: 100% !important;
+           -webkit-font-smoothing: antialiased !important;
+         }
+         .tableContent img {
+           border: 0 !important;
+           display: block !important;
+           outline: none !important;
+         }
+         ul{
+         	margin:0;
+         }
+        p{
+        color:#999999;
+        font-size:13px;
+        line-height:19px;
+        margin:0;
+        }
+        h2,h1{
+        color:#555555;
+        font-size:21px;
+        font-weight:normal;
+        margin: 0;
+        }
+
+        h2.white{
+        	color:#ffffff;
+        }
+
+        a{
+          color:#000000;
+        }
+
+        a.link1{
+          font-size:13px;
+          color:#3d86c6;
+        }
+        a.link2{
+        padding:8px;
+        background:#52619E;
+        font-size:13px;
+        color:#ffffff;
+        text-decoration:none;
+        font-weight:bold;
+        }
+        a.link3{
+        	color:#3d86c6;
+        	font-size:13px;
+        	font-weight:bold;
+        	text-decoration:none;
+        }
+
+        .bgBody{
+        background: #F6F6F6;
+        }
+        .bgItem{
+        background: #ffffff;
+        }
+
+
+        @media only screen and (max-width:480px)
+
+        {
+
+        table[class="MainContainer"], td[class="cell"]
+        	{
+        		width: 100% !important;
+        		height:auto !important;
+        	}
+        td[class="specbundle"]
+        	{
+        		width: 100% !important;
+        		float:left !important;
+        		font-size:14px !important;
+        		line-height:18px !important;
+        		display:block !important;
+        		padding-bottom:15px !important;
+        	}
+
+        td[class="spechide"]
+        	{
+        		display:none !important;
+        	}
+        	    img[class="banner"]
+        	{
+        	          width: 100% !important;
+        	          height: auto !important;
+        	}
+
+        }
+
+        @media only screen and (max-width:540px)
+
+        {
+
+        table[class="MainContainer"], td[class="cell"]
+        	{
+        		width: 100% !important;
+        		height:auto !important;
+        	}
+        td[class="specbundle"]
+        	{
+        		width: 100% !important;
+        		float:left !important;
+        		font-size:14px !important;
+        		line-height:18px !important;
+        		display:block !important;
+        		padding-bottom:15px !important;
+        	}
+
+        td[class="spechide"]
+        	{
+        		display:none !important;
+        	}
+        	    img[class="banner"]
+        	{
+        	          width: 100% !important;
+        	          height: auto !important;
+        	}
+
+        }
+        </style>
+        <script type="colorScheme" class="swatch active">
+          {
+            "name":"Default",
+            "bgBody":"efe6bd",
+            "link":"c6e170",
+            "color":"999999",
+            "bgItem":"ffffff",
+            "title":"832e53"
+          }
+        </script>
+        </head>
+
+        <body style="padding-top: 0; padding-bottom: 0; padding-top: 0; padding-bottom: 0; background-repeat: repeat; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;" toppadding="0" bgcolor="#efe6bd">
+        	<table align="center" bgcolor="#f6f6f6" border="0" cellpadding="0" cellspacing="0" class="tableContent" width="100%">
+          <tbody>
+            <tr>
+              <td><table align="center" bgcolor="#f6f6f6" border="0" cellpadding="0" cellspacing="0" style="font-family:helvetica, sans-serif;" width="700" class="MainContainer">
+          <tbody>
+            <tr>
+              <td><table width="100%" border="0" cellspacing="0" cellpadding="0">
+          <tbody>
+            <tr>
+              <td valign="top" width="20">&nbsp;</td>
+              <td valign="top"><table width="100%" border="0" cellspacing="0" cellpadding="0">
+
+              <!--  =========================== The header ===========================  -->
+          <tbody>
+            <tr>
+            <!--  =========================== The body ===========================  -->
+              <td class="movableContentContainer">
+              	<div class="movableContent" style="border: 0px; padding:20px 20px 20px; position: relative;background: #3d86c6;">
+                  	<table border="0" cellpadding="0" cellspacing="0" width="100%">
+              				<tr>
+              					<td>
+              						<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+              							<tbody>
+              								<tr>
+              									<td align="left" valign="middle">
+              										<div class="contentEditableContainer contentImageEditable">
+              											<div class="contentEditable">
+              												<img alt="Company logo" data-default="placeholder" data-max-width="300" height="140" src="'''+tata_logo+'''" width="201" />
+              											</div>
+              										</div>
+              									</td>
+              									<td align="left" valign="bottom" style="padding:0px 20px;">
+              										<div class="contentEditableContainer contentImageEditable">
+              											<div class="contentEditable" style="font-size: 16px;color: #fff;">
+              												ASMI ACCOUNT - NEWSLETTER<br>
+              												Tue, 06 Mar 2018
+              											</div>
+              										</div>
+              									</td>
+              									<td align="right" valign="middle">
+              										<div class="contentEditableContainer contentImageEditable" style="display:inline-block;">
+              											<div class="contentEditable">
+              												<img alt="Company logo" data-default="placeholder" data-max-width="300" height="49" src="'''+asmi_logo+'''" width="130" />
+              											</div>
+              										</div>
+              									</td>
+              								</tr>
+              							</tbody>
+              						</table>
+              					</td>
+              				</tr>
+          			</table>
+                </div>
+                <div class="movableContent" style="border: 0px; padding-top: 0px; position: relative;">
+                	<table border="0" cellpadding="0" cellspacing="0" width="100%">
+            				<tr>
+            					<td height="25">
+            					</td>
+            				</tr>
+            				<tr>
+            					<td align="center" bgcolor="#b0bc25" valign="middle" width="560">
+            						<div class="contentEditableContainer contentImageEditable">
+            							<div class="contentEditable">
+            							</div>
+            						</div>
+            					</td>
+            				</tr>
+        			    </table>
+                </div>
+        '''
         html_mid = ""
         list_count = 0
         intent_charts_list = list()
@@ -238,42 +519,96 @@ class HtmlCreater(object):
         news_flag = False
         link_list = []
         link_div_old = '''
-        <p style ="float: right;margin-right: 5px;margin-top: 10px;">For more information about {} please visit our bot at <a href="asmiuat.com/bot?companyId={}&tabName=recent_development" >ASMI</a></p>
+        <tr>
+            <td>
+			    <div class="contentEditableContainer contentTextEditable">
+					<div class="contentEditable">
+                        <div align="left" style="color:#000; font-size:13px;line-height: 16px;">For more information about {} please visit our bot at <a target="_blank" href="asmiuat.com/bot?companyId={}&tabName=recent_development" class="link3">ASMI</a>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>
         '''
         intent_div = '''
+            <div class="movableContent" style="border: 0px; padding-top: 0px; position: relative;">
+        	<table border="0" cellpadding="0" cellspacing="0" width="100%">
+    				<tbody><tr>
+    					<td align="center" bgcolor="#3d86c6" style="padding:20px;">
+    						<div class="contentEditableContainer contentTextEditable">
+    							<div class="contentEditable">
+    								<p style="color:#ffffff;font-size:16px;line-height:19px;">
+    									Know what employees of your subscribed companies are searching for
+    								</p>
+    							</div>
+    						</div>
+    					</td>
+    				</tr>
+			    </tbody></table>
+        </div>
+        '''
 
-        <table class="m_-2014596343659881558m_1204201370749609083MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="750" style="width:562.5pt;background:white">
-        <tbody>
-          <tr>
-            <td width="100%" style="background:#3d86c6;">
-              <p align="center" style="margin:0in;margin-bottom:.0001pt;text-align:center"><b><span style="font-size:10.0pt;font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;color:white">Know what employees of {} are searching for <u></u></span></b></p>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-        '''
         image_div = '''
-        <table class="m_-2014596343659881558m_1204201370749609083MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="750" style="width:562.5pt;background:white">
-        <tbody>
-          <tr>
-            <td width="100%" >
-              <p align="center" style="margin:0in;margin-bottom:.0001pt;text-align:center">{}</p>
-            </td>
-          </tr>
-          <tr>
-            <td width="100%" >
-              <p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information about {} please visit our bot at <a href="asmiuat.com/bot?companyId={}&tabName=recent_development" >ASMI</a></p>
-            </td>
-          </tr>
-          </tbody>
-        </table>
+        <div class="movableContent" style="border: 0px; padding-top: 0px; position: relative;">
+        	<table border="0" cellpadding="0" cellspacing="0" width="100%">
+				<tbody>
+					<tr>
+						<td height="25">
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<table align="left" border="0" cellpadding="0" cellspacing="0" valign="top" width="25%">
+								<tbody>
+                                {}
+								</tbody>
+							</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+        </div>
+        <hr style="border-top: 1px solid #dddddd;margin-top:40px;margin-bottom:10px;">
+
         '''
+        row_div = '''<tr>{}</tr>'''
+        td_element = '''
+        <td valign="top" width="25%">
+			<table align="left" bgcolor="#fff" border="0" cellpadding="0" cellspacing="0" valign="top" width="100%" style="border: 1px solid #dddddd">
+				<tbody>
+					<tr>
+					   <td colspan="3" height="35">
+						</td>
+					</tr>
+					<tr>
+    					<td width="18">
+    					</td>
+    					<td width="139">
+    					<div class="contentEditable" align="center">
+                        <a href="asmiuat.com/bot?companyId={}&tabName=news_letter_intent">
+    						<img alt="product image" data-default="placeholder" data-max-width="82" height="82" src="{}" width="82" style="display: block;max-width:100%;height: 100%"></a></div>
+    					</td>
+    					<td width="18">
+    					</td>
+					</tr>
+					<tr>
+						<td colspan="3" height="35">
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</td>
+'''
+
         try:
+            intent_image_html = []
+
             for each_key in json_data.keys():
                 link_flag = False
-                intent_image_html = []
                 html_mid = html_mid + add_category.format(str(each_key))
+                # import pdb; pdb.set_trace()
                 for each_value in json_data[each_key]:
+
                     news_flag = False
                     link_found = False
                     v_l = re.search(r"(.*)\s?[Ss]ource\s?\:\s?(.*)",each_value["news"])
@@ -304,13 +639,20 @@ class HtmlCreater(object):
                     if self.exists(intent_chart[0]) and all(intent_chart) and intent_chart not in intent_charts_list :
                         intent_image_html.append(intent_chart)
                         intent_charts_list.append(intent_chart)
-
-                if intent_image_html:
-                    html_mid = html_mid + '<p class="MsoNormal"><span style="font-family:&quot;Trebuchet MS&quot;,&quot;sans-serif&quot;;display:none"><u></u>&nbsp;<u></u></span></p><div align="center">'
-                    for intent_image in intent_image_html:
-                        html_mid = html_mid + intent_div.format(intent_image[1])
-                        html_mid = html_mid + image_div.format('<img src="'+intent_image[0].encode('utf-8')+'" alt="" style="width:400px">', intent_image[1],intent_image[2])
-                    html_mid = html_mid + '</div >'
+            # import pdb; pdb.set_trace()
+            if intent_image_html:
+                html_mid = html_mid + intent_div
+                tmp = []
+                row_list = []
+                for intent_image in intent_image_html:
+                    tmp.append(td_element.format( intent_image[2], image_link))
+                    print "<<<<<<<<<<<<<td inside tmp >>>>>>>>>>>>>>>>>>", tmp
+                    if len(tmp) > 4:
+                        row_list.append(row_div.format(" ".join(tmp)))
+                        tmp = []
+                if tmp:
+                    row_list.append(row_div.format(" ".join(tmp)))
+                html_mid = html_mid + image_div.format(" ".join(row_list))
 
             if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?companyId=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
         except Exception:
@@ -322,12 +664,12 @@ class HtmlCreater(object):
             print("No News To Send..........")
             html=""
         return html
-    
-    
+
+
     def mailStructure(self,email_id,newsletter,company_names):
         text = ""
         if newsletter:
-            try:    
+            try:
                 msg = MIMEMultipart()
                 msg['To'] = email_id
                 msg['Subject'] = "Asmi Accounts Newsletter Mail for " +", ".join(company_names[:-1]) + " and "+ str(company_names[-1]) if company_names else "NEWSLETTER MAIL"
@@ -337,7 +679,7 @@ class HtmlCreater(object):
                 print "Error in Mail Struture : ",traceback.format_exc()
                 self.telegramAlert(str(traceback.format_exc()))
         return text
-    
+
     def mailNewsletter(self,email_id,text):
         status = False
         try:
@@ -353,7 +695,7 @@ class HtmlCreater(object):
             status = True
             self.telegramAlert(str(traceback.format_exc()))
         return status
-    
+
     def reLoginStatus(self):
         try:
             status = self.server.noop()[0]
@@ -365,7 +707,7 @@ class HtmlCreater(object):
         except Exception:
             print '\n\n """IMPORTANT""" Error on Sending'
             self.telegramAlert(str(traceback.format_exc()))
-    
+
     def nlInterface(self,g_j,g_d):
         subscribed_news = json.loads(g_d.data)
         print "SUBSCRIBED NEWSLETTER REQUEST.........."
@@ -385,7 +727,7 @@ class HtmlCreater(object):
             print "EXCEPTION IN NLINTERFACE : ",traceback.format_exc()
         self.logout()
         return ""
-    
+
     def analystInterface(self,g_j,g_d):
         analyst_news = json.loads(g_d.data)
         print "ANALYST NEWSLETTER REQUEST.........."
@@ -404,7 +746,7 @@ class HtmlCreater(object):
             print "MISSED TO NOTIFY :",json.dumps(miss_newsletter,indent = 4)
         self.logout()
         return ""
-    
+
 
 if __name__ == '__main__':
     newsletter_obj = HtmlCreater()

@@ -7,12 +7,14 @@ import re
 import sys
 reload(sys)
 sys.setdefaultencoding("utf-8")
+from recent_development.news_filter import NewsFilter
 
 class NewsHeadingRelevancy(object):
 
     def __init__(self):
         # self.nlp = spacy.load("en_md")
         self.comp_abbr_dict = self.readJson("tatabot/extractor/company_abbreviations.json")
+        self.news_filter_obj = NewsFilter()
 
     def readJson(self, filename):
         try:
@@ -32,12 +34,19 @@ class NewsHeadingRelevancy(object):
 
     def extractNewsHeading(self, news_list):
         try:
+            print "inside extractNewsHeading"
             news_heading_list = []
             for news in news_list:
                 news_heading = str(news.split("Source :")[0])
+                # news_key_list = [s for s in news.keys() if "news" in s]
+                # timestamp_dict = {each_key:re.findall(r"@#@id:(.*)", each_key)[0] for each_key in news_key_list}
+                # sorted_list = sorted(timestamp_dict.keys(), key =lambda x:int(timestamp_dict[x].split("_")[1]), reverse= True)
+                # news_heading = news[next((s for s in news.keys() if "news" in s), None)]
+                # news_heading = news[sorted_list[0]]
+                # date_obj = news["date"]
                 date_obj = re.search("\(\d{2,4}\/\d{2,4}\/\d{2,4}\)", news_heading)
-                # date = ""
-                # if date_obj : date = date_obj.group()
+                date = ""
+                if date_obj : date = date_obj.group()
                 news_heading = re.sub("\(\d{2,4}\/\d{2,4}\/\d{2,4}\)","",news_heading)
                 news_heading_list.append(news_heading)
         except Exception as e:
@@ -81,9 +90,10 @@ class NewsHeadingRelevancy(object):
 
     def validateUsingCompanyName(self, news_heading, company_name, stripped_company_name):
         try:
+            # import pdb; pdb.set_trace()
             flag = False
             news_heading = self.headingCleaner(news_heading)
-            if " " + stripped_company_name.lower() + " " in " " + news_heading.lower() + " ":
+            if stripped_company_name.lower() in " " + news_heading.lower() + " ":
                 flag = True
         except Exception as e:
             print "\n Error in validateUsingCompanyName : ", traceback.format_exc(), e
@@ -115,7 +125,6 @@ class NewsHeadingRelevancy(object):
 
     def modifyNewsHeading(self, news_heading):
         try:
-            # import pdb; pdb.set_trace()
             modified_news_heading = ""
             splitted_news_heading = [i.strip() for i in news_heading.split()]
             splitted_news_heading = [self.comp_abbr_dict[token.lower()] if token.lower() in self.comp_abbr_dict else token for token in splitted_news_heading ]
@@ -139,20 +148,22 @@ class NewsHeadingRelevancy(object):
 
     def main(self, news_list, company_name, stripped_company_name):
         try:
+            news_validated_list = []
             news_heading_list = []
             news_heading_list = self.extractNewsHeading(news_list)
+            news_heading_list = self.news_filter_obj.filter_news(news_heading_list)
+            print "filtered news list\n","*"*30,"\n", news_heading_list
             news_heading_list = map(lambda news_heading : self.modifyNewsHeading(news_heading), news_heading_list)
             validated_news_heading_list =  map(lambda news_heading: self.validateUsingCompanyName(news_heading, company_name, stripped_company_name), news_heading_list)
-            
-            
+            # filtered_news_heading_list = self.news_filter_obj.filter_news(validated_news_heading_list)
+
             # validated_news_heading_list = map(lambda news_heading: self.validateUsingSOP(news_heading, company_name, stripped_company_name), news_heading_list)
             news_dict = dict(zip(news_list, validated_news_heading_list))
-            news_validated_list = []
             news_validated_list = [ k for k,v in news_dict.iteritems() if v]
             # self.writeJson(stripped_company_name + "_sop.json", news_dict)
             # print "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
             # valid_list, invalid_list = self.getValidInvalid(news_dict)
-            # 
+            #
             # print "valid count : ", len(valid_list)
             # print "invalid count : ", len(invalid_list)
             # print "total count : ", len(news_heading_list)
@@ -164,6 +175,7 @@ class NewsHeadingRelevancy(object):
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc(), e
         return news_validated_list
+
 if __name__ == "__main__":
     news_list = [
          u'Global cloud access security broker market (casb) analysis 2017 - forecasts to 2021: increasing usage of cloud apps drives growth and fuels m&a; (12/06/2017) Source : //www.prnewswire.com/news-releases/global-cloud-access-security-broker-market-casb-analysis-2017---forecasts-to-2021-increasing-usage-of-cloud-apps-drives-growth-and-fuels-ma-300567876.html@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1512983708213_prnews_9',

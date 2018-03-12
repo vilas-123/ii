@@ -107,22 +107,25 @@ io.sockets.on("connection", function(socket) {
     // });
 
     socket.on("response_decider", function(data){
-        //console.log("received response from response_decider1111",data);
+        console.log("received response from response_decider1111",data);
         //return;
         sid = data.sessionId;
-	    if(data.user_type && data.user_type == 'analyst')
-       {
-           emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
-       } else {
+        if(data.user_type && data.user_type == 'analyst')
+	{
+	     emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");		
+	} else {
+
         common.getOnlineIDs('normal',redisclient, data.user_id,data.response_text, getStore, function(err, sdata){
             if (err) {
 
             } else{
-              //console.log("called here", sdata);
+              console.log("called here", sdata);
               if (!sdata) { // user is offline so no need to send msgs
+		console.log("ooooooooooo");
                 emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
+			
                   //io.to(sid).emit('resp_message_bot', data);
-              } else {
+	      } else {
                   // send notification to bot
                   getStore.userDb.getUserListById([data.user_id],1, function(err, list){
                       if (err) {

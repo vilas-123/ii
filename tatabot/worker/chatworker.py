@@ -269,6 +269,7 @@ class Chatterbot(object):
             response = dict(
                 response_text = "Sorry, I am not trained to handle that",
                 sessionId = json_data["sessionId"],
+		user_type=json_data.get("user_type", "analyst"),
                 channel = json_data["channel"],
                 return_flag = "0",
                 data_present_flag = False
@@ -403,6 +404,7 @@ class Chatterbot(object):
                                 print "company data found"
                                 data_to_send = {
                                     "company_data" : comp_data,
+				    "user_type":json_data.get("user_type", "analyst"),	
                                     "req_obj_kable" : pickle.dumps(self.req_obj_kable),
                                     "req_obj_iv" : pickle.dumps(self.req_obj_iv),
                                     "req_obj_discover" : pickle.dumps(self.req_obj_discover),
@@ -563,7 +565,7 @@ class Chatterbot(object):
                             if node_name:
                                 summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
                                 summary_response = self.req_obj_kable.get(summary_link, proxies = self.proxy_dict).json()
-                                datatosend = { "kable_source":kable_source ,"summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : "", "company_dict" : comp_data, "timestamp" : json_data["timestamp"], "mongo_result" : {"tata_geographic_collection":{}}, "channel": "SFB", "req_obj_dict" : data_to_send}
+                                datatosend = { "kable_source":kable_source ,"summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : "", "company_dict" : comp_data, "timestamp" : json_data["timestamp"], "mongo_result" : {"tata_geographic_collection":{}}, "channel": "SFB", "req_obj_dict" : data_to_send,  "user_type":json_data.get("user_type", "analyst") }
                             response_text = self.callWorker(classifier_label, datatosend, redis_data["context_query"], comp_data)
                             if response_text:
                                 response["response_text"] = response_text
@@ -581,7 +583,7 @@ class Chatterbot(object):
                             if node_name:
                                 summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
                                 summary_response = self.req_obj_kable.get(summary_link, proxies = self.proxy_dict).json()
-                                datatosend = { "kable_source":kable_source , "summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : "", "company_dict" : comp_data, "timestamp" : json_data["timestamp"], "mongo_result" : {"tata_recent_development_collection":{}}, "channel": "SFB", "req_obj_dict" : data_to_send}
+                                datatosend = { "kable_source":kable_source , "summary_response" : summary_response, "summary_link" : summary_link, "socket_id" : "", "company_dict" : comp_data, "timestamp" : json_data["timestamp"], "mongo_result" : {"tata_recent_development_collection":{}}, "channel": "SFB", "req_obj_dict" : data_to_send,  "user_type":json_data.get("user_type", "analyst")}
 
                             response_text = self.callWorker(classifier_label, datatosend, redis_data["context_query"], comp_data)
                             response["response_text"] = response_text

@@ -100,7 +100,7 @@ class PersonProfile(object):
         if return_value and "link" in return_value and os.path.exists(return_value["link"]):
             ppt_link =  return_value["link"]
             if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
-                self.savePDF(ppt_link)
+                self.tcsppt_obj.savePDF(ppt_link)
         return ppt_link
 
     def saveMongo(self,name, company, company_id, link):
@@ -682,6 +682,7 @@ class PersonProfile(object):
         print "call to pppt ===================>>>>>-=-=-=-=-="
         company_id = data.get("company_id", "")
         company = data.get("company", "")
+	link = ""
 	try:
             link = self.checkMongo(data.get("name",""), company_id)
             if not link:

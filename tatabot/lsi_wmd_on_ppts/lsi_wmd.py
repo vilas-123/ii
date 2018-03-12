@@ -26,7 +26,7 @@ import base64
 from sklearn.feature_extraction.text import CountVectorizer
 from bigram import Grams
 from socketIO_client import SocketIO
-# socketIO = SocketIO('localhost', 8054, transports=['websocket'])
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Model(object):
     def __init__(self):
@@ -546,16 +546,20 @@ class LsiWmd(Helper, Model):
         return response
     
     def respProdBOT(self,sp_results,data):
-        response = ""
-        limit = 10
-        for result in sp_results:
-            limit -= 1
-            if result[0] != 0:
-                hyper_link = self.hyperLink(result,False)
-                response += "<br>" + result[1][1] + " <br><b>" + hyper_link + " </b><br>" + result[3] + ' &nbsp;&nbsp;<br>'
-            else:
-                response += result[1][1] + " <br><br>"
-            if not limit : break
+        try:
+            response = ""
+            limit = 10
+            for result in sp_results:
+                limit -= 1
+                if result[0] != 0:
+                    hyper_link = self.hyperLink(result,False)
+                    response += "<br>" + result[1][1] + " <br><b>" + hyper_link + " </b><br>" + result[3] + ' &nbsp;&nbsp;<br>'
+                else:
+                    response += result[1][1] + " <br><br>"
+                if not limit : break
+            if isinstance(response,unicode): response = str(unidecode(response))
+        except Exception as e:
+            print "EXCPETION IN RESPPRODBOT : ",e
         return response
     
     def responseUI(self,sharepoint_result):

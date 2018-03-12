@@ -102,7 +102,7 @@ class Decider():
 
         print json.dumps(log_data, indent = 4)
         data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json, "qid": unique_id, "user_id":log_data['user_id'], "company_id": company_id,
-        "replica_json": replica_json, "channel": log_data.get("channel","")}
+        "replica_json": replica_json, "channel": log_data.get("channel",""), "user_type":data_dict.get("user_type", "")}
 
         if response_text == "Please go through help section.":
             data_to_send.update({"help_flag":True})

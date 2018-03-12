@@ -64,6 +64,7 @@ class BotResponder(object):
 		if "person_ppt_call" in bot_json and bot_json["person_ppt_call"]:
 			data_to_send = {
 				"name": redis_data.get("person_name",""),
+				"user_type":bot_json.get("user_type", "analyst"),
 				"company": comp_data[0].get("company_name",""),
 				"query": redis_data["query_details"],
 				"session_id" : socket_id,

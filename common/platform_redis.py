@@ -11,6 +11,9 @@ class PlatfromCacheDb(object):
 
 
     def storeTabData(self, tab_name, company_id, old_format, replica, crawled_timestamp_dict, source_link = []):
+        
+        print  "\nSAVING DATA IN REDIS FOR :",tab_name,"\n"
+        
         data_to_store = {   "company_data": old_format,
                             "replica": replica,
                             "company_id" : company_id,

@@ -31,7 +31,11 @@ from copy import deepcopy
 import socket
 from pymongo import MongoClient
 from collections import OrderedDict
+from pprint import pformat
 
+import logging
+
+logging.basicConfig(format='%(pathname)s : %(levelname)s : %(lineno)s : %(message)s', level=logging.DEBUG)
 
 class SocketConnection(object):
     def connect(self):
@@ -171,10 +175,9 @@ class ProfileFinder(object):
         ppt_link = ""
         try:
             if self.config["mongo_security_flag"]:
-                self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+                mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             else:
-                self.mongo_obj = MongoClient()
-            # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+                mongo_obj = MongoClient()
             coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
             name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
             return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
@@ -187,19 +190,6 @@ class ProfileFinder(object):
         except Exception as e:
             print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
         return flag, ppt_link
-
-    # def savePDF(self, ppt_path):
-    #     try:
-    #         if ppt_path.startswith("/doc"):
-    #             ppt_path = "web" + ppt_path
-    #         if os.path.exists(ppt_path):
-	# 	print "unoconv command path: ", ppt_path
-	# 	print "cwd : ",os.getcwd()
-    #             #subprocess.call(['unoconv ' + ppt_path])
-	# 	os.system('unoconv ' + ppt_path)
-    #             print "ppt converted into pdf and saved successfully"
-    #     except Exception, e:
-    #         print "Error in savePDF:\n", traceback.format_exc()
 
     # def seleniumLogin(self):
     #     try:
@@ -329,21 +319,24 @@ class ProfileFinder(object):
 
     def hitLinkedin(self,name, company, go_on_linkedin, data_dict, default_output):
         profile = {}
-        if not go_on_linkedin:
-            return profile
-
-        link = data_dict["linkedIn_handle"]
-
-        if link and name:
-            if link.startswith("www") or re.match(r'linkedin.com', link):
-                link = "https://" + link
-            if not link.startswith("http"):
-                link = "https://www.linkedin.com/in/" + link
-            print "found linkedIn handle going on linkedIn ..."
-            self.profile_counter += 1
-            # profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
-            profile = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name, company)
-            # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
+        try:
+            if not go_on_linkedin:
+                return profile
+    
+            link = data_dict["linkedIn_handle"]
+    
+            if link and name:
+                if link.startswith("www") or re.match(r'linkedin.com', link):
+                    link = "https://" + link
+                if not link.startswith("http"):
+                    link = "https://www.linkedin.com/in/" + link
+                print "found linkedIn handle going on linkedIn ..."
+                self.profile_counter += 1
+                # profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
+                profile = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name, company)
+                # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
+        except Exception:
+            print traceback.format_exc()
         return profile
 
     def getData(self, data_dict, name, company):
@@ -736,7 +729,7 @@ class ProfileFinder(object):
                         data_to_send = self.mergeOldData(data_to_send, old_data)
                     else:
                         data_to_send = deepcopy(old_data)
-
+                
                 if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"] and start_crawling_flag:
                     data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
                     news_crawled_timestamp = data_to_send.get("news_crawled_timestamp",0)
@@ -791,6 +784,7 @@ class ProfileFinder(object):
                         data_to_send["crawled_timestamp"] = int(time.time())
                     if "update_profile" in data_to_send:
                         del data_to_send["update_profile"]
+                        
                     self.mongo_obj.insert(data_to_send)
                     print "Total Time ==> ", time.time() - st
                 else:
@@ -801,6 +795,7 @@ class ProfileFinder(object):
                         self.mongo_obj.insertBlankProfile(data_to_send)
                 if "_id" in data_to_send:
                     del data_to_send["_id"]
+       
 
         except Exception as e:
             print "ERROR : ",traceback.format_exc()

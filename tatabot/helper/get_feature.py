@@ -22,7 +22,6 @@ research_key_mapper = {
     "technology": {"annualreport":"technology_data"}
 }
 
-
 with open("./web/config.json","r") as config_file:
     config = json.load(config_file)
 
@@ -55,6 +54,7 @@ def callAlice(query, topic = "unknown"):
     return result
 
 def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_flag=False):
+    response_json = {}
     channel = addition_needs["channel"]
     company_name = comp_data[0]['company_name'].title()
     country_list = []
@@ -67,17 +67,15 @@ def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_f
     }
     final_answer = ""
     try:
-        for continent in geography_json:
-            for country_code in geography_json[continent]:
-                for country in country_db:
-                    if country_code in country_db[country]:
-                        count_dict[country] = country_code
-                        country_list.append(country)
-
-        if country_list:
+        continent_list = geography_json.keys()
+        country_list = filter(None,sum(map(lambda (continent,countries): map(lambda cnt: cnt["actual_name"] if "actual_name" in cnt else cnt["name"],countries) if continent not in ["source_link"] else [],geography_json.items()),[]))
+        if country_list and channel in ["SFB"]:
+            final_answer = "Here is the geographical presence"
+            attributes["attributes_data"]["inner_keys"].append("geography")
+            attributes["json_type"] = "geography"
+            
+        if country_list and channel not in ["SFB"]:
             country_list = list(set(country_list))
-
-
             final_answer = company_name + " is located in: <br>"
             for c in country_list:
                 btn_htm = ""
@@ -85,13 +83,10 @@ def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_f
                     cc = count_dict[c]
                     btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                 final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
-        if final_answer and channel in ["SFB"]:
-            final_answer = "Here is the geographical presence"
-            attributes["attributes_data"]["inner_keys"].append("geography")
-            attributes["json_type"] = "geography"
+            
     except Exception as e:
         print "Exception in geography feature", e, traceback.format_exc()
-    return final_answer, attributes, country_list
+    return final_answer, attributes, country_list, geography_json
 
 def swotFeature(swot_json, user_query, comp_data, addition_needs,proactive_flag=False):
     channel = addition_needs["channel"]
@@ -183,9 +178,6 @@ def openFinanceKeyFile():
         data = json.load(file)
         return data
 
-# added above
-
-
 def quarterYearExtractor(query):
     now = datetime.now()
     query = query.strip().lower()
@@ -236,8 +228,6 @@ def getCurrentQuareter():
     quarter_str = "Q" + str(quarter)
 
     return quarter_str, quarter
-
-
 
 def financeFeature(finance_json, user_query, comp_data,addition_needs,proactive_flag=False):
     response_text = ""
@@ -368,9 +358,6 @@ def financeFeature(finance_json, user_query, comp_data,addition_needs,proactive_
 
     # print response_text
     return response_text, attributes, catched_keywords
-
-
-
 
 def financeFeature11(finance_json, user_query, comp_data):
 
@@ -552,7 +539,6 @@ def financeFeature11(finance_json, user_query, comp_data):
     catched_keywords.extend(list(set(found_outer_keys))+ list(set(found_inner_keys)) )
     return response_text, attributes, catched_keywords
 
-
 def ictFeatureValue(each_dic,key,return_value,all_names):
 
     if each_dic["name"] not in all_names:
@@ -561,127 +547,6 @@ def ictFeatureValue(each_dic,key,return_value,all_names):
         if value not in return_value: return_value.append(value)
         # print all_names,"-----------------------------------------"
     return return_value
-
-# def ictFeature(ict_json, query, comp_data):
-#     response_text = ""
-#     company_name = ""
-#     catched_keywords = []
-#     ict_json,company_name = ict_json if isinstance(ict_json,dict) else ict_json[0]["company_data"] , comp_data[0].get("company_name", "") if comp_data and comp_data[0] else ""
-#     query,selected_main,outer_keys_match ,all_names,response_text ,return_value = query.lower(),"",[],[],[],[]
-#     selected_middle_keys = []
-#     #response_text = "Please rephrase your query"
-#     channels,segments,subsegments = [],[],[]
-#     if ict_json:
-#         try:
-#             priorities = ["bySegment","byFunction","byChannel"]
-#             with open("tatabot/helper/ict_syn_main.json") as ict_syn_main_file:
-#                 ict_syn_main = json.load(ict_syn_main_file)
-#                 outer_keys_match = list(set(list(set(sum(ict_syn_main.values(),[])))).intersection(query.split()))
-#                 if outer_keys_match : outer_keys_match = sorted(list(set(filter(lambda x : list(set(outer_keys_match).intersection(ict_syn_main[x])), ict_syn_main.keys())).intersection(ict_json.keys())), key = priorities.index)
-#                 if outer_keys_match : selected_main  = outer_keys_match[0]
-#             with open("tatabot/helper/ict_syn.json") as ict_syn_file:
-#                 ict_syn = json.load(ict_syn_file)
-#                 inner_keys_match = sorted(filter(lambda x: x in query, sorted(list(set(sum(ict_syn.values(),[]))), key = len)[-1::-1]) , key = len)[-1::-1]
-#                 selected_inner_keys = filter(lambda x : list(set(inner_keys_match).intersection(ict_syn[x])), ict_syn.keys())
-#             selected_middle_keys = list(set(selected_inner_keys).intersection(ict_json["bySegment"].keys() if "bySegment" in ict_json else []))
-#             if  ("bySegment" in selected_main or selected_inner_keys or selected_middle_keys) and ("bySegment" in ict_json):
-#                 if selected_middle_keys:
-#                     for selected_middle in selected_middle_keys:
-#                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json["bySegment"][selected_middle]["subSegment"]):
-#                             return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
-#                             if return_value:
-#                                 channels.append("bySegment")
-#                                 segments.append(selected_middle)
-#                     if (not return_value):
-#                         if selected_main and ("bySegment" not in selected_main):
-#                             for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
-#                                 return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
-#                                 if return_value:
-#                                     channels.append(selected_main)
-#                         else:
-#                             for selected_middle in selected_middle_keys:
-#                                 for each_dic in filter(lambda x:x["name"], ict_json["bySegment"][selected_middle]["subSegment"]):
-#                                     return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
-#                                     if return_value:
-#                                         segments.append(selected_middle)
-#                                         channels.append("bySegment")
-#                 if selected_inner_keys and (not return_value):
-#                     for selected_middle in ict_json["bySegment"].keys():
-#                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json["bySegment"][selected_middle]["subSegment"]):
-#                             return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
-#                             if return_value:
-#                                 channels.append(selected_main)
-#                                 segments.append(selected_middle)
-#             if (selected_inner_keys or selected_main) and (not return_value):
-#                 if selected_main and ("bySegment" not in selected_main):
-#                     for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
-#                         return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
-#                         if return_value:
-#                             channels.append(selected_main)
-#                             subsegments.append(selected_inner_keys)
-#                     if (not return_value):
-#                         for each_dic in filter(lambda x:x["name"], ict_json[selected_main]):
-#                             return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
-#                             if return_value:channels.append(selected_main)
-#                 else :
-#                     for selected_main in filter(lambda x: x in ["byFunction","byChannel"], ict_json.keys()):
-#                         for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
-#                             return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
-#                             if return_value:channels.append(selected_main)
-#             if (not return_value) and "bySegment" in outer_keys_match:
-#                 for selected_middle in ict_json["bySegment"].keys():
-#                     for each_dic in filter(lambda x:x["name"], ict_json["bySegment"][selected_middle]["subSegment"]):
-#                         return_value = ictFeatureValue(each_dic,"value",return_value,all_names)
-#                         if return_value:
-#                             channels.append("bySegment")
-#                             segments.append(selected_middle)
-#             if  (not return_value):
-#                 selected_inner_keys = ["Total ICT Expenditure"]
-#                 for selected_main in filter(lambda x: x in ["byFunction","byChannel"], ict_json.keys()):
-#                     for each_dic in filter(lambda x:x["name"] in selected_inner_keys, ict_json[selected_main]):
-#                         return_value = ictFeatureValue(each_dic,"y",return_value,all_names)
-#                         if return_value:
-#                             subsegments.append(each_dic["name"])
-#                             channels.append(selected_main)
-#             # print "****************",channels,list(set(segments)),subsegments
-#         except Exception:
-#             print "ict feature extraction exception occurred"
-#             print traceback.format_exc()
-#
-#         button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><img style = "height:20px;width:20px" src='images/downvote.png'/></a></div>"""
-#         if return_value:
-#             if len(return_value) > 1:
-#                 return_value = list(set(return_value))
-#                 last_value = str(return_value[-1])
-#                 return_value = return_value[0:len(return_value)-1]
-#                 response_text = "The Expenditure on : "+button_htm+"<br/>" + ", <br/>".join(return_value) + " and " + last_value + "."
-#             else:
-#                 return_value = list(set(return_value))
-#                 # Total ICT Expenditure
-#                 text_val = "".join(return_value)
-#                 response_text = "The Expenditure on "+button_htm + text_val + "."
-#                 if "Total ICT" in text_val:
-#
-#                     response_text = text_val + ". &nbsp;&nbsp;" +button_htm
-#
-#
-#     # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
-#
-#     attributes = {
-#         "json_type": "ict",
-#         "attributes_data": {
-#             "outer_keys": list(set(channels)),
-#             "inner_keys": list(set(segments))
-#         }
-#     }
-#
-#
-#
-#     catched_keywords.extend(list(set(channels)) + list(set(segments)))
-#
-#     return response_text, attributes, catched_keywords
-
-
 
 def ictExtractor(ict_json, query, comp_data, ctype, proactive_flag):
     response_text = ""
@@ -826,8 +691,6 @@ def ictFeature(ict_json, query, comp_data,addition_needs, proactive_flag=False):
 
         return response_text, attributes, catched_keywords
 
-
-
 def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "",addition_needs = {}):
     with open("tatabot/helper/syn2.json", "r") as fr:
         desg_syn = json.load(fr)
@@ -880,8 +743,6 @@ def peopleFeature(people_json, user_query, comp_data, person_name_in_query = "",
     #     if filter(lambda x:x in user_query.lower() and len(x)>2, str(each["fullName"].encode("utf-8")).lower().split()):
     #         return each
     return returnvalue
-
-        # designation_dict[each["title"]] =
 
 def handle_element(elem, output):
 
@@ -984,7 +845,6 @@ def subsidiaryfeature(subsidiary,sequence,steps,lenght):
         print "Exception in subsidiary extraction"
     return sequence
 
-
 def overviewFeature(overview_json, user_query, comp_data,addition_needs,proactive_flag= False):
 
     inner_key  = []
@@ -1059,9 +919,6 @@ def overviewFeature(overview_json, user_query, comp_data,addition_needs,proactiv
     }
     return response_text, attributes, catched_keys
 
-# def strategyFeature(strategy_list = [], query = "" , comp_data):
-
-
 def strategyResp(word):
     word = re.sub(r'[^A-Za-z]',"",word)
     resp_prefix = ""
@@ -1102,7 +959,6 @@ def strategyResp(word):
     }
     resp_prefix = random.choice(resp_dict[word])
     return resp_prefix
-
 
 def strategyFeature(strategy_data, query , comp_data,addition_needs,proactive_flag=False):
     channel = addition_needs["channel"]
@@ -1400,7 +1256,6 @@ def getFlattenDict(result_json):
         dept_wise_people_json[dept] = each_dept_res
     return new_people_json, dept_wise_people_json
 
-
 def personQueries(result_json, redis_data, user_query, session_id,addition_needs):
     # print "result_json, redis_data, user_query, session_id"
     result_json["key_people_html_response"] = ""
@@ -1592,7 +1447,6 @@ def callProfileFinderActive(redis_data, user_query, session_id,channel):
         print "Error in callProfileFinderActive:\n", traceback.format_exc()
     return response_text
 
-
 def feedbackPattern(product_list,cat_index,ven_index):
     temp_list =[]
     for prod_index,each_str in enumerate(product_list):
@@ -1601,7 +1455,6 @@ def feedbackPattern(product_list,cat_index,ven_index):
             button_htm = """<div class="like-btn" style = "display: inline-block;line-height: 20px;"><a href="" class="up-btn" data-value="vendor" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div><div>"""
             temp_list.append(each_str.strip()+button_htm)
     return temp_list
-
 
 def vendorPattern(vendor, cat_index, asked_attributes):
 

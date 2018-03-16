@@ -78,7 +78,7 @@ class CompanyVariationsGenerator(object):
             people_keys =  json.load(open("tatabot/helper/person_spell_keys.json", "r"))
             overview_keys = json.load(open("tatabot/helper/overview_spell_keys.json", "r"))
             recnt_dev_keys = json.load(open('tatabot/helper/recent_dev_spell_keys.json','r'))
-            key_peopel_values = json.load(open('tatabot/helper/key_people_variations.json','r'))
+            key_peopel_values = json.load(open('tatabot/helper/key_people_requirements.json','r')).get('key_people_queries',[])
             person_keys = json.load(open('tatabot/helper/syn2.json', 'r'))
             mannual_blacklist_vals = json.load(open('tatabot/helper/mannual_blacklist.json', 'r'))
             research_keys = json.load(open('tatabot/helper/research_spell_keys.json','r'))

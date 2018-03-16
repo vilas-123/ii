@@ -2,6 +2,7 @@ import json
 import re
 import traceback
 from nltk import pos_tag
+from nltk.corpus import stopwords
 import time
 from datetime import datetime
 from copy import deepcopy
@@ -9,6 +10,7 @@ from fuzzywuzzy.fuzz import ratio
 from gearman import GearmanClient, GearmanWorker
 import sys
 import random
+import itertools
 reload(sys)
 sys.setdefaultencoding('utf-8')
 from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
@@ -59,22 +61,76 @@ def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_f
     company_name = comp_data[0]['company_name'].title()
     country_list = []
     count_dict = {}
+    nltk_stopwords = stopwords.words("english")
+    with open("helper/country_db.json") as f:
+        country_db = json.load(f).get("country",{})
+        country_names = [cn for cn in itertools.chain.from_iterable(country_db.values()) if cn.lower() not in nltk_stopwords and len(cn)>1]
+    with open("helper/country_data.json") as f:
+        country_code_data = json.load(f)
+        country_code_data = {each["name"]:each["code"] for each in country_code_data}
     attributes = {
-        "json_type": "",
+        "json_type": "geography",
         "attributes_data": {
-            "inner_keys": []
+            "inner_keys": ["geography"]
         }
     }
     final_answer = ""
+    no_specific_answer_flag = False
     try:
-        continent_list = geography_json.keys()
         country_list = filter(None,sum(map(lambda (continent,countries): map(lambda cnt: cnt["actual_name"] if "actual_name" in cnt else cnt["name"],countries) if continent not in ["source_link"] else [],geography_json.items()),[]))
-        if country_list and channel in ["SFB"]:
+        country_names.extend(country_list)
+        country_names = list(set(map(lambda x:x.strip().lower(),country_names)))
+
+        continents_mapping = {'africa':['africa'],'afro eurasia':['africa','europe','asia'],'eurasia':['europe','asia'],'antarctica':['antarctica'],'asia':['asia'],'australia oceania':['australia oceania'],'australia':['australia oceania'],'oceania':['australia oceania'],'europe':['europe'],'north america':['north america'],'south america':['south america'],'america':['south america','north america']}
+        query_continents = re.findall(r'\b'+r'\b|\b'.join(continents_mapping.keys())+r'\b',query.strip().lower())
+        query_countries = re.findall(r'\b'+r'\b|\b'.join(country_names)+r'\b',query.strip().lower())
+        if query_continents:
+            query_continents = list(itertools.chain.from_iterable(map(lambda x:continents_mapping[x],query_continents)))
+            geo_continent_json = dict(filter(lambda x:x[0].lower() in query_continents and x[0] not in ["source_link"] and x[1],geography_json.items()))
+            empty_continents = list(set(query_continents) - set(map(lambda x:x.lower(),geo_continent_json.keys())))
+            if geo_continent_json:
+                final_answer = "These are the location details in " + joinStrList(geo_continent_json.keys()) + "."
+                geo_continent_json["source_link"] = geography_json["source_link"]
+                geography_json = deepcopy(geo_continent_json)
+            if empty_continents:
+                final_answer += " It does not have geographical presence in " + joinStrList(empty_continents) + "."
+                if not geo_continent_json: no_specific_answer_flag = True
+
+        elif query_countries:
+            country_name_var = {i[0] if i else "": i for i in country_db.values()}
+            cnt_codes_found = list(set(query_countries).intersection(map(lambda x:x.lower(),country_code_data.values())))
+            if cnt_codes_found:
+                query_countries = list(set(query_countries)-set(cnt_codes_found))
+                query_countries.extend([c_name.lower() for c_name,c_code in country_code_data.items() if c_code.lower() in cnt_codes_found])
+
+            current_countries = {name.lower(): country_name_var[country_code_data[name]] for name in country_list}
+            [current_countries[name].append(name) for name in current_countries if name not in current_countries[name]]
+
+            found_countries = []
+            for cnt,var in current_countries.items():
+                common_contries = list(set(map(lambda x:x.lower(), var)).intersection(query_countries))
+                if common_contries:
+                    found_countries.append(cnt.lower())
+                    query_countries = list(set(query_countries)-set(common_contries))
+
+            # found_countries = [cnt.lower() for cnt,var in current_countries.items() if set(map(lambda x:x.lower(), var)).intersection(query_countries)]
+
+            geo_country_json = dict(map(lambda x:(x[0],filter(lambda y:re.search(r'\b'+r'\b|\b'.join(found_countries)+r'\b',y.get('name',''),flags=re.IGNORECASE) if isinstance(y,dict) and found_countries else None,x[1])),geography_json.items()))
+            geo_country_json = dict(filter(lambda x:x[1],geo_country_json.items()))
+
+            empty_countries = list(set(query_countries) - set(found_countries))
+            if geo_country_json:
+                final_answer = "These are the location details in " + joinStrList(found_countries) + "."
+                geo_country_json["source_link"] = geography_json["source_link"]
+                geography_json = deepcopy(geo_country_json)
+            if empty_countries:
+                final_answer += " It does not have geographical presence in " + joinStrList(empty_countries) + "."
+                if not geo_country_json: no_specific_answer_flag = True
+        elif country_list and channel in ["SFB"]:
             final_answer = "Here is the geographical presence"
-            attributes["attributes_data"]["inner_keys"].append("geography")
-            attributes["json_type"] = "geography"
-            
-        if country_list and channel not in ["SFB"]:
+            # attributes["attributes_data"]["inner_keys"].append("geography")
+            # attributes["json_type"] = "geography"
+        elif country_list and channel not in ["SFB"]:
             country_list = list(set(country_list))
             final_answer = company_name + " is located in: <br>"
             for c in country_list:
@@ -83,9 +139,13 @@ def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_f
                     cc = count_dict[c]
                     btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                 final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
-            
+
+        if no_specific_answer_flag and final_answer: final_answer += " But here is the overall presence of the company."
+        if final_answer: final_answer += "<br>Click on the country name for more detailed information."
+
     except Exception as e:
         print "Exception in geography feature", e, traceback.format_exc()
+    final_answer.strip()
     return final_answer, attributes, country_list, geography_json
 
 def swotFeature(swot_json, user_query, comp_data, addition_needs,proactive_flag=False):
@@ -1257,13 +1317,19 @@ def getFlattenDict(result_json):
     return new_people_json, dept_wise_people_json
 
 def personQueries(result_json, redis_data, user_query, session_id,addition_needs):
-    # print "result_json, redis_data, user_query, session_id"
     result_json["key_people_html_response"] = ""
     channel = addition_needs["channel"]
-    with open("tatabot/helper/key_people_variations.json", "r") as fr:
-        key_people_queries = json.load(fr)
+    with open("tatabot/helper/key_people_requirements.json", "r") as fr:
+        req_data = json.load(fr)
+        key_people_queries = req_data['key_people_queries']
+        dept_mapping = req_data['dept_mapping']
+        region_mapping = req_data['region_mapping']
+        contact_list_wise = req_data['contact_query_keywords']
+        region_list_wise = req_data['region_query_keywords']
     response_text = ""
     html_resp_right = ""
+    empty_dept_reg_fields = []
+    restricted_key_ppl_json = {}
     attributes = {
         "json_type": "",
         "attributes_data": {
@@ -1279,22 +1345,20 @@ def personQueries(result_json, redis_data, user_query, session_id,addition_needs
         people_json = deepcopy(result_json)
         new_people_json , dept_wise_people_json = getFlattenDict(result_json)
         contact_list_flag = False
-        # for dept,emp in result_json.items():
-        #     dept_emp = result_json[dept]
-        #     if isinstance(dept_emp, dict):
-        #         dept_emp = [dept_emp]
-        #     each_dept_res = handle_element(dept_emp, [])
-        #     new_people_json.extend(each_dept_res)
-        #     dept_wise_people_json[dept] = each_dept_res
+        region_wise_flag = False
         redis_data["fetched_data"]["key_people_dict"] = dept_wise_people_json
-        # key_people_queries = ["key people","key peoples","key executive","key executives","main people","main peoples","main person", "main persons","important persons","important people","imp people","top management","executives","top people","high ranking individuals","top level executives","significant people","key persons"]
-        contact_list_wise = ["contact list", "mobile number", "phone number", "phone no", "phone no.", "contacts"]
-        region_list_wise = ["region wise", "location wise", "regional", "location", "geography"]
+        dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
         dept_wise_people_exists = any(map(lambda x: x, dept_wise_people_json.values()))
-        if dept_wise_people_exists and filter(lambda x:x in user_query.lower(), key_people_queries ):
+        if dept_wise_people_exists and filter(lambda x:x in user_query.lower(), key_people_queries):
             # checked_keywords.append("key executive")
             attributes["json_type"] = "key_people"
-            if filter(lambda x:x in user_query.lower(), region_list_wise ):
+            modified_key_people_json = deepcopy(dept_wise_people_json)
+            query_dept = [dept for dept,variations in dept_mapping.items() if re.search(r'\b'+r'\b|\b'.join(variations)+r'\b',user_query)]
+            query_region = re.findall(r'\b'+r'\b|\b'.join(region_mapping.keys())+r'\b',user_query.strip().lower())
+            query_region = list(set(itertools.chain.from_iterable([reg_var_list for region,reg_var_list in region_mapping.items() if region in query_region])))
+
+            if filter(lambda x:x in user_query.lower(), region_list_wise) or query_region:
+                region_wise_flag = True
                 checked_keywords.append("region")
                 new_dct = {}
                 for emp_dct in new_people_json:
@@ -1303,69 +1367,65 @@ def personQueries(result_json, redis_data, user_query, session_id,addition_needs
                             new_dct[emp_dct["geography"]] = []
                         new_dct[emp_dct["geography"]].append(emp_dct)
                 html_resp_right += container_html
-                for region, each_list in new_dct.items():
-                    response_text += "<b>"+region+"</b><br><br>"
-                    html_resp_right += "<h4>"+region+"</h4>"
-                    for each in each_list[:10]:
+                modified_key_people_json = deepcopy(new_dct)
+
+            if filter(lambda x:x in user_query.lower(), contact_list_wise):
+                contact_list_flag = True
+                # filtering emp having contact details
+                modified_key_people_json = {dept_region: [emp for emp in emp_list if emp['contact']] for dept_region,emp_list in modified_key_people_json.items()}
+                modified_key_people_json = dict(filter(lambda x:x[1],modified_key_people_json.items()))
+
+            if query_dept or query_region:
+                decision_fields = query_dept if query_dept else query_region
+                restricted_key_ppl_json = dict(filter(lambda x:x[0].lower() in decision_fields,modified_key_people_json.items()))
+                if restricted_key_ppl_json: modified_key_people_json = deepcopy(restricted_key_ppl_json)
+                empty_dept_reg_fields = list(set(decision_fields)-set(map(lambda x:x.lower(),restricted_key_ppl_json.keys())))
+
+            dept_region_ordered_list = modified_key_people_json.keys() if region_wise_flag else dept_order_list
+            for dept_region in dept_region_ordered_list:
+                if dept_region in modified_key_people_json:
+                    emp_list = modified_key_people_json[dept_region]
+
+                    dept_region_show = ""
+                    dept_region_html = ""
+                    if dept_region != "people": dept_region_show = "<b>" + str(dept_region).replace("_"," ").title() +":</b>"
+                    if dept_region_html != "people": dept_region_show = "<h4>" + str(dept_region).replace("_"," ").title() +":</h4>"
+
+                    response_text += dept_region_show+"<br><br>"
+                    html_resp_right += dept_region_show
+                    for each in emp_list[:10]:
                         name_html = "Name : "+ each["fullName"]
                         title_html = "Title : "+each["title"]
                         btn_html = "&nbsp;"+ each["button_html"]
+                        contact_html = "Contact : "+str(each["contact"])
                         break_html = "<br>"
 
                         name_html_right = '<div class="keyPeople"><ul><li><h3 class="keyperson">Name : '+ each["fullName"] + "</h3>"
-                        title_html_right = '<p class="keyperson_title">Title : '+each["title"] + "</p></li>"
+                        title_html_right = '<p class="keyperson_title">Title : '+each["title"] + "</p>"
+                        contact_html_right = "<p class='keyContact'>Contact : "+str(each["contact"])+ '<p>'
                         btn_html_right = "<li>"+ each["button_html"] + '</li></ul><div class="clear"></div></div>'
 
-                        response_text += name_html+break_html+title_html+ btn_html+ break_html
-                        html_resp_right += name_html_right + title_html_right + btn_html_right
-                html_resp_right += "</div>"
-                if response_text and channel in ["SFB"]:
-                    response_text = "These are region wise key people"
-                    result_json["key_people_html_response"] = html_resp_right
+                        if contact_list_flag:
+                            if "contact" not in checked_keywords: checked_keywords.append("contact")
+                            if each["contact"]:
+                                response_text += name_html + break_html + title_html + break_html+ contact_html + btn_html + break_html
+                                html_resp_right += name_html_right + title_html_right + contact_html_right + "</li>" +  btn_html_right
+                        else:
+                            if "department" not in checked_keywords: checked_keywords.append("department")
+                            response_text += name_html+break_html+title_html+ btn_html+ break_html
+                            html_resp_right += name_html_right + title_html_right + "</li>" + btn_html_right
 
-            else:
-                dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
-                if filter(lambda x:x in user_query.lower(), contact_list_wise ):
-                    contact_list_flag = True
-
-                html_resp_right += container_html
-                for dept in dept_order_list:
-                    if dept in dept_wise_people_json:
-                        emp_list = dept_wise_people_json[dept]
-
-                        dept_show = ""
-                        dept_html = ""
-                        if dept != "people": dept_show = "<b>" + str(dept).replace("_"," ").title() +":</b>"
-                        if dept_html != "people": dept_show = "<h4>" + str(dept).replace("_"," ").title() +":</h4>"
-
-                        if not contact_list_flag: response_text += dept_show+"<br><br>"
-                        if not contact_list_flag: html_resp_right += dept_show
-                        for each in emp_list[:10]:
-                            name_html = "Name : "+ each["fullName"]
-                            title_html = "Title : "+each["title"]
-                            btn_html = "&nbsp;"+ each["button_html"]
-                            contact_html = "Contact : "+str(each["contact"])
-                            break_html = "<br>"
-
-                            name_html_right = '<div class="keyPeople"><ul><li><h3 class="keyperson">Name : '+ each["fullName"] + "</h3>"
-                            title_html_right = '<p class="keyperson_title">Title : '+each["title"] + "</p>"
-                            contact_html_right = "<p class='keyContact'>Contact : "+str(each["contact"])+ '<p>'
-                            btn_html_right = "<li>"+ each["button_html"] + '</li></ul><div class="clear"></div></div>'
-
-                            if contact_list_flag:
-                                if "contact" not in checked_keywords: checked_keywords.append("contact")
-                                if each["contact"]:
-                                    response_text += name_html + break_html + title_html + break_html+ contact_html + btn_html + break_html
-                                    html_resp_right += name_html_right + title_html_right + contact_html_right + "</li>" +  btn_html_right
-                            else:
-                                if "department" not in checked_keywords: checked_keywords.append("department")
-                                response_text +=  name_html+break_html+title_html+ btn_html+ break_html
-                                html_resp_right += name_html_right + title_html_right + "</li>" + btn_html_right
-                html_resp_right += "</div>"
-                if response_text and channel in ["SFB"]:
-                    response_text = "These are the key people"
-                    result_json["key_people_html_response"] = html_resp_right
-
+            html_resp_right += "</div>"
+            if response_text and channel in ["SFB"]:
+                if empty_dept_reg_fields:
+                    response_text = "We don't find any key executive in " + joinStrList(empty_dept_reg_fields) + (" department" if query_dept else " region") + "."
+                    if restricted_key_ppl_json:
+                        response_text = "These are the key people in " + joinStrList(restricted_key_ppl_json.keys()) + (" department" if query_dept else " region") + ".<br>" + response_text
+                    else:
+                        response_text += " But these are all " + (" department" if query_dept else " region") + " wise key people."
+                else:
+                    response_text = "These are the " + ("region wise " if region_wise_flag else "") + "key people."
+                result_json["key_people_html_response"] = html_resp_right
         elif checkWho(user_query):
             checked_keywords.append("who")
             to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
@@ -1617,3 +1677,14 @@ def researchTechnology(data, user_query, comp_data, addition_needs,proactive_fla
     if data:
         resp = "These are the technologies in which company is working on"
     return resp, attributes, catched_keywords
+
+def joinStrList(str_list):
+    plain_str = ""
+    if all(map(lambda x:isinstance(x,str) or isinstance(x,unicode),str_list)):
+        str_list = map(lambda x:x.title(),str_list)
+        if len(str_list)>2:
+            plain_str = ", ".join(str_list[:len(str_list)-2]) + ", " + " and ".join(str_list[len(str_list)-2:])
+        else:
+            plain_str = " and ".join(str_list)
+    plain_str = plain_str.replace("_"," ")
+    return plain_str.strip()

@@ -46,7 +46,7 @@ class Decider(object):
             people_keys =  self.readJson("tatabot/helper/person_spell_keys.json")
             overview_keys = self.readJson("tatabot/helper/overview_spell_keys.json")
             recnt_dev_keys = self.readJson('tatabot/helper/recent_dev_spell_keys.json')
-            key_people_values = self.readJson('tatabot/helper/key_people_variations.json')
+            key_people_values = self.readJson('tatabot/helper/key_people_requirements.json').get('key_people_queries',[])
             person_keys = self.readJson('tatabot/helper/syn2.json')
             blacklist_keywords = self.readJson("tatabot/helper/blacklist_keywords.json")
             research_keys = self.readJson('tatabot/helper/research_spell_keys.json')

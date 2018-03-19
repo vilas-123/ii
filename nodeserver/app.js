@@ -2547,7 +2547,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-           //setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+           setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 
@@ -2685,7 +2685,7 @@ function sendRandomNot(id){
         var final_obj = {};
         final_obj['nid'] = 0;//not inserted still, saved after database call
         final_obj['time'] = "1:00 PM";
-        final_obj['notification'] = "Hi! I see that you have a meeting coming up at 05:30 PM on 27-September with Rediff.com India. Would you like some information on the same?";
+        final_obj['notification'] = "Hi! I see that you have a meeting coming up at 05:30 PM on 27-September with Rediff.com India. \r\n\r\n Would you like some information on the same?";
         final_obj['heading'] = "Rediff.com India";
         final_obj['flag'] = 'N';
 	var image_array = ['https://logo.clearbit.com/inmarsat.com', 'https://logo.clearbit.com/paytm.com', 'https://logo.clearbit.com/accenture.com', 'https://logo.clearbit.com/alibaba.com', 'https://logo.clearbit.com/apple.com', 'https://logo-core.clearbit.com/tcs.com', 'https://logo-core.clearbit.com/hp.com']

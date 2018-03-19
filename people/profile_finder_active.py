@@ -31,7 +31,11 @@ from copy import deepcopy
 import socket
 from pymongo import MongoClient
 from collections import OrderedDict
+from pprint import pformat
 
+import logging
+
+logging.basicConfig(format='%(pathname)s : %(levelname)s : %(lineno)s : %(message)s', level=logging.DEBUG)
 
 class SocketConnection(object):
     def connect(self):
@@ -73,6 +77,7 @@ class ProfileFinder(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
+        self.new_update_flag_count = 2
         # self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
 
 
@@ -112,8 +117,8 @@ class ProfileFinder(object):
             download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
             resp = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
             resp = resp + download_ppt
-        # else:
-        #     resp = "Sorry, I couldn't find information for " + ppl_name
+        if not link and not resp:
+            resp = "Sorry, I couldn't find information for " + ppl_name
         data_to_decider = data_dict["query"]
         data_to_decider["response_text"] = resp
         data_to_decider["send_to_ui"] = True
@@ -171,9 +176,9 @@ class ProfileFinder(object):
         ppt_link = ""
         try:
             if self.config["mongo_security_flag"]:
-                self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+                mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             else:
-                self.mongo_obj = MongoClient()
+               mongo_obj = MongoClient()
             # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
             name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
@@ -329,21 +334,24 @@ class ProfileFinder(object):
 
     def hitLinkedin(self,name, company, go_on_linkedin, data_dict, default_output):
         profile = {}
-        if not go_on_linkedin:
-            return profile
-
-        link = data_dict["linkedIn_handle"]
-
-        if link and name:
-            if link.startswith("www") or re.match(r'linkedin.com', link):
-                link = "https://" + link
-            if not link.startswith("http"):
-                link = "https://www.linkedin.com/in/" + link
-            print "found linkedIn handle going on linkedIn ..."
-            self.profile_counter += 1
-            # profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
-            profile = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name, company)
-            # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
+        try:
+            if not go_on_linkedin:
+                return profile
+    
+            link = data_dict["linkedIn_handle"]
+    
+            if link and name:
+                if link.startswith("www") or re.match(r'linkedin.com', link):
+                    link = "https://" + link
+                if not link.startswith("http"):
+                    link = "https://www.linkedin.com/in/" + link
+                print "found linkedIn handle going on linkedIn ..."
+                self.profile_counter += 1
+                # profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
+                profile = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name, company)
+                # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
+        except Exception:
+            print traceback.format_exc()
         return profile
 
     def getData(self, data_dict, name, company):
@@ -545,6 +553,26 @@ class ProfileFinder(object):
                 self.linkedinLogout()
             self.linkedinLogin()
 
+
+    def addHobbies(self,data_to_send):
+        try:
+            data_to_send["new_update_flag_count"] = self.new_update_flag_count
+            name_to_send = data_to_send.get('info', {}).get('profile', {}).get('name', '')
+            company_to_send = data_to_send.get('info', {}).get('profile', {}).get('company', '')
+            feed_to_data = {'name': name_to_send, 'company':company_to_send}
+            logging.debug(pformat(feed_to_data))
+            job_req = self.gm_client.submit_job('feed_data', json.dumps(feed_to_data))
+            hobbies = json.loads(job_req.result)
+            data_to_send.get('info', {'info': {}})['hobbies'] = hobbies
+            if hobbies:
+                print 'Hobbies added'
+            else:
+                logging.info('Hobbies not added')
+            print logging.info('*'*80)
+        except Exception:
+            print traceback.format_exc()
+        
+
     def getPerson(self, gearman_job, job):
         default_output = {
                 "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
@@ -653,6 +681,7 @@ class ProfileFinder(object):
                 if not data_to_send:
                     blank_profile = self.mongo_obj.checkInBlankCollection(name, company)
                     if blank_profile:
+                        data_to_send = {}
                         blank_crawled_timestamp = blank_profile.get("crawled_timestamp",0)
                         time_diff = current_timestamp - blank_crawled_timestamp
                         print "Found in tata_people_profile_blank"
@@ -736,7 +765,15 @@ class ProfileFinder(object):
                         data_to_send = self.mergeOldData(data_to_send, old_data)
                     else:
                         data_to_send = deepcopy(old_data)
-
+                
+                if data_to_send.get("new_update_flag_count",0) != self.new_update_flag_count or start_crawling_flag:
+                    self.addHobbies(data_to_send)               #added on 6 march 2018 need to change logic of script(kind of patch)
+                    if not start_crawling_flag:
+                        if "update_profile" in data_to_send:
+                            del data_to_send["update_profile"]
+                        self.mongo_obj.insert(data_to_send)
+                        
+                
                 if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"] and start_crawling_flag:
                     data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
                     news_crawled_timestamp = data_to_send.get("news_crawled_timestamp",0)
@@ -791,6 +828,7 @@ class ProfileFinder(object):
                         data_to_send["crawled_timestamp"] = int(time.time())
                     if "update_profile" in data_to_send:
                         del data_to_send["update_profile"]
+                        
                     self.mongo_obj.insert(data_to_send)
                     print "Total Time ==> ", time.time() - st
                 else:
@@ -801,6 +839,7 @@ class ProfileFinder(object):
                         self.mongo_obj.insertBlankProfile(data_to_send)
                 if "_id" in data_to_send:
                     del data_to_send["_id"]
+       
 
         except Exception as e:
             print "ERROR : ",traceback.format_exc()

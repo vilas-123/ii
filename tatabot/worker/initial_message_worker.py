@@ -71,6 +71,7 @@ class RandomMessage(object):
         return name
 
     def getString(self, gearman, user_data):
+        # import pdb; pdb.set_trace()
         data = json.loads(user_data.data)
         last_context_company, last_context_person = self.generateMessage(data)
         user_name = self.addName(data)
@@ -123,6 +124,7 @@ class RandomMessage(object):
             print "\nCalling chatworker_bot.."
             print "\tcompany_id: ", data["company_id"]
             print "\ttab_name: ", data["tab_name"]
+            print "\tquery", data["query"]
         print "-------"*15
         return json.dumps(data)
 
@@ -163,7 +165,8 @@ class RandomMessage(object):
             "research_locations": "plant location",
             "research_product": "product details",
             "research_shareholding": "shareholding details",
-            "research_technology": "technology details"
+            "research_technology": "technology details",
+            "news_letter_intent": "intent chart"
             }
         tab_name = initial_data.get("tab_name","")
         if not tab_name:
@@ -176,6 +179,10 @@ class RandomMessage(object):
                         data = data.get("people_data",{}).get("company_data",{})
                         people_needed_redis_data = {"fetched_data":{},"person_name":"","company_name":"","company_dict":[comp_dict]}
                         response_text, _, _, _, _ = personQueries(data, people_needed_redis_data, tab_query_mapping[classifier_label], "intial_msg_dummy_socketid",addition_needs)
+                    
+                    elif classifier_label == "geographic":
+                        response_text, _, _,_ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)
+                    
                     else:
                         response_text, _, _ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)
                     if response_text:

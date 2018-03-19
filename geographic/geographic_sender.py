@@ -73,7 +73,6 @@ class GeographicSender(object):
         try:
             if not data_dict["platform_redis_data"]:
                 print "In if, got NO data from Redis"
-                # import pdb; pdb.set_trace()
                 map(lambda s_name:   self.cache_obj.storeTabData("geographic_"+ s_name, company_id, geo_json[s_name]["location_info"], geo_json[s_name]["location_info"], crawled_timestamp_dict, geo_json[s_name].get("source_link", [])) if s_name in ["craft","ask"] else ""     ,geo_json.keys())
                 crawled_timestamp_dict, geo_json = self.getCrawledTimestamp(geo_json, crawled_timestamp_dict)
                 if fresh_data_keys:
@@ -116,12 +115,19 @@ class GeographicSender(object):
                                                 "location_info" : source_data_dct.get("location_info", {}),
                                                 "company_id" : company_id
                                                 })
+                old_geo_with_latlong = addCountryLatLong(old_geo)
+                Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
+                ask_data = self.cache_obj.getTabData("geographic_ask", company_id)
+                Count_data = self.count_data_merger(Count_data, ask_data)
+                if Count_data:
+                    old_geo_with_latlong, Count_data = self.GetCountryCount(deepcopy(old_geo_with_latlong), Count_data)
 
-                self.cache_obj.storeTabData("geographic", company_id, old_geo, replica_geo, crawled_timestamp_dict, old_geo.get("source_link", []))
+                # self.cache_obj.storeTabData("geographic", company_id, old_geo, replica_geo, crawled_timestamp_dict, old_geo.get("source_link", []))
+                self.cache_obj.storeTabData("geographic", company_id, old_geo_with_latlong, replica_geo, crawled_timestamp_dict, old_geo.get("source_link", []))
             else:
                 print "In Else, got data from Redis"
                 source_link = data_dict["platform_redis_data"]["source_link"]
-                old_geo = data_dict["platform_redis_data"]["company_data"]
+                old_geo_with_latlong = data_dict["platform_redis_data"]["company_data"]
                 replica_geo = data_dict["platform_redis_data"]["replica"]
                 company_id = data_dict["platform_redis_data"]["company_id"]
 
@@ -131,8 +137,8 @@ class GeographicSender(object):
             self.telegramAlert(e)
 
         # print json.dumps(old_geo)
-        source_link_list = old_geo.get('source_link',[])
-        if source_link_list : old_geo['source_link'] = [SourceLink(link) for link in source_link_list]
+        source_link_list = old_geo_with_latlong.get('source_link',[])
+        if source_link_list : old_geo_with_latlong['source_link'] = [SourceLink(link) for link in source_link_list]
 
         if any(data_changed): update_flag = True
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
@@ -140,11 +146,17 @@ class GeographicSender(object):
 
 
         if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call :
-            if not all(len(val)>0 for k, val in old_geo.iteritems()):
-                old_geo = {}
-
+            # if not all(len(val)>0 for k, val in old_geo_with_latlong.iteritems()):
+            #     ppt_geo_data = {}
+            ppt_geo_data = {}
+            for continent, country_list in old_geo_with_latlong.items():
+                if continent not in ["source_link"]:
+                    ppt_geo_data[continent] = map(lambda d: d["code"], country_list)
+                else:
+                    ppt_geo_data[continent] = country_list   #source_link
+                
             data_for_ppt = {
-                "data" : old_geo,
+                "data" : ppt_geo_data,
                 "company_data": company_dict,
                 "ppt_name" : data_dict["timestamp"],
                 "tab_label" : "geographic",
@@ -157,11 +169,14 @@ class GeographicSender(object):
                 "update_flag": update_flag
                 }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            
+            
+        
 
         bot_data_dict = {"timestamp": data_dict["timestamp"],
                          "company_name" :company_name,
                          "query": data_dict.get("query",""),
-                         "data" : old_geo,
+                         "data" : old_geo_with_latlong,
                          "tab_name" : "geographic",
                          "replica_data": replica_geo,
                          "company_id": company_id,
@@ -169,21 +184,13 @@ class GeographicSender(object):
                          "channel" : channel,
                          "query_details": data_dict.get("query_details",{})}
 
-        if old_geo and any(len(val)>0 for k, val in old_geo.iteritems()) and any(data_changed):
+        if old_geo_with_latlong and any(len(val)>0 for k, val in old_geo_with_latlong.iteritems()) and any(data_changed):
             if channel in ["SFB","sfb_online"]:
                 # return json.dumps(geographic_presence)
 
                 if "ppt_flag" in data_dict:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
             else:
-                # import pdb; pdb.set_trace()
-                old_geo_with_latlong = addCountryLatLong(old_geo)
-                Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
-                ask_data = self.cache_obj.getTabData("geographic_ask", company_id)
-                Count_data = self.count_data_merger(Count_data, ask_data)
-                if Count_data:
-                    old_geo_with_latlong, Count_data = self.GetCountryCount(deepcopy(old_geo_with_latlong), Count_data)
-                
                 print "Emitting data"
                 socketIO.emit('tata_geographic_presence', {'geographic_presence_data':  {"company_data" : old_geo_with_latlong},
                                                         "replica" : {"company_data": replica_geo, "company_name" : company_name },
@@ -241,20 +248,23 @@ class GeographicSender(object):
     
     def GetCountryCount(self, old_geo_with_latlong, Count_data):
         print "in GetCountryCount"
+        # bot_with_latlong = {}
         try:
             for eachContinent, Countries_list in old_geo_with_latlong.iteritems():
                 if eachContinent != "source_link":
                     for eachCountry in Countries_list:
                         if eachCountry["code"] in Count_data:
+                            eachCountry["continent"] = eachContinent
                             if "actual_name" in eachCountry:
                                 eachCountry["name"] = eachCountry["actual_name"] + " (" + str(Count_data[str(eachCountry["code"])]) + ")"
                             else:
                                 eachCountry["actual_name"] = eachCountry["name"]
                                 eachCountry["name"] = eachCountry["actual_name"] + " (" + str(Count_data[str(eachCountry["code"])]) + ")"
+                            eachCountry["count"] = str(Count_data[str(eachCountry["code"])])
+                        # bot_with_latlong.setdefault(eachContinent,[]).append(Countries_list)
             
         except Exception as e:
             print e
-
         return old_geo_with_latlong, {}
 
     # def dataMerger(self, recent_json):

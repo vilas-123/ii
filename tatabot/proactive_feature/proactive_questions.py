@@ -55,7 +55,7 @@ class SuggestQuest(object):
         attributes = ""
         for domain_name , domain_quests in self.domain_quest["all_questions"].items():
             if domain_name in domain_data:
-
+                domain_json_data = deepcopy(domain_data[domain_name]["json_data"])
                 for quest in domain_quests:
                     original_quest = self.domain_quest["questions"][quest]["key"]
                     quest_var = self.domain_quest["questions"][quest]["key_var"]
@@ -63,6 +63,10 @@ class SuggestQuest(object):
                         variation = variation.lower().strip()
                         if domain_name in ["people"]:
                             answer_text, _, catched_keywords2, domain_data[domain_name]["json_data"], attributes = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], redis_data_bot, variation, session_id,addition_needs)
+                        
+                        elif domain_name in ["geographic"]:
+                            answer_text, attributes, catched_keywords2, domain_data[domain_name]["json_data"] = self.domain_mapper[domain_name](domain_json_data, variation, comp_data,addition_needs, proactive_flag = True)
+                        
                         else:
                             answer_text, attributes, catched_keywords2 = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], variation, comp_data,addition_needs, proactive_flag = True)
 
@@ -74,11 +78,11 @@ class SuggestQuest(object):
                                     suggested_quest_ans[original_quest]["attributes"] = deepcopy(attributes)
                                     suggested_quest_ans[original_quest]["json_data"] = deepcopy(domain_data[domain_name]["json_data"])
                                     suggested_quest_ans[original_quest]["replica_data"] = deepcopy(domain_data[domain_name]["replica_data"])
-                                    if domain_name == "geographic":
-                                        suggested_quest_ans[original_quest]["json_data"] = deepcopy(addCountryLatLong(domain_data[domain_name]["json_data"]))
-                                        Count_data = self.cache_obj.getTabData("geographic_craft", comp_data[0].get("id",""))
-                                        if Count_data:
-                                            suggested_quest_ans[original_quest]["json_data"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(suggested_quest_ans[original_quest]["json_data"]), Count_data)
+                                    # if domain_name == "geographic":
+                                    #     suggested_quest_ans[original_quest]["json_data"] = deepcopy(addCountryLatLong(domain_data[domain_name]["json_data"]))
+                                    #     Count_data = self.cache_obj.getTabData("geographic_craft", comp_data[0].get("id",""))
+                                    #     if Count_data:
+                                    #         suggested_quest_ans[original_quest]["json_data"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(suggested_quest_ans[original_quest]["json_data"]), Count_data)
 
                                     break
 

@@ -291,7 +291,8 @@ class HtmlCreater(object):
         """
         asmi_logo = self.server_path +"images/asmi-logo.jpg"
         print asmi_logo, ">"
-        tata_logo = 'https://logo.clearbit.com/tatacommunication.com'
+        # tata_logo = 'https://logo.clearbit.com/tatacommunication.com'
+        tata_logo = self.server_path+"images/logo.png"
         html_head = '''
         <!doctype html>
         <html>

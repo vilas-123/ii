@@ -463,13 +463,15 @@ class TataChatProcessor(object):
             redis_data["query_details"]["data_json"] = data
             redis_data["query_details"]["replica_data"] = replica_data
 
+            # if classifier_label == "geographic":
+            #     redis_data["query_details"]["data_json"] = addCountryLatLong(data)
+            #     Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
+            #     if Count_data:
+            #         redis_data["query_details"]["data_json"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(redis_data["query_details"]["data_json"]), Count_data)
             if classifier_label == "geographic":
-                redis_data["query_details"]["data_json"] = addCountryLatLong(data)
-                Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
-                if Count_data:
-                    redis_data["query_details"]["data_json"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(redis_data["query_details"]["data_json"]), Count_data)
-
-            response_text, redis_data["query_details"]["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
+                response_text, redis_data["query_details"]["attributes"], catched_keywords,redis_data["query_details"]["data_json"] = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
+            else:    
+                response_text, redis_data["query_details"]["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, "", redis_data,addition_needs)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:

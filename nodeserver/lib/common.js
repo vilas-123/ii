@@ -1045,9 +1045,9 @@ var Common = function () {};
                    image_url = events.image_url;
                  }
 
-                  var param = {user_list: [user_id], id:params.id, comment:params.events[i].response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url, type:params.type};
-                  if (params.events[i].company_name) {
-                      param['heading'] = params.events[i].company_name;
+                  var param = {user_list: [params.user_id], id:params.id, comment:events.response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url, type:params.type};
+                  if (events.company_name) {
+                      param['heading'] = events.company_name;
                   }
                   getStore.logDb.setNotificationLog(param,true, function(err){
                       if (err) {

@@ -24,7 +24,7 @@ def getLatLong(country_name):
 
 def addCountryLatLong(geographic_data):
     geo_data = deepcopy(geographic_data)
-    del geo_data["source_link"]
+    if "source_link" in geo_data: del geo_data["source_link"]
     source_link_data = geographic_data.get("source_link",[])
     for continent, country_codes in geo_data.items():
         updated_code_details = []

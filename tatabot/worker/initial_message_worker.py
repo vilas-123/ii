@@ -179,6 +179,10 @@ class RandomMessage(object):
                         data = data.get("people_data",{}).get("company_data",{})
                         people_needed_redis_data = {"fetched_data":{},"person_name":"","company_name":"","company_dict":[comp_dict]}
                         response_text, _, _, _, _ = personQueries(data, people_needed_redis_data, tab_query_mapping[classifier_label], "intial_msg_dummy_socketid",addition_needs)
+                    
+                    elif classifier_label == "geographic":
+                        response_text, _, _,_ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)
+                    
                     else:
                         response_text, _, _ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)
                     if response_text:

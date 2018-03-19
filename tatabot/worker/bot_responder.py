@@ -8,7 +8,7 @@ from common.platform_redis import PlatfromCacheDb
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
 from tatabot.helper.get_feature import personQueries
 from helper.getCountryLatLong import addCountryLatLong
-from geographic.geographic_sender import GeographicSender
+# from geographic.geographic_sender import GeographicSender
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class BotResponder(object):
@@ -23,7 +23,7 @@ class BotResponder(object):
 		self.proactive_obj = SuggestQuest()
 		self.common_scripts = CommonScripts()
 		self.cache_obj = PlatfromCacheDb()
-		self.geographic_sender_obj = GeographicSender()
+		# self.geographic_sender_obj = GeographicSender()
 		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -51,7 +51,7 @@ class BotResponder(object):
 		query_details["data_json"] = bot_json["data"]
 		query_details["replica_data"] = bot_json["replica_data"]
 		query_details["company_id"] = bot_json["company_id"]
-		user_query = query_details["query"]
+		user_query = query_details["query"] if "query" in query_details else bot_json["query"]
 		# user_query = redis_data["query_context"]
 		print "\nQuery: ", user_query
 		print "Tab Name: ", tab_name
@@ -77,6 +77,7 @@ class BotResponder(object):
 			print "Company: ",data_to_send["company"]
 			print "Calling profile_finder_active to get person_ppt..."
 			self.gm_client.submit_job(str(self.worker_name_config["person_2"]), json.dumps(data_to_send), background = True)
+			
 		else:
 			try:
 				if tab_name in self.common_scripts.callFeatureFunc:
@@ -85,16 +86,22 @@ class BotResponder(object):
 						if redis_data["company_dict"]:
 							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = personQueries(data, redis_data, user_query, socket_id,addition_needs)
 							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
+					
+					elif tab_name == "geographic":
+						redis_data["fetched_data"][tab_name] = data
+						response_text, query_details["attributes"], catched_keywords, query_details["data_json"] = self.common_scripts.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
+						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
+					
 					else:
 						redis_data["fetched_data"][tab_name] = data
 						response_text, query_details["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
 						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 
-				if tab_name == "geographic":
-					query_details["data_json"] = addCountryLatLong(data)
-					Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
-					if Count_data:
-						query_details["data_json"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(query_details["data_json"]), Count_data)
+				# if tab_name == "geographic":
+				# 	query_details["data_json"] = data #addCountryLatLong(data)
+					# Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
+					# if Count_data:
+					# 	query_details["data_json"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(query_details["data_json"]), Count_data)
 
 				query_details["proactive_questions"] = redis_data["proactive_questions"]
 				query_details["person_name"] = redis_data["person_name"]

@@ -260,6 +260,9 @@ function ensureAuthenticated(req, res, next) {
   if (req.query.companyId && req.query.tabName) {
       req.session.companyId = req.query.companyId;
       req.session.tabName = req.query.tabName;
+  } else {
+    req.session.companyId  = '';
+    req.session.tabName = '';		
   }
    if (config.production_server){                //explicity for server
       if (req.isAuthenticated()) {
@@ -469,6 +472,8 @@ app.get('/device',function(req, res){
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
       req.session.deviceType = "mobile";
+      req.session.status_value = status_value;
+      res.redirect("/mobile");	
 
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
@@ -806,12 +811,12 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
 app.get('/mobile', ensureAuthenticated, function(req,res){
       // TODO: add auth code here
 
-      var min = Math.ceil(1);
-      var max = Math.floor(9999999);
-        req.session.username = 'mobile';
-        req.session.type = "normal"
-        req.session.user_id = 2;;
-        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      //var min = Math.ceil(1);
+      //var max = Math.floor(9999999);
+        //req.session.username = 'mobile';
+        //req.session.type = "normal"
+        //req.session.user_id = 2;;
+        //req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
       if (req.session.username  && req.session.type) {
           // console.log("session",req.session);
@@ -1684,7 +1689,15 @@ socket.on("connected", function(data) {
       socket.on('message_bot', function(data){
           // console.log("data on message = ",data);
           var dataToSend = '';
-
+          if(socket.request.session.user_id && socket.request.session.user_id == 4 && data.query == "mahesh")
+	  {
+		var fcm = 'dT0oLtLYM4I:APA91bFSzPI6jF7C50PfXlzN4VOAsI_s43aeirRJf3Juh-RpaD2BTNBAFFCF3Vmsr1yln-RBTC_z9PxdScWA70Nl-HNwPyId7I5n96GfTKJixhSFaTLkfyFqK3t1Gyk3vUSM-sIwTWW3';
+		var dt = { heading: 'Light Information Systems',
+  notification: "Hi! I see that you have a meeting coming up at 09:30 PM (UTC) on 12-March with Light Information Systems. You can try searching for Light Information Systems to get more details.",
+data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1KrDzYK9VSK83e0jHB655TW9qA2y3f9IioP5cPOA2q9Sbk5eYAHAsbTNwL5WWr_1RjhMnCA-NXjhiqJP1EhhX3rRV3ceeBOcv1rBLZK0qeELFgq5gGfy_eXWOHoAi_RLgET&companyId=bGlnaHQgaW5mb3JtYXRpb24gc3lzdGVtcyBwcml2YXRlIGxpbWl0ZWRfXw%3D%3D&tabName=overview"}};
+		common.sendAndroidNotification(fcm, dt)
+		return;
+	  }
           var date = new Date();
           var input_timestamp = date.getTime();
           var is_query = true;
@@ -2565,6 +2578,7 @@ socket.on("connected", function(data) {
       //         console.log("error in device socket store");
       //     }
       // });
+      console.log("read rrrr");
      if (data.guid && data.nid) {
        getStore.userDb.getUserListByDevice(data.guid, true,function(err,udata){
            if (err) {
@@ -2679,7 +2693,7 @@ var item = image_array[Math.floor(Math.random()*image_array.length)];
 var comp = ["YWNjZW50dXJlIHBsY19faXJlbGFuZA%3D%3D","b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E%3D","dGF0YSBzdGVlbCBncm91cF9tdW1iYWlfaW5kaWE%3D", "c3ltZW50ZWMgbGltaXRlZF9f"]
 var comp_id = comp[Math.floor(Math.random()*comp.length)];
         final_obj['image_url'] = item;
-	final_obj['redirect_url'] = 'http://52.163.227.28:7054/device?guid='+id+'&companyId='+comp_id+'&tabName=overview'; final_list.push(final_obj);
+	final_obj['redirect_url'] = 'https://asmiuat.com/device?guid='+id+'&companyId='+comp_id+'&tabName=overview'; final_list.push(final_obj);
 	emitToDevice(id, {"notification_data":[final_obj]}, "device_notifications");
       }
    //console.log("yyyyyyyy", final_list);

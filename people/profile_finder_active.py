@@ -77,6 +77,7 @@ class ProfileFinder(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
+        self.new_update_flag_count = 2
         # self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
 
 
@@ -116,8 +117,8 @@ class ProfileFinder(object):
             download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
             resp = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
             resp = resp + download_ppt
-        # else:
-        #     resp = "Sorry, I couldn't find information for " + ppl_name
+        if not link and not resp:
+            resp = "Sorry, I couldn't find information for " + ppl_name
         data_to_decider = data_dict["query"]
         data_to_decider["response_text"] = resp
         data_to_decider["send_to_ui"] = True
@@ -177,7 +178,8 @@ class ProfileFinder(object):
             if self.config["mongo_security_flag"]:
                 mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             else:
-                mongo_obj = MongoClient()
+               mongo_obj = MongoClient()
+            # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
             coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
             name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
             return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
@@ -190,6 +192,19 @@ class ProfileFinder(object):
         except Exception as e:
             print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
         return flag, ppt_link
+
+    # def savePDF(self, ppt_path):
+    #     try:
+    #         if ppt_path.startswith("/doc"):
+    #             ppt_path = "web" + ppt_path
+    #         if os.path.exists(ppt_path):
+	# 	print "unoconv command path: ", ppt_path
+	# 	print "cwd : ",os.getcwd()
+    #             #subprocess.call(['unoconv ' + ppt_path])
+	# 	os.system('unoconv ' + ppt_path)
+    #             print "ppt converted into pdf and saved successfully"
+    #     except Exception, e:
+    #         print "Error in savePDF:\n", traceback.format_exc()
 
     # def seleniumLogin(self):
     #     try:
@@ -538,6 +553,26 @@ class ProfileFinder(object):
                 self.linkedinLogout()
             self.linkedinLogin()
 
+
+    def addHobbies(self,data_to_send):
+        try:
+            data_to_send["new_update_flag_count"] = self.new_update_flag_count
+            name_to_send = data_to_send.get('info', {}).get('profile', {}).get('name', '')
+            company_to_send = data_to_send.get('info', {}).get('profile', {}).get('company', '')
+            feed_to_data = {'name': name_to_send, 'company':company_to_send}
+            logging.debug(pformat(feed_to_data))
+            job_req = self.gm_client.submit_job('feed_data', json.dumps(feed_to_data))
+            hobbies = json.loads(job_req.result)
+            data_to_send.get('info', {'info': {}})['hobbies'] = hobbies
+            if hobbies:
+                print 'Hobbies added'
+            else:
+                logging.info('Hobbies not added')
+            print logging.info('*'*80)
+        except Exception:
+            print traceback.format_exc()
+        
+
     def getPerson(self, gearman_job, job):
         default_output = {
                 "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
@@ -646,6 +681,7 @@ class ProfileFinder(object):
                 if not data_to_send:
                     blank_profile = self.mongo_obj.checkInBlankCollection(name, company)
                     if blank_profile:
+                        data_to_send = {}
                         blank_crawled_timestamp = blank_profile.get("crawled_timestamp",0)
                         time_diff = current_timestamp - blank_crawled_timestamp
                         print "Found in tata_people_profile_blank"
@@ -729,6 +765,14 @@ class ProfileFinder(object):
                         data_to_send = self.mergeOldData(data_to_send, old_data)
                     else:
                         data_to_send = deepcopy(old_data)
+                
+                if data_to_send.get("new_update_flag_count",0) != self.new_update_flag_count or start_crawling_flag:
+                    self.addHobbies(data_to_send)               #added on 6 march 2018 need to change logic of script(kind of patch)
+                    if not start_crawling_flag:
+                        if "update_profile" in data_to_send:
+                            del data_to_send["update_profile"]
+                        self.mongo_obj.insert(data_to_send)
+                        
                 
                 if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"] and start_crawling_flag:
                     data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)

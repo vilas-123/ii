@@ -58,33 +58,22 @@ class PersonProfile(object):
 
     def saveFile(self,prs, data):
         file_path = ""
-        try:
-            person_name = data["name"].strip().replace(" ","_")
-            company_name = data["company"].strip().replace(" ","_")
-            ppt_name = person_name + "_" + company_name + '_BGR.pptx'
-            file_path = self.directory + '/' + ppt_name
-            # print "save filepath >> ",file_path
-            if not os.path.exists(file_path):
-                prs.save(file_path)
-                self.tcsppt_obj.savePDF(file_path)
-            else:
-                print "File already present at :",file_path
-        except Exception:
-            print "Error in saveFile : \n",traceback.format_exc()
+        if data and "name" in data and "company" in data:
+            try:
+                person_name = data["name"].strip().replace(" ","_")
+                company_name = data["company"].strip().replace(" ","_")
+                ppt_name = person_name + "_" + company_name + '_BGR.pptx'
+                file_path = self.directory + '/' + ppt_name
+                # print "save filepath >> ",file_path
+                if not os.path.exists(file_path):
+                    prs.save(file_path)
+                    self.tcsppt_obj.savePDF(file_path)
+                else:
+                    print "File already present at :",file_path
+            except Exception:
+                print "Error in saveFile : \n",traceback.format_exc()
         return file_path
 
-    # def savePDF(self, ppt_path):
-    #     try:
-    #         if ppt_path.startswith("/doc"):
-    #             ppt_path = "web" + ppt_path
-	#     if os.path.exists(ppt_path):
-	# 	print "unoconv command path: ", ppt_path
-	# 	print "cwd: ",os.getcwd()
-    #             #subprocess.call(['unoconv ' + ppt_path])
-	# 	os.system('unoconv ' + ppt_path)
-    #             print "ppt converted into pdf and saved successfully"
-    #     except Exception, e:
-    #         print "Error in savePDF:\n", traceback.format_exc()
 
     def checkMongo(self, name, company_id):
         ppt_link = ""
@@ -306,6 +295,7 @@ class PersonProfile(object):
         self.other_details_top += height
         self.add_line(shapes,RGBColor(204,229,250),left,self.other_details_top,width,self.line)
 
+
     def other_detail_data(self,info):
         # import pdb;pdb.set_trace();
         list_dict = []
@@ -328,7 +318,16 @@ class PersonProfile(object):
                     if data : txt = 'Languages : '+ data
                     if languages : txt = 'Languages : '+ ', '.join(languages)
                 if txt : personal_list.append(txt)
-        if hobbies: personal_list.append('Hobbies & Interests : '+ ', '.join(hobbies))
+        txt=''
+        if hobbies:
+            word_count = 0
+            for each in hobbies:
+                if (word_count + len(each)) < 225:
+                    word_count += len(each)
+                    txt += each +', '
+                else : break
+            txt = 'Hobbies & Interests : '+ txt.strip().rstrip(",")
+            personal_list.append(txt)
 
         txt=''
         word_limit = 150
@@ -396,7 +395,7 @@ class PersonProfile(object):
             groups = [item.get('name') for item in interests_dict.get('groups', list()) if item.get('name',"")]
             influencers = [item.get('name') for item in interests_dict.get('influencers', list()) if item.get('name',"")]
             each_limit = 140
-	    text = ""
+            text = ""
             for index, values in enumerate([groups,influencers]):
                 if index == 0 and groups: text = "Groups : "
                 if index == 1 and influencers: text = "Influencers : "
@@ -458,7 +457,7 @@ class PersonProfile(object):
             limit = 5
             word_limit = 300
         else :
-            block_width = width/count;
+            block_width = width/count  if count != 0 else width
             block_height = height - 10
             limit = 10
             word_limit = 600
@@ -648,6 +647,7 @@ class PersonProfile(object):
 
     def createSlide(self,prs):
         other_detail_data_list = list()
+        # import pdb; pdb.set_trace()
         try:
             info = self.profile_data.get('info',dict())
             other_detail_data = self.other_detail_data(info)
@@ -682,9 +682,10 @@ class PersonProfile(object):
         print "call to pppt ===================>>>>>-=-=-=-=-="
         company_id = data.get("company_id", "")
         company = data.get("company", "")
-	link = ""
-	try:
-            link = self.checkMongo(data.get("name",""), company_id)
+        link = ""
+        try:
+            if "name" in data and data["name"]:
+                link = self.checkMongo(data.get("name",""), company_id)
             if not link:
                 print "generating powerpoint ...\n"
                 self.profile_data = data
@@ -694,7 +695,8 @@ class PersonProfile(object):
                 file_path = self.saveFile(prs, data)
                 link = file_path   #if any changes needed in link to be returned -=- do it here
                 print "powerpoint created ... \n", link
-                self.saveMongo(data.get("name",""),company, company_id, link)
+                if link:
+                    self.saveMongo(data.get("name",""),company, company_id, link)
         except Exception, e:
             print "Exception in ppt : ", traceback.format_exc()
         return link

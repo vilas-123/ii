@@ -60,7 +60,7 @@ class OverviewBloombergCrawler():
                     data_sent = dict(company_name = company_name, ticker_list = ticker_list, country_code = "US", type = "company_overview")
                     blmbrg_intermediate_data = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
     
-                    if len(blmbrg_data.keys())>1:
+                    if blmbrg_intermediate_data and len(blmbrg_intermediate_data.keys())>1:
                         overview_json = json.load(open("./overview/overview.json", "r"))
                         blmbrg_data = self.bloombergMerger(overview_json, blmbrg_intermediate_data)
                         
@@ -78,9 +78,8 @@ class OverviewBloombergCrawler():
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
         
         return json.dumps({})
-    
-    
-    def bloombergMerger(self, overview_json, blmbrg_data ):
+
+    def bloombergMerger(self, overview_json, blmbrg_data):
         if blmbrg_data:
             if "overview" not in overview_json:
                 overview_json["overview"] = {}
@@ -90,8 +89,7 @@ class OverviewBloombergCrawler():
             if "source_link" in blmbrg_data:
                 overview_json["source_link"].append(blmbrg_data["source_link"])
         return overview_json
-    
-    
+
+
 if __name__ == '__main__':
     OverviewBloombergCrawler().gm_worker.work()
-    

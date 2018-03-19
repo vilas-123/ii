@@ -12,6 +12,8 @@ from terminaltables import AsciiTable
 from nltk.stem import WordNetLemmatizer
 import gearman,pickle
 from pprint import pprint
+from collections import OrderedDict
+from nltk.tokenize import word_tokenize
 
 class DepTree():
     def __init__(self):
@@ -20,6 +22,7 @@ class DepTree():
         self.nlp = spacy.load('en_md')
         self.gm_worker = gearman.GearmanWorker(['localhost:4730'])
         self.gm_worker.register_task(str("tata_spacy_worker"), self.run)
+        self.gm_worker.register_task(str("tata_spacy_hobby_extract"), self.get_hobbies_list)
         self.generator = [ "ancestors", "children", "conjuncts", "lefts", "rights", "subtree", ]
         self.function = ["check_flag", "is_ancestor", "is_ancestor_of", "nbor", "similarity" ]
         self.spacy_obj = ["vocab"]
@@ -74,6 +77,46 @@ class DepTree():
         print "call returned"
         return json.dumps(data_to_send)
 
+    def get_hobbies_list(self, job, gearman_job):
+        bio_list = json.loads(gearman_job.data)
+        hobbies = [self.extract_hobbies(bio) for bio in bio_list]
+        return json.dumps(hobbies)
+
+    def extract_hobbies(self, bio):
+        bio_pos = self.nlp(unicode(bio))
+        bio_pos = OrderedDict(
+                        (
+                            ''.join([char for char in token.text if char.isalnum()]).lower(),
+                            token.pos_
+                        )
+                        for token in bio_pos
+                    )
+        _bio = word_tokenize(bio)
+        _bio = list(enumerate([word.lower() for word in _bio]))
+
+        indices = [
+                i[0] for i in _bio
+                if (not i[1].isalnum()) or (i[1].lower() in stopwords.words())
+            ]
+
+        phrase_list = []
+        start_ind = 0
+        for ind in indices:
+            phrase = ' '.join([word[1] for word in _bio[start_ind:ind]])
+            if phrase:
+                phrase_list.append(phrase)
+            start_ind = ind + 1
+
+        pos = ['NOUN', 'PROPN']
+
+        hobbies = [
+                    ' '.join(
+                        [word for word in phrase.split() if bio_pos.get(word) in pos]
+                    )
+                    for phrase in phrase_list
+                ]
+        return hobbies
+
     def displayTable(self, table_data):
         try:
             table = AsciiTable(table_data)
@@ -85,31 +128,11 @@ class DepTree():
     def getVariableValue(self, word, heading):
         try:
             value = ""
-            # import pdb; pdb.set_trace()
             value = eval("word." + heading)
         except Exception as e:
             print "\n Error in getVariableValue : ", traceback.format_exc(), e
         return value
 
-    # def get_words(self, doc, sent):
-    #     org_query = sent
-    #     print "query", sent
-    #     parse = dict()
-    #     parse["sent"] = sent
-    #     parse["parse"] = []
-    #
-    #     table_data = [["Word", "Dep", "Head", "Pos", "Pos_t"]]
-    #     for w in doc:
-    #         # print dir(w)
-    #         parse_list = [str(w), str(w.dep_), str(w.head), str(w.tag_), str(w.pos_)]
-    #         table_data.append(parse_list)
-    #
-    #     # table_data, focus_word = self.find_focus_words(table_data, org_query)
-    #     table = AsciiTable(table_data)
-    #     print table.table.decode('utf-8')
-    #     print ("-+- " * 50) + "\n"
-    #     # return focus_word
-    #     return table_data
 
     def get_words(self, doc, sent, table_headings):
         try:

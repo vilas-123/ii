@@ -38,10 +38,10 @@ $.ajax({
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
-//serverUrl = "http://52.163.227.28:8054";
+// serverUrl = "http://35.230.19.148:8054";
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
-var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
+var stats = {status: true, nlpbot: 0, bot: 0 , light: 0};
 var myId = '';
 
 var req = new XMLHttpRequest();
@@ -751,14 +751,14 @@ var BuildHTML = function () {
         for(var sub_row in key) {
              var file_name = key[sub_row].split("/");
             html +=  '<ul><li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
-            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li></ul>';
+            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join(', ')+'</li></ul>';
         }
         //html += '</ul>';
 
 
     }
 
-    html +=  '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
+    html +=  '</div><a class="download_pdf">Download</a><div class="trngle_01"></div><div class="trngle_02"></div>';
   }
 
   $('#PDF_container').html(html);

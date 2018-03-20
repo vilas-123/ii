@@ -417,23 +417,72 @@ function setIct(outer_keys, inner_keys, tab_data, all_flag){
 // }
 
 
+// function createRecentDevelopmentTable(data){
+//     $('.right_sec').show();
+//     var html_div = '';
+//     var keys = Object.keys(data)
+//     keys.sort().reverse()
+
+//     for(var ind in keys){
+//         var rowspan = 0;
+//         var year = keys[ind]
+//     var cnt = 0;
+//         if(data[year] instanceof Object){
+     
+//             if (year == "intent_data_graph") {
+//               if (checkObject(data[year])) {
+//                     convertDataForIntentChart(data[year]);
+//               }
+
+//             } else {
+//               rowspan = data[year].length;
+
+//               html_div += '<tr>';
+//               html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
+//               rowspan += 1;
+//               for ( var i = 0 ; i < data[year].length; i++){
+//               //for ( var i =  data[year].length -1 ; i >= 0; i--){
+//                   if(cnt > 0){
+//                       html_div += '<tr>';
+//                   }
+//                   var str = '';
+//                   if(data[year][i].indexOf("Source") !== -1){
+
+//                       var link = data[year][i].split(/Source\s?:\s?/);            
+//                            str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';           
+//                   } else{
+//                       str = data[year][i];
+//                   }
+//                   var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+//                   html_div += '<td class="v-align " >'+str+str1+'</td>';
+//                   html_div += "</tr>";
+//                   cnt = cnt +1;
+//               }
+//             }
+
+//         }
+//     }
+//     if (html_div) {
+//       //console.log(html_div);
+//       $('#development_table').show();
+//       $('.development-table-div').show();
+//       $('#development_table').html(html_div);
+//     }
+// }
+
+
 function createRecentDevelopmentTable(data){
     $('.right_sec').show();
     var html_div = '';
     var keys = Object.keys(data)
     keys.sort().reverse()
 
-    //console.log("in recent",data);
-
     for(var ind in keys){
         var rowspan = 0;
         var year = keys[ind]
-
     var cnt = 0;
-
         if(data[year] instanceof Object){
-
-            //if(data[row].subSegment.length > 0) {
+     
             if (year == "intent_data_graph") {
               if (checkObject(data[year])) {
                     convertDataForIntentChart(data[year]);
@@ -453,14 +502,8 @@ function createRecentDevelopmentTable(data){
                   var str = '';
                   if(data[year][i].indexOf("Source") !== -1){
 
-                      var link = data[year][i].split(/Source\s?:\s?/);
-
-                      //if(link[1].indexOf("kable") !== -1){
-                           //str = link[0]+'&nbsp;Source:[kable]';
-                      //} else {
-                           str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
-                      //}
-
+                      var link = data[year][i].split(/Source\s?:\s?/);            
+                           str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';           
                   } else{
                       str = data[year][i];
                   }
@@ -479,8 +522,6 @@ function createRecentDevelopmentTable(data){
       $('.development-table-div').show();
       $('#development_table').html(html_div);
     }
-
-
 }
 
 
@@ -731,6 +772,45 @@ function createKeyPeople(keypeople){
     $('.keyPeople_wrapper').html(keypeople);
 }
 
+// function createKeyPeople_new(data){
+//     console.log("++++keyPeoplDate" , data);
+//     $('.right_sec').show();
+//     $('.keyPeople_new').show();
+//     var html = '';
+//     if(checkObject(data)){
+//       console.log("");
+//       html += '<div class="panel-group" id="accordion1"></div><div class="panel panel-default"> \
+//                       <div class="panel-heading">  \                         
+//                         <div class="people_container">\
+//                         <div class="peopleInfo_container">\
+//                           <div class="people_photo"></div>\
+//                           <div class="people_info">\
+//                             <div class="people_name">Lorrence (Larry) Ellison </div>\
+//                             <div class="people_designation">Executive Chairman of the board & chief Technology Officer Finanace</div>\
+//                             <div class="people_location">Newyork, USA</div>\
+//                           </div>\
+//                           <a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a>\
+//                         </div>\
+//                         <div class="people_more_info">\
+//                           <div class="reportingTeam" data-toggle="collapse" data-parent="#accordion1" href="#collapse3"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div>\
+//                           <div class="connect_media">\                            
+//                             <a href="javascript:void(0)" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>\
+//                             <a href="javascript:void(0)" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>\
+//                           </div>\
+//                         </div>\
+//                         <div class="clear"></div> \                       
+//                         </div>\
+//                         </div>\
+// \
+//                         <div id="collapse3" class="panel-collapse collapse">\
+//                             <div class="panel-body">Panel 3</div>\
+//                       </div>\
+//                   </div>';
+//     } 
+//     //return html;
+//     $('.keyPeople_new').html(html);
+// }
+
 function getSelectedIct(name){
   var data = localStorage.getItem('ict');
 
@@ -917,6 +997,7 @@ function setKeyPeople(outer_keys, inner_keys, data){
     if (checkObject(data) && data.key_people_html_response){
       console.log("keyyyyyyyyyy");
         createKeyPeople(data.key_people_html_response);
+        //createKeyPeople_new(data);
     }
 }
 

@@ -39,11 +39,11 @@ input.company_list {
     background: #307CBE;
     border: none;
     display: inline-block;
-    margin: 5px 1px 0px;
+    margin: 8px 1px 0px;
     color: #fff;
-    border-radius: 3px;
+    border-radius: 5px;
     outline:none;
-    font-weight: 700;
+    font-weight: 400;
     white-space: normal;
     text-align: left;
 }
@@ -57,7 +57,7 @@ input.company_list {
 .keyfact-table .table tbody tr td.countryTd:hover {color: #d7e6f4}
 
 input.company_list:hover {background: #6EA3D1;}
-input.company_list:active {outline:none;}
+input.company_list:active , input.company_list:focus {background: #296aa3;outline:none;}
 input.company_list:disabled:hover , input.company_list:disabled {background: #6EA3D1!important;}
 
 .loading{
@@ -436,7 +436,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .bottom .input {
    width: 100%!important;
     border: none;
-    padding-right: 100px!important;
+    padding-right: 40px!important;
     resize: none;
     font-weight: 300;
     -ms-overflow-style: none;
@@ -814,11 +814,14 @@ margin-right:8px;
     text-align: center;
     border-radius: 15px;
     margin: 0 2px;
-    border: 1px solid #999;
+    /*border: 1px solid #999;*/
     color:#337ab7!important;
     font-size: 12px;
 
 }
+.like-btn a:hover , .like-btn1 a:hover{color:#4c91cd!important;}
+.like-btn a:active , .like-btn1 a:active{color:#2d6a9f!important;}
+
 .inner-bot-chat .like-btn a {padding: 3px;}
 .right_sec .like-btn a i {margin-top: 5px;}
 .like-btn a img , .like-btn1 a img {display: inline-block; float: none; margin-top: 2px;}
@@ -850,6 +853,59 @@ margin-right:8px;
 
 
 /* Strategy Section */
+
+/*********keypeople new start************/
+.keyPeople_new {clear:both;}
+.keyPeople_new .panel-heading {background: #D4E4F2;}
+.keyPeople_new .panel-body .panel-heading {background: #fff;}
+.keyPeople_new .peopleInfo_container{width: 100%; clear: both; position: relative;}
+.keyPeople_new .people_photo{width: 60px; height: 60px; border:1px solid #96A0A9; border-radius: 100%; float:left; margin-right: 15px; overflow: hidden;}
+.keyPeople_new .people_photo img {width: 100%;}
+.keyPeople_new .people_info {width: calc(100% - 90px); float:left;}
+.people_designation {font-size: 13px; font-weight: 400;}
+.people_location {font-size: 13px; font-weight: 400;}
+.people_location {padding: 3px 0;}
+.reportingTeam {font-size: 13px; width: 162px; font-weight: 400; padding: 10px 0 10px 0px; float: left; cursor: pointer;}
+.reportingTeam:hover , .reportingTeam:hover span {color: #337ab7;}
+.reportingTeam span {font-weight: 700; color: #666666; font-size: 19px; display: inline-block; line-height: 18px; padding: 0px 0 0 5px; float: right;}
+.connect_media {width: calc(100% - 165px); float: right; padding: 10px 0px;}
+.people_more_info {clear: both;}
+.connect_media a{font-size: 13px; font-weight: 400; padding: 3px 10px; border:1px solid #489CE6; float:right; margin-left: 10px;}
+.connect_media a:hover {background: #fff; text-decoration: none;}
+.teamIcon {width: 30px;
+height: 30px;
+background: #307CBE;
+text-align: center;
+border-radius: 25px;
+float: left;
+margin-right: 10px;
+padding-top: 4px;
+margin-top: -3px;}
+.keyPeople_new .panel-body {background: #D4E4F2; padding-top:0px; padding-bottom:0px;}
+.keyPeople_new .panel .panel {border-color:#D4E4F2; border-top:1px;}
+.newKeypeople_flag {
+width: 23px;
+height: 23px;
+display: block;
+align-items: center;
+text-align: center;
+border: 1px solid #95AABD;
+border-radius: 40px;
+font-size: 12px;
+padding-top: 2px;
+color: #95AABD;
+position: absolute;
+right: 0px;
+top: 0px;}
+
+.keyPeople_new .panel-group .panel + .panel {
+    margin-top: 0px;
+}
+.keyPeople_new .panel {box-shadow: none; border-top:0px; border-color:#fff;}
+/*.keyPeople_new .panel:first-child {border-top:1px;}*/
+.keyPeople_new .panel-group .panel-heading + .panel-collapse > .panel-body, .keyPeople_new .panel-group .panel-heading + .panel-collapse > .list-group {border-color:#D4E4F2;}
+
+/*********keypeople new ends************/
 
 /* Strategy Section */
 
@@ -1020,6 +1076,7 @@ a.tataCommunicationLogo {
  }
 .wrapper .inner {
      height: 72%;
+     height: calc(100% - 133px);
 }
 .bottom {
   width: 100%!important;
@@ -1032,7 +1089,7 @@ a.tataCommunicationLogo {
 }
 .well {background: none; margin: 0px; padding: 0px; border:0px; box-shadow: none;}
 .message-wrapper .text-wrapper {
-  padding: 20px;
+  padding: 10px;
   margin: 0 0px 0 0px;
   box-shadow: 0px 3px 11px 0px rgba(50, 50, 50, 0.4);
   border-radius: 7px;
@@ -1056,13 +1113,14 @@ a.tataCommunicationLogo {
     height: 30px;
     display: block;
     width: 30px;
-    text-align: center;}
+    text-align: center;
+    display: none;}
 .bottom .send img {margin-top: 2px;}
 .bottom .mic {
   position: absolute;
   color: #ffffff;
   bottom: 14px;
-  right: 48px;
+  right: 10px;
   cursor: pointer;
   z-index: 999;
   width: 30px;
@@ -1211,7 +1269,7 @@ background-repeat: no-repeat!important;}
 .circleMic {
     width: 30px;
     height: 30px;
-    background: #F5B7B1;
+    background: #9cc2e3;
     border-radius: 30px;
     position: absolute;
     z-index: 1;
@@ -1272,7 +1330,7 @@ background-repeat: no-repeat!important;}
 .fixed_cartIcon:hover , .fixed_cartIcon:active , .fixed_cartIcon:visited {color: #fff; text-decoration: none;}
 .fixed_cartIcon:hover {/*background-color: #224f77;*/}
 .pdfCartContainer {width: 400px; padding: 10px 0 10px 10px; border-radius: 4px;
-position: fixed;top: 45px; right: 52px; z-index: 999; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.8);
+position: fixed;top: 45px; right: 84px; z-index: 999; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.8);
 z-index: 9999; display: none;}
 .pdfCartContainerInner {height: 100%; overflow: auto;}
 .notification_close {font-size: 18px; font-weight: 700; color:#333; float: right; margin-top: -5px; text-decoration: none; margin-right: 20px;}
@@ -1310,18 +1368,36 @@ z-index: 9999; display: none;}
     -webkit-animation: gb__a .2s;
     animation: gb__a .2s;}
 .pdfContaier  ul {width: 100%; margin: 0px; padding: 0px; list-style-type: none; display: flex;}
-.pdfContaier  ul li {padding: 5px 10px; float: left; border-bottom: 1px solid #E5E9EC; font-size: 12px; color: #08314A;}
+.pdfContaier  ul li {padding: 8px 10px; float: left; border-bottom: 1px solid #E5E9EC; font-size: 15px;
+color: #08314A;
+font-weight: 400;}
 .pdfContaier  ul:hover {background-color: #DAE3EB;}
-.pdfName {width: 60%; text-align: left;}
+.pdfName {width: 60%; text-align: left; font-weight: 400; font-size: 18px;}
 .selectedPageNo {text-align: right; width: 40%;}
 #closePdfContainer {margin-right: 10px;}
 .pdfCartContainerInner {max-height: 200px; overflow: auto;}
-.download_pdf{color: red!important;
+.download_pdf{
+    /*color: red!important;
     font-size: 12px;
     margin-left: 15px;
     font-weight: lighter;
     cursor: pointer;
-    display: inline-block;}
+    display: inline-block;*/
+    font-size: 14px;
+    color: #fff;
+    background: #4791d1;
+    padding: 6px 20px;
+    text-align: center;
+    border-radius: 9px;
+    clear: both;
+    float: right;
+    margin-right: 10px;
+    margin-top: 10px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+.download_pdf:hover {color: #fff; text-decoration: none; background: #70a9db;}  
+.download_pdf:active {color: #fff; text-decoration: none; background: #2e77b8;}  
 
 .fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}
 .pdf_loader {width: 72px;
@@ -1520,8 +1596,8 @@ border-bottom-color: #fff;
 .tooltip-arrow,
 .red-tooltip + .tooltip > .tooltip-inner {background-color: ;}
 .help_row {border-bottom: 1px solid #D6D9DD; font-weight: normal; padding: 20px 0 10px 0;}
-.query  {color: #1F629F; padding-left: 20px; background: url(../../images/bot/bullet.jpg) 2px 7px no-repeat;}
-.query_description {padding-left: 20px; font-size: 13px; color: #515354; background: url(../../images/bot/arrow.png) left 4px no-repeat;}
+.query  {color: #1F629F; padding-left: 20px; background: url(../../images/bot/bullet.png) 2px 7px no-repeat;}
+.query_description {padding-left: 20px; font-size: 13px; color: #515354; /*background: url(../../images/bot/arrow.png) left 4px no-repeat;*/}
 /*.table_fixed_height {max-height: 400px;}*/
 .table_fixed_height table td { font-weight: normal!important; word-break: keep-all; }
 #prdct_btn_out {color:#337ab7;}
@@ -1540,6 +1616,49 @@ border-bottom-color: #fff;
 .renderPdf_container {position:relative; overflow: auto;}
 .renderPdf_container p {font-family: 'Roboto', sans-serif!important; }
 iframe {display: block; width: 100%; height: 100%; border: none;}
+/**************Download doc*******************/
+.document_msg {
+  max-width: 100%;
+  border-radius: 14px;
+  font-weight: 400;
+  border-top-left-radius: 0px;
+  margin-bottom: 4px;
+  clear: both;
+  padding: 10px;
+  padding-right: 10px;
+  position: relative;
+  background: #fff !important;
+  border: 1px solid #DEDEDE;
+  padding-right: 50px !important;
+  overflow: hidden;
+  float: left;
+  margin-top: 10px;
+}
+.docName {
+    margin-right: 10px;
+    color: #49A0F0;
+}
+.downloadDoc {
+    position: absolute;
+    right: 0px;
+    top: 0px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    border-left: 1px solid #DEDEDE;
+    width: 45px;
+    text-align: center;
+}
+.downloadDoc a {
+    display: block;
+    width: 30px;
+    height: 30px;
+    font-size: 23px;
+    display: block;
+    margin: 0 auto;
+    color: #89A3BA;
+    background: url(../../images/bot/download-arrow.png) no-repeat;
+}
 
 /*==========  Mobile First Method  ==========*/
 

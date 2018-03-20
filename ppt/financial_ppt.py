@@ -6,71 +6,18 @@ from pptx.enum.shapes import MSO_SHAPE,PP_PLACEHOLDER
 from pptx.util import Inches,Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_THEME_COLOR
+from ppt.common import Common
 import math
 import json
 import os
 import traceback
+
 class Financial_Ppt(object):
     
-    def __init__(self):
-        
-        self.theme_ppt ='default.pptx'
-        self.title = 'Financial Overview'
-        directory_path = './web/docs/'
-        folder = 'finance'
-        self.directory = directory_path + folder + '/'       
-        # if not os.path.exists(directory) : os.makedirs(directory)
-        # self.save_ppt_path = directory+'/'
-        # print self.title
+    def __init__(self):        
+        self.title = 'Financial Overview'     
+        self.common = Common()
 
-    def text_style(self,text_frame,title) :              
-        
-        p = text_frame.add_paragraph()
-        run = p.add_run()
-        run.text = title.lstrip()
-        font = run.font
-        font.name = self.font_name
-        font.size = Pt(12)
-        p.alignment = PP_ALIGN.JUSTIFY
-        
-    def bullet_style1(self,text_frame,title) :              
-        p = text_frame.paragraphs[0]
-        text_frame.margin_bottom = Inches(0.05)
-        text_frame.margin_top = Inches(0.05)
-        run = p.add_run()
-        run.text = title.lstrip()
-        font = run.font
-        font.size = Pt(14)
-        font.bold = True 
-        font.italic  = False
-        font.underline = False
-        p.alignment = PP_ALIGN.JUSTIFY
-        p.level = 1
-    
-    def bullet_style2(self,text_frame,title) :              
-        p = text_frame.add_paragraph()
-        run = p.add_run()
-        run.text = title.lstrip()
-        font = run.font
-        font.size = Pt(12)
-        font.bold = False 
-        font.italic  = False
-        font.underline = False
-        p.alignment = PP_ALIGN.JUSTIFY
-        p.level = 2
-     
-    def bullet_style3(self,text_frame,title) :              
-        p = text_frame.add_paragraph()
-        run = p.add_run()
-        run.text = title.lstrip()
-        font = run.font
-        font.size = Pt(10)
-        font.bold = False 
-        font.italic  = False
-        font.underline = False
-        p.alignment = PP_ALIGN.JUSTIFY
-        p.level = 3
-                  
     def slide_shapes(self,layout,**kwargs):
         slide_layout = self.prs.slide_layouts[layout]
         slide = self.prs.slides.add_slide(slide_layout)
@@ -113,8 +60,7 @@ class Financial_Ppt(object):
         shapes.title.text = title
         self.prs.save(ppt_name)
 
-    def financial_overview(self, financial_json, ppt_name, data_link):
-        # print "Finance"
+    def financial_overview(self, financial_json, ppt_name, data_link,company_name,slide_append_flag):
         try:
             findata = financial_json
             yearly = findata.get('yearly',{})
@@ -123,6 +69,8 @@ class Financial_Ppt(object):
             insights = insights.get('insights',[])       
             country_pie_dict = findata.get('country_pie_dict',[])
             if yearly or quarterly or insights or country_pie_dict:
+                if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
+                self.prs = Presentation(ppt_name)
                 self.add_title_slide(self.title, ppt_name)
                 
                 if yearly or quarterly :
@@ -288,46 +236,14 @@ class Financial_Ppt(object):
         except Exception as e:
             print "EXCEPTION :::", traceback.format_exc()
         return ppt_name
-    
-    def deleteSlide(self,prs_path, index):   
-        prs = Presentation(prs_path)
-        rId = prs.slides._sldIdLst[index].rId
-        prs.part.drop_rel(rId)
-        del prs.slides._sldIdLst[index]
-        prs.save(prs_path)
-    
-    def slide_shapes_1(self,layout, prs):
-        slide_layout = prs.slide_layouts[layout]
-        slide = prs.slides.add_slide(slide_layout)
-        shapes = slide.shapes
-        return slide , shapes
-    
-    def topic(self,prs_path,company_name, save_ppt_path):
-        prs = Presentation(prs_path)
-        data = company_name
-        # print "Topic called :: ", data
-        slides, shapes= self.slide_shapes_1(0, prs)
-        shapes.title.text = data.title()
-        # print prs_path, data
-        prs.save(save_ppt_path)
-        return save_ppt_path
        
-    def main(self, json_data, function_name,ppt_name,prs_arg,company_id,tcsppt_obj,save_in_other = False):
-        self.save_in_other = save_in_other
+    def main(self, json_data, function_name,ppt_name,prs_arg,company_id,tcsppt_obj,slide_append_flag = True):        
         company_name = json_data["company_name"]
         ppt_data = json_data["data"]
         data_link = json_data["data_link"]
-        save_ppt_path = tcsppt_obj.getPathWithID(self.directory, company_id)
-        if save_in_other:
-            save_ppt_path = './web/docs/All/'
-            save_ppt_path = tcsppt_obj.getPathWithID(save_ppt_path, company_id)
-        else:
-           prs_arg =  self.topic("./ppt/default.pptx",company_name,save_ppt_path + ppt_name + ".pptx")
-        self.prs = Presentation(prs_arg)
-        link = self.financial_overview(ppt_data, save_ppt_path + ppt_name +'.pptx', data_link)
-        if not save_in_other:
-            self.deleteSlide(link, 0)
-            # self.topic(link,company_name)
+        path = "./web/docs/All"
+        path = tcsppt_obj.getPathWithID(path, company_id)
+        link = self.financial_overview(ppt_data, path + ppt_name +'.pptx', data_link,company_name,slide_append_flag)
         return link
 
 if __name__ == '__main__':

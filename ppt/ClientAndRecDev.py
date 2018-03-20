@@ -9,37 +9,17 @@ from pptx.enum.dml import MSO_THEME_COLOR
 import json
 import os
 import collections
+from ppt.common import Common
 
 class CrAndRdPpt(object):
-    def __init__(self):
-         #opens existing ppt    
-        self.path = {
-            "client_relation":"./web/docs/client_relation",
-            "recent_development":"./web/docs/recent_development"
-            }
-        # with open("../web/ui_config.json") as config:
-            # self.config = json.load(config)
-
-        self.font_name = 'Calibri'          
-        self.legend_font_size  = Pt(8)
-        self.lable_font_size  = Pt(8)        
-        self.table_header_font_size  = Pt(10)
+    
+    def __init__(self):  
+        self.font_name = 'Calibri'           
         self.table_text_font_size  = Pt(12)
         self.min_rows = 3
-        self.max_rows = 8
-        
-        self.data={}#self.openFile()[0]
-        self.ttl = 800000
-        self.ttl_all = 900
-        self.pos = {}
-        self.left = 0      
-        self.levels = {}
-        self.level = 0
-        self.availableImages = []
-        self.pageLimit = 3
-        self.logo_path = "logo.png"
+        self.max_rows = 8        
         self.prs = ""
-
+        self.common = Common()
             
     def title_style(self,text_frame,title) :              
         p = text_frame.paragraphs[0]
@@ -69,28 +49,14 @@ class CrAndRdPpt(object):
         font.bold = False 
         font.italic  = False
         font.underline = False
-
-    def text_style(self,text_frame,title) :              
-        
-        p = text_frame.add_paragraph()
-        run = p.add_run()
-        run.text = title.lstrip()
-        font = run.font
-        font.name = self.font_name
-        font.size = Pt(12)
-        p.alignment = PP_ALIGN.JUSTIFY
-        
         
     def slide_shapes(self,layout,**kwargs):
         slide_layout = self.prs.slide_layouts[layout]
         slide = self.prs.slides.add_slide(slide_layout)
         shapes = slide.shapes
-        # slide.shapes.add_picture(self.logo_path, Inches(11), Inches(0.3), Inches(2))
         if layout not in [0,4]:
             txBox = slide.shapes.add_textbox(Inches(1), Inches(7), Inches(10.5), Inches(2))
             tf = txBox.text_frame
-            #tf.text = "This is text inside a textbox"
-            #print dir(tf)
             tf.auto_size=True
             tf.fit_text=True
             tf.word_wrap=True
@@ -117,18 +83,9 @@ class CrAndRdPpt(object):
                 font = run.font
                 font.size = Pt(10)
                 font.bold = False  
-        #print dir(slide.notes_slide._placeholders)
         return slide , shapes
-    
-    def delete_slide(self,i):   
-        rId = self.prs.slides._sldIdLst[i].rId
-        self.prs.part.drop_rel(rId)
-        del self.prs.slides._sldIdLst[i]
-
-
-    
-    def clientRelation(self,overview_json, data_link, ppt_name):
         
+    def clientRelation(self,overview_json, data_link, ppt_name,company_name,slide_append_flag):       
         data = overview_json
         ft2=["annual_revenue_converted", "vpn", "ucc_sip_t", "ethernet", "ill",
                              "ipl_lease", "colo_ind", "idc_hosting", "colo_intl", "international_ip",
@@ -145,6 +102,8 @@ class CrAndRdPpt(object):
             ft1 = [ft2]
         
         if ft1:
+            if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
+            self.prs = Presentation(ppt_name)
             self.add_title_slide("Client Relation",ppt_name)
         
         for d in ft1:
@@ -194,21 +153,9 @@ class CrAndRdPpt(object):
                     table.cell(i, 1).text = value
                     i += 1
             
-            self.prs.save(ppt_name+'.pptx')
-        return ppt_name +'.pptx'
- 
-    def __fillBackgroundColor1__(self, body_shape):
-        body_shape.fill.solid()
-        body_shape.fill.fore_color.rgb = RGBColor(0x3F, 0x2c, 0x36)
-        body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
-        body_shape.fill.fore_color.brightness = 0.85
-
-            
-    def delete_slide(self,i):   
-        rId = self.prs.slides._sldIdLst[i].rId
-        self.prs.part.drop_rel(rId)
-        del self.prs.slides._sldIdLst[i]
-   
+            self.prs.save(ppt_name)
+        return ppt_name
+    
     def chunks(self,l, n):
          # For item i in a range that is a length of l,
          for i in range(0, len(l), n):
@@ -249,26 +196,26 @@ class CrAndRdPpt(object):
                 chunk_list[-1].append([k,each])                                             
         return chunk_list
     
-    def recentDev(self,redevdata, data_link, ppt_name):
-
+    def recentDev(self,redevdata, data_link, ppt_name,company_name,slide_append_flag):        
         intent_data_graph = redevdata.get('intent_data_graph',{})
         if 'intent_data_graph' in redevdata:
             del redevdata['intent_data_graph']        
-        if redevdata or intent_data_graph:
+        if redevdata or intent_data_graph:            
+            if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
+            self.prs = Presentation(ppt_name)
             self.add_title_slide("Recent Developments",ppt_name)
             
         if intent_data_graph:
             try:
                 slides, shapes = self.slide_shapes(11, source = data_link)
                 text_frame = shapes.title.text_frame
-                self.title_style(text_frame,"Recent Developments")            
-                # self.subtitle_style(text_frame,"Weekly Intent Chart")
+                self.title_style(text_frame,"Recent Developments")      
                 
                 chart_data = ChartData()
-                series_list = intent_data_graph.keys()            
+                series_list = intent_data_graph.keys()
                 for index, series in enumerate(series_list):
-                    series_value_list = intent_data_graph.get(series,[])
-                    score = [int(each.get('score','0')) for each in series_value_list]                       
+                    series_value_list = intent_data_graph.get(series,[]) 
+                    score = [0 if each.get('score','0') is None or isinstance(each.get('score','0'), str) else each.get('score','0') for each in series_value_list]
                     if index == 0 :                    
                         week = [each.get('week','') for each in series_value_list]
                         chart_data.categories = set(week)
@@ -319,7 +266,7 @@ class CrAndRdPpt(object):
                 data_labels.font.size = Pt(6)
                 #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
                 data_labels.position = XL_LABEL_POSITION.LEFT  
-                self.prs.save(ppt_name+'.pptx')
+                self.prs.save(ppt_name)
             except Exception as e:
                 print "EXCEPTION :::", traceback.format_exc()
         
@@ -348,7 +295,8 @@ class CrAndRdPpt(object):
                         cell = table.rows[0].cells[i]
                         paragraph = cell.text_frame.paragraphs[0]
                         paragraph.font.size = Pt(12)
-                        table.cell(0, i).text = value
+                        table.cell(0, i).text = value                    
+                    # if dev_data.index(slide_data)==1: import pdb;pdb.set_trace()    
                     for value in slide_data:
                         for c in range (0,2):
                             index = slide_data.index(value)
@@ -358,130 +306,28 @@ class CrAndRdPpt(object):
                             paragraph.font.size = Pt(10)
                             paragraph.alignment = PP_ALIGN.JUSTIFY
                             paragraph.level = 1
-                            if value[c].encode('ascii', 'ignore') != slide_data[index-1][c].encode('ascii', 'ignore') : table.cell(line, c).text = value[c].encode('ascii', 'ignore')                 
-                self.prs.save(ppt_name+'.pptx')
-            
-            # import pdb;pdb.set_trace()
-            # # ++++++++++++++++++++++++++++++year-wise slides
-            # dev_data = collections.OrderedDict(sorted(redevdata.items()))            
-            # for k,v in dev_data.items():
-            #     
-            #     # chunk_list = self.chunks_by_rows(v)
-            #     chunk_list = self.chunklist_by_wordlimit(v)                
-            #     for val in chunk_list[:3]:                                
-            #         slides, shapes = self.slide_shapes(11, source = data_link)
-            #         text_frame = shapes.title.text_frame
-            #         self.title_style(text_frame,"Recent Developments")            
-            #         self.subtitle_style(text_frame,"Yearly Developments")
-            #          
-            #         rows = len (val)+1
-            #         cols = 1                         
-            #         left = Inches(0.5)
-            #         top = Inches(1.5)
-            #         width = Inches(12.5)
-            #         height = Inches(0.5)            
-            #         table = slides.shapes.add_table(rows, cols, left, top, width, height).table            
-            #         table.columns[0].width = Inches(12.5) 
-            #         table.cell(0, 0).text = k
-            #         i=1           
-            #         for value in val:
-            #             table.cell(i, 0).text = str(value.encode("utf-8")).replace('\n','')
-            #             cell = table.rows[i].cells[0]
-            #             paragraph = cell.text_frame.paragraphs[0]
-            #             paragraph.font.size = self.table_text_font_size
-            #             paragraph.font.color.rgb = RGBColor(12, 34, 56)
-            #             paragraph.alignment = PP_ALIGN.LEFT
-            #             i +=1    
-            #     self.prs.save(ppt_name+'.pptx')
-            
-        return ppt_name+'.pptx'
+                            if value[c].encode('ascii', 'ignore') != slide_data[index-1][c].encode('ascii', 'ignore') or index == 0 : table.cell(line, c).text = value[c].encode('ascii', 'ignore')                 
+                self.prs.save(ppt_name)
+   
+        return ppt_name
     
-    def __fillBackgroundColor__(self, body_shape):
-        body_shape.fill.solid()
-        body_shape.fill.fore_color.rgb = RGBColor(0x3F, 0x2c, 0x36)
-        body_shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
-        body_shape.fill.fore_color.brightness = 0.85
-
     def add_title_slide(self,title,ppt_name):        
         slides, shapes = self.slide_shapes(4)
         shapes.title.text = title
-        self.prs.save(ppt_name+'.pptx')    
-        
-    def addslide(self):
-        self.blank_slide_layout = self.prs.slide_layouts[5]
-        self.slide = self.prs.slides.add_slide(self.blank_slide_layout)
-        self.shapes = self.slide.shapes
-        self.shapes.title.text = "{0}".format('Key People')
-        self.shapes.title.size=Pt(15)
-        self.shapes.title.theme_color = MSO_THEME_COLOR.ACCENT_2
-        self.slide.shapes.add_picture(self.logo_path, Inches(11), Inches(0.3), Inches(2))
- 
-        txBox = self.slide.shapes.add_textbox(Inches(1), Inches(7), Inches(10.5), Inches(2))
-        tf = txBox.text_frame
-
-        tf.auto_size=True
-        tf.fit_text=True
-        tf.word_wrap=True
-        p = tf.paragraphs[0]
-        run = p.add_run()
-        run.text = "Analyst POV : " 
-        font = run.font
-        font.name = self.font_name
-        font.size = self.table_header_font_size
-        font.bold = False
-
-    def deleteSlide(self,prs_path, index):   
-        prs = Presentation(prs_path)
-        rId = prs.slides._sldIdLst[index].rId
-        prs.part.drop_rel(rId)
-        del prs.slides._sldIdLst[index]
-        prs.save(prs_path)
-    
-    def slide_shapes_1(self,layout, prs):
-        slide_layout = prs.slide_layouts[layout]
-        slide = prs.slides.add_slide(slide_layout)
-        shapes = slide.shapes
-        return slide , shapes
-    
-    def topic(self,prs_path,company_name, save_ppt_path):
-        prs = Presentation(prs_path)
-        data = company_name
-        # print "Topic called :: ", data
-        slides, shapes= self.slide_shapes_1(0, prs)
-        shapes.title.text = data.title()
-        # print prs_path, data
-        prs.save(save_ppt_path)
-        return save_ppt_path
-        
-    def genrate_ppt(self, data_json, function_name,ppt_name,prs_arg,company_id, tcsppt_obj, save_in_other = False):
-        # print "In client relation ::", prs_arg
-        # self.prs = Presentation(prs_arg)
-        self.save_in_other = save_in_other
-        ppt_data = data_json["data"]
-        
-        if 'intent_data' in ppt_data:
-            del ppt_data['intent_data']
-        # if 'intent_data_graph' in ppt_data:
-        #     del ppt_data['intent_data_graph']
+        self.prs.save(ppt_name)
+                    
+    def genrate_ppt(self, data_json, function_name,ppt_name,prs_arg,company_id, tcsppt_obj,slide_append_flag = True):
+        ppt_data = data_json["data"]        
+        if 'intent_data' in ppt_data : del ppt_data['intent_data']
         company_name = data_json["company_name"]
         data_link = data_json["data_link"]
-        path = self.path[function_name]
+        path = "./web/docs/All"
         path = tcsppt_obj.getPathWithID(path, company_id)
-        if save_in_other:
-            path = "./web/docs/All"
-            path = tcsppt_obj.getPathWithID(path, company_id)
-        else:
-            prs_arg = self.topic("ppt/default.pptx",company_name, path + ppt_name + ".pptx")
-        self.prs = Presentation(prs_arg)
-        # if os.path.isfile(path +ppt_name+'.pptx'):
-        #     os.remove(path +ppt_name+'.pptx')
         if function_name == 'recent_development':
-            link = self.recentDev(ppt_data, data_link, path + ppt_name)
+            link = self.recentDev(ppt_data, data_link, path + ppt_name +'.pptx',company_name,slide_append_flag)
         if function_name == 'client_relation':
-            link = self.clientRelation(ppt_data, data_link, path +ppt_name)
-        if not save_in_other:
-            self.deleteSlide(link, 0)
-
+            link = self.clientRelation(ppt_data, data_link, path +ppt_name+'.pptx',company_name,slide_append_flag)
+        return link
 
 if __name__ == '__main__':
     pass

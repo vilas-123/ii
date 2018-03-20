@@ -10,22 +10,15 @@ from pptx.enum.dml import MSO_THEME_COLOR
 import math
 import json
 import os
+from ppt.common import Common
 
 class Ict_Ppt(object):
     
-    def __init__(self):
-        
-        self.theme_ppt ='default.pptx'
+    def __init__(self):        
         self.title = 'ICT'
-        directory_path = './web/docs/'
-        folder = 'ict'
-        self.directory = directory_path + folder + '/'  
-        # if not os.path.exists(directory) : os.makedirs(directory)
-        # self.save_ppt_path = directory+'/'
-        # print self.title
+        self.common = Common()
 
-    def graph_style(self,text_frame,title) :              
-        
+    def graph_style(self,text_frame,title) :                      
         p = text_frame.paragraphs[0]
         run = p.add_run()
         run.text = str(title).lstrip()
@@ -33,8 +26,7 @@ class Ict_Ppt(object):
         font.size = Pt(10)
         p.alignment = PP_ALIGN.JUSTIFY
 
-    def mid_block_style(self,text_frame,title) :              
-        
+    def mid_block_style(self,text_frame,title) :                      
         p = text_frame.add_paragraph()
         run = p.add_run()
         run.text = str(title).lstrip()
@@ -42,8 +34,7 @@ class Ict_Ppt(object):
         font.size = Pt(10)
         p.alignment = PP_ALIGN.CENTER
         
-    def mid_block_style_bold(self,text_frame,title) :              
-        
+    def mid_block_style_bold(self,text_frame,title) :                      
         p = text_frame.add_paragraph()
         run = p.add_run()
         run.text = str(title).lstrip()
@@ -66,30 +57,6 @@ class Ict_Ppt(object):
         p.alignment = PP_ALIGN.CENTER
         p.level = 1
     
-    def bullet_style2(self,text_frame,title) :              
-        p = text_frame.add_paragraph()
-        run = p.add_run()
-        run.text = str(title).lstrip()
-        font = run.font
-        font.size = Pt(12)
-        font.bold = False 
-        font.italic  = False
-        font.underline = False
-        p.alignment = PP_ALIGN.JUSTIFY
-        p.level = 2
-     
-    def bullet_style3(self,text_frame,title) :              
-        p = text_frame.add_paragraph()
-        run = p.add_run()
-        run.text = str(title).lstrip()
-        font = run.font
-        font.size = Pt(10)
-        font.bold = False 
-        font.italic  = False
-        font.underline = False
-        p.alignment = PP_ALIGN.JUSTIFY
-        p.level = 3
-                  
     def slide_shapes(self,layout,**kwargs):
         slide_layout = self.prs.slide_layouts[layout]
         slide = self.prs.slides.add_slide(slide_layout)
@@ -97,8 +64,6 @@ class Ict_Ppt(object):
         if layout not in [0,4]:
             txBox = slide.shapes.add_textbox(Inches(1), Inches(7), Inches(10.5), Inches(2))
             tf = txBox.text_frame
-            #tf.text = "This is text inside a textbox"
-            #print dir(tf)
             tf.auto_size=True
             tf.fit_text=True
             tf.word_wrap=True
@@ -126,22 +91,17 @@ class Ict_Ppt(object):
                 font.size = Pt(10)
                 font.bold = False      
         return slide , shapes 
-
-    def delete_slide(self,i):   
-        rId = self.prs.slides._sldIdLst[i].rId
-        self.prs.part.drop_rel(rId)
-        del self.prs.slides._sldIdLst[i]
-        
+       
     def add_title_slide(self,title,ppt_name):        
         slides, shapes = self.slide_shapes(4)
         shapes.title.text = title
         self.prs.save(ppt_name)
 
-    def ict(self, ict_json, ppt_name, data_link):
-        #self.delete_slide(0)
-        ict_data = ict_json
-                        
+    def ict(self, ict_json, ppt_name, data_link,company_name,slide_append_flag):
+        ict_data = ict_json                        
         if ict_data.get('byFunction',[]) or ict_data.get('bySegment',{}) or ict_data.get('byChannel',[]):
+            if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
+            self.prs = Presentation(ppt_name)
             self.add_title_slide(self.title,ppt_name) 
             slides, shapes = self.slide_shapes(11, source = data_link)
             text_frame = shapes.title.text_frame
@@ -207,14 +167,7 @@ class Ict_Ppt(object):
                         t1 = k.title()
                         t0 = v.get('value',"")                   
                         if t0 and t1 : myList.append([t0, t1])
-                        # subSegment=v.get('subSegment')
-                        # if subSegment and t0:
-                        #     for item in subSegment:
-                        #         t2 = item['value']
-                        #         t3 = item['name'].title()                        
-                        #         myList.append([t0, t1, t2, t3])
-                        # if k.title()== 'Other':
-                    #print myList
+
                     if myList:    
                         left=Inches(3.0)
                         box = shapes.add_shape(MSO_SHAPE.RECTANGLE, left+width+Inches(1.1), top , width+Inches(0.4), height)
@@ -240,10 +193,7 @@ class Ict_Ppt(object):
                         
                         name = [d[1] for d in unique_mylist ]
                         y = [d[0] for d in unique_mylist ]
-                        
-                        #print name, y
-                        # if y:segment_total=sum(map(float,y))
-                            
+  
                         r=0
                         g=153
                         b=153
@@ -266,8 +216,7 @@ class Ict_Ppt(object):
                                   tf.word_wrap = True
                                   self.graph_style(tf,name[i])
                                                             
-                                  top = top + height - Inches(0.1)
-                              #print list_segment   
+                                  top = top + height - Inches(0.1)  
                             
                 if key == 'byChannel' and data:
                         box = shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top+height+Inches(0.1), Inches(12), Inches(3))
@@ -284,8 +233,6 @@ class Ict_Ppt(object):
                         if data:    
                             name = [d['name'] for d in data if d['name'] != 'Total ICT Expenditure' and d['name'] !="" and d['y'] !=""]
                             y = [d['y'] for d in data if d['name'] != 'Total ICT Expenditure' and d['name'] !="" and d['y'] !=""]          
-                            #print name
-                            #print y
                             total_ict = [d['y'] for d in data if d['name'] == 'Total ICT Expenditure']
                            
                             
@@ -384,47 +331,15 @@ class Ict_Ppt(object):
             #     self.mid_block_style(tf,'Total ICT Budget Split')
             #     self.mid_block_style_bold(tf,'$mn '+str(segment_total))
             self.prs.save(ppt_name)
-        return ppt_name
+        return ppt_name     
     
-    def deleteSlide(self,prs_path, index):   
-        prs = Presentation(prs_path)
-        rId = prs.slides._sldIdLst[index].rId
-        prs.part.drop_rel(rId)
-        del prs.slides._sldIdLst[index]
-        prs.save(prs_path)
-    
-    def slide_shapes_1(self,layout, prs):
-        slide_layout = prs.slide_layouts[layout]
-        slide = prs.slides.add_slide(slide_layout)
-        shapes = slide.shapes
-        return slide , shapes
-    
-    def topic(self,prs_path,company_name, save_ppt_path):
-        prs = Presentation(prs_path)
-        data = company_name
-        # print "Topic called :: ", data
-        slides, shapes= self.slide_shapes_1(0, prs)
-        shapes.title.text = data.title()
-        # print prs_path, data
-        prs.save(save_ppt_path)
-        return save_ppt_path        
-    
-    def main(self,json_data, function_name,ppt_name, prs,company_id,tcsppt_obj, save_in_other = False):
-        self.save_in_other = save_in_other
+    def main(self,json_data, function_name,ppt_name, prs,company_id,tcsppt_obj,slide_append_flag = True):
         company_name = json_data["company_name"]
         ppt_data = json_data["data"]
         data_link = json_data["data_link"]
-        save_ppt_path = tcsppt_obj.getPathWithID(self.directory, company_id)
-        if save_in_other:
-            save_ppt_path = './web/docs/All/'
-            save_ppt_path = tcsppt_obj.getPathWithID(save_ppt_path, company_id)
-        else:
-            prs = self.topic('./ppt/default.pptx', company_name, save_ppt_path + ppt_name + ".pptx")
-        self.prs = Presentation(prs)
-        # print ppt_name
-        link = self.ict(ppt_data, save_ppt_path + ppt_name +'.pptx', data_link)
-        if not save_in_other:
-            self.deleteSlide(link, 0)
+        path = "./web/docs/All"
+        path = tcsppt_obj.getPathWithID(path, company_id)
+        link = self.ict(ppt_data, path + ppt_name +'.pptx', data_link,company_name,slide_append_flag)
         return link
             
 if __name__ == '__main__':

@@ -148,7 +148,25 @@ function getSelectedNews(id){
     return final_list;
 }
 
-
+/*
+* this function shows selcted news data
+* params news id
+* return none
+*/
+function showSelectedCount(){
+  var news_list  = getSelectedNews();
+  if (news_list) {
+      $(".selected_no-of_newslettes").html('Selected News (<b>'+news_list.length+'</b>)');
+      if (news_list.length > 0) {
+        $(".preview_news").show();
+      } else {
+        $(".preview_news").hide();
+      }
+  } else {
+    $(".selected_no-of_newslettes").html();
+    $(".preview_news").hide();
+  }
+}
 
 $(document).ready(function(){
   // $('#example').DataTable();
@@ -161,6 +179,7 @@ $(document).ready(function(){
   if (id) {
     $('.newsletterHeading').text(name);
     $('.newsletterHeading').attr("data-newsletterId", id);
+    showSelectedCount();
   }
 });
   $('#myModal').on('hide.bs.modal', function (e) {
@@ -172,6 +191,14 @@ $(document).ready(function(){
       resetNewsForm();
       localStorage.removeItem("news_list");
   });
+  $('#preview_modal').on('hide.bs.modal', function (e) {
+      // console.log("=============");
+      // resetNewsForm();
+      // localStorage.removeItem("news_list");
+      $('#news_view').modal("show");
+  });
+
+
 var protocol = getProtocol();
 
 var hdn_element = $("#host_port");
@@ -362,6 +389,17 @@ $(document).on('click','.delete', function(e){
     }
 });
 
+$(document).on("click",".preview_news", function(){
+    var news_list = getSelectedNews();
+    if (checkObject(news_list)) {
+      var newsletter_id = $('.newsletterHeading').attr("data-newsletterId");
+      var category =  getSelectedCategory() ? getSelectedCategory() : "";
+      console.log("hererererer");
+      socket.emit("preview_newsletter", {"operation":"preview_newsletter", "newsletter_id":newsletter_id, "category":category, "news_ids":news_list});
+    }
+    // $("#preview_modal").modal("show");
+});
+
 $(document).on('click',".select_news",function(e){
     var id = $(this).attr("data-id");
     // console.log("==========================", id);
@@ -374,18 +412,8 @@ $(document).on('click',".select_news",function(e){
           $(this).addClass("selected");
           setSelectedNews(id);
       }
-      var news_list  = getSelectedNews();
-      if (news_list) {
-          $(".selected_no-of_newslettes").html('Selected News (<b>'+news_list.length+'</b>)');
-          if (news_list.length > 0) {
-            $(".preview_news").show();
-          } else {
-            $(".preview_news").hide();
-          }
-      } else {
-        $(".selected_no-of_newslettes").html();
-        $(".preview_news").hide();
-      }
+      showSelectedCount();
+
     }
 });
 
@@ -421,9 +449,16 @@ $(document).on('click',"#search_chat",function(e){
      createTable(data);
   });
   socket.on("news_list", function(data){
-    // if () {
-    //
-    // }
+    if (checkObject(data.category_list)) {
+      createCategoryList();
+    }
+    if (checkObject(data.news_data)) {
+      var news_data = {"data:":data.news_data, "count": data.count }
+      createNewsList();
+    }
+    if (data.preview_newsletter) {
+        createPreview(data.preview_newsletter);
+    }
   });
   socket.on("send_news_by_id", function(data){
       if (checkObject(data)) {
@@ -520,11 +555,12 @@ $(document).on('click',"#search_chat",function(e){
   * return data object
   */
     function callForNewsList(){
+      $('.loader').hide();
       var search_txt = $("#search_chat_txt_news").val() ? $("#search_chat_txt_news").val() : "";
         var category =  getSelectedCategory() ? getSelectedCategory() : "";
         var newsletter_id = $('.newsletterHeading').attr("data-newsletterId");
         console.log({ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: newsletter_id, 'operation': "news_list", category: category});
-         //socket.emit('get_newslist',{ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: newsletter_id, 'operation': "news_list", category: category});
+         socket.emit('get_newslist',{ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: newsletter_id, 'operation': "news_list", category: category});
     }
 
   /*
@@ -541,7 +577,6 @@ $(document).on('click',"#search_chat",function(e){
             return $.isEmptyObject(object) ? false : true;
           }
       } else {
-
           return false;
       }
     }
@@ -676,6 +711,7 @@ $(document).on('click',"#search_chat",function(e){
     function createNewsList(data){
       var html = "";
       if (checkObject(data)) {
+        $('.loader').hide();
         news_prev_offset = news_offset;
         var html = '';
         var data_length = data.data.length;
@@ -694,7 +730,7 @@ $(document).on('click',"#search_chat",function(e){
 
           html += '<div class="news">';
             html += '<h3  id="heading_'+ data[i].news_id +'">'+data[i].headline+'</h3>';
-            html += '<div class="publishedDate">Date: '+ data[i].news_date +'</div>';
+            html += '<div class="publishedDate">Date: '+ data[i].date +'</div>';
             var image = data[i].company_logo ? data[i].company_logo : default_image;
             html += '<div class="news_img_container"><img src="'+image+'" class="news_img" id="news_img_'+data[i].news_id+'">';
             html += '</div>';
@@ -705,7 +741,7 @@ $(document).on('click',"#search_chat",function(e){
             html += '<div class="news_controls">';
               html += '<ul>';
                 html += '<li><a  class="btn news_edit" title="edit news" id="edit_news_'+data[i].news_id+'" data-id="'+data[i].news_id+'" ><i class="fa fa-edit"></i></a></li>';
-                html += '<li><a  class="btn" title="select news" data-id="'+data[i].news_id+'"><i class="fa fa-check"></i></a></li>';
+                html += '<li><a  class="btn select_news" title="select news" data-id="'+data[i].news_id+'"><i class="fa fa-check"></i></a></li>';
                 html += '</ul>';
             html += '</div>';
           html += '</div>';
@@ -721,7 +757,7 @@ $(document).on('click',"#search_chat",function(e){
     * params data - categorylist
     * return none
     */
-    function createCategorylist(data){
+    function createCategoryList(data){
       var html = "";
       if (checkObject(data)) {
         html += '<ul>';
@@ -736,5 +772,18 @@ $(document).on('click',"#search_chat",function(e){
         }
         html += '</ul>';
         $(".news_category_filter").html(html);
+      }
+    }
+
+    /*
+    * this function creates news preview
+    * params data - categorylist
+    * return none
+    */
+    function createPreview(data){
+      if (data) {
+        $("#news_preview").html(data);
+        $("#news_view").modal("hide");
+        $("#preview_modal").modal("show");
       }
     }

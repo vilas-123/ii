@@ -26,6 +26,19 @@ body {font-size: 14px; font-family: 'Roboto', sans-serif; font-weight: 400; colo
   margin-bottom: 0px;
 }
 
+
+.loader {
+	position: fixed;
+    left: 0px;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    background: url(../../images/45.gif) 50% 50% no-repeat rgb(249,249,249);
+    opacity: 1;
+    display: none;
+}
+
 .switch input {display:none;}
 
 .slider {
@@ -136,7 +149,7 @@ background: #fff;}
     background-position: right center;
     background-repeat: no-repeat;
     background-position-x: 99%;
-  }  
+  }
 .btn {background: #307cbe; color: #fff;}
 .btn:hover {background: #1f507a; color: #fff;}
 .btn:active , .btn:focus {background: #85b6e0; color: #fff; outline:none;}

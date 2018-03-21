@@ -164,6 +164,7 @@
     "nan": "^2.8.0",
     "ncp": "^2.0.0",
     "negotiator": "^0.6.1",
+    "node-async-loop": "^1.2.2",
     "node-gearman": "^0.2.2",
     "notepack.io": "^2.1.2",
     "oauth": "^0.9.15",

@@ -42,7 +42,9 @@ class GeographicalMap():
         colour_list = self.getColour(list_company_countries)
         
         for index,country in enumerate(countries):
-            if country.attributes['iso_a2'] in list_company_countries: 
+            if "ISO_A2" in country.attributes.keys() : tmp_label = 'ISO_A2'
+            else : tmp_label = 'iso_a2'
+            if country.attributes[tmp_label] in list_company_countries: 
                 ax.add_geometries(country.geometry, ccrs.PlateCarree(),
                                   facecolor = self.colour_hex["colours_code"][index],
                                   label = country.attributes['adm0_a3'])

@@ -286,7 +286,7 @@ class ComapanyOverview():
                                 if value[c] != subsidiary_row_list[index-1][c]: table.cell(line, c).text = value[c].encode('utf-8')
                     self.prs.save(ppt_name)
             except Exception as e:
-                print "ERROR in Financial : \n", traceback.format_exc()
+                print "ERROR in Overview : \n", traceback.format_exc()
         else : ppt_name = ''        
         return ppt_name
     

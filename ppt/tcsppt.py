@@ -237,7 +237,6 @@ class GenPPT(object):
 
             link = ""
             for label in ordered_labels:
-                print "current label : ",label
                 tmp_link=""
                 slide_append_flag = True
                 if existing_labels[label]["data"]:

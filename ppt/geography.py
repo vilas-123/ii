@@ -159,7 +159,8 @@ class GeographyDesign():
             
     def geographyMap(self,dict_of_countries,ppt_name, data_link,company_name,slide_append_flag):
         if "source_link" in dict_of_countries:del dict_of_countries["source_link"]
-        slides_data = self.grouped_slide_data(dict_of_countries) 
+        if dict_of_countries : slides_data = self.grouped_slide_data(dict_of_countries)
+        else : slides_data =[]
         if slides_data:
             try :
                 if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)

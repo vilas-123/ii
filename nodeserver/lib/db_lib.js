@@ -97,6 +97,7 @@ module.exports = function(connection) {
 
             function finished() {
                 //db.release();
+
                 callback.apply(this, arguments);
             }
         })
@@ -825,7 +826,7 @@ console.log(sql);
                if(err){
                   return cb && cb(error);
                } else{
-                 if (data && sdata.insertId) {
+                 if (sdata && sdata.insertId) {
                     var nid = sdata.insertId;
                     var sub_sql = 'INSERT INTO notification_userDB (notificationId, userId, send_flag) VALUES ?';
                     var values = [];
@@ -921,26 +922,22 @@ console.log(sql);
         // added for execute queries in transaction rollback all if one fails
         inTransaction(connection, function(db, next) {
           var starttime = moment().utc().unix();
-          var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?)';
+          var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
           var params = [
                 "newsLetterDb",
                 "name",
-                "description",
-                "link",
-                "status",
+                "time",
                 "createdOn",
                 "updatedOn",
                 params_data.name,
-                params_data.description,
-                params_data.link,
-                params_data.status,
+                params_data.time,
                 starttime,
                 starttime
 
           ];
           debug_log("here params ");
             var q = db.query(sql,params,function(err, rows) {
-                debug_log("after query", rows);
+                debug_log("after query", err, rows);
 
                 var values = [];
                 // add users to newsletter
@@ -954,40 +951,38 @@ console.log(sql);
                     var comp_values = [];
                     // add companies to newsletter
                    for (var i = 0; i < params_data.comp_list.length; i++) {
-                          comp_values.push([rows.insertId, params_data.comp_list[i]]);
+                          comp_values.push([rows.insertId, params_data.comp_list[i].id, params_data.comp_list[i].name]);
                    }
-                   var sub_sql = 'INSERT INTO newsLetter_companyDb (newsletterId, companyId) VALUES ?';
+                   var sub_sql = 'INSERT INTO newsLetter_companyDb (newsletterId, companyId, companyName) VALUES ?';
                    db.query(sub_sql, [comp_values]  ,function(err) {
-                       return next(err);
+                       return next(err, rows.insertId);
+
                    });
                 });
 
 
             });
             //debug_log("--------",q);
-          }, function(err) {
+          }, function(err, id) {
 
             debug_log("All done, transaction ended and connection released");
 
+            return cb(err,id);
 
           });
-          return cb(null, null);
       },
       updateNewsletter: function(params_data, cb){
+        console.log("params",params_data);
         // added for execute queries in transaction rollback all if one fails
         inTransaction(connection, function(db, next) {
           var starttime = moment().utc().unix();
-          var sql = 'UPDATE ?? SET ?? = ?, ?? = ?, ?? = ?, ?? = ?, ?? = ? WHERE id = ?';
+          var sql = 'UPDATE ?? SET ?? = ?, ?? = ?, ?? = ? WHERE id = ?';
           var params = [
                 "newsLetterDb",
                 "name",
                 params_data.name,
-                "description",
-                params_data.description,
-                "link",
-                params_data.link,
-                "status",
-                params_data.status,
+                "time",
+                params_data.time,
                 "updatedOn",
                 starttime,
                 params_data.id
@@ -1015,9 +1010,9 @@ console.log(sql);
                            var comp_values = [];
                            // add companies to newsletter
                           for (var i = 0; i < params_data.comp_list.length; i++) {
-                                 comp_values.push([params_data.id, params_data.comp_list[i]]);
+                                 comp_values.push([params_data.id, params_data.comp_list[i].id, params_data.comp_list[i].name]);
                           }
-                          var sub_sql = 'INSERT INTO newsLetter_companyDb (newsletterId, companyId) VALUES ?';
+                          var sub_sql = 'INSERT INTO newsLetter_companyDb (newsletterId, companyId, companyName) VALUES ?';
                           db.query(sub_sql, [comp_values] ,function(err) {
                               return next(err);
                           });
@@ -1031,7 +1026,7 @@ console.log(sql);
           }, function(err) {
 
             debug_log("All done, transaction ended and connection released in update");
-
+              return cb(err, {});
           });
 
       },
@@ -1062,7 +1057,7 @@ console.log(sql);
           }, function(err) {
 
             debug_log("All done, transaction ended and connection released in update");
-
+            return cb(err, {});
           });
 
       },
@@ -1080,7 +1075,15 @@ console.log(sql);
           ];
 
 
-        } else {
+        }  else if (data.id) {
+            var sql = 'SELECT * FROM newsLetterDb WHERE id = ?';
+
+            var params = [
+                  data.id
+            ];
+
+
+          } else {
           var sql = 'SELECT * FROM newsLetterDb ORDER BY id DESC LIMIT ? OFFSET ?';
 
           var params = [
@@ -1111,6 +1114,22 @@ console.log(sql);
         }
 
         getResult(sql, params,1, cb);
+      },
+      getUserForNotification : function(param, cb) {
+        var sql = 'SELECT userDb.firstName as name, userDb.id as value FROM newsLetter_userDb , userDb WHERE newsLetter_userDb.userId = userDb.id AND newsLetter_userDb.newsletterId = ?';
+
+        var params = [
+            param.id
+        ];
+        getResult(sql, params,0, cb);
+      },
+      getCompanyForNotification : function(param, cb) {
+        var sql = 'SELECT companyId as value, companyName as name FROM newsLetter_companyDb  WHERE newsLetter_companyDb.newsletterId = ?';
+
+        var params = [
+            param.id
+        ];
+        getResult(sql, params,0, cb);
       },
     }
 

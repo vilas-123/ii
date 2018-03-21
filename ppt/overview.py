@@ -155,137 +155,139 @@ class ComapanyOverview():
                                     new = [name_0,name_1,child.get("name",'')]
                                     if len([i for i, j in zip(last, new) if i == j]) < 3:subsidiary_row_list.append(new)
                             else : subsidiary_row_list.append([name_0,name_1,""])
-                    else : subsidiary_row_list.append([name_0,"",""])
-            # else : subsidiary_row_list.append(["","",""])
+                    else : subsidiary_row_list.append([name_0,"",""])            
           
-        if subsidiary_row_list or first_topic_dictionary or second_topic_dictionary:            
-            if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
-            self.prs = Presentation(ppt_name)
-            self.add_title_slide("Company Overview", ppt_name)
-            
-        if first_topic_dictionary or second_topic_dictionary:                
-            slides, shapes = self.slide_shapes(11, source_link = data_link)
-            text_frame = shapes.title.text_frame
-            self.title_style(text_frame, "Company Overview")            
-            width_dim1=5.5
-            width_dim2=6.54
-            left_dim = 0.6
-            top_dim = 1.5
-            height_dim = 0.35
-            if not first_topic_dictionary: width_dim2 =12.3
-            if not second_topic_dictionary : width_dim1=12.3
-                
-            if first_topic_dictionary :
-                self.headingDesign(slides,shapes,left_dim,top_dim,width_dim1,height_dim, text = "Overview")
-                for text in first_topic_dictionary:
-                    left = Inches(left_dim)
-                    top = Inches(1.6 + height_dim)
-                    width = Inches(width_dim1)                    
-                    height = Inches(4.5)
-                    if text:
-                        limit = 1200
-                        new_text = self.dynamic_data(str(text.encode("utf-8")),limit)
-                        shape = shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top, width, height)
+        if subsidiary_row_list or first_topic_dictionary or second_topic_dictionary:
+            try :
+                if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
+                self.prs = Presentation(ppt_name)
+                self.add_title_slide("Company Overview", ppt_name)
+                if first_topic_dictionary or second_topic_dictionary:                
+                    slides, shapes = self.slide_shapes(11, source_link = data_link)
+                    text_frame = shapes.title.text_frame
+                    self.title_style(text_frame, "Company Overview")            
+                    width_dim1=5.5
+                    width_dim2=6.54
+                    left_dim = 0.6
+                    top_dim = 1.5
+                    height_dim = 0.35
+                    if not first_topic_dictionary: width_dim2 =12.3
+                    if not second_topic_dictionary : width_dim1=12.3
+                        
+                    if first_topic_dictionary :
+                        self.headingDesign(slides,shapes,left_dim,top_dim,width_dim1,height_dim, text = "Overview")
+                        for text in first_topic_dictionary:
+                            left = Inches(left_dim)
+                            top = Inches(1.6 + height_dim)
+                            width = Inches(width_dim1)                    
+                            height = Inches(4.5)
+                            if text:
+                                limit = 1200
+                                new_text = self.dynamic_data(str(text.encode("utf-8")),limit)
+                                shape = shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top, width, height)
+                                shape.fill.solid()
+                                shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+                                shape.fill.fore_color.brightness = 0.80
+                                txt_box = slides.shapes.add_textbox(left, top , width, height)
+                                shape.line.color.rgb = RGBColor(0, 0, 0)
+                                # prev_height += shape_height
+                                text_frame = txt_box.text_frame
+                                text_frame.text = "\n" + new_text
+                                paragraph = text_frame.paragraphs[0]
+                                paragraph.font.size = Pt(12)
+                                paragraph.font.color.rgb = RGBColor(0, 0, 0)
+                                paragraph.alignment = PP_ALIGN.JUSTIFY
+                                paragraph.font.bold = False
+                                text_frame.word_wrap = True
+                                left = left_dim + width_dim1 + 0.2
+                                break
+                    
+                    if  second_topic_dictionary :
+                        if not first_topic_dictionary:
+                            left = left_dim
+                            top = Inches(1.6 + height_dim)
+                            height = Inches(4.5)
+                        shape = shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left-0.02), top, Inches(width_dim2), height)
                         shape.fill.solid()
                         shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
                         shape.fill.fore_color.brightness = 0.80
-                        txt_box = slides.shapes.add_textbox(left, top , width, height)
                         shape.line.color.rgb = RGBColor(0, 0, 0)
-                        # prev_height += shape_height
-                        text_frame = txt_box.text_frame
-                        text_frame.text = "\n" + new_text
-                        paragraph = text_frame.paragraphs[0]
+                        height = Inches(0.5)
+                        cols = 2
+                        total_rows = len(second_topic_dictionary)+1
+                        table = shapes.add_table(total_rows, cols, Inches(left), Inches(top_dim), Inches(width_dim2-0.04), Inches(0.5)).table
+                        if not first_topic_dictionary:
+                            table.columns[0].width = Inches(5)
+                            table.columns[1].width = Inches(7.25)
+                        else:
+                            table.columns[0].width = Inches(2)
+                            table.columns[1].width = Inches(4.5)
+                        
+                        for j in range(2):
+                            cell = table.rows[0].cells[j]
+                            cell.fill.background()                    
+                        for i , d in  enumerate(second_topic_dictionary):
+                            i +=1
+                            for c in range (0,2):
+                                cell = table.rows[i].cells[c]
+                                paragraph = cell.text_frame.paragraphs[0]
+                                if c == 0 :
+                                    values = str(d.keys()[0]).replace("_"," ").title()
+                                    paragraph.font.size = Pt(13.5)
+                                    paragraph.font.color.rgb = RGBColor(0, 0, 0)
+                                else :
+                                    values = d.values()[0]
+                                    paragraph.font.color.rgb = RGBColor(0, 0, 0)
+                                    paragraph.font.size = Pt(12.5)
+                                    
+                                paragraph.alignment = PP_ALIGN.CENTER
+                                text_frame.word_wrap = True
+                                if isinstance(values, list):table.cell(i, c).text = " ".join(values)
+                                elif isinstance(values, str) or isinstance(values, unicode): table.cell(i, c).text = str(values.encode('utf-8'))
+                                else: table.cell(i, c).text = str(values)
+                                        
+                        self.headingDesign(slides, shapes, left, top_dim, width_dim2, height_dim = 0.35, text = "Key Facts")
+                        
+                    self.putImage(slides, left_dim = 0.9, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style") 
+                    self.putImage(slides, left_dim = 12.5, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style")         
+                    self.prs.save(ppt_name)
+                    
+                if subsidiary_row_list:           
+                    slide_list = self.chunks_by_rows(subsidiary_row_list,15,5)
+                    for subsidiary_row_list in slide_list:
+                        if slide_list.index(subsidiary_row_list) == 2 :break
+                        slides, shapes = self.slide_shapes(11, source_link = data_link)
+                        text_frame = shapes.title.text_frame
+                        self.title_style(text_frame, "Company Overview")
+                        cols = 3
+                        total_rows = len(subsidiary_row_list)+1
+                        left = Inches(0.5)
+                        top = Inches(1.4)
+                        width = Inches(12.5)
+                        height = Inches(0.2)  
+                        table = shapes.add_table(total_rows, cols, left, top, width, height).table    
+                        table.columns[0].width = Inches(4)
+                        table.columns[1].width = Inches(4)
+                        table.columns[2].width = Inches(4.5)
+                        
+                        cell = table.rows[0].cells[0]
+                        paragraph = cell.text_frame.paragraphs[0]
                         paragraph.font.size = Pt(12)
-                        paragraph.font.color.rgb = RGBColor(0, 0, 0)
-                        paragraph.alignment = PP_ALIGN.JUSTIFY
-                        paragraph.font.bold = False
-                        text_frame.word_wrap = True
-                        left = left_dim + width_dim1 + 0.2
-                        break
-            
-            if  second_topic_dictionary :
-                if not first_topic_dictionary:
-                    left = left_dim
-                    top = Inches(1.6 + height_dim)
-                    height = Inches(4.5)
-                shape = shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left-0.02), top, Inches(width_dim2), height)
-                shape.fill.solid()
-                shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
-                shape.fill.fore_color.brightness = 0.80
-                shape.line.color.rgb = RGBColor(0, 0, 0)
-                height = Inches(0.5)
-                cols = 2
-                total_rows = len(second_topic_dictionary)+1
-                table = shapes.add_table(total_rows, cols, Inches(left), Inches(top_dim), Inches(width_dim2-0.04), Inches(0.5)).table
-                if not first_topic_dictionary:
-                    table.columns[0].width = Inches(5)
-                    table.columns[1].width = Inches(7.25)
-                else:
-                    table.columns[0].width = Inches(2)
-                    table.columns[1].width = Inches(4.5)
-                
-                for j in range(2):
-                    cell = table.rows[0].cells[j]
-                    cell.fill.background()                    
-                for i , d in  enumerate(second_topic_dictionary):
-                    i +=1
-                    for c in range (0,2):
-                        cell = table.rows[i].cells[c]
-                        paragraph = cell.text_frame.paragraphs[0]
-                        if c == 0 :
-                            values = str(d.keys()[0]).replace("_"," ").title()
-                            paragraph.font.size = Pt(13.5)
-                            paragraph.font.color.rgb = RGBColor(0, 0, 0)
-                        else :
-                            values = d.values()[0]
-                            paragraph.font.color.rgb = RGBColor(0, 0, 0)
-                            paragraph.font.size = Pt(12.5)
-                            
-                        paragraph.alignment = PP_ALIGN.CENTER
-                        text_frame.word_wrap = True
-                        if isinstance(values, list):table.cell(i, c).text = " ".join(values)
-                        elif isinstance(values, str) or isinstance(values, unicode): table.cell(i, c).text = str(values.encode('utf-8'))
-                        else: table.cell(i, c).text = str(values)
-                                
-                self.headingDesign(slides, shapes, left, top_dim, width_dim2, height_dim = 0.35, text = "Key Facts")
-                
-            self.putImage(slides, left_dim = 0.9, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style") 
-            self.putImage(slides, left_dim = 12.5, top_dim = 1.60 , height_dim = 0.5 , img_path = "ppt/overview_style")         
-        
-        if subsidiary_row_list:
-            # print subsidiary_row_list            
-            slide_list = self.chunks_by_rows(subsidiary_row_list,15,5)
-            for subsidiary_row_list in slide_list:
-                if slide_list.index(subsidiary_row_list) == 2 :break
-                slides, shapes = self.slide_shapes(11, source_link = data_link)
-                text_frame = shapes.title.text_frame
-                self.title_style(text_frame, "Company Overview")
-                cols = 3
-                total_rows = len(subsidiary_row_list)+1
-                left = Inches(0.5)
-                top = Inches(1.4)
-                width = Inches(12.5)
-                height = Inches(0.2)  
-                table = shapes.add_table(total_rows, cols, left, top, width, height).table    
-                table.columns[0].width = Inches(4)
-                table.columns[1].width = Inches(4)
-                table.columns[2].width = Inches(4.5)
-                
-                cell = table.rows[0].cells[0]
-                paragraph = cell.text_frame.paragraphs[0]
-                paragraph.font.size = Pt(12)
-                table.cell(0, 0).text = "SUBSIDIARY"
-                for value in subsidiary_row_list:
-                    for c in range (0,3):
-                        index = subsidiary_row_list.index(value)
-                        line = index +1
-                        cell = table.rows[line].cells[c]
-                        paragraph = cell.text_frame.paragraphs[0]
-                        paragraph.font.size = Pt(10)
-                        paragraph.alignment = PP_ALIGN.JUSTIFY
-                        paragraph.level = 1
-                        if value[c] != subsidiary_row_list[index-1][c]: table.cell(line, c).text = value[c].encode('utf-8')
-        self.prs.save(ppt_name)
+                        table.cell(0, 0).text = "SUBSIDIARY"
+                        for value in subsidiary_row_list:
+                            for c in range (0,3):
+                                index = subsidiary_row_list.index(value)
+                                line = index +1
+                                cell = table.rows[line].cells[c]
+                                paragraph = cell.text_frame.paragraphs[0]
+                                paragraph.font.size = Pt(10)
+                                paragraph.alignment = PP_ALIGN.JUSTIFY
+                                paragraph.level = 1
+                                if value[c] != subsidiary_row_list[index-1][c]: table.cell(line, c).text = value[c].encode('utf-8')
+                    self.prs.save(ppt_name)
+            except Exception as e:
+                print "ERROR in Overview : \n", traceback.format_exc()
+        else : ppt_name = ''        
         return ppt_name
     
     def main(self,json_data, function_name,ppt_name, prs, company_id,tcsppt_obj,slide_append_flag = True):
@@ -298,10 +300,11 @@ class ComapanyOverview():
         return link
     
 if __name__ == '__main__':
-    with open('overview.json') as json_data:
-        overview_data = json.load(json_data)
-        overview_json = json.dumps(overview_data) 
-        print ComapanyOverview().main(overview_json, "overview")
+    ppt_name='overview'
+    # with open('overview.json') as json_data:
+    #     overview_data = json.load(json_data)
+    #     overview_json = json.dumps(overview_data) 
+    #     print ComapanyOverview().main(overview_json, "overview")
     
         
     

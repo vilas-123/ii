@@ -118,37 +118,40 @@ class StrategyPpt():
     def strategyDesign(self, strategy_data, ppt_name, data_link,company_name,slide_append_flag):
         more ="For More Details Click Below Source Link"
         if strategy_data:
-            if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
-            self.prs = Presentation(ppt_name)
-            self.add_title_slide("Strategy",ppt_name)
-            ind = 0
-            for data in strategy_data:
-                ind += 1
-                slides, shapes = self.slide_shapes(11, source = data_link)
-                text_frame = shapes.title.text_frame
-                self.title_style(text_frame,"Strategy")
-                shapes = slides.shapes
-                addNewBox = True
-                if len( data["subtext"]["subtext"]) == 1 : addNewBox = False
-                heading = data["subtext"]["subtext"]
-                if not addNewBox : addNewBox = False
-                heading = data["subtext"]["subtext"]            
-                if not addNewBox:
-                    if len(heading[0]["subtext"]) > 6 : heading[0]["subtext"]= heading[0]["subtext"][0:6]
-                    if ind == len(strategy_data): heading[0]["subtext"].append(more)
-                    self.designRectangleHead(slides, shapes, left_dim = 0.6, top_dim = 3, width_dim = 2.5, height_dim = 1.5, text = heading[0]["heading"], font_size = 18,rgb_line = [210,105,3], rgb_background = [210,105,3])
-                    self.designRectangleText(slides, shapes, left_dim = 3.1, top_dim = 2, width_dim = 10, height_dim = 4, text = heading[0]["subtext"] , font_size = 13, rgb_line = [210, 105, 30], rgb_background = [1, 1, 1], brightness_level = 1)
-    
-                else:
-                    if len(heading[0]["subtext"]) > 4 : heading[0]["subtext"]=heading[0]["subtext"][0:4]
-                    if len(heading[1]["subtext"]) > 4 : heading[1]["subtext"]=heading[1]["subtext"][0:4]
-                    if ind == len(strategy_data): heading[1]["subtext"].append(more)
-                    self.designRectangleHead(slides, shapes, left_dim = 0.6, top_dim = 2, width_dim = 2.5, height_dim = 1.5, text = heading[0]["heading"], font_size = 18,rgb_line = [210,105,3], rgb_background = [210,105,3])
-                    self.designRectangleText(slides, shapes, left_dim = 3.1, top_dim = 1.5, width_dim = 10, height_dim = 2.5, text = heading[0]["subtext"] , font_size = 13, rgb_line = [255, 168, 0], rgb_background = [1, 1, 1], brightness_level = 1)
-                    self.designRectangleHead(slides, shapes, left_dim = 0.6, top_dim = 4.5, width_dim = 2.5, height_dim = 1.5, text = heading[1]["heading"], font_size = 18,rgb_line = [154, 205, 5], rgb_background = [154, 205, 5])
-                    self.designRectangleText(slides, shapes, left_dim = 3.1, top_dim = 4.2, width_dim = 10, height_dim = 2.5, text = heading[1]["subtext"] , font_size = 13, rgb_line = [154, 205, 50], rgb_background = [1, 1, 1], brightness_level = 1)    
-            self.prs.save(ppt_name)
-
+            try :
+                if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
+                self.prs = Presentation(ppt_name)
+                self.add_title_slide("Strategy",ppt_name)
+                ind = 0
+                for data in strategy_data:
+                    ind += 1
+                    slides, shapes = self.slide_shapes(11, source = data_link)
+                    text_frame = shapes.title.text_frame
+                    self.title_style(text_frame,"Strategy")
+                    shapes = slides.shapes
+                    addNewBox = True
+                    if len( data["subtext"]["subtext"]) == 1 : addNewBox = False
+                    heading = data["subtext"]["subtext"]
+                    if not addNewBox : addNewBox = False
+                    heading = data["subtext"]["subtext"]            
+                    if not addNewBox:
+                        if len(heading[0]["subtext"]) > 6 : heading[0]["subtext"]= heading[0]["subtext"][0:6]
+                        if ind == len(strategy_data): heading[0]["subtext"].append(more)
+                        self.designRectangleHead(slides, shapes, left_dim = 0.6, top_dim = 3, width_dim = 2.5, height_dim = 1.5, text = heading[0]["heading"], font_size = 18,rgb_line = [210,105,3], rgb_background = [210,105,3])
+                        self.designRectangleText(slides, shapes, left_dim = 3.1, top_dim = 2, width_dim = 10, height_dim = 4, text = heading[0]["subtext"] , font_size = 13, rgb_line = [210, 105, 30], rgb_background = [1, 1, 1], brightness_level = 1)
+        
+                    else:
+                        if len(heading[0]["subtext"]) > 4 : heading[0]["subtext"]=heading[0]["subtext"][0:4]
+                        if len(heading[1]["subtext"]) > 4 : heading[1]["subtext"]=heading[1]["subtext"][0:4]
+                        if ind == len(strategy_data): heading[1]["subtext"].append(more)
+                        self.designRectangleHead(slides, shapes, left_dim = 0.6, top_dim = 2, width_dim = 2.5, height_dim = 1.5, text = heading[0]["heading"], font_size = 18,rgb_line = [210,105,3], rgb_background = [210,105,3])
+                        self.designRectangleText(slides, shapes, left_dim = 3.1, top_dim = 1.5, width_dim = 10, height_dim = 2.5, text = heading[0]["subtext"] , font_size = 13, rgb_line = [255, 168, 0], rgb_background = [1, 1, 1], brightness_level = 1)
+                        self.designRectangleHead(slides, shapes, left_dim = 0.6, top_dim = 4.5, width_dim = 2.5, height_dim = 1.5, text = heading[1]["heading"], font_size = 18,rgb_line = [154, 205, 5], rgb_background = [154, 205, 5])
+                        self.designRectangleText(slides, shapes, left_dim = 3.1, top_dim = 4.2, width_dim = 10, height_dim = 2.5, text = heading[1]["subtext"] , font_size = 13, rgb_line = [154, 205, 50], rgb_background = [1, 1, 1], brightness_level = 1)    
+                self.prs.save(ppt_name)
+            except Exception:
+                print "ERROR in Strategy : \n",traceback.format_exc()        
+        else : ppt_name = ''
         return ppt_name
     
     def strategyPpt(self,json_data, func_to_call,ppt_name, prs, company_id, tcsppt_obj, slide_append_flag = False):

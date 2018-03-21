@@ -60,19 +60,19 @@ class Financial_Ppt(object):
         shapes.title.text = title
         self.prs.save(ppt_name)
 
-    def financial_overview(self, financial_json, ppt_name, data_link,company_name,slide_append_flag):
-        try:
-            findata = financial_json
-            yearly = findata.get('yearly',{})
-            quarterly = findata.get('quarterly',{})
-            insights = findata.get('insights',{})
-            insights = insights.get('insights',[])       
-            country_pie_dict = findata.get('country_pie_dict',[])
-            if yearly or quarterly or insights or country_pie_dict:
+    def financial_overview(self, financial_json, ppt_name, data_link,company_name,slide_append_flag):        
+        findata = financial_json
+        yearly = findata.get('yearly',{})
+        quarterly = findata.get('quarterly',{})
+        insights = findata.get('insights',{})
+        insights = insights.get('insights',[])       
+        country_pie_dict = findata.get('country_pie_dict',[])
+        if yearly or quarterly or insights or country_pie_dict:
+            try :
                 if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
                 self.prs = Presentation(ppt_name)
                 self.add_title_slide(self.title, ppt_name)
-                
+                        
                 if yearly or quarterly :
                     slides, shapes = self.slide_shapes(11, source = data_link)
                     text_frame = shapes.title.text_frame
@@ -159,6 +159,7 @@ class Financial_Ppt(object):
                             data_labels.font.size = Pt(6)
                             #data_labels.font.color.rgb = RGBColor(0x0A, 0x42, 0x80)
                             data_labels.position = XL_LABEL_POSITION.INSIDE_END        
+                    self.prs.save(ppt_name)
                     
                 if insights or country_pie_dict :                
                     myList=[]
@@ -192,8 +193,7 @@ class Financial_Ppt(object):
                                 paragraph.font.size = Pt(10)
                                 paragraph.alignment = PP_ALIGN.JUSTIFY
                                 paragraph.level = 1
-                                table.cell(line, 0).text = str(insights[line])
-                    
+                                table.cell(line, 0).text = str(insights[line])                
                     if myList:
                         top = Inches(1.4)                        
                         left = Inches(0.5)
@@ -231,10 +231,11 @@ class Financial_Ppt(object):
                         chart.legend.font.size = Pt(11)
                         data_labels.font.size = Pt(11)               
                         data_labels.font.color.rgb = RGBColor(255, 255, 255)
-                        
-            self.prs.save(ppt_name)
-        except Exception as e:
-            print "EXCEPTION :::", traceback.format_exc()
+                    self.prs.save(ppt_name)
+            
+            except Exception as e:
+                print "ERROR in Financial : \n", traceback.format_exc()
+        else : ppt_name = ''        
         return ppt_name
        
     def main(self, json_data, function_name,ppt_name,prs_arg,company_id,tcsppt_obj,slide_append_flag = True):        
@@ -248,7 +249,7 @@ class Financial_Ppt(object):
 
 if __name__ == '__main__':
     ppt_name='finance'   
-    with open('financial.json') as json_data:
-        financial_data = json.load(json_data)
-        financial_json = json.dumps(financial_data) 
-        print Financial_Ppt().main(financial_json, ppt_name)
+    # with open('financial.json') as json_data:
+    #     financial_data = json.load(json_data)
+    #     financial_json = json.dumps(financial_data) 
+    #     print Financial_Ppt().main(financial_json, ppt_name)

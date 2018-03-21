@@ -40,13 +40,16 @@ class GeographicalMap():
         countries = self.plotMap(ax)
         list_company_countries = self.getCountry(dict_of_countries)
         colour_list = self.getColour(list_company_countries)
-        
         for index,country in enumerate(countries):
-            if country.attributes['iso_a2'] in list_company_countries: 
-                ax.add_geometries(country.geometry, ccrs.PlateCarree(),
-                                  facecolor = self.colour_hex["colours_code"][index],
-                                  label = country.attributes['adm0_a3'])
-                ax.text(country.geometry.centroid.bounds[0] - 5,  country.geometry.centroid.bounds[1] ,country.attributes['iso_a3'] , transform=ccrs.Geodetic(),fontsize = 4,
+            if "ISO_A2" in country.attributes.keys() : tmp_label = 'ISO_A2'
+            else : tmp_label = 'iso_a2'
+            if country.attributes[tmp_label] in list_company_countries:
+                if "ADM0_A3" in country.attributes.keys() : tmp_label1 = 'ADM0_A3'
+                else : tmp_label1 = 'adm0_a3'
+                ax.add_geometries(country.geometry, ccrs.PlateCarree(),facecolor = self.colour_hex["colours_code"][index],label = country.attributes[tmp_label1])                
+                if "ISO_A3" in country.attributes.keys() : tmp_label2 = 'ISO_A3'
+                else : tmp_label2 = 'iso_a3'
+                ax.text(country.geometry.centroid.bounds[0] - 5,  country.geometry.centroid.bounds[1] ,country.attributes[tmp_label2] , transform=ccrs.Geodetic(),fontsize = 4,
                 bbox=dict(facecolor='white', alpha=0.2, boxstyle='round'))
             else:
                 ax.add_geometries(country.geometry, ccrs.PlateCarree(),facecolor = '#ffffff')

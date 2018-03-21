@@ -233,15 +233,21 @@ class KeyPeople(object):
             i += 1
   
     def DeptwiseCall(self,ppt_data,ppt_name,data_link,company_name,slide_append_flag):
-        if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
-        self.prs = Presentation(ppt_name)
-        self.add_title_slide("Key People",ppt_name)
-        for dept in [dept for dept in self.dept_map if dept in ppt_data.keys()]:
-            self.prs = Presentation(ppt_name)
-            root_emp = ppt_data[dept]
-            dept_employees = root_emp['children']
-            self.addDeptSlide(self.prs, dept, dept_employees, data_link)
-            self.prs.save(ppt_name)
+        data = [dept for dept in self.dept_map if dept in ppt_data.keys()]
+        if data:
+            try:
+                if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
+                self.prs = Presentation(ppt_name)
+                self.add_title_slide("Key People",ppt_name)
+                for dept in data:
+                    self.prs = Presentation(ppt_name)
+                    root_emp = ppt_data[dept]
+                    dept_employees = root_emp['children']
+                    self.addDeptSlide(self.prs, dept, dept_employees, data_link)
+                    self.prs.save(ppt_name)
+            except Exception:
+                print "ERROR in People : \n",traceback.format_exc()
+        else : ppt_name = ''
         return ppt_name
 
     def run(self, json_data, func_to_call, ppt_name, prs, company_id, tcsppt_obj, slide_append_flag = False):

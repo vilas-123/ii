@@ -85,9 +85,7 @@ class Vendor_Ppt(object):
         p.space_before = 0
         
     def chunks(self,l, n):
-         # For item i in a range that is a length of l,
          for i in range(0, len(l), n):
-             # Create an index range for l of n items:
              yield l[i:i+n]
  
     def chunks_by_rows(self, l,max_rows, min_rows):
@@ -117,43 +115,46 @@ class Vendor_Ppt(object):
                         else : vendor_data_list.append([category,vendor,""])
                 else : vendor_data_list.append([category,"",""])
         if vendor_data_list:
-            if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
-            self.prs = Presentation(ppt_name)
-            self.add_title_slide("Vendor Landscape",ppt_name)          
-            slide_list = self.chunks_by_rows(vendor_data_list,15,5)
-            for vendor_data_list in slide_list:
-                if slide_list.index(vendor_data_list) == 2 :break
-                
-                slides, shapes = self.slide_shapes(11, source = data_link)
-                text_frame = shapes.title.text_frame
-                self.title_style(text_frame, "Vendor Landscape")
-                cols = 3
-                total_rows = len(vendor_data_list)+1
-                left = Inches(0.5)
-                top = Inches(1.4)
-                width = Inches(12.5)
-                height = Inches(0.2)  
-                table = shapes.add_table(total_rows, cols, left, top, width, height).table    
-                table.columns[0].width = Inches(4)
-                table.columns[1].width = Inches(4)
-                table.columns[2].width = Inches(4.5)
-                for i, value in enumerate(["CATEGORY","VENDOR","PRODUCT"]):
-                    cell = table.rows[0].cells[i]
-                    paragraph = cell.text_frame.paragraphs[0]
-                    paragraph.font.size = Pt(12)
-                    table.cell(0, i).text = value
-                for value in vendor_data_list:
-                    for c in range (0,3):
-                        index = vendor_data_list.index(value)
-                        line = index +1
-                        cell = table.rows[line].cells[c]
+            try:
+                if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
+                self.prs = Presentation(ppt_name)
+                self.add_title_slide("Vendor Landscape",ppt_name)          
+                slide_list = self.chunks_by_rows(vendor_data_list,15,5)
+                for vendor_data_list in slide_list:
+                    if slide_list.index(vendor_data_list) == 2 :break
+                    
+                    slides, shapes = self.slide_shapes(11, source = data_link)
+                    text_frame = shapes.title.text_frame
+                    self.title_style(text_frame, "Vendor Landscape")
+                    cols = 3
+                    total_rows = len(vendor_data_list)+1
+                    left = Inches(0.5)
+                    top = Inches(1.4)
+                    width = Inches(12.5)
+                    height = Inches(0.2)  
+                    table = shapes.add_table(total_rows, cols, left, top, width, height).table    
+                    table.columns[0].width = Inches(4)
+                    table.columns[1].width = Inches(4)
+                    table.columns[2].width = Inches(4.5)
+                    for i, value in enumerate(["CATEGORY","VENDOR","PRODUCT"]):
+                        cell = table.rows[0].cells[i]
                         paragraph = cell.text_frame.paragraphs[0]
-                        paragraph.font.size = Pt(10)
-                        paragraph.alignment = PP_ALIGN.JUSTIFY
-                        paragraph.level = 1
-                        if str(value[c]) != vendor_data_list[index-1][c] or index == 0: table.cell(line, c).text = str(value[c])   
-            self.prs.save(ppt_name)
-        
+                        paragraph.font.size = Pt(12)
+                        table.cell(0, i).text = value
+                    for value in vendor_data_list:
+                        for c in range (0,3):
+                            index = vendor_data_list.index(value)
+                            line = index +1
+                            cell = table.rows[line].cells[c]
+                            paragraph = cell.text_frame.paragraphs[0]
+                            paragraph.font.size = Pt(10)
+                            paragraph.alignment = PP_ALIGN.JUSTIFY
+                            paragraph.level = 1
+                            if str(value[c]) != vendor_data_list[index-1][c] or index == 0: table.cell(line, c).text = str(value[c])   
+                self.prs.save(ppt_name)
+            except Exception:
+                print "ERROR in Vendor : \n",traceback.format_exc()
+        else : ppt_name = ''
         return ppt_name
        
     def main(self, json_data, function_name,ppt_name,prs_arg,company_id,tcsppt_obj,slide_append_flag = False):

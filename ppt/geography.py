@@ -159,29 +159,34 @@ class GeographyDesign():
             
     def geographyMap(self,dict_of_countries,ppt_name, data_link,company_name,slide_append_flag):
         if "source_link" in dict_of_countries:del dict_of_countries["source_link"]
-        slides_data = self.grouped_slide_data(dict_of_countries) 
+        if dict_of_countries : slides_data = self.grouped_slide_data(dict_of_countries)
+        else : slides_data =[]
         if slides_data:
-            if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
-            self.prs = Presentation(ppt_name)
-            self.addTitleSlide("Geographical Presence", ppt_name)
-            i=0
-            for each in slides_data :
-                dict_of_countries = each
-                slides, shapes = self.slideShapes(11, source_link = data_link)
-            
-                text_frame = shapes.title.text_frame
-                self.titleStyle(text_frame, "Geographical Presence")
-                shapes = slides.shapes
-                if i > 0:self.addGeographyTable(shapes, dict_of_countries,left_dim = 0.5, top_dim = 1.4, width_dim = 12.4, height_dim = 1.5)               
-                if i==0:
-                    self.addGeographyTable(shapes, dict_of_countries,left_dim = 0.5, top_dim = 2.8, width_dim = 5, height_dim = 1.5)
-                    if ppt_name :
-                        img_path = './'+ ppt_name.split('.')[1]+ '.jpeg'
-                        self.geo_obj.generateMap(dict_of_countries, img_path)
-                        left, top, height  = Inches(5.6),Inches(2.8),Inches(2.9)
-                        if img_path : pic = slides.shapes.add_picture(img_path, left, top, height=height)
-                i += 1
-            self.prs.save(ppt_name)
+            try :
+                if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
+                self.prs = Presentation(ppt_name)
+                self.addTitleSlide("Geographical Presence", ppt_name)
+                i=0
+                for each in slides_data :
+                    dict_of_countries = each
+                    slides, shapes = self.slideShapes(11, source_link = data_link)
+                
+                    text_frame = shapes.title.text_frame
+                    self.titleStyle(text_frame, "Geographical Presence")
+                    shapes = slides.shapes
+                    if i > 0:self.addGeographyTable(shapes, dict_of_countries,left_dim = 0.5, top_dim = 1.4, width_dim = 12.4, height_dim = 1.5)               
+                    if i==0:
+                        self.addGeographyTable(shapes, dict_of_countries,left_dim = 0.5, top_dim = 2.8, width_dim = 5, height_dim = 1.5)
+                        if ppt_name :
+                            img_path = './'+ ppt_name.split('.')[1]+ '.jpeg'
+                            self.geo_obj.generateMap(dict_of_countries, img_path)
+                            left, top, height  = Inches(5.6),Inches(2.8),Inches(2.9)
+                            if img_path : pic = slides.shapes.add_picture(img_path, left, top, height=height)
+                    i += 1
+                self.prs.save(ppt_name)
+            except Exception:
+                print "ERROR in Geography : \n",traceback.format_exc()
+        else : ppt_name = ''
         return ppt_name
        
     def main(self,json_data, func_to_call,ppt_name, prs, company_id, tcsppt_obj, slide_append_flag = False):

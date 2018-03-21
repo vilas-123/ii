@@ -41,9 +41,9 @@ class GenPPT(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.ttl = 88000
         self.functionCall = dict(
-            overview = ComapanyOverview().main,            
-            finance = Financial_Ppt().main,            
-            swot = Swot_Ppt().main,            
+            overview = ComapanyOverview().main,
+            finance = Financial_Ppt().main,
+            swot = Swot_Ppt().main,
             strategy = StrategyPpt().strategyPpt,
             ict = Ict_Ppt().main,
             key_people = KeyPeople().run,
@@ -158,9 +158,10 @@ class GenPPT(object):
                                 ppt_exist_flag = self.checkPptInFolder(company_data, ppt_name)
                             file_path = self.path.lstrip("/") + mod_company_id + "/" + str(ppt_name) + ".pdf"
                             download_file_path = re.sub('pdf$','pptx',file_path)
-                            download_ppt = '<br><a href="' + download_file_path + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + download_file_path + '">' + "Download PPT" + '</a></b>'
+                            # download_ppt = '<br><a href="' + download_file_path + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + download_file_path + '">' + "Download PPT" + '</a></b>'
+                            # response_text = "Please get the Report of <b>" + company_name + "</b> here: <a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a>" + download_ppt
                             response = dict(
-                                                response_text = "Please get the Report of <b>" + company_name + "</b> here: <a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a>" + download_ppt,
+                                                response_text = "<h3 class='documentHeading'>Please get the Report of " + company_name + " here:</h3><div class='document_msg'><a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a><div class='downloadDoc'><a href='" + download_file_path + "'></a></div><div class='clear'></div></div>",
                                                 socket_id = socket_id,
                                                 channel = channel,
                                                 return_flag = "0",
@@ -175,7 +176,7 @@ class GenPPT(object):
                                 socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_path, sId = socket_id))
                                 socketIO.disconnect()
                                 del socketIO
-                            elif channel == "SFB" : 
+                            elif channel == "SFB" :
                                 print "emitting", response
                                 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
                                 if not os.path.exists("web" + ppt_path):

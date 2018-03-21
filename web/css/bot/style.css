@@ -47,6 +47,9 @@ input.company_list {
     white-space: normal;
     text-align: left;
 }
+.sharepoint_link {color: #49A0F0!important;
+    clear: both;
+    display: block;}
 .inner-bot-chat h6 {
     font-size: 15px;
 }
@@ -1396,8 +1399,8 @@ font-weight: 400;}
     font-weight: 400;
     cursor: pointer;
   }
-.download_pdf:hover {color: #fff; text-decoration: none; background: #70a9db;}  
-.download_pdf:active {color: #fff; text-decoration: none; background: #2e77b8;}  
+.download_pdf:hover {color: #fff; text-decoration: none; background: #70a9db;}
+.download_pdf:active {color: #fff; text-decoration: none; background: #2e77b8;}
 
 .fireworksContainer1 , .fireworksContainer2 , .fireworksContainer3 , .fireworksContainer4 {display: none;}
 .pdf_loader {width: 72px;

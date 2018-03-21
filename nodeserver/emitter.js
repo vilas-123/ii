@@ -575,6 +575,10 @@ io.sockets.on("connection", function(socket) {
         }
 
       });
+      socket.on('news_letter_status', function(data){
+          var socket_id = data.socket.id;
+          io_redis.to(socket_id).emit("newsletter_status",data);
+      });
 
 });
 // setInterval(function(){

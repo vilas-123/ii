@@ -50,7 +50,7 @@ class Model(object):
         self.db_query = DBQuery()
         self.gm = Grams()
         print("Model init")
-        self.build_date = "30_oct_2017"
+        self.build_date = "23_mar_2018"
 
 class Helper(object):
     def __init__(self):

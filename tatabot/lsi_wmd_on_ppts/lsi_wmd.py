@@ -51,6 +51,7 @@ class Model(object):
         self.gm = Grams()
         print("Model init")
         self.build_date = "23_mar_2018"
+        self.build_date_prod = "30_oct_2017"
 
 class Helper(object):
     def __init__(self):
@@ -130,17 +131,17 @@ class LsiWmd(Helper, Model):
     def lprod_train(self):
         # import pdb; pdb.set_trace()
         self.all_trained_prod = {}
-        self.products_list = json.load(open("./tatabot/lsi_wmd_on_ppts/products_list_" + self.build_date + ".json"))
+        self.products_list = json.load(open("./tatabot/lsi_wmd_on_ppts/products_list_" + self.build_date_prod + ".json"))
         self.products = [comp_data["products"] for comp_data in self.products_list]
         files_stack = [comp_data["corpus"] for comp_data in self.products_list if os.path.exists("./tatabot/lsi_wmd_on_ppts/" + comp_data["corpus"])]
-        if os.path.exists("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date + ".pkl"):
-            self.all_trained_prod = dill.load(open("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date + ".pkl"))
+        if os.path.exists("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date_prod + ".pkl"):
+            self.all_trained_prod = dill.load(open("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date_prod + ".pkl"))
         else:
             for file_name in files_stack:
                 tmp = self.load_data_set(file_name)
                 if tmp:
                     self.all_trained_prod[file_name] = tmp
-            dill.dump(self.all_trained_prod, open("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date + ".pkl", "w"))
+            dill.dump(self.all_trained_prod, open("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date_prod + ".pkl", "w"))
 
     def load_data_set(self, file_name):
         train_data = {}

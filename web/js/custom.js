@@ -1629,7 +1629,7 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
     var html = '';
     var id = 0;
     var cnt = 0;
-    html = '<h3 class="">'+title+'</h3>';
+    // html = '<h3 class="">'+title+'</h3>';
     html += '<div class="row financial-sec-inner">';
     var keys = Object.keys(data);
     var last = keys[keys.length-1];

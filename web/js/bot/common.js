@@ -772,45 +772,6 @@ function createKeyPeople(keypeople){
     $('.keyPeople_wrapper').html(keypeople);
 }
 
-// function createKeyPeople_new(data){
-//     console.log("++++keyPeoplDate" , data);
-//     $('.right_sec').show();
-//     $('.keyPeople_new').show();
-//     var html = '';
-//     if(checkObject(data)){
-//       console.log("");
-//       html += '<div class="panel-group" id="accordion1"></div><div class="panel panel-default"> \
-//                       <div class="panel-heading">  \                         
-//                         <div class="people_container">\
-//                         <div class="peopleInfo_container">\
-//                           <div class="people_photo"></div>\
-//                           <div class="people_info">\
-//                             <div class="people_name">Lorrence (Larry) Ellison </div>\
-//                             <div class="people_designation">Executive Chairman of the board & chief Technology Officer Finanace</div>\
-//                             <div class="people_location">Newyork, USA</div>\
-//                           </div>\
-//                           <a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a>\
-//                         </div>\
-//                         <div class="people_more_info">\
-//                           <div class="reportingTeam" data-toggle="collapse" data-parent="#accordion1" href="#collapse3"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div>\
-//                           <div class="connect_media">\                            
-//                             <a href="javascript:void(0)" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>\
-//                             <a href="javascript:void(0)" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>\
-//                           </div>\
-//                         </div>\
-//                         <div class="clear"></div> \                       
-//                         </div>\
-//                         </div>\
-// \
-//                         <div id="collapse3" class="panel-collapse collapse">\
-//                             <div class="panel-body">Panel 3</div>\
-//                       </div>\
-//                   </div>';
-//     } 
-//     //return html;
-//     $('.keyPeople_new').html(html);
-// }
-
 function getSelectedIct(name){
   var data = localStorage.getItem('ict');
 

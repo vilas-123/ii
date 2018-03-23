@@ -137,7 +137,7 @@ function clearHtml() {
     }else{
         return text.replace(urlRegex, function(url) {
             if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
-                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
+                return '<a href="' + url.trim() + '" target="_blank" class="sharepoint_link" style="color:blue;">' + 'Go to sharepoint' + '</a>';
             }else if (url.indexOf("get the Report") !== -1) {
                 return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
             }

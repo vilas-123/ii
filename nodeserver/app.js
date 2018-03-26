@@ -1109,7 +1109,13 @@ function getRefershToken(rf_token, cb){
 * returns accessToken, refreshToken
 */
 function saveNews(data){
-  console.log("========================", data);
+  // console.log("========================", data);
+
+  var job = gearman_client.submitJob("tata_analyst_newsletter", data, background = true);
+
+ job.on("error", function(error){
+         console.log(error.message);
+      });
 }
 
 
@@ -1156,7 +1162,7 @@ io.sockets.on("connection", function(socket) {
                               serverPort_redirect = ":"+config.serverport;
                           }
                           var image_path = ui_config.serverProtocol + ui_config.serverip + serverPort_redirect+ "/news_images/"+event.file.name;
-                          var data_to_send = {"operation":"add_edit_news", "newsletter_id":event.file.meta.newsletter_id};
+                          var data_to_send = {"operation":"add_edit_news", "newsletter_id":event.file.meta.newsletter_id, socket_id: socket.id};
                           data_to_send["company_news"] = {
                             "category":event.file.meta.category,
                             "news_id":event.file.meta.id,
@@ -2783,7 +2789,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
               console.log("error in set Newsletter", err);
               io.to(socket.id).emit("status_msg", {"type": "insert", "status": false});
           } else {
-            var data_to_send = {"operation":"create_newsletter","company_ids":company_list,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":ndata};
+            var data_to_send = {"operation":"create_newsletter","company_ids":company_list,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":ndata, socket_id: socket.id};
             saveNews(data_to_send);
             io.to(socket.id).emit("status_msg", {"type": "insert", "status": true});
           }
@@ -2792,7 +2798,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
  });
 
  socket.on("save_news", function(data){
-   var data_to_send = {"operation":data.operation, "newsletter_id":data.newsletter_id};
+   var data_to_send = {"operation":data.operation, "newsletter_id":data.newsletter_id, socket_id: socket.id};
    data_to_send["company_news"] = {
      "category":data.category,
      "news_id":data.id,
@@ -2806,11 +2812,11 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
  });
 
  socket.on("get_newslist", function(data){
-   var data_to_send = {"operation":"fetch_news", "newsletter_id":data.newsletter_id, category : data.category, limit:data.limit, offset:data.offset};
+   var data_to_send = {"operation":"fetch_news", "newsletter_id":data.newsletter_id, category : data.category, limit:data.limit, offset:data.offset, , socket_id: socket.id};
    saveNews(data_to_send);
  });
  socket.on("preview_newsletter", function(data){
-   var data_to_send = {"operation":data.operation, "newsletter_id":data.newsletter_id, category : data.category,news_ids: data.news_ids};
+   var data_to_send = {"operation":data.operation, "newsletter_id":data.newsletter_id, category : data.category,news_ids: data.news_ids, , socket_id: socket.id};
    saveNews(data_to_send);
  });
 

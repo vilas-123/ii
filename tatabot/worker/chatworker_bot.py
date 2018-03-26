@@ -283,7 +283,7 @@ class TataChatClass(object):
             ############# sharepoint/product query check ####################
             # import pdb; pdb.set_trace()
             product_redis_data = self.product_redis_script.reloadStatus(session_id)
-            print json.dumps(product_redis_data,indent=4)
+            # print json.dumps(product_redis_data,indent=4)
             if product_redis_data["exit_product_flow"] and self.checkExitConfirm(user_query):
                 redis_data = self.common_scripts.resetProductContext(redis_data)
                 user_query = redis_data["query_context"]

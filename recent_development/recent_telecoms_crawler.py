@@ -153,7 +153,7 @@ class  Telecoms(object):
                 data_dict["fresh_data"] = True
                 try:
                     news_list = self.getData(company_name)
-                    economictimes_data = self.formatChanger(news_list)
+                    telecomsdata = self.formatChanger(news_list)
                 except Exception as e:
                     print "\n Error in telecoms crawler : ", traceback.format_exc()
                 data_dict["data"] = telecomsdata

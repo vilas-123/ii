@@ -244,7 +244,7 @@ $(document).ready(function () {
     }else{
         console.log("3423423423");
         return text.replace(urlRegex, function(url) {
-        return '<a href="' + url + '" target="_blank" style="color:blue;">' + 'Go to Sharepoint' + '</a>';
+        return '<a href="' + url + '" target="_blank" class="sharepoint_link" style="color:blue;">' + 'Go to Sharepoint' + '</a>';
         });
     }
   }

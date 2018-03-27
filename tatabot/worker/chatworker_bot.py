@@ -427,12 +427,14 @@ class TataChatClass(object):
             redis_data["classifier_label"] = "people"
         if not redis_data["classifier_label"]:
             for topic, keywords in self.pre_classifier_keys.items():
+                keywords.append(topic)
                 if keywords:
                     matched_keyword = re.search(r'(\b'+'|'.join(keywords)+r'\b)', to_check_query)
                     if matched_keyword:
                         matched_keyword = matched_keyword.groups()[0]
                         redis_data["classifier_label"] = topic
                         break
+
         if redis_data["classifier_label"] != "people":
             person_name_list, company_name_dict = self.org_obj.findOrgPrsn(user_query, redis_data)
         elif redis_data["classifier_label"] == "people":

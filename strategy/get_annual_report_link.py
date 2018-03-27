@@ -3,6 +3,7 @@ from datetime import datetime
 from fuzzywuzzy import fuzz
 from common.get_proxy import GetProxyClass
 from strategy.money_control import ScraperMoneyControl
+from strategy import annual_report_crawler
 from pymongo import MongoClient
 import traceback
 import requests
@@ -61,7 +62,9 @@ class GetLink(object):
             company = " ".join(company.split()[0:3])
         else:
             company = company
+        ###########################
 
+        ###########################
         key_word_to_hit  = [ company + " Annual Report " + str(current_year) + " pdf",  company + " Annual Report " + str(last_year) + " pdf", company_url + " Annual Report " + str(current_year)+" pdf"]
         try:
             company_url = ""
@@ -206,39 +209,9 @@ class GetLink(object):
 
         print "\n\n score dict :: ",score_dict
         print "\n\n", most_suitable_links, "\n\n"
-            # if any(map(lambda x: x in self.cleaner(key_link), self.key_list_all_check)) or (re.search(r"annual ?\d+ ?report", self.cleaner(key_link))):
-            #     new_dict[key_link] = value_details
-            # if any(map(lambda x: x in company.split(), self.cleaner(key_link))):
-            #     new_dict[key_link] = value_details
 
-        # if len(new_dict.keys()) <= 1:
-        #     for key_link , value_details in link_dict.items():
-        #         if any(map(lambda x: x in self.cleaner(key_link), self.key_list_all_check)) or :
-        #             if not any(map(lambda x:x in self.cleaner(key_link), self.remove_words)):
-        #                 new_dict[key_link] = value_details
-
-        # if not new_dict:
-        #     for key_link, value_details in link_dict.items():
-        #         if any(map(lambda x: " " + x + " " in " " + self.cleaner(value_details["key_title"]) + " ", self.key_list_all_check)):
-        #             if not any(map(lambda x: " " + x + " "  in " " + self.cleaner(value_details["key_title"]) + " ", self.remove_words)):
-        #                 new_dict[key_link] = value_details
         final_dict = {}
-        # print "\n","*"*20,"\n",new_dict
-        # if new_dict:
-        #     current_year = str(datetime.now().year)
-        #     last_year = str(datetime.now().year - 1)
-        #     pattern1 = [ last_year + " " + current_year, last_year + " " + current_year[2:], last_year[2:] + " " + current_year[2:]]
-        #     for key in new_dict:
-        #         cleaned_key = " " + self.cleaner(key) + " "
-        #         if " " + current_year + " " in cleaned_key or current_year[2:] in " " + cleaned_key + " ":
-        #             final_dict[key] = new_dict[key]
-        #     if not final_dict:
-        #         for key in new_dict:
-        #             cleaned_key = " " + self.cleaner(key) + " "
-        #             if " " + last_year + " "in cleaned_key or last_year[2:] in " " + cleaned_key + " ":
-        #                 final_dict[key] = new_dict[key]
-        #
-        # if new_dict:
+
         for each in most_suitable_links:
             final_dict[each] = new_dict[each]
         #
@@ -347,6 +320,55 @@ class GetLink(object):
         except Exception as e:
             print "Exception occured",e
 
+    def downloadAnnualPdf(self, received_dict, company_url, company_name, filepath, company_id):
+        valid_flag = False
+        year_found = False
+        report_found = False
+        try:
+            if not os.path.exists("companyPdfs"):
+                os.mkdir("companyPdfs")
+            if not os.path.exists("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"):
+                os.mkdir("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/")
+            # link = links.keys()
+            download_flag = False
+            download_failed_retry = False
+            path = ""
+            try:
+                report = requests.get(str(received_dict["pdf"]), stream=True, proxies = self.proxy_dict)
+            except Exception as e:
+                print e
+                download_failed_retry = True
+            print "link---->   ", received_dict["pdf"], "\n status code: ", report.status_code
+            if report.status_code == 200:
+                path = "companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf"
+                try:
+                    with open("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf", 'wb') as fr:
+                        fr.write(report.content)
+                except Exception as e:
+                    print e
+                    download_failed_retry = True
+                download_flag = True
+                download_failed_retry = False
+                link = received_dict["pdf"]
+                # save link in mongo
+                print "downloaded...!!!"
+                valid_flag, year_found, report_found  = self.validateAnnualReport(company_name, company_url, company_id)
+                if valid_flag:
+                    self.storePdfLinks(filepath, link, company_id, valid_flag)
+                else:
+                    print "Entering second validation check"
+                    valid_flag = self.validationSecondCheck(company_name, company_id, year_found, report_found)
+                    if valid_flag:
+                        pass
+                    else:
+                        subprocess.call(['rm', '-r' , path])
+                    print "annual report deleted for ",company_name,"due to false validity"
+
+            print("Completed.......................!!")
+        except Exception as e:
+            print "\nError in downloading pdf\n", traceback.format_exc(), e
+        return download_flag, link, path
+
     def downloadPdf(self, links, company_name, filepath, link, company_url, company_id):
         valid_flag = False
         year_found = False
@@ -405,11 +427,11 @@ class GetLink(object):
 
     def main(self , gearman_worker, gearmanjob):
         data = json.loads(gearmanjob.data)
-        company = data["company_name"]
-        stripped_comp_name = data["stripped_name"]
-        company_url = data["company_url"]
-        company_id = data["id"]
-        company_stripped_url = data["stripped_url"]
+        company = data.get("company_name","")
+        stripped_comp_name = data.get("stripped_name","")
+        company_url = data.get("company_url","")
+        company_id = data.get("id","")
+        company_stripped_url = data.get("stripped_url","")
         link = ""
         update_flag = False
         download_flag = False
@@ -417,7 +439,6 @@ class GetLink(object):
         filepath = "companyPdfs/" + company_id + "_" + "_".join(company.split()) +"/"+ "_".join(company.split())+ "_annualreport.pdf"
         pdf_path = ""
         if os.path.exists(filepath):
-        # if os.path.exists("companyPdfs/" +company + "_annualreport.pdf"):
             download_flag = True
             link, pdf_path, update_flag = self.getPdfLinks(filepath)
         if not os.path.exists("companyPdfs/" + company_id + "_" + "_".join(company.split()) +"/"):
@@ -433,42 +454,32 @@ class GetLink(object):
                 self.source_db["annual_report_links"].update({"link":link},{"$set":{"company_id":company_id, "validity":valid_flag}})
 
         if not link or recrawl_flag:
-            link_data_dict = self.getData(company ,stripped_comp_name, company_url , company_stripped_url)
             tempr_dict = {}
-            try:
-                # if company_url:
-                #     stripped_url = self.cleanStrippedUrl(company_stripped_url)
-                #     for url, details in link_data_dict.items():
-                #         print url,"\n", details, "\n"
-                #         # check_url = url.split("/")[0]
-                #         # if company_stripped_url and " " + self.cleaner(stripped_url) + " " in " " + self.cleaner(check_url) + " ":
-                #         tempr_dict[url] = details
-                #         print "second time ::  ",url
-                #     print "\n\n\nBefore Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
-                #     tempr_dict = self.keyWordChecker(tempr_dict, company)
-                # elif not company_url:
-                #     print "inside name checker"
-                #     # tempr_dict = link_data_dict
-                #     tempr_dict = self.keyWordChecker(link_data_dict, company)
-                tempr_dict = self.keyWordChecker(link_data_dict, company)
+            received_dict = {}
+            received_dict = annual_report_crawler.getCompanyName(stripped_comp_name)
+            if received_dict:
+                download_flag, link, pdf_path = self.downloadAnnualPdf(received_dict, company_url,company, filepath, company_id)
 
-                    # tempr_dict = self.intitialFilterLinks(link_data_dict, company)
+            if not download_flag:
+                link_data_dict = self.getData(company ,stripped_comp_name, company_url , company_stripped_url)
 
-                if len(tempr_dict) > 1:
-                    t_dict = {each: tempr_dict[each] for each in tempr_dict if " " + company + " " in " " + self.cleaner(each) + " "  or " " + stripped_comp_name + " " in " " + self.cleaner(each) + " " }
-                    if t_dict:
-                        tempr_dict = t_dict
-                print "\n\n\nAfter Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
-                if not tempr_dict:
-                    annual_report_url = self.money_control_obj.anualReportData(stripped_comp_name)
-                    print "company_url", annual_report_url
-                    if annual_report_url:
-                        tempr_dict[annual_report_url] = {"snippet" : "", "key_title" : ""}
-            except Exception as e:
-                print "Error: ", e, traceback.format_exc()
+                try:
+                    tempr_dict = self.keyWordChecker(link_data_dict, company)
+                    if len(tempr_dict) > 1:
+                        t_dict = {each: tempr_dict[each] for each in tempr_dict if " " + company + " " in " " + self.cleaner(each) + " "  or " " + stripped_comp_name + " " in " " + self.cleaner(each) + " " }
+                        if t_dict:
+                            tempr_dict = t_dict
+                    print "\n\n\nAfter Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
+                    if not tempr_dict:
+                        annual_report_url = self.money_control_obj.anualReportData(stripped_comp_name)
+                        print "company_url", annual_report_url
+                        if annual_report_url:
+                            tempr_dict[annual_report_url] = {"snippet" : "", "key_title" : ""}
+                except Exception as e:
+                    print "Error: ", e, traceback.format_exc()
 
-            if tempr_dict:
-                download_flag, link, pdf_path = self.downloadPdf(tempr_dict, company, filepath, link, company_url, company_id)
+                if tempr_dict:
+                    download_flag, link, pdf_path = self.downloadPdf(tempr_dict, company, filepath, link, company_url, company_id)
 
         return json.dumps({"download_flag": download_flag, "link" : link, "pdf_path" : pdf_path})
 

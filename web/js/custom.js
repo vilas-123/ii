@@ -293,6 +293,45 @@ function createHeatMapList(data, div){
   }
 }
 
+// $(document).on('click', '.plusAccordian', function(){
+//   var row = $(this).attr('data-attr');
+
+//   if(data){
+//     if(checkObject(data.data.shared_assets)){
+//       var data2 = data.data.shared_assets[row];
+//       html += '<ol>';
+//       for(var row2 in data2){
+//        html += '<li><a href="'+data2[row2]+'" target="_blank">'+row2+'</a></li>';
+//       }
+//       html += '</ol>';
+//     }
+//   }
+//   $('#sharedAssets_products').html(html);
+// })
+
+function createSharedAssets(data, div){
+  var html = '';
+  if(data){
+    if(checkObject(data.data.shared_assets)){
+      var data2 = data.data.shared_assets;
+      $(div+'.container_loader').hide();
+      html += '<ol class="orderedList">';
+      for(var row in data2){                         
+          console.log("data2[row]", data2[row]);
+          if(checkObject(data2[row])){
+            var plusBtn = '<a href="javascript:void(0)" class="plusAccordian" data-attr="'+row+'" data-toggle="modal" data-target="#sharedAssetsModal">+</a>';
+          }          
+          html += '<li>'+row+plusBtn+'</li>';
+        }
+         html += '</ol>'
+
+      }else{
+     html = '<div class="dataNotFound">No data Found</div>';
+    }
+  }
+  $(div).html(html);  
+}
+
 
 
 
@@ -346,7 +385,7 @@ $(document).ready(function() {
 //       "shared_assets": {
 //         "category1":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
 //         "category2":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
-//         "category3":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"}
+//         "category3":{}
 //       },
 //       "client_sites": 243,
 //       "revenue_dist": {
@@ -375,37 +414,44 @@ $(document).ready(function() {
 //   // ]
 // }
 
-// // $(document).on('click', '.plusAccordian', function(){
-// //   var row = $(this).attr('data-attr');
 
-// //   if(data){
-// //     if(checkObject(data.data.shared_assets)){
-// //       var data2 = data.data.shared_assets[row];
-// //       html += '<ol>';
-// //       for(var row2 in data2){
-// //        html += '<li><a href="'+data2[row2]+'" target="_blank">'+row2+'</a></li>';
-// //       }
-// //       html += '</ol>';
-// //     }
-// //   }
-// //   $('#sharedAssets_products').html(html);
-// // })
-
-// function createSharedAssets(data, div){
+// function createHeatKeyPeople(data, div){
 //   var html = '';
 //   if(data){
-//     if(checkObject(data.data.shared_assets)){
-//       var data2 = data.data.shared_assets;
+//     if(checkObject(data.data.key_people)){
+//       var data2 = data.data.key_people;
 //       $(div+'.container_loader').hide();
-//       html += '<ol class="orderedList">';
-//       for(var row in data2){                
-//           //html += '<li>'+row+'<br/><a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a></li>';
-//           if(checkObject(data2[row])){
-//             var plusBtn = '<a href="javascript:void(0)" class="plusAccordian" data-attr="'+row+'" data-toggle="modal" data-target="#sharedAssetsModal">+</a>';
-//           }          
-//           html += '<li>'+row+plusBtn+'</li>';
-//         }
-//          html += '</ol>'
+//       // html += '<ol class="orderedList">';
+//       // for(var row in data2){                
+//       //     console.log("data2[row]", data2[row]);
+//       //     if(checkObject(data2[row])){
+//       //       var plusBtn = '<a href="javascript:void(0)" class="plusAccordian" data-attr="'+row+'" data-toggle="modal" data-target="#sharedAssetsModal">+</a>';
+//       //     }          
+//       //     html += '<li>'+row+plusBtn+'</li>';
+//       //   }
+//       //    html += '</ol>'
+
+//       for(var row in data2){   
+
+//       html += '<div class="news">';
+//       if(data2[row].profileImg){
+//         html += '<div class="newsImg"><img src="images/news_dummy.jpg"/></div>';
+//       }
+//       if(data2[row].name){}
+//       if(data2[row].designation){}
+//       if(data2[row].department){}
+
+                      
+//       //                 <div class="news_short_description">
+//       //                   <h5>Lorem Ipsum is simply dummy text</h5>
+//       //                   <div class="news_date">20 September, 2018</div>
+//       //                   <div class="news_details">
+//       //                     Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, <br/>
+//       //                     <a href="javascript:void(0)" style="font-weight:500;">View More</a>
+//       //                   </div>
+//       //                 </div>';
+//       // html += '<div class="clear"></div></div>';
+//     }
 
 //       }else{
 //      html = '<div class="dataNotFound">No data Found</div>';
@@ -416,8 +462,8 @@ $(document).ready(function() {
 
 
 
-
-// createSharedAssets(heat_data, '#sharedAssets')
+// createHeatKeyPeople(heat_data, '.news_list');
+// createSharedAssets(heat_data, '#sharedAssets');
 // createHeatMapList(heat_data, '#ICP');
 // current_intent(heat_data, '#currentaIntent')
 // heatMap_companyInfo(heat_data);
@@ -902,39 +948,49 @@ $(document).on('click','.like-btn1 a',function(e){
             $('#helpBlock2').hide();
             $('.form-group').removeClass('has-error');
             var company =  $('#search_bar').attr('data-com_name');
+            var companyId =  $('#search_bar').attr('data-com_id');
             var sec =  $('#feedback_text').attr('data-sec');
             var line = $('#feedback_text').attr('data-line');
             var key = $('#feedback_text').attr('data-key');
             var type = $('#feedback_text').attr('data-type');
             var data = {};
             if(sec){
-                var choice = $('#feedback_text').attr('data-choice');
-                // data["company_name"] = company;
+                var choice = $('#feedback_text').attr('data-choice');              
                 var sec_con = sec.trim().replace(' ','_');
                 var  list = ["company_overview","swot", "ict", "financial_overview", "strategy", "key_people", "recent_development", "geographical_presence", "vendor", "research"];
-                // this is used for new feedback changes
                 if (list.indexOf(sec_con) !== -1) {
-
-
-
-
-                     
 
 
                       if(sec_con == 'recent_development'){
                         console.log("inside recent development");
-                        var dataToSend =[];
-                          dataToSend["feedback_text"] = feedback_val;
-                          dataToSend["feedback_text"] = feedback_val;
+                        var newData = {};
+                        newData["downvote"]= 0;
+                        newData["id"]=key;
+                        newData["net_result"]='';
+                        if(choice !="0"){
+                            newData["sentiment"] = choice;
+                          }else{
+                            newData["sentiment"] = -1;
+                          }
+                        newData["source_link"]='';
+                        newData["source_name"]='';
+                        newData["tab_name"]='recent_development'; 
+                        newData["upvote"]= 0;                     
+
+                        var dataToSend = {};
+                          dataToSend["company_name"] = company;
+                          dataToSend["company_id"] = companyId;
+                          dataToSend["feedback_text"] = feedback_val; 
+                          dataToSend["recent_development"] = {"data":newData};                                                     
                           dataToSend["source"] = source;
                           dataToSend["key_points"] = key_points;
-                          dataToSend["news_id"] = key;
+                          //dataToSend["news_id"] = key;
 
-                          if(choice !="0"){
-                            dataToSend["sentiment"] = choice;
-                          }else{
-                            dataToSend["sentiment"] = -1;
-                          }
+                          // if(choice !="0"){
+                          //   dataToSend["sentiment"] = choice;
+                          // }else{
+                          //   dataToSend["sentiment"] = -1;
+                          // }
                           
                           data["data"] = dataToSend;
                           // console.log("dataToSend", dataToSend);
@@ -1834,7 +1890,7 @@ function createICTtable(data)
 function createRecentDevelopmentTable(data){
 var html = '';
   if (checkObject(data.intent_data.intent_data)) {
-    html += '<tr><td class="v-align grey-bg" rowspan="1">Intent Data</td><td class="v-align ">'+data.intent_data.intent_data+'<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="intent_data_1"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development" data-key="intent_data_1"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></td></tr>'               
+    html += '<tr><td class="v-align grey-bg" rowspan="1">Intent Data</td><td class="v-align ">'+data.intent_data.intent_data+'</td></tr>'               
   }
   console.log('intent_html', html);
 

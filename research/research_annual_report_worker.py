@@ -22,7 +22,7 @@ class ShareHolderExtractor(object):
         self.worker.register_task("research_annual_report_crawler", self.find_shareholder)
         self.dump_pdf = DumpAnnualReport()
         self.rhobj = ReadHTML()
-        self.output_path = "companyPdfs/htmls"
+        self.output_path = "companyPdfs/"
 
     def makeEachTabData(self, data, key_name, tab_data, input_path, tab_name):
         copied_data = deepcopy(data)
@@ -82,11 +82,12 @@ class ShareHolderExtractor(object):
                 # input_path = "companyPdfs/jsw steel ltd_annualreport.pdf"
                 input_path, link =  self.getAnnualReportPath(data)
                 if input_path and link:
-                    if not os.path.exists(self.output_path):
-                        os.mkdir(self.output_path)
+                    html_path = self.output_path+input_path.split("/")[-2:-1][0]+"/"
+                    if not os.path.exists(html_path):
+                        os.mkdir(html_path)
 
 
-                    output_name = self.dump_pdf.extract_pdf(input_path, self.output_path)
+                    output_name = self.dump_pdf.extract_pdf(input_path, html_path)
 
                     ####calls tech abs, seperate worker, emit
                     # self.gm_client.submit_job('get_tech', json.dumps({"path" : output_name, "sId" : data.get("sId", ""), "company_dict": data.get("company_dict", {}) }), background=True)

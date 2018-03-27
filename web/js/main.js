@@ -21,6 +21,7 @@ console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
 // serverUrl = "http://35.230.19.148:8054";
+    // serverUrl = "http://35.230.19.148:8054";
 
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
@@ -820,8 +821,8 @@ function enableTabs(tab,sec, flag)
 
 
     $('#'+tab+' a').attr('data-toggle','tab');
-
-    if($('#'+tab).siblings(':not(.active)').length === 11 && flag){
+console.log("tabLength",$('#'+tab).siblings(':not(.active)').length);
+    if($('#'+tab).siblings(':not(.active)').length === 12 && flag){
           console.log("first tab",tab);
           $('#'+tab+' a').click();
       }
@@ -1438,39 +1439,39 @@ function finance(data){
         $('#finance-table-div').html("");
     }
     if(data.yearly && !$.isEmptyObject(data.yearly)){
-        // if(data.quarterly && !$.isEmptyObject(data.quarterly)){
-        //     div_class = "col-lg-6 col-md-6 col-sm-6";
-        // } else {
-        //     div_class = "col-lg-12 col-md-12 col-sm-12";
-        // }
+        if(data.quarterly && !$.isEmptyObject(data.quarterly)){
+            div_class = "col-lg-6 col-md-6 col-sm-6";
+        } else {
+            div_class = "col-lg-12 col-md-12 col-sm-12";
+        }
 
-        if(!data.quarterly || $.isEmptyObject(data.quarterly)){
-          $('.quartrly_report').hide();
-          $('.annu_report').addClass('selected');
-          $('#anual_financial').show();
-        } 
+        // if(!data.quarterly || $.isEmptyObject(data.quarterly)){
+        //   $('.quartrly_report').hide();
+        //   $('.annu_report').addClass('selected');
+        //   $('#anual_financial').show();
+        // } 
 
 
-        div_class = "col-lg-12 col-md-12 col-sm-12";
+        // div_class = "col-lg-12 col-md-12 col-sm-12";
         createHtmlForFinancial('Annual Reports', data.yearly, 'anual_financial', 'annual', div_class);
        setTimeout(function(){
            createFinancialData(data.yearly, 'annual', currency, format);
        },1000);
     }
    if(data.quarterly && !$.isEmptyObject(data.quarterly)){
-        //  if(data.yearly && !$.isEmptyObject(data.yearly)){
-        //     div_class = "col-lg-6 col-md-6 col-sm-6";
-        // } else {
-        //     div_class = "col-lg-12 col-md-12 col-sm-12";
-        // }
-
-        if(!data.yearly || $.isEmptyObject(data.yearly)){
-          $('.annu_report').hide();
-          $('.quartrly_report').addClass('selected');
-          $('#quarterly_financial').show();
+         if(data.yearly && !$.isEmptyObject(data.yearly)){
+            div_class = "col-lg-6 col-md-6 col-sm-6";
+        } else {
+            div_class = "col-lg-12 col-md-12 col-sm-12";
         }
 
-        div_class = "col-lg-12 col-md-12 col-sm-12";
+        // if(!data.yearly || $.isEmptyObject(data.yearly)){
+        //   $('.annu_report').hide();
+        //   $('.quartrly_report').addClass('selected');
+        //   $('#quarterly_financial').show();
+        // }
+
+        // div_class = "col-lg-12 col-md-12 col-sm-12";
         createHtmlForFinancial('Quarterly Reports', data.quarterly, 'quarterly_financial', 'quarterly', div_class);
         setTimeout(function(){
             createFinancialData(data.quarterly, 'quarterly', currency, format);

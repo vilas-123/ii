@@ -576,11 +576,11 @@ io.sockets.on("connection", function(socket) {
 
       });
       socket.on('news_letter_status', function(data){
-          var socket_id = data.socket.id;
+          var socket_id = data.socket_id;
           io_redis.to(socket_id).emit("newsletter_status",data);
       });
       socket.on('send_newslist', function(data){
-          var socket_id = data.socket.id;
+          var socket_id = data.socket_id;
           io_redis.to(socket_id).emit("news_list",data);
       });
 

@@ -174,11 +174,16 @@ $(document).ready(function(){
   //$('#myModal').modal({ keyboard: false });
   $('#news_view').on('show.bs.modal', function (e) {
   var $invoker = $(e.relatedTarget);
+ 
+  $(".loader").show();
   var id = $invoker.attr("data-id");
   var name = $invoker.attr("data-name");
+  console.log("idddd",  id);
+  
   if (id) {
     $('.newsletterHeading').text(name);
     $('.newsletterHeading').attr("data-newsletterId", id);
+     callForNewsList();
     showSelectedCount();
   }
 });
@@ -395,7 +400,7 @@ $(document).on("click",".preview_news", function(){
       var newsletter_id = $('.newsletterHeading').attr("data-newsletterId");
       var category =  getSelectedCategory() ? getSelectedCategory() : "";
       console.log("hererererer");
-      socket.emit("preview_newsletter", {"operation":"preview_newsletter", "newsletter_id":newsletter_id, "category":category, "news_ids":news_list});
+      socket.emit("preview_newsletter", {"operation":"preview_newsletter", "newsletter_id":parseInt(newsletter_id), "category":category, "news_ids":news_list});
     }
     // $("#preview_modal").modal("show");
 });
@@ -449,12 +454,14 @@ $(document).on('click',"#search_chat",function(e){
      createTable(data);
   });
   socket.on("news_list", function(data){
+    console.log("in news list gdfsdfgsdfsdfhgdsfg", JSON.stringify(data.category_list));    
     if (checkObject(data.category_list)) {
-      createCategoryList();
+      createCategoryList(data.category_list);
     }
     if (checkObject(data.news_data)) {
-      var news_data = {"data:":data.news_data, "count": data.count }
-      createNewsList();
+      var news_data = {"data":data.news_data, "count": data.count };
+      console.log(news_data);
+      createNewsList(news_data);
     }
     if (data.preview_newsletter) {
         createPreview(data.preview_newsletter);
@@ -532,6 +539,7 @@ $(document).on('click',"#search_chat",function(e){
 * return data object
 */
   function callForNewsletterList(){
+    //console.log("called")
       var search_txt = $("#search_chat_txt").val() ? $("#search_chat_txt").val() : "";
        socket.emit('get_newsletter',{ "name":search_txt,'limit':limit, 'offset':offset, timezone:getTimeZone()});
   }
@@ -559,8 +567,8 @@ $(document).on('click',"#search_chat",function(e){
       var search_txt = $("#search_chat_txt_news").val() ? $("#search_chat_txt_news").val() : "";
         var category =  getSelectedCategory() ? getSelectedCategory() : "";
         var newsletter_id = $('.newsletterHeading').attr("data-newsletterId");
-        console.log({ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: newsletter_id, 'operation': "news_list", category: category});
-         socket.emit('get_newslist',{ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: newsletter_id, 'operation': "news_list", category: category});
+        console.log({ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
+         socket.emit('get_newslist',{ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
     }
 
   /*
@@ -711,6 +719,7 @@ $(document).on('click',"#search_chat",function(e){
     function createNewsList(data){
       var html = "";
       if (checkObject(data)) {
+        console.log(",,,,,,,,,,,,,,,",typeof data.count);
         $('.loader').hide();
         news_prev_offset = news_offset;
         var html = '';
@@ -726,22 +735,22 @@ $(document).on('click',"#search_chat",function(e){
         } else {
           $('.prev_btn_news').css('cursor', 'pointer');
         }
-        for (var i = 0; i < data.length; i++) {
+        for (var i = 0; i < data.data.length; i++) {
 
           html += '<div class="news">';
-            html += '<h3  id="heading_'+ data[i].news_id +'">'+data[i].headline+'</h3>';
-            html += '<div class="publishedDate">Date: '+ data[i].date +'</div>';
-            var image = data[i].company_logo ? data[i].company_logo : default_image;
-            html += '<div class="news_img_container"><img src="'+image+'" class="news_img" id="news_img_'+data[i].news_id+'">';
+            html += '<h3  id="heading_'+ data.data[i].news_id +'">'+data.data[i].headline+'</h3>';
+            html += '<div class="publishedDate">Date: '+ data.data[i].date +'</div>';
+            var image = data.data[i].company_logo ? data.data[i].company_logo : default_image;
+            html += '<div class="news_img_container"><img src="'+image+'" class="news_img" id="news_img_'+data.data[i].news_id+'">';
             html += '</div>';
-            var snippet = data[i].snippet ? data[i].snippet : "";
-            html += '<p id="description_'+data[i].news_id+'">'+snippet+'</p>';
-            html += '<div class="news_link"><a target="_blank" id="news_link_data_'+data[i].news_id+'">'+data[i].link+'</a></div>';
+            var snippet = data.data[i].snippet ? data.data[i].snippet : "";
+            html += '<p id="description_'+data.data[i].news_id+'">'+snippet+'</p>';
+            html += '<div class="news_link"><a target="_blank" id="news_link_data_'+data.data[i].news_id+'">'+data.data[i].link+'</a></div>';
             html += '<div class="clear"></div>';
             html += '<div class="news_controls">';
               html += '<ul>';
-                html += '<li><a  class="btn news_edit" title="edit news" id="edit_news_'+data[i].news_id+'" data-id="'+data[i].news_id+'" ><i class="fa fa-edit"></i></a></li>';
-                html += '<li><a  class="btn select_news" title="select news" data-id="'+data[i].news_id+'"><i class="fa fa-check"></i></a></li>';
+                html += '<li><a  class="btn news_edit" title="edit news" id="edit_news_'+data.data[i].news_id+'" data-id="'+data.data[i].news_id+'" ><i class="fa fa-edit"></i></a></li>';
+                html += '<li><a  class="btn select_news" title="select news" data-id="'+data.data[i].news_id+'"><i class="fa fa-check"></i></a></li>';
                 html += '</ul>';
             html += '</div>';
           html += '</div>';
@@ -760,10 +769,11 @@ $(document).on('click',"#search_chat",function(e){
     function createCategoryList(data){
       var html = "";
       if (checkObject(data)) {
+        console.log("============", data);
         html += '<ul>';
         var class_name = "";
         for (var i = 0; i < data.length; i++) {
-            if (i=0) {
+            if (i==0) {
                 class_name = "selected";
             } else {
                 class_name = "";

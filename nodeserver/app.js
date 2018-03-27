@@ -1109,9 +1109,9 @@ function getRefershToken(rf_token, cb){
 * returns accessToken, refreshToken
 */
 function saveNews(data){
-  // console.log("========================", data);
+   console.log("========================", data);
 
-  var job = gearman_client.submitJob("tata_analyst_newsletter", data, background = true);
+  var job = gearman_client.submitJob("tata_analyst_newsletter", JSON.stringify(data), background = true);
 
  job.on("error", function(error){
          console.log(error.message);
@@ -2812,11 +2812,11 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
  });
 
  socket.on("get_newslist", function(data){
-   var data_to_send = {"operation":"fetch_news", "newsletter_id":data.newsletter_id, category : data.category, limit:data.limit, offset:data.offset, , socket_id: socket.id};
+   var data_to_send = {"operation":"fetch_news", "newsletter_id":data.newsletter_id, category : data.category, limit:data.limit, offset:data.offset, socket_id: socket.id};
    saveNews(data_to_send);
  });
  socket.on("preview_newsletter", function(data){
-   var data_to_send = {"operation":data.operation, "newsletter_id":data.newsletter_id, category : data.category,news_ids: data.news_ids, , socket_id: socket.id};
+   var data_to_send = {"operation":data.operation, "newsletter_id":data.newsletter_id, category : data.category,news_ids: data.news_ids, socket_id: socket.id};
    saveNews(data_to_send);
  });
 

@@ -469,14 +469,14 @@
                       <div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
           </li>
 
-          <li role="presentation" class="disabled" id="heatMap">
+          <!-- <li role="presentation" class="disabled" id="heatMap">
              <div class="tabs_checkbox">
                           <input id="checkbox_heatMap" name="tabList" value="heatMap" type="checkbox">
                           <label for="checkbox_heatMap"></label>
                       </div>
                       <a href="#sec13" aria-controls="settings" role="tab">Heat Map</a>
                       <div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
-          </li>
+          </li> -->
 
 				</ul>
         <div class="clear"></div>
@@ -1197,7 +1197,7 @@
 
                 </div><!-- left-col -->
 
-                <div class="middle-col">
+                <div class="middle-col" style="display:block;">
                   <div class="heatMapBox heatMapBox_last">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">SFDC Snapshot</div>
@@ -1311,10 +1311,10 @@
                 <div class="key_people_col" style="margin-right:0px;">
                   <div class="heatMapBox heatMapBox_last">
                   <div class="container_loader"></div>
-                    <div class="title_heatMapBox">Key People <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a></div>
+                    <div class="title_heatMapBox">Key People <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
 
                     <div class="keyPeple_heatMap_container">
-                      <div class="people_heatMap">
+                      <!-- <div class="people_heatMap">
                         <div class="people_img"><img src="images/news_dummy.jpg"></div>
                         <div class="people_info">
                           <h5>EdPeters</h5>
@@ -1352,7 +1352,7 @@
                           (United global business unit)
                         </div>
                          <div class="clear"></div>
-                      </div>
+                      </div> -->
 
                     </div>
 
@@ -1389,8 +1389,8 @@
 
 
               <div style="width: 100%;clear: both;display: flex;justify-content: space-evenly;">
-                <div class="news-col">
-                  <div class="heatMapBox heatMapBox_last">
+                <div class="news-col heatMapBox">
+                  <!-- <div class="heatMapBox heatMapBox_last"> -->
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">News</div>
                     <div class="news_list">
@@ -1421,16 +1421,16 @@
                     </div>
                     </div>
 
-                  </div>
+                  <!-- </div> -->
                 </div>
 
-                <div class="key_people_col" style="margin-right:0px;">
-                  <div class="heatMapBox heatMapBox_last">
+                <div class="key_people_col heatMapBox heatMapBox_last" style="margin-right:0px;">
+                  <!-- <div class="heatMapBox heatMapBox_last"> -->
                   <div class="container_loader"></div>
-                    <div class="title_heatMapBox">Key People <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a></div>
+                    <div class="title_heatMapBox">Key People <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
 
                     <div class="keyPeple_heatMap_container">
-                      <div class="people_heatMap">
+                      <!-- <div class="people_heatMap">
                         <div class="people_img"><img src="images/news_dummy.jpg"></div>
                         <div class="people_info">
                           <h5>EdPeters</h5>
@@ -1469,10 +1469,10 @@
                         </div>
                          <div class="clear"></div>
                       </div>
-
+ -->
                     </div>
 
-                  </div>
+                  <!-- </div> -->
                 </div>
               </div>
 
@@ -1522,6 +1522,7 @@
 <script src="js/helper.js"></script>
 <script src="js/custom.js"></script>
 <script src="js/main.js"></script>
+<script src="js/heat_map.js"></script>
 
 
 

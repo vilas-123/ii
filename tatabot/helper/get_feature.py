@@ -68,6 +68,8 @@ def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_f
     with open("helper/country_data.json") as f:
         country_code_data = json.load(f)
         country_code_data = {each["name"]:each["code"] for each in country_code_data}
+    with open("geographic/tata_region_mapping.json","r") as reg_map:
+        regions_mapping = json.load(reg_map)
     attributes = {
         "json_type": "geography",
         "attributes_data": {
@@ -82,9 +84,29 @@ def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_f
         country_names = list(set(map(lambda x:x.strip().lower(),country_names)))
 
         continents_mapping = {'africa':['africa'],'afro eurasia':['africa','europe','asia'],'eurasia':['europe','asia'],'antarctica':['antarctica'],'asia':['asia'],'australia oceania':['australia oceania'],'australia':['australia oceania'],'oceania':['australia oceania'],'europe':['europe'],'north america':['north america'],'south america':['south america'],'america':['south america','north america']}
+        region_vars = ["region","zone","domain","sector","province","division"]
+
         query_continents = re.findall(r'\b'+r'\b|\b'.join(continents_mapping.keys())+r'\b',query.strip().lower())
         query_countries = re.findall(r'\b'+r'\b|\b'.join(country_names)+r'\b',query.strip().lower())
-        if query_continents:
+        query_regions = re.findall(r'\b'+r'\b|\b'.join(regions_mapping.keys())+r'\b',query.strip().lower())
+
+
+        if (set(query_regions)<=set(query_continents) or set(query_regions)<=set(query_countries)) and not re.search(r'\b'+r'\b|\b'.join(region_vars)+r'\b',query,re.I):
+            query_regions = []
+
+        if query_regions:
+            flatten_g = filter(lambda x: isinstance(x,dict),sum(geography_json.values(),[]))
+            geo_regions_json = {y.lower():filter(lambda x: x.get('actual_name',"").lower() in regions_mapping.get(y,'') or x.get('name',"").lower() in regions_mapping.get(y,''), flatten_g) for y in query_regions}
+            empty_regions = list(set(query_regions)- set(map(lambda x:x.lower(),geo_regions_json.keys())))
+            if geo_regions_json:
+                final_answer = "These are the location details in " + joinStrList(geo_regions_json.keys()) + " region."
+                geo_regions_json["source_link"] = geography_json["source_link"]
+                geography_json = deepcopy(geo_regions_json)
+            if empty_regions:
+                final_answer += " It does not have geographical presence in " + joinStrList(empty_regions) + " region."
+                if not geo_regions_json: no_specific_answer_flag = True
+
+        elif query_continents:
             query_continents = list(itertools.chain.from_iterable(map(lambda x:continents_mapping[x],query_continents)))
             geo_continent_json = dict(filter(lambda x:x[0].lower() in query_continents and x[0] not in ["source_link"] and x[1],geography_json.items()))
             empty_continents = list(set(query_continents) - set(map(lambda x:x.lower(),geo_continent_json.keys())))

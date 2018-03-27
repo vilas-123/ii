@@ -13,8 +13,8 @@ class SpellCorrector():
         self.config = json.load(open("./web/config.json"))
         self.identifier = SpellChecker("en_US",filters=[EmailFilter,URLFilter])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys ,self.abb_keys,self.normalizer_keys, self.research_keys = self.keywords()
-        self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys,self.abb_keys,self.research_keys]
+        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys ,self.abb_keys,self.normalizer_keys, self.research_keys, self.region_mapping_keys = self.keywords()
+        self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys,self.abb_keys,self.research_keys, self.region_mapping_keys]
 
     def keywords(self):
         swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
@@ -26,7 +26,8 @@ class SpellCorrector():
         abb_keys = json.load(open('tatabot/helper/abb_spell_keys.json','r'))
         normalizer_keys = json.load(open('tatabot/helper/normalizer_keys.json','r'))
         research_keys = json.load(open('tatabot/helper/research_spell_keys.json','r'))
-        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,abb_keys,normalizer_keys,research_keys
+        region_mapping_keys = json.load(open('geographic/tata_region_mapping.json','r'))
+        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,abb_keys,normalizer_keys,research_keys,region_mapping_keys
 
     def map_keyword(self,word):
         possibilities = sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: word if word.lower() == key_value[0].lower() or word.lower() in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[])

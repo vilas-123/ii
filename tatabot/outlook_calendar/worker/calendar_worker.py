@@ -27,9 +27,7 @@ class RenewAccessToken(object):
         self.client_id = self.config_dict["client_id"]
         self.client_secret = self.config_dict["client_secret"]
         self.get_messages_url = self.outlook_endpoint.format("/me/events?")
-        self.query_parameters = {
-                                    "$filter" : "Start/DateTime gt \'{0}\' and Start/DateTime lt \'{1}\'".format(datetime.datetime.now().isoformat(),(datetime.datetime.now() + datetime.timedelta(days = 1)).isoformat())
-                                }
+        
         self.timezone = "India Standard Time"
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
         self.gearman_worker = gearman.GearmanWorker(["localhost:4730"])
@@ -107,16 +105,19 @@ class RenewAccessToken(object):
         return response
 
     def getEvents(self, access_token, user_email):
+        query_parameters = {
+                                    "$filter" : "Start/DateTime gt \'{0}\' and Start/DateTime lt \'{1}\'".format(datetime.datetime.now().isoformat(),(datetime.datetime.now() + datetime.timedelta(days = 1)).isoformat())
+                            }
         events_json = {}
         try:
-            response  = self.makeApiCall('GET', self.get_messages_url, access_token, user_email, parameters = self.query_parameters)
+            response  = self.makeApiCall('GET', self.get_messages_url, access_token, user_email, parameters = query_parameters)
             if (response.status_code == requests.codes.ok):
                 events_json = response.json()
             else:
                 events_json = {}
         except Exception as e:
             print "\n Error in getEvents :", traceback.format_exc()
-	print "RAW EVENT JSON :::: ",json.dumps(events_json,indent=2)
+        # print "RAW EVENT JSON :::: ",json.dumps(events_json,indent=2)
         return events_json
 
     def formatEventsJson(self, events_json, email, access_token):

@@ -41,6 +41,7 @@ $.ajax({
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
 //serverUrl = "http://52.163.227.28:8054";
+// serverUrl = "http://35.230.19.148:8054";
 var socket = io.connect(serverUrl, {transports:['websocket']});
 // var socket = io.connect("http://52.163.227.28:8054",{transports:['websocket']});
 
@@ -136,7 +137,7 @@ function clearHtml() {
     }else{
         return text.replace(urlRegex, function(url) {
             if (url.indexOf("tatacommunications.sharepoint.com") !== -1) {
-                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Go to sharepoint' + '</a>';
+                return '<a href="' + url.trim() + '" target="_blank" class="sharepoint_link" style="color:blue;">' + 'Go to sharepoint' + '</a>';
             }else if (url.indexOf("get the Report") !== -1) {
                 return '<a class = "dwnld-btn" href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click here to download report' + '</a>';
             }
@@ -744,13 +745,13 @@ clearHtml();
         for(var sub_row in key) {
              var file_name = key[sub_row].split("/");
             html +=  '<ul><li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
-            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join()+'</li></ul>';
+            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join(', ')+'</li></ul>';
         }
 
 
     }
 
-    html +=  '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
+    html +=  '</div><a class="download_pdf">Download</a><div class="trngle_01"></div><div class="trngle_02"></div>';
   }
 
   $('#PDF_container').html(html);

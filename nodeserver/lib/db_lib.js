@@ -1050,6 +1050,17 @@ console.log(sql);
 
           });
       },
+      updateNewsletterStatus: function(params_data, cb){
+        var starttime = moment().utc().unix();
+        var sql = 'UPDATE ?? SET ?? = ? WHERE id = ?';
+        var params = [
+              "newsLetterDb",
+              "status",
+              "Y"
+              params_data.id
+        ];
+        getResult(sql, params,0, cb);
+      },
       updateNewsletter: function(params_data, cb){
         console.log("params",params_data);
         // added for execute queries in transaction rollback all if one fails
@@ -1203,7 +1214,7 @@ console.log(sql);
         getResult(sql, params,0, cb);
       },
       getCompanyForNotification : function(param, cb) {
-        var sql = 'SELECT companyId as id, companyName as name FROM newsLetter_companyDb  WHERE newsLetter_companyDb.newsletterId = ?';
+        var sql = 'SELECT companyId as id, companyName as company_name FROM newsLetter_companyDb  WHERE newsLetter_companyDb.newsletterId = ?';
 
         var params = [
             param.id

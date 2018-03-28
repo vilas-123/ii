@@ -44,7 +44,7 @@ var default_image = "images/newsletter/news.jpg";
     name: 'citynames',
     displayKey: 'emailid',
     highlight: true,
-
+    minlength: 3,
     source: userData.ttAdapter()
   },
     freeInput: false
@@ -56,7 +56,7 @@ var default_image = "images/newsletter/news.jpg";
       name: 'citynames',
       displayKey: 'company_name',
       highlight: true,
-    
+      minlength: 3,
       source: companyData.ttAdapter()
     },
     freeInput: false
@@ -99,7 +99,8 @@ function readURL(input , id) {
 function resetForm(){
   $("#news_form")[0].reset();
   $('.news-submit').attr("data-id","")
-
+  $('#autoComplete_Company').tagsinput('removeAll');
+  $('#autoComplete_user').tagsinput('removeAll');
 }
 
 /*
@@ -222,7 +223,18 @@ $(document).ready(function(){
 });
   $('#myModal').on('hide.bs.modal', function (e) {
       ///console.log("=============");
-      resetForm();
+      var $invoker = $(e.relatedTarget);
+
+          resetForm();
+      
+  });
+  $('#myModal').on('show.bs.modal', function (e) {
+      ///console.log("=============");
+      var $invoker = $(e.relatedTarget);
+      if ($($invoker).hasClass("addNewsletter")) {
+          resetForm();
+      }
+      // resetForm();
   });
   $('#news_view').on('hide.bs.modal', function (e) {
       // console.log("=============");
@@ -531,8 +543,8 @@ $(document).on('click',".select_news",function(e){
   });
   socket.on("newsletter_status", function(data){
       var id = data.newsletter_id;
-      // console.log("=============status",data);
-      $("#manage_content_"+id).prop('disabled', false);
+      console.log("=============status",data);
+      $("#manage_content_"+id).removeClass("disabled-btn");
       // TODO: add news letter name here in msg
       showAlert("content is avalable to newsletter", "success", "info_news_lists")
   });

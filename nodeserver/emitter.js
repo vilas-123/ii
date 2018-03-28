@@ -578,6 +578,11 @@ io.sockets.on("connection", function(socket) {
       socket.on('news_letter_status', function(data){
         console.log("status===", data);
           var socket_id = data.socket_id;
+          if (data.newsletter_id) {
+              getStore.newsletterDb.updateNewsletterStatus({id:data.newsletter_id}, function(err, data){
+
+              });
+          }
           io_redis.to(socket_id).emit("newsletter_status",data);
       });
       socket.on('send_newslist', function(data){

@@ -478,7 +478,7 @@ app.get('/device',function(req, res){
       status_value = "mapping@#@"+req.query.mappingId;
       req.session.deviceType = "mobile";
       req.session.status_value = status_value;
-      res.redirect("/mobile");
+      res.redirect("/mobile"+url_param);	
 
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
@@ -2629,7 +2629,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-           setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+           //setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 
@@ -2935,8 +2935,9 @@ var item = image_array[Math.floor(Math.random()*image_array.length)];
 var comp = ["YWNjZW50dXJlIHBsY19faXJlbGFuZA%3D%3D","b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E%3D","dGF0YSBzdGVlbCBncm91cF9tdW1iYWlfaW5kaWE%3D", "c3ltZW50ZWMgbGltaXRlZF9f"]
 var comp_id = comp[Math.floor(Math.random()*comp.length)];
         final_obj['image_url'] = item;
-	final_obj['redirect_url'] = 'https://asmiuat.com/device?guid='+id+'&companyId='+comp_id+'&tabName=overview'; final_list.push(final_obj);
+	final_obj['redirect_url'] = 'http://35.230.19.148:7054/device?guid='+id+'&companyId='+comp_id+'&tabName=overview'; final_list.push(final_obj);
 	emitToDevice(id, {"notification_data":[final_obj]}, "device_notifications");
+        //console.log("==========================",final_obj)
       }
    //console.log("yyyyyyyy", final_list);
 }

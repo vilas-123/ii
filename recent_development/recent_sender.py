@@ -276,7 +276,7 @@ class Helper(object):
             if any(recent_development for recent_development in diary["recent_data"]) and update_flag:
                 if channel in ["SFB","sfb_online"]:
                     # return json.dumps(recent_development)
-                    if "ppt_flag" in data_dict:
+                    if "ppt_flag" in instant:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
                 else:
                     socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : {"data":diary["replica_json"],"intent_data" :diary["intent_data"]}},
@@ -292,7 +292,7 @@ class Helper(object):
             elif update_flag:
                 # return json.dumps(recent_development)
 
-                if "ppt_flag" in data_dict:
+                if "ppt_flag" in instant:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()
@@ -421,7 +421,6 @@ class RecentDevSender(Helper):
             self.newsletterMerchant(instant, diary)
         if channel not in ["newsletter","analyst_newsletter"]:
             self.sfbMerchant(instant, diary)
-
         return ""
 
 

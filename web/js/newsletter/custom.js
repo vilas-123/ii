@@ -6,37 +6,55 @@ var limit  = 10;
 var news_prev_offset = 0;
 var socket;
 var default_image = "images/newsletter/news.jpg";
-var citynames = new Bloodhound({
-  datumTokenizer: Bloodhound.tokenizers.obj.whitespace('name'),
-  queryTokenizer: Bloodhound.tokenizers.whitespace,
-  prefetch: {
-      url: 'assets/cities.json',
-    // filter: function(list) {
-    //   return $.map(list, function(cityname) {
-    //     return { name: cityname.text, value:cityname.value  }; });
-    // }
-  }
-});
-  citynames.initialize();
+
+
+  var companyData = new Bloodhound({
+      datumTokenizer: Bloodhound.tokenizers.whitespace,
+      queryTokenizer: Bloodhound.tokenizers.whitespace,
+      //prefetch: '../companieslist.json',
+      remote:{
+         wildcard: '%QUERY',
+        url: '/autocompletecomapny?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
+          return resp;
+        }
+      }
+
+  });
+  companyData.initialize();
+  var userData = new Bloodhound({
+      datumTokenizer: Bloodhound.tokenizers.whitespace,
+      queryTokenizer: Bloodhound.tokenizers.whitespace,
+      //prefetch: '../companieslist.json',
+      remote:{
+         wildcard: '%QUERY',
+        url: '/autocompleteuser?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
+          return resp;
+        }
+      }
+
+  });
+  userData.initialize();
   $('#autoComplete_user').tagsinput({
 
-    itemValue: 'value',
-  itemText: 'name',
+    itemValue: 'emailid',
+  itemText: 'emailid',
   typeaheadjs: {
     name: 'citynames',
-    displayKey: 'name',
-    source: citynames.ttAdapter()
+    displayKey: 'emailid',
+    source: userData.ttAdapter()
   },
     freeInput: false
   });
   $('#autoComplete_Company').tagsinput({
-    itemValue: 'value',
-  itemText: 'name',
-  typeaheadjs: {
-    name: 'citynames',
-    displayKey: 'name',
-    source: citynames.ttAdapter()
-  },
+    itemValue: 'id',
+    itemText: 'company_name',
+    typeaheadjs: {
+      name: 'citynames',
+      displayKey: 'company_name',
+      source: companyData.ttAdapter()
+    },
     freeInput: false
   });
 
@@ -139,7 +157,7 @@ function removeSelectedNews(id){
 * params news id
 * return none
 */
-function getSelectedNews(id){
+function getSelectedNews(){
     var final_list = [];
     var list = localStorage.getItem("news_list");
     if (list) {
@@ -227,7 +245,7 @@ if (host && port) {
   // TODO: add error msg here
 }
 try {
-    socket = io.connect("http://192.168.1.120:8054",{transports:['websocket']});
+    socket = io.connect(host + ":" + port,{transports:['websocket']});
 } catch (e) {
   // TODO: handle error;
 }
@@ -469,6 +487,18 @@ $(document).on('click',"#search_chat",function(e){
           $('#news_view').modal("show");
       }
   });
+
+  $(document).on('click',"#preview_submit",function(e){
+      e.preventDefault();
+      // var news_list  = getSelectedNews();
+      var newletter_id = $('#preview_modal').attr("data-newsletterId");
+      if (newletter_id) {
+          socket.emit("send_final_news",{newsletter_id:newsletter_id, news_id:news_list});
+          localStorage.removeItem("news_list");
+          $('#preview_modal').modal("close");
+          $('#preview_modal').attr("data-newsletterId", "")
+      }
+  });
   socket.on("connect",function(){
       offset = 0;
       prev_offset = 0;
@@ -486,7 +516,7 @@ $(document).on('click',"#search_chat",function(e){
      createTable(data);
   });
   socket.on("news_list", function(data){
-    console.log("in news list gdfsdfgsdfsdfhgdsfg", JSON.stringify(data));
+    // console.log("in news list gdfsdfgsdfsdfhgdsfg", JSON.stringify(data));
     // hide loader on data
     manageLoader("news_view", "hide");
     manageLoader("preview_modal", 'hide');

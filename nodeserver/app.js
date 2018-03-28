@@ -972,6 +972,46 @@ app.get('/autocomplete', function(req, res) {
 
 });
 
+app.get('/autocompletecompany', function(req, res) {
+ // console.log(req.query);
+    if (req.query.query) {
+     common.autocompletenewslettercompany(req.query.query, function(err, data){
+        if(err){
+          console.log("error in get query suggestions");
+          res.send([]);
+         } else {
+            if(data) {
+              res.send(JSON.stringify(data));
+            } else {
+               res.send(JSON.stringify([]));
+            }
+         }
+      });
+    }
+
+
+});
+
+app.get('/autocompleteuser', function(req, res) {
+ // console.log(req.query);
+    if (req.query.query) {
+     common.autocompletenewsletteruser(req.query.query, function(err, data){
+        if(err){
+          console.log("error in get query suggestions");
+          res.send([]);
+         } else {
+            if(data) {
+              res.send(JSON.stringify(data));
+            } else {
+               res.send(JSON.stringify([]));
+            }
+         }
+      });
+    }
+
+
+});
+
 /*
 * added for people page
 */
@@ -2774,10 +2814,10 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
      var company_list = [];
      var user_list = [];
      for (var i = 0; i < data.company_list.length; i++) {
-       company_list.push({id: data.company_list[i].value, name:  data.company_list[i].name});
+       company_list.push({id: data.company_list[i].id, name:  data.company_list[i].company_name});
      }
      for (var i = 0; i < data.user_list.length; i++) {
-       user_list.push(data.user_list[i].value);
+       user_list.push(data.user_list[i].emailid);
      }
       var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list};
        getStore.newsletterDb.setNewsletter(param, function(err, ndata){
@@ -2815,6 +2855,19 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
    var data_to_send = {"operation":data.operation, "newsletter_id":data.newsletter_id, category : data.category,news_ids: data.news_ids, socket_id: socket.id};
    saveNews(data_to_send);
  });
+ socket.on("send_final_news", function(data){
+   var param = {name:"", id: data.newsletter_id};
+   getStore.newsletterDb.getNewsletter(param, function(err, ndata){
+       if (err) {
+           console.log("error in get newsletter", err);
+       } else {
+          if (!common.isEmpty(ndata)) {
+              var data_to_send = {"operation":"send_news", "newsletter_id":data.newsletter_id, "time": ndata[0].time, socket_id: socket.id};
+              saveNews(data_to_send);
+          }
+       }
+    });
+ });
 
  socket.on("update_newsletter", function(data){
     if (!common.isEmpty(data)) {
@@ -2835,10 +2888,10 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                  var company_list = [];
                  var user_list = [];
                  for (var i = 0; i < data.company_list.length; i++) {
-                   company_list.push({id: data.company_list[i].value, name:  data.company_list[i].name});
+                   company_list.push({id: data.company_list[i].id, name:  data.company_list[i].company_name});
                  }
                  for (var i = 0; i < data.user_list.length; i++) {
-                   user_list.push(data.user_list[i].value);
+                   user_list.push(data.user_list[i].emailid);
                  }
                   var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, id:data.id};
                    getStore.newsletterDb.updateNewsletter(param, function(err, data){

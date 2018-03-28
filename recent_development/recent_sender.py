@@ -252,8 +252,10 @@ class Helper(object):
                 #     del recent_dev_ppt["intent_data_graph"]
                 # if "intent_data" in recent_dev_ppt:
                 #     del recent_dev_ppt["intent_data"]
+                intent_data_graph = diary.get('intent_data',{})
+                intent_data_graph = intent_data_graph.get('intent_data_graph',{})
                 data_for_ppt = {
-                    "data" : diary['recent_data'],
+                    "data" : {"recent_data":diary['recent_data'],"intent_data_graph": diary["intent_data"].get("intent_data_graph",{})},
                     "company_data": instant["company_data"],
                     "ppt_name" : instant["timestamp"],
                     "tab_label" : "recent_development",

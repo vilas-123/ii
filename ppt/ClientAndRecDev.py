@@ -155,50 +155,41 @@ class CrAndRdPpt(object):
                 print "ERROR in Client : \n", traceback.format_exc()
         else : ppt_name = ""                
         return ppt_name
-    
-    def chunks(self,l, n):
-         # For item i in a range that is a length of l,
-         for i in range(0, len(l), n):
-             # Create an index range for l of n items:
-             yield l[i:i+n]
- 
-    def chunks_by_rows(self, l):
-         chunks=list(self.chunks(l,self.max_rows))
-         if len(chunks)>1 and len(chunks[-1]) < self.min_rows:
-             chunks[-2] = chunks[-2] + chunks[-1]
-             chunks.pop()
-         return  chunks
-        
-    def chunklist_by_wordlimit(self,element_list,max_word = 1900,max_rows = 8):
-        new_list = [[]]
-        count=0
-        row = 0
-        for element in element_list:
-            if len(element) > max_word:continue
-            count += len(element)
-            row +=1
-            if count <=max_word and row < max_rows : new_list[-1].append(element)
-            else :
-                new_list.append([element])
-                count = len(element)
-                row = 0
-        return new_list
-    
-    def redev_data(self,data,max_word = 1900):
+
+    def redev_data(self,data,max_word = 1900,max_rows = 12):
         chunk_list=[[]]
-        count=0   
+        count = 0
+        row = 0 
         for k,v in data.items():
             for each in v:              
                 count += len(each)
-                if count > max_word :
+                row += 1
+                if count > max_word or row > max_rows:
                     chunk_list.append([])
-                    count = len(each)               
+                    count = len(each)                    
+                    row = 0
                 chunk_list[-1].append([k,each])                                             
         return chunk_list
     
+    def recent_data_formater(self,data):        
+        result ={}
+        try:
+            for each in data:            
+                category, headline = each.get("category",'').title(), each.get("headline",'')
+                category_data = result.get(category,[])
+                if not category_data : result[category] = [headline]
+                else :
+                    category_data.append(headline)
+                    result.update({category : category_data})
+        except Exception:
+            print "Error", traceback.format_exc()            
+        # print json.dumps(result,indent=4)        
+        return result     
+   
     def recentDev(self,redevdata, data_link, ppt_name,company_name,slide_append_flag):        
         intent_data_graph = redevdata.get('intent_data_graph',{})
-        if 'intent_data_graph' in redevdata : del redevdata['intent_data_graph']        
+        redevdata = redevdata.get('recent_data',[])        
+        redevdata = self.recent_data_formater(redevdata)
         if redevdata or intent_data_graph:
             try :
                 if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
@@ -316,7 +307,7 @@ class CrAndRdPpt(object):
         self.prs.save(ppt_name)
                     
     def genrate_ppt(self, data_json, function_name,ppt_name,prs_arg,company_id, tcsppt_obj,slide_append_flag = True):
-        ppt_data = data_json["data"]        
+        ppt_data = data_json["data"]
         if 'intent_data' in ppt_data : del ppt_data['intent_data']
         company_name = data_json["company_name"]
         data_link = data_json["data_link"]

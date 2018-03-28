@@ -80,16 +80,21 @@
     </div>
   </div>
 
-  <div class="modal fade" id="preview_modal" role="dialog">
-    <div class="modal-dialog">
+  <div class="modal fade" id="preview_modal" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document" >
       <!-- Modal content-->
       <div class="modal-content">
         <div class="modal-header">
           <button type="button" class="close" data-dismiss="modal">&times;</button>
           <h4 class="modal-title">Preview</h4>
         </div>
-        <div class="modal-body">
+        <div class="modal-body" style="height: 470px; padding: 0px;">
+          <div class="loader"></div>
           <div id="news_preview"></div>
+        </div>
+        <div class="modal-footer">
+          <!-- <button type="submit" class="btn pull-right" style="margin-left:10px; margin-bottom:15px;" id="preview_submit" >Submit</button> -->
+          <button type="button" class="btn pull-right" data-dismiss="modal" style="margin-left:10px; margin-bottom:15px;" id="preview_cancel">Close</button>
         </div>
       </div>
     </div>
@@ -126,7 +131,7 @@
       <div class="modal-body" style="height: 470px; padding: 0px;">
         <div class="loader"></div>
         <div class="news_category_filter">
-         
+
         </div>
         <div class="news_list_container" id="news_form_container" style="display:none;">
           <form action="" id="news_form">
@@ -155,7 +160,7 @@
           </form>
         </div>
         <div class="news_list_container" id="news_list_container_div" >
-        
+
         </div>
       </div>
 

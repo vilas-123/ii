@@ -87,6 +87,30 @@
 
 
 
+    <!--company overview Description modal -->
+  <div class="modal fade" id="sharedAssetsModal" role="dialog">
+    <div class="modal-dialog">
+
+      <!-- Modal content-->
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+          <h4 class="modal-title" id="sharedAssets_category"></h4>
+        </div>
+        <div class="modal-body" id="sharedAssets_products">
+        <!-- <ol>
+          <li>Poroduct</li>
+        </ol> -->
+
+        </div>    
+      </div>
+
+    </div>
+  </div>
+
+
+
+
 	<!--company overview Description modal -->
   <div class="modal fade" id="description" role="dialog">
     <div class="modal-dialog">
@@ -111,8 +135,10 @@
 
 <!--Start Search Section-->
 
-<a href="#" class="fixed_notification" id="news_notification">
-	<img src="images/bell-icon.png"></img><span id="notification_no">0</span></a>
+<!-- <a href="#" class="fixed_notification" id="news_notification">
+	<img src="images/bell-icon.png"></img>
+  <span id="notification_no">0</span>
+</a> -->
 
 
 <a data-toggle="modal" data-target="#overall_feedbackModal" class="feedbackicon" style="color:#000; word-wrap: normal;">
@@ -193,7 +219,7 @@
   </div><!-- /.modal -->
 
 
-<div class="newsMainContainer" id="newsContainer">
+<!-- <div class="newsMainContainer" id="newsContainer" style="display:block!important">
 
 	<div class="newsContaier">
 		<h3>What is Lorem Ipsum?</h3>
@@ -210,7 +236,7 @@
 
 	<div class="trngle_01"></div>
 	<div class="trngle_02"></div>
-</div>
+</div> -->
 
 
 <div class="newNotification">You have a new notifications</div>
@@ -218,6 +244,35 @@
 <div class="container">
 	<div id="png-container"></div>
 	<div class="row">
+  <div class="col-md-12">
+    <a href="javascript:void(0)" class="logo"><img src="images/asmiLogo.png" /></a>
+
+    <a href="javascript:void(0)" class="new_notification" id="news_notification">
+      <img src="images/blu_bell.png" class="bellImg"/>
+      <span id="notification_no" class="notification_no">0</span>
+
+      <div class="newsMainContainer" id="newsContainer">
+
+  <div class="newsContaier">
+    <h3>What is Lorem Ipsum?</h3>
+    <p class="newsDetails">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown</p>
+  </div>
+  <div class="newsContainer">
+    <h3>What is Lorem Ipsum?</h3>
+    <p class="newsDetails">Lorem Ipsum is spesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown</p>
+  </div>
+  <div class="newsContainer">
+    <h3>What is Lorem Ipsum?</h3>
+    <p class="newsDetails">Lorem Ipsum is simply dummy text of th industry's standard dummy text ever since the 1500s, when an unknown</p>
+  </div>
+
+  <div class="trngle_01"></div>
+  <div class="trngle_02"></div>
+</div>
+
+    </a>
+
+  </div>
 		<div class="col-md-12">
 			<div id="custom-search-input">
                 <div class="input-group col-md-12">
@@ -310,12 +365,12 @@
 
 
 	<div class="row">
-		<a href="" download  class=" btn btn-info dwnld-btn"><span class="glyphicon glyphicon-floppy-save"></span></a>
+		<!-- <a href="" download  class=" btn btn-info dwnld-btn"><span class="glyphicon glyphicon-floppy-save"></span></a> -->
 		<div class="col-md-12">
 
 			<!-- Nav tabs -->
 			<div class="tabSec">
-				<ul class="nav nav-tabs responsive" role="tablist">
+				<ul class="main_platform_tabs nav nav-tabs responsive" role="tablist">
 					<li role="presentation" class="disabled" id="overview" >
 						<!-- <input type="checkbox" name="tabList" value="comp_overview"> -->
 						<div class="tabs_checkbox">
@@ -413,7 +468,18 @@
                       <a href="#sec12" aria-controls="settings" role="tab"  >Research</a>
                       <div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
           </li>
+
+          <!-- <li role="presentation" class="disabled" id="heatMap">
+             <div class="tabs_checkbox">
+                          <input id="checkbox_heatMap" name="tabList" value="heatMap" type="checkbox">
+                          <label for="checkbox_heatMap"></label>
+                      </div>
+                      <a href="#sec13" aria-controls="settings" role="tab">Heat Map</a>
+                      <div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
+          </li> -->
+
 				</ul>
+        <div class="clear"></div>
 				<!-- <iframe src="https://docs.google.com/gview?url=http://52.163.95.175:7054/docs/All/1498491150788.pptx&embedded=true" style="width:800px; height:500px;" frameborder="0"></iframe> -->
 				<!-- Tab panes -->
 				<div class="tab-content responsive">
@@ -431,7 +497,7 @@
 
 						</div> <!--/tab-title-->
 						<div class="row source">
-							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
+							<div class="pull-left"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
 							<h5 class="keyfact">Key Facts</h5>
 
@@ -455,7 +521,7 @@
 
 						</div> <!--/tab-title-->
 						<div class="row source">
-							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
+							<div class="pull-left"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
 						<div class="table-responsive keyfact-table" >
 							<div id="finance-table-div"></div>
@@ -468,16 +534,20 @@
 
 							</div> <!--/col-md-6-->
 						</div>
+
 						<div class="row financial-sec-outer">
-							<div class="col-lg-6 col-md-6 col-sm-12" id="anual_financial">
+            <!-- <ul class="tabs_for_report">
+              <li><a href="javascript:void(0)" data-attr="#anual_financial" class="annu_report selected">Annual Report</a></li>
+              <li><a href="javascript:void(0)" data-attr="#quarterly_financial" class="quartrly_report">Quarterly Reports</a></li>
+              <div class="clearfix"></div>
+            </ul>
+							<div class="col-sm-12 report_tab" id="anual_financial" style="display:block;"></div> 
+							<div class="col-sm-12 report_tab" id="quarterly_financial"></div>  -->
 
-							</div> <!--/col-md-6-->
-
-							<div class="col-lg-6 col-md-6 col-sm-12" id="quarterly_financial">
-
-							</div> <!--/col-md-6-->
-
+              <div class="col-lg-6 col-md-6 col-sm-6" id="anual_financial"></div>
+              <div class="col-lg-6 col-md-6 col-sm-6" id="quarterly_financial"></div>
 						</div> <!--/row financial-sec-outer-->
+
 					</div> <!--/tab2-->
 
 
@@ -490,7 +560,7 @@
 
 						</div> <!--/tab-title-->
 						<div class="row source">
-							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
+							<div class="pull-left"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
 						<div class="swot-sec">
 							<!----- swot-sec-overlay start ----->
@@ -596,7 +666,7 @@
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
 						<div class="row source">
-							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
+							<div class="pull-left"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
 						<div id="myCarousel" class="carousel slide" data-ride="carousel">
 							<!-- Indicators -->
@@ -634,14 +704,14 @@
 						<div class="tab-title">
 							<h4>ICT</h4>
 							<a id="ict_tab" style="float:right;"></a>
-							<div class="like-btn">
+							<div class="like-btn" style="margin-top:16px; margin-right:10px;">
 								<a href="" class="up-btn" data-value="ict" data-key="ict" ><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
 								<a href="" class="down-btn" data-value="ict" data-key="ict"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
 							</div>
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
 						<div class="row source">
-							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
+							<div class="pull-left"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
 						<div class="row financial-sec-outer">
 							<div class="col-xs-12" id="ict_country" style="display:none">
@@ -706,9 +776,9 @@
 							<a id="development_tab" style="float:right;"></a>
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
-						<div class="row source">
-							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
-						</div>
+						<!-- <div class="row source">
+							<div class="pull-left"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
+						</div> -->
 						<div class="graph-table">
 							<div class="row">
 								<div class="col-lg-12 col-md-12 col-sm-12" id="intent_chart">
@@ -755,7 +825,7 @@
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
 						<div class="row source">
-							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
+							<div class="pull-left"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
 						<div id="key_peple"></div>
 					</div> <!--/tab6-->
@@ -768,7 +838,7 @@
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
 						<div class="row source">
-							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
+							<div class="pull-left"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
 						<div id="geographical_presence_graph"></div>
 						<div class="clearfix"></div>
@@ -807,7 +877,7 @@
 							<div class="clearfix"></div>
 						</div> <!--/tab-title-->
 						<div class="row source">
-							<div class="pull-right"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
+							<div class="pull-left"><span class="text-primary"><b>Source(s) : </b></span><p class="text-primary" ><span class="source-span"></span></p></div>
 						</div>
 						<div class="accordian_container" id="vendor_data">
 							</div>
@@ -991,7 +1061,7 @@
                         <div class="panel panel-default" id="financial_analysis">
                           <div class="panel-heading">
                             <h5 class="panel-title"><a  style="cursor:default;" data-parent="#accordion" href="#collapse9">Financial Analysis</a>
-                              <div class="like-btn" style="display:none;">
+                              <div class="like-btn" style="display:none;margin-top:-3px;">
                                 <a href="" class="up-btn" style="color: azure;" data-value="research" data-key="financial_results" ><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
                                 <a href="" class="down-btn" style="color: azure;" data-value="research" data-key="financial_results" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
                               </div>
@@ -1032,6 +1102,383 @@
               <div class="clearfix"></div>
             </div> <!--/tab-title-->
           </div> <!--/tab12-->
+
+
+
+
+          <div role="tabpanel" class="tab-pane" id="sec13">
+            <div class="class_sec13"></div>
+              <div class="tab-title">
+                <h4 id="heat_company">ABBOTT GROUP HEAT MAP</h4>
+
+              <div class="clearfix"></div>
+            </div> <!--/tab-title-->
+
+            
+              <div class="first_row_box blue_border" style="margin-right: 10px;">
+                <ul>
+                  <li>
+                    <span class="title_val" id="status">Tier 1 Company</span>
+                    <span class="heatMaptitle"><img src="images/star.png" class="smallIcon"/>STATUS</span>
+                  </li>
+
+                  <li>
+                    <span class="title_val" id="comp_type">Manufacturing</span>
+                    <span class="heatMaptitle"><img src="images/manufacturing.png" class="smallIcon"/>INDUSTRY</span>
+                  </li>
+
+                  <li>
+                    <span class="title_val" id="region">America</span>
+                    <span class="heatMaptitle"><img src="images/location.png" class="smallIcon"/>REGION</span>
+                  </li>
+                </ul>
+              </div>
+
+
+              <div class="first_row_box blue_border">
+                <ul>
+                  <li>
+                    <span class="title_val" id="rtm">Top X</span>
+                    <span class="heatMaptitle">account rtm</span>
+                  </li>
+
+                  <li>
+                    <span class="title_val" id="globalFootprint">102</span>
+                    <span class="heatMaptitle">global footprint</span>
+                  </li>
+
+                  <li>
+                    <span class="title_val" id="clientSiteStats">301</span>
+                    <span class="heatMaptitle">client site stats</span>
+                  </li>
+                </ul>
+              </div><!-- first_row_box ends -->
+
+              <div style="width: 100%;clear: both;display: flex;justify-content: space-evenly;">
+                <div class="left-col">
+                  <div class="heatMapBox heatMapBox_last">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">potnetial to sell products based on ICP</div>                    
+                    <div id="ICP">
+                    <!-- <ol class="orderedList">
+                      <li>Ethernet<br/><a href="javascript:void(0)" class="heatLinksStyle">Go to Playbook</a></li>
+                      <li>Move<br/><a href="javascript:void(0)" class="heatLinksStyle">Go to Marketing Insight</a></li>
+                      <li>Hosting<br/><a href="javascript:void(0)" class="heatLinksStyle">Assets</a></li>
+                      <li>Internet<br/></li>                      
+                    </ol> -->
+                    </div>
+                  </div>
+
+                  <div class="heatMapBox heatMapBox_last">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">Current Intent <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+                    <div id="currentaIntent">
+                    <!-- <ol class="orderedList">
+                      <li>IOT</li>
+                      <li>Move</li>
+                      <li>Hosting</li>
+                      <li>GVPN</li>                      
+                    </ol> -->
+                    </div>
+                  </div>
+
+                  <div class="heatMapBox heatMapBox_last">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">Shared Assets <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+                    <div id="sharedAssets">
+                    <!-- <ol class="orderedList">
+                      <li>Ethernet <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
+                      <li>Move <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
+                      <li>internet <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
+                      <li>Hosting <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>                      
+                    </ol> -->
+                    </div>
+                  </div>
+
+                </div><!-- left-col -->
+
+                <div class="middle-col" style="display:block;">
+                  <div class="heatMapBox heatMapBox_last">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">SFDC Snapshot</div>
+                    <table class="table SFDC_table">
+                      <tr>
+                        <th style="color:#0175E2; text-align: center;"></th>
+                        <th style="color:#0175E2; text-align: center;">Total Opportunities</th>
+                        <th style="color:#0175E2; text-align: center;">Unique Products</th>
+                        <th style="color:#0175E2; text-align: center;">Total<br/> MRC</th>
+                      </tr>
+                      <tr>
+                        <th>Opportunities<br/> in pipeline</th>
+                        <td><div class="sfdc_number">21</div></td>
+                        <td><div class="sfdc_number">03</div></td>
+                        <td><div class="sfdc_number">36.14</div></td>
+                      </tr>
+                      <tr>
+                        <th>Closed Won</th>
+                        <td><div class="sfdc_number">21</div></td>
+                        <td><div class="sfdc_number">03</div></td>
+                        <td><div class="sfdc_number">36.14</div></td>
+                      </tr>
+                      <tr>
+                        <th>Closed Lost</th>
+                        <td><div class="sfdc_number">21</div></td>
+                        <td><div class="sfdc_number">03</div></td>
+                        <td><div class="sfdc_number">36.14</div></td>
+                      </tr>
+
+                    </table>
+                  </div>
+
+                  <div class="heatMapBox heatMapBox_last">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">SFDC Analysis</div>
+                    <div style="float:left">
+                      <select>
+                      <option>Opportunities in Pipeline</option>
+                      <option>01</option>
+                      <option>01</option>
+                    </select>
+                    </div>
+                    
+                    <div style="float:left">
+                      <select>
+                      <option>New opportunities</option>
+                      <option>01</option>
+                      <option>01</option>
+                    </select>
+                    </div>
+
+                    <div style="width: 100%; padding: 20px 0; border-bottom:1px solid #ccc; clear: both; margin-bottom: 20px;">
+                      <span style="color: #0074E5; font-weight: 500; margin-right:10px;"> No. of Unique product </span>
+                      <span style="color:#000; font-weight: 600; font-size: 16px;">03</span> 
+                    </div>
+
+                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities in Pipelines</div>
+
+                    <div class="opportunities_div">
+                      <ul>
+                        <li><span class="opportunity_count">21</span><span class="opportunity_count_title">Count</span></li>
+                        <li><span class="opportunity_count">36.1</span><span class="opportunity_count_title">MRC (USD 000)</span></li>
+                        <li style="float: right;"><span class="opportunity_count_title">Total MRC<br/>(USD 000)</span></li>
+                      </ul>
+                      <br/>
+                      <img src="images/sfdc.jpg" style="max-width:90%; margin:0px auto; margin-top:27px;"/>
+                    </div>            
+
+                    <div class="clear"></div>
+
+                  </div>
+
+                </div><!-- middle-co -->
+
+                <div class="middle-col_2" style="display: none;">
+                  <div class="news-col">
+                  <div class="heatMapBox heatMapBox_last">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">News</div>
+                    <div class="news_list">
+                    <div class="news">
+                      <div class="newsImg"><img src="images/news_dummy.jpg"/></div>
+                      <div class="news_short_description">
+                        <h5>Lorem Ipsum is simply dummy text</h5>
+                        <div class="news_date">20 September, 2018</div>
+                        <div class="news_details">
+                          Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, <br/>
+                          <a href="javascript:void(0)" style="font-weight:500;">View More</a>
+                        </div>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+
+                    <div class="news">
+                      <div class="newsImg"><img src="images/news_dummy.jpg"/></div>
+                      <div class="news_short_description">
+                        <h5>Lorem Ipsum is simply dummy text</h5>
+                        <div class="news_date">20 September, 2018</div>
+                        <div class="news_details">
+                          Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, <br/>
+                          <a href="javascript:void(0)" style="font-weight:500;">View More</a>
+                        </div>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <div class="key_people_col" style="margin-right:0px;">
+                  <div class="heatMapBox heatMapBox_last">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">Key People <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+
+                    <div class="keyPeple_heatMap_container">
+                      <!-- <div class="people_heatMap">
+                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
+                        <div class="people_info">
+                          <h5>EdPeters</h5>
+                          Vice President, Technology<br/>
+                          (United global business unit)
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+
+                      <div class="people_heatMap">
+                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
+                        <div class="people_info">
+                          <h5>EdPeters</h5>
+                          Vice President, Technology<br/>
+                          (United global business unit)                      
+                        </div>
+                         <div class="clear"></div>
+                      </div>
+
+                      <div class="people_heatMap">
+                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
+                        <div class="people_info">
+                          <h5>EdPeters</h5>
+                          Vice President, Technology<br/>
+                          (United global business unit)
+                        </div>
+                         <div class="clear"></div>
+                      </div>
+
+                      <div class="people_heatMap">
+                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
+                        <div class="people_info">
+                          <h5>EdPeters</h5>
+                          Vice President, Technology<br/>
+                          (United global business unit)
+                        </div>
+                         <div class="clear"></div>
+                      </div> -->
+
+                    </div>
+
+                  </div>
+                </div>
+                </div><!--if middle col_does not exist-->
+
+                <div class="right-col" style="margin-right: 0px;">
+                  <div class="heatMapBox heatMapBox_last" style="height: 242px;">
+                    <div class="container_loader"></div>
+                    <div class="title_heatMapBox">ICT Spending Byfunction</div>
+                    <img src="images/chart1.jpg" style="max-width:100%; margin:0px auto;"/>
+                  </div>
+
+                  <div class="heatMapBox heatMapBox_last" style="height: 242px;">
+                    <div class="container_loader"></div>
+                    <div class="title_heatMapBox">ICT Spending Bysegment</div>
+                    <img src="images/chart1.jpg" style="max-width:100%; margin:0px auto;"/>
+                  </div>
+
+                  <div class="heatMapBox heatMapBox_last" style="height: 244px;">
+                    <div class="container_loader"></div>
+                    <div class="title_heatMapBox">Revenue Analysis</div>
+                    <img src="images/revenue.jpg" style="max-width:100%; margin:0px auto;"/>                    
+                  </div>
+
+                </div><!-- right-col -->
+
+                
+
+
+
+              </div>
+
+
+              <div style="width: 100%;clear: both;display: flex;justify-content: space-evenly;">
+                <div class="news-col heatMapBox">
+                  <!-- <div class="heatMapBox heatMapBox_last"> -->
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">News</div>
+                    <div class="news_list">
+                    <div class="news">
+                      <div class="newsImg"><img src="images/news_dummy.jpg"/></div>
+                      <div class="news_short_description">
+                        <h5>Lorem Ipsum is simply dummy text</h5>
+                        <div class="news_date">20 September, 2018</div>
+                        <div class="news_details">
+                          Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, <br/>
+                          <a href="javascript:void(0)" style="font-weight:500;">View More</a>
+                        </div>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+
+                    <div class="news">
+                      <div class="newsImg"><img src="images/news_dummy.jpg"/></div>
+                      <div class="news_short_description">
+                        <h5>Lorem Ipsum is simply dummy text</h5>
+                        <div class="news_date">20 September, 2018</div>
+                        <div class="news_details">
+                          Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, <br/>
+                          <a href="javascript:void(0)" style="font-weight:500;">View More</a>
+                        </div>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    </div>
+
+                  <!-- </div> -->
+                </div>
+
+                <div class="key_people_col heatMapBox heatMapBox_last" style="margin-right:0px;">
+                  <!-- <div class="heatMapBox heatMapBox_last"> -->
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">Key People <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+
+                    <div class="keyPeple_heatMap_container">
+                      <!-- <div class="people_heatMap">
+                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
+                        <div class="people_info">
+                          <h5>EdPeters</h5>
+                          Vice President, Technology<br/>
+                          (United global business unit)
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+
+                      <div class="people_heatMap">
+                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
+                        <div class="people_info">
+                          <h5>EdPeters</h5>
+                          Vice President, Technology<br/>
+                          (United global business unit)                      
+                        </div>
+                         <div class="clear"></div>
+                      </div>
+
+                      <div class="people_heatMap">
+                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
+                        <div class="people_info">
+                          <h5>EdPeters</h5>
+                          Vice President, Technology<br/>
+                          (United global business unit)
+                        </div>
+                         <div class="clear"></div>
+                      </div>
+
+                      <div class="people_heatMap">
+                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
+                        <div class="people_info">
+                          <h5>EdPeters</h5>
+                          Vice President, Technology<br/>
+                          (United global business unit)
+                        </div>
+                         <div class="clear"></div>
+                      </div>
+ -->
+                    </div>
+
+                  <!-- </div> -->
+                </div>
+              </div>
+
+            
+
+          </div> <!--/tab13-->
 
 
 				</div> <!--/tab-content-->
@@ -1075,6 +1522,7 @@
 <script src="js/helper.js"></script>
 <script src="js/custom.js"></script>
 <script src="js/main.js"></script>
+<script src="js/heat_map.js"></script>
 
 
 

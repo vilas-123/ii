@@ -178,7 +178,7 @@ class MongoGetStore(object):
     def storeFinanceData(self, data, collection_name):
         source_collection = self.source_db[str(collection_name)]
         try:
-            source_collection.insert_one(data)                               #need to do changes 
+            source_collection.insert_one(data)                               #need to do changes
             print ":==>> data inserted in mongo!"
         except:
             print "\t\t Exception in storeFinanceData: ", traceback.format_exc()
@@ -271,7 +271,7 @@ class MongoGetStore(object):
                     all_data[source] = doc
         except Exception as e:
             print "Exception in getFinData", e
-            
+
         return all_data
 
 
@@ -425,6 +425,7 @@ class MongoGetStore(object):
             print "Error in getCompanyDict:\n", traceback.format_exc(),e
         return company_dict
 
+
     def readRecentBlacklist(self,company_id,url_list):
         source_collection = self.source_db["tata_recent_development_blacklist"]
         try:
@@ -438,6 +439,7 @@ class MongoGetStore(object):
         except Exception as e:
             print "READ RECENT BLACKLIST : ",traceback.format_exc()
         return resp
+
 
     def setRecentBlacklist(self,company_id,company_name,blacklisted_news):
         blacklisted_urls = map(lambda d: d["link"],blacklisted_news)
@@ -453,6 +455,7 @@ class MongoGetStore(object):
         except Exception:
             print "SET RECENT BLACKLIST : ",traceback.format_exc()
 
+
     def storeRecentDev(self, mongo_data):
         collection_name = mongo_data["collection_name"]
         source_collection = self.source_db[str(collection_name)]
@@ -462,6 +465,7 @@ class MongoGetStore(object):
             print mongo_data["company_id"], ":==>> data inserted in mongo!"
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
+
 
     def getcompanyDict(self,company_ids):
         raw_rslts = list(self.source_db["tata_company_search"].aggregate([{ '$unwind': "$company_data_list" },{'$match':{'company_data_list.id':{'$in': company_ids}}}]))
@@ -474,7 +478,7 @@ class MongoGetStore(object):
                 grp_rslts[raw_dict["company_data_list"]["id"]].append(raw_dict["company_data_list"])  #company_data_list is dictonary
         grp_rslts = dict(map(lambda (k,v):(k,self.selector(v)),grp_rslts.items()))
         return grp_rslts
-    
+
     def selector(self,v):
         rslts = {}
         s_rslts = sorted(v,key=lambda sv:"sorted" in sv and isinstance(sv["sorted"],bool),reverse = True)
@@ -489,13 +493,14 @@ class MongoGetStore(object):
             print mongo_data["newsletter_id"], ":==>> data inserted in mongo!"
         except:
             print "\t\t Exception in storeNewsletterPanel: ", traceback.format_exc()
-            
+
     def getNewsletterPanel(self,search_by):
         source_collection = self.source_db["tata_newsletter_panel"]
         mongo_data = {"recipient_id":[],"company_news":[]}
-        
-        
+
+
         if "operation" in search_by and search_by["operation"] in ["preview_newsletter"]:
+
             try:
                 resp = list(source_collection.aggregate([
                             {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
@@ -506,13 +511,13 @@ class MongoGetStore(object):
                                             ,"_id" : 0,"recipient_id" : 1}
                             }
                             ]))
-                
+
                 if resp : mongo_data.update(resp[0])
-            
+
             except Exception:
                 print "\t\t Exception in getNewsletterPanel part 1: ", traceback.format_exc()
-        
-        
+
+
         elif "category" in search_by and search_by["category"]:
             try:
                 resp = list(source_collection.aggregate([
@@ -524,7 +529,7 @@ class MongoGetStore(object):
                                             ,"_id" : 0,"recipient_id" : 1}
                             }
                             ]))
-                
+
                 if resp : mongo_data.update(resp[0])
 
             except Exception:
@@ -536,17 +541,20 @@ class MongoGetStore(object):
                         {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
                         {"$project" : { "company_news": "$company_news","_id" : 0,"recipient_id" : 1}
                         }]))
-                 if resp : mongo_data.update(resp[0]) 
+                 if resp : mongo_data.update(resp[0])
             except:
                 print "\t\t Exception in getNewsletterPanel part 2 :", traceback.format_exc()
         return mongo_data
+
 
     def editActionNewsletter(self, event_data):
         newsletter_id = event_data['newsletter_id']
         company_news = event_data['company_news']
         news_ids = event_data['news_ids']
+
         existing_newsids = self.source_db["tata_newsletter_panel"].distinct('company_news.news_id')
         to_replace_news = list(set(news_ids) & set(existing_newsids))
+
         self.source_db["tata_newsletter_panel"].update(
                 {'newsletter_id': newsletter_id},
                 {'$pull': {'company_news': {'news_id': {'$in': to_replace_news}}}}
@@ -588,4 +596,3 @@ class MongoGetStore(object):
                 'removed_news': self.removeActionNewsletter
         }
         query_dict[action](event_data)
-

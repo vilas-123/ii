@@ -783,7 +783,7 @@ app.get('/platform', ensureAuthenticated, function(req,res){
 /*
 * added for bot page
 */
-app.get('/bot', ensureAuthenticated,  function(req,res){
+app.get('/bot',  function(req,res){
       // TODO: add auth code here
 
       if(!config.production_server) {
@@ -813,15 +813,9 @@ app.get('/bot', ensureAuthenticated,  function(req,res){
 /*
 * added for bot page
 */
-app.get('/mobile', ensureAuthenticated, function(req,res){
+app.get('/mobile', function(req,res){
       // TODO: add auth code here
 
-      //var min = Math.ceil(1);
-      //var max = Math.floor(9999999);
-        //req.session.username = 'mobile';
-        //req.session.type = "normal"
-        //req.session.user_id = 2;;
-        //req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
       if (req.session.username  && req.session.type) {
           // console.log("session",req.session);
@@ -1488,15 +1482,17 @@ socket.on("connected", function(data) {
 
       var date = new Date();
       var input_timestamp = date.getTime();
+      if (socket.request.session.user_id) {
 
-      var query_obj = {'data':data["data"],"socket_id": socket.id,"channel": "ui","_id":data["_id"],"remote_ip": data["remote_ip"],"timestamp":data["timestamp"], "user_id": socket.request.session.user_id};
-      // console.log("after feedback", query_obj);
-       dataToSend = JSON.stringify(query_obj);
+        var query_obj = {'data':data["data"],"socket_id": socket.id,"channel": "ui","_id":data["_id"],"remote_ip": data["remote_ip"],"timestamp":data["timestamp"], "user_id": socket.request.session.user_id};
+        // console.log("after feedback", query_obj);
+        dataToSend = JSON.stringify(query_obj);
 
-       var job = gearman_client.submitJob('feedback_new', dataToSend, background = true);
+        var job = gearman_client.submitJob('feedback_new', dataToSend, background = true);
            job.on("error", function(error){
               console.log(error.message);
            });
+        }
 
   });
 

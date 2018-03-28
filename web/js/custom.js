@@ -2,6 +2,9 @@
 var selected_tab_list = [];
 
 
+
+
+
 function viewPdf(url, file_name, type){
   if (url) {
 
@@ -160,6 +163,8 @@ function viewPdf(url, file_name, type){
 }
 
 
+
+
 function create_sharepoint_list(data){
   var html = '' ;
   if (data){
@@ -197,7 +202,12 @@ function create_sharepoint_list(data){
     return false;    
   }
 
+
+
+
 $(document).ready(function() {
+
+
 
     //   $(document).on('click','.doc_iframe_open', function(){
     //   var iframeLink = $(this).attr('data-link');
@@ -223,6 +233,9 @@ $(document).ready(function() {
 //                ]
 //            }
 //     renderAddrList(data);
+
+
+
 
   $(document).on("click", ".countryTd", function(){
     var comp_id = getCurrentCompany();
@@ -703,23 +716,59 @@ $(document).on('click','.like-btn1 a',function(e){
             $('#helpBlock2').hide();
             $('.form-group').removeClass('has-error');
             var company =  $('#search_bar').attr('data-com_name');
+            var companyId =  $('#search_bar').attr('data-com_id');
             var sec =  $('#feedback_text').attr('data-sec');
             var line = $('#feedback_text').attr('data-line');
             var key = $('#feedback_text').attr('data-key');
             var type = $('#feedback_text').attr('data-type');
             var data = {};
             if(sec){
-                var choice = $('#feedback_text').attr('data-choice');
-                // data["company_name"] = company;
+                var choice = $('#feedback_text').attr('data-choice');              
                 var sec_con = sec.trim().replace(' ','_');
                 var  list = ["company_overview","swot", "ict", "financial_overview", "strategy", "key_people", "recent_development", "geographical_presence", "vendor", "research"];
-                // this is used for new feedback changes
                 if (list.indexOf(sec_con) !== -1) {
-                      if (type) {
+
+
+                      if(sec_con == 'recent_development'){
+                        console.log("inside recent development");
+                        var newData = {};
+                        newData["downvote"]= 0;
+                        newData["id"]=key;
+                        newData["net_result"]='';
+                        if(choice !="0"){
+                            newData["sentiment"] = choice;
+                          }else{
+                            newData["sentiment"] = -1;
+                          }
+                        newData["source_link"]='';
+                        newData["source_name"]='';
+                        newData["tab_name"]='recent_development'; 
+                        newData["upvote"]= 0;                     
+
+                        var dataToSend = {};
+                          dataToSend["company_name"] = company;
+                          dataToSend["company_id"] = companyId;
+                          dataToSend["feedback_text"] = feedback_val; 
+                          dataToSend["recent_development"] = {"data":newData};                                                     
+                          dataToSend["source"] = source;
+                          dataToSend["key_points"] = key_points;
+                          //dataToSend["news_id"] = key;
+
+                          // if(choice !="0"){
+                          //   dataToSend["sentiment"] = choice;
+                          // }else{
+                          //   dataToSend["sentiment"] = -1;
+                          // }
+                          
+                          data["data"] = dataToSend;
+                          // console.log("dataToSend", dataToSend);
+                      }else{
+                         if (type) {
                           key = type + "_" + key
                       }
                       var get_data = getData(sec_con, key);
-                      if (checkObject(get_data)) {
+
+                        if (checkObject(get_data)) {
                           if (choice !="0") {
                                get_data[sec_con][key].upvote = get_data[sec_con][key].upvote;
                               get_data[sec_con][key]["sentiment"] = 1;
@@ -734,6 +783,13 @@ $(document).on('click','.like-btn1 a',function(e){
                       } else {
 
                       }
+                      
+                      }
+
+
+                      
+
+                      
 
                       if (checkObject(data)) {
                         var tm_stamp =  localStorage.getItem("init_time");
@@ -1536,10 +1592,84 @@ function createICTtable(data)
 }
 
 
+
+// function createRecentDevelopmentTable(data){
+
+//     var html_div = '';
+//     var keys = Object.keys(data)
+//     keys.sort().reverse()
+
+//     //console.log("in recent",data);
+
+//     for(var ind in keys){
+//         var rowspan = 0;
+//         var year = keys[ind]
+
+//    var cnt = 0;
+
+//         if(data[year] instanceof Object){
+
+//             //if(data[row].subSegment.length > 0) {
+//             if (year == "intent_data_graph") {
+//               if (checkObject(data[year])) {
+//                     convertDataForIntentChart(data[year]);
+//               }
+
+//             } else {
+//               rowspan = data[year].length;
+
+//               html_div += '<tr>';
+//               html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
+//               rowspan += 1;
+//               for ( var i = 0 ; i < data[year].length; i++){
+//               //for ( var i =  data[year].length -1 ; i >= 0; i--){
+//                   if(cnt > 0){
+//                       html_div += '<tr>';
+//                   }
+//                   var str = '';
+//                   if(data[year][i].indexOf("Source") !== -1){
+
+//                       var link = data[year][i].split(/Source\s?:\s?/);
+
+//                       //if(link[1].indexOf("kable") !== -1){
+//                            //str = link[0]+'&nbsp;Source:[kable]';
+//                       //} else {
+//                            str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
+//                       //}
+
+//                   } else{
+//                       str = data[year][i];
+//                   }
+//                   var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+//                   html_div += '<td class="v-align " >'+str+str1+'</td>';
+//                   html_div += "</tr>";
+//                   cnt = cnt +1;
+//               }
+//             }
+
+//         }
+//     }
+//     //console.log(html_div);
+//     $('#development_table').html(html_div);
+
+// }
+
+
 function createRecentDevelopmentTable(data){
+var html = '';
+  if (checkObject(data.intent_data.intent_data)) {
+    html += '<tr><td class="v-align grey-bg" rowspan="1">Intent Data</td><td class="v-align ">'+data.intent_data.intent_data+'</td></tr>'               
+  }
+  console.log('intent_html', html);
+
+  if (checkObject(data.intent_data.intent_data_graph)) {
+    convertDataForIntentChart(data.intent_data.intent_data_graph);
+  }
+
+   console.log("recent data+++", data.data)
 
     var html_div = '';
-    var keys = Object.keys(data)
+    var keys = Object.keys(data.data)
     keys.sort().reverse()
 
     //console.log("in recent",data);
@@ -1547,55 +1677,89 @@ function createRecentDevelopmentTable(data){
     for(var ind in keys){
         var rowspan = 0;
         var year = keys[ind]
+        console.log('year', year, 'data[year]', data['data'][year]);
 
 		var cnt = 0;
 
-        if(data[year] instanceof Object){
+        if(data['data'][year] instanceof Object){
+          console.log('inside year');
 
-            //if(data[row].subSegment.length > 0) {
-            if (year == "intent_data_graph") {
-              if (checkObject(data[year])) {
-                    convertDataForIntentChart(data[year]);
-              }
-
-            } else {
-              rowspan = data[year].length;
+              rowspan = data['data'][year].length;
 
               html_div += '<tr>';
-              html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
+              html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+year+'</td>';
+              // html_div += '</tr>';
               rowspan += 1;
-              for ( var i = 0 ; i < data[year].length; i++){
-              //for ( var i =  data[year].length -1 ; i >= 0; i--){
+              for ( var i = 0 ; i < data['data'][year].length; i++){
+
                   if(cnt > 0){
                       html_div += '<tr>';
                   }
                   var str = '';
-                  if(data[year][i].indexOf("Source") !== -1){
 
-                      var link = data[year][i].split(/Source\s?:\s?/);
-
-                      //if(link[1].indexOf("kable") !== -1){
-                           //str = link[0]+'&nbsp;Source:[kable]';
-                      //} else {
-                           str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
-                      //}
-
-                  } else{
-                      str = data[year][i];
+                  if(data['data'][year][i].headline){
+                    str = data['data'][year][i].headline;
                   }
-                  var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
-                  html_div += '<td class="v-align " >'+str+str1+'</td>';
+                  if(data['data'][year][i].link){
+                    // str1 = data['data'][year][i].link;
+                    var link = data['data'][year][i].link.split(/Source\s?:\s?/);
+                    str0 = '<br>Source: <a href="'+link+'" target="_blank">'+link+'</a>';
+                  }
+
+                  var newsId = data['data'][year][i].news_id;
+                  // var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+newsId+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+newsId+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  html_div += '<td class="v-align " >'+str+str0+str1+'</td>';
                   html_div += "</tr>";
                   cnt = cnt +1;
               }
-            }
+           
 
         }
     }
-    //console.log(html_div);
-    $('#development_table').html(html_div);
+    console.log(html_div);
+    // $('#development_table').html(html_div);
+
+    html += html_div;
+    $('#development_table').html(html);
 
 }
+
+
+// function createRecentDevelopmentTable(data){
+//   console.log('recent_data', data);
+//   var html = '';
+//   if(checkObject(data)){
+//     for(var row in data){
+//       if(row == 'intent_data'){
+//         if(data[row].intent_data_graph){
+//           convertDataForIntentChart(data[row].intent_data_graph);
+//         }
+//       }else if(row == 'data'){
+//         var rowspan = 0;
+//         console.log('data[row]', data[row]);
+
+//         for(var key in data[row]){
+//           rowspan = data[row][key].length;
+//           console.log('rowspan', rowspan);
+//           if(rowspan == 1){
+//             html += '<tr><td rowspan="'+rowspan+'">'+key+'</td><td>'++'</td></tr>';
+//           }else{}
+          
+//         }
+        
+
+//       }
+//     }
+
+//   }
+
+  
+//     $('#development_table').html(html);
+
+// }
+
+
 
 
 function createFinancialData(yearly, type, currency, format)
@@ -1629,7 +1793,7 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
     var html = '';
     var id = 0;
     var cnt = 0;
-    html = '<h3 class="">'+title+'</h3>';
+     html = '<h3 class="">'+title+'</h3>';
     html += '<div class="row financial-sec-inner">';
     var keys = Object.keys(data);
     var last = keys[keys.length-1];
@@ -1671,6 +1835,9 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
 
 
 }
+
+
+
 
 
 

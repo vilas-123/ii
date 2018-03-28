@@ -147,8 +147,7 @@ class MoneyControlCrawler(object):
         except Exception as e:
             print "\nError in getCompanyNews", traceback.format_exc(), e
 
-        # return json.dumps(data_to_send)
-        return json.dumps(news_list)
+        return news_list
 
     def getDataFromMongo(self, company_id):
         company_data = ""
@@ -311,6 +310,7 @@ class MoneyControlCrawler(object):
             data["data"] = news_list
             data[unique_id]["crawled_timestamp_dict"] = {"money_control": time.time() if data["data"] else last_crawl_timestamp}
             print ">>After count :", len(news_list)
+
 
         except Exception as e:
             print "\nError in main", traceback.format_exc(), e

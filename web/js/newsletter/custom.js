@@ -174,12 +174,13 @@ $(document).ready(function(){
   //$('#myModal').modal({ keyboard: false });
   $('#news_view').on('show.bs.modal', function (e) {
   var $invoker = $(e.relatedTarget);
- 
-  $(".loader").show();
+
+
+  manageLoader('news_view', 'show');
   var id = $invoker.attr("data-id");
   var name = $invoker.attr("data-name");
   console.log("idddd",  id);
-  
+
   if (id) {
     $('.newsletterHeading').text(name);
     $('.newsletterHeading').attr("data-newsletterId", id);
@@ -200,7 +201,14 @@ $(document).ready(function(){
       // console.log("=============");
       // resetNewsForm();
       // localStorage.removeItem("news_list");
-      $('#news_view').modal("show");
+      var id = $(this).attr("data-newsletterId");
+      if (id) {
+          $('#manage_content_'+id).click();
+          // $('#news_view').modal("show");
+      }
+
+
+
   });
 
 
@@ -398,8 +406,17 @@ $(document).on("click",".preview_news", function(){
     var news_list = getSelectedNews();
     if (checkObject(news_list)) {
       var newsletter_id = $('.newsletterHeading').attr("data-newsletterId");
-      var category =  getSelectedCategory() ? getSelectedCategory() : "";
-      console.log("hererererer");
+      var category = getSelectedCategory() ? getSelectedCategory() : "";
+
+      // console.log("hererererer");
+
+      $("#news_view").modal("hide");
+      // // store new list for
+      // for (var i = 0; i < news_list.length; i++) {
+      //   setSelectedNews(news_list[i]);
+      // }
+      manageLoader("preview_modal", 'show');
+      $("#preview_modal").modal("show");
       socket.emit("preview_newsletter", {"operation":"preview_newsletter", "newsletter_id":parseInt(newsletter_id), "category":category, "news_ids":news_list});
     }
     // $("#preview_modal").modal("show");
@@ -445,6 +462,7 @@ $(document).on('click',"#search_chat",function(e){
   });
   socket.on("newsletter_status", function(data){
       var id = data.newsletter_id;
+      console.log("=============status",data);
       $("#manage_content_"+id).prop('disabled', false);
       // TODO: add news letter name here in msg
       showAlert("content is avalable to newsletter", "success", "info_news_lists")
@@ -454,17 +472,29 @@ $(document).on('click',"#search_chat",function(e){
      createTable(data);
   });
   socket.on("news_list", function(data){
-    console.log("in news list gdfsdfgsdfsdfhgdsfg", JSON.stringify(data.category_list));    
+    console.log("in news list gdfsdfgsdfsdfhgdsfg", JSON.stringify(data));
+    // hide loader on data
+    manageLoader("news_view", "hide");
+    manageLoader("preview_modal", 'hide');
     if (checkObject(data.category_list)) {
       createCategoryList(data.category_list);
     }
     if (checkObject(data.news_data)) {
       var news_data = {"data":data.news_data, "count": data.count };
-      console.log(news_data);
+      // console.log(news_data);
       createNewsList(news_data);
     }
     if (data.preview_newsletter) {
+
         createPreview(data.preview_newsletter);
+        // store news list for regain newsletter status
+        for (var i = 0; i < data.news_list.length; i++) {
+          setSelectedNews(news_list[i]);
+        }
+        if (data.newsletter_id) {
+          $('#preview_modal').attr("data-newsletterId", data.newsletter_id)
+        }
+
     }
   });
   socket.on("send_news_by_id", function(data){
@@ -545,6 +575,22 @@ $(document).on('click',"#search_chat",function(e){
   }
 
   /*
+  * manage loader
+  * params div_id, status = show,, hide
+  * return none
+  */
+    function manageLoader(div, status){
+      //console.log("called")
+      var div_loader = $('#'+div).find('.loader');
+      if (status == "show") {
+        div_loader.show();
+      } else {
+        div_loader.hide();
+      }
+    }
+
+
+  /*
   * get selected category
   * params --
   * return category name
@@ -563,8 +609,8 @@ $(document).on('click',"#search_chat",function(e){
   * return data object
   */
     function callForNewsList(){
-      $('.loader').hide();
-      var search_txt = $("#search_chat_txt_news").val() ? $("#search_chat_txt_news").val() : "";
+
+        var search_txt = $("#search_chat_txt_news").val() ? $("#search_chat_txt_news").val() : "";
         var category =  getSelectedCategory() ? getSelectedCategory() : "";
         var newsletter_id = $('.newsletterHeading').attr("data-newsletterId");
         console.log({ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
@@ -696,7 +742,7 @@ $(document).on('click',"#search_chat",function(e){
                 // html += '<li><label class="switch"><input type="checkbox" '+status+' class="status_btn" data-on="Enabled" data-off="Disabled" data-id='+data.data[i].id+'><span class="slider round"></span></label></li>';
                 html += '<li><a class="btn delete" data-id='+data.data[i].id+' data-toggle="confirmation" ><i class="fa fa-trash"></i></a></li>';
                 html += '<li><a class="btn edit" data-id="'+data.data[i].id+'" ><i class="fa fa-edit"></i></a></li>';
-                html += '<li><a data-toggle="modal" data-id="'+data.data[i].id+'" title="'+title+'" '+status+' data-name="'+data.data[i].name+'" id="manage_content_'+data.data[i].id+'" data-target="#news_view" class="btn publish">Manage Content</a></li>';
+                html += '<li><a data-toggle="modal" data-backdrop="static" data-keyboard="false" data-id="'+data.data[i].id+'" title="'+title+'" '+status+' data-name="'+data.data[i].name+'" id="manage_content_'+data.data[i].id+'" data-target="#news_view" class="btn publish">Manage Content</a></li>';
                 html += '</ul></td>';
             html += '</tr>';
             sr_no = sr_no +1;
@@ -719,8 +765,10 @@ $(document).on('click',"#search_chat",function(e){
     function createNewsList(data){
       var html = "";
       if (checkObject(data)) {
-        console.log(",,,,,,,,,,,,,,,",typeof data.count);
-        $('.loader').hide();
+        // console.log(",,,,,,,,,,,,,,,",typeof data.count);
+        // hide loader
+        manageLoader("news_view", "hide");
+
         news_prev_offset = news_offset;
         var html = '';
         var data_length = data.data.length;
@@ -793,7 +841,5 @@ $(document).on('click',"#search_chat",function(e){
     function createPreview(data){
       if (data) {
         $("#news_preview").html(data);
-        $("#news_view").modal("hide");
-        $("#preview_modal").modal("show");
       }
     }

@@ -50,7 +50,8 @@ class Model(object):
         self.db_query = DBQuery()
         self.gm = Grams()
         print("Model init")
-        self.build_date = "30_oct_2017"
+        self.build_date = "23_mar_2018"
+        self.build_date_prod = "30_oct_2017"
 
 class Helper(object):
     def __init__(self):
@@ -107,12 +108,12 @@ class LsiWmd(Helper, Model):
         super(LsiWmd, self).__init__()
         self.model_data = self.load_w2v()
         self.map_td = {}
-        
+
         self.lcomp_train()
         self.lprod_train()
-        
+
         print("LsiWmd init")
-        
+
     def lcomp_train(self):
         self.all_trained_data = {}
         self.companies_list = json.load(open("./tatabot/lsi_wmd_on_ppts/companies_list_" + self.build_date + ".json"))
@@ -126,21 +127,21 @@ class LsiWmd(Helper, Model):
                 if tmp:
                     self.all_trained_data[file_name] = tmp
             dill.dump(self.all_trained_data, open("./tatabot/lsi_wmd_on_ppts/all_trained_data_" + self.build_date + ".pkl", "w"))
-           
+
     def lprod_train(self):
         # import pdb; pdb.set_trace()
         self.all_trained_prod = {}
-        self.products_list = json.load(open("./tatabot/lsi_wmd_on_ppts/products_list_" + self.build_date + ".json"))
+        self.products_list = json.load(open("./tatabot/lsi_wmd_on_ppts/products_list_" + self.build_date_prod + ".json"))
         self.products = [comp_data["products"] for comp_data in self.products_list]
         files_stack = [comp_data["corpus"] for comp_data in self.products_list if os.path.exists("./tatabot/lsi_wmd_on_ppts/" + comp_data["corpus"])]
-        if os.path.exists("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date + ".pkl"):
-            self.all_trained_prod = dill.load(open("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date + ".pkl"))
+        if os.path.exists("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date_prod + ".pkl"):
+            self.all_trained_prod = dill.load(open("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date_prod + ".pkl"))
         else:
             for file_name in files_stack:
                 tmp = self.load_data_set(file_name)
                 if tmp:
                     self.all_trained_prod[file_name] = tmp
-            dill.dump(self.all_trained_prod, open("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date + ".pkl", "w"))
+            dill.dump(self.all_trained_prod, open("./tatabot/lsi_wmd_on_ppts/all_trained_prod_" + self.build_date_prod + ".pkl", "w"))
 
     def load_data_set(self, file_name):
         train_data = {}
@@ -215,7 +216,7 @@ class LsiWmd(Helper, Model):
                 if len(self.all_trained_data[data_flag]["dataset_wmd"][ind][1].split()) > self.min_sent_size:
                     print (s, self.all_trained_data[data_flag]["dataset_wmd"][ind])
         return similar_docs_new
-    
+
     def run_wmd_prod(self, query, data_flag):
         query_token = self.word_token(query)
         similar_docs_new = []
@@ -252,7 +253,7 @@ class LsiWmd(Helper, Model):
             similar_docs = self.run_lsi_prod(data_flag,query)
 
         return similar_docs
-    
+
     def run_lsi_comp(self,data_flag,query):
         similar_docs = []
         if data_flag in self.all_trained_data:
@@ -263,7 +264,7 @@ class LsiWmd(Helper, Model):
             sims_lsi = sorted(enumerate(sims_lsi), key=lambda item: -item[1])
             similar_docs = [(s, self.all_trained_data[data_flag]["dataset"][ind]) for (ind, s) in sims_lsi if len(self.all_trained_data[data_flag]["dataset"][ind]) > 1 and len(self.all_trained_data[data_flag]["dataset"][ind][1].split()) > self.min_sent_size]
         return similar_docs
-    
+
     def run_lsi_prod(self,data_flag,query):
         similar_docs = []
         # import pdb; pdb.set_trace()
@@ -275,8 +276,8 @@ class LsiWmd(Helper, Model):
             sims_lsi = sorted(enumerate(sims_lsi), key=lambda item: -item[1])
             similar_docs = [(s, self.all_trained_prod[data_flag]["dataset"][ind]) for (ind, s) in sims_lsi if len(self.all_trained_prod[data_flag]["dataset"][ind]) > 1 and len(self.all_trained_prod[data_flag]["dataset"][ind][1].split()) > self.min_sent_size]
         return similar_docs
-    
-    
+
+
     def merge_similar_docs(self, similar_docs_wmd, similar_docs_lsi, similar_docs_lsi_train):
         ans_list = []
         lsi_docs = [doc for (score, doc) in similar_docs_lsi[0:self.max_num_docs_lsi]]
@@ -384,9 +385,9 @@ class LsiWmd(Helper, Model):
                     final_res.append([100, "Information is available in the below ppt", pptx, link])
                     newmatched_companies.append((data_flag, pptx, content_tag, link))
         return newmatched_companies
-    
-    
-    
+
+
+
     def organizeOnScore(self,dependencies):
         query = dependencies["query"]
         result = dependencies["result"]
@@ -399,7 +400,7 @@ class LsiWmd(Helper, Model):
         except Exception:
             print traceback.format_exc()
         return organizeResult
-    
+
     def prod_desp(self,data):
         query = data["query"]
         product = data.get("product_name","")
@@ -411,7 +412,7 @@ class LsiWmd(Helper, Model):
             query = product
         print "QUERY : ", query, "*"*8 ,"PRODUCT : ", product
         return data,query,product
-    
+
     def comp_desp(self,data):
         query = data["query"]
         company = data.get("company","")
@@ -423,7 +424,7 @@ class LsiWmd(Helper, Model):
             query = company
         print "QUERY : ", query, "*"*8 ,"COMPANY : ", company
         return data,query,company
-    
+
     def getAnswer(self, gearman_job, query):
     # def getAnswer(self,data):
         final_res = []
@@ -495,9 +496,9 @@ class LsiWmd(Helper, Model):
                 "result" : deepcopy(final_res)
             }
             organizeResult = self.organizeOnScore(dependencies)
-        else: organizeResult = final_res    
+        else: organizeResult = final_res
         # print organizeResult, raw_input("-----")
-        
+
         organizeResult = self.merchant(organizeResult, data,comp_flag)
         return json.dumps(organizeResult)
 
@@ -512,7 +513,7 @@ class LsiWmd(Helper, Model):
                 response +=  "\n\n"+ result[1][1] + "\n\n"
             if not limit : break
         return response
-    
+
     def hyperLink(self,result,comp_flag = True):
         hyper_link = ""
         try:
@@ -522,11 +523,11 @@ class LsiWmd(Helper, Model):
             data_type = "pptx" if ".ppt" in prop_file else "normal"
             wo_extension = os.path.splitext(pdf_file)[0]
             wo_extension = wo_extension + ".pdf#page=" + str(result[1][0] + 1)
-            hyper_link = 'Preview - <a href="javascript:void(0)" class="iframe_open" data_type="'+data_type+'"data_file="' + wo_extension + '">'+prop_file+'</a>'
+            hyper_link = '<a href="javascript:void(0)" class="docName iframe_open" data_type="'+data_type+' "data_file="' + wo_extension + '">'+prop_file+'</a>'
         except Exception:
             print traceback.format_exc()
         return hyper_link
-    
+
     def responseBOT(self,sharepoint_result,data):
         query =  data["query"]
         query_id =  str(data["query_id"])
@@ -539,12 +540,17 @@ class LsiWmd(Helper, Model):
             limit -= 1
             if result[0] != 0:
                 hyper_link = self.hyperLink(result)
-                response += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
+                # response += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
+
+                feedback_btn = '<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
+                heading = '<h3 class="documentHeading">' + result[1][1] + '</h3>'
+                msg = '<div class="document_msg">' + hyper_link + '<div class="clear"></div></div><br><br> ' + result[3]
+                response = response + "<hr>" + heading + msg + feedback_btn
             else:
                 response += result[1][1] + " <br><br>"
             if not limit : break
         return response
-    
+
     def respProdBOT(self,sp_results,data):
         try:
             response = ""
@@ -553,7 +559,10 @@ class LsiWmd(Helper, Model):
                 limit -= 1
                 if result[0] != 0:
                     hyper_link = self.hyperLink(result,False)
-                    response += "<br>" + result[1][1] + " <br><b>" + hyper_link + " </b><br>" + result[3] + ' &nbsp;&nbsp;<br>'
+                    # response += "<br>" + result[1][1] + " <br><b>" + hyper_link + " </b><br>" + result[3] + ' &nbsp;&nbsp;<br>'
+                    heading = '<h3 class="documentHeading">' + result[1][1] + '</h3>'
+                    msg = '<div class="document_msg">' + hyper_link + '<div class="clear"></div></div><br><br> ' + result[3]
+                    response = response + "<br>" + heading + msg
                 else:
                     response += result[1][1] + " <br><br>"
                 if not limit : break
@@ -561,7 +570,7 @@ class LsiWmd(Helper, Model):
         except Exception as e:
             print "EXCPETION IN RESPPRODBOT : ",e
         return response
-    
+
     def responseUI(self,sharepoint_result):
         response = []
         limit = 10
@@ -585,7 +594,7 @@ class LsiWmd(Helper, Model):
             if not comp_flag:
                 if "response" in data : del data["response"]
                 data["source_name"] = "product_sharepoint"
-                data.setdefault("response",{}.fromkeys(["chat_panel","panel","prefix"],""))["chat_panel"] = self.respProdBOT(sharepoint_result,data) 
+                data.setdefault("response",{}.fromkeys(["chat_panel","panel","prefix"],""))["chat_panel"] = self.respProdBOT(sharepoint_result,data)
             elif channel in ["sfb_online"]:
                 data["response_text"] = self.responseSFB(sharepoint_result)
             elif channel in ["ui"]:
@@ -598,11 +607,11 @@ class LsiWmd(Helper, Model):
         print "==================================================================================="
         print data["response_text"]
         print "==================================================================================="
-        
+
         if channel in ["product"]:
             print "DATA SENT TO PRODUCT ACCUMULATOR"
             self.gm_client.submit_job(str(self.worker_name["product_accumulator"]), json.dumps(data), background = True)
-        
+
         if channel in ["sfb_online","SFB"]:
             print "DATA SENT TO DECIDER"
             self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data), background = True)
@@ -628,4 +637,3 @@ if __name__ == '__main__':
     #         "focus_comp" : int(raw_input("focus comp 1 : "))
     #     }
     #     lsi_wmd_obj.getAnswer(data)
-

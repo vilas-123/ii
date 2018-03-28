@@ -57,7 +57,7 @@ class Helper(object):
             diary["recent_data"] = selected_data
         except Exception as e:
             print "BLACK LIST MODULE : ", e
-            
+
     def removeAmbiguity(self, recent_data):
         recent_comp = []
         recent_unique = []
@@ -229,8 +229,9 @@ class Helper(object):
         acmlr_endmost_call = instant.get('endmost', True)
         bypass_crawler = instant.get('bypass_crawler', False)
         skip_newsletter_call = instant.get('skip_newsletter_call', False)
-        # if "bypass_crawler" not in instant:
-            # update_flag = self.data_analyzer_obj.recentDevAnalyzer(diary.get("stored_data",{}), diary["recent_data"], "recent_development")
+
+        if "bypass_crawler" not in instant:
+            update_flag = self.data_analyzer_obj.recentDevAnalyzer(diary.get("stored_data",{}), diary["recent_data"], "recent_development")
 
         bot_data_dict = {"timestamp" : instant["timestamp"],
             "socket_id": instant["socket_id"],
@@ -252,8 +253,11 @@ class Helper(object):
                 #     del recent_dev_ppt["intent_data_graph"]
                 # if "intent_data" in recent_dev_ppt:
                 #     del recent_dev_ppt["intent_data"]
+
+                intent_data_graph = diary.get('intent_data',{})
+                intent_data_graph = intent_data_graph.get('intent_data_graph',{})
                 data_for_ppt = {
-                    "data" : diary['recent_data'],
+                    "data" : {"recent_data":diary['recent_data'],"intent_data_graph": diary["intent_data"].get("intent_data_graph",{})},
                     "company_data": instant["company_data"],
                     "ppt_name" : instant["timestamp"],
                     "tab_label" : "recent_development",
@@ -375,12 +379,12 @@ class RecentDevSender(Helper):
         print "call received ......"
         instant = json.loads(g_data.data)
         diary = {}
-        # fresh_data_keys = []
+
         data_changed = []
         channel = instant["channel"]
         unique_id = instant["unique_id"]
         company_dict = instant["company_data"]
-        # fresh_data_keys = list(set(deepcopy(instant[unique_id]["fresh_data_keys"])))
+
         if company_dict:
             diary["company_name"] = company_dict[0]["company_name"]
             diary["company_id"] = company_dict[0]["id"]
@@ -390,7 +394,7 @@ class RecentDevSender(Helper):
             diary["stored_data"] = instant.get("stored_data",{})
             diary["recent_json"] = instant[unique_id]                        # {"data":   "intent_data": }
             diary["recent_data"] = self.removeAmbiguity(filter(None,diary["recent_json"]["data"]))
-            
+
             diary["intent_data"] = diary["recent_json"]["intent_data"]
             diary["crawled_timestamp_dict"] = diary["recent_json"]["crawled_timestamp_dict"]
             self.blackListModule(diary)
@@ -407,8 +411,8 @@ class RecentDevSender(Helper):
             )
         else:
             diary["recent_json"] = instant["platform_redis_data"]["company_data"]
-            diary["replica_json"] = diary["recent_json"]["data"]  
-            diary["recent_data"] =  sum(diary["replica_json"].values(),[])  if diary["replica_json"] else [] 
+            diary["replica_json"] = diary["recent_json"]["data"]
+            diary["recent_data"] =  sum(diary["replica_json"].values(),[])  if diary["replica_json"] else []
             diary["intent_data"] = diary["recent_json"]["intent_data"]
 
         # if any(data_changed): update_flag = True

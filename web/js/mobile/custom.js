@@ -120,6 +120,22 @@ $(document).ready(function() {
     var chatHeader = $(".chatHeader").height();
     var Height =  (WindowHeight - chatHeader);
 
+    var inputBox = $('.input');
+    var sendBtnBox = $('.send');
+
+
+    $(document).on('focus', '.input', function(){
+      $('.send').show();
+      $('.mic').hide();
+    });
+
+    $(document).mouseup(function(e){
+      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0) {
+          $('.mic').show();
+      $('.send').hide();
+      }
+  });
+
 
       $(".chat-window").height(Height - 30);
       $(".right_sec").height(WindowHeight - 60);

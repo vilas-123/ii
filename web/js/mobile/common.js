@@ -346,11 +346,90 @@ function setIct(outer_keys, inner_keys, tab_data, all_flag){
   setSource(tab_data);
 }
 
+// function createRecentDevelopmentTable(data){
+//     $('.popOverlay').show();
+//     $('.right_sec').show();
+//     var html_div = '';
+//     var keys = Object.keys(data)
+//     keys.sort().reverse()
+
+//     //console.log("in recent",data);
+
+//     for(var ind in keys){
+//         var rowspan = 0;
+//         var year = keys[ind]
+
+//     var cnt = 0;
+
+//         if(data[year] instanceof Object){
+
+//             //if(data[row].subSegment.length > 0) {
+//             if (year == "intent_data_graph") {
+//               if (checkObject(data[year])) {
+//                     convertDataForIntentChart(data[year]);
+//               }
+
+//             } else {
+//               rowspan = data[year].length;
+
+//               html_div += '<tr>';
+//               html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
+//               rowspan += 1;
+//               for ( var i = 0 ; i < data[year].length; i++){
+//               //for ( var i =  data[year].length -1 ; i >= 0; i--){
+//                   if(cnt > 0){
+//                       html_div += '<tr>';
+//                   }
+//                   var str = '';
+//                   if(data[year][i].indexOf("Source") !== -1){
+
+//                       var link = data[year][i].split(/Source\s?:\s?/);
+
+//                       //if(link[1].indexOf("kable") !== -1){
+//                            //str = link[0]+'&nbsp;Source:[kable]';
+//                       //} else {
+//                            str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
+//                       //}
+
+//                   } else{
+//                       str = data[year][i];
+//                   }
+//                   var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+//                   html_div += '<td class="v-align " >'+str+str1+'</td>';
+//                   html_div += "</tr>";
+//                   cnt = cnt +1;
+//               }
+//             }
+
+//         }
+//     }
+//     if (html_div) {
+//       //console.log(html_div);
+//       $('.popOverlay').show();
+//       $('.right_sec').show();
+//       $('#development_table').show();
+//       $('.development-table-div').show();
+//       $('#development_table').html(html_div);
+//     }
+
+
+// }
+
+
+
 function createRecentDevelopmentTable(data){
-    $('.popOverlay').show();
+
+  $('.popOverlay').show();
     $('.right_sec').show();
+
+              if (checkObject(data.intent_data.intent_data_graph)) {
+                    convertDataForIntentChart(data.intent_data.intent_data_graph);
+              }
+
+            // console.log("recent data+++", data.data)
+
     var html_div = '';
-    var keys = Object.keys(data)
+    var keys = Object.keys(data.data)
     keys.sort().reverse()
 
     //console.log("in recent",data);
@@ -358,51 +437,47 @@ function createRecentDevelopmentTable(data){
     for(var ind in keys){
         var rowspan = 0;
         var year = keys[ind]
+        console.log('year', year, 'data[year]', data['data'][year]);
 
     var cnt = 0;
 
-        if(data[year] instanceof Object){
+        if(data['data'][year] instanceof Object){
+          // console.log('inside year');
 
-            //if(data[row].subSegment.length > 0) {
-            if (year == "intent_data_graph") {
-              if (checkObject(data[year])) {
-                    convertDataForIntentChart(data[year]);
-              }
-
-            } else {
-              rowspan = data[year].length;
+              rowspan = data['data'][year].length;
 
               html_div += '<tr>';
-              html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
+              html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+year+'</td>';
+              // html_div += '</tr>';
               rowspan += 1;
-              for ( var i = 0 ; i < data[year].length; i++){
-              //for ( var i =  data[year].length -1 ; i >= 0; i--){
+              for ( var i = 0 ; i < data['data'][year].length; i++){
+
                   if(cnt > 0){
                       html_div += '<tr>';
                   }
                   var str = '';
-                  if(data[year][i].indexOf("Source") !== -1){
 
-                      var link = data[year][i].split(/Source\s?:\s?/);
-
-                      //if(link[1].indexOf("kable") !== -1){
-                           //str = link[0]+'&nbsp;Source:[kable]';
-                      //} else {
-                           str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
-                      //}
-
-                  } else{
-                      str = data[year][i];
+                  if(data['data'][year][i].headline){
+                    str = data['data'][year][i].headline;
                   }
-                  var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'" data-toggle="modal" data-target="#feedback_modal"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
-                  html_div += '<td class="v-align " >'+str+str1+'</td>';
+                  if(data['data'][year][i].link){
+                    // str1 = data['data'][year][i].link;
+                    var link = data['data'][year][i].link.split(/Source\s?:\s?/);
+                    str0 = '<br>Source: <a href="'+link+'" target="_blank">'+link+'</a>';
+                  }
+
+
+                  var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
+                  html_div += '<td class="v-align " >'+str+str0+str1+'</td>';
                   html_div += "</tr>";
                   cnt = cnt +1;
               }
-            }
+           
 
         }
     }
+    // console.log(html_div);
+    // $('#development_table').html(html_div);
     if (html_div) {
       //console.log(html_div);
       $('.popOverlay').show();
@@ -412,8 +487,8 @@ function createRecentDevelopmentTable(data){
       $('#development_table').html(html_div);
     }
 
-
 }
+
 
 
 function setContacts(outer_keys, inner_keys, data){

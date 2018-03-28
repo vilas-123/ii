@@ -478,7 +478,7 @@ app.get('/device',function(req, res){
       status_value = "mapping@#@"+req.query.mappingId;
       req.session.deviceType = "mobile";
       req.session.status_value = status_value;
-      res.redirect("/mobile"+url_param);	
+      res.redirect("/mobile"+url_param);
 
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
@@ -1195,7 +1195,7 @@ io.sockets.on("connection", function(socket) {
                           if(ui_config.serverip.indexOf("asmi") === -1){
                               serverPort_redirect = ":"+config.serverport;
                           }
-                          var image_path = ui_config.serverProtocol + ui_config.serverip + serverPort_redirect+ "/news_images/"+event.file.name;
+                          var image_path = "/news_images/"+event.file.name;
                           var data_to_send = {"operation":"add_edit_news", "newsletter_id":event.file.meta.newsletter_id, socket_id: socket.id};
                           data_to_send["company_news"] = [{
                             "category":event.file.meta.category,

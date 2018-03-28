@@ -468,7 +468,7 @@ class TataChatProcessor(object):
             #     Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
             #     if Count_data:
             #         redis_data["query_details"]["data_json"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(redis_data["query_details"]["data_json"]), Count_data)
-            if classifier_label == "geographic":
+            if classifier_label in ["geographic","recent_development"]:
                 response_text, redis_data["query_details"]["attributes"], catched_keywords,redis_data["query_details"]["data_json"] = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
             else:
                 response_text, redis_data["query_details"]["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)

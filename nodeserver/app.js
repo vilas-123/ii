@@ -478,7 +478,7 @@ app.get('/device',function(req, res){
       status_value = "mapping@#@"+req.query.mappingId;
       req.session.deviceType = "mobile";
       req.session.status_value = status_value;
-      res.redirect("/mobile");
+      res.redirect("/mobile"+url_param);	
 
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
@@ -1157,14 +1157,14 @@ io.sockets.on("connection", function(socket) {
                           }
                           var image_path = ui_config.serverProtocol + ui_config.serverip + serverPort_redirect+ "/news_images/"+event.file.name;
                           var data_to_send = {"operation":"add_edit_news", "newsletter_id":event.file.meta.newsletter_id, socket_id: socket.id};
-                          data_to_send["company_news"] = {
+                          data_to_send["company_news"] = [{
                             "category":event.file.meta.category,
                             "news_id":event.file.meta.id,
                             "headline":event.file.meta.heading,
                             "snippet":event.file.meta.description,
                             "link":event.file.meta.news_link,
-                            "company_logo": image_path
-                          };
+                            "company_domain": image_path
+                          }];
                           saveNews(data_to_send);
                         }
 
@@ -2589,7 +2589,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
               console.log("error in device socket store");
           } else {
             io.to(socket.id).emit("device_ack",{"status":"recieved"});
-           setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
+           //setInterval(function(){ sendRandomNot(data.GUID) }, 10000);
           }
       });
 
@@ -2795,14 +2795,14 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
 
  socket.on("save_news", function(data){
    var data_to_send = {"operation":data.operation, "newsletter_id":data.newsletter_id, socket_id: socket.id};
-   data_to_send["company_news"] = {
+   data_to_send["company_news"] = [{
      "category":data.category,
      "news_id":data.id,
      "headline":data.heading,
      "snippet":data.description,
      "link":data.link,
-     "company_logo":data.image_url
-   };
+     "company_domain":data.image_url
+   }];
 
    saveNews(data_to_send);
  });
@@ -2882,8 +2882,9 @@ var item = image_array[Math.floor(Math.random()*image_array.length)];
 var comp = ["YWNjZW50dXJlIHBsY19faXJlbGFuZA%3D%3D","b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E%3D","dGF0YSBzdGVlbCBncm91cF9tdW1iYWlfaW5kaWE%3D", "c3ltZW50ZWMgbGltaXRlZF9f"]
 var comp_id = comp[Math.floor(Math.random()*comp.length)];
         final_obj['image_url'] = item;
-	final_obj['redirect_url'] = 'https://asmiuat.com/device?guid='+id+'&companyId='+comp_id+'&tabName=overview'; final_list.push(final_obj);
+	final_obj['redirect_url'] = 'http://35.230.19.148:7054/device?guid='+id+'&companyId='+comp_id+'&tabName=overview'; final_list.push(final_obj);
 	emitToDevice(id, {"notification_data":[final_obj]}, "device_notifications");
+        //console.log("==========================",final_obj)
       }
    //console.log("yyyyyyyy", final_list);
 }

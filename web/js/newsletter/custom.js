@@ -89,8 +89,8 @@ function resetNewsForm(){
   $("#news_form")[0].reset();;
   $('#news-submit').attr("data-id","");
   $("#news_img").prop("src",default_image);
-  $('.newsletterHeading').text("Newletter Title");
-  $('.newsletterHeading').attr("data-newsletterId", "");
+  // $('.newsletterHeading').text("Newletter Title");
+  // $('.newsletterHeading').attr("data-newsletterId", "");
   $("#news_form_container").hide();
   $("#news_list_container_div").show();
 
@@ -195,6 +195,8 @@ $(document).ready(function(){
   $('#news_view').on('hide.bs.modal', function (e) {
       // console.log("=============");
       resetNewsForm();
+      $('.newsletterHeading').text("Newletter Title");
+      $('.newsletterHeading').attr("data-newsletterId", "");
       localStorage.removeItem("news_list");
   });
   $('#preview_modal').on('hide.bs.modal', function (e) {
@@ -225,7 +227,7 @@ if (host && port) {
   // TODO: add error msg here
 }
 try {
-    socket = io.connect("http://localhost:8054",{transports:['websocket']});
+    socket = io.connect("http://192.168.1.120:8054",{transports:['websocket']});
 } catch (e) {
   // TODO: handle error;
 }
@@ -331,13 +333,17 @@ $(document).on('submit','#news_form', function(e){
             // console.log("files", [files]);
             siofu.submitFiles([files]);
             resetNewsForm();
+            callForNewsList();
       } else {
         resetNewsForm();
+        callForNewsList();
       }
     } else {
         var image_url = $("#news_img").prop("src");
+        console.log("===============",{heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
         socket.emit("save_news", {heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
         resetNewsForm();
+        callForNewsList();
     }
 
 // return true;
@@ -383,7 +389,7 @@ $(document).on('submit','#newsletter_form', function(e){
       var send_data = {title : title, time: time, company_list: company_list, user_list: user_list}
       if (id) {
         send_data['flag'] = "update";
-        send_data['id'] = id;
+        send_data['id'] = parseInt(id);
         socket.emit("update_newsletter", send_data);
       } else {
         socket.emit("set_newsletter", send_data);
@@ -455,6 +461,14 @@ $(document).on('click',"#search_chat",function(e){
       }
 
   });
+
+  $(document).on('click',".publish",function(e){
+      if ($(this).hasClass("desabled-btn")) {
+          e.stopPropagation();
+      } else {
+          $('#news_view').modal("show");
+      }
+  });
   socket.on("connect",function(){
       offset = 0;
       prev_offset = 0;
@@ -488,8 +502,10 @@ $(document).on('click',"#search_chat",function(e){
 
         createPreview(data.preview_newsletter);
         // store news list for regain newsletter status
-        for (var i = 0; i < data.news_list.length; i++) {
-          setSelectedNews(news_list[i]);
+        if (checkObject(data.news_list)) {
+          for (var i = 0; i < data.news_list.length; i++) {
+            setSelectedNews(news_list[i]);
+          }
         }
         if (data.newsletter_id) {
           $('#preview_modal').attr("data-newsletterId", data.newsletter_id)
@@ -736,7 +752,7 @@ $(document).on('click',"#search_chat",function(e){
                 var status = '';
                 var title = "click to manage content";
                 if (data.data[i].status == "N") {
-                    status = 'disabled';
+                    status = 'disabled-btn';
                     title = 'news crawling is in progress';
                 }
                 // html += '<li><label class="switch"><input type="checkbox" '+status+' class="status_btn" data-on="Enabled" data-off="Disabled" data-id='+data.data[i].id+'><span class="slider round"></span></label></li>';
@@ -788,7 +804,7 @@ $(document).on('click',"#search_chat",function(e){
           html += '<div class="news">';
             html += '<h3  id="heading_'+ data.data[i].news_id +'">'+data.data[i].headline+'</h3>';
             html += '<div class="publishedDate">Date: '+ data.data[i].date +'</div>';
-            var image = data.data[i].company_logo ? data.data[i].company_logo : default_image;
+            var image = data.data[i].company_domain ? data.data[i].company_domain : default_image;
             html += '<div class="news_img_container"><img src="'+image+'" class="news_img" id="news_img_'+data.data[i].news_id+'">';
             html += '</div>';
             var snippet = data.data[i].snippet ? data.data[i].snippet : "";

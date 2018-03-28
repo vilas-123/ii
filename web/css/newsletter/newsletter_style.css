@@ -93,6 +93,13 @@ input:checked + .slider:before {
 }
 /******************switch toggle button end********************/
 
+.disabled-btn {
+  cursor: not-allowed;
+filter: alpha(opacity=65);
+-webkit-box-shadow: none;
+box-shadow: none;
+opacity: .65;
+}
 
 
 

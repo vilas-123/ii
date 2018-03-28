@@ -21,7 +21,7 @@ console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
 // serverUrl = "http://35.230.19.148:8054";
-    // serverUrl = "http://35.230.19.148:8054";
+    //serverUrl = "http://35.230.19.148:8054";
 
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
@@ -44,6 +44,14 @@ var remote_ip = "default-user";
 //     console.log(remote_ip)
 // }
 
+/*
+* this function gets clients timezone
+* params --
+* return timezone
+*/
+function getTimeZone(){
+  return jstz.determine().name();
+}
 
  var map_dct_tab_sec= {
             "overview" : "sec1", "finance" : "sec2", "swot" : "sec3",
@@ -1449,7 +1457,7 @@ function finance(data){
         //   $('.quartrly_report').hide();
         //   $('.annu_report').addClass('selected');
         //   $('#anual_financial').show();
-        // } 
+        // }
 
 
         // div_class = "col-lg-12 col-md-12 col-sm-12";
@@ -2002,7 +2010,7 @@ function clearData(){
     var checkboxContainer = $(".tabs_checkbox");
 
     // checkboxContainer.css('visibility' , 'hidden');
-    checkboxContainer.css('display' , 'block');    
+    checkboxContainer.css('display' , 'block');
     selected_tab_list = [];
 
     $('.swot-sec-overlay').fadeOut();

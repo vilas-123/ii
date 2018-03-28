@@ -247,8 +247,6 @@ class Helper(object):
             if ("bypass_crawler" in instant and instant["bypass_crawler"]):
                 update_flag = True
             if (not ppt_found_flag and not "ppt_flag" in instant) and acmlr_endmost_call:
-
-
                 intent_data_graph = diary.get('intent_data',{})
                 intent_data_graph = intent_data_graph.get('intent_data_graph',{})
                 data_for_ppt = {
@@ -270,7 +268,7 @@ class Helper(object):
 
             if any(recent_development for recent_development in diary["recent_data"]) and update_flag:
                 if channel in ["SFB","sfb_online"]:
-                    if "ppt_flag" in data_dict:
+                    if "ppt_flag" in instant:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
                         print "\n\n\n---------SOCKET CALL----------","BOT"
                 else:
@@ -287,8 +285,9 @@ class Helper(object):
                 socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : instant["socket_id"],"company_id": diary["company_id"]})
                 print "\n\n\n---------SOCKET CALL----------","PLATFORM"
 
+
             elif update_flag:
-                if "ppt_flag" in data_dict:
+                if "ppt_flag" in instant:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
                     print "\n\n\n---------SOCKET CALL----------","BOT"
 
@@ -410,6 +409,7 @@ class RecentDevSender(Helper):
             diary["recent_data"] =  sum(diary["replica_json"].values(),[])  if diary["replica_json"] else []
             diary["intent_data"] = diary["recent_json"]["intent_data"]
 
+
         try:
             if channel in ["newsletter","analyst_newsletter"]:
                 self.newsletterMerchant(instant, diary)
@@ -418,7 +418,7 @@ class RecentDevSender(Helper):
         except Exception:
             print traceback.format_exc()
 
-        return ""
+
 
 
 if __name__ == '__main__':

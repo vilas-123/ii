@@ -18,7 +18,7 @@ class DumpAnnualReport(object):
             os.mkdir(op_dir_path)
         already_present = False
         if ".pdf" in pdf_file.lower():
-            create_dir = pdf_file.rsplit("/",1)[1].rsplit(".", 1)[0]
+            create_dir = pdf_file.rsplit("/",1)[1].rsplit(".", 1)[0]+"_html"
             if os.path.isdir(op_dir_path + "/" + create_dir):
                 print "already present================"
                 already_present = True

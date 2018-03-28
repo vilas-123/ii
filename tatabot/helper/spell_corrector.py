@@ -13,8 +13,8 @@ class SpellCorrector():
         self.config = json.load(open("./web/config.json"))
         self.identifier = SpellChecker("en_US",filters=[EmailFilter,URLFilter])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys ,self.abb_keys,self.normalizer_keys, self.research_keys = self.keywords()
-        self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys,self.abb_keys,self.research_keys]
+        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys ,self.abb_keys,self.normalizer_keys, self.research_keys, self.region_mapping_keys = self.keywords()
+        self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys,self.abb_keys,self.research_keys, self.region_mapping_keys]
 
     def keywords(self):
         swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
@@ -26,10 +26,11 @@ class SpellCorrector():
         abb_keys = json.load(open('tatabot/helper/abb_spell_keys.json','r'))
         normalizer_keys = json.load(open('tatabot/helper/normalizer_keys.json','r'))
         research_keys = json.load(open('tatabot/helper/research_spell_keys.json','r'))
-        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,abb_keys,normalizer_keys,research_keys
+        region_mapping_keys = json.load(open('geographic/tata_region_mapping.json','r'))
+        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,abb_keys,normalizer_keys,research_keys,region_mapping_keys
 
     def map_keyword(self,word):
-        possibilities = sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: word if word == key_value[0] or word in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[])
+        possibilities = sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: word if word.lower() == key_value[0].lower() or word.lower() in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[])
         keyword = possibilities[0] if possibilities else self.suggestion(word)
         return (word,keyword)
 
@@ -62,7 +63,7 @@ class SpellCorrector():
             if not bing_query:
                 # word_list = word_tokenize(query)
                 word_list = query.split()
-                word_list = map(lambda word : self.normalizer_keys[word] if word in self.normalizer_keys and self.normalizer_keys[word] else word, word_list)
+                word_list = map(lambda word : self.normalizer_keys[word.lower()] if word.lower() in self.normalizer_keys and self.normalizer_keys[word.lower()] else word, word_list)
                 query = " ".join(word_list)
                 self.identifier.set_text(query)
                 misspelled = map(lambda x : x.word, self.identifier)
@@ -74,7 +75,7 @@ class SpellCorrector():
             else:
                 print "------corrected by bing------"
                 query = bing_query
-            query = str(query).lower().strip()
+            query = str(query).strip()
         except Exception:
             pass
         return query

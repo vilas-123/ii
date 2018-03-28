@@ -1157,14 +1157,14 @@ io.sockets.on("connection", function(socket) {
                           }
                           var image_path = ui_config.serverProtocol + ui_config.serverip + serverPort_redirect+ "/news_images/"+event.file.name;
                           var data_to_send = {"operation":"add_edit_news", "newsletter_id":event.file.meta.newsletter_id, socket_id: socket.id};
-                          data_to_send["company_news"] = {
+                          data_to_send["company_news"] = [{
                             "category":event.file.meta.category,
                             "news_id":event.file.meta.id,
                             "headline":event.file.meta.heading,
                             "snippet":event.file.meta.description,
                             "link":event.file.meta.news_link,
-                            "company_logo": image_path
-                          };
+                            "company_domain": image_path
+                          }];
                           saveNews(data_to_send);
                         }
 
@@ -2795,14 +2795,14 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
 
  socket.on("save_news", function(data){
    var data_to_send = {"operation":data.operation, "newsletter_id":data.newsletter_id, socket_id: socket.id};
-   data_to_send["company_news"] = {
+   data_to_send["company_news"] = [{
      "category":data.category,
      "news_id":data.id,
      "headline":data.heading,
      "snippet":data.description,
      "link":data.link,
-     "company_logo":data.image_url
-   };
+     "company_domain":data.image_url
+   }];
 
    saveNews(data_to_send);
  });

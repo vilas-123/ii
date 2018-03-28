@@ -117,9 +117,15 @@
         <ul>
           <li><a href="javascript:void(0)" class="btn preview_news" style="display:none;" title="Preview News"><i class="fa fa-eye"></i></a></li>
           <li><a href="javascript:void(0)" class="btn add_news_btn" title="add news"><i class="fa fa-plus"></i></a></li>
+          <li>
+            <button type="button" name="search_btn" class="btn" id="search_chat_news" >Search</button>
+
+          </li>
            <li class="search_news_container">
+
             <div class="form-group">
-              <input type="text" name="" placeholder="Search here.." class="form-control"/>
+              <input type="text" name="" placeholder="Search here.." id="search_chat_txt_news" class="form-control"/>
+
             </div>
           </li>
           <li class="selected_no-of_newslettes"></li>
@@ -130,6 +136,7 @@
       </div>
       <div class="modal-body" style="height: 470px; padding: 0px;">
         <div class="loader"></div>
+        <span id="news_msg" style="padding:2px;"></span>
         <div class="news_category_filter">
 
         </div>

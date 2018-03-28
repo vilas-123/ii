@@ -1195,7 +1195,7 @@ console.log(sql);
         getResult(sql, params,1, cb);
       },
       getUserForNotification : function(param, cb) {
-        var sql = 'SELECT userDb.firstName as name, userDb.id as value FROM newsLetter_userDb , userDb WHERE newsLetter_userDb.userId = userDb.id AND newsLetter_userDb.newsletterId = ?';
+        var sql = 'SELECT userDb.firstName as name, userDb.id as id, userDb.emailId as emailid, userDb.type as type FROM newsLetter_userDb , userDb WHERE newsLetter_userDb.userId = userDb.emailId AND newsLetter_userDb.newsletterId = ?';
 
         var params = [
             param.id
@@ -1203,7 +1203,7 @@ console.log(sql);
         getResult(sql, params,0, cb);
       },
       getCompanyForNotification : function(param, cb) {
-        var sql = 'SELECT companyId as value, companyName as name FROM newsLetter_companyDb  WHERE newsLetter_companyDb.newsletterId = ?';
+        var sql = 'SELECT companyId as id, companyName as name FROM newsLetter_companyDb  WHERE newsLetter_companyDb.newsletterId = ?';
 
         var params = [
             param.id

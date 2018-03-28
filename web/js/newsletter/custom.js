@@ -43,6 +43,8 @@ var default_image = "images/newsletter/news.jpg";
   typeaheadjs: {
     name: 'citynames',
     displayKey: 'emailid',
+    highlight: true,
+    minLength: 3,
     source: userData.ttAdapter()
   },
     freeInput: false
@@ -53,6 +55,8 @@ var default_image = "images/newsletter/news.jpg";
     typeaheadjs: {
       name: 'citynames',
       displayKey: 'company_name',
+      highlight: true,
+      minLength: 3,
       source: companyData.ttAdapter()
     },
     freeInput: false
@@ -190,21 +194,31 @@ $(document).ready(function(){
   // $('#example').DataTable();
 
   //$('#myModal').modal({ keyboard: false });
+  resetForm();
+  resetNewsForm();
+  localStorage.removeItem("news_list");
   $('#news_view').on('show.bs.modal', function (e) {
   var $invoker = $(e.relatedTarget);
 
-
+  localStorage.removeItem("news_list");
   manageLoader('news_view', 'show');
   var id = $invoker.attr("data-id");
   var name = $invoker.attr("data-name");
-  console.log("idddd",  id);
+  console.log($($invoker).hasClass("disabled-btn"));
+  if ($($invoker).hasClass("disabled-btn")) {
+      e.preventDefault();
+      e.stopPropagation();
+  } else {
+    console.log("idddd",  id);
 
-  if (id) {
-    $('.newsletterHeading').text(name);
-    $('.newsletterHeading').attr("data-newsletterId", id);
-     callForNewsList();
-    showSelectedCount();
+    if (id) {
+      $('.newsletterHeading').text(name);
+      $('.newsletterHeading').attr("data-newsletterId", id);
+       callForNewsList();
+      showSelectedCount();
+    }
   }
+
 });
   $('#myModal').on('hide.bs.modal', function (e) {
       ///console.log("=============");
@@ -358,7 +372,7 @@ $(document).on('submit','#news_form', function(e){
       }
     } else {
         var image_url = $("#news_img").prop("src");
-        console.log("===============",{heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
+        // console.log("===============",{heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
         socket.emit("save_news", {heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
         resetNewsForm();
         callForNewsList();
@@ -464,13 +478,20 @@ $(document).on('click',".select_news",function(e){
     }
 });
 
-$(document).on('click',"#search_chat",function(e){
+  $(document).on('click',"#search_chat",function(e){
         e.preventDefault();
           offset = 0;
           prev_offset = 0;
         callForNewsletterList();
 
-    });
+  });
+  $(document).on('click',"#search_chat_news",function(e){
+          e.preventDefault();
+            news_offset = 0;
+            news_prev_offset = 0;
+          callForNewsList();
+
+  });
   $(document).on('click',".edit",function(e){
       console.log("her rererer");
       e.preventDefault();
@@ -481,13 +502,16 @@ $(document).on('click',"#search_chat",function(e){
 
   });
 
-  $(document).on('click',".publish",function(e){
-      if ($(this).hasClass("desabled-btn")) {
-          e.stopPropagation();
-      } else {
-          $('#news_view').modal("show");
-      }
-  });
+  // $(document).on('click',".publish",function(e){
+  //     console.log($(this).hasClass("disabled-btn"));
+  //     if ($(this).hasClass("disabled-btn")) {
+  //         // e.preventDefault();
+  //         e.stopPropagation();
+  //         return;
+  //     } else {
+  //         $('#news_view').modal("show");
+  //     }
+  // });
 
   $(document).on('click',"#preview_submit",function(e){
       e.preventDefault();
@@ -496,8 +520,8 @@ $(document).on('click',"#search_chat",function(e){
       if (newsletter_id) {
           socket.emit("send_final_news",{newsletter_id:parseInt(newsletter_id)});
           localStorage.removeItem("news_list");
+          $('#preview_modal').attr("data-newsletterId", "");
           $('#preview_modal').modal("hide");
-          $('#preview_modal').attr("data-newsletterId", "")
       }
   });
   socket.on("connect",function(){
@@ -507,7 +531,7 @@ $(document).on('click',"#search_chat",function(e){
   });
   socket.on("newsletter_status", function(data){
       var id = data.newsletter_id;
-      console.log("=============status",data);
+      // console.log("=============status",data);
       $("#manage_content_"+id).prop('disabled', false);
       // TODO: add news letter name here in msg
       showAlert("content is avalable to newsletter", "success", "info_news_lists")
@@ -528,6 +552,8 @@ $(document).on('click',"#search_chat",function(e){
       var news_data = {"data":data.news_data, "count": data.count };
       // console.log(news_data);
       createNewsList(news_data);
+    } else {
+        showAlert("No news found.", "info", "news_msg");
     }
     if (data.preview_newsletter) {
 
@@ -660,7 +686,7 @@ $(document).on('click',"#search_chat",function(e){
         var search_txt = $("#search_chat_txt_news").val() ? $("#search_chat_txt_news").val() : "";
         var category =  getSelectedCategory() ? getSelectedCategory() : "";
         var newsletter_id = $('.newsletterHeading').attr("data-newsletterId");
-        console.log({ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
+        // console.log({ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
          socket.emit('get_newslist',{ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
     }
 
@@ -725,9 +751,12 @@ $(document).on('click',"#search_chat",function(e){
         }
         html = '<div class="alert '+class_name+' alert-dismissible" role="alert"><button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>'+msg+'</div>'
         $('#'+div).html(html);
-        setTimeout(function(){
-            $('#'+div).html("");
-        }, 5000);
+        if (type != "info") {
+          setTimeout(function(){
+              $('#'+div).html("");
+          }, 5000);
+        }
+
     }
 
 
@@ -789,7 +818,7 @@ $(document).on('click',"#search_chat",function(e){
                 // html += '<li><label class="switch"><input type="checkbox" '+status+' class="status_btn" data-on="Enabled" data-off="Disabled" data-id='+data.data[i].id+'><span class="slider round"></span></label></li>';
                 html += '<li><a class="btn delete" data-id='+data.data[i].id+' data-toggle="confirmation" ><i class="fa fa-trash"></i></a></li>';
                 html += '<li><a class="btn edit" data-id="'+data.data[i].id+'" ><i class="fa fa-edit"></i></a></li>';
-                html += '<li><a data-toggle="modal" data-backdrop="static" data-keyboard="false" data-id="'+data.data[i].id+'" title="'+title+'" '+status+' data-name="'+data.data[i].name+'" id="manage_content_'+data.data[i].id+'" data-target="#news_view" class="btn publish">Manage Content</a></li>';
+                html += '<li><a data-toggle="modal"  data-keyboard="false" data-id="'+data.data[i].id+'" title="'+title+'"  data-name="'+data.data[i].name+'" id="manage_content_'+data.data[i].id+'" data-target="#news_view" class="btn publish '+status+'">Manage Content</a></li>';
                 html += '</ul></td>';
             html += '</tr>';
             sr_no = sr_no +1;
@@ -864,7 +893,7 @@ $(document).on('click',"#search_chat",function(e){
     function createCategoryList(data){
       var html = "";
       if (checkObject(data)) {
-        console.log("============", data);
+        // console.log("============", data);
         html += '<ul>';
         var class_name = "";
         for (var i = 0; i < data.length; i++) {

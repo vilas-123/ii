@@ -310,8 +310,7 @@ class MoneyControlCrawler(object):
             data["data"] = news_list
             data[unique_id]["crawled_timestamp_dict"] = {"money_control": time.time() if data["data"] else last_crawl_timestamp}
             print ">>After count :", len(news_list)
-            from pprint import pprint
-            pprint(news_list)
+
 
         except Exception as e:
             print "\nError in main", traceback.format_exc(), e

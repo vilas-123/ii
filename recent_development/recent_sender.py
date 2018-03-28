@@ -229,6 +229,7 @@ class Helper(object):
         acmlr_endmost_call = instant.get('endmost', True)
         bypass_crawler = instant.get('bypass_crawler', False)
         skip_newsletter_call = instant.get('skip_newsletter_call', False)
+
         if "bypass_crawler" not in instant:
             update_flag = self.data_analyzer_obj.recentDevAnalyzer(diary.get("stored_data",{}), diary["recent_data"], "recent_development")
 
@@ -252,8 +253,11 @@ class Helper(object):
                 #     del recent_dev_ppt["intent_data_graph"]
                 # if "intent_data" in recent_dev_ppt:
                 #     del recent_dev_ppt["intent_data"]
+
+                intent_data_graph = diary.get('intent_data',{})
+                intent_data_graph = intent_data_graph.get('intent_data_graph',{})
                 data_for_ppt = {
-                    "data" : diary['recent_data'],
+                    "data" : {"recent_data":diary['recent_data'],"intent_data_graph": diary["intent_data"].get("intent_data_graph",{})},
                     "company_data": instant["company_data"],
                     "ppt_name" : instant["timestamp"],
                     "tab_label" : "recent_development",
@@ -375,10 +379,12 @@ class RecentDevSender(Helper):
         print "call received ......"
         instant = json.loads(g_data.data)
         diary = {}
+
         data_changed = []
         channel = instant["channel"]
         unique_id = instant["unique_id"]
         company_dict = instant["company_data"]
+
         if company_dict:
             diary["company_name"] = company_dict[0]["company_name"]
             diary["company_id"] = company_dict[0]["id"]

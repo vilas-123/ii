@@ -80,10 +80,10 @@ class HtmlCreater(object):
     #     except Exception:
     #         print "-------IMPORTANT-------",traceback.format_exc()
     #         self.telegramAlert(str(traceback.format_exc()))
-    # 
+    #
     #     return news_json,company_names
-    
-    
+
+
     def changeStructure(self,newsletter):
         modified_struct = {}
         company_names = []
@@ -628,7 +628,6 @@ class HtmlCreater(object):
             for each_key in json_data.keys():
                 link_flag = False
                 html_mid = html_mid + add_category.format(str(each_key))
-                # import pdb; pdb.set_trace()
                 for each_value in json_data[each_key]:
                     try:
                         news_flag = False
@@ -644,7 +643,7 @@ class HtmlCreater(object):
                             link_div = link_div_old.format(each_value.get("news_related_to", ""), each_value.get("company_id",""))
                             link_list.append(each_value["company_id"])
                             link_found = True
-    
+
                         if news_flag :
                             if isinstance(value,unicode): value = str(unidecode(value))
                             if isinstance(snippet,unicode): snippet = str(unidecode(snippet))
@@ -652,29 +651,28 @@ class HtmlCreater(object):
                             list_count += 1
                             link_found = False
                         if list_count == 5 : link_flag = True
-    
+
                         redis_key = str(each_value.get('company_id','')) + "_recent_development"
                         if self.redis_obj.exists(redis_key):
                             redis_data = json.loads(self.redis_obj.get(redis_key))
                             intent_data = redis_data["company_data"]["intent_data"]
-    
+
                         intent_chart = [intent_data,each_value.get('news_related_to', ''), each_value.get('company_id',''), image_link]
                         # print self.exists(intent_chart[0]),"--->",intent_chart
-    
+
                         if intent_chart[0] and all(intent_chart) and intent_chart not in intent_charts_list :
                             intent_image_html.append(intent_chart)
                             intent_charts_list.append(intent_chart)
                     except Exception:
                         print traceback.format_exc()
-                        import pdb; pdb.set_trace()
-            # import pdb; pdb.set_trace()
+
             if intent_image_html:
                 html_mid = html_mid + intent_div
                 tmp = []
                 row_list = []
                 for intent_image in intent_image_html:
                     tmp.append(td_element.format( intent_image[2], intent_image[3]))
-                    print "<<<<<<<<<<<<<td inside tmp >>>>>>>>>>>>>>>>>>", tmp
+                    # print "<<<<<<<<<<<<<td inside tmp >>>>>>>>>>>>>>>>>>", tmp
                     if len(tmp) > 3:
                         row_list.append(row_div.format(" ".join(tmp)))
                         tmp = []

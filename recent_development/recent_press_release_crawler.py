@@ -241,12 +241,8 @@ class Extractor(object):
             print ">>After count :", len(press_release_news_data)
         except Exception:
             print "ERROR in News Selection algorithm", traceback.format_exc()
-        # import pdb; pdb.set_trace()
         data_dict["data"] = press_release_news_data
         data_dict[unique_id]["crawled_timestamp_dict"] = {"press_release": time.time() if data_dict["data"] else press_release_last_crawl}
-
-        print len(data_dict['data'])
-        print data_dict['data']
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
         return json.dumps({})
 

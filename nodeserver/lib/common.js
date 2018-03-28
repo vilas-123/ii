@@ -2,7 +2,7 @@ var moment = require('moment-timezone');
 var firebase = require("firebase-admin");
 var asyncLoop = require('node-async-loop');
 var serviceAccount = require("../serviceAccountKey.json");
-var auto_req = require('request');
+var req = require('request');
 
 // Initialize the app with a service account, granting admin privileges
 firebase.initializeApp({
@@ -1483,12 +1483,12 @@ var Common = function () {};
              * params query
              * return user data
              */
-            var Common.prototype.autocompletenewsletteruser =  function (query, cb){
+            Common.prototype.autocompletenewsletteruser =  function (query, cb){
                var suggestions = [];
                req('http://localhost:8983/solr/newsletter_recepients/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=name_str+asc&wt=json', function (error, status,response ) {
-                  //  console.log("|||----->>>" ,response);
-                  if (err) {
-                      cb(err, null);
+                  console.log("|||----->>>" ,response);
+                  if (error) {
+                      cb(error, null);
                   }
                    if (!error && status.statusCode == 200) {
                        response = JSON.parse(response);
@@ -1509,12 +1509,12 @@ var Common = function () {};
             * params query
             * return company data
             */
-           var Common.prototype.autocompletenewslettercompany =  function (query, cb){
+           Common.prototype.autocompletenewslettercompany =  function (query, cb){
              var suggestions = [];
-              req('http://localhost:8983/solr/newsletter_companies/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=company_name_str+asc&wt=json', function (error, status,response ) {
-                  // console.log("|||----->>>" ,response);
-                  if (err) {
-                      cb(err, null);
+              req('http://localhost:8983/solr/newsletter_companies3/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=company_name_str+asc&wt=json', function (error, status,response ) {
+                  console.log("|||----->>>" ,response);
+                  if (error) {
+                      cb(error, null);
                   }
                   if (!error && status.statusCode == 200) {
                       response = JSON.parse(response);

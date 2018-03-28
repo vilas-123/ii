@@ -265,7 +265,6 @@ class Helper(object):
 
                 self.intentChart(diary["intent_data"].get("intent_data_graph",{}), diary["company_id"], diary["company_name"])
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-
             if any(recent_development for recent_development in diary["recent_data"]) and update_flag:
                 if channel in ["SFB","sfb_online"]:
                     if "ppt_flag" in instant:
@@ -417,6 +416,8 @@ class RecentDevSender(Helper):
                 self.sfbMerchant(instant, diary)
         except Exception:
             print traceback.format_exc()
+            
+        return ""
 
 
 

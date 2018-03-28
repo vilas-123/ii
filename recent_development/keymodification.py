@@ -21,10 +21,6 @@ class KeyModification():
 
             if 'page_url' in news_dict:
                 news_dict.pop('page_url')
-
-            to_del_keys = [key for key in news_dict_keys if '@#@' in key and 'headline' not in key]
-            for key in to_del_keys:
-                news_dict.pop(key)
         except Exception as e:
             print "Exception : ",e
         return news_dict

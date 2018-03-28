@@ -14,7 +14,7 @@ var default_image = "images/newsletter/news.jpg";
       //prefetch: '../companieslist.json',
       remote:{
          wildcard: '%QUERY',
-        url: '/autocompletecomapny?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        url: '/autocompletecompany?query=%QUERY',  //'%QUERY' Will be the user input value instead of
         filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
           return resp;
         }
@@ -401,7 +401,8 @@ $(document).on('submit','#newsletter_form', function(e){
   var time = $("#time").val();
   var company_list = $("#autoComplete_Company").tagsinput('items');
   var user_list = $("#autoComplete_user").tagsinput('items');
-
+  console.log(company_list);
+  console.log(user_list);
   if (title && time && company_list && user_list) {
 
       var send_data = {title : title, time: time, company_list: company_list, user_list: user_list}
@@ -491,11 +492,11 @@ $(document).on('click',"#search_chat",function(e){
   $(document).on('click',"#preview_submit",function(e){
       e.preventDefault();
       // var news_list  = getSelectedNews();
-      var newletter_id = $('#preview_modal').attr("data-newsletterId");
-      if (newletter_id) {
-          socket.emit("send_final_news",{newsletter_id:newsletter_id, news_id:news_list});
+      var newsletter_id = $('#preview_modal').attr("data-newsletterId");
+      if (newsletter_id) {
+          socket.emit("send_final_news",{newsletter_id:parseInt(newsletter_id)});
           localStorage.removeItem("news_list");
-          $('#preview_modal').modal("close");
+          $('#preview_modal').modal("hide");
           $('#preview_modal').attr("data-newsletterId", "")
       }
   });

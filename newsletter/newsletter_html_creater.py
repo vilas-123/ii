@@ -64,33 +64,14 @@ class HtmlCreater(object):
                      intent_path = self.server_path + intent_chart_path
         return intent_path
 
-    # def changeStructure(self, data):
-    #     news_json = {}
-    #     company_names = []
-    #     try:
-    #         company_names = filter(None,map(lambda x: x["company_name"] if "company_name" in x else "" , data))
-    #         for each_dict in data:
-    #             for key, value in each_dict["news"].items():
-    #                 # temp = map(lambda x:{"news":x,"company_id":each_dict["company_id"], "news_related_to":each_dict["company_name"],"intent_chart_path":self.intentPath(each_dict)}, filter(None,value))
-    #                 temp = map(lambda x:{"company_domain":each_dict["company_domain"],"news":x,"company_id":each_dict["company_id"], "news_related_to":each_dict["company_name"],"intent_chart_path":self.intentPath(each_dict)}, filter(None,value))
-    #                 if key in news_json:
-    #                     news_json[key].extend(temp)
-    #                 else:
-    #                     news_json[key] = temp
-    #     except Exception:
-    #         print "-------IMPORTANT-------",traceback.format_exc()
-    #         self.telegramAlert(str(traceback.format_exc()))
-    #
-    #     return news_json,company_names
-
 
     def changeStructure(self,newsletter):
         modified_struct = {}
         company_names = []
         try:
-            map(lambda each_news: company_names.append(each_news["company_name"]) if each_news["company_name"] not in company_names else "" ,newsletter)
-            map(lambda each_news: modified_struct.setdefault(each_news["category"],[]).append({"company_domain":each_news["company_domain"],"news":each_news["headline"], "snippet":each_news["snippet"], "company_id":each_news["company_id"], "news_related_to":each_news["company_name"], "link":each_news["link"],
-            "date":each_news["date"]}),newsletter)
+            map(lambda each_news: company_names.append(each_news.get("company_name","")) if each_news.get("company_name","") not in company_names else "" ,newsletter)
+            map(lambda each_news: modified_struct.setdefault(each_news["category"],[]).append({"company_domain":each_news["company_domain"],"news":each_news["headline"], "snippet":each_news["snippet"], "company_id":each_news.get("company_id",""), "news_related_to":each_news.get("company_name",""), "link":each_news["link"],
+            "date":each_news.get("date","")}),newsletter)
         except Exception:
             print "-------IMPORTANT-------",traceback.format_exc()
             self.telegramAlert(str(traceback.format_exc()))
@@ -545,7 +526,7 @@ class HtmlCreater(object):
             <td>
 			    <div class="contentEditableContainer contentTextEditable">
 					<div class="contentEditable">
-                        <div align="left" style="color:#000; font-size:13px;line-height: 16px;">For more information about {} please visit our bot at <a target="_blank" href="asmiuat.com/bot?companyId={}&tabName=recent_development" class="link3">ASMI</a>
+                        <div align="left" style="color:#000; font-size:13px;line-height: 16px;">For more information about {} please visit <a target="_blank" href="asmiuat.com/bot?companyId={}&tabName=recent_development" class="link3">ASMI</a>
                         </div>
                     </div>
                 </div>
@@ -653,18 +634,19 @@ class HtmlCreater(object):
                         if list_count == 5 : link_flag = True
 
                         redis_key = str(each_value.get('company_id','')) + "_recent_development"
+                        intent_data = {}
                         if self.redis_obj.exists(redis_key):
                             redis_data = json.loads(self.redis_obj.get(redis_key))
                             intent_data = redis_data["company_data"]["intent_data"]
 
                         intent_chart = [intent_data,each_value.get('news_related_to', ''), each_value.get('company_id',''), image_link]
-                        # print self.exists(intent_chart[0]),"--->",intent_chart
 
                         if intent_chart[0] and all(intent_chart) and intent_chart not in intent_charts_list :
                             intent_image_html.append(intent_chart)
                             intent_charts_list.append(intent_chart)
                     except Exception:
                         print traceback.format_exc()
+                        continue
 
             if intent_image_html:
                 html_mid = html_mid + intent_div
@@ -672,7 +654,6 @@ class HtmlCreater(object):
                 row_list = []
                 for intent_image in intent_image_html:
                     tmp.append(td_element.format( intent_image[2], intent_image[3]))
-                    # print "<<<<<<<<<<<<<td inside tmp >>>>>>>>>>>>>>>>>>", tmp
                     if len(tmp) > 3:
                         row_list.append(row_div.format(" ".join(tmp)))
                         tmp = []
@@ -680,7 +661,7 @@ class HtmlCreater(object):
                     row_list.append(row_div.format(" ".join(tmp)))
                 html_mid = html_mid + image_div.format(" ".join(row_list))
 
-            if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?companyId=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
+            if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit  <a href="asmiuat.com/bot?companyId=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
         except Exception:
             print "EXCEPTION :", traceback.format_exc()
             self.telegramAlert(str(traceback.format_exc()))
@@ -755,7 +736,6 @@ class HtmlCreater(object):
         return ""
 
     def analystInterface(self,g_j,g_d):
-        import pdb; pdb.set_trace()
         analyst_news = json.loads(g_d.data)
         print "ANALYST NEWSLETTER REQUEST.........."
         recipients = analyst_news["recipient_id"]
@@ -763,7 +743,7 @@ class HtmlCreater(object):
         miss_newsletter = []
         newsletter,company_names = self.changeStructure(newsletter)
         html_newsletter = self.createHtml(newsletter,company_names)
-        if "preview" in analyst_news["operation"]:
+        if "preview" in analyst_news.get("operation",""):
             analyst_news["preview_newsletter"] = html_newsletter
             self.login()
             miss_newsletter = filter(None,map(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients))

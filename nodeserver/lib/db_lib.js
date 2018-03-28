@@ -1014,14 +1014,14 @@ console.log(sql);
                 starttime
 
           ];
-          debug_log("here params ");
+          debug_log("here params ", params_data);
             var q = db.query(sql,params,function(err, rows) {
                 debug_log("after query", err, rows);
 
                 var values = [];
                 // add users to newsletter
                 for (var i = 0; i < params_data.user_list.length; i++) {
-                       values.push([rows.insertId, parseInt(params_data.user_list[i])]);
+                       values.push([rows.insertId, params_data.user_list[i]]);
                 }
                 var sub_sql = 'INSERT INTO newsLetter_userDb (newsletterId, userId) VALUES ?';
 

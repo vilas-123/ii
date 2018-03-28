@@ -202,97 +202,6 @@ function create_sharepoint_list(data){
     return false;    
   }
 
-//HEAT MAP FUNCTIONS
-
-function current_intent(data, div){
-  var html = '';
-  var i;
-  if(data){
-    if(checkObject(data.data.current_intent)){
-      var data2 = data.data.current_intent;
-      $(div+'.container_loader').hide();
-      html += '<ol class="orderedList">';
-      for(i = 0; i < data2.length; i++){
-        
-        html += '<li>'+data2[i]+'</li>';
-
-        }
-         html += '</ol>'
-
-      }else{
-     html = '<div class="dataNotFound">No data Found</div>';
-    }
-  }
-  $(div).html(html);  
-}
-
-function createHeatMapList(data, div){
-  var html = '';
-  if(data){
-    if(checkObject(data.data.icp_products)){
-      var data2 = data.data.icp_products;
-      $(div+'.container_loader').hide();
-      html += '<ol class="orderedList">';
-      for(var row in data2){
-        
-        if(data2[row].highlight == 'True'){
-          html += '<li class="highlighted">'+row+'<img src="images/goldStar.png" style="margin-right:3px;" /><br/><a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a></li>';
-        }else{
-          html += '<li>'+row+'<br/><a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a></li>';
-        }
-
-        }
-         html += '</ol>'
-
-      }else{
-     html = '<div class="dataNotFound">No data Found</div>';
-    }
-  }
-  $(div).html(html);  
-}
-
-  function heatMap_companyInfo(data){
-  //alert('asdfa');
-  if(data){
-    if(data.company_name){
-      $('#heat_company').text(data.company_name);
-    }else{
-      $('#heat_company').text('No data');
-    }
-
-    if(data.data.industry){
-      $('#comp_type').text(data.data.industry);
-    }else{
-      $('#comp_type').text('No data');
-    }
-
-    if(data.data.hq_region){
-      $('#region').text(data.data.hq_region);
-    }else{
-      $('#region').text('No data');
-    }
-
-    if(data.data.account_rtm){
-      $('#rtm').text(data.data.account_rtm);
-    }else{
-      $('#rtm').text('No data');
-    }
-
-    if(data.data.global_footprint){
-      $('#globalFootprint').text(data.data.global_footprint);
-    }else{
-      $('#globalFootprint').text('No data');
-    }
-
-    if(data.data.client_sites){
-      $('#clientSiteStats').text(data.data.client_sites);
-    }else{
-      $('#clientSiteStats').text('No data');
-    }
-
-  }
-}
-
 
 
 
@@ -325,102 +234,7 @@ $(document).ready(function() {
 //            }
 //     renderAddrList(data);
 
-// var heat_data = {
-//   "tab_name": "heatmap",
-//   "company_name": "3m india limited",
-//   "query": "oracle",
-//   "query_details": {},
-//   "timestamp": "1522050817250",
-//   "socket_id": "ptkZe3MgBvRY7Ll7AAAB",
-//   "company_id": "M20gaW5kaWEgbGltaXRlZF9iYW5nYWxvcmUgX2luZGlh",
-//   "channel": "ui",
-//   "data":
-//   // [
-//     {
-//       "icp_products": {
-//         "ETHERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
-//         "INTERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
-//         "GSIP": {"link": "", "link_type":"Marekting Insight", "highlight": "True"}
-//       },
-//       "current_intent": ["product1", "product2", "product3", "product4"],
-//       "shared_assets": {
-//         "category1":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
-//         "category2":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
-//         "category3":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"}
-//       },
-//       "client_sites": 243,
-//       "revenue_dist": {
-//         "Total Revenue": 25.286981348906306,
-//         "Media": 0,
-//         "Network Services": 19.976698055343984,
-//         "MSS": 0,
-//         "Data Center Services": 0.7259293935623212,
-//         "UCC": 4.5843539,
-//         "Mobility & IoT": 0
-//       },
-//       "quest_sfdc_names": "Microsoft Corporation",
-//       "global_footprint": 211,
-//       "industry": "Information Technology",
-//       "customer_names": "Microsoft Corporation",
-//       "account_rtm": "Top X",
-//       "sales_group_name": "Microsoft Corporation",
-//       "hq_region": "Americas",
-//       "tier": "Tier 1",
-//       "sfdc_name": "Microsoft Corporation",
-//       "ict_spent": 939.4786,
-//       "account_name": "Microsoft Corporation",
-//       "key_people":[{"name":"EdPeters", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}],
-//       "news":[{"headline":"Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"20 September, 2018", "link": "https://codebeautify.org/jsonviewer"}, {"headline":"Lorem Ipsum is simply dummy text", "description":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"20 September, 2018", "link": "https://codebeautify.org/jsonviewer"}]
-//     }
-//   // ]
-// }
 
-// // $(document).on('click', '.plusAccordian', function(){
-// //   var row = $(this).attr('data-attr');
-
-// //   if(data){
-// //     if(checkObject(data.data.shared_assets)){
-// //       var data2 = data.data.shared_assets[row];
-// //       html += '<ol>';
-// //       for(var row2 in data2){
-// //        html += '<li><a href="'+data2[row2]+'" target="_blank">'+row2+'</a></li>';
-// //       }
-// //       html += '</ol>';
-// //     }
-// //   }
-// //   $('#sharedAssets_products').html(html);
-// // })
-
-// function createSharedAssets(data, div){
-//   var html = '';
-//   if(data){
-//     if(checkObject(data.data.shared_assets)){
-//       var data2 = data.data.shared_assets;
-//       $(div+'.container_loader').hide();
-//       html += '<ol class="orderedList">';
-//       for(var row in data2){                
-//           //html += '<li>'+row+'<br/><a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a></li>';
-//           if(checkObject(data2[row])){
-//             var plusBtn = '<a href="javascript:void(0)" class="plusAccordian" data-attr="'+row+'" data-toggle="modal" data-target="#sharedAssetsModal">+</a>';
-//           }          
-//           html += '<li>'+row+plusBtn+'</li>';
-//         }
-//          html += '</ol>'
-
-//       }else{
-//      html = '<div class="dataNotFound">No data Found</div>';
-//     }
-//   }
-//   $(div).html(html);  
-// }
-
-
-
-
-// createSharedAssets(heat_data, '#sharedAssets')
-// createHeatMapList(heat_data, '#ICP');
-// current_intent(heat_data, '#currentaIntent')
-// heatMap_companyInfo(heat_data);
 
 
   $(document).on("click", ".countryTd", function(){
@@ -902,39 +716,49 @@ $(document).on('click','.like-btn1 a',function(e){
             $('#helpBlock2').hide();
             $('.form-group').removeClass('has-error');
             var company =  $('#search_bar').attr('data-com_name');
+            var companyId =  $('#search_bar').attr('data-com_id');
             var sec =  $('#feedback_text').attr('data-sec');
             var line = $('#feedback_text').attr('data-line');
             var key = $('#feedback_text').attr('data-key');
             var type = $('#feedback_text').attr('data-type');
             var data = {};
             if(sec){
-                var choice = $('#feedback_text').attr('data-choice');
-                // data["company_name"] = company;
+                var choice = $('#feedback_text').attr('data-choice');              
                 var sec_con = sec.trim().replace(' ','_');
                 var  list = ["company_overview","swot", "ict", "financial_overview", "strategy", "key_people", "recent_development", "geographical_presence", "vendor", "research"];
-                // this is used for new feedback changes
                 if (list.indexOf(sec_con) !== -1) {
-
-
-
-
-                     
 
 
                       if(sec_con == 'recent_development'){
                         console.log("inside recent development");
-                        var dataToSend =[];
-                          dataToSend["feedback_text"] = feedback_val;
-                          dataToSend["feedback_text"] = feedback_val;
+                        var newData = {};
+                        newData["downvote"]= 0;
+                        newData["id"]=key;
+                        newData["net_result"]='';
+                        if(choice !="0"){
+                            newData["sentiment"] = choice;
+                          }else{
+                            newData["sentiment"] = -1;
+                          }
+                        newData["source_link"]='';
+                        newData["source_name"]='';
+                        newData["tab_name"]='recent_development'; 
+                        newData["upvote"]= 0;                     
+
+                        var dataToSend = {};
+                          dataToSend["company_name"] = company;
+                          dataToSend["company_id"] = companyId;
+                          dataToSend["feedback_text"] = feedback_val; 
+                          dataToSend["recent_development"] = {"data":newData};                                                     
                           dataToSend["source"] = source;
                           dataToSend["key_points"] = key_points;
-                          dataToSend["news_id"] = key;
+                          //dataToSend["news_id"] = key;
 
-                          if(choice !="0"){
-                            dataToSend["sentiment"] = choice;
-                          }else{
-                            dataToSend["sentiment"] = -1;
-                          }
+                          // if(choice !="0"){
+                          //   dataToSend["sentiment"] = choice;
+                          // }else{
+                          //   dataToSend["sentiment"] = -1;
+                          // }
                           
                           data["data"] = dataToSend;
                           // console.log("dataToSend", dataToSend);
@@ -1834,7 +1658,7 @@ function createICTtable(data)
 function createRecentDevelopmentTable(data){
 var html = '';
   if (checkObject(data.intent_data.intent_data)) {
-    html += '<tr><td class="v-align grey-bg" rowspan="1">Intent Data</td><td class="v-align ">'+data.intent_data.intent_data+'<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="intent_data_1"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development" data-key="intent_data_1"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div></td></tr>'               
+    html += '<tr><td class="v-align grey-bg" rowspan="1">Intent Data</td><td class="v-align ">'+data.intent_data.intent_data+'</td></tr>'               
   }
   console.log('intent_html', html);
 
@@ -2011,6 +1835,9 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
 
 
 }
+
+
+
 
 
 

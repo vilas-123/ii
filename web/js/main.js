@@ -822,7 +822,7 @@ function enableTabs(tab,sec, flag)
 
     $('#'+tab+' a').attr('data-toggle','tab');
 console.log("tabLength",$('#'+tab).siblings(':not(.active)').length);
-    if($('#'+tab).siblings(':not(.active)').length === 12 && flag){
+    if($('#'+tab).siblings(':not(.active)').length === 11 && flag){
           console.log("first tab",tab);
           $('#'+tab+' a').click();
       }

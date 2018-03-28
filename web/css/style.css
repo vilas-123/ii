@@ -885,7 +885,7 @@ iframe {display: block; width: 100%; height: 100%; border: none;}
 .first_row_box ul li {display: block;}
 .first_row_box ul li span {display: block;width: 100%;}
 .first_row_box ul li span.title_val {font-size: 18px; font-weight: 500; color: #0074E1;}
-.first_row_box ul li span.heatMaptitle {font-size: 12px; text-transform: capitalize; color: #707477;}
+.first_row_box ul li span.heatMaptitle {font-size: 12px; text-transform: uppercase; color: #707477;}
 .left-col {width: 22%; margin: 0px 10px 0px 0px;}
 .middle-col {width: 42%; margin: 0px 10px 0px 0px;}
 .middle-col_2 .news-col , .middle-col_2 .key_people_col {width: 100%;}
@@ -936,11 +936,12 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 14px;}
 .news_short_description h5 {margin-bottom: 5px; font-size: 15px; margin-top:0px;}
 .news_date {font-size: 12px; padding: 5px 0; color:#8c8c8c;}
 .news_details {float:left;}
-.keyPeple_heatMap_container {width: 100%;}
+.keyPeple_heatMap_container {width: 100%; height: 355px; overflow: auto;}
 .people_heatMap {width: 100%; margin-bottom: 20px; clear:both;}
-.people_img {width: 60px; height: 60px; border-radius:60px; overflow: hidden; margin-right: 20px; float: left;}
+.people_heatMap:last-child {margin-bottom: 0px;}
+.people_img {width: 55px; height: 55px; border-radius:60px; overflow: hidden; margin-right: 20px; float: left;}
 .people_img img {width: 100%;}
-.people_info {float:left; width: calc(100% - 80px); font-size: 13px;}
+.people_info {float:left; width: calc(100% - 80px); font-size: 13px; line-height: 15px;}
 .people_info h5 {margin: 0 0 5px 0;}
 
 

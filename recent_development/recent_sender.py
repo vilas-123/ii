@@ -48,7 +48,7 @@ class Helper(object):
             )
 
             map(
-                    lambda d: selected_data.append(d) if self.getParameter(d)[3] > self.threshold and d["link"] in permitted_urls else black_listed.append(d),
+                    lambda d: selected_data.append(d) if self.getParameter(d)[2] > self.threshold and d["link"] in permitted_urls else black_listed.append(d),
                     diary["recent_data"]
             )
 
@@ -61,18 +61,18 @@ class Helper(object):
     def removeAmbiguity(self, recent_data):
         recent_comp = []
         recent_unique = []
-        print "A>>>>>>>" ,len(recent_data)
+        print "RA-B>>>>>>>" ,len(recent_data)
         for n_dict in recent_data:
             try:
                 headline = n_dict[self.headlineKey(n_dict.keys())]
                 link = n_dict["link"]
-                if headline not in recent_comp and link not in recent_comp:
+                if headline.lower() not in recent_comp and link.lower() not in recent_comp:
                     recent_unique.append(n_dict)
-                recent_comp.extend([headline,link])
+                recent_comp.extend([headline.lower(),link.lower()])
             except Exception as e:
                 print e
                 continue
-        print "B>>>>>>>", len(recent_unique)
+        print "RA-A>>>>>>>", len(recent_unique)
         return recent_unique
 
     def headlineKey(self, keys):
@@ -167,7 +167,6 @@ class Helper(object):
             })
 
     def getParameter(self, recent_news):
-        # import pdb; pdb.set_trace()
         feedback_key = self.headlineKey(recent_news.keys())
         id_val = ""
         source_name = ""
@@ -222,37 +221,33 @@ class Helper(object):
         return replica_json
 
     def sfbMerchant(self, instant, diary):
-        channel = instant['channel']
-        update_flag = False
-        ppt_found_flag = instant.get("ppt_found", False)
-        feedback_flag = instant.get("feedback_flag", False)
-        acmlr_endmost_call = instant.get('endmost', True)
-        bypass_crawler = instant.get('bypass_crawler', False)
-        skip_newsletter_call = instant.get('skip_newsletter_call', False)
-
-        if "bypass_crawler" not in instant:
-            update_flag = self.data_analyzer_obj.recentDevAnalyzer(diary.get("stored_data",{}), diary["recent_data"], "recent_development")
-
-        bot_data_dict = {"timestamp" : instant["timestamp"],
-            "socket_id": instant["socket_id"],
-            "query": instant["query"],
-            "company_name": diary["company_name"],
-            "data": {"data":diary["replica_json"],"intent_data" :diary["intent_data"]},
-            "replica_data": diary["replica_json"],
-            "company_id": diary["company_id"],
-            "tab_name": "recent_development",
-            "company_dict": instant["company_data"],
-            "channel": channel,
-            "query_details": instant.get("query_details",{})}
-
         try:
+            channel = instant['channel']
+            update_flag = False
+            ppt_found_flag = instant.get("ppt_found", False)
+            feedback_flag = instant.get("feedback_flag", False)
+            acmlr_endmost_call = instant.get('endmost', True)
+            bypass_crawler = instant.get('bypass_crawler', False)
+            skip_newsletter_call = instant.get('skip_newsletter_call', False)
+    
+            if "bypass_crawler" not in instant:
+                update_flag = self.data_analyzer_obj.recentDevAnalyzer(diary.get("stored_data",{}), diary["recent_data"], "recent_development")
+    
+            bot_data_dict = {"timestamp" : instant["timestamp"],
+                "socket_id": instant["socket_id"],
+                "query": instant["query"],
+                "company_name": diary["company_name"],
+                "data": {"data":diary["replica_json"],"intent_data" :diary["intent_data"]},
+                "replica_data": diary["replica_json"],
+                "company_id": diary["company_id"],
+                "tab_name": "recent_development",
+                "company_dict": instant["company_data"],
+                "channel": channel,
+                "query_details": instant.get("query_details",{})}
             if ("bypass_crawler" in instant and instant["bypass_crawler"]):
                 update_flag = True
             if (not ppt_found_flag and not "ppt_flag" in instant) and acmlr_endmost_call:
-                # if "intent_data_graph" in recent_dev_ppt:
-                #     del recent_dev_ppt["intent_data_graph"]
-                # if "intent_data" in recent_dev_ppt:
-                #     del recent_dev_ppt["intent_data"]
+
 
                 intent_data_graph = diary.get('intent_data',{})
                 intent_data_graph = intent_data_graph.get('intent_data_graph',{})
@@ -275,9 +270,9 @@ class Helper(object):
 
             if any(recent_development for recent_development in diary["recent_data"]) and update_flag:
                 if channel in ["SFB","sfb_online"]:
-                    # return json.dumps(recent_development)
                     if "ppt_flag" in data_dict:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                        print "\n\n\n---------SOCKET CALL----------","BOT"
                 else:
                     socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : {"data":diary["replica_json"],"intent_data" :diary["intent_data"]}},
                                                             "replica": {"company_data": diary["replica_json"], "company_name" : diary["company_name"] },
@@ -286,14 +281,17 @@ class Helper(object):
                                                             "source_name" : "kable",
                                                             "sId" : instant["socket_id"],
                                                             "company_id": diary["company_id"]})
+                    print "\n\n\n---------SOCKET CALL----------","PLATFORM"
 
             elif channel not in ["SFB","sfb_online"] and update_flag:
                 socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : instant["socket_id"],"company_id": diary["company_id"]})
-            elif update_flag:
-                # return json.dumps(recent_development)
+                print "\n\n\n---------SOCKET CALL----------","PLATFORM"
 
+            elif update_flag:
                 if "ppt_flag" in data_dict:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                    print "\n\n\n---------SOCKET CALL----------","BOT"
+
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()
 
@@ -379,12 +377,10 @@ class RecentDevSender(Helper):
         print "call received ......"
         instant = json.loads(g_data.data)
         diary = {}
-
         data_changed = []
         channel = instant["channel"]
         unique_id = instant["unique_id"]
         company_dict = instant["company_data"]
-
         if company_dict:
             diary["company_name"] = company_dict[0]["company_name"]
             diary["company_id"] = company_dict[0]["id"]
@@ -394,7 +390,6 @@ class RecentDevSender(Helper):
             diary["stored_data"] = instant.get("stored_data",{})
             diary["recent_json"] = instant[unique_id]                        # {"data":   "intent_data": }
             diary["recent_data"] = self.removeAmbiguity(filter(None,diary["recent_json"]["data"]))
-
             diary["intent_data"] = diary["recent_json"]["intent_data"]
             diary["crawled_timestamp_dict"] = diary["recent_json"]["crawled_timestamp_dict"]
             self.blackListModule(diary)
@@ -415,12 +410,13 @@ class RecentDevSender(Helper):
             diary["recent_data"] =  sum(diary["replica_json"].values(),[])  if diary["replica_json"] else []
             diary["intent_data"] = diary["recent_json"]["intent_data"]
 
-        # if any(data_changed): update_flag = True
-
-        if channel in ["newsletter","analyst_newsletter"]:
-            self.newsletterMerchant(instant, diary)
-        if channel not in ["newsletter","analyst_newsletter"]:
-            self.sfbMerchant(instant, diary)
+        try:
+            if channel in ["newsletter","analyst_newsletter"]:
+                self.newsletterMerchant(instant, diary)
+            if channel not in ["newsletter","analyst_newsletter"]:
+                self.sfbMerchant(instant, diary)
+        except Exception:
+            print traceback.format_exc()
 
         return ""
 

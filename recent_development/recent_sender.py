@@ -57,7 +57,7 @@ class Helper(object):
             diary["recent_data"] = selected_data
         except Exception as e:
             print "BLACK LIST MODULE : ", e
-            
+
     def removeAmbiguity(self, recent_data):
         recent_comp = []
         recent_unique = []
@@ -272,7 +272,7 @@ class Helper(object):
             if any(recent_development for recent_development in diary["recent_data"]) and update_flag:
                 if channel in ["SFB","sfb_online"]:
                     # return json.dumps(recent_development)
-                    if "ppt_flag" in data_dict:
+                    if "ppt_flag" in instant:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
                 else:
                     socketIO.emit('tata_recent_development', {'recent_development_data': { "company_data" : {"data":diary["replica_json"],"intent_data" :diary["intent_data"]}},
@@ -288,7 +288,7 @@ class Helper(object):
             elif update_flag:
                 # return json.dumps(recent_development)
 
-                if "ppt_flag" in data_dict:
+                if "ppt_flag" in instant:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()
@@ -388,7 +388,7 @@ class RecentDevSender(Helper):
             diary["stored_data"] = instant.get("stored_data",{})
             diary["recent_json"] = instant[unique_id]                        # {"data":   "intent_data": }
             diary["recent_data"] = self.removeAmbiguity(filter(None,diary["recent_json"]["data"]))
-            
+
             diary["intent_data"] = diary["recent_json"]["intent_data"]
             diary["crawled_timestamp_dict"] = diary["recent_json"]["crawled_timestamp_dict"]
             self.blackListModule(diary)
@@ -405,8 +405,8 @@ class RecentDevSender(Helper):
             )
         else:
             diary["recent_json"] = instant["platform_redis_data"]["company_data"]
-            diary["replica_json"] = diary["recent_json"]["data"]  
-            diary["recent_data"] =  sum(diary["replica_json"].values(),[])  if diary["replica_json"] else [] 
+            diary["replica_json"] = diary["recent_json"]["data"]
+            diary["recent_data"] =  sum(diary["replica_json"].values(),[])  if diary["replica_json"] else []
             diary["intent_data"] = diary["recent_json"]["intent_data"]
 
         # if any(data_changed): update_flag = True
@@ -415,7 +415,6 @@ class RecentDevSender(Helper):
             self.newsletterMerchant(instant, diary)
         if channel not in ["newsletter","analyst_newsletter"]:
             self.sfbMerchant(instant, diary)
-
         return ""
 
 

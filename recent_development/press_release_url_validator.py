@@ -66,8 +66,10 @@ class UrlValidator(object):
                         title_text= title_link.text
                         val_text=  val.text.strip().lower()
                         tmp_company_dict[key_text] = {}
+                        # import pdb; pdb.set_trace()
                         tmp_company_dict[key_text]["summary"] = val_text.lower().encode('ascii','ignore')
                         tmp_company_dict[key_text]["snip"] = title_text.lower().encode('ascii','ignore')
+                        tmp_company_dict[key_text]["snippet"] = val_text.lower().encode('ascii','ignore').replace('\r','').replace('\n','').replace('\t','')
         except Exception as e:
                 print "Error: ", e, traceback.format_exc()
         return tmp_company_dict
@@ -99,6 +101,7 @@ class UrlValidator(object):
 
     def intitialFilterLinks(self, link_dict, company):
         try:
+            stripped_dict = {}
             abbr_name = self.getFullName(company)
             stripped_company = self.clean_obj .synonymsMatch(str(company), True)
             output_dict = {}
@@ -115,7 +118,7 @@ class UrlValidator(object):
 
             if not abbr_name and not output_dict:
                 print "from stripped name\n\n"
-                stripped_dict = {}
+
                 mod_company = self.cleaner(company)
                 stripped_name = re.sub(r'\s', '', mod_company)
                 for key, value_details in link_dict.items():

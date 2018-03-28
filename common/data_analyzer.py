@@ -32,9 +32,27 @@ class DataAnalyzer(object):
         if not stored_data_list:
             data_changed.append(True)
         return current_data_dict, data_changed
+    
+    def recentDevAnalyzer(self, stored_data_list, current_data_list, ctype):
+        # import pdb; pdb.set_trace()
+        update_flag = False
+        data_changed = []
+        stored_data_links = []
+        if stored_data_list:
+            stored_data_list = stored_data_list["company_data"]["data"]
+            for past_data_dict in stored_data_list:
+                stored_data_links.append(past_data_dict["link"])
+            for new_data_dict in current_data_list:
+                if new_data_dict["link"] not in stored_data_links:
+                    data_changed.append(True)
+                print "need to compare"
+        if not stored_data_list:
+            data_changed.append(True)
+        if any(data_changed):
+            update_flag = True
+        return update_flag
 
     def recentGeoAnalyzer(self, stored_data_list, current_data_dict, ctype):
-        # import pdb; pdb.set_trace()
         data_changed = []
         for past_data_dict in stored_data_list:
             past_data = past_data_dict["company_data"]

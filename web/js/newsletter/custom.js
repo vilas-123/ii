@@ -44,7 +44,7 @@ var default_image = "images/newsletter/news.jpg";
     name: 'citynames',
     displayKey: 'emailid',
     highlight: true,
-    minLength: 3,
+
     source: userData.ttAdapter()
   },
     freeInput: false
@@ -56,7 +56,7 @@ var default_image = "images/newsletter/news.jpg";
       name: 'citynames',
       displayKey: 'company_name',
       highlight: true,
-      minLength: 3,
+    
       source: companyData.ttAdapter()
     },
     freeInput: false

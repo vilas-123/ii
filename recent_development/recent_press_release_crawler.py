@@ -163,7 +163,7 @@ class Extractor(object):
             response = BeautifulSoup(response,"lxml").text
         elif not link.startswith("http") or link.startswith("www"):
             link = page_url
-        return response,link
+        return response[:150],link
 
     def selectedNews(self, news_list, press_release_last_crawl):
         selected_news = []

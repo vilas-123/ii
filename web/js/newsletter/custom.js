@@ -200,7 +200,8 @@ $(document).ready(function(){
   localStorage.removeItem("news_list");
   $('#news_view').on('show.bs.modal', function (e) {
   var $invoker = $(e.relatedTarget);
-
+  news_offset = 0;
+            news_prev_offset = 0;
   localStorage.removeItem("news_list");
   manageLoader('news_view', 'show');
   var id = $invoker.attr("data-id");
@@ -248,12 +249,12 @@ $(document).ready(function(){
       // resetNewsForm();
       // localStorage.removeItem("news_list");
       var id = $(this).attr("data-newsletterId");
+      news_offset = 0;
+      news_prev_offset = 0;
       if (id) {
           $('#manage_content_'+id).click();
           // $('#news_view').modal("show");
       }
-
-
 
   });
 
@@ -404,6 +405,8 @@ $(document).on("click", ".category_btn", function(e){
   if ($(this).hasClass("selected")) {
      return;
   }
+  news_offset = 0;
+  news_prev_offset = 0;
   $(".category_btn").removeClass("selected");
   $(this).addClass("selected");
   resetNewsForm();

@@ -42,7 +42,7 @@ class Notifier(object):
                                                 "input": "$company_news",
                                                 "as": "cnews",
                                                 "cond": { "$setIsSubset": [["$$cnews.news_id"], "$selected_news"]}}}
-                                            ,"_id" : 0,"recipient_id" : 1,"newsletter_id" :1}
+                                            ,"_id" : 0,"recipient_id" : 1,"newsletter_id" :1,"selected_news":1}
                             }
                             ]))
             
@@ -56,9 +56,7 @@ class Notifier(object):
             for subs_dict in subs_notified:
                 newsletter_id = subs_dict["newsletter_id"] if subs_dict and "newsletter_id" in subs_dict and subs_dict["newsletter_id"] else ""
                 if not newsletter_id : continue
-                self.source_db["tata_newsletter_panel"].update( {'newsletter_id': newsletter_id},
-                                        {'$set': {"notified":"yes"}}
-                )
+                self.source_db["tata_newsletter_panel"].update( {'newsletter_id': newsletter_id},{'$addToSet': {'sent_news': {'$each': subs_dict['selected_news']}},'$set': {"notified":"yes"}})
         except Exception as e:
             print "Error in mongoAccmltr :", traceback.format_exc()
    
@@ -72,9 +70,6 @@ class Notifier(object):
             raw = self.mongoAssistent()
             notify_to = filter(None,map(lambda subs_dict:{"recipient_id":subs_dict["recipient_id"],"company_news":subs_dict["company_news"]} if "company_news" in subs_dict and subs_dict["company_news"] else {},raw))
             map(lambda e: self.pingHTML(e),notify_to)
-            # import pdb; pdb.set_trace()
-            # for e in notify_to:
-            #     self.pingHTML(e)
             
         except Exception as e:
            print "Exception in Notifier : ",e

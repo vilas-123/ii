@@ -498,7 +498,6 @@ class MongoGetStore(object):
         source_collection = self.source_db["tata_newsletter_panel"]
         mongo_data = {"recipient_id":[],"company_news":[]}
 
-
         if "operation" in search_by and search_by["operation"] in ["preview_newsletter"]:
 
             try:
@@ -507,7 +506,7 @@ class MongoGetStore(object):
                             {"$project" : { "company_news": { "$filter" : {
                                                 "input": "$company_news",
                                                 "as": "cnews",
-                                                "cond": { "$setIsSubset": [["$$cnews.news_id"], "$selected_news"]}}}
+                                                "cond": { "$and": [{ "$setIsSubset" : [["$$cnews.news_id"], "$selected_news"]},{"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]}]}}}
                                             ,"_id" : 0,"recipient_id" : 1}
                             }
                             ]))
@@ -525,7 +524,7 @@ class MongoGetStore(object):
                             {"$project" : { "company_news": { "$filter" : {
                                                 "input": "$company_news",
                                                 "as": "cnews",
-                                                "cond": { "$eq": ["$$cnews.category", search_by["category"]]}}}
+                                                "cond": { "$and": [{ "$eq": ["$$cnews.category", search_by["category"]]},{"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]}]}}}
                                             ,"_id" : 0,"recipient_id" : 1}
                             }
                             ]))
@@ -533,17 +532,22 @@ class MongoGetStore(object):
                 if resp : mongo_data.update(resp[0])
 
             except Exception:
-                print "\t\t Exception in getNewsletterPanel part 1: ", traceback.format_exc()
+                print "\t\t Exception in getNewsletterPanel part 2: ", traceback.format_exc()
 
         else:
             try:
                  resp = list(source_collection.aggregate([
-                        {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
-                        {"$project" : { "company_news": "$company_news","_id" : 0,"recipient_id" : 1}
-                        }]))
+                            {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
+                            {"$project" : { "company_news": { "$filter" : {
+                                                "input": "$company_news",
+                                                "as": "cnews",
+                                                "cond":{"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]}}}
+                                            ,"_id" : 0,"recipient_id" : 1}
+                            }
+                            ]))
                  if resp : mongo_data.update(resp[0])
             except:
-                print "\t\t Exception in getNewsletterPanel part 2 :", traceback.format_exc()
+                print "\t\t Exception in getNewsletterPanel part 3 :", traceback.format_exc()
         return mongo_data
 
 

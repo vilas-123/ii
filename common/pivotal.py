@@ -1,18 +1,17 @@
-import requests
 import json
+import base64
 from helper.cleaner import Cleaner
+from unidecode import unidecode
 import re
-from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
 from common.mongo_get_store import MongoGetStore
 import gearman
-import pickle
 import traceback
-import sys
 from copy import deepcopy
+from pymongo import MongoClient
+from pprint import pprint
 import pycountry
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-
 
 class PivotalLogin(object):
 
@@ -22,6 +21,8 @@ class PivotalLogin(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
+        with open("./common/empty_comp_dict.json") as f:
+            self.empty_comp_dict = json.load(f)
         self.proxy_dict = GetProxyClass().getProxy()
         self.mongo_obj = MongoGetStore()
         self.cln_obj = Cleaner()
@@ -33,23 +34,32 @@ class PivotalLogin(object):
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.config["pivotal_login"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def run(self, gearman_job, job):
         data = json.loads(job.data)
         output = deepcopy(data["results"])
         company_name_list = data["company_name"]
-
+        print "\ncompany_list: ", company_name_list
         try:
             if not output:
                 for company_name in company_name_list:
                     company_name = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",company_name)
-                    output.extend(self.arbiter(company_name))
+
+                    intermediate_results = self.arbiter(company_name)
+                    output.extend(intermediate_results)
+
+            #TO GET DISTINCT SORTED RESULTS
+            output = {base64.b64encode(str(self.cln_obj.synonymsMatch(comp_data["company_name"]) + "_" + comp_data["city"] + "_" + comp_data["country"])):comp_data for comp_data in output}.values()
+            output = sorted(output, key=lambda x: (len(x['company_name']),x["company_name"]))
+            print "printing first 10 search results..."
+            pprint(map(lambda x:(x["company_name"],x["city"],x["country"]),output)[:10])
         except Exception,e:
             print "Error in pivotal :: ", traceback.format_exc()
             self.telegramAlert(e)
-
         data["search_resources"]["pivotal"] = output
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
+        print "Data sent"
+        print "------"*20
         return json.dumps({})
 
     def arbiter(self, company_name):
@@ -69,7 +79,7 @@ class PivotalLogin(object):
             # search_data = self.searchCompany(company_name)
             search_data = []
         if search_data:
-            search_data = map(lambda search_dict: self.mould_Search_Data(search_dict, company_name) , search_data)
+            search_data = map(lambda search_dict: self.mould_Search_Data(search_dict, company_name), search_data)
         return search_data
 
     def getCountryName(self,country_code):
@@ -85,36 +95,24 @@ class PivotalLogin(object):
 
     def mould_Search_Data(self, search_data, searched_name):
         try:
-            search_data["search_term"] = searched_name
-            search_data["country"] = ""
-            search_data["stripped_country"] = ""
-            search_data["city"] = ""
-            search_data["company_name"] = ""
-            search_data["stripped_url"] = ""
-            search_data["ticker"] = ""
-            search_data["site_link"] = ""
-            search_data["stripped_name"] = ""
+            comp_dict = deepcopy(self.empty_comp_dict)
+            comp_dict["search_term"] = searched_name
             if "address" in search_data:
                 if "country" in search_data["address"]:
-                    search_data["country"] =  self.getCountryName(search_data["address"]["country"])
-                    search_data["stripped_country"] = search_data["address"]["country"]
+                    comp_dict["country"] = unidecode(self.getCountryName(search_data["address"]["country"])).encode("utf-8").lower()
+                    comp_dict["stripped_country"] = search_data["address"]["country"]
                 if "town" in search_data["address"]:
-                    search_data["city"] = search_data["address"]["town"]
+                    comp_dict["city"] = unidecode(search_data["address"]["town"]).encode("utf-8").lower()
             if "name" in search_data:
-                search_data["company_name"] = search_data["name"].lower()
-                search_data["stripped_name"] = self.cln_obj.synonymsMatch(search_data["company_name"], True)
-            #Deleeting Key::::::::::::::
-            if "roles" in search_data: del search_data["roles"]
-            if "active" in search_data: del search_data["active"]
-            if "score" in search_data: del search_data["score"]
-
+                comp_dict["company_name"] = unidecode(search_data["name"]).encode("utf-8").lower()
+                comp_dict["stripped_name"] = self.cln_obj.synonymsMatch(search_data["name"], True)
+            comp_dict["site_link"]["pivotal"] = "pivotal"
+            comp_dict["duns"] = search_data["duns"]
         except Exception as e:
             print "Exception in mould_Search_Data",e
             self.telegramAlert(e)
-        return search_data
-
+        return comp_dict
 
 if __name__ == '__main__':
-
 	obj = PivotalLogin()
 	obj.gm_worker.work()

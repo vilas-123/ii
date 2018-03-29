@@ -13,7 +13,7 @@ else:
     client = MongoClient()
 source_db = client["tata_company_data"]
 user_details_collection = source_db["tata_user_details"]
-db = MySQLdb.connect("localhost", "root", "root", "tataDb", charset='utf8', use_unicode=True)
+db = MySQLdb.connect("localhost", "root",config["mysql_password"], "tataDb", charset='utf8', use_unicode=True)
 db.ping(True)
 cursor = db.cursor()
 

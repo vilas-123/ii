@@ -218,7 +218,8 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 
         print "Query for company identification: ", query
         if query and not self.allStopwordQuery(query):
-            direct_match_query = re.sub("\s+", " ",re.sub("[^A-Za-z0-9&\s]", " ",re.sub("\'s", " ", query))).strip()
+            direct_match_query = re.sub('\s+',' ',re.sub('(\(.+?\))',' ',query))
+            direct_match_query = re.sub("\s+", " ",re.sub("[^A-Za-z0-9&\s]", " ",re.sub("\'s", " ", direct_match_query))).strip()
             # direct_match_query = self.comp_var_obj.cleaner(query)
             direct_match_query = self.cleaner_obj.synonymsMatch(direct_match_query)
             if self.comp_resolution_collection.find({"company_name":direct_match_query}).count():

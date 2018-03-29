@@ -68,7 +68,8 @@ class SearchListProvider(object):
                 self.gm_client.submit_job(str(self.config["zauba_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["mbaskool_login"]), json.dumps(json_data), background= True)
                 self.gm_client.submit_job(str(self.config["yahoo_finance_login"]), json.dumps(json_data), background= True)
-
+                self.gm_client.submit_job(str(self.config["sfdc_login"]), json.dumps(json_data), background= True)
+                self.gm_client.submit_job(str(self.config["craft_login"]), json.dumps(json_data), background= True)
             else:
                 print "Sending directly to finalizer"
                 json_data["results"] = deepcopy(json_data["intermediate_results"])

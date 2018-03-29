@@ -1056,7 +1056,7 @@ console.log(sql);
         var params = [
               "newsLetterDb",
               "status",
-              "Y"
+              "Y",
               params_data.id
         ];
         getResult(sql, params,0, cb);

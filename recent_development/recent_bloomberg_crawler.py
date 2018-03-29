@@ -71,7 +71,7 @@ class RectDevBlmbergCrawler():
         except Exception as e:
             print "Skipped link :", link, e
 
-        return response
+        return response[:150]
 
     def addBlmbrgData(self,  blmbrg_data, last_crawl_date):
         all_appended_news = []

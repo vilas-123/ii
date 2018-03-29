@@ -2847,6 +2847,12 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
    }];
 
    saveNews(data_to_send);
+   if (data.id) {
+     io.to(socket.id).emit("status_msg", {"type": "news_insert", "status": false});
+   } else {
+     io.to(socket.id).emit("status_msg", {"type": "news_insert", "status": true});
+
+   }
  });
 
  socket.on("get_newslist", function(data){

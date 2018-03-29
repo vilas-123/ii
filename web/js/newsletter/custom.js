@@ -5,7 +5,7 @@ var news_offset = 0;
 var limit  = 10;
 var news_prev_offset = 0;
 var socket;
-var default_image = "images/newsletter/news.jpg";
+var default_image = "/images/newsletter/news.jpg";
 
 
   var companyData = new Bloodhound({
@@ -99,6 +99,8 @@ function readURL(input , id) {
 function resetForm(){
   $("#news_form")[0].reset();
   $('.news-submit').attr("data-id","")
+  $("#time").val("");
+  $("#title").val("");
   $('#autoComplete_Company').tagsinput('removeAll');
   $('#autoComplete_user').tagsinput('removeAll');
 }
@@ -178,7 +180,16 @@ function getSelectedNews(){
 */
 function showSelectedCount(){
   var news_list  = getSelectedNews();
+
   if (news_list) {
+      // for (var i = 0; i < news_list.length; i++) {
+
+        $(".select_news").each(function(){
+            if ($.inArray($(this).attr("data-id"),news_list) !== -1) {
+                $(this).addClass("selected");
+            }
+        });
+      // }
       $(".selected_no-of_newslettes").html('Selected News (<b>'+news_list.length+'</b>)');
       if (news_list.length > 0) {
         $(".preview_news").show();
@@ -200,13 +211,14 @@ $(document).ready(function(){
   localStorage.removeItem("news_list");
   $('#news_view').on('show.bs.modal', function (e) {
   var $invoker = $(e.relatedTarget);
+  $('#news_msg').html("");
   news_offset = 0;
             news_prev_offset = 0;
-  localStorage.removeItem("news_list");
+  //localStorage.removeItem("news_list");
   manageLoader('news_view', 'show');
   var id = $invoker.attr("data-id");
   var name = $invoker.attr("data-name");
-  console.log($($invoker).hasClass("disabled-btn"));
+  // console.log($($invoker).hasClass("disabled-btn"));
   if ($($invoker).hasClass("disabled-btn")) {
       e.preventDefault();
       e.stopPropagation();
@@ -217,7 +229,7 @@ $(document).ready(function(){
       $('.newsletterHeading').text(name);
       $('.newsletterHeading').attr("data-newsletterId", id);
        callForNewsList();
-      showSelectedCount();
+
     }
   }
 
@@ -227,7 +239,7 @@ $(document).ready(function(){
       var $invoker = $(e.relatedTarget);
 
           resetForm();
-      
+
   });
   $('#myModal').on('show.bs.modal', function (e) {
       ///console.log("=============");
@@ -272,7 +284,7 @@ if (host && port) {
   // TODO: add error msg here
 }
 try {
-    socket = io.connect(host + ":" + port,{transports:['websocket']});
+    socket = io.connect(host +":"+port,{transports:['websocket']});
 } catch (e) {
   // TODO: handle error;
 }
@@ -329,7 +341,7 @@ $(document).on("click",".news_edit",function(e){
     var image = $("#news_img_"+id).prop("src");
     var description = $("#description_"+id).text();
     var link = $("#news_link_data_"+id).text();
-    if (heading && description) {
+    if (heading) {
       $('#news_heading').val(heading);
       $('#news_description').val(description);
       $('#news_img').prop("src", image);
@@ -367,9 +379,9 @@ $(document).on('submit','#news_form', function(e){
         event.file.meta.news_link = link;
         event.file.meta.heading = heading;
         event.file.meta.description = description;
-        event.file.meta.id = id;
+        event.file.meta.id = parseInt(id);
         event.file.meta.category = category;
-        event.file.meta.newsletter_id = newsletter_id;
+        event.file.meta.newsletter_id = parseInt(newsletter_id);
           //console.log("here", event.file);
         // event.file.meta.link = link;
       });
@@ -378,17 +390,25 @@ $(document).on('submit','#news_form', function(e){
             // console.log("files", [files]);
             siofu.submitFiles([files]);
             resetNewsForm();
-            callForNewsList();
+            news_offset = 0;
+            news_prev_offset = 0;
+            // callForNewsList();
+
       } else {
         resetNewsForm();
-        callForNewsList();
+        news_offset = 0;
+        news_prev_offset = 0;
+        // callForNewsList();
+
       }
     } else {
         var image_url = $("#news_img").prop("src");
-        // console.log("===============",{heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
-        socket.emit("save_news", {heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
+        console.log("===============",{heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
+        socket.emit("save_news", {heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: parseInt(newsletter_id), category: category, image_url:image_url});
         resetNewsForm();
-        callForNewsList();
+        news_offset = 0;
+        news_prev_offset = 0;
+        // callForNewsList();
     }
 
 // return true;
@@ -470,7 +490,7 @@ $(document).on("click",".preview_news", function(){
       //   setSelectedNews(news_list[i]);
       // }
       manageLoader("preview_modal", 'show');
-      $("#preview_modal").modal("show");
+      $("#preview_modal").modal({backdrop: 'static', keyboard: false});
       socket.emit("preview_newsletter", {"operation":"preview_newsletter", "newsletter_id":parseInt(newsletter_id), "category":category, "news_ids":news_list});
     }
     // $("#preview_modal").modal("show");
@@ -556,7 +576,7 @@ $(document).on('click',".select_news",function(e){
      createTable(data);
   });
   socket.on("news_list", function(data){
-    // console.log("in news list gdfsdfgsdfsdfhgdsfg", JSON.stringify(data));
+    console.log("in news list gdfsdfgsdfsdfhgdsfg", JSON.stringify(data));
     // hide loader on data
     manageLoader("news_view", "hide");
     manageLoader("preview_modal", 'hide');
@@ -567,6 +587,8 @@ $(document).on('click',".select_news",function(e){
       var news_data = {"data":data.news_data, "count": data.count };
       // console.log(news_data);
       createNewsList(news_data);
+        $('#news_msg').html("");
+        showSelectedCount();
     } else {
         showAlert("No news found.", "info", "news_msg");
     }
@@ -574,13 +596,16 @@ $(document).on('click',".select_news",function(e){
 
         createPreview(data.preview_newsletter);
         // store news list for regain newsletter status
-        if (checkObject(data.news_list)) {
-          for (var i = 0; i < data.news_list.length; i++) {
-            setSelectedNews(news_list[i]);
+        if (checkObject(data.news_ids)) {
+          for (var i = 0; i < data.news_ids.length; i++) {
+            setSelectedNews(data.news_ids[i]);
           }
         }
         if (data.newsletter_id) {
           $('#preview_modal').attr("data-newsletterId", data.newsletter_id)
+        }
+        if (data.category) {
+          $('#preview_modal').attr("data-category", data.category)
         }
 
     }
@@ -640,6 +665,14 @@ $(document).on('click',".select_news",function(e){
                 showAlert("Error in deletion try again.", "error", div)
               }
         break;
+        case "news_insert":
+            if (data.status) {
+              showAlert("News added succesfully.", "success", "news_msg");
+            } else {
+              showAlert("News updated succesfully.", "success", "news_msg");
+            }
+            callForNewsList();
+        break;
 
       default:
 
@@ -685,7 +718,7 @@ $(document).on('click',".select_news",function(e){
   */
   function getSelectedCategory(){
       if ($(".news_category_filter").find(".selected")) {
-        console.log($(".news_category_filter").find(".selected").text());
+        // console.log($(".news_category_filter").find(".selected").text());
         return $(".news_category_filter").find(".selected").text();
       }
       return "";
@@ -701,7 +734,7 @@ $(document).on('click',".select_news",function(e){
         var search_txt = $("#search_chat_txt_news").val() ? $("#search_chat_txt_news").val() : "";
         var category =  getSelectedCategory() ? getSelectedCategory() : "";
         var newsletter_id = $('.newsletterHeading').attr("data-newsletterId");
-        // console.log({ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
+         console.log({ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
          socket.emit('get_newslist',{ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
     }
 
@@ -864,7 +897,7 @@ $(document).on('click',".select_news",function(e){
         var html = '';
         var data_length = data.data.length;
         news_offset = news_offset + data_length;
-        if (offset >= data.count) {
+        if (news_offset >= data.count) {
           $('.next_btn_news').css('cursor', 'not-allowed');
         } else {
           $('.next_btn_news').css('cursor', 'pointer');

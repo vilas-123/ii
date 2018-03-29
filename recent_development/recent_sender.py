@@ -79,12 +79,29 @@ class Helper(object):
         feedback_key = filter(lambda k: "@#@" in k, keys)[0]
         return feedback_key
 
+
     def mergeMongoToRecent(self, recent_data, mongo_data):
-        # import pdb; pdb.set_trace()
         recent_data.sort(key=lambda x: parse(x['date']))
+        recent_comp = []
         if len(recent_data) < self.content_limit:
-            recent_data.extend(mongo_data[: (self.content_limit - len(recent_data))])
-        print len(recent_data)
+            for n_dict in recent_data:
+                try:
+                    headline = n_dict[self.headlineKey(n_dict.keys())]
+                    link = n_dict["link"]
+                    recent_comp.extend([headline.lower(),link.lower()])
+                except Exception:
+                    print traceback.format_exc()
+            for n_dict in mongo_data:
+                try:
+                    headline = n_dict[self.headlineKey(n_dict.keys())]
+                    link = n_dict["link"]
+                    if headline.lower() not in recent_comp and link.lower() not in recent_comp:
+                        recent_data.append(n_dict)
+                    recent_comp.extend([headline.lower(),link.lower()])
+                    if len(recent_data) == self.content_limit:
+                        break
+                except Exception:
+                    print traceback.format_exc()
         return recent_data
 
     def intentChart(self,data,company_id,company_name):

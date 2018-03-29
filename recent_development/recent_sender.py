@@ -170,9 +170,8 @@ class Helper(object):
     def saveRecentData(self, diary):
         if diary["stored_data"]:
             diary["recent_data"] = self.mergeMongoToRecent(diary["recent_data"], diary["stored_data"]["company_data"]["data"])
-
         diary["recent_data"] = sorted(diary["recent_data"], key= lambda news_dict:news_dict["score"],reverse= True)[:50]
-
+        self.blackListModule(diary)
         self.mongo_obj.storeRecentDev({
             "collection_name": self.config["recent_development_collection"],
             "crawled_timestamp" : time.time(),
@@ -407,7 +406,6 @@ class RecentDevSender(Helper):
             diary["recent_data"] = self.removeAmbiguity(filter(None,diary["recent_json"]["data"]))
             diary["intent_data"] = diary["recent_json"]["intent_data"]
             diary["crawled_timestamp_dict"] = diary["recent_json"]["crawled_timestamp_dict"]
-            self.blackListModule(diary)
             if not (instant.get('bypass_crawler', False) or instant.get("feedback_flag", False)):
                 self.p2VModule(diary)
             self.saveRecentData(diary)

@@ -346,13 +346,15 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in storePeopleData: ", traceback.format_exc()
 
-    def storeCompanyList(self, company_name, company_list):
+    def storeCompanyList(self, company_name, company_list, json_data):
         print "in mongo_get_store.storeCompanyList"
+        timestamp = json_data.get("timestamp")
+        source_list = json_data.get("search_resources",{}).keys()
         # print "company_list",company_list, company_name
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
             if not collection.find({"company_name": company_name}).count():
-                collection.insert_one({ "company_name" : company_name, "company_data_list" : company_list, "sorted": True })
+                collection.insert_one({ "company_name" : company_name, "company_data_list" : company_list, "timestamp":timestamp, "source_list": source_list})
             else: print "Search Data is already avaliable for: ", company_name
         except:
             print "\t\t Exception in storeComapnyList: ", traceback.format_exc()
@@ -364,13 +366,13 @@ class MongoGetStore(object):
             records = collection.find({"company_name": company_name})
             for record in records:
                 search_list = record["company_data_list"]
-                if "sorted" not in record:
-                    search_list = self.getDistinctResults(search_list, company_name)
-                    search_list = self.getSortedResults(search_list)
-                    record["company_data_list"] = search_list
-                    record["sorted"] = True
-                    collection.update({"_id":record["_id"]}, record)
-                    print "Sorted data and updated it in Mongo"
+                # if "sorted" not in record:
+                #     search_list = self.getDistinctResults(search_list, company_name)
+                #     search_list = self.getSortedResults(search_list)
+                #     record["company_data_list"] = search_list
+                #     record["sorted"] = True
+                #     collection.update({"_id":record["_id"]}, record)
+                #     print "Sorted data and updated it in Mongo"
                 print "Data retreived for ", company_name , "from mongo."
                 break
         except:

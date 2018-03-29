@@ -68,12 +68,15 @@ class GetYahooFinanceData(object):
     def searchResult(self , result_list , comp_name):
         output = []
         for company in result_list:
+            try:
                 details = deepcopy(self.empty_comp_dict)
                 details["company_name"] = company["comp"].lower()
                 details["stripped_name"] = self.cln_obj.synonymsMatch(company["comp"].lower(), True)
                 details["ticker"] = company["symbol"]
                 details["search_term"] = comp_name
                 output.append(details)
+            except Exception as e:
+                print "Error in searchResult",e
         return output
 
     def mergeResults(self, res_list):

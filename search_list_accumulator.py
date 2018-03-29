@@ -48,10 +48,9 @@ class SearchListAccumulator(object):
                 self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(data_dict), background= True)
                 print "Deleting redis_data..." , unique_id
                 self.redis_obj.delete(unique_id)
-                print " >> Request Forwarded >> "
+                print " >> Request Forwarded >> \n\n"
             else:
                 self.redis_obj.setex(unique_id, self.ttl, json.dumps(redis_data))
-            print "------"
         except Exception as e:
             print e
         return json.dumps({})

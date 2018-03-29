@@ -74,12 +74,15 @@ class GetReutersData(object):
     def searchResult(self, result_dict, company_name):
         output = []
         for company, ticker_list in result_dict.items():
+            try:
                 details = deepcopy(self.empty_comp_dict)
                 details["company_name"] = company.lower()
                 details["stripped_name"] = self.cln_obj.synonymsMatch(company, True)
                 details["ticker"] = ",".join(ticker_list)
                 details["search_term"] = company_name
                 output.append(details)
+            except Exception as e:
+                print "Error in searchResult",e
         return output
 
 

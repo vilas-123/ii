@@ -348,7 +348,7 @@ class MongoGetStore(object):
 
     def storeCompanyList(self, company_name, company_list, json_data):
         print "in mongo_get_store.storeCompanyList"
-        timestamp = json_data.get("timestamp")
+        timestamp = str(int(time.time()))
         source_list = json_data.get("search_resources",{}).keys()
         # print "company_list",company_list, company_name
         collection = self.source_db[str(self.config["company_search_list_collection"])]

@@ -213,12 +213,12 @@ $(document).ready(function(){
   var $invoker = $(e.relatedTarget);
   $('#news_msg').html("");
   news_offset = 0;
-            news_prev_offset = 0;
+  news_prev_offset = 0;
   //localStorage.removeItem("news_list");
   manageLoader('news_view', 'show');
   var id = $invoker.attr("data-id");
   var name = $invoker.attr("data-name");
-  // console.log($($invoker).hasClass("disabled-btn"));
+   console.log($invoker);
   if ($($invoker).hasClass("disabled-btn")) {
       e.preventDefault();
       e.stopPropagation();
@@ -254,6 +254,9 @@ $(document).ready(function(){
       resetNewsForm();
       $('.newsletterHeading').text("Newletter Title");
       $('.newsletterHeading').attr("data-newsletterId", "");
+      $(".category_btn").each(function(){
+          $(this).removeClass("selected");
+      });
       localStorage.removeItem("news_list");
   });
   $('#preview_modal').on('hide.bs.modal', function (e) {
@@ -261,12 +264,20 @@ $(document).ready(function(){
       // resetNewsForm();
       // localStorage.removeItem("news_list");
       var id = $(this).attr("data-newsletterId");
-      news_offset = 0;
-      news_prev_offset = 0;
-      if (id) {
-          $('#manage_content_'+id).click();
-          // $('#news_view').modal("show");
-      }
+      var name = $(this).attr("data-category");
+      //news_offset = 0;
+      //news_prev_offset = 0;
+       
+ 
+    //console.log("idddd",  id);
+
+    if (id && name) {
+       manageLoader('news_view', 'show');
+      $('.newsletterHeading').text(name);
+      $('.newsletterHeading').attr("data-newsletterId", id);
+      $('#news_view').modal({backdrop: 'static', keyboard: false});
+       callForNewsList();
+    }
 
   });
 
@@ -582,7 +593,7 @@ $(document).on('click',".select_news",function(e){
     manageLoader("preview_modal", 'hide');
     if (checkObject(data.category_list)) {
       createCategoryList(data.category_list);
-    }
+    } 
     if (checkObject(data.news_data)) {
       var news_data = {"data":data.news_data, "count": data.count };
       // console.log(news_data);
@@ -590,6 +601,7 @@ $(document).on('click',".select_news",function(e){
         $('#news_msg').html("");
         showSelectedCount();
     } else {
+        $('#news_list_container_div').html("");
         showAlert("No news found.", "info", "news_msg");
     }
     if (data.preview_newsletter) {

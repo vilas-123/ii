@@ -39,6 +39,7 @@ class CraftSearch():
 		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
     def get_search_json(self,session, query):
+        info_dict = {}
         headers = {
             'accept': 'application/json',
             'accept-encoding': 'gzip, deflate, br',
@@ -50,20 +51,24 @@ class CraftSearch():
         }
 
         session.headers.update(headers)
-        req = session.get(query, timeout=20)
-        info_dict = req.json()
+        req = session.get(query, timeout=10)
+        if "json" in dir(req) and req.status_code == 200:
+            info_dict = req.json()
         return info_dict
 
     def company_name_norm(self,company_name):
-        lemma = WordNetLemmatizer()
-        company_name = re.sub('\(.*?\)', '', company_name)
-        company_name = company_name.replace('-', ' ')
-        company_name = [''.join([char for char in word if char.isalpha()]).lower()
-                        for word in company_name.split()]
-        company_name = [lemma.lemmatize(word) for word in company_name]
-        company_name = [word.lower() for word in company_name if word.lower() not in self.stop_list]
-        company_name = ' '.join(company_name)
-        return str(company_name.encode('utf-8'))
+        try:
+            company_name = re.sub('\(.*?\)', '', company_name)
+            company_name = company_name.replace('-', ' ')
+            company_name = [''.join([char for char in word if char.isalpha()]).lower()
+                            for word in company_name.split()]
+            company_name = [self.lemma.lemmatize(word) for word in company_name]
+            company_name = [word.lower() for word in company_name if word.lower() not in self.stop_list]
+            company_name = ' '.join(company_name)
+            company_name = str(company_name.encode('utf-8'))
+        except Exception as e:
+            print "Error in company_name_norm",e
+        return company_name
 
 
     def process_craft_json(self, gjob,gdata):
@@ -78,7 +83,7 @@ class CraftSearch():
                     intermediate_results = []
                     company_norm = self.company_name_norm(company)
                     info_dict = self.get_search_json(session, self.SEARCH_URL.format(company.strip()))
-                    info_dict = [i for i in info_dict['items'] if 'company_type' in i.keys()]
+                    info_dict = [i for i in info_dict.get('items',[]) if 'company_type' in i.keys()]
                     items = [i for i in info_dict if re.match(company.strip().lower(), i['name'].lower())]
                     if not items:
                         items = [
@@ -135,38 +140,41 @@ class CraftSearch():
         company_norm = self.company_name_norm(company_name)
         print 'second search for company ', company_norm, ':....'
         string = ''
-        for char in company_norm:
-            string = string + char
-            u_info_dict = self.get_search_json(session, self.UNIVERSAL_SEARCH_URL.format(string))
-            if not u_info_dict:
-                break
-            temp = u_info_dict
+        try:
+            for char in company_norm:
+                string = string + char
+                u_info_dict = self.get_search_json(session, self.UNIVERSAL_SEARCH_URL.format(string))
+                if not u_info_dict:
+                    break
+                temp = u_info_dict
 
-        u_info_dict = temp
+            u_info_dict = temp
 
-        if u_info_dict:
-            items = []
-            cmp_split = company_norm.strip().lower().split()
-            for i in u_info_dict:
-                truth_table = [word in self.company_name_norm(i['name'].lower()).split() for word in cmp_split]
-                prob = truth_table.count(True) / float(len(truth_table))
-                print 'probability : ', prob
-                if prob >= 0.5:
-                    items.append(i)
+            if u_info_dict:
+                items = []
+                cmp_split = company_norm.strip().lower().split()
+                for i in u_info_dict:
+                    truth_table = [word in self.company_name_norm(i['name'].lower()).split() for word in cmp_split]
+                    prob = truth_table.count(True) / float(len(truth_table))
+                    print 'probability : ', prob
+                    if prob >= 0.5:
+                        items.append(i)
 
-            for item in items:
-                comp_info = deepcopy(self.empty_comp_dict)
-                comp_info["search_term"] = company_name
-                comp_info["company_name"] = item["name"].strip().lower()
-                comp_info["stripped_name"] = self.cln_obj.synonymsMatch(comp_info["company_name"],True)
-                slug = item['payload'].get('url','').lstrip('/')
-                image_url = item['payload']['image_url']
-                craft_id = image_url.split('/')[-2]
-                craft_id = craft_id if craft_id.isdigit else None
-                craft_link = {"slug":slug,"craft_id":craft_id}
-                if filter(None,craft_link.values()):
-                    comp_info['site_link'].update({"craft":craft_link})
-                    second_search_results.append(comp_info)
+                for item in items:
+                    comp_info = deepcopy(self.empty_comp_dict)
+                    comp_info["search_term"] = company_name
+                    comp_info["company_name"] = item["name"].strip().lower()
+                    comp_info["stripped_name"] = self.cln_obj.synonymsMatch(comp_info["company_name"],True)
+                    slug = item['payload'].get('url','').lstrip('/')
+                    image_url = item['payload']['image_url']
+                    craft_id = image_url.split('/')[-2]
+                    craft_id = craft_id if craft_id.isdigit else None
+                    craft_link = {"slug":slug,"craft_id":craft_id}
+                    if filter(None,craft_link.values()):
+                        comp_info['site_link'].update({"craft":craft_link})
+                        second_search_results.append(comp_info)
+        except Exception as e:
+            print "Error in secondSearch",e
         return second_search_results
 
 

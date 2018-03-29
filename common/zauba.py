@@ -98,19 +98,22 @@ class companySearchResultsZauba():
 
     def searchResult(self, result, company_name):
         output = []
-        small_companies = list(self.mca_companies_collection.find({"COMPANY_NAME":{"$regex":"\\b" + company_name + "\\b","$options":"i"},"Authorized Capital Rs":{"$lte":100000}},{"COMPANY_NAME":1,"_id":0}))
-        small_companies = map(lambda x: self.cln_obj.synonymsMatch(x['COMPANY_NAME'],True), small_companies)
-        result = filter(lambda x:self.cln_obj.synonymsMatch(x['company_name'],True) not in small_companies, result)
-        for each in result:
-            details = deepcopy(self.empty_comp_dict)
-            details["company_name"] = each["company_name"].lower()
-            details["stripped_name"] = self.cln_obj.synonymsMatch(each["company_name"], True)
-            details["search_term"] = company_name
-            details["stripped_country"] = "IN"
-            details["country"] = "india"
-            zauba_link = each["site_link"]
-            if zauba_link: details["site_link"]["zauba"] = zauba_link
-            output.append(details)
+        try:
+            small_companies = list(self.mca_companies_collection.find({"COMPANY_NAME":{"$regex":"\\b" + company_name + "\\b","$options":"i"},"Authorized Capital Rs":{"$lte":100000}},{"COMPANY_NAME":1,"_id":0}))
+            small_companies = map(lambda x: self.cln_obj.synonymsMatch(x['COMPANY_NAME'],True), small_companies)
+            result = filter(lambda x:self.cln_obj.synonymsMatch(x['company_name'],True) not in small_companies, result)
+            for each in result:
+                details = deepcopy(self.empty_comp_dict)
+                details["company_name"] = each["company_name"].lower()
+                details["stripped_name"] = self.cln_obj.synonymsMatch(each["company_name"], True)
+                details["search_term"] = company_name
+                details["stripped_country"] = "IN"
+                details["country"] = "india"
+                zauba_link = each["site_link"]
+                if zauba_link: details["site_link"]["zauba"] = zauba_link
+                output.append(details)
+        except Exception as e:
+            print "Error in searchResult", e
         return output
 
     def mongoCompanyNameSearch(self, company_list):

@@ -136,7 +136,7 @@ class Finalizer(object):
                                 except Exception as err1:
                                     print "Exception in defaultcomapny maker", err1
                             current_result = self.mongo_obj.getSortedResults(current_result)
-                            self.mongo_obj.storeCompanyList(company_name, current_result)
+                            self.mongo_obj.storeCompanyList(company_name, current_result, json_data)
                             results.extend(current_result)
                     results.extend(json_data['intermediate_results'])
                     if len(company_name_list)>1:

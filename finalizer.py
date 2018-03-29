@@ -19,7 +19,7 @@ from helper.cleaner import Cleaner
 from pymongo import MongoClient
 from copy import deepcopy
 import base64
-# from pymongo import MongoClient
+from helper.search_results_merger import SearchResultMerger
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -32,6 +32,9 @@ class Finalizer(object):
             self.worker_names = json.load(worker_names)
         with open("tatabot/worker_name.config","r") as config_file:
             self.worker_name_bot = json.load(config_file)
+        with open("./common/empty_comp_dict.json") as f:
+            self.empty_comp_dict = json.load(f)
+
         self.proxy_dict = GetProxyClass().getProxy()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -47,6 +50,7 @@ class Finalizer(object):
         self.cln_obj = Cleaner()
         self.multitask_obj = Multitasker()
         self.default_company_obj = SetDefaultCompany()
+        self.search_results_merger = SearchResultMerger()
         self.ttl = 88000
         self.mongo_obj = MongoGetStore()
         with open("helper/companies_dict.json") as check_company_file:
@@ -111,12 +115,13 @@ class Finalizer(object):
             self.req_obj_iv = pickle.loads(json_data["req_objects"]["req_obj_iv"])
             self.req_obj_discover = pickle.loads(json_data["req_objects"]["req_obj_discover"])
             self.req_obj_agent3 = pickle.loads(json_data["req_objects"]["req_obj_agent3"])
+            print "SUGGESTION: ", company_suggestions
             if "_id" not in json_data:
                 if not company_suggestions:
                     if not results:
                         for company_name in company_name_list:
                             current_result = self.searchResults(company_name, json_data)
-                            current_result = [res for res in current_result if "city" in res and res.get("search_term","").lower().strip() == company_name.lower().strip()]
+                            # current_result = [res for res in current_result if "city" in res and res.get("search_term","").lower().strip() == company_name.lower().strip()]
                             for comp_data in current_result:
                                 generate_id_string = comp_data["company_name"] + "_" + comp_data["city"] + "_" + comp_data["country"]
                                 company_id = base64.b64encode(generate_id_string)
@@ -126,7 +131,7 @@ class Finalizer(object):
                                 print "No search result found from structures sources. Generating default company dict..."
                                 try:
                                     original_query = json_data["query"]
-                                    current_result  = self.setDefaultCompanyDict(current_result, original_query, company_name)
+                                    current_result = self.setDefaultCompanyDict(current_result, original_query, company_name)
                                     print "default company dict\n", current_result
                                 except Exception as err1:
                                     print "Exception in defaultcomapny maker", err1
@@ -134,9 +139,12 @@ class Finalizer(object):
                             self.mongo_obj.storeCompanyList(company_name, current_result)
                             results.extend(current_result)
                     results.extend(json_data['intermediate_results'])
-                    print "No. of results before merger: ", len(results)
-                    results = self.comp_merger_obj.comp_merger_caller(results , deepcopy(results))
-                    print "No. of results after merger: ", len(results)
+                    if len(company_name_list)>1:
+                        results = {comp_dict['id']:comp_dict for comp_dict in results}.values()
+                        results = self.mongo_obj.getSortedResults(results)
+                    # print "No. of results before merger: ", len(results)
+                    # results = self.comp_merger_obj.comp_merger_caller(results , deepcopy(results))
+                    # print "No. of results after merger: ", len(results)
                     self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                     data = {}
                     if results and channel not in ["SFB","sfb_online"]: #disable channel condition for testing
@@ -176,7 +184,7 @@ class Finalizer(object):
                 if comp_data:
                     comp_data[0]["resolved_company_name"] = resolved_company_name
                     self.sendSelectedCompany(comp_data[0],socket_ID)
-                    
+
                     if resolved_company_name and channel not in ["SFB","sfb_online"]:
                         self.default_company_obj.saveCompanySuggestions(resolved_comname_list, comp_data[0])
                 returnResult["returnvalue"] = returnvalue
@@ -184,8 +192,8 @@ class Finalizer(object):
                 returnResult["select_req"] = True
         except Exception as e:
             print e, traceback.format_exc()
-        
-        
+
+
         if "processor_data" in json_data:
             json_data["searched_results"] = results
             self.gm_client.submit_job(str(self.worker_name_bot["chatworker_bot_processor"]), json.dumps(json_data), background = True)
@@ -236,7 +244,7 @@ class Finalizer(object):
         # kable_iv.extend(other_list)
         # with open("search_res.json","w") as fw: json.dump(kable_iv,fw, indent=4)
         return kable_iv
-    
+
     def getCompData(self, json_data):
         redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
         comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
@@ -251,88 +259,87 @@ class Finalizer(object):
 
         print "in searchResults"
         data_template = ["address","company_url","company_name", "ticker", "city","country","PageNumber","pid","stripped_url","stripped_country","stripped_name","result_page","search_term"]
-        data_pivot = json_data["search_resources"].get("pivotal", {})
-        stage_1_list = {
-                "kable": json_data["search_resources"].get("kable", {}),
-                "iv":  json_data["search_resources"].get("iv", {}),
-                "discover": json_data["search_resources"].get("discover", {})
-        }
+        # data_pivot = json_data["search_resources"].get("pivotal", {})
+        # stage_1_list = {
+        #         "kable": json_data["search_resources"].get("kable", {}),
+        #         "iv":  json_data["search_resources"].get("iv", {}),
+        #         "discover": json_data["search_resources"].get("discover", {})
+        # }
 
-        kable_iv, input_list = merger( mergeCaller(stage_1_list))
-        kable_iv = vascodafrog(kable_iv, input_list, type_value = "discover")
-        kable_iv = vascodafrog(kable_iv, data_pivot, type_value = "pivotal")
+        # kable_iv, input_list = merger( mergeCaller(stage_1_list))
+        # kable_iv = vascodafrog(kable_iv, input_list, type_value = "discover")
+        # kable_iv = vascodafrog(kable_iv, data_pivot, type_value = "pivotal")
+        a = time.time()
+        kable_iv = self.search_results_merger.mergeAllSources(json_data["search_resources"])
+        print "time ====>", time.time()-a
 
-        for each_index in range(len(kable_iv)):
-            if "search_term" not in kable_iv[each_index]:
-                kable_iv[each_index]["search_term"] = query
-            if "stripped_name" not in kable_iv[each_index]:
-                if "company_name" in kable_iv[each_index]:
-                    kable_iv[each_index]["stripped_name"] = kable_iv[each_index]["company_name"]
-                elif "name" in kable_iv[each_index]:
-                    kable_iv[each_index]["stripped_name"] = kable_iv[each_index]["name"]
-                    kable_iv[each_index]["company_name"] = kable_iv[each_index]["name"]
+        # for each_index in range(len(kable_iv)):
+        #     if "search_term" not in kable_iv[each_index]:
+        #         kable_iv[each_index]["search_term"] = query
+        #     if "stripped_name" not in kable_iv[each_index]:
+        #         kable_iv[each_index]["stripped_name"] = kable_iv[each_index]["company_name"]
 
-        kable_iv = self.mergeOtherSources(kable_iv, json_data["search_resources"], ["kable", "iv", "discover", "pivotal"], query)
+        # kable_iv = self.mergeOtherSources(kable_iv, json_data["search_resources"], ["kable", "iv", "discover", "pivotal"], query)
 
-        tmp_1 = filter(lambda each: bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)) , kable_iv)
-        tmp_2 = filter(lambda each:not bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)), kable_iv)
-        tmp_3, tmp_4 = [],[]
-        if tmp_2:
-            tmp_3 = filter(lambda each: bool(re.search(r'\b' + each["search_term"].split()[0] + r'\b', each["stripped_name"])), tmp_2)
-            tmp_4 = filter(lambda each:not bool(re.search(r'\b' + each["search_term"].split()[0] + r'\b', each["stripped_name"])) ,tmp_2)
-        kable_iv = tmp_1 + tmp_3 + tmp_4
-        valz = self.inSpecialCase(original_query)
-
-        if valz:
-            threshold = 80
-            if not filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, kable_iv):
-                print "low_threshold_special_case"
-                iv_value = filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, stage_1_list["iv"])
-                disco_value = filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, stage_1_list["discover"])
-                site_link_list = self.getsitelinklist(kable_iv)
-                if iv_value:
-                    print "adding iv_value", iv_value
-                    for each_dict in iv_value:
-                        if each_dict["site_link"] not in site_link_list:
-                            each_dict["site_link"] = dict(iv = each_dict["site_link"])
-                            for each_dict_disco in disco_value:
-                                if similarity_ratio(each_dict_disco["stripped_name"],each_dict["stripped_name"]) > threshold+0.1 :
-                                     each_dict["site_link"]["discover"] = each_dict_disco["sitelink"]
-                            if "search_term" not in each_dict:
-                                each_dict["search_term"] = query
-                            kable_iv.append(each_dict)
-                elif disco_value:
-                    print "adding disco_value", disco_value
-                    for each_dict in disco_value:
-                        if each_dict["site_link"] not in site_link_list:
-                            each_dict["site_link"] = dict(discover = each_dict["site_link"])
-                            if "search_term" not in each_dict:
-                                each_dict["search_term"] = query
-                            kable_iv.append(each_dict)
-                else:
-                    print "added additional value of empty"
-                    if valz in self.check_company_uk:
-                        country = "united kingdom"
-                        stripped_country = "UK"
-                    else:
-                        country = "united states of america"
-                        stripped_country = "US"
-                    valz = self.cln_obj.synonymsMatch(valz.lower(), True)
-                    tmp_dict_company = {
-                        "city": "",
-                        "stripped_country": stripped_country,
-                        "company_url": "",
-                        "country": country,
-                        "stripped_name": valz,
-                        "stripped_url": "",
-                        "company_name": valz,
-                        "address": "",
-                        "ticker": "",
-                        "duns":"",
-                        "search_term":query,
-                        "site_link": dict(kable = "", iv = "", discover = "",pivotal="")
-                    }
-                    kable_iv.append(tmp_dict_company)
+        # tmp_1 = filter(lambda each: bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)) , kable_iv)
+        # tmp_2 = filter(lambda each:not bool(re.search(r'(?:^'+each["search_term"]+')', each["stripped_name"], re.MULTILINE)), kable_iv)
+        # tmp_3, tmp_4 = [],[]
+        # if tmp_2:
+        #     tmp_3 = filter(lambda each: bool(re.search(r'\b' + each["search_term"].split()[0] + r'\b', each["stripped_name"])), tmp_2)
+        #     tmp_4 = filter(lambda each:not bool(re.search(r'\b' + each["search_term"].split()[0] + r'\b', each["stripped_name"])) ,tmp_2)
+        # kable_iv = tmp_1 + tmp_3 + tmp_4
+        # valz = self.inSpecialCase(original_query)
+        #
+        # if valz:
+        #     threshold = 80
+        #     if not filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, kable_iv):
+        #         print "low_threshold_special_case"
+        #         iv_value = filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, stage_1_list["iv"])
+        #         disco_value = filter(lambda x:similarity_ratio(x["company_name"],valz) > threshold, stage_1_list["discover"])
+        #         site_link_list = self.getsitelinklist(kable_iv)
+        #         if iv_value:
+        #             print "adding iv_value", iv_value
+        #             for each_dict in iv_value:
+        #                 if each_dict["site_link"] not in site_link_list:
+        #                     each_dict["site_link"] = dict(iv = each_dict["site_link"])
+        #                     for each_dict_disco in disco_value:
+        #                         if similarity_ratio(each_dict_disco["stripped_name"],each_dict["stripped_name"]) > threshold+0.1 :
+        #                              each_dict["site_link"]["discover"] = each_dict_disco["sitelink"]
+        #                     if "search_term" not in each_dict:
+        #                         each_dict["search_term"] = query
+        #                     kable_iv.append(each_dict)
+        #         elif disco_value:
+        #             print "adding disco_value", disco_value
+        #             for each_dict in disco_value:
+        #                 if each_dict["site_link"] not in site_link_list:
+        #                     each_dict["site_link"] = dict(discover = each_dict["site_link"])
+        #                     if "search_term" not in each_dict:
+        #                         each_dict["search_term"] = query
+        #                     kable_iv.append(each_dict)
+        #         else:
+        #             print "added additional value of empty"
+        #             if valz in self.check_company_uk:
+        #                 country = "united kingdom"
+        #                 stripped_country = "UK"
+        #             else:
+        #                 country = "united states of america"
+        #                 stripped_country = "US"
+        #             valz = self.cln_obj.synonymsMatch(valz.lower(), True)
+        #             tmp_dict_company = {
+        #                 "city": "",
+        #                 "stripped_country": stripped_country,
+        #                 "company_url": "",
+        #                 "country": country,
+        #                 "stripped_name": valz,
+        #                 "stripped_url": "",
+        #                 "company_name": valz,
+        #                 "address": "",
+        #                 "ticker": "",
+        #                 "duns":"",
+        #                 "search_term":query,
+        #                 "site_link": dict(kable = "", iv = "", discover = "",pivotal="")
+        #             }
+        #             kable_iv.append(tmp_dict_company)
         # this code is used to assign id to each company for verification in next iteration.
 
         for each in range(len(kable_iv)):
@@ -343,11 +350,10 @@ class Finalizer(object):
             if not kable_iv[each]["ticker"]:
                 kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each]["stripped_name"])
         print "leaving searchResults"
-
-        if not kable_iv:
-            print "No search result found from structures sources. Generating default company dict..."
-            kable_iv  = self.setDefaultCompanyDict(kable_iv, original_query, query)
-            print "default company dict\n", kable_iv
+        # if not kable_iv:
+        #     print "No search result found from structures sources. Generating default company dict..."
+        #     kable_iv  = self.setDefaultCompanyDict(kable_iv, original_query, query)
+        #     print "default company dict\n", kable_iv
         return kable_iv
 
     def searchCompany(self, company_name):
@@ -366,49 +372,26 @@ class Finalizer(object):
                 print "Re-attempt in Pivotal Request :: "
         return search_data
 
-
-
     def setDefaultCompanyDict(self, kable_iv, query, company_name):
         try:
             stripped_name = ""
             ticker = ""
             company_name = company_name.lower().strip()
-            try:
-                stripped_name = self.cln_obj.synonymsMatch(str(company_name), True)
-            except Exception as f:
-                print "Error in stripped name generation", f
-
-            try:
-                if stripped_name:
-                    ticker = self.tickerFinder(stripped_name)
-            except Exception as f:
-                print "Error in ticker generation", f
-
+            stripped_name = self.cln_obj.synonymsMatch(str(company_name), True)
+            if stripped_name:
+                ticker = self.tickerFinder(stripped_name)
             generate_id_string = company_name + "_" + "" + "_" + ""
             company_id = base64.b64encode(generate_id_string)
-
-            company_dict = {
-                            "id": company_id,
-                            "city": "",
-                            "stripped_country": "",
-                            "company_url": "",
-                            "country": "",
-                            "stripped_name": stripped_name,
-                            "stripped_url": "",
-                            "company_name": company_name,
-                            "address": "",
-                            "ticker": ticker,
-                            "duns":"",
-                            "search_term": query,
-                            "site_link": dict(kable = "", iv = "", discover = "", pivotal="")
-                }
+            company_dict = deepcopy(self.empty_comp_dict)
+            company_dict["id"] = company_id
+            company_dict["company_name"] = company_name
+            company_dict["stripped_name"] = stripped_name
+            company_dict["ticker"] = ticker
+            company_dict["search_term"] = query
             kable_iv.append(company_dict)
         except Exception as e:
             print "Exception in setDefaultCompanyDict", e, traceback.format_exc()
-	# print json.dumps(company_dict, indent=4)
         return kable_iv
-
-
 
     def tickerFinder(self, valz):
         ticker = ""
@@ -557,7 +540,7 @@ class Finalizer(object):
         #     db.insert_one(dict(company_name = comp_name_gen, original_company_name = comp_data[0]["company_name"], ppt_name = str(json_data["timestamp"]).replace(".","")))
         # mongo_obj.close()
         channel = json_data.get("channel","")
-        if channel not in ["SFB","sfb_online"]:#channel != "SFB":
+        if channel not in ["SFB","sfb_online"]:#channel != "SFB" :
             # self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_to_send), background = True)
@@ -574,7 +557,7 @@ class Finalizer(object):
         # if found_flag:
         #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)
-        
+
 
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)

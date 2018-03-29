@@ -1,11 +1,10 @@
 import requests
 import traceback
 import json
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup
 import re
 import gearman
 from helper.cleaner import Cleaner
-from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
 from copy import deepcopy
 from pymongo import MongoClient
@@ -21,13 +20,15 @@ class companySearchResultsZauba():
                 self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
                 self.worker_names = json.load(worker_names)
-        # client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        with open("./common/empty_comp_dict.json") as f:
+            self.empty_comp_dict = json.load(f)
         if self.config["mongo_security_flag"]:
             client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
             client = MongoClient()
         db = client.companiesCollection
         self.collection = db['modifiedCompanies']
+        self.mca_companies_collection = client["tata_compname_resolution"]["mca_companies_all"]
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["zauba_login"]), self.dataCrawler)
@@ -76,36 +77,39 @@ class companySearchResultsZauba():
                         #         company_dict.update({'company_name':company})
                         #         company_dict.update({'site_link':link_text})
                         # link_list.append(company_dict)
-                    search_list.extend(self.searchResult(link_list, user_company))
+                    intermediate_results = self.searchResult(link_list, user_company)
+                    search_list.extend(intermediate_results)
+
+                #TO GET DISTINCT SORTED RESULTS
+                search_list = {self.cln_obj.synonymsMatch(re.sub(r'\(.+?\)',' ',comp_dict['company_name']),True):comp_dict for comp_dict in search_list}.values()
+                search_list = sorted(search_list, key=lambda x: (len(x['company_name']),x["company_name"]))
+                print "printing first 10 search results..."
+                print json.dumps(map(lambda x:x["company_name"],search_list)[:10], indent=4)
         except Exception, e:
             print '\n Error in crawling the company name search', traceback.format_exc()
             self.telegramAlert(e)
 
         data["search_resources"]["zauba"] = search_list
-        # print json.dumps(search_list, indent=4)
-        # print len(search_list)
-        print "Data sent"
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
-
+        print "Data sent"
+        print "------"*20
         return json.dumps({})
 
 
     def searchResult(self, result, company_name):
         output = []
+        small_companies = list(self.mca_companies_collection.find({"COMPANY_NAME":{"$regex":"\\b" + company_name + "\\b","$options":"i"},"Authorized Capital Rs":{"$lte":100000}},{"COMPANY_NAME":1,"_id":0}))
+        small_companies = map(lambda x: self.cln_obj.synonymsMatch(x['COMPANY_NAME'],True), small_companies)
+        result = filter(lambda x:self.cln_obj.synonymsMatch(x['company_name'],True) not in small_companies, result)
         for each in result:
-            details = {}
-            details["stripped_url"]= ""
-            details["site_link"] = each["site_link"]
-            details["company_url"] = ""
-            details["stripped_url"] = ""
-            details["address"] = ""
-            details["city"] = ""
-            details["country"] = ""
+            details = deepcopy(self.empty_comp_dict)
             details["company_name"] = each["company_name"].lower()
             details["stripped_name"] = self.cln_obj.synonymsMatch(each["company_name"], True)
-            details["stripped_country"] = ""
-            details["ticker"] = ""
             details["search_term"] = company_name
+            details["stripped_country"] = "IN"
+            details["country"] = "india"
+            zauba_link = each["site_link"]
+            if zauba_link: details["site_link"]["zauba"] = zauba_link
             output.append(details)
         return output
 
@@ -115,13 +119,15 @@ class companySearchResultsZauba():
         for company in company_list:
             try:
                 cursor = self.collection.find({"Company": {"$regex": company, "$options": "-i"}})
-                for document in cursor:
-                    name_dict = {}
-                    cin = document["CIN"]
-                    name_dict['company_name'] = document['Company'].lower()
-                    name_dict['site_link'] = 'https://www.zaubacorp.com/{0}/{1}'.format(document['Company'].replace(" ","-"),str(cin))
-                    site_link_list.append(name_dict)
-                search_list.extend(self.searchResult(site_link_list, company))
+                if cursor.count():
+                    for document in cursor:
+                        name_dict = {}
+                        cin = document["CIN"]
+                        name_dict['company_name'] = document['Company'].lower()
+                        name_dict['site_link'] = 'https://www.zaubacorp.com/{0}/{1}'.format(document['Company'].replace(" ","-"),str(cin))
+                        site_link_list.append(name_dict)
+                    intermediate_results = self.searchResult(site_link_list, company)
+                    search_list.extend(intermediate_results)
             except Exception as e:
                 print "Exception in mongo data", e
                 self.telegramAlert(e)

@@ -8,5 +8,5 @@
 	"company" : ["company","comp", "compan", "cmpny", "companies", "compa"],
 	"plc" : ["plc"],
 	"llc" : ["llc", "gmbh"],
-	"incorporate": ["inc", "incorporated"]
+	"incorporate": ["inc", "incorporate","incorporated"]
 }

@@ -20,7 +20,8 @@ $.ajax({
 console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
-// serverUrl = "http://52.163.227.28:8054";
+// serverUrl = "http://35.230.19.148:8054";
+    //serverUrl = "http://35.230.19.148:8054";
 
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
@@ -43,6 +44,14 @@ var remote_ip = "default-user";
 //     console.log(remote_ip)
 // }
 
+/*
+* this function gets clients timezone
+* params --
+* return timezone
+*/
+function getTimeZone(){
+  return jstz.determine().name();
+}
 
  var map_dct_tab_sec= {
             "overview" : "sec1", "finance" : "sec2", "swot" : "sec3",
@@ -118,13 +127,13 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
     var class_sec = ".class_" + sec_name;
 
         $(class_sec).html("")
-        $(class_sec).html('<a style="float:right;">'+fdbkbtn_html+'</a>')
+        $(class_sec).html('<div style="float:right;">'+fdbkbtn_html+'</div><a href="" download  class=" btn btn-info dwnld-btn">Download</a>')
 
 
       if(!not_empty_data){
 
         $(class_sec).siblings().hide();
-        var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div>';
+        var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><!--<a href="" download  class=" btn btn-info dwnld-btn">dwnld-btn</a>-->';
         $(class_sec).append(er_html);
       } else {
         $(class_sec).siblings().show();
@@ -594,7 +603,8 @@ function setSource(sec, source){
         //table_json = {"company_data":{"partners":[],"overview":{"website":"www.citrix.com","summarized_description":"(Citrix) is a provider of virtualization, networking and cloud infrastructure solutions. Its solutions include workspaces services, delivery networking products, communications cloud and workflow cloud products. The company markets and licenses its products directly to customers, over the web, and through system integrators in addition to value-added resellers, value-added distributors, OEMs and service providers.","description":"Citrix Systems, Inc. (Citrix) is a provider of virtualization, networking and cloud infrastructure solutions. It undertakes the designing, development and marketing of technology solutions that enable information technology (IT), services to be securely delivered on demand. Its solutions include workspaces services, delivery networking products, communications cloud and workflow cloud products. The company markets and licenses its products directly to customers, over the web, and through system integrators in addition to value-added resellers, value-added distributors, OEMs and service providers. The company, along with its subsidiaries and representative offices, operates in Americas, Europe, the Middle East and Africa; and Asia-Pacific. Citrix is headquartered in Fort Lauderdale, Florida, the US.","founder":"Ed Iacobucci","employees":"9,600","headquarter":"Fort Lauderdale, United States Of America","founded":"1989","address":"851 West Cypress Creek Road, Fort Lauderdale, United States Of America, 33309","geographic_presence":"Located in Hong Kong, India, Switzerland, United States of America","industry_type":"","class":"Public"},"segments":"","clients":[],"sources":["http://intelligence.kable.co.uk/ict-client-prospector/#/prospectorDetails?q=citrix systems, inc.&n=329","http://en.wikipedia.org/?curid=309948"],"products":["application delivery industry, virtualization software (daas), saas, cloud, and networking"],"owner":[],"key_financials":{"total_assets":"us$5,481.438 million (2015)","revenue":"3,418","operating_income":"us$350.085 million (2015)","gross_profit":"","fiscal_year_end":"December","net_income":""},"key_insights":""},"company_name":"citrix systems","crawled_timestamp":"","source_name":"","replica":{"company_data":{"partners":[],"founder":[],"source_link":[""],"segments":"","clients":[],"sources":["https://intelligence.kable.co.uk","https://en.wikipedia.org/"],"products":[],"overview":{"website":{"downvote":0,"upvote":0,"source_name":"","source_link":"","id":"1","net_result":0},"summarized_description":{"downvote":0,"upvote":0,"id":"3","net_result":0,"source_name":"","source_link":""},"description":{"id":"5","downvote":0,"net_result":0,"upvote":0,"source_name":"","source_link":""},"employees":{"id":"7","downvote":0,"net_result":0,"upvote":0,"source_name":"","source_link":""},"headquarter":{"id":"8","downvote":0,"net_result":0,"upvote":0,"source_name":"","source_link":""},"founded":{"id":"10","net_result":0,"downvote":0,"upvote":20,"source_name":"","source_link":""},"address":{"id":"12","downvote":0,"upvote":0,"net_result":0,"source_name":"","source_link":""},"geographic_presence":{"downvote":0,"upvote":0,"id":"13","net_result":0,"source_name":"","source_link":""},"industry_type":{"downvote":0,"upvote":0,"id":"14","net_result":0,"source_name":"","source_link":""},"class":{"net_result":0,"downvote":0,"id":"15","upvote":-5,"source_name":"","source_link":""}},"owner":[],"key_financials":{"total_assets":"","revenue":"37,047","operating_income":"","gross_profit":"","fiscal_year_end":"May","net_income":""},"key_insights":""},"company_name":"oracle"}}
         var overview_data = table_json;
         if(!checkObject(table_json)) return; //return if no data
-        $('#checkbox_overview').closest(".tabs_checkbox").css('visibility','visible');
+        // $('#checkbox_overview').closest(".tabs_checkbox").css('visibility','visible');
+        $('#checkbox_overview').closest(".tabs_checkbox").css('display','block');
         var table_html = '';
         var btn_html = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="company_overview"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
         if(checkObject(table_json.source_link)){
@@ -658,7 +668,7 @@ function setSource(sec, source){
 
 
     function createClientRelation(table_json) {
-        $('#checkbox_client_relations').closest(".tabs_checkbox").css('visibility','visible');
+        $('#checkbox_client_relations').closest(".tabs_checkbox").css('display','block');
         var table_html = '';
         for(var key in table_json){
             if (table_json[key] !== ''){
@@ -683,7 +693,7 @@ function setSource(sec, source){
             setSource('sec3',swot_json.company_data.source_link);
         }
         if (checkObject(swot_json.company_data) && checkObject(swot_json.company_data.swot)) {
-            $('#checkbox_swot').closest(".tabs_checkbox").css('visibility','visible');
+            $('#checkbox_swot').closest(".tabs_checkbox").css('display','block');
 
           swot_data = swot_json;
           swot_json = swot_json.company_data;
@@ -819,7 +829,7 @@ function enableTabs(tab,sec, flag)
 
 
     $('#'+tab+' a').attr('data-toggle','tab');
-
+console.log("tabLength",$('#'+tab).siblings(':not(.active)').length);
     if($('#'+tab).siblings(':not(.active)').length === 11 && flag){
           console.log("first tab",tab);
           $('#'+tab+' a').click();
@@ -835,7 +845,7 @@ socket.on("tata_overview_to_ui", function(tata_overview){
     {
       if(!company_to_show || company_to_show == tata_overview["company_id"]){
         console.log("*************-------IN-------**********************");
-          $('#checkbox_overview').closest(".tabs_checkbox").css('visibility','visible');
+          $('#checkbox_overview').closest(".tabs_checkbox").css('display','block');
           localStorage.setItem('company_overview',JSON.stringify(tata_overview));
           overview(tata_overview.company_data);
           tabFeedbackBtn("overview", true)
@@ -865,7 +875,7 @@ socket.on("tata_sharepoint_to_platform", function(tata_sharepoint){
 
       // if(!company_to_show || company){
         console.log("*************-------IN-------********************** sharepoint");
-          $('#checkbox_sharepoint').closest(".tabs_checkbox").css('visibility','visible');
+          $('#checkbox_sharepoint').closest(".tabs_checkbox").css('display','block');
           //localStorage.setItem('company_overview',JSON.stringify(tata_sharepoint));
           create_sharepoint_list(tata_sharepoint.data);
 
@@ -919,7 +929,7 @@ socket.on("tata_strategy_to_ui", function(tata_strategy){
         console.log("*************-------STRATEGY-------**********************",company_to_show,company_knock,(!company_to_show || company_to_show == company_knock));
         if (!company_to_show || company_to_show == company_knock){
             console.log("*************-------IN-------**********************");
-                $('#checkbox_strategy').closest(".tabs_checkbox").css('visibility','visible');
+                $('#checkbox_strategy').closest(".tabs_checkbox").css('display','block');
 
                 tabFeedbackBtn("strategy", true)
                 localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));
@@ -968,7 +978,7 @@ socket.on("tata_finance_to_ui", function(tata_finance){
       if (!company_to_show || company_to_show == company_knock){
           console.log("*************-------IN-------**********************");
 
-          $('#checkbox_finance').closest(".tabs_checkbox").css('visibility','visible');
+          $('#checkbox_finance').closest(".tabs_checkbox").css('display','block');
 
             console.log("finance inner");
             tabFeedbackBtn("finance", true)
@@ -1066,7 +1076,7 @@ socket.on("tata_ict_to_ui", function(ict_data){
       console.log("*************------ICT--------**********************",company_to_show,ict_data.ict_data["company_id"],(!company_to_show || company_to_show == ict_data.ict_data["company_id"]));
       if (!company_to_show || company_to_show == ict_data.ict_data["company_id"]){
           console.log("*************-------IN-------**********************");
-            $('#checkbox_ict').closest(".tabs_checkbox").css('visibility','visible');
+            $('#checkbox_ict').closest(".tabs_checkbox").css('display','block');
 
             localStorage.setItem('ict',JSON.stringify(ict_data.ict_data));
             ict_data.ict_data = ict_data.ict_data.company_data;
@@ -1138,7 +1148,7 @@ function testpeople(){
   ui_people_data = people_data.people_data;
   // TODO: json .parse in actual data
   if(people_data && checkObject(ui_people_data) && checkObject(ui_people_data.company_data)){
-            $('#checkbox_people').closest(".tabs_checkbox").css('visibility','visible');
+            $('#checkbox_people').closest(".tabs_checkbox").css('display','block');
 
       localStorage.setItem('key_people',JSON.stringify(ui_people_data));
           peopleTabs(ui_people_data.company_data);
@@ -1223,7 +1233,7 @@ socket.on("tata_people_to_ui", function(people_data){
             if (!company_to_show || company_to_show == company_knock){
                 console.log("*************-------IN-------**********************");
                 tabFeedbackBtn("people", true)
-                 $('#checkbox_people').closest(".tabs_checkbox").css('visibility','visible');
+                 $('#checkbox_people').closest(".tabs_checkbox").css('display','block');
                   localStorage.setItem('key_people',JSON.stringify(ui_people_data.people_data));
                     //  orgChart(ui_people_data.people_data.company_data);
                      peopleTabs(ui_people_data.people_data.company_data);
@@ -1271,7 +1281,7 @@ socket.on("tata_recent_development_data_to_ui", function(recent_dev){
               console.log("*************-------IN-------**********************");
                 tabFeedbackBtn("development", true)
                 createRecentDevelopmentTable(recent_dev.recent_development_data.company_data);
-                 $('#checkbox_development').closest(".tabs_checkbox").css('visibility','visible');
+                 $('#checkbox_development').closest(".tabs_checkbox").css('display','block');
                 localStorage.setItem('recent_development',JSON.stringify(recent_dev));
                 setTimeout(function(){
                   $('.loader').hide();
@@ -1296,7 +1306,7 @@ socket.on("tata_client_relation_socket_to_ui", function(client_relation){
         if (!company_to_show || company_to_show == company_knock){
             console.log("*************-------IN-------**********************");
 
-            $('#checkbox_client_relations').closest(".tabs_checkbox").css('visibility','visible');
+            $('#checkbox_client_relations').closest(".tabs_checkbox").css('display','block');
 
             tabFeedbackBtn("client_relations", true)
             createClientRelation(client_relation.client_relation_data);
@@ -1337,7 +1347,7 @@ socket.on("tata_geographic_presence_to_ui", function(geograph_data){
       console.log("*************------GEOGRAPHIC--------**********************",company_to_show,company_knock,(!company_to_show || company_to_show == company_knock));
       if (!company_to_show || company_to_show == company_knock){
           console.log("*************-------IN-------**********************");
-            $('#checkbox_geographical_presence').closest(".tabs_checkbox").css('visibility','visible');
+            $('#checkbox_geographical_presence').closest(".tabs_checkbox").css('display','block');
             tabFeedbackBtn("geographical_presence", true)
             createGeographData(geograph_data.geographic_presence_data.company_data);
             localStorage.setItem('geographical_presence',JSON.stringify(geograph_data));
@@ -1369,7 +1379,7 @@ socket.on("tata_vendor_data_to_ui", function(data){
             console.log("*************------VENDOR--------**********************",company_to_show,company_knock,(!company_to_show || company_to_show == company_knock));
             if (!company_to_show || company_to_show == company_knock){
             console.log("*************-------IN-------**********************");
-                $('#checkbox_vendor').closest(".tabs_checkbox").css('visibility','visible');
+                $('#checkbox_vendor').closest(".tabs_checkbox").css('display','block');
               enableTabs('vendor','sec10', true);
              call_accordian(data.company_data.company_data , "#vendor_data");
              tabFeedbackBtn("vendor", true);
@@ -1442,6 +1452,15 @@ function finance(data){
         } else {
             div_class = "col-lg-12 col-md-12 col-sm-12";
         }
+
+        // if(!data.quarterly || $.isEmptyObject(data.quarterly)){
+        //   $('.quartrly_report').hide();
+        //   $('.annu_report').addClass('selected');
+        //   $('#anual_financial').show();
+        // }
+
+
+        // div_class = "col-lg-12 col-md-12 col-sm-12";
         createHtmlForFinancial('Annual Reports', data.yearly, 'anual_financial', 'annual', div_class);
        setTimeout(function(){
            createFinancialData(data.yearly, 'annual', currency, format);
@@ -1453,6 +1472,14 @@ function finance(data){
         } else {
             div_class = "col-lg-12 col-md-12 col-sm-12";
         }
+
+        // if(!data.yearly || $.isEmptyObject(data.yearly)){
+        //   $('.annu_report').hide();
+        //   $('.quartrly_report').addClass('selected');
+        //   $('#quarterly_financial').show();
+        // }
+
+        // div_class = "col-lg-12 col-md-12 col-sm-12";
         createHtmlForFinancial('Quarterly Reports', data.quarterly, 'quarterly_financial', 'quarterly', div_class);
         setTimeout(function(){
             createFinancialData(data.quarterly, 'quarterly', currency, format);
@@ -1982,7 +2009,8 @@ function clearData(){
     $('#sec12').removeClass('active');
     var checkboxContainer = $(".tabs_checkbox");
 
-    checkboxContainer.css('visibility' , 'hidden');
+    // checkboxContainer.css('visibility' , 'hidden');
+    checkboxContainer.css('display' , 'block');
     selected_tab_list = [];
 
     $('.swot-sec-overlay').fadeOut();
@@ -2131,6 +2159,15 @@ function checkOnlyAlphaNumeric(str){
 
 jQuery( document ).ready(function() {
 
+
+$('ul.tabs_for_report li a').on('click',function(){
+  var tabId = $(this).attr('data-attr');
+  console.log("tabId", tabId)
+  $('ul.tabs_for_report li a').removeClass('selected');
+  $(this).addClass('selected');
+  $('.report_tab').hide();
+  $(tabId).show();
+});
 
 
 

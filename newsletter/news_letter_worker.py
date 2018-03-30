@@ -67,7 +67,7 @@ class Helper(object):
         except Exception as e:
             print "EXCEPTION IN REDISTRUSTEE: ", e
         return redis_data
-    
+   
     def mongoTrustee(self,subs_email):
         records = []
         try:
@@ -93,24 +93,9 @@ class Helper(object):
         print "......MERGING REQUIRED......."
         merge = []
         try:
-            mNews = dict(filter(None,map(lambda x: (x["company_id"],x) if x else (), dataFromMongo["comp_news"]))) if "comp_news" else {}
-            cNews = dict(filter(None,map(lambda x: (x["company_id"],x) if x else (), dataToMongo["comp_news"]))) if "comp_news" else {}
-            keys = list(set(sum([mNews.keys(),cNews.keys()],[])))
-            joint = map(lambda k: (mNews.get(k,{}),cNews.get(k,{})),keys)
-            for CNews,MNews in joint:
-                company_id = CNews["company_id"] if "company_id" in CNews else MNews["company_id"] if "company_id" in MNews else ""
-                company_name = CNews["company_name"] if "company_name" in CNews else MNews["company_name"] if "company_name" in MNews else ""
-                company_domain = CNews["company_domain"] if "company_domain" in CNews else MNews["company_domain"] if "company_domain" in MNews else ""
-                cnews = CNews["news"] if "news" in CNews else {}
-                mnews = MNews["news"] if "news" in MNews else {}
-                i_keys = list(set(sum([cnews.keys(),mnews.keys()],[])))
-                temp_news = dict(map(lambda k: (k, list(set(sum([cnews.get(k,[]),mnews.get(k,[])],[])))),i_keys))
-                if company_name or company_id or temp_news:
-                    merge.append({"company_domain":company_domain,"company_id":company_id,"company_name":company_name,"news":temp_news})
+            dataToMongo["comp_news"].extend(filter(None,dataFromMongo["comp_news"]))
         except Exception:
             print traceback.format_exc()
-        if merge:
-            dataToMongo["comp_news"] = merge
         return dataToMongo
         
     
@@ -150,29 +135,37 @@ class Helper(object):
         status = {"comp_calls":len(redis_keys),"comp_names":redis_keys} if not accumulated_status else accumulated_status
         return redis_keys,comp_subs,subs_comp,subs_time,status,accumulated
     
-    def comprNews(self,str_news,ret_news):
+    def comprNews(self, str_news,ret_news):
         if str_news and ret_news:
-            ret_news = filter(lambda n: n not in str_news,ret_news)
+             list1 = list(map(lambda x:x['headline'],str_news))
+             list2 = list(map(lambda x:x['link'],str_news))
+             ret_news = filter(lambda d: d['headline'] not in list1 and d['link'] not in list2, ret_news)          
         if ret_news:
-            ret_news = random.sample(ret_news,4) if len(ret_news)>4 else ret_news
-            str_news.extend(ret_news)
+             ret_news = random.sample(ret_news,4) if len(ret_news)>4 else ret_news
+             str_news.extend(ret_news)
         return ret_news
     
     def sentNews(self,subs_email):
         sent_news = []
         raw = self.mongoTrustee(subs_email)
-        sent_news = sum(map(lambda x: sum(map(lambda y: sum(y["news"].values(),[]) if "news" in y and y["news"] else [],x["comp_news"]),[]) if "comp_news" in x and x["comp_news"] else [],raw),[])
+        sent_news = sum(map(lambda x: x["comp_news"] if "comp_news" in x and x["comp_news"] else [],raw),[])
+        print "MONGO RESPONSE : ",sent_news
         return sent_news
     
     def newsSelector(self,comp_news,sent_news):
-        scomp_news = map(lambda n_d: dict(filter(lambda x: all(x),map(lambda (k,v):(k,self.comprNews(sent_news,v)),n_d.items()))),comp_news)
+        scomp_news = map(lambda v:self.comprNews(sent_news,v),comp_news)
         return scomp_news
     
     def newsConsolidator(self,subs_email,subs_news):
         news = {"subs_email":subs_email,"comp_news":[]}
         sent_news = self.sentNews(subs_email)
         subs_news["news"] = self.newsSelector(subs_news["news"],sent_news)
-        news["comp_news"] = filter(None,map(lambda x: {"company_id":x[0],"company_domain":x[1],"company_name":x[2],"news":x[3]},list(zip(subs_news["company_ids"],subs_news["company_domains"],subs_news["company_names"],subs_news["news"]))))
+        # news["comp_news"] = filter(None,map(lambda x: {"company_id":x[0],"company_domain":x[1],"company_name":x[2],"news":x[3]},list(zip(subs_news["company_ids"],subs_news["company_domains"],subs_news["company_names"],subs_news["news"]))))
+        news["comp_news"] = filter(None,
+                                        sum(
+                                            map( lambda x:
+                                                 (map(lambda n:n.update({"company_id":x[0],"company_domain":x[1],"company_name":x[2]}),filter(None,x[3])) ,x[3])[1],
+                                                    list(zip(subs_news["company_ids"],subs_news["company_domains"],subs_news["company_names"],subs_news["news"]))),[]))
         self.mongoAccmltr(deepcopy(news))
         return news
     
@@ -191,7 +184,9 @@ class NLNotifier(Helper):
         subscribers = comp_news["subscribers"]
         comp_name = comp_news["company_data"][0]["company_name"]
         comp_domain = re.search(r'www.(.+)',comp_news["company_data"][0]["company_url"]).groups()[0] if re.search(r'www.(.+)',comp_news["company_data"][0]["company_url"]) else ""
+        print comp_domain
         comp_domain =  self.logo_crawler.image_link(comp_domain) if comp_domain else ""
+        print comp_domain
         print "-----CALL RECEIVED FOR -------",comp_name
         print "-----ALL SUBSCRIBERS----------",subscribers
         print "-----NEWS---------------------","YES" if news else "NO"
@@ -242,11 +237,6 @@ class NLNotifier(Helper):
         if notified : print "ALL REQUESTS ACCUMULATED FOR :",notified
         self.saveStatus(deepcopy(self.accumulate),deepcopy(self.status))
         return json.dumps({})
-        
-        
-        
-
-
     
     
 if __name__ == '__main__':

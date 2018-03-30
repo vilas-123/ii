@@ -148,10 +148,10 @@
 
             <div class="pdfContaier">
             <ul>
-            <li class="pdfName" style="font-size:14px; color:#266398;">File name
-              <a class="download_pdf">Download <img src="images/bot/ppt-icon.png" /></a>
+            <li class="pdfName" style="font-size:18px;">Files
+              <!-- <a class="download_pdf">Download <img src="images/bot/ppt-icon.png" /></a> -->
             </li>
-            <li class="selectedPageNo" style="font-size:14px; color:#266398;">Page numbers</li>
+            <li class="selectedPageNo" style="font-size:18px; font-weight: 400;">Pages</li>
           </ul>
           </div>
 
@@ -303,18 +303,15 @@
           <div class="bottom" id="bottom">
                   <div class="filter-wrap"></div>
                     <textarea class="input" id="input" rows='2' cols="1" placeholder="Type in any company name and I will fetch awesome information for you!"></textarea>
-                    <a class="starFeedback" data-toggle="modal" data-target="#overall_feedbackModal" style="color:#000; word-wrap: normal;">
-                      <!-- <span data-toggle="tooltip" data-placement="top" title="Help us to improve ourself.">
-                        <img src="images/bot/reviews-over.png">
-                      </span> -->
+                    <!-- <a class="starFeedback" data-toggle="modal" data-target="#overall_feedbackModal" style="color:#000; word-wrap: normal;">
                       <span data-toggle="popover" data-content="Help us to improve ourself." style="color:#000;">
                         <img src="images/bot/reviews-over.png">
                       </span>
-                    </a>
+                    </a> -->
 
                     <div class="mic" id="mic">
                       <div class="circleMic animated infinite"></div>
-                      <img src="images/cHidSVu.gif">
+                      <img src="images/bot/mike_blue.png">
                     </div>
                   <div class="send" id="send"><img src="images/bot/send_icon.png"></div>
           </div>
@@ -342,7 +339,7 @@
       </div>
       <div class = "logo_middle1" style=""></div>
 
-      <div class="right_sec">
+      <div class="right_sec" style="display:none;">
 
 
       <div class="right-logo-section">
@@ -356,6 +353,7 @@
 
 
           <div class="help_content" id="helping_content" style="display:none; clear:both;">
+          <h3 style="font-size: 23px; font-weight: 400;">Frequently asked questions</h3>
         <div class="help_row">
           <div class="query">Please tell me something about Starbucks</div>
           <div class="query_description">To get basic Overview of the company</div>
@@ -421,6 +419,8 @@
        For sharepoint search to access the existing knowledge base of Insights – use ‘@Sharepoint’ followed by the query
 
           </div>
+
+
 
 
           <div class="swot-sec" style="display:none;">
@@ -600,7 +600,7 @@
                   <table class="table table-bordered" style="width:100%;">
                     <thead>
                       <tr>
-                      <th>Year</th>
+                      <th>Category</th>
                       <th>Recent Development</th>
                       </tr>
                     </thead>
@@ -628,6 +628,10 @@
                 </div> <!--/table-responsive-->
                 <div class="accordian_container" id="vendor_data">
                 </div>
+
+
+
+
                 <div  id="tweets_info_retwit" style="display:none;">
                 </div>
 
@@ -669,6 +673,200 @@
 
 
           <div class="keyPeople_wrapper" style="display:none;"></div>
+
+          <div class="keyPeople_new" style="display:none; width: 100%;">
+
+                  <div class="panel-group" id="accordion1">
+                    <div class="panel panel-default">
+                      <div class="panel-heading">
+
+                        <div class="people_container">
+                        <div class="peopleInfo_container">
+                          <div class="people_photo"></div>
+                          <div class="people_info">
+                            <div class="people_name">Lorrence (Larry) Ellison </div>
+                            <div class="people_designation">Executive Chairman of the board & chief Technology Officer Finanace</div>
+                            <div class="people_location">Newyork, USA</div>
+                          </div>
+                          <a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a>
+                        </div>
+
+                        <div class="people_more_info">
+                          <div class="reportingTeam" data-toggle="collapse" data-parent="#accordion1" href="#collapse1">
+                          <div class="teamIcon"><img src="images/bot/teams.png" /></div>
+                          Reporting Team <span><i class="fa fa-angle-down"></i></span></div>
+                          <div class="connect_media">
+                            <a href="javascript:void(0)" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>
+                            <a href="javascript:void(0)" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+
+                        </div>
+                        </div>
+                        <div id="collapse1" class="panel-collapse collapse in">
+                            <div class="panel-body">
+                              <div class="panel-group" id="accordion2">
+                    <div class="panel panel-default">
+                      <div class="panel-heading">
+
+                        <div class="people_container">
+                        <div class="peopleInfo_container">
+                          <div class="people_photo"></div>
+                          <div class="people_info">
+                            <div class="people_name">Lorrence (Larry) Ellison </div>
+                            <div class="people_designation">Executive Chairman of the board & chief Technology Officer Finanace</div>
+                            <div class="people_location">Newyork, USA</div>
+                          </div>
+                          <a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a>
+                        </div>
+
+                        <div class="people_more_info">
+                          <div class="reportingTeam" data-toggle="collapse" data-parent="#accordion2" href="#collapse11"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div>
+                          <div class="connect_media">
+                            <a href="javascript:void(0)" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>
+                            <a href="javascript:void(0)" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+
+                        </div>
+                        </div>
+                        <div id="collapse11" class="panel-collapse collapse">
+                            <div class="panel-body">Panel 1</div>
+                      </div>
+                  </div>
+
+                  <div class="panel panel-default">
+                      <div class="panel-heading">
+
+                        <div class="people_container">
+                        <div class="peopleInfo_container">
+                          <div class="people_photo"></div>
+                          <div class="people_info">
+                            <div class="people_name">Lorrence (Larry) Ellison </div>
+                            <div class="people_designation">Executive Chairman of the board & chief Technology Officer Finanace</div>
+                            <div class="people_location">Newyork, USA</div>
+                          </div>
+                          <a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a>
+                        </div>
+
+                        <div class="people_more_info">
+                          <div class="reportingTeam" data-toggle="collapse" data-parent="#accordion2" href="#collapse12"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div>
+                          <div class="connect_media">
+                            <a href="javascript:void(0)" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>
+                            <a href="javascript:void(0)" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+
+                        </div>
+                        </div>
+                        <div id="collapse12" class="panel-collapse collapse">
+                            <div class="panel-body">Panel 2</div>
+                      </div>
+                  </div>
+
+                  <div class="panel panel-default">
+                      <div class="panel-heading">
+
+                        <div class="people_container">
+                        <div class="peopleInfo_container">
+                          <div class="people_photo"></div>
+                          <div class="people_info">
+                            <div class="people_name">Lorrence (Larry) Ellison </div>
+                            <div class="people_designation">Executive Chairman of the board & chief Technology Officer Finanace</div>
+                            <div class="people_location">Newyork, USA</div>
+                          </div>
+                          <a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a>
+                        </div>
+
+                        <div class="people_more_info">
+                          <div class="reportingTeam" data-toggle="collapse" data-parent="#accordion2" href="#collapse13"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div>
+                          <div class="connect_media">
+                            <a href="javascript:void(0)" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>
+                            <a href="javascript:void(0)" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+
+                        </div>
+                        </div>
+                        <div id="collapse13" class="panel-collapse collapse">
+                            <div class="panel-body">Panel 3</div>
+                      </div>
+                  </div>
+
+                </div>
+
+                            </div>
+                      </div>
+                  </div>
+
+                  <div class="panel panel-default">
+                      <div class="panel-heading">
+
+                        <div class="people_container">
+                        <div class="peopleInfo_container">
+                          <div class="people_photo"></div>
+                          <div class="people_info">
+                            <div class="people_name">Lorrence (Larry) Ellison </div>
+                            <div class="people_designation">Executive Chairman of the board & chief Technology Officer Finanace</div>
+                            <div class="people_location">Newyork, USA</div>
+                          </div>
+                          <a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a>
+                        </div>
+
+                        <div class="people_more_info">
+                          <div class="reportingTeam" data-toggle="collapse" data-parent="#accordion1" href="#collapse2"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div>
+                          <div class="connect_media">
+                            <a href="javascript:void(0)" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>
+                            <a href="javascript:void(0)" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+
+                        </div>
+                        </div>
+                        <div id="collapse2" class="panel-collapse collapse">
+                            <div class="panel-body">Panel 2</div>
+                      </div>
+                  </div>
+
+                  <div class="panel panel-default">
+                      <div class="panel-heading">
+                        <div class="people_container">
+                        <div class="peopleInfo_container">
+                          <div class="people_photo"></div>
+                          <div class="people_info">
+                            <div class="people_name">Lorrence (Larry) Ellison </div>
+                            <div class="people_designation">Executive Chairman of the board & chief Technology Officer Finanace</div>
+                            <div class="people_location">Newyork, USA</div>
+                          </div>
+                          <a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a>
+                        </div>
+                        <div class="people_more_info">
+                          <div class="reportingTeam" data-toggle="collapse" data-parent="#accordion1" href="#collapse3"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div>
+                          <div class="connect_media">
+                            <a href="javascript:void(0)" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>
+                            <a href="javascript:void(0)" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                        </div>
+                        </div>
+
+                        <div id="collapse3" class="panel-collapse collapse">
+                            <div class="panel-body">Panel 3</div>
+                      </div>
+                  </div>
+
+                </div>
+
+
+
+                </div><!-- keypeople new ends -->
+
           <div class="panel-group" id="accordion" style="display:none;;">
               <div class="panel panel-default" id="product_crisil">
                 <div class="panel-heading">

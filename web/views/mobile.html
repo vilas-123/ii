@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title></title>
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=0"/>
 
 
   <!--<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>-->
@@ -23,7 +23,6 @@
   <!-- <link href="https://fonts.googleapis.com/css?family=Ubuntu:300,400,500,700" rel="stylesheet"> -->
   <script src="js/modernizr.js" type="text/javascript"></script>
   <script src="js/jquery.min.js" type="text/javascript"></script>
-  <!--<script src="http://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.js" type="text/javascript"></script> -->
 
   <script src="js/bootstrap.min.js" type="text/javascript"></script>
   <script src="js/d3.js"></script>
@@ -246,18 +245,16 @@
           <div class="bottom" id="bottom">
                   <div class="filter-wrap"></div>
                   <textarea class="input" id="input" rows='2' cols="1" placeholder="Type in any company name and I will fetch awesome information for you!"></textarea>
-                  <a class="starFeedback" data-toggle="modal" data-target="#overall_feedbackModal" style="color:#000; word-wrap: normal;">
+                  <!-- <a class="starFeedback" data-toggle="modal" data-target="#overall_feedbackModal" style="color:#000; word-wrap: normal;">
                       <span data-toggle="tooltip" data-placement="top" title="Help us to improve ourself.">
                         <img src="images/bot/reviews-over.png">
                       </span>
-                     <!--  <span data-toggle="popover" data-content="Help us to improve ourself." style="color:#000;">
-                        <img src="images/bot/reviews-over.png">
-                      </span> -->
-                    </a>
+                    </a> -->
                   <div class="mic" id="mic">
-                    <div class="circleMic animated infinite"></div>
-                    <img src="images/cHidSVu.gif"></div>
-                  <div class="send" id="send"><img src="images/mobile/send_icon.png"></div>
+                      <div class="circleMic animated infinite"></div>
+                      <img src="images/bot/mike_blue.png">
+                    </div>
+                  <div class="send" id="send"><img src="images/bot/send_icon.png"></div>
           </div>
           </div>
         </div>
@@ -297,10 +294,10 @@
 
             <div class="pdfContaier">
             <ul>
-            <li class="pdfName" style="font-size:14px; color:#266398;">File name
-              <a class="download_pdf">Download <img src="images/bot/ppt-icon.png"></img></a>
+            <li class="pdfName" style="font-size:18px;">Files
+              <!-- <a class="download_pdf">Download <img src="images/bot/ppt-icon.png"></img></a> -->
             </li>
-            <li class="selectedPageNo" style="font-size:14px; color:#266398;">Page numbers</li>
+            <li class="selectedPageNo" style="font-size:18px; font-weight: 400;">Pages</li>
           </ul>
           </div>
 
@@ -325,6 +322,7 @@
 
 
         <div class="help_content" id="helping_content" style="display:none; clear:both;">
+        <h3 style="font-size: 23px; font-weight: 400;">Frequently asked questions</h3>
         <div class="help_row">
           <div class="query">Please tell me something about Starbucks</div>
           <div class="query_description">To get basic Overview of the company</div>
@@ -571,7 +569,7 @@
                   <table class="table table-bordered" style="width:100%;">
                     <thead>
                       <tr>
-                      <th>Year</th>
+                      <th>Category</th>
                       <th>Recent Development</th>
                       </tr>
                     </thead>

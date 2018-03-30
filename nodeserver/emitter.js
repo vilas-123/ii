@@ -112,7 +112,7 @@ io.sockets.on("connection", function(socket) {
         sid = data.sessionId;
         if(data.user_type && data.user_type == 'analyst')
 	{
-	     emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");		
+	     emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
 	} else {
 
         common.getOnlineIDs('normal',redisclient, data.user_id,data.response_text, getStore, function(err, sdata){
@@ -123,7 +123,7 @@ io.sockets.on("connection", function(socket) {
               if (!sdata) { // user is offline so no need to send msgs
 		console.log("ooooooooooo");
                 emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
-			
+
                   //io.to(sid).emit('resp_message_bot', data);
 	      } else {
                   // send notification to bot
@@ -575,6 +575,20 @@ io.sockets.on("connection", function(socket) {
 
         }
 
+      });
+      socket.on('news_letter_status', function(data){
+        console.log("status===", data);
+          var socket_id = data.socket_id;
+          if (data.newsletter_id) {
+              getStore.newsletterDb.updateNewsletterStatus({id:data.newsletter_id}, function(err, data){
+
+              });
+          }
+          io_redis.to(socket_id).emit("newsletter_status",data);
+      });
+      socket.on('send_newslist', function(data){
+          var socket_id = data.socket_id;
+          io_redis.to(socket_id).emit("news_list",data);
       });
 
 });

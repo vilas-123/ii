@@ -47,10 +47,14 @@ class StrategyAnnualReportCrawler(object):
         try:
             print "Inside accumulator of Strategy-Swot Annual Report.......!"
             accu_data = json.loads(gearman_data.data)
+            company_data = accu_data.get("company_data","")
+            company_id = company_data[0].get("id","")
             channel = accu_data["channel"]
             crawler_name = accu_data["source_name"]
             crawler_status = accu_data["crawler_status"]
             unique_id = accu_data["unique_id"]
+            data_to_crawler = {"id":company_id}
+
 
             if unique_id not in self.all_calls_data :
                 self.all_calls_data[unique_id] = {}
@@ -63,7 +67,6 @@ class StrategyAnnualReportCrawler(object):
                     self.all_calls_data[unique_id]["crawl_sources"].append(crawler_name)
 
             if len(list(set(self.all_calls_data[unique_id].keys()).intersection(set(self.clients)))) == len(self.clients) or (channel in ["SFB"]):
-                data_to_crawler = {}
                 if self.all_calls_data[unique_id]["crawl_sources"]:
                     for each in self.all_calls_data[unique_id]["crawl_sources"]:
                         data_to_crawler[each] = self.all_calls_data[unique_id][each]
@@ -71,7 +74,7 @@ class StrategyAnnualReportCrawler(object):
                 del self.all_calls_data[unique_id]
         except Exception as e:
             print "\n\nError in Pre-accumulator..!", traceback.format_exc(), e
-            
+
         return json.dumps({})
 
     def sourceDecider(self, company_name):
@@ -159,6 +162,7 @@ class StrategyAnnualReportCrawler(object):
 
             data_dict = data_for_crawlers
             data_dict["data"] = {}
+            company_id = data_dict.get("id","")
             company_name = ""
             company_dict = {}
             for each in data_dict:
@@ -184,7 +188,8 @@ class StrategyAnnualReportCrawler(object):
                         "company_name" : company_name,
                         "stripped_name" : stripped_comp_name,
                         "company_url" : company_url,
-                        "stripped_url" : company_stripped_url
+                        "stripped_url" : company_stripped_url,
+                        "id":company_id
                         }
                     job = self.gm_client.submit_job("get_annual_report_link", json.dumps(annual_link_data))
                     if job.state == 'COMPLETE':
@@ -192,7 +197,7 @@ class StrategyAnnualReportCrawler(object):
                         download_flag = obj["download_flag"]
                         link = obj["link"]
                         print "download_flag :: ", download_flag , "  link :: ", link
-                
+
                 filtered_data_dict = self.dataExtractorFilter.run(data_dict, company_name, stripped_comp_name, url, crawler_source_name, link , download_flag)
                 data_dict["swot_strategy_data"] = {}
                 data_dict["data"]["source_link"] = filtered_data_dict["source_link"]

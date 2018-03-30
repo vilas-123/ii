@@ -1,13 +1,13 @@
 import json
 import re
 import traceback
-from nltk import pos_tag
 from nltk.corpus import stopwords
+from nltk.stem import RegexpStemmer
+from titlecase import titlecase
 import time
 from datetime import datetime
 from copy import deepcopy
-from fuzzywuzzy.fuzz import ratio
-from gearman import GearmanClient, GearmanWorker
+from gearman import GearmanClient
 import sys
 import random
 import itertools
@@ -57,6 +57,7 @@ def callAlice(query, topic = "unknown"):
 
 def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_flag=False):
     response_json = {}
+    regexstem = RegexpStemmer('(?<=ia|ca)ns?$|(?<=e)ans?$')
     channel = addition_needs["channel"]
     company_name = comp_data[0]['company_name'].title()
     country_list = []
@@ -68,6 +69,8 @@ def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_f
     with open("helper/country_data.json") as f:
         country_code_data = json.load(f)
         country_code_data = {each["name"]:each["code"] for each in country_code_data}
+    with open("geographic/tata_region_mapping.json","r") as reg_map:
+        regions_mapping = json.load(reg_map)
     attributes = {
         "json_type": "geography",
         "attributes_data": {
@@ -82,9 +85,29 @@ def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_f
         country_names = list(set(map(lambda x:x.strip().lower(),country_names)))
 
         continents_mapping = {'africa':['africa'],'afro eurasia':['africa','europe','asia'],'eurasia':['europe','asia'],'antarctica':['antarctica'],'asia':['asia'],'australia oceania':['australia oceania'],'australia':['australia oceania'],'oceania':['australia oceania'],'europe':['europe'],'north america':['north america'],'south america':['south america'],'america':['south america','north america']}
-        query_continents = re.findall(r'\b'+r'\b|\b'.join(continents_mapping.keys())+r'\b',query.strip().lower())
+        region_vars = ["region","zone","domain","sector","province","division"]
+
+        stemmed_query = " ".join(map(lambda x:regexstem.stem(x), query.strip().lower().split()))
+        query_continents = re.findall(r'\b'+r'\b|\b'.join(continents_mapping.keys())+r'\b',stemmed_query)
         query_countries = re.findall(r'\b'+r'\b|\b'.join(country_names)+r'\b',query.strip().lower())
-        if query_continents:
+        query_regions = re.findall(r'\b'+r'\b|\b'.join(regions_mapping.keys())+r'\b',stemmed_query)
+
+        if (set(query_regions)<=set(query_continents) or set(query_regions)<=set(query_countries)) and not re.search(r'\b'+r'\b|\b'.join(region_vars)+r'\b',query,re.I):
+            query_regions = []
+
+        if query_regions:
+            flatten_g = filter(lambda x: isinstance(x,dict),sum(geography_json.values(),[]))
+            geo_regions_json = {y.lower():filter(lambda x: x.get('actual_name',"").lower() in regions_mapping.get(y,'') or x.get('name',"").lower() in regions_mapping.get(y,''), flatten_g) for y in query_regions}
+            empty_regions = list(set(query_regions)- set(map(lambda x:x.lower(),geo_regions_json.keys())))
+            if geo_regions_json:
+                final_answer = "These are the location details in " + joinStrList(geo_regions_json.keys()) + " region."
+                geo_regions_json["source_link"] = geography_json["source_link"]
+                geography_json = deepcopy(geo_regions_json)
+            if empty_regions:
+                final_answer += " It does not have geographical presence in " + joinStrList(empty_regions) + " region."
+                if not geo_regions_json: no_specific_answer_flag = True
+
+        elif query_continents:
             query_continents = list(itertools.chain.from_iterable(map(lambda x:continents_mapping[x],query_continents)))
             geo_continent_json = dict(filter(lambda x:x[0].lower() in query_continents and x[0] not in ["source_link"] and x[1],geography_json.items()))
             empty_continents = list(set(query_continents) - set(map(lambda x:x.lower(),geo_continent_json.keys())))
@@ -1067,76 +1090,127 @@ def modifyRecentDevKey(recent_dev_json):
     for to_be_change in filter(lambda x: not x.isdigit(), recent_dev_json.keys()):recent_dev_json[str(datetime.now().year)] = recent_dev_json.pop(to_be_change)
     return recent_dev_json
 
+def getNewsCategories(query, categories_news):
+    query = re.sub(r'[^A-Za-z0-9 ]',' ',query)
+    regexmap = {
+        'financial highlights':r"(financials?|finance)",
+        'product launches':r"(launch(?:es)?)",
+        'geographic and infrastructure expansion':r"(expansion)",
+        'product / infrastructure updates':r"(product updates?|infrastructure updates?)",
+        'strategic initiatives / investments':r"(investments?)",
+        'strategic initiatives / investment':r"(investments?)",
+        'organizational updates':r"(organi(?:z|s)ational\s?(?:updates?news?)?)",
+        'others':"",
+        'key executive updates':r"(appoints?|appointments?|resigns?|resignations?)",
+        'financial highlights & strategic initiatives':r"(financials?|finance|strategy|strategi(?:c|es))",
+        'm&a / partnership':r"(acquisitions?|mergers?|partnerships?|partnere?d?s?|collaborate?d?s?|associations?|associate?d?)",
+        'other updates':"",
+        'news of the week':r"(news of (?:the)?\s?week)",
+        'investment / strategic initiatives':r"(invests?|investments?)",
+        'other news':"",
+        'm & a / partnership': r"(acquisitions?|mergers?|partnerships?|partnere?d?s?|collaborate?d?s?|associations?|associate?d?)",
+        'strategic insights':r"(strategy|strategi(?:c|es))",
+        'awards & recognition':r"(awards?|prizes?|recognitions?|recognized as|achievements?|achieved?|won|winner)"
+    }
+    found_topics = []
+    for topic_name, regex_exp in regexmap.items():
+        if regex_exp and re.search(regex_exp, query):
+            found_topics.append(topic_name)
+    return found_topics
+
 def recentDevFeatures(recent_json, user_query, comp_data,addition_needs,proactive_flag=False):
+    user_query = user_query.strip().lower()
     channel = addition_needs["channel"]
     original_json = deepcopy(recent_json)
     recent_dev_json = deepcopy(recent_json)
     response_text = ""
+    html_resp = ""
     print "in recentDevFeatures"
     returnvalue,data_not_found,company_name = [],[],comp_data[0].get("company_name", "") if comp_data and comp_data[0] and ("company_name" in comp_data[0]) else ""
     pre_fix = ""
     attr_inner_key = []
     try:
         if re.findall(r"(trending|popular|mostly|intents?|interests?|trend|searching|focus)" , user_query):
-            if "intent_data" in recent_dev_json:
-                pre_fix = "Popular interest for " + company_name + " are as follows :"
-                returnvalue.append(recent_dev_json["intent_data"])
+            if "intent_data" in recent_dev_json and filter(lambda x:bool(x),recent_dev_json['intent_data'].values()):
+                response_text = "These are the focus areas of the company"
+                returnvalue.extend(recent_dev_json["intent_data"]['intent_data'])
                 attr_inner_key.append("intent_data")
+                if "data" in recent_dev_json: del recent_dev_json["data"]
         else:
             attr_inner_key.append("recent_development")
-            if "intent_data_graph" in recent_dev_json: del recent_dev_json["intent_data_graph"]
             if "intent_data" in recent_dev_json: del recent_dev_json["intent_data"]
-            if recent_dev_json and recent_dev_json.keys():
-                pre_fix = "The recent developments of " + company_name + " are as follows :"
-                recent_dev_json = modifyRecentDevKey(recent_dev_json)
-                suggestion,month_json,user_query,this_month,modified_recent_dev = False,openMonthSyn(),re.sub('\s+',' ',user_query.strip()),datetime.now().month,modifyRecDevJson(recent_dev_json)
-                general_keys,year_keys = generalKeys(user_query), whichYear(user_query)
-                month_keys,acquisition_keys,merger_keys,partner_keys,award_keys = methodCaller(user_query)
-                if this_month in [1,01]: year_keys.append(str(datetime.now().year-1))
-                keys_list = [acquisition_keys,merger_keys,partner_keys,award_keys]
-                if year_keys and (any([x in modified_recent_dev for x in year_keys])): year = list(set(year_keys).intersection(modified_recent_dev.keys()))[0]
+            recent_dev_categories = dict(filter(lambda x:(x[0],x[1]), recent_dev_json.get("data",{}).items()))
+            if recent_dev_categories:
+                query_categories = getNewsCategories(user_query, recent_dev_categories)
+                if query_categories:
+                    # print "Query categories: ", query_categories
+                    recent_dev_categories = dict(filter(lambda x:x[0] in query_categories,recent_dev_categories.items()))
+                    recent_dev_json['data'] = deepcopy(recent_dev_categories)
+                    response_text = ("These are the " + joinStrList(recent_dev_categories.keys()) + " details of " + company_name) if recent_dev_categories else ""
                 else:
-                    year_list = map(int, modified_recent_dev.keys())
-                    year_list.sort(reverse=True)
-                    if year_keys : data_not_found.extend(["Sorry, we don't have data for requested year."])
-                    if year_keys : suggestion,month_keys,acquisition_keys,merger_keys,partner_keys,award_keys = True, [],[],[],[],[]
-                    year = str(year_list[0]) if year_list else ""
-                if year:
-                    for key in keys_list:
-                        if key and month_keys and year:
-                            key_value,month_value = [],[]
-                            if key[0] in modified_recent_dev[year] and modified_recent_dev[year][key[0]]:key_value.append(appendlimitedData(modified_recent_dev[year][key[0]]))
-                            for month in month_keys:
-                                if month in modified_recent_dev[year] and modified_recent_dev[year][month]:month_value.append(appendlimitedData(modified_recent_dev[year][month]))
-                            if key_value and month_value:
-                                key_value,month_value =  set(sum(key_value,[])),set(sum(month_value,[]))
-                                returnvalue.append(appendlimitedData(list(key_value & month_value)))
-                            else:data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
-                        elif key and year:
-                            if key[0] in modified_recent_dev[year] and modified_recent_dev[year][key[0]]: returnvalue.append(appendlimitedData(modified_recent_dev[year][key[0]]))
-                            else:data_not_found.extend(["Sorry, we don't have data for {0} in {1}.".format(key[0].title(),year)])
-                    if not returnvalue:
-                        if (month_keys and year) or generalKeys:
-                            for month in month_keys:
-                                if month in modified_recent_dev[year] and modified_recent_dev[year][month]:returnvalue.append(appendlimitedData(modified_recent_dev[year][month]))
-                                else : data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
-                        if (year and (not returnvalue)):
-                            if year in recent_dev_json : returnvalue.append(appendlimitedData(recent_dev_json[year]))
-                            else : data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
-        if returnvalue:
-            # returnvalue = handleSourceLink(list(set(sum(returnvalue, []))))
-            returnvalue = list(set(sum(returnvalue, [])))
-            returnvalue.insert(0,pre_fix)
-            for year , news_list in original_json.items():
-                for news in news_list:
-                    if news in returnvalue:
-                        index_val = news_list.index(news)
-                        recent_id = year+"_"+str(index_val)
-                        button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""''><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
-                        news = handleSourceLink(news)
-                        response_text = response_text + "<br>"+ news+ "&nbsp; "+ button_htm
-        if response_text:
-            response_text = pre_fix + "<br>"  +str(response_text)
+                    response_text = "These are the recent developments"
+
+            if channel not in ["SFB"]:
+                for category, all_category_news in recent_dev_categories.items():
+                    topic_head = "<h4>" + titlecase(category) + "</h4>"
+                    news_info = ""
+                    ordered_keys = ["headline","snippet","date","link"]
+                    for news_dict in all_category_news[:2]:
+                        news_info += "<br>".join(map(lambda x:"<b>"+x.title()+":</b> "+ news_dict[x],ordered_keys))
+                        news_info += "<br><br>"
+                    response_text = response_text + topic_head + news_info.rstrip("<br>") + "<hr>"
+
+            # if recent_dev_json and recent_dev_json.keys():
+            #     pre_fix = "The recent developments of " + company_name + " are as follows :"
+            #     recent_dev_json = modifyRecentDevKey(recent_dev_json)
+            #     suggestion,month_json,user_query,this_month,modified_recent_dev = False,openMonthSyn(),re.sub('\s+',' ',user_query.strip()),datetime.now().month,modifyRecDevJson(recent_dev_json)
+            #     general_keys,year_keys = generalKeys(user_query), whichYear(user_query)
+            #     month_keys,acquisition_keys,merger_keys,partner_keys,award_keys = methodCaller(user_query)
+            #     if this_month in [1,01]: year_keys.append(str(datetime.now().year-1))
+            #     keys_list = [acquisition_keys,merger_keys,partner_keys,award_keys]
+            #     if year_keys and (any([x in modified_recent_dev for x in year_keys])): year = list(set(year_keys).intersection(modified_recent_dev.keys()))[0]
+            #     else:
+            #         year_list = map(int, modified_recent_dev.keys())
+            #         year_list.sort(reverse=True)
+            #         if year_keys : data_not_found.extend(["Sorry, we don't have data for requested year."])
+            #         if year_keys : suggestion,month_keys,acquisition_keys,merger_keys,partner_keys,award_keys = True, [],[],[],[],[]
+            #         year = str(year_list[0]) if year_list else ""
+            #     if year:
+            #         for key in keys_list:
+            #             if key and month_keys and year:
+            #                 key_value,month_value = [],[]
+            #                 if key[0] in modified_recent_dev[year] and modified_recent_dev[year][key[0]]:key_value.append(appendlimitedData(modified_recent_dev[year][key[0]]))
+            #                 for month in month_keys:
+            #                     if month in modified_recent_dev[year] and modified_recent_dev[year][month]:month_value.append(appendlimitedData(modified_recent_dev[year][month]))
+            #                 if key_value and month_value:
+            #                     key_value,month_value =  set(sum(key_value,[])),set(sum(month_value,[]))
+            #                     returnvalue.append(appendlimitedData(list(key_value & month_value)))
+            #                 else:data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
+            #             elif key and year:
+            #                 if key[0] in modified_recent_dev[year] and modified_recent_dev[year][key[0]]: returnvalue.append(appendlimitedData(modified_recent_dev[year][key[0]]))
+            #                 else:data_not_found.extend(["Sorry, we don't have data for {0} in {1}.".format(key[0].title(),year)])
+            #         if not returnvalue:
+            #             if (month_keys and year) or generalKeys:
+            #                 for month in month_keys:
+            #                     if month in modified_recent_dev[year] and modified_recent_dev[year][month]:returnvalue.append(appendlimitedData(modified_recent_dev[year][month]))
+            #                     else : data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
+            #             if (year and (not returnvalue)):
+            #                 if year in recent_dev_json : returnvalue.append(appendlimitedData(recent_dev_json[year]))
+            #                 else : data_not_found.extend(["Sorry, we don't have data for that matches your requirement."])
+        # if returnvalue:
+        #     # returnvalue = handleSourceLink(list(set(sum(returnvalue, []))))
+        #     returnvalue = list(set(sum(returnvalue, [])))
+        #     returnvalue.insert(0,pre_fix)
+        #     for year , news_list in original_json.items():
+        #         for news in news_list:
+        #             if news in returnvalue:
+        #                 index_val = news_list.index(news)
+        #                 recent_id = year+"_"+str(index_val)
+        #                 button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""''><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="recent_development" data-toggle="modal" data-target="#feedback_modal" data-key='"""+recent_id+"""' data-type='"""+recent_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
+        #                 news = handleSourceLink(news)
+        #                 response_text = response_text + "<br>"+ news+ "&nbsp; "+ button_htm
+        # if response_text:
+        #     response_text = pre_fix + "<br>"  +str(response_text)
             # returnvalue = " \n <br> ".join(returnvalue)
         # if data_not_found or (not response_text):
         #     response_text = data_not_found[0] if data_not_found and isinstance(returnvalue,list) else str(data_not_found[0]) + "\n <br>" + str(returnvalue) if returnvalue else "Sorry, we don't have data for "+ company_name if company_name else "this company"
@@ -1151,13 +1225,12 @@ def recentDevFeatures(recent_json, user_query, comp_data,addition_needs,proactiv
             "inner_keys": attr_inner_key
         }
     }
-    if channel in ["SFB"]:
-        if attr_inner_key == ["recent_development"] and response_text:
-            response_text = "These are the recent developments"
-        elif attr_inner_key == ["intent_data"] and response_text:
-            response_text = "These are the focus areas of the company"
-
-    return response_text,attributes, returnvalue
+    # if channel in ["SFB"]:
+    #     if attr_inner_key == ["recent_development"] and response_text:
+    #         response_text = "These are the recent developments"
+    #     elif attr_inner_key == ["intent_data"] and response_text:
+    #         response_text = "These are the focus areas of the company"
+    return response_text,attributes, returnvalue, recent_dev_json
 
 def handleSourceLink(data):
     try:
@@ -1189,7 +1262,6 @@ def whichYear(user_query):
     return found_keys
 
 def whichMonth(user_query):
-
     found_keys = []
     month_json = openMonthSyn()
     user_query1 = re.sub(r'[^A-Za-z0-9 ]',' ',user_query)

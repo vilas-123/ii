@@ -283,7 +283,7 @@ class TataChatClass(object):
             ############# sharepoint/product query check ####################
             # import pdb; pdb.set_trace()
             product_redis_data = self.product_redis_script.reloadStatus(session_id)
-            print json.dumps(product_redis_data,indent=4)
+            # print json.dumps(product_redis_data,indent=4)
             if product_redis_data["exit_product_flow"] and self.checkExitConfirm(user_query):
                 redis_data = self.common_scripts.resetProductContext(redis_data)
                 user_query = redis_data["query_context"]
@@ -427,12 +427,14 @@ class TataChatClass(object):
             redis_data["classifier_label"] = "people"
         if not redis_data["classifier_label"]:
             for topic, keywords in self.pre_classifier_keys.items():
+                keywords.append(topic)
                 if keywords:
                     matched_keyword = re.search(r'(\b'+'|'.join(keywords)+r'\b)', to_check_query)
                     if matched_keyword:
                         matched_keyword = matched_keyword.groups()[0]
                         redis_data["classifier_label"] = topic
                         break
+
         if redis_data["classifier_label"] != "people":
             person_name_list, company_name_dict = self.org_obj.findOrgPrsn(user_query, redis_data)
         elif redis_data["classifier_label"] == "people":

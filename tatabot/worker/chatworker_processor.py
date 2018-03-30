@@ -134,7 +134,7 @@ class TataChatProcessor(object):
             resolved_comp_dict = json_data["processor_data"].get("resolved_comp_dict",{})
             sharepoint_query = json_data["processor_data"].get("sharepoint_query",False)
             product_query = json_data["processor_data"].get("product_query",False)
-	    user_type = json_data.get("user_type", "analyst")  ########Adding user type for analyst and normal
+            user_type = json_data.get("user_type", "analyst")  ########Adding user type for analyst and normal
 
             called_alice_flag = False
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
@@ -468,9 +468,9 @@ class TataChatProcessor(object):
             #     Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
             #     if Count_data:
             #         redis_data["query_details"]["data_json"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(redis_data["query_details"]["data_json"]), Count_data)
-            if classifier_label == "geographic":
+            if classifier_label in ["geographic","recent_development"]:
                 response_text, redis_data["query_details"]["attributes"], catched_keywords,redis_data["query_details"]["data_json"] = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
-            else:    
+            else:
                 response_text, redis_data["query_details"]["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
             redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, "", redis_data,addition_needs)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
@@ -550,7 +550,7 @@ class TataChatProcessor(object):
         person_name = redis_data["person_name"]
         data_to_send = {
             "company_data" : comp_data,
-	    "user_type":json_data.get("user_type", ""),	
+	    "user_type":json_data.get("user_type", ""),
             "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
             "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
             "channel": channel, "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
@@ -561,7 +561,7 @@ class TataChatProcessor(object):
 
             data_to_send = {
                             "company_data" : comp_data,
-			    "user_type":json_data.get("user_type", ""),	
+			    "user_type":json_data.get("user_type", ""),
                             "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
                             "req_obj_discover" : pickle.dumps(self.req_obj_discover),
                             "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
@@ -582,10 +582,12 @@ class TataChatProcessor(object):
             if ppt_flag:
                 url_link = "docs/" + "".join(str(person_ppt_name).partition("profile_ppts")[1:]).replace(" ","%20")
                 ppt_name_show = url_link.split("/")[-1]
-                download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
-                # response_text = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str("7054")+"/"+ url_link
-                response_text = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
-                response_text = response_text + download_ppt
+                # download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
+                # response_text = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
+                # response_text = response_text + download_ppt
+                heading = '<h3 class="documentHeading">Please get the Report here :</h3>'
+                msg = "<div class='document_msg'><a href='javascript:void(0)' class='docName iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + '</a><div class="downloadDoc"><a href="' + url_link + '"></a></div><div class="clear"></div></div>'
+                response_text = heading + msg
             else:
                 data_to_send["query"] = query
                 data_to_send["ppt_flag"] = True
@@ -902,7 +904,7 @@ class TataChatProcessor(object):
         response["attributes"] = attributes
         response["data_json"] = data_json
         return response
-    
+
     def checkYesConfirm(self, query):
         yes_flag = False
         if re.search("(yes|yeah|yup)", query, re.I):

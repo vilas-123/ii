@@ -35,7 +35,7 @@ from pprint import pformat
 
 import logging
 
-logging.basicConfig(format='%(pathname)s : %(levelname)s : %(lineno)s : %(message)s', level=logging.DEBUG)
+logging.basicConfig(format='%(pathname)s : %(levelname)s : %(lineno)s : %(message)s', level=logging.CRITICAL)
 
 class SocketConnection(object):
     def connect(self):
@@ -114,9 +114,12 @@ class ProfileFinder(object):
             # resp = "Please get the Report here : http://"+str(self.config["serverip"])+":"+str(self.config["serverport"])+"/docs/"+"".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
             url_link = "docs/" + "".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
             ppt_name_show = url_link.split("/")[-1]
-            download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
-            resp = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
-            resp = resp + download_ppt
+            # download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
+            # resp = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
+            # resp = resp + download_ppt
+            heading = '<h3 class="documentHeading">Please get the Report here :</h3>'
+            msg = "<div class='document_msg'><a href='javascript:void(0)' class='docName iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + '</a><div class="downloadDoc"><a href="' + url_link + '"></a></div><div class="clear"></div></div>'
+            resp = heading + msg
         if not link and not resp:
             resp = "Sorry, I couldn't find information for " + ppl_name
         data_to_decider = data_dict["query"]
@@ -337,9 +340,9 @@ class ProfileFinder(object):
         try:
             if not go_on_linkedin:
                 return profile
-    
+
             link = data_dict["linkedIn_handle"]
-    
+
             if link and name:
                 if link.startswith("www") or re.match(r'linkedin.com', link):
                     link = "https://" + link
@@ -571,7 +574,7 @@ class ProfileFinder(object):
             print logging.info('*'*80)
         except Exception:
             print traceback.format_exc()
-        
+
 
     def getPerson(self, gearman_job, job):
         default_output = {
@@ -765,15 +768,15 @@ class ProfileFinder(object):
                         data_to_send = self.mergeOldData(data_to_send, old_data)
                     else:
                         data_to_send = deepcopy(old_data)
-                
+
                 if data_to_send.get("new_update_flag_count",0) != self.new_update_flag_count or start_crawling_flag:
                     self.addHobbies(data_to_send)               #added on 6 march 2018 need to change logic of script(kind of patch)
                     if not start_crawling_flag:
                         if "update_profile" in data_to_send:
                             del data_to_send["update_profile"]
                         self.mongo_obj.insert(data_to_send)
-                        
-                
+
+
                 if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"] and start_crawling_flag:
                     data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
                     news_crawled_timestamp = data_to_send.get("news_crawled_timestamp",0)
@@ -828,7 +831,7 @@ class ProfileFinder(object):
                         data_to_send["crawled_timestamp"] = int(time.time())
                     if "update_profile" in data_to_send:
                         del data_to_send["update_profile"]
-                        
+
                     self.mongo_obj.insert(data_to_send)
                     print "Total Time ==> ", time.time() - st
                 else:
@@ -839,7 +842,7 @@ class ProfileFinder(object):
                         self.mongo_obj.insertBlankProfile(data_to_send)
                 if "_id" in data_to_send:
                     del data_to_send["_id"]
-       
+
 
         except Exception as e:
             print "ERROR : ",traceback.format_exc()

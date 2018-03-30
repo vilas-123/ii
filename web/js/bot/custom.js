@@ -19,6 +19,216 @@ function heading_processor(key){
    }
 
 
+// function createKeyPeople_new(data){
+//     console.log("++++keyPeoplDate" , data);
+//     $('.right_sec').show();
+//     $('.keyPeople_new').show();
+//     var html = '';
+//     var parentIndex = 0;
+//     var childIndex = 0;
+//     if(checkObject(data)){
+//       console.log("In Keypeople");
+      
+//       for(var row in data){
+//         childIndex = 0;
+//         console.log("data", data);
+//         parentIndex += 1;
+//         console.log("index", parentIndex);
+//         html += '<h4>'+row+'</h4>';
+//         html += '<div class="panel-group" id="'+parentIndex+'">';
+//         console.log("datarow:", data[row],"dataChildren:", data[row].children);
+//         if(data[row].children && data[row].children.length > 0){
+//           console.log("In data children++++++");
+//           var data2 = data[row].children;
+
+//           for(var row2 in data2){
+//             console.log(data2[row2]);
+//             childIndex += 1;
+//             var img;
+//             var fullName;
+//             var title;
+//             var location;
+//             var linkedin;
+//             var twitterlink;
+//             var collpasibleNo = parentIndex.toString() + childIndex;
+//             html+= '<div class="panel panel-default"><div class="panel-heading"><div class="people_container"><div class="peopleInfo_container">';
+//             if(data2[row2].image_url){
+//               html += '<div class="people_photo"><img src="'+data2[row2].image_url+'"/></div>';
+//             }                            
+//             html += '<div class="people_info">';
+//             if(data2[row2].fullName){
+//               html += '<div class="people_name">'+data2[row2].fullName+'</div>';
+//             }  
+//             if(data2[row2].title){
+//               html += '<div class="people_designation">'+data2[row2].title+'</div>';
+//             }                              
+                                  
+//             if(data2[row2].location){
+//               html += '<div class="people_location">'+data2[row2].location+'</div>';
+//             }                  
+            
+                                  
+//             html += '</div><a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a></div>';
+//            //people container closed       
+            
+//             html +='<div class="people_more_info">';
+            
+//             if(data[row].children && data[row].children.length > 0){
+//               html += '<div class="reportingTeam" data-toggle="collapse" data-parent="#'+parentIndex+'" href="#collapse'+collpasibleNo+'"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div>';
+//             }
+//             if(data2[row2].linkedInUrl || data2[row2].twitterHandle){
+//               html += '<div class="connect_media">';                            
+//               if(data2[row2].linkedInUrl){
+//                 html += '<a href="javascript:void(0)" target="_blank" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>';
+//               }                      
+//               if(data2[row2].twitterHandle){
+//                 html += '<a href="javascript:void(0)" target="_blank" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>';
+//               }                      
+//               html += '</div>';
+//             }
+                                                            
+//             html +='</div><div class="clear"></div></div></div>';
+//             if(data[row].children && data[row].children.length > 0){
+//               html += '<div id="collapse'+collpasibleNo+'" class="panel-collapse collapse"><div class="panel-body">01</div></div>';
+//             }
+            
+//             html += '</div>';                                             
+
+//           }
+//         }
+//         html += '</div>';
+//       }
+
+
+//     // html += '<div class="panel-group" id="accordion1"><div class="panel panel-default"><div class="panel-heading"><div class="people_container"><div class="peopleInfo_container"><div class="people_photo"></div><div class="people_info"><div class="people_name">Lorrence (Larry) Ellison </div><div class="people_designation">Executive Chairman of the board & chief Technology Officer Finanace</div><div class="people_location">Newyork, USA</div></div><a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a></div><div class="people_more_info"><div class="reportingTeam" data-toggle="collapse" data-parent="#accordion1" href="#collapse1"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div><div class="connect_media"><a href="javascript:void(0)" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a><a href="javascript:void(0)" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a></div></div><div class="clear"></div></div></div><div id="collapse1" class="panel-collapse collapse in"><div class="panel-body">01</div></div></div></div>';
+
+//     } 
+
+//     //return html;
+//     $('.keyPeople_new').html(html);
+// }
+
+
+
+
+var rec_html ='';
+var parentIndex = 0;
+var childIndex = 0;
+
+function createKeyPeople_new(data){
+    $('.right_sec').show();
+    $('.keyPeople_new').show();
+   
+    
+    
+    if(checkObject(data)){
+      console.log("In Keypeople");      
+        // childIndex = 0;
+        // parentIndex += 1;
+        
+          recursive(data);
+       
+        // rec_html += '</div>';      
+
+    } 
+
+    $('.keyPeople_new').html(rec_html);
+}
+
+
+function recursive(data){
+   
+  for(var row in data){
+    parentIndex += 1;
+    // rec_html += '<h4>'+row+'</h4>';
+    rec_html += '<div class="panel-group" id="'+parentIndex+'">';
+    if(data[row].children && data[row].children.length > 0){
+      
+      var data2 = data[row].children;
+
+      for(var row2 in data2){
+        childIndex += 1;
+        console.log('Inside Data Loop');
+        rec_html += '<div class="panel panel-default">';
+        rec_html += '<div class="panel-heading"><div class="people_container">';
+
+            var img;
+            var fullName;
+            var title;
+            var location;
+            var linkedin;
+            var twitterlink;
+            var collpasibleNo = parentIndex.toString() + childIndex;
+        
+        // if(data2[row2].fullName){          
+        //   rec_html += data2[row2].fullName;
+        //   console.log('FullName: '+data2[row2].fullName);          
+        // } 
+
+        rec_html += '<div class="peopleInfo_container">';
+            if(data2[row2].image_url){
+              rec_html += '<div class="people_photo"><img src="'+data2[row2].image_url+'"/></div>';
+            }                            
+            rec_html += '<div class="people_info">';
+            if(data2[row2].fullName){
+              rec_html += '<div class="people_name">'+data2[row2].fullName+'</div>';
+            }  
+            if(data2[row2].title){
+              rec_html += '<div class="people_designation">'+data2[row2].title+'</div>';
+            }                              
+                                  
+            if(data2[row2].location){
+              rec_html += '<div class="people_location">'+data2[row2].location+'</div>';
+            }                  
+                                            
+        rec_html += '</div></div>';
+
+        // if(data2[row2].children && data2[row2].children.length > 0){
+          rec_html +='<div class="people_more_info">';
+            
+            if(data2[row2].children && data2[row2].children.length > 0){
+              rec_html += '<div class="reportingTeam" data-toggle="collapse" data-parent="#'+parentIndex+'" href="#collapse'+collpasibleNo+'"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div>';
+            }
+            if(data2[row2].linkedInUrl || data2[row2].twitterHandle){
+              rec_html += '<div class="connect_media">';                            
+              if(data2[row2].linkedInUrl){
+                rec_html += '<a href="javascript:void(0)" target="_blank" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>';
+              }                      
+              if(data2[row2].twitterHandle){
+                rec_html += '<a href="javascript:void(0)" target="_blank" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>';
+              }                      
+              rec_html += '</div>';
+            }
+                                                            
+            rec_html +='</div>';
+        // }
+
+        rec_html += '<div class="clear"></div></div></div>';
+        
+        
+
+        if(data2[row2].children && data2[row2].children.length > 0){
+
+          rec_html += '<div href="#collapse'+collpasibleNo+'" class="panel-collapse collapse in">';
+          rec_html += '<div class="panel-body">';
+          recursive(data2);
+          rec_html += '</div></div>';//panel-collapse ends
+        }
+        rec_html += '</div>';//panel-default ends
+      }
+      
+
+    }
+    rec_html += '</div>';//panel ground ends
+  }
+  return;
+}
+
+
+
+
+
+
 
      // swot analysis
     function swot(swot_json, key) {
@@ -118,9 +328,21 @@ $(document).ready(function() {
     var WindowHeight = $(window).innerHeight();
     var chatHeader = $(".chatHeader").height();
     var Height =  (WindowHeight - chatHeader);
-    //console.log("windowHe++", WindowHeight , headerHeight , Height);
+    var inputBox = $('.input');
+    var sendBtnBox = $('.send');
 
 
+    $(document).on('focus', '.input', function(){
+      $('.send').show();
+      $('.mic').hide();
+    });
+
+    $(document).mouseup(function(e){
+      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0) {
+          $('.mic').show();
+      $('.send').hide();
+      }
+  });
 
 // var data = {
 //                "edinburgh" : [
@@ -140,6 +362,185 @@ $(document).ready(function() {
 //                ]
 //            }
 //     renderAddrList(data);
+
+// var data = {
+//   "c-suit": {
+//     "title": "",
+//     "country": "",
+//     "twitterHandle": "https://twitter.com/login?lang=en",
+//     "linkedInUrl": "https://in.linkedin.com/",
+//     "image_url": "images/company1.jpg",
+//     "address": "",
+//     "fullName": "paren1(c-suit)",
+//     "root": true,
+//     "children": [
+//       {
+//         "image_url": "images/icon-person1.png",
+//         "fullName": "child1(c-suit)",
+//         "title": "Executive VP, Chief of Staff & Head of Corporate Development",
+//         "address": "",
+//         "country": "",
+//         "geography": "",
+//         "twitterHandle": "https://twitter.com/login?lang=en",
+//         "linkedInUrl": "https://in.linkedin.com/",
+//         "children": [
+//           {
+//             "image_url": "images/icon-person1.png",
+//             "fullName": "children1(c-suit)",
+//             "title": "Executive VP, Chief of Staff & Head of Corporate Development",
+//             "address": "",
+//             "country": "",
+//             "geography": "",
+//             "twitterHandle": "https://twitter.com/login?lang=en",
+//             "linkedInUrl": "https://in.linkedin.com/",
+//             "children": [
+//               {
+//                 "image_url": "images/icon-person1.png",
+//                 "fullName": "grandChild1(c-suit)",
+//                 "title": "Executive VP, Chief of Staff & Head of Corporate Development",
+//                 "address": "",
+//                 "country": "",
+//                 "geography": "",
+//                 "twitterHandle": "https://twitter.com/login?lang=en",
+//                 "linkedInUrl": "https://in.linkedin.com/",
+//                 "children": []
+//               }
+//             ]
+//           },
+//           {
+//             "image_url": "images/icon-person1.png",
+//             "fullName": "children2(c-suit)",
+//             "title": "Executive VP, Chief of Staff & Head of Corporate Development",
+//             "address": "",
+//             "country": "",
+//             "geography": "",
+//             "twitterHandle": "https://twitter.com/login?lang=en",
+//             "linkedInUrl": "https://in.linkedin.com/",
+//             "children": []
+//           },
+//           {
+//             "image_url": "images/icon-person1.png",
+//             "fullName": "children3(c-suit)",
+//             "title": "Executive VP, Chief of Staff & Head of Corporate Development",
+//             "address": "",
+//             "country": "",
+//             "geography": "",
+//             "twitterHandle": "https://twitter.com/login?lang=en",
+//             "linkedInUrl": "https://in.linkedin.com/",
+//             "children": []
+//           }
+//         ]
+//       },
+//       {
+//         "image_url": "images/icon-person1.png",
+//         "fullName": "child2 (c-suit)",
+//         "title": "Executive VP, Chief of Staff & Head of Corporate Development",
+//         "address": "",
+//         "country": "",
+//         "geography": "",
+//         "twitterHandle": "https://twitter.com/login?lang=en",
+//         "linkedInUrl": "https://in.linkedin.com/",
+//         "children": []
+//       }
+//     ]
+//   },
+//   "Tedd":{
+//     "title": "",
+//     "country": "",
+//     "twitterHandle": "https://twitter.com/login?lang=en",
+//     "linkedInUrl": "https://in.linkedin.com/",
+//     "image_url": "images/company1.jpg",
+//     "address": "",
+//     "fullName": "paren1(Tedd)",
+//     "root": true,
+//     "children": [{
+//         "image_url": "images/icon-person1.png",
+//         "fullName": "child1 (Tedd)",
+//         "title": "Executive VP, Chief of Staff & Head of Corporate Development",
+//         "address": "",
+//         "country": "",
+//         "geography": "",
+//         "twitterHandle": "https://twitter.com/login?lang=en",
+//         "linkedInUrl": "https://in.linkedin.com/",
+//         "children": []
+//       }]
+//   },
+//   "Finance":{
+//     "title": "",
+//     "country": "",
+//     "twitterHandle": "https://twitter.com/login?lang=en",
+//     "linkedInUrl": "https://in.linkedin.com/",
+//     "image_url": "images/company1.jpg",
+//     "address": "",
+//     "fullName": "paren1(Finance)",
+//     "root": true,
+//     "children": [{
+//         "image_url": "images/icon-person1.png",
+//         "fullName": "child1 (Finance)",
+//         "title": "Executive VP, Chief of Staff & Head of Corporate Development",
+//         "address": "",
+//         "country": "",
+//         "geography": "",
+//         "twitterHandle": "https://twitter.com/login?lang=en",
+//         "linkedInUrl": "https://in.linkedin.com/",
+//         "children": [{
+//         "image_url": "images/icon-person1.png",
+//         "fullName": "childrens1 (Finance)",
+//         "title": "Executive VP, Chief of Staff & Head of Corporate Development",
+//         "address": "",
+//         "country": "",
+//         "geography": "",
+//         "twitterHandle": "https://twitter.com/login?lang=en",
+//         "linkedInUrl": "https://in.linkedin.com/",
+//         "children": []
+//       }]
+//       }]
+//   }
+// }
+
+  // createKeyPeople_new(data);
+
+//   var recentDev_data = {
+//     "company_data":{
+//             "data":[
+//                 {
+//                   "heading":"Heading01",
+//                   "snippet":"asdf asdfasdf",
+//                   "date":"02 feb 2018"
+//                 },
+//                 {
+//                   "heading":"Heading01",
+//                   "snippet":"asdf asdfasdf",
+//                   "date":"02 feb 2018"
+//                 },
+//                 {
+//                   "heading":"Heading01",
+//                   "snippet":"asdf asdfasdf",
+//                   "date":"02 feb 2018"
+//                 }
+//             ],
+//             "intend_data":{
+//                 "intent_data_graph":{},
+//                 "intent_data": []
+//             }
+//     },  
+//  "replica_data":{
+//             "data":[
+//                 {
+//                     "upvote" : 0,
+//                     "downvote" : 0,
+//                     "source_name" : "",
+//                     "source_link" : "",
+//                     "id" : "" ,
+//                     "tab_name": "recent_development",
+//                     "net_result" : 0
+//                 }
+//             ]
+//  }
+// }
+
+// createRecentDevelopmentTable(recentDev_data);
+
 
   $(document).on("click", ".countryTd", function(){
     var comp_id = c_id;

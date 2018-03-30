@@ -2,6 +2,7 @@ var moment = require('moment-timezone');
 var firebase = require("firebase-admin");
 var asyncLoop = require('node-async-loop');
 var serviceAccount = require("../serviceAccountKey.json");
+var req = require('request');
 
 // Initialize the app with a service account, granting admin privileges
 firebase.initializeApp({
@@ -1032,7 +1033,7 @@ var Common = function () {};
             * return list of sockets
             */
             Common.prototype.sendNotifications = function(params, getStore,cb){
-              console.log("========in common");  
+              console.log("========in common");
               var c_id = "";
                var image_url = "";
 		asyncLoop(params.events, function (events, next)
@@ -1053,22 +1054,22 @@ var Common = function () {};
                       if (err) {
                           console.log("error in save notification",err);
                             next(err);
-			    return;	
+			    return;
                       } else {
                              // cb(null, []);
                       }
-		      next();	
+		      next();
                   });
-	
-		},function (err) 
+
+		},function (err)
 		{
 		   if(err) {
-			cb(err, null);	
+			cb(err, null);
 		   } else {
 		      cb(null,[]);
 		   }
 		});
-		
+
 
 
 
@@ -1440,7 +1441,7 @@ var Common = function () {};
               };
 
 
-                /*
+             /*
              * function for get overall feedback
              * params data
              * return feedback data
@@ -1478,6 +1479,58 @@ var Common = function () {};
 
 
              };
+             /*
+             * function for get user list for newsletter from solr
+             * params query
+             * return user data
+             */
+            Common.prototype.autocompletenewsletteruser =  function (query, cb){
+               var suggestions = [];
+               req('http://localhost:8983/solr/newsletter_recepients/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=name_str+asc&wt=json', function (error, status,response ) {
+                  console.log("|||----->>>" ,response);
+                  if (error) {
+                      cb(error, null);
+                  }
+                   if (!error && status.statusCode == 200) {
+                       response = JSON.parse(response);
+                       if ((response.hasOwnProperty("response")) && (response["response"].hasOwnProperty("numFound")) && (response["response"]["numFound"] >0)){
+                           for (comp in response["response"]["docs"]){
+                               suggestions[comp] = {"name":response["response"]["docs"][comp]["name"] ,"id":response["response"]["docs"][comp]["id"],"emailid":response["response"]["docs"][comp]["emailid"],"type":response["response"]["docs"][comp]["usertype"]};
+                           }
+                          //  console.log("|||----->>>" ,suggestions);
+                          return cb(null,suggestions);
+                       }
+                    }
+                    return cb(null,suggestions);
+               });
+            };
+
+            /*
+            * function for get company list for newsletter from solr
+            * params query
+            * return company data
+            */
+           Common.prototype.autocompletenewslettercompany =  function (query, cb){
+             var suggestions = [];
+              req('http://localhost:8983/solr/newsletter_companies3/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=company_name_str+asc&wt=json', function (error, status,response ) {
+                  console.log("|||----->>>" ,response);
+                  if (error) {
+                      cb(error, null);
+                  }
+                  if (!error && status.statusCode == 200) {
+                      response = JSON.parse(response);
+                      if ((response.hasOwnProperty("response")) && (response["response"].hasOwnProperty("numFound")) && (response["response"]["numFound"] >0)){
+                          for (comp in response["response"]["docs"]){
+                              suggestions[comp] = {"company_name":response["response"]["docs"][comp]["company_name"] ,"id":response["response"]["docs"][comp]["id"]};
+                          }
+                          // console.log("|||----->>>" ,suggestions);
+                          return cb(null,suggestions);
+                      }
+                   }
+                   return cb(null,suggestions);
+              });
+           }
+
 
 
 

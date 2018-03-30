@@ -94,6 +94,7 @@ class UpdateFeedback(object):
                             key["fullName"], dump_doc = self.updateVote(key["fullName"], dump_doc)
                             ict_update_flag = True
                             break
+                    
                     elif (isinstance(key, str) or isinstance(key, unicode)) and "@#@id:" + dump_doc["id"] in key:
                         delete_key = key
                         temp_val = data_dict["company_data"][key]
@@ -101,6 +102,20 @@ class UpdateFeedback(object):
                         new_key, dump_doc = self.updateVote(key, dump_doc)
                         ict_update_flag = True
                         break
+                    elif (isinstance(key, str) or isinstance(key, unicode)) and key in ["data"] and dump_doc["tab_name"] == "recent_development":
+                        # temp_list = filter(lambda d: filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,d),data_dict["company_data"]["data"])
+                        # if temp_list:
+                        key = ""
+                        for recent_dict in data_dict["company_data"]["data"]:
+                            tmp_key = filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,recent_dict)
+                            if tmp_key:
+                                key = tmp_key[0]
+                                break
+                        if key:
+                            new_key, dump_doc = self.updateVote(key, dump_doc)
+                            # ict_update_flag = True
+                            break
+                    
                 if ict_update_flag and dump_doc["tab_name"] in ["ict", "research"]:
                     if new_key not in data_dict["company_data"]:
                         data_dict["company_data"][new_key] = temp_val
@@ -117,7 +132,6 @@ class UpdateFeedback(object):
             temp_val = ""
             delete_key = ""
             tmp_dict = {}
-
             for i, valz in enumerate(items):
                 key = valz[0]
                 value = valz[1]
@@ -162,7 +176,7 @@ class UpdateFeedback(object):
                                     value[key], dump_doc = self.updateVote(value[key], dump_doc)
                                     self.update_flag = True
                             elif isinstance(value[key], list):
-                                for v in value[key]:
+                                for i_ind, v in enumerate(value[key]):
                                     if (isinstance(v, str) or isinstance(v, unicode)) and "@#@id:" + dump_doc["id"] in v:
                                         # new_val = v.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                                         new_val, dump_doc = self.updateVote(v, dump_doc)
@@ -170,9 +184,30 @@ class UpdateFeedback(object):
                                         self.update_flag = True
                                         value[key] = value[key]
                                         break
+                                    elif isinstance(v, dict) and dump_doc["tab_name"] == "recent_development":
+                                        key_rd = ""
+                                        tmp_key_rd = filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,v)
+                                        if tmp_key_rd: key_rd = tmp_key_rd[0]
+                                        if key_rd:
+                                            new_val, dump_doc = self.updateVote(key_rd, dump_doc)
+                                            self.update_flag = True
+                                            if key_rd in v:
+                                                print "Before : ", key_rd
+                                                temp_val = v[key_rd]
+                                                del v[key_rd]
+                                                v[new_val] = temp_val
+                                                value[key][i_ind] = v
+                                                print "after : ", new_val
+                                                print "\n Recent !!!!!!!!"
+                                            break
+                                            # company_flag = False
+                                        # break
+                                        
+                                    
                     _items.extend(self.flatten_items(value.items(),dump_doc, flag, sep=sep,prefix=_prefix+sep))
                 else:
                     _items.append((_prefix, value))
+                    # if key in dump_doc: dump_doc[key] = value
         except Exception:
             print "---->",traceback.format_exc()
 
@@ -206,11 +241,8 @@ class UpdateFeedback(object):
 
     def updateCompanyCollection(self, dump_doc):
         try:
-
             self.update_flag = False
             ict_update_flag = False
-            # self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]]
-            # import pdb;pdb.set_trace()
             data_list = self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].find({"company_id" : dump_doc["company_id"]})
             for data_dict in data_list:
                 # print data_dict
@@ -291,7 +323,7 @@ class UpdateFeedback(object):
             collection_name = ""
             flatten_dict = {}
             data_dict = json.loads(gearman_data.data)
-
+            
             if "flag" not in data_dict:
                 print "\n received data for upvote downvote feedback functionality : ", json.dumps(data_dict, indent = 4)
                 if "channel" in data_dict and data_dict["channel"] == "ui":
@@ -325,9 +357,8 @@ class UpdateFeedback(object):
                                     }
                     check_keys = ["company_name", "feedback_text", "key_points", "source"]
                     flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
-
+                    
                     dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
-
                     for key in data_dict["data"]:
                         if key in check_keys:
                             dump_doc[key] = data_dict["data"][key]

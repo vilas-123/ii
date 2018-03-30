@@ -1,15 +1,21 @@
+import json
+import time
+import traceback
+import datetime
+
 import gearman
 import requests
-import datetime as DT
-import json, traceback, re, time
 from bs4 import BeautifulSoup
-from unidecode import unidecode
 from dateutil.parser import parse
-from common.mongo_get_store import MongoGetStore
+from unidecode import unidecode
+
 from common.get_proxy import GetProxyClass
+from common.mongo_get_store import MongoGetStore
+from recent_development.keymodification import KeyModification
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
-class  Telecompaper(object):
+
+class Telecompaper(object):
     def __init__(self):
         print "\n Inside TelecompaperCrawler"
         with open("./web/config.json") as filename:
@@ -17,151 +23,119 @@ class  Telecompaper(object):
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
-        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.keymodification = KeyModification()
+        self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
+        self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task(str(self.worker_names["recent_development_telecompaper"]), self.main)
         self.proxy_dict = GetProxyClass().getProxy()
-    
-    def formatChanger(self, news_list):
-        try:
-            data_dict = {}
-            if news_list:
-                for dict_element in news_list:
-                    if dict_element:
-                        element = ""
-                        try:
-                            final_news_date = dict_element["date"]
-                        except Exception as e:
-                            final_news_date = ""
-                        if "heading" in dict_element and dict_element["heading"] and "link" in dict_element and dict_element["link"]:
-                                    if final_news_date:
-                                        if final_news_date.split("/")[-1].strip() not in data_dict:
-                                            data_dict[str(final_news_date.split("/")[-1].strip())] = []
-                                        element = dict_element["heading"] + " (" + final_news_date + ") Source : " + dict_element["link"]
-                                        if element:
-                                            data_dict[str(final_news_date.split("/")[-1].strip())].append(element)
-                                    else:
-                                        element = dict_element["heading"] + " Source : " + dict_element["link"]
-                                        now = DT.datetime.now()
-                                        year = now.year
-                                        if element:
-                                            data_dict[year].append(element)
-        except Exception as e:
-            print "\n error in format changer : ", traceback.format_exc()
-        return data_dict            
-    
-    def month_string_to_number(self,string):
+
+    def month_string_to_number(self, string):
         m = {
             'jan': 1,
             'feb': 2,
             'mar': 3,
-            'apr':4,
-             'may':5,
-             'jun':6,
-             'jul':7,
-             'aug':8,
-             'sep':9,
-             'oct':10,
-             'nov':11,
-             'dec':12
-            }
+            'apr': 4,
+            'may': 5,
+            'jun': 6,
+            'jul': 7,
+            'aug': 8,
+            'sep': 9,
+            'oct': 10,
+            'nov': 11,
+            'dec': 12
+        }
         s = string.strip()[:3].lower()
         return m[s]
-    
-    def getData(self,company):
+
+    def getData(self, company, last_crawl_date):
         try:
             print company
-            company = company.replace(" ","-")
+            company = company.replace(" ", "-")
             content_dict = {}
             news_list = []
-            today = str(DT.date.today())
-            today_date_secnd =  time.mktime(time.strptime(today, "%Y-%m-%d"))
-            week_second = 2592000
+            today = datetime.date.today()
             if company:
                 url = "https://www.telecompaper.com/search/index.aspx?search="+company
                 response_data = requests.get(url)
                 html_data = response_data.content
-                soup = BeautifulSoup( html_data, "lxml")
-                data = soup.find('div',attrs={"class":"index_group"})
-                tables = data.findAll("table",attrs={"class":"details_rows"})
+                soup = BeautifulSoup(html_data, "lxml")
+                data = soup.find('div', attrs={"class": "index_group"})
+                tables = data.findAll("table", attrs={"class": "details_rows"})
                 for element in tables:
                     td = element.find('td')
                     heading_data = td.find('h3')
                     para = td.find('p')
-                    para = para.text
+                    para = unidecode(para.text.lower().strip())
                     heading = heading_data.text.lower().lstrip().rstrip()
                     heading = unidecode(heading)
-                    # print type(heading)
                     link_data = heading_data.find('a')
                     link = link_data['href']
                     date_data = td.find('span')
                     date_elements = date_data.text.lstrip()
-                    raw_date = date_elements.split('|')
-                    date1 = raw_date[0]
-                    raw = date1.split(" ")
-                    date2= self.month_string_to_number(raw[1])
-                    raw[1] = raw[0]
-                    raw[0] = str(date2)
-                    changedate = " ".join(raw)
-                    new_date = parse(changedate)
-                    date = new_date.strftime('%d/%m/%Y')
-                    all_date_secnd = time.mktime(time.strptime(date, "%d/%m/%Y"))
-                    
-                    if today_date_secnd-all_date_secnd <= week_second:
-                        content_dict = {"date": date,"heading": heading,"link":link}
-                        #----------add Validator
+                    raw_date = date_elements.split('|')[0]
+                    date = parse(raw_date).date()
+
+                    if last_crawl_date < date <= today:
+                        date = date.strftime('%d/%m/%Y')
+                        content_dict = {"date": date, "heading": heading, "link": link, "snippet": para}
                         news_list.append(content_dict)
-                print json.dumps(news_list,indent= 3)
+                print json.dumps(news_list, indent=4)
             return news_list
         except Exception as e:
-            print "Error",e
- 
+            print "Error", e
+
     def main(self, gjob, gdata):
         try:
             data_dict = json.loads(gdata.data)
             data_dict["data"] = {}
             data_dict["crawler_type"] = "recent_development"
-            data_dict["crawler_name"] = "telecompaper"
+            data_dict["crawler_name"] = "telecompaper" 
             data_dict["fresh_data"] = False
             company_dict = data_dict["company_data"]
-            news_dict = {}
-            telecompaperdata= {}
+            telecompaperdata = {}
             unique_id = data_dict["unique_id"]
-            data_from_mongo = data_dict[unique_id].get("telecompaper", {})
-            crawl_status = data_dict[unique_id].get("telecompaper_crawl_status", True)
+
+            last_crawl_timestamp = int(data_dict.get('telecompaper_last_crawl', 0))
+            try:
+                last_crawl_date = datetime.date.fromtimestamp(last_crawl_timestamp)
+            except ValueError:
+                # converting from milliseconds to seconds
+                last_crawl_date = datetime.date.fromtimestamp(last_crawl_timestamp/1000)
+
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
                 stripped_comp_name = company_dict[0]['stripped_name']
-                company_id = company_dict[0]["id"]
-            if crawl_status:
-                data_dict["fresh_data"] = True
-                try:
-                    news_list = self.getData(company_name)
-                    telecompaperdata = self.formatChanger(news_list)
-                except Exception as e:
-                    print "\n Error in telecompaper crawler : ", traceback.format_exc()
-                data_dict["data"] = telecompaperdata
-            else:
-                data_dict["data"] = data_from_mongo
+
             try:
-                # pass
-                # data_dict["data"] = filterNews(data_dict["data"], company_name)
-                print ">>B4"
-                print json.dumps(data_dict["data"], indent = 4)
-                if "data" in data_dict and data_dict["data"]:
-                    for key, value  in data_dict["data"].iteritems():
-                        data_dict["data"][key] = NewsHeadingRelevancy().main(value,company_name, stripped_comp_name )
-                print ">>After"
-                print json.dumps(data_dict["data"], indent = 4)    
-                # data_dict["data"] = NewsHeadingRelevancy.main(data_dict["data"],company_name, stripped_comp_name )
+                news_list = self.getData(company_name, last_crawl_date)
+                print telecompaperdata, "data from format change >>>>>>>>>>>>>>>>>>>>>>>>>>>"
+
+                try:
+                    print ">>before count :", len(news_list)
+
+                    news_list = map(
+                            lambda d: self.keymodification.changeKeys(d, "telecompaper", time.time()),
+                            NewsHeadingRelevancy().main(news_list, company_name, stripped_comp_name)
+                    )
+
+                    print ">>After count :", len(news_list)
+
+                except Exception:
+                    print "ERROR in News Selection algorithm", traceback.format_exc()
+
             except Exception:
-                print "ERROR in News Selection algorithm", traceback.format_exc()
-        except Exception as e:
+                print "\n Error in telecompaper crawler : ", traceback.format_exc()
+
+        except Exception:
             print "\n Error in main : ", traceback.format_exc()
-        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)
-        return json.dumps({})     
+
+        data_dict["data"] = news_list
+        data_dict["fresh_data"] = True if news_list else False
+        data_dict[unique_id]["crawled_timestamp_dict"] = {"telecompaper": time.time() if data_dict["data"] else last_crawl_timestamp}
+        print "lenght : ",len(data_dict['data'])
+        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
+        return json.dumps({})
+
 
 if __name__ == '__main__':
-    # company_name = raw_input("Enter company Name")
-    # Telecompaper().getData(company_name)
     Telecompaper().gm_worker.work()

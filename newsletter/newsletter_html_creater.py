@@ -6,10 +6,16 @@ import smtplib
 import datetime
 import requests
 import traceback
+import redis
+from unidecode import unidecode
 from email.MIMEText import MIMEText
+from socketIO_client import SocketIO
 from email.MIMEImage import MIMEImage
 from email.MIMEMultipart import MIMEMultipart
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
+
+
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 
 class HtmlCreater(object):
@@ -23,6 +29,7 @@ class HtmlCreater(object):
         self.gm_worker.register_task("newsletter_html_worker", self.nlInterface)
         self.gm_worker.register_task("tata_analyst_newsletter_html", self.analystInterface)
         self.fromaddr = "asmi.marketing.insights@gmail.com"
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
         print "Waiting For Requests............"
 
 
@@ -57,24 +64,19 @@ class HtmlCreater(object):
                      intent_path = self.server_path + intent_chart_path
         return intent_path
 
-    def changeStructure(self, data):
-        news_json = {}
+
+    def changeStructure(self,newsletter):
+        modified_struct = {}
         company_names = []
         try:
-            company_names = filter(None,map(lambda x: x["company_name"] if "company_name" in x else "" , data))
-            for each_dict in data:
-                for key, value in each_dict["news"].items():
-                    # temp = map(lambda x:{"news":x,"company_id":each_dict["company_id"], "news_related_to":each_dict["company_name"],"intent_chart_path":self.intentPath(each_dict)}, filter(None,value))
-                    temp = map(lambda x:{"company_domain":each_dict["company_domain"],"news":x,"company_id":each_dict["company_id"], "news_related_to":each_dict["company_name"],"intent_chart_path":self.intentPath(each_dict)}, filter(None,value))
-                    if key in news_json:
-                        news_json[key].extend(temp)
-                    else:
-                        news_json[key] = temp
+            map(lambda each_news: company_names.append(each_news.get("company_name","")) if each_news.get("company_name","") not in company_names else "" ,newsletter)
+            map(lambda each_news: modified_struct.setdefault(each_news["category"],[]).append({"company_domain":each_news["company_domain"],"news":each_news["headline"], "snippet":each_news["snippet"], "company_id":each_news.get("company_id",""), "news_related_to":each_news.get("company_name",""), "link":each_news["link"],
+            "date":each_news.get("date","")}),newsletter)
         except Exception:
             print "-------IMPORTANT-------",traceback.format_exc()
             self.telegramAlert(str(traceback.format_exc()))
+        return modified_struct,company_names
 
-        return news_json,company_names
 
     def exists(self,path):
         status = False
@@ -170,7 +172,7 @@ class HtmlCreater(object):
 																		<td>
 																			<div class="contentEditableContainer contentTextEditable">
 																				<div class="contentEditable">
-																					<p></p>
+																					<p>{}</p>
 																				</div>
 																			</div>
 																		</td>
@@ -327,7 +329,7 @@ class HtmlCreater(object):
         }
         h2,h1{
         color:#555555;
-        font-size:21px;
+        font-size:16px;
         font-weight:normal;
         margin: 0;
         }
@@ -469,7 +471,7 @@ class HtmlCreater(object):
               									<td align="left" valign="middle">
               										<div class="contentEditableContainer contentImageEditable">
               											<div class="contentEditable">
-              												<img alt="Company logo" data-default="placeholder" data-max-width="300" height="140" src="'''+tata_logo+'''" width="201" />
+              												<img alt="Company logo" data-default="placeholder" data-max-width="300" src="'''+tata_logo+'''"  />
               											</div>
               										</div>
               									</td>
@@ -524,7 +526,7 @@ class HtmlCreater(object):
             <td>
 			    <div class="contentEditableContainer contentTextEditable">
 					<div class="contentEditable">
-                        <div align="left" style="color:#000; font-size:13px;line-height: 16px;">For more information about {} please visit our bot at <a target="_blank" href="asmiuat.com/bot?companyId={}&tabName=recent_development" class="link3">ASMI</a>
+                        <div align="left" style="color:#000; font-size:13px;line-height: 16px;">For more information about {} please visit <a target="_blank" href="asmiuat.com/bot?companyId={}&tabName=recent_development" class="link3">ASMI</a>
                         </div>
                     </div>
                 </div>
@@ -559,7 +561,7 @@ class HtmlCreater(object):
 					</tr>
 					<tr>
 						<td>
-							<table align="left" border="0" cellpadding="0" cellspacing="0" valign="top" width="25%">
+							<table align="left" border="0" cellpadding="0" cellspacing="0" valign="top">
 								<tbody>
                                 {}
 								</tbody>
@@ -607,55 +609,59 @@ class HtmlCreater(object):
             for each_key in json_data.keys():
                 link_flag = False
                 html_mid = html_mid + add_category.format(str(each_key))
-                # import pdb; pdb.set_trace()
                 for each_value in json_data[each_key]:
-
-                    news_flag = False
-                    link_found = False
-                    v_l = re.search(r"(.*)\s?[Ss]ource\s?\:\s?(.*)",each_value["news"])
-                    if v_l: v_l = v_l.groups()
-                    value = v_l[0] if v_l else ""
-                    link = str(v_l[1]).strip() if v_l else ""
-                    if link and link.startswith("//") and len(link)>1:
-                        link = link[2:]
-                    # image_link = "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
-                    image_link =  (self.server_path + str(each_value["company_domain"])) if each_value["company_domain"] else "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
-                    if value and link and image_link : news_flag = True; html_flag = True
-                    # print each_value["news_related_to"], " >>>>>>>>>>>>>>>> ID >>>>>>>>>> ", each_value["company_id"]
-                    if not each_value.get('intent_chart_path','') and not self.exists(each_value.get('intent_chart_path','')) and each_value.get("company_id","") not in link_list :
-                        link_div = link_div_old.format(each_value.get("news_related_to", ""), each_value.get("company_id",""))
-                        link_list.append(each_value["company_id"])
-                        link_found = True
-
-                    if news_flag :
-                        html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8'), link, link_div if link_found else "")
-                        list_count += 1
+                    try:
+                        news_flag = False
                         link_found = False
-                    if list_count == 5 : link_flag = True
+                        snippet = each_value.get("snippet","")
+                        value = each_value["news"]
+                        link = each_value["link"]
+                        if link and link.startswith("//") and len(link)>1:
+                            link = link[2:]
+                        image_link =  (self.server_path + str(each_value["company_domain"])) if each_value["company_domain"] else "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
+                        if value and link and image_link : news_flag = True; html_flag = True
+                        if each_value.get("company_id","") not in link_list :
+                            link_div = link_div_old.format(each_value.get("news_related_to", ""), each_value.get("company_id",""))
+                            link_list.append(each_value["company_id"])
+                            link_found = True
 
+                        if news_flag :
+                            if isinstance(value,unicode): value = str(unidecode(value))
+                            if isinstance(snippet,unicode): snippet = str(unidecode(snippet))
+                            html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8') , snippet.encode('utf-8'), link, link_div if link_found else "")
+                            list_count += 1
+                            link_found = False
+                        if list_count == 5 : link_flag = True
 
-                    intent_chart = [each_value.get('intent_chart_path',''), each_value.get('news_related_to', ''), each_value.get('company_id','')]
-                    # print self.exists(intent_chart[0]),"--->",intent_chart
+                        redis_key = str(each_value.get('company_id','')) + "_recent_development"
+                        intent_data = {}
+                        if self.redis_obj.exists(redis_key):
+                            redis_data = json.loads(self.redis_obj.get(redis_key))
+                            intent_data = redis_data["company_data"]["intent_data"]
 
-                    if self.exists(intent_chart[0]) and all(intent_chart) and intent_chart not in intent_charts_list :
-                        intent_image_html.append(intent_chart)
-                        intent_charts_list.append(intent_chart)
-            # import pdb; pdb.set_trace()
+                        intent_chart = [intent_data,each_value.get('news_related_to', ''), each_value.get('company_id',''), image_link]
+
+                        if intent_chart[0] and all(intent_chart) and intent_chart not in intent_charts_list :
+                            intent_image_html.append(intent_chart)
+                            intent_charts_list.append(intent_chart)
+                    except Exception:
+                        print traceback.format_exc()
+                        continue
+
             if intent_image_html:
                 html_mid = html_mid + intent_div
                 tmp = []
                 row_list = []
                 for intent_image in intent_image_html:
-                    tmp.append(td_element.format( intent_image[2], image_link))
-                    print "<<<<<<<<<<<<<td inside tmp >>>>>>>>>>>>>>>>>>", tmp
-                    if len(tmp) > 4:
+                    tmp.append(td_element.format( intent_image[2], intent_image[3]))
+                    if len(tmp) > 3:
                         row_list.append(row_div.format(" ".join(tmp)))
                         tmp = []
                 if tmp:
                     row_list.append(row_div.format(" ".join(tmp)))
                 html_mid = html_mid + image_div.format(" ".join(row_list))
 
-            if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit our bot at <a href="asmiuat.com/bot?companyId=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
+            if not link_flag and list_count<5: html_mid=html_mid + '<p style ="float: right;margin-right: 75px;margin-top: 10px;">For more information please visit  <a href="asmiuat.com/bot?companyId=b3JhY2xlIGNvcnBvcmF0aW9uIGphcGFuX21pbmF0by1rdV9qYXBhbg==" >ASMI</a></p>'
         except Exception:
             print "EXCEPTION :", traceback.format_exc()
             self.telegramAlert(str(traceback.format_exc()))
@@ -732,16 +738,18 @@ class HtmlCreater(object):
     def analystInterface(self,g_j,g_d):
         analyst_news = json.loads(g_d.data)
         print "ANALYST NEWSLETTER REQUEST.........."
-        recipients = analyst_news["recipients"]
-        newsletter = analyst_news["news"]
-        preview = analyst_news.get("preview",False)
+        recipients = analyst_news["recipient_id"]
+        newsletter = analyst_news["company_news"]
         miss_newsletter = []
         newsletter,company_names = self.changeStructure(newsletter)
-        self.login()
-        if preview:
-            print "SOCKET CALL TO PREVIEW"
+        html_newsletter = self.createHtml(newsletter,company_names)
+        if "preview" in analyst_news.get("operation",""):
+            analyst_news["preview_newsletter"] = html_newsletter
+            self.login()
+            miss_newsletter = filter(None,map(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients))
+            socketIO.emit('send_newslist', analyst_news)
         else:
-            html_newsletter = self.createHtml(newsletter,company_names)
+            self.login()
             miss_newsletter = filter(None,map(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients))
         if miss_newsletter or not newsletter:
             print "MISSED TO NOTIFY :",json.dumps(miss_newsletter,indent = 4)

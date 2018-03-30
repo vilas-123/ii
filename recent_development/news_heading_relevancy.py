@@ -37,101 +37,60 @@ class NewsHeadingRelevancy(object):
             print "inside extractNewsHeading"
             news_heading_list = []
             for news in news_list:
-                news_heading = str(news.split("Source :")[0])
-                # news_key_list = [s for s in news.keys() if "news" in s]
-                # timestamp_dict = {each_key:re.findall(r"@#@id:(.*)", each_key)[0] for each_key in news_key_list}
-                # sorted_list = sorted(timestamp_dict.keys(), key =lambda x:int(timestamp_dict[x].split("_")[1]), reverse= True)
+                # news_heading = str(news.split("Source :")[0])
+                news_key_list = [s for s in news.keys() if "news" in s]
+                timestamp_dict = {each_key:re.findall(r"@#@id:(.*)", each_key)[0] for each_key in news_key_list}
+                sorted_list = sorted(timestamp_dict.keys(), key =lambda x:float(timestamp_dict[x].split("_")[1]), reverse= True)
                 # news_heading = news[next((s for s in news.keys() if "news" in s), None)]
-                # news_heading = news[sorted_list[0]]
-                # date_obj = news["date"]
-                date_obj = re.search("\(\d{2,4}\/\d{2,4}\/\d{2,4}\)", news_heading)
-                date = ""
-                if date_obj : date = date_obj.group()
-                news_heading = re.sub("\(\d{2,4}\/\d{2,4}\/\d{2,4}\)","",news_heading)
+                news_heading = news[sorted_list[0]]
                 news_heading_list.append(news_heading)
         except Exception as e:
             print "\n Error in extractNewsHeading : ", traceback.format_exc(), e
         return news_heading_list
 
-    # def extendSopList(self, sop_list, noun_chunk_list):
+    # def headingCleaner(self, news_dict):
     #     try:
-    #         extended_sop_list = []
-    #         for sop_tuple in sop_list:
-    #             for noun_chunk in noun_chunk_list:
-    #                 if sop_tuple[0] in noun_chunk and sop_tuple[0] not in noun_chunk_list:
-    #                     extended_sop_list.append((noun_chunk.lower(), sop_tuple[1].lower(), sop_tuple[2].lower()))
+    #         cleaned_news_heading = ""
+    #         news_key_list = [s for s in news_dict.keys() if "news" in s]
+    #         timestamp_dict = {each_key:re.findall(r"@#@id:(.*)", each_key)[0] for each_key in news_key_list}
+    #         sorted_list = sorted(timestamp_dict.keys(), key =lambda x:float(timestamp_dict[x].split("_")[1]), reverse= True)
+    #         # news_heading = news[next((s for s in news.keys() if "news" in s), None)]
+    #         news_key = sorted_list[0]
+    #         news_heading = news_dict[news_key]
+    #         cleaned_news_heading = re.sub("[^A-Za-z0-9& ]", " ", news_heading)
+    #         news_dict[news_key] = cleaned_news_heading
     #     except Exception as e:
-    #         print "\n Error in extendSopList : ", traceback.format_exc(), e
-    #     return extended_sop_list
+    #         print "\n Error in headingCleaner : ", traceback.format_exc(), e
+    #     return news_dict, news_key
 
-    # def cleaner(self, text):
-    #     try:
-    #         cleaned_text = ""
-    #         cleaned_text = re.sub(r'[|]', ' or ', text)
-    #         cleaned_text = cleaned_text.replace("'s", " ")
-    #         cleaned_text = cleaned_text.replace("'", " ")
-    #         cleaned_text = cleaned_text.replace(",", " ")
-    #         cleaned_text = cleaned_text.replace(";", " ")
-    #         cleaned_text = cleaned_text.replace(":", " ")
-    #         cleaned_text = cleaned_text.replace("?"," ")
-    #         cleaned_text = cleaned_text.replace("-"," ")
-    #         cleaned_text = re.sub(r'\s+', ' ', cleaned_text)
-    #     except Exception as e:
-    #         print "\n Error in cleaner : ", traceback.format_exc(), e
-    #     return cleaned_text
-
-    def headingCleaner(self, news_heading):
+    def validateUsingCompanyName(self, news_dict, company_name, stripped_company_name):
         try:
-            cleaned_news_heading = ""
-            cleaned_news_heading = re.sub("[^A-Za-z0-9& ]", " ", news_heading)
-        except Exception as e:
-            print "\n Error in headingCleaner : ", traceback.format_exc(), e
-        return cleaned_news_heading
-
-    def validateUsingCompanyName(self, news_heading, company_name, stripped_company_name):
-        try:
-            # import pdb; pdb.set_trace()
             flag = False
-            news_heading = self.headingCleaner(news_heading)
-            if stripped_company_name.lower() in " " + news_heading.lower() + " ":
+            # news_dict, news_key = self.headingCleaner(news_dict)
+            if stripped_company_name.lower() in " " + news_dict["heading"].lower() + " ":
                 flag = True
         except Exception as e:
             print "\n Error in validateUsingCompanyName : ", traceback.format_exc(), e
         return flag
 
-    # def validateUsingSOP(self, news_heading, company_name, stripped_company_name):
-    #     try:
-    #         if "Tata Steel planning to raise" in news_heading:
-    #             import pdb; pdb.set_trace()
-    #         doc = self.nlp(unicode(news_heading))
-    #         flag = False
-    #         noun_chunk_list = []
-    #         sop_list = []
-    #         extended_sop_list = []
-    #         valid_sop_list = []
-    #
-    #         noun_chunk_list = [ " " + self.cleaner(i.text.lower()) + " " for i in textacy.extract.noun_chunks(doc) if i ]
-    #         sop_list = [ (" " + self.cleaner(i[0].text.lower()) + " ", " " + self.cleaner(i[1].text.lower()) + " ", " " + self.cleaner(i[2].text.lower()) + " ") for i in textacy.extract.subject_verb_object_triples(doc) if len(i) == 3 ]
-    #         extended_sop_list = self.extendSopList(sop_list, noun_chunk_list)
-    #         sop_list.extend(extended_sop_list)
-    #
-    #         valid_sop_list = [ sop_tuple for sop_tuple in sop_list if " " + stripped_company_name + " " in sop_tuple[0] ]
-    #         if valid_sop_list:
-    #             flag = True
-    #     except Exception as e:
-    #         import pdb; pdb.set_trace()
-    #         print "\n Error in validateUsingSOP : ", traceback.format_exc(), e
-    #     return flag
-
-    def modifyNewsHeading(self, news_heading):
+    def modifyNewsHeading(self, news):
         try:
-            modified_news_heading = ""
-            splitted_news_heading = [i.strip() for i in news_heading.split()]
+            # modified_news_heading = ""
+            # # news_key_list = [s for s in news.keys() if "news" in s]
+            # # timestamp_dict = {each_key:re.findall(r"@#@id:(.*)", each_key)[0] for each_key in news_key_list}
+            # # sorted_list = sorted(timestamp_dict.keys(), key =lambda x:float(timestamp_dict[x].split("_")[1]), reverse= True)
+            # # news_heading = news[sorted_list[0]]
+            # splitted_news_heading = [i.strip() for i in news_heading.split()]
+            # splitted_news_heading = [self.comp_abbr_dict[token.lower()] if token.lower() in self.comp_abbr_dict else token for token in splitted_news_heading ]
+            # modified_news_heading = " ".join(splitted_news_heading)
+            # news[sorted_list[0]] = modified_news_heading 
+            heading = news["heading"]
+            splitted_news_heading = [i.strip() for i in heading.split()]
             splitted_news_heading = [self.comp_abbr_dict[token.lower()] if token.lower() in self.comp_abbr_dict else token for token in splitted_news_heading ]
-            modified_news_heading = " ".join(splitted_news_heading)
+            news["heading"] = " ".join(splitted_news_heading)
         except Exception as e:
             print "\n Error in modifyNewsHeading : ", traceback.format_exc(), e
-        return modified_news_heading
+        return news
 
     def getValidInvalid(self, news_dict):
         try:
@@ -148,33 +107,15 @@ class NewsHeadingRelevancy(object):
 
     def main(self, news_list, company_name, stripped_company_name):
         try:
-            news_validated_list = []
-            news_heading_list = []
-            news_heading_list = self.extractNewsHeading(news_list)
-            news_heading_list = self.news_filter_obj.filter_news(news_heading_list)
-            print "filtered news list\n","*"*30,"\n", news_heading_list
-            news_heading_list = map(lambda news_heading : self.modifyNewsHeading(news_heading), news_heading_list)
-            validated_news_heading_list =  map(lambda news_heading: self.validateUsingCompanyName(news_heading, company_name, stripped_company_name), news_heading_list)
-            # filtered_news_heading_list = self.news_filter_obj.filter_news(validated_news_heading_list)
-
-            # validated_news_heading_list = map(lambda news_heading: self.validateUsingSOP(news_heading, company_name, stripped_company_name), news_heading_list)
-            news_dict = dict(zip(news_list, validated_news_heading_list))
-            news_validated_list = [ k for k,v in news_dict.iteritems() if v]
-            # self.writeJson(stripped_company_name + "_sop.json", news_dict)
-            # print "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
-            # valid_list, invalid_list = self.getValidInvalid(news_dict)
-            #
-            # print "valid count : ", len(valid_list)
-            # print "invalid count : ", len(invalid_list)
-            # print "total count : ", len(news_heading_list)
-            # import pdb; pdb.set_trace()
-            # # print "==============>", news_heading_list[:5]
-            # doc = self.nlp(unicode(news_heading))
-            # triplet = textacy.extract.subject_verb_object_triples(doc)
+            news_list_ = self.news_filter_obj.filter_news(news_list)
+            news_list_ = map(lambda d : self.modifyNewsHeading(d), news_list_)
+            news_list =  filter(lambda d: self.validateUsingCompanyName(d, company_name, stripped_company_name), news_list_)
+            # news_zipped = zip(news_list, news_list_)
+            # news_validated_list = [ k[0] for k in news_zipped if k[1]]
 
         except Exception as e:
             print "\n Error in main : ", traceback.format_exc(), e
-        return news_validated_list
+        return news_list
 
 if __name__ == "__main__":
     news_list = [

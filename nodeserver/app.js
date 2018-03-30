@@ -2856,7 +2856,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
  });
 
  socket.on("get_newslist", function(data){
-   var data_to_send = {"operation":"fetch_news", "newsletter_id":data.newsletter_id, category : data.category, limit:data.limit, offset:data.offset, socket_id: socket.id};
+   var data_to_send = {"operation":"fetch_news", "newsletter_id":data.newsletter_id, category : data.category, limit:data.limit, offset:data.offset, socket_id: socket.id, search_by: data.name};
    saveNews(data_to_send);
  });
  socket.on("preview_newsletter", function(data){

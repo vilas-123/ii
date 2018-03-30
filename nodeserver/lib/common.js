@@ -1418,7 +1418,8 @@ var Common = function () {};
                      notification: {
                        title: data.heading,
                        body: data.notification
-                     }
+                     },
+                     data: data.data
                    };
 		 //console.log("payload",payload);
                   // Send a message to the device corresponding to the provided

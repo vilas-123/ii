@@ -798,7 +798,7 @@ console.log(sql);
                if(err){
                   return cb && cb(error);
                } else{
-                 if (data && sdata.insertId) {
+                 if (sdata && sdata.insertId) {
                     var nid = sdata.insertId;
                     var sub_sql = 'INSERT INTO notification_userDB (notificationId, userId, send_flag) VALUES ?';
                     var values = [];

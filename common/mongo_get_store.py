@@ -558,7 +558,7 @@ class MongoGetStore(object):
         company_news = event_data['company_news']
         news_ids = event_data['news_ids']
         existing_newsids = self.source_db["tata_newsletter_panel"].find({'newsletter_id': newsletter_id}).distinct('company_news.news_id')
-        to_replace_news = filter(lambda ids: ids not in existing_newsids,news_ids)
+        to_replace_news = filter(lambda ids: ids in existing_newsids,news_ids)
         if to_replace_news:
             self.source_db["tata_newsletter_panel"].update(
                     {'newsletter_id': newsletter_id},
@@ -574,7 +574,9 @@ class MongoGetStore(object):
         news_ids = event_data['news_ids']
         self.source_db["tata_newsletter_panel"].update(
                 {'newsletter_id': newsletter_id},
-                {'$addToSet': {'selected_news': {'$each': news_ids}}}
+                # {'$addToSet': {'selected_news': {'$each': news_ids}}}
+                {'$set': {'selected_news':  news_ids}}
+
         )
 
     def removeActionNewsletter(self, event_data):

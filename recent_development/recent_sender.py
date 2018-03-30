@@ -79,12 +79,29 @@ class Helper(object):
         feedback_key = filter(lambda k: "@#@" in k, keys)[0]
         return feedback_key
 
+
     def mergeMongoToRecent(self, recent_data, mongo_data):
-        # import pdb; pdb.set_trace()
         recent_data.sort(key=lambda x: parse(x['date']))
+        recent_comp = []
         if len(recent_data) < self.content_limit:
-            recent_data.extend(mongo_data[: (self.content_limit - len(recent_data))])
-        print len(recent_data)
+            for n_dict in recent_data:
+                try:
+                    headline = n_dict[self.headlineKey(n_dict.keys())]
+                    link = n_dict["link"]
+                    recent_comp.extend([headline.lower(),link.lower()])
+                except Exception:
+                    print traceback.format_exc()
+            for n_dict in mongo_data:
+                try:
+                    headline = n_dict[self.headlineKey(n_dict.keys())]
+                    link = n_dict["link"]
+                    if headline.lower() not in recent_comp and link.lower() not in recent_comp:
+                        recent_data.append(n_dict)
+                    recent_comp.extend([headline.lower(),link.lower()])
+                    if len(recent_data) == self.content_limit:
+                        break
+                except Exception:
+                    print traceback.format_exc()
         return recent_data
 
     def intentChart(self,data,company_id,company_name):
@@ -153,9 +170,8 @@ class Helper(object):
     def saveRecentData(self, diary):
         if diary["stored_data"]:
             diary["recent_data"] = self.mergeMongoToRecent(diary["recent_data"], diary["stored_data"]["company_data"]["data"])
-
         diary["recent_data"] = sorted(diary["recent_data"], key= lambda news_dict:news_dict["score"],reverse= True)[:50]
-
+        self.blackListModule(diary)
         self.mongo_obj.storeRecentDev({
             "collection_name": self.config["recent_development_collection"],
             "crawled_timestamp" : time.time(),
@@ -390,7 +406,6 @@ class RecentDevSender(Helper):
             diary["recent_data"] = self.removeAmbiguity(filter(None,diary["recent_json"]["data"]))
             diary["intent_data"] = diary["recent_json"]["intent_data"]
             diary["crawled_timestamp_dict"] = diary["recent_json"]["crawled_timestamp_dict"]
-            self.blackListModule(diary)
             if not (instant.get('bypass_crawler', False) or instant.get("feedback_flag", False)):
                 self.p2VModule(diary)
             self.saveRecentData(diary)

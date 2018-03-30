@@ -2,6 +2,7 @@ import json
 import time
 import redis
 import pickle
+import datetime
 
 import gearman
 from socketIO_client import SocketIO
@@ -99,7 +100,6 @@ class NewsletterPanel(Helper):
         for comp_id,comp_dict in company_details.items():
             i += 0.01
             timestamp = time.time() + i
-            print timestamp
             data_to_send = {
                 "threads" : num_comps,"company_data" : [comp_dict],"socket_id" : instant["socket_id"],
                 "req_obj_kable" : pickle.dumps(self.req_obj_kable),"req_obj_iv" : pickle.dumps(self.req_obj_iv),
@@ -116,7 +116,6 @@ class NewsletterPanel(Helper):
 
     
     def createPreview(self,instant):
-        
         try:
             set_by = {
             "newsletter_id" : instant["newsletter_id"],
@@ -152,10 +151,13 @@ class NewsletterPanel(Helper):
         if instant["operation"] in ["add_edit_news"] and instant.get("company_news",[]) and not instant.get("news_ids",[]):
             count = 0
             for index,c_news in enumerate(instant["company_news"]):
-                count += 1
-                gen_id = "analyst_"+str(time.time())+"_"+str(count)
-                instant.setdefault("news_ids",[]).append(gen_id)
-                c_news["news_id"] = gen_id
+                if not ("news_id" in c_news and c_news["news_id"]):
+                    count += 1
+                    gen_id = "analyst_"+str(time.time()).replace(".","_")+"_"+str(count)
+                    instant.setdefault("news_ids",[]).append(gen_id)
+                    c_news["news_id"] = gen_id
+                else: instant.setdefault("news_ids",[]).append(c_news["news_id"])
+                c_news["date"] = datetime.datetime.today().strftime("%d/%m/%Y")
                 instant["company_news"][index] = c_news
         
         set_by = {

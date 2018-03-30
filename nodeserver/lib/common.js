@@ -1486,7 +1486,7 @@ var Common = function () {};
             Common.prototype.autocompletenewsletteruser =  function (query, cb){
                var suggestions = [];
                req('http://localhost:8983/solr/newsletter_recepients/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=name_str+asc&wt=json', function (error, status,response ) {
-                  console.log("|||----->>>" ,response);
+                  // console.log("|||----->>>" ,response);
                   if (error) {
                       cb(error, null);
                   }
@@ -1512,7 +1512,7 @@ var Common = function () {};
            Common.prototype.autocompletenewslettercompany =  function (query, cb){
              var suggestions = [];
               req('http://localhost:8983/solr/newsletter_companies3/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=company_name_str+asc&wt=json', function (error, status,response ) {
-                  console.log("|||----->>>" ,response);
+                  // console.log("|||----->>>" ,response);
                   if (error) {
                       cb(error, null);
                   }

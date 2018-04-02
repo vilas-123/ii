@@ -22,13 +22,13 @@ class Helper (object):
         self.st_words = many_stop_words.get_stop_words()
         self.ref_json = self.readJson()
         print "Waiting for requests on {} ........".format(str(self.worker_names["product_responder"]))
-        
+
     def readJson(self):
         with open("tatabot/product_marketing/inputs/existing references.json","r") as json_file:
             existing_references = json.load(json_file)
         return existing_references
- 
-#####################################################################        
+
+#####################################################################
     def nobleRules(self,p_name,split_more = False):
         # if p_name.lower() == "sports":import pdb; pdb.set_trace()
         mp_name, p_name = self.polishIt(p_name,split_more)
@@ -48,33 +48,33 @@ class Helper (object):
         for name in p_name:
             if isinstance(name, list): mp_name.extend(name)
             else: mp_name.append(name)
-        
-        mp_name = filter(None, map(lambda v:v.lower().strip(),mp_name))    
+
+        mp_name = filter(None, map(lambda v:v.lower().strip(),mp_name))
         return mp_name
-    
+
     def polishIt(self,name,split_more = False):
         name = re.sub(r'\(.*?\)',"",name)
         m_name = [name.lower()]
-        
+
         if "&" in name: m_name.append(name.replace(" & " ," and ").lower())
         if "/" in name: m_name.append(name.replace(" / " ," and ").lower())
         if "+" in name: m_name.append(name.replace(" + " ," and ").lower())
-        
+
         name = name.replace(" and " ," & ").lower()
         name = name.replace(" / " ," & ").lower()
         name = name.replace(" + " ," & ").lower()
         name = name.replace("-" ,",").lower()
         name = name.replace("|" ,",").lower()
         if split_more: name = re.sub(r'\s+',',',name)
-        
+
         return m_name,name
-    
+
     def similar(self,a, b):
         cnc_as = False
         if SequenceMatcher(None, a, b).ratio() > 0.92:
             cnc_as = True
         return  cnc_as
-    
+
     def matchRules(self,key,q_gram,direct = False):
         cnc_as = False
         key = key.lower()
@@ -87,7 +87,7 @@ class Helper (object):
         elif self.similar(key,q_gram) and not direct: cnc_as = True
         return cnc_as
 
-#####################################################################    
+#####################################################################
     def BOTFormator(self,raw):
         data = raw["data"]
         html_format = ""
@@ -105,19 +105,19 @@ class Helper (object):
             if t_resp:
                 html_format = t_resp
         elif data: html_format = data
-        
-        if html_format: 
+
+        if html_format:
             html_format += ("<br><b>*Please Reach Out To The Customer Reference Team For Permission To Use The Document.</b>")
         return html_format
-    
+
     def BOTButtons(self,raw):
         idustries = set(filter(None,map(lambda x: x["Industry"],raw["data"])))
         return "&nbsp;&nbsp;" + "&nbsp;&nbsp;".join(map(lambda v: self.htmlButton(v),idustries))
-        
+
     def htmlButton(self,x):
         return '''<input class= 'company_list'  id= ' ''' +x+ ''' ' comp-data= ' ''' +x+ ''' ' selection-type= 'product_industry'  comp-name= ' ''' +x+ ''' ' type="button" value = ' ''' +x+ ''' ' /><br>'''
 
-#####################################################################            
+#####################################################################
     def responser(self,instant,raw):
         response = {}.fromkeys(["chat_panel","panel","prefix"],"")
         response.update({"redis_changes":{}})
@@ -126,7 +126,7 @@ class Helper (object):
         print json.dumps(response,indent = 4)
         print "*+*"*100
         return response
-    
+
     def negotiator(self,instant,raw,response):
         # import pdb; pdb.set_trace()
         if len(set(map(lambda x: x["Industry"],raw["data"]))) >= 2:
@@ -136,7 +136,7 @@ class Helper (object):
         else:
             response["chat_panel"] = self.BOTFormator(raw)
 
-#####################################################################       
+#####################################################################
     def merchant(self,instant):
         try:
             instant["source_name"] = "product_customer"
@@ -158,8 +158,8 @@ class CustomerReference(Helper):
             "acquire_industry":["Industry"],
             "acquire_product_names":["Product / solution category","Product / solution sub-category"]
             }
-    
-#####################################################################        
+
+#####################################################################
     def acquire(self,heading,q_gram,response,hwmk,direct = False):
         columns_data = map(lambda mapper: deepcopy(self.ref_json[mapper]),self.mapper[heading])
         for column_data in columns_data:
@@ -172,7 +172,7 @@ class CustomerReference(Helper):
         return True
 
     def jammer(self,heading,q_gram,gram_len,hwmk):
-        if int(gram_len) < 7: 
+        if int(gram_len) < 7:
             m_gram = filter(lambda g: q_gram in g ,hwmk[heading])
             if m_gram and filter(lambda e: q_gram in self.nobleRules(e,True),m_gram):
                 print "---------#@#@#@#@#@#------------",q_gram
@@ -199,7 +199,7 @@ class CustomerReference(Helper):
         if headers_to_check:
             for index,i_q_grams in map(lambda index :(index,q_grams[index]), ordered_keys):
                 s_q_grams = filter(lambda q_gram:filter(lambda w: w not in self.st_words,q_gram.split()),i_q_grams)
-                filter(lambda q_gram: map(lambda heading : ((),self.acquire(heading,q_gram,response,hwmk))[bool(self.jammer(heading,q_gram,index,hwmk))],headers_to_check),s_q_grams)       
+                filter(lambda q_gram: map(lambda heading : ((),self.acquire(heading,q_gram,response,hwmk))[bool(self.jammer(heading,q_gram,index,hwmk))],headers_to_check),s_q_grams)
         if instant["selection_type"] in ["product_industry"]:   #To Handle user choice flow
             replica_raw = instant["replica"]["latest_product_customer_raw"]
             headers_to_merge = filter(lambda head : replica_raw["raw"][head] and not recieved[head], self.sections_handling)
@@ -210,16 +210,16 @@ class CustomerReference(Helper):
         # print "*+*"*100
         return response
 
-#####################################################################        
+#####################################################################
     def updateResponse(self, head,replica_raw,response):
         try:
             update_by = dict(map(lambda (k,v): (int(k.encode('utf-8')),v.encode('utf-8')), replica_raw["raw"][head].items()))
-            
+
             response[head].update(update_by)
         except Exception as e:
             print "EXCEPTION IN UPDATERESPONSE : ",e
 
-#####################################################################            
+#####################################################################
     def rawResponse(self,raw):
         indexs = raw["indexs"]
         if indexs:
@@ -229,14 +229,16 @@ class CustomerReference(Helper):
             g_theme = map(lambda ind: self.ref_json["GTM theme"][ind],indexs)
             am_names = map(lambda ind: self.ref_json["Account manager"][ind],indexs)
             id_names = map(lambda ind: self.ref_json["Industry"][ind],indexs)
-            raw["data"] = [{"Customer name":x[0],"Product / solution category":x[1],"GTM theme":x[2],"Asset URL":x[3],"Account manager":x[4],"Industry":x[5]} for x in zip(*[c_names,p_names,g_theme,r_asset,am_names,id_names])]
+            s_names = map(lambda ind: self.ref_json["Product / solution sub-category"][ind],indexs)
+
+            raw["data"] = [{"Customer name":x[0],"Product / solution category":x[1],"GTM theme":x[2],"Asset URL":x[3],"Account manager":x[4],"Industry":x[5], "Product / solution sub-category":x[6]} for x in zip(*[c_names,p_names,g_theme,r_asset,am_names,id_names,s_names])]
         return raw
-    
-#####################################################################    
+
+#####################################################################
     def searchAapparatus(self,instant,raw):
         # import pdb; pdb.set_trace()
         response = {"prefix":"","indexs":[],"raw":raw,"data":[]}
-        ck,pk,gk,ik = raw["acquire_cust_names"].keys(), raw["acquire_product_names"].keys(), raw["acquire_gtm_theme"].keys(), raw["acquire_industry"].keys() 
+        ck,pk,gk,ik = raw["acquire_cust_names"].keys(), raw["acquire_product_names"].keys(), raw["acquire_gtm_theme"].keys(), raw["acquire_industry"].keys()
         miss, acquire = "", ""
         for pair in range(5,0,-1):
             for comb,heads in  zip(list(itertools.combinations([pk,ck,ik,gk],pair)),list(itertools.combinations(["Product Name","Customer name","Industry","GTM Theme"],pair))):
@@ -254,17 +256,19 @@ class CustomerReference(Helper):
                         return response
         return response
 
-#####################################################################        
+#####################################################################
     def interface(self,g_j,g_d):
         response = {}
-        # import pdb; pdb.set_trace()
         instant = json.loads(g_d.data)
         raw = self.searchAlgo(instant)
         raw = self.searchAapparatus(instant,raw)                             #return  {"prefix":"","indexs":[],"raw":raw,"data":[]}
         self.rawResponse(raw)                                                #assign results to data
-        instant["response"] = self.responser(instant,raw)                    #return {}.fromkeys(["chat_panel","panel","prefix"],"")
+        instant["response"] = self.responser(instant,raw)
         self.merchant(instant)
-        return ""
+        if instant.get("tab_name","") == "heatmap":
+            return json.dumps(raw)
+        else:
+            return ""
 
 #***************************************************************************************************************#
 
@@ -272,4 +276,3 @@ if __name__ == '__main__':
     CustomerReference().gm_worker.work()
 
 #***************************************************************************************************************#
-    

@@ -554,6 +554,7 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
+            self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
         # if found_flag:
         #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
         print json.dumps(comp_data, indent = 4)

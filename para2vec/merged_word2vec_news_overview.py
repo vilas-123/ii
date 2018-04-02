@@ -174,7 +174,7 @@ def print_result(sorted_results_overall, test_para_z, overview_flag, newsletters
                         # if test_para[1] not in [t[0] for t in swot_ans_list] and test_para[1] not in [t[0] for t in strat_ans_list]:
                             overview_ans_list.append((test_para[1], dataset_overview[key_][0].replace("_dict", "")))
                             overview_found = 1
-                if not newsletter_found and newsletters_flag and not overview_flag: #val_[0] <= NEWSLETTERS_TH and 
+                if not newsletter_found and newsletters_flag and not overview_flag: #val_[0] <= NEWSLETTERS_TH and
                 # if val_[0] <= NEWSLETTERS_TH and newsletters_flag and not overview_flag:
                     if dataset_newsletters[key_][0] == "newsletter":
                         # newsletters_ans_list.append((test_para[1], dataset_newsletters[key_][0].replace("_dict", ""), news_cat_indexer[key_]))
@@ -200,7 +200,7 @@ def load_db(dataset, file_path):
             elif file_path == "pvs_e_newsletters.pkl":
                 pvs_word_appeard_newsletters = create_doc_vecs(para_tokens_tree, glove_dict)
                 save_pvs(pvs_word_appeard_newsletters, file_path)
-                
+
 
 dataset_overview, dataset_newsletters = read_dataset()
 load_db(dataset_overview, "pvs_e_overview.pkl")
@@ -216,12 +216,14 @@ with open("category_indexer.json") as f:
 def news_overview(gearman_worker, gearman_job):
     try:
         print "call received...>!!!!!!!"
+        # import pdb; pdb.set_trace()
         overview_flag = False
         newsletters_flag = False
         send_overview_newsletter_data = {}
         ans_list_overall = {}
         to_process_data = []
         json_data = json.loads(gearman_job.data)
+        # import pdb; pdb.set_trace()
         if "p2v_data" in json_data:
             data = json_data["p2v_data"]
             if "overview_flag" in json_data:
@@ -241,9 +243,9 @@ def news_overview(gearman_worker, gearman_job):
                 sorted_results_overall = test(test_para_z, pvs_word_appeard_overview, dataset_overview)
             elif newsletters_flag:
                 sorted_results_overall = test(test_para_z, pvs_word_appeard_newsletters, dataset_newsletters)
-            
+
             ans_list_overall = print_result(sorted_results_overall, test_para_z, overview_flag, newsletters_flag)
-            
+
         if overview_flag:
             send_overview_newsletter_data["overview"] = ans_list_overall["overview"]
         elif newsletters_flag :
@@ -287,7 +289,7 @@ gm_worker.work()
     #         pvs_word_appeard_overview = pickle.load(pf)
     #     with open("pvs_e_newsletters.pkl", "rb") as pf:
     #         pvs_word_appeard_newsletters = pickle.load(pf)
-    #         
+    #
     #     test_para = raw_input("\n\nType your question: ")
     #     test_para_z = [('', test_para) for i in range(0,1)]
     #     sorted_results_overall = test(test_para_z, pvs_word_appeard, dataset)

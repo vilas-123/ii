@@ -311,6 +311,8 @@ class UpdateFeedback(object):
             flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
             if dump_doc["company_id"]:
                 dump_doc["company_name"] = base64.b64decode(dump_doc["company_id"]).split("_")[0]
+            if data_dict["tab_name"] in ["recent_development"]:
+                dump_doc["id"] = data_dict["id"]
         except Exception as e:
             print "\n Error in botFormatChanger : ", traceback.format_exc()
         return dump_doc

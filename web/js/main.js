@@ -2012,6 +2012,8 @@ function clearData(){
     $('#sec11').removeClass('active');
 
     $('#sec12').removeClass('active');
+    $('#sec13').removeClass('active');
+    $('#sharedAssets_products').html('');
     var checkboxContainer = $(".tabs_checkbox");
 
     // checkboxContainer.css('visibility' , 'hidden');

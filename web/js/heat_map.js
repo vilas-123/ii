@@ -89,27 +89,16 @@ function createHeatMapList(data, div){
   }
 }
 
-// $(document).on('click', '.plusAccordian', function(){
-//   var row = $(this).attr('data-attr');
 
-//   if(data){
-//     if(checkObject(data.data.shared_assets)){
-//       var data2 = data.data.shared_assets[row];
-//       html += '<ol>';
-//       for(var row2 in data2){
-//        html += '<li><a href="'+data2[row2]+'" target="_blank">'+row2+'</a></li>';
-//       }
-//       html += '</ol>';
-//     }
-//   }
-//   $('#sharedAssets_products').html(html);
-// })
 
 function createSharedAssets(data, div){
   var html = '';
   if(data){
     if(checkObject(data.data.shared_assets)){
       var data2 = data.data.shared_assets;
+      localStorage.setItem('sharedObject', JSON.stringify(data2));
+
+      
       $(div+'.container_loader').hide();
       html += '<ol class="orderedList">';
       for(var row in data2){                         
@@ -284,6 +273,34 @@ var heat_data = {
     }
   // ]
 }
+
+
+
+$(document).on('click', '.plusAccordian', function(){
+  
+
+  var shared_assets = localStorage.getItem('sharedObject');
+  console.log("retrievedObject", JSON.parse(shared_assets));
+  var shared_assets2 = JSON.parse(shared_assets);
+
+  var row = $(this).attr('data-attr');
+
+  if(shared_assets2){
+    if(checkObject(shared_assets2)){
+      var data2 = shared_assets2[row];
+      html += '<ol>';
+      for(var row2 in data2){
+       html += '<li><a href="'+data2[row2]+'" target="_blank">'+row2+'</a></li>';
+      }
+      html += '</ol>';
+    }
+  }
+
+  $('#sharedAssets_products').html('');
+  $('#sharedAssets_products').html(html);
+
+});
+
 
 
 function createRevenueList(data, div){

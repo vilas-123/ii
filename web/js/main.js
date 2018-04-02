@@ -21,7 +21,7 @@ console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
 // serverUrl = "http://35.230.19.148:8054";
-    //serverUrl = "http://35.230.19.148:8054";
+    // serverUrl = "http://35.230.19.148:8054";
 
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
@@ -1010,7 +1010,9 @@ function testIct(){
 
       if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
       {
+        alert('inside');
           createICTchart('byFunction', ict_data.ict_data.byFunction, '');
+          createICTchart('heat_byFunction', ict_data.ict_data.byFunction, '');
 
       } else{
           $('#byFunction').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
@@ -1126,12 +1128,15 @@ function setICT(ict_data) {
   if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
   {
       createICTchart('byFunction', ict_data.ict_data.byFunction, '');
+      createICTchart('heat_byFunction', ict_data.ict_data.byFunction, '');
 
   } else{
       $('#byFunction').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
   }
   if(ict_data.ict_data.byChannel && !$.isEmptyObject(ict_data.ict_data.byChannel)){
       createICTchart('byChannel', ict_data.ict_data.byChannel, '');
+      createICTchart('heat_bysegment', ict_data.ict_data.byChannel, '');
+      
   } else{
        $('#byChannel').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
   }

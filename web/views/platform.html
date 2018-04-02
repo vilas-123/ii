@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Insights</title>
+<title></title>
 
 
 <!-- favicon code start-->
@@ -245,7 +245,7 @@
 	<div id="png-container"></div>
 	<div class="row">
   <div class="col-md-12">
-    <a href="javascript:void(0)" class="logo" style="font-size:22px; color:#000;"><!-- <img src="images/asmiLogo.png" /> -->Insights</a>
+    <a href="javascript:void(0)" class="logo" style="font-size:22px; color:#000;"></a>
 
     <a href="javascript:void(0)" class="new_notification" id="news_notification">
       <img src="images/blu_bell.png" class="bellImg"/>
@@ -1197,7 +1197,7 @@
 
                 </div><!-- left-col -->
 
-                <div class="middle-col" style="display:block;">
+                <div class="middle-col" style="display:none;">
                   <div class="heatMapBox heatMapBox_last">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">SFDC Snapshot</div>
@@ -1272,13 +1272,13 @@
 
                 </div><!-- middle-co -->
 
-                <div class="middle-col_2" style="display: none;">
+                <div class="middle-col_2" style="display: block;">
                   <div class="news-col">
                   <div class="heatMapBox heatMapBox_last">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">News</div>
                     <div class="news_list">
-                    <div class="news">
+                    <!-- <div class="news">
                       <div class="newsImg"><img src="images/news_dummy.jpg"/></div>
                       <div class="news_short_description">
                         <h5>Lorem Ipsum is simply dummy text</h5>
@@ -1302,7 +1302,7 @@
                         </div>
                       </div>
                       <div class="clear"></div>
-                    </div>
+                    </div> -->
                     </div>
 
                   </div>
@@ -1361,22 +1361,57 @@
                 </div><!--if middle col_does not exist-->
 
                 <div class="right-col" style="margin-right: 0px;">
-                  <div class="heatMapBox heatMapBox_last" style="height: 242px;">
+                  <div class="heatMapBox heatMapBox_last" style="height: 335px;">
                     <div class="container_loader"></div>
-                    <div class="title_heatMapBox">ICT Spending Byfunction</div>
-                    <img src="images/chart1.jpg" style="max-width:100%; margin:0px auto;"/>
+                    <!-- <div class="title_heatMapBox">ICT Spending Byfunction</div> -->
+                    <!-- <img src="images/chart1.jpg" style="max-width:100%; margin:0px auto;"/> -->
+                    <div id="heat_byFunction"></div>
                   </div>
 
-                  <div class="heatMapBox heatMapBox_last" style="height: 242px;">
+                  <div class="heatMapBox heatMapBox_last" style="height: 335px;">
                     <div class="container_loader"></div>
-                    <div class="title_heatMapBox">ICT Spending Bysegment</div>
-                    <img src="images/chart1.jpg" style="max-width:100%; margin:0px auto;"/>
+                    <!-- <div class="title_heatMapBox">ICT Spending Bysegment</div> -->
+                    <!-- <img src="images/chart1.jpg" style="max-width:100%; margin:0px auto;"/> -->
+                    <div id="heat_bysegment"></div>
                   </div>
 
-                  <div class="heatMapBox heatMapBox_last" style="height: 244px;">
+                  <div class="heatMapBox heatMapBox_last revenueBox" style="height: 244px;">
                     <div class="container_loader"></div>
                     <div class="title_heatMapBox">Revenue Analysis</div>
-                    <img src="images/revenue.jpg" style="max-width:100%; margin:0px auto;"/>
+                    <!-- <img src="images/revenue.jpg" style="max-width:100%; margin:0px auto;"/> -->
+                    <div class="revenue_list" style="height:170px; overflow: auto;">
+                      <!-- <div class="revenue">
+                        <div class="revenue_name">Data center</div>
+                        <div class="revenue_value">1.58</div>
+                        <div class="revenue_bar_container">
+                          <div class="revenue_bar blue"></div>
+                        </div>
+                      </div>
+
+                      <div class="revenue">
+                        <div class="revenue_name">Data center</div>
+                        <div class="revenue_value">1.58</div>
+                        <div class="revenue_bar_container">
+                          <div class="revenue_bar blue"></div>
+                        </div>
+                      </div>
+
+                      <div class="revenue">
+                        <div class="revenue_name">Data center</div>
+                        <div class="revenue_value">1.58</div>
+                        <div class="revenue_bar_container">
+                          <div class="revenue_bar blue"></div>
+                        </div>
+                      </div>
+
+                      <div class="revenue">
+                        <div class="revenue_name">Data center</div>
+                        <div class="revenue_value">1.58</div>
+                        <div class="revenue_bar_container">
+                          <div class="revenue_bar blue"></div>
+                        </div>
+                      </div> -->
+                    </div>
                   </div>
 
                 </div><!-- right-col -->
@@ -1394,7 +1429,7 @@
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">News</div>
                     <div class="news_list">
-                    <div class="news">
+                    <!-- <div class="news">
                       <div class="newsImg"><img src="images/news_dummy.jpg"/></div>
                       <div class="news_short_description">
                         <h5>Lorem Ipsum is simply dummy text</h5>
@@ -1418,7 +1453,7 @@
                         </div>
                       </div>
                       <div class="clear"></div>
-                    </div>
+                    </div> -->
                     </div>
 
                   <!-- </div> -->

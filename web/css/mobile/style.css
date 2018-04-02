@@ -535,10 +535,13 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   width: 37px;
   border-radius: 50%;
   /*background: #fefefe url(../../images/mobile/icon1.png)  center center no-repeat!important;*/
-  background: #fefefe url(../../images/mobile/icon0.png)  center 2px no-repeat!important;
+  /*background: #fefefe url(../../images/mobile/icon0.png)  center 2px no-repeat!important;*/
   box-shadow: 1px 2px 5px 0px rgba(50, 50, 50, 0.6);
   position: relative;
 }
+.circle-asmin {background: #fefefe url(../../images/mobile/icon1.png)  center center no-repeat;}
+.circle-insights {background: #fefefe url(../../images/mobile/icon0.png)  center 2px no-repeat;}
+
 .time{color: #aec9f4;font-size: 9px; position: absolute;right: 0}
 
 /*<div class="status"></div>*/
@@ -567,7 +570,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 
 .message-wrapper.them .circle-wrapper, .message-wrapper.them .text-wrapper {
-  background: #fefefe;
+  background-color: #fefefe;
   float: left;
   color: #212121;
   font-size: 13px;
@@ -1424,9 +1427,11 @@ display: none;
     overflow: hidden;
     text-align: center;
     float: left;
-    margin-bottom: 10px;
-    
+    margin-bottom: 10px;    
 }
+.typingAsmi {background: #fefefe url(../../images/bot/icon1.png)  center center no-repeat;}
+.typingInsights {background: #fefefe url(../../images/bot/icon0.png)  center center no-repeat;}
+
 .typingBot img {width: 37px;}
 .table-responsive {width: 100%;}
 .beta {float: left;

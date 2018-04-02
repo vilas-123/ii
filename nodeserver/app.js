@@ -2906,8 +2906,10 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                if (!common.isEmpty(data)) {
                  var company_list = [];
                  var user_list = [];
+                 var company_ids = [];
                  for (var i = 0; i < data.company_list.length; i++) {
                    company_list.push({id: data.company_list[i].id, name:  data.company_list[i].company_name});
+                   company_ids.push(data.company_list[i].id);
                  }
                  for (var i = 0; i < data.user_list.length; i++) {
                    user_list.push(data.user_list[i].emailid);
@@ -2918,6 +2920,8 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                           console.log("error in set Newsletter", err);
                           io.to(socket.id).emit("status_msg", {"type": "update", "status": false});
                       } else {
+                        var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":data.id, socket_id: socket.id};
+                        saveNews(data_to_send);
                         io.to(socket.id).emit("status_msg", {"type": "update", "status": true});
                       }
                    });

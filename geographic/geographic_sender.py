@@ -1,9 +1,6 @@
 import json
-import pdb
-import sys
 from copy import deepcopy
 import traceback
-from recent_development.extract_source import GetSource
 from common.iv_api import InsideViewApi
 from common.mongo_get_store import MongoGetStore
 from helper.country_abbr import nameChanger
@@ -121,7 +118,6 @@ class GeographicSender(object):
                 Count_data = self.count_data_merger(Count_data, ask_data)
                 if Count_data:
                     old_geo_with_latlong, Count_data = self.GetCountryCount(deepcopy(old_geo_with_latlong), Count_data)
-
                 # self.cache_obj.storeTabData("geographic", company_id, old_geo, replica_geo, crawled_timestamp_dict, old_geo.get("source_link", []))
                 self.cache_obj.storeTabData("geographic", company_id, old_geo_with_latlong, replica_geo, crawled_timestamp_dict, old_geo.get("source_link", []))
             else:
@@ -154,7 +150,7 @@ class GeographicSender(object):
                     ppt_geo_data[continent] = map(lambda d: d["code"], country_list)
                 else:
                     ppt_geo_data[continent] = country_list   #source_link
-                
+
             data_for_ppt = {
                 "data" : ppt_geo_data,
                 "company_data": company_dict,
@@ -169,9 +165,6 @@ class GeographicSender(object):
                 "update_flag": update_flag
                 }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-            
-            
-        
 
         bot_data_dict = {"timestamp": data_dict["timestamp"],
                          "company_name" :company_name,
@@ -183,6 +176,21 @@ class GeographicSender(object):
                          "socket_id" : socket_id,
                          "channel" : channel,
                          "query_details": data_dict.get("query_details",{})}
+
+        heatmap_dict = {
+                    "timestamp": data_dict["timestamp"],
+                    "socket_id": data_dict["socket_id"],
+                    "query": data_dict["query"],
+                    "data": old_geo_with_latlong,
+                    "company_id": company_id,
+                    "unique_id":data_dict["socket_id"]+"_"+data_dict["timestamp"],
+                    "tab_name": "geographic",
+                    "crawler_name": "geographic",
+                    "company_data": data_dict["company_data"],
+                    "channel" :channel,
+                    "query_details": data_dict.get("query_details",{})
+
+        }
 
         if old_geo_with_latlong and any(len(val)>0 for k, val in old_geo_with_latlong.iteritems()) and any(data_changed):
             if channel in ["SFB","sfb_online"]:
@@ -207,10 +215,9 @@ class GeographicSender(object):
 
             if "ppt_flag" in data_dict:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
-
+        self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict))
+        print 'data sent to heatmap'
         return json.dumps({})
-    
-
 
     def getCrawledTimestamp(self, geo_dict, crawled_timestamp_dict):
         for source, source_val in geo_dict.items():
@@ -223,7 +230,7 @@ class GeographicSender(object):
                 del geo_dict[k]
         return crawled_timestamp_dict, geo_dict
 
-    
+
     def count_data_merger(self, Count_data, ask_data):
         print "in count_data_merger"
         merged_count = {}
@@ -243,9 +250,9 @@ class GeographicSender(object):
             print "only Craft count found"
             merged_count = Craft_count
         return merged_count
-    
-    
-    
+
+
+
     def GetCountryCount(self, old_geo_with_latlong, Count_data):
         print "in GetCountryCount"
         # bot_with_latlong = {}
@@ -262,7 +269,7 @@ class GeographicSender(object):
                                 eachCountry["name"] = eachCountry["actual_name"] + " (" + str(Count_data[str(eachCountry["code"])]) + ")"
                             eachCountry["count"] = str(Count_data[str(eachCountry["code"])])
                         # bot_with_latlong.setdefault(eachContinent,[]).append(Countries_list)
-            
+
         except Exception as e:
             print e
         return old_geo_with_latlong, {}

@@ -86,7 +86,6 @@ class ShareHolderExtractor(object):
                     if not os.path.exists(html_path):
                         os.mkdir(html_path)
 
-
                     output_name = self.dump_pdf.extract_pdf(input_path, html_path)
 
                     ####calls tech abs, seperate worker, emit

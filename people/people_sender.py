@@ -374,6 +374,37 @@ class PeopleSender(object):
 			print "ERROR in pptCall\n",traceback.format_exc()
 
 
+	def heatMapData(self,data_to_node,unique_id):
+		keys_people = data_to_node["people_data"]["company_data"].keys()
+		final_data=[]
+		for key in keys_people:
+			if key=="people":continue
+			for each in data_to_node["people_data"]["company_data"][key]["children"]:
+					tedd={}
+					tedd["Name"] = each.get("fullName","")
+					tedd["Email"] = each.get("email","")
+					tedd["Title"] = each.get("title","")
+					tedd["LinkedInUrl"] = each.get("linkedInUrl")
+					tedd["Phone_Number"] = each.get("mainPhoneNumber")
+					tedd["Image_url"] = each.get("image_url","")
+					tedd["Description"] = each.get("department","")
+					tedd["Id"] = each.get("id","")
+					final_data.append(tedd)
+
+		data_for_heatmap = {"data":final_data,"unique_id":unique_id,"crawler_name":"key_people",
+						   "company_data":[{"company_name":data_to_node['people_data']['company_name']}]}
+		return data_for_heatmap
+
+
+	def heatMapCall(self,data_for_heatmap):
+		try:
+			if data_for_heatmap:
+				print "\n Call to HeatMap Accumulator...\n"
+				self.gm_client.submit_job("tata_heatmap_accumulator",json.dumps(data_for_heatmap), background= True)
+		except Exception:
+			print "Error in HeatMapCall \n",traceback.format_exc()
+
+
 	def createSourceWiseData(self, db_data):
 		output = {}
 		try:
@@ -522,6 +553,7 @@ class PeopleSender(object):
 						"update_flag" : False
 										 })
 					self.pptCall(data_for_ppt)
+
 			else:
 				for source, val in data_dict[unique_id].iteritems():
 					crawled_timestamp_dict[source] = str(val['crawled_timestamp'])
@@ -581,10 +613,9 @@ class PeopleSender(object):
 										"ppt_found" : ppt_flag,
 										"ppt_flag": ppt_flag_bot,
 										"feedback_flag" : feedback_flag,
-										"update_flag" : is_diff
+										"update_flag" : is_diff,
+										"crawler_name":"key_people"
 								}
-
-			# try:
 
 				company_data = []
 
@@ -600,7 +631,6 @@ class PeopleSender(object):
 					replica = self.createReplica(people_list, source_link)
 					data_to_node['people_data']['replica'] = replica
 					dept_people = self.prepareDeptwiseData(crawled_data, company_name)
-
 					data_to_node = self.createDataForUI(dept_people, data_to_node)
 
 					if "people_data" in data_to_node:
@@ -609,20 +639,15 @@ class PeopleSender(object):
 					if ((call_from == "receiver" and not ppt_flag) or (call_from == "accumulator" and is_diff) or new_company_flag) and acmlr_endmost_call:
 						self.pptCall(data_for_ppt)
 
-
 					if 'people_data' in data_to_node and 'company_data' in data_to_node['people_data'] and 'people' in data_to_node['people_data']['company_data']:
 						if not len(data_to_node['people_data']['company_data'].keys()) == 1:
 							del data_to_node['people_data']['company_data']['people']
 
-
-				# with open("output.json", "w") as f:
-				# 	json.dump(data_to_node, f, indent = 4)
 				redis_data = self.cache_obj.getTabData("people", company_id)
 				if (call_from == "receiver") or (call_from == "accumulator" and is_diff) or not redis_data:
 					print "saving data in redis ..."
 					data_to_node["source_list"] = crawled_data.keys()
 					self.cache_obj.storeTabData("people", company_id, data_to_node, replica, crawled_timestamp_dict)
-
 
 		except Exception:
 			print "ERROR in peopleSender", traceback.format_exc()
@@ -644,9 +669,10 @@ class PeopleSender(object):
 				bot_data_dict["data"] = company_data_bot
 				bot_data_dict["replica_data"] = replica
 				socketIO.emit('platform_tab_data_bot', bot_data_dict)
-
 				print "emitting to bot"
 
+		data_for_heatmap = self.heatMapData(data_to_node,unique_id)
+		self.heatMapCall(data_for_heatmap)
 		return json.dumps({})
 
 	def createDataForUI(self, dept_people, data_to_node):

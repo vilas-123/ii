@@ -113,7 +113,7 @@ $(document).ready(function() {
     var moretext = "show more";
     var lesstext = "show less";
     var flag = false;
-    var productionServer ="";
+    
 
 
     var WindowHeight = $(window).innerHeight();
@@ -240,26 +240,26 @@ $(document).ready(function() {
     });
 
 
-    // $.getJSON("../config.json", function(data){
-    //   productionServer = data.production_server;
-    //   //alert(productionServer);
+    //$.getJSON("../config.json", function(data){
+      // productionServer = data.production_server;
+      //alert(productionServer);
 
-    //   if(productionServer == 1){
-    //     $('title').text("Tata Comm Marketing Insights");
-    //     $('.comp_logo').html('<img src="images/bot/logo.png">');
-    //     $('.beta').show();
-    //     $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
-    //     $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
-    //   }
-    //   else if(productionServer == 0){
-    //     $('title').text("Insights");
-    //     $('.comp_logo').html('Insights');
-    //     $('.beta').hide();
-    //     $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon0.png)  center 2px no-repeat');
-    //     $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');
-    //   }
+      if(productionServer == 1){
+        $('title').text("Tata Communication Marketing Insights");
+        $('.comp_logo').html('<img src="images/bot/logo.png">');
+        $('.beta').show();
+        $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
+        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
+      }
+      else if(productionServer == 0){
+        $('title').text("Insights");
+        $('.comp_logo').html('Insights');
+        $('.beta').hide();
+        $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon0.png)  center 2px no-repeat');
+        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');
+      }
 
-    // });
+    //});
  //bot city radio buttons
                 $(document).on('change','.radio-option', function(){
                   var flag = false;
@@ -633,7 +633,43 @@ $(document).on('click','.like-btn1 a',function(e){
                 var  list = ["company_overview","swot", "ict", "financial_overview", "strategy", "key_people", "recent_development", "geographical_presence"];
                 // this is used for new feedback changes
                 if (list.indexOf(sec_con) !== -1) {
-                      if (type) {
+
+
+                  if(sec_con == 'recent_development'){
+                        console.log("inside recent development");
+                        var newData = {};
+                        newData["downvote"]= 0;
+                        newData["id"]=key;
+                        newData["net_result"]='';
+                        if(choice !="0"){
+                            newData["sentiment"] = choice;
+                          }else{
+                            newData["sentiment"] = -1;
+                          }
+                        newData["source_link"]='';
+                        newData["source_name"]='';
+                        newData["tab_name"]='recent_development';
+                        newData["upvote"]= 0;
+
+                        var dataToSend = {};
+                          dataToSend["company_name"] = company;
+                          dataToSend["company_id"] = companyId;
+                          dataToSend["feedback_text"] = feedback_val;
+                          dataToSend["recent_development"] = {"data":newData};
+                          dataToSend["source"] = source;
+                          dataToSend["key_points"] = key_points;
+                          //dataToSend["news_id"] = key;
+
+                          // if(choice !="0"){
+                          //   dataToSend["sentiment"] = choice;
+                          // }else{
+                          //   dataToSend["sentiment"] = -1;
+                          // }
+
+                          data["data"] = dataToSend;
+                          // console.log("dataToSend", dataToSend);
+                      }else{
+                        if (type) {
                           key = type + "_" + key
                       }
                       var get_data = getData(sec_con, key);
@@ -650,6 +686,10 @@ $(document).on('click','.like-btn1 a',function(e){
                       } else {
 
                       }
+                      
+                      }
+
+                      
 
                       if (checkObject(data)) {
                         var tm_stamp =  localStorage.getItem("init_time");

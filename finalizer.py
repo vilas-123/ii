@@ -551,9 +551,12 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
+            self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
+        
         if found_flag and ppt_link:
             socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_link, sId = data_to_send["socket_id"]))
             print "ppt :: ", ppt_link
+
         print json.dumps(comp_data, indent = 4)
 
 

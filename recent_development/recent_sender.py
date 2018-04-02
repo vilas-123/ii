@@ -245,10 +245,10 @@ class Helper(object):
             acmlr_endmost_call = instant.get('endmost', True)
             bypass_crawler = instant.get('bypass_crawler', False)
             skip_newsletter_call = instant.get('skip_newsletter_call', False)
-    
+
             if "bypass_crawler" not in instant:
                 update_flag = self.data_analyzer_obj.recentDevAnalyzer(diary.get("stored_data",{}), diary["recent_data"], "recent_development")
-    
+
             bot_data_dict = {"timestamp" : instant["timestamp"],
                 "socket_id": instant["socket_id"],
                 "query": instant["query"],
@@ -260,6 +260,21 @@ class Helper(object):
                 "company_dict": instant["company_data"],
                 "channel": channel,
                 "query_details": instant.get("query_details",{})}
+
+            heatmap_dict = {"timestamp" : instant["timestamp"],
+                "socket_id": instant["socket_id"],
+                "unique_id":instant["socket_id"]+"_"+instant["timestamp"],
+                "query": instant["query"],
+                "company_name": diary["company_name"],
+                "data": {"news":diary["replica_json"],"intent_data" :diary["intent_data"]},
+                "replica_data": diary["replica_json"],
+                "company_id": diary["company_id"],
+                "tab_name": "recent_development",
+                "company_data": instant["company_data"],
+                "channel": channel,
+                "crawler_name":"recent_development",
+                "query_details": instant.get("query_details",{})}
+
             if ("bypass_crawler" in instant and instant["bypass_crawler"]):
                 update_flag = True
             if (not ppt_found_flag and not "ppt_flag" in instant) and acmlr_endmost_call:
@@ -304,8 +319,8 @@ class Helper(object):
             elif update_flag:
                 if "ppt_flag" in instant:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                    print "\n\n\n---------SOCKET CALL----------","BOT"
-
+            self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict))
+            print 'data sent to heatmap'
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()
 
@@ -431,7 +446,7 @@ class RecentDevSender(Helper):
                 self.sfbMerchant(instant, diary)
         except Exception:
             print traceback.format_exc()
-            
+
         return ""
 
 

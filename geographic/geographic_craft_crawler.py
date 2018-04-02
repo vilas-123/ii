@@ -73,10 +73,14 @@ class CraftLocation(object):
         return session
 
     def get_search_json(self, session, query):
-        session.headers.update(self.headers)
-        req = session.get(query)
-        print req.status_code
-        info_dict = req.json()
+        try:
+            info_dict = {}
+            session.headers.update(self.headers)
+            req = session.get(query)
+            print req.status_code
+            info_dict = req.json()
+        except Exception as e:
+            print e
         return info_dict
 
     def fetchCompanyLocations(self, session, craft_id):
@@ -350,7 +354,8 @@ class CraftLocation(object):
         company_slug_link = company_store['company_data_list'][0]["site_link"].get('craft', "")
         # print company_store
         # print company_store['company_data_list'][0]["craft_id"], company_store.get('company_data_list', [{}])[0].get("craft_id", "")
-        final_result_dict = {}
+        # import pdb; pdb.set_trace()
+        final_result_dict = {"data":{}}
         if company_store['company_data_list']:
             if company_store['company_data_list'][0]["craft_id"]:
                 final_response = self.fetchCompanyLocations(session, company_store['company_data_list'][0]["craft_id"])
@@ -364,12 +369,7 @@ class CraftLocation(object):
                 final_result_dict.update({"unique_id":unique_id, "country_list":country_list, "crawler_name":"craft", "crawler_type":"geographic", "fresh_data": True})
                 final_result_dict.update({"data":{"country_list":country_list, "source_link":["https://craft.co/" + company_slug_link], "location_info":final_response}})
                 # print json.dumps(final_result_dict)
-                self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(final_result_dict), background= True)
-            else:
-                print "unable to find any data on Craft.co"
-        else:
-            print "unable to find any data on Craft.co"
-
+        self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(final_result_dict), background= True)
         return json.dumps({})
 
     def run2(self, comapny):

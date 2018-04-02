@@ -7,20 +7,23 @@ import re
 from bs4 import BeautifulSoup
 from common.get_proxy import GetProxyClass
 import time
+from recent_development.get_snippet import SnippetModification
 
 class GetSource(object):
     def __init__(self):
         self.remove_words = many_stop_words.get_stop_words()
         self.proxy_dict = GetProxyClass().getProxy()
-    
+        self.snippet_obj = SnippetModification()
+
     def yahoo(self, query):
-        # print query
+        print query,"yahoo called"
         url = "http://search.yahoo.com/search?p=%s"
         # query = "In April, the company introduced six new services to its Retail Cloud offering.', 'oracle corporation"
         resp = requests.get(url % query, proxies = self.proxy_dict)
         with open('b.html', 'w') as fr:
             fr.write(resp.content)
         soup = BeautifulSoup(resp.content, 'lxml')
+        # import pdb; pdb.set_trace()
         t = soup.find_all('h3', {'class': 'title'})
         source_dict = {}
         for i in t:
@@ -29,12 +32,13 @@ class GetSource(object):
                     source_dict[i.find('a')['href']] = i.text
         # print json.dumps(source_dict, indent = 4)
         return source_dict
-                  
+
     def getSource(self, kable_source, json_data, company_name,summary_link):
-        new_dict = {}        
+        new_dict = {}
         start_time = time.time()
         print "kable_source", kable_source
         # temp_dict = {}
+        # import pdb; pdb.set_trace()
         try:
             for kyear, news_list in json_data.items():
                 temp_list = []
@@ -43,7 +47,7 @@ class GetSource(object):
                         if "@#@net_result" not in news:
                             print "crawling for news", news
                             temp_dict = {}
-                            flag = False 
+                            flag = False
                             # temp_list = []
                             original_news = news
                             news = re.sub(r'[^a-z0-9 ]', ' ', news.lower())
@@ -53,31 +57,31 @@ class GetSource(object):
                             search_results = self.yahoo(to_check)
                             for result in search_results:
                                 if (bool(re.search(r'marketrealist', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'news', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'finance', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'tech', result))):
-                                    temp_list.append(original_news + ' Source : ' + result + '')
+                                    temp_list.append(self.snippet_obj.changeKeys({"heading":original_news, "link": result}, "kable", time.time()))
                                     flag = True
                                     break
                                 elif self.checkNews(news, search_results[result], result):
                                     temp_dict[result] = self.checkNews(news, search_results[result], result)
-                            
+    
                             if temp_dict and not temp_list:
                                 # print news
                                 if len(temp_dict) == 1:
-                                    temp_list.append(original_news + ' Source : ' + "".join(temp_dict.keys()[0]) )
+                                    temp_list.append(self.snippet_obj.changeKeys({"heading":original_news, "link": "".join(temp_dict.keys()[0])}, "kable", time.time()))
                                     flag = True
                                 elif not temp_list and len(temp_dict) > 1:
                                     flag = False
                                     for key in temp_dict:
                                         if bool(re.search(r'yahoo', key)) and bool(re.search(r'news', key)) or bool(re.search(r'yahoo', key)) and bool(re.search(r'finance', key)) or bool(re.search(r'yahoo', key)) and bool(re.search(r'tech', key)):
-                                            temp_list.append(original_news + ' Source : ' + key + '')
+                                            temp_list.append(self.snippet_obj.changeKeys({"heading":original_news, "link" :key}, "kable", time.time()))
                                             flag = True
                                             break
                                     if not temp_list:
                                         max_key = max(temp_dict.values())
                                         keys = [key for key in temp_dict if temp_dict[key] == max_key]
-                                        temp_list.append(original_news + ' Source : ' + keys[0] + '')
+                                        temp_list.append(self.snippet_obj.changeKeys({"heading":original_news, "link":keys[0]}, "kable", time.time()))
                                         flag = True
                             elif not flag:
-                                temp_list.append(original_news + ' Source : '+ kable_source)
+                                temp_list.append(self.snippet_obj.changeKeys({"heading":original_news, "link":kable_source}, "kable", time.time()))
                         else:
                             temp_list.append(news)
                     except Exception as e:
@@ -94,15 +98,78 @@ class GetSource(object):
             print "Error in get source ", e
         return new_dict
     
+    def yahooRDeve(self,query):
+        source_dict = {}
+        url = "http://search.yahoo.com/search?p=%s"
+        resp = requests.get(url % query)
+        soup = BeautifulSoup(resp.content, 'lxml')
+        titles = soup.find_all('h3', {'class': 'title'})
+        snippets = soup.find_all('div', {'class': re.compile('.*compText*')})
+        
+        for title,snippet in zip(titles,snippets):
+            if title.text and title.find('a') and title.find('a')['href']:
+                if title.find('a')['href'] not in source_dict:
+                    source_dict[title.find('a')['href']] = {"heading":title.text, "snippet":snippet.text}
+        # print json.dumps(source_dict, indent = 4)
+        return source_dict
+
+    def getSourceRDeve(self, kable_source, json_data, company_name,summary_link):
+        start_time = time.time()
+        print "kable_source", kable_source
+        try:
+            for new_dict in json_data:
+                news = new_dict["Description"]
+                try:
+                    temp_dict = {}
+                    flag = False
+                    original_news = news
+                    news = re.sub(r'[^a-z0-9 ]', ' ', news.lower())
+                    news = re.sub(r'%\d[A-Za-z]|%\d', ' ', news)
+                    news = re.sub(r'\s+', ' ',news)
+                    to_check = news + ' ' + company_name
+                    search_results = self.yahooRDeve(to_check)
+                    for result,value in search_results.items():
+                        snippet = value["snippet"]
+                        if (bool(re.search(r'marketrealist', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'news', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'finance', result))) or (bool(re.search(r'yahoo', result)) and bool(re.search(r'tech', result))):
+                            new_dict.update(self.snippet_obj.changeKeys({"heading":original_news, "link": result,"snippet":snippet}, "kable", start_time))
+                            flag = True
+                            break
+                        elif self.checkNewsRDeve(news, value, result):
+                            if bool(re.search(r'yahoo', result)) and bool(re.search(r'news', result)) or bool(re.search(r'yahoo', result)) and bool(re.search(r'finance', result)) or bool(re.search(r'yahoo', result)) and bool(re.search(r'tech', result)):
+                                    new_dict.update(self.snippet_obj.changeKeys({"heading":original_news, "link" :result,"snippet":snippet}, "kable", start_time))
+                                    flag = True
+                                    break
+                            else:
+                                temp_dict[result] = self.checkNewsRDeve(news, value, result)  
+                    
+                    else:
+                        if temp_dict:
+                                max_key = max(temp_dict.values())
+                                keys = [key for key in temp_dict if temp_dict[key] == max_key]
+                                new_dict.update(self.snippet_obj.changeKeys({"heading":original_news, "link":keys[0],"snippet":temp_dict[keys[0]]["snippet"]}, "kable", start_time))
+                        else:
+                            new_dict.update(self.snippet_obj.changeKeys({"heading":original_news, "link":kable_source,"snippet":""}, "kable", start_time))
+
+
+                except Exception as e:
+                    print "Exception In Get Kable Source", e
+                    continue
+            print "\n"
+            # print json.dumps(json_data, indent = 4)
+        except Exception as e:
+            print "Error in get source ", e
+        return json_data
+
+
     def clean(self, val):
         val = re.sub(r'[^a-z0-9 ]', ' ', val.lower())
         val = re.sub(r'%\d[A-Za-z]|%\d', ' ', val)
         val = re.sub(r'\s+', ' ',val)
         val = [x for x in val.split() if x not in self.remove_words]
         return val
-    
+
     def checkNews(self, news, data, link):
-        to_send = ''
+        to_send = ""
         # print link
         check_news = self.clean(news)
         check_data = self.clean(data)
@@ -116,6 +183,24 @@ class GetSource(object):
             total = len(list(set(check_news) & set(link_details)))
             if total >= 3:
                 to_send = str(total)
+        return to_send
+    
+    def checkNewsRDeve(self, news, data, link):
+        to_send = {"snippet":data["snippet"],
+                   "heading":""}
+        # print link
+        check_news = self.clean(news)
+        check_data = self.clean(data["heading"])
+        total_match = len(list(set(check_news) & set(check_data)))
+        # print check_news
+        # print check_data
+        if total_match >= 3:
+            link_details = re.search(r'.*\/(.*)$', link)
+            link_details = self.clean(link_details.groups()[0])
+            # print link_details
+            total = len(list(set(check_news) & set(link_details)))
+            if total >= 3:
+                to_send["heading"] = str(total)
         return to_send
 
 if __name__ == '__main__':

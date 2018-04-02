@@ -158,6 +158,20 @@ class OverviewSender(object):
                     "company_dict": company_dict,
                     "channel" :data_dict["channel"],
                     "query_details": data_dict.get("query_details",{})}
+        data_dict["company_data"][0]["company_name"] = company_name
+
+        heatmap_dict = {"timestamp": data_dict["timestamp"],
+                    "socket_id": data_dict["socket_id"],
+                    "query": data_dict["query"],
+                    "data": old_overview_json,
+                    "company_id": company_id,
+                    "unique_id":data_dict["socket_id"]+"_"+data_dict["timestamp"],
+                    "tab_name": "overview",
+                    "crawler_name": "overview",
+                    "company_data": data_dict["company_data"],
+                    "channel" :data_dict["channel"],
+                    "query_details": data_dict.get("query_details",{})
+        }
 
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())) :
             if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
@@ -191,7 +205,8 @@ class OverviewSender(object):
                 if "person_ppt_call" in data_dict:
                     bot_data_dict["person_ppt_call"] = True
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
-
+        self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict))
+        print 'data sent to heatmap'
         return json.dumps({})
 
     def getCrawledTimestamp(self, overview_dict, crawled_timestamp_dict):

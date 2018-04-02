@@ -78,23 +78,26 @@ class CompanyData(object):
         def searchResult(self, result_dict, company_name):
             output = []
             for each in result_dict:
-                details = deepcopy(self.empty_comp_dict)
-                ticker_names = filter(lambda x:x.isupper(),re.findall(r"\((.+?)\)",each["company_name"]))
-                without_bracket_name = re.sub(r'\s+',' ',re.sub(r'\(.+?\)',' ',each["company_name"].lower()))
-                splitted_name = without_bracket_name.split("-")
-                if len(splitted_name)>1 and splitted_name[-1].strip().lower() in self.country_names:
-                    details["country"] = splitted_name[-1].strip().lower()
-                    details["stripped_country"] = nameChanger(details["country"])
-                    without_bracket_name = splitted_name[0].strip().lower()
-                details["company_name"] = without_bracket_name.strip().lower()
-                details["stripped_name"] = self.cln_obj.synonymsMatch(each["company_name"], True)
-                details["search_term"] = company_name
-                details["ticker"] = ", ".join(ticker_names).strip().lower()
-                corporate_link = each["site_link"]
-                response = requests.get(corporate_link, proxies=self.proxy_dict, timeout=5)
-                if "status_code" in dir(response) and response.status_code == 200:
-                    details["site_link"]["corporate"] = corporate_link
-                    output.append(details)
+                try:
+                    details = deepcopy(self.empty_comp_dict)
+                    ticker_names = filter(lambda x:x.isupper(),re.findall(r"\((.+?)\)",each["company_name"]))
+                    without_bracket_name = re.sub(r'\s+',' ',re.sub(r'\(.+?\)',' ',each["company_name"].lower()))
+                    splitted_name = without_bracket_name.split("-")
+                    if len(splitted_name)>1 and splitted_name[-1].strip().lower() in self.country_names:
+                        details["country"] = splitted_name[-1].strip().lower()
+                        details["stripped_country"] = nameChanger(details["country"])
+                        without_bracket_name = splitted_name[0].strip().lower()
+                    details["company_name"] = without_bracket_name.strip().lower()
+                    details["stripped_name"] = self.cln_obj.synonymsMatch(each["company_name"], True)
+                    details["search_term"] = company_name
+                    details["ticker"] = ", ".join(ticker_names).strip().lower()
+                    corporate_link = each["site_link"]
+                    response = requests.get(corporate_link, proxies=self.proxy_dict, timeout=5)
+                    if "status_code" in dir(response) and response.status_code == 200:
+                        details["site_link"]["corporate"] = corporate_link
+                        output.append(details)
+                except Exception as e:
+                    print "Error in searchResult",e
             return output
 
 if __name__ == '__main__':

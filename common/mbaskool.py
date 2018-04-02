@@ -56,14 +56,17 @@ class MbaSkoolData(object):
 
     def searchResult(self, result_dict, company_name):
         output = []
-        matched_company = result_dict["company_name"]
-        details = deepcopy(self.empty_comp_dict)
-        details["company_name"] = matched_company.lower()
-        details["stripped_name"] = self.cln_obj.synonymsMatch(matched_company, True)
-        details["search_term"] = company_name
-        mbaskool_link = result_dict["site_link"]
-        if mbaskool_link: details["site_link"]["mbaskool"] = mbaskool_link
-        output.append(details)
+        try:
+            matched_company = result_dict["company_name"]
+            details = deepcopy(self.empty_comp_dict)
+            details["company_name"] = matched_company.lower()
+            details["stripped_name"] = self.cln_obj.synonymsMatch(matched_company, True)
+            details["search_term"] = company_name
+            mbaskool_link = result_dict["site_link"]
+            if mbaskool_link: details["site_link"]["mbaskool"] = mbaskool_link
+            output.append(details)
+        except Exception as e:
+            print "Error in searchResult", e
         return output
 
 if __name__ == "__main__":

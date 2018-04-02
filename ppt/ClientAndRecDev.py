@@ -183,7 +183,8 @@ class CrAndRdPpt(object):
                     result.update({category : category_data})
         except Exception:
             print "Error", traceback.format_exc()            
-        # print json.dumps(result,indent=4)        
+        # print json.dumps(result,indent=4)
+        result = {k:list(set([y.lower() for y in l])) for k,l in result.iteritems()}
         return result     
    
     def recentDev(self,redevdata, data_link, ppt_name,company_name,slide_append_flag):        

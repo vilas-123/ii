@@ -471,7 +471,7 @@ class HtmlCreater(object):
               									<td align="left" valign="middle">
               										<div class="contentEditableContainer contentImageEditable">
               											<div class="contentEditable">
-              												<img alt="Company logo" data-default="placeholder" data-max-width="300" height="140" src="'''+tata_logo+'''" width="201" />
+              												<img alt="Company logo" data-default="placeholder" data-max-width="300" src="'''+tata_logo+'''"  />
               											</div>
               										</div>
               									</td>

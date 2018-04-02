@@ -25,17 +25,23 @@ class SetDefaultCompany(object):
     def setDefaultCompany(self, user_query, company_names, redis_data):
         user_id = redis_data.get("query_details",{}).get("user_id",0)
         all_options = redis_data["searched_company"]
-        best_company_match = self.getBestCompanyMatch(all_options, user_query)
+        sfdc_priority_companies = filter(lambda x:x['site_link'].get("sfdc"),all_options)
         matched_comp_id = self.getCompanySuggestions(company_names, user_id)
-        matched_comp = []
-        if matched_comp_id:
-            matched_comp = [ comp for comp in all_options if comp["id"] == matched_comp_id]
+        matched_comp = [comp for comp in all_options if comp["id"] == matched_comp_id] if matched_comp_id else []
+        if not matched_comp:
+            best_company_match = self.getBestCompanyMatch(sfdc_priority_companies, user_query)
+            if not best_company_match:
+                best_company_match = self.getBestCompanyMatch(all_options, user_query)
         if matched_comp:
             redis_data["company_dict"] = matched_comp[:1]
             redis_data["company_name"] = matched_comp[0]["company_name"]
         elif best_company_match:
             redis_data["company_dict"] = best_company_match
             redis_data["company_name"] = best_company_match[0]["company_name"]
+            self.saveCompanySuggestions(company_names, redis_data["company_dict"][0], user_id)
+        elif sfdc_priority_companies:
+            redis_data["company_dict"] = sfdc_priority_companies[:1]
+            redis_data["company_name"] = sfdc_priority_companies[0]["company_name"]
             self.saveCompanySuggestions(company_names, redis_data["company_dict"][0], user_id)
         else:
             redis_data["company_dict"] = all_options[:1]
@@ -69,7 +75,6 @@ class SetDefaultCompany(object):
 
 
     def getBestCompanyMatch(self, all_options, user_query):
-        matched_company = []
         matched_company = self.matchedCompanyByGrams(all_options, user_query,3)
         if not matched_company:
             matched_company = self.matchedCompanyByGrams(all_options, user_query,2)

@@ -1,8 +1,6 @@
 from bs4 import BeautifulSoup
 from nltk import word_tokenize
 import datetime , time
-import urllib
-import wget
 import requests
 import re
 import json

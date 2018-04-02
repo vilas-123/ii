@@ -70,6 +70,8 @@ class BotFeedback(object):
 
             if tab_name in self.caller:
                 prototype_dict = self.caller[tab_name](replica, prototype_dict, key_name)
+            if tab_name in ["recent_development"]:
+                prototype_dict["id"] = key_name
 
             print "before", json.dumps(prototype_dict , indent = 4)
 

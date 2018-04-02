@@ -346,13 +346,15 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in storePeopleData: ", traceback.format_exc()
 
-    def storeCompanyList(self, company_name, company_list):
+    def storeCompanyList(self, company_name, company_list, json_data):
         print "in mongo_get_store.storeCompanyList"
+        timestamp = str(int(time.time()))
+        source_list = json_data.get("search_resources",{}).keys()
         # print "company_list",company_list, company_name
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
             if not collection.find({"company_name": company_name}).count():
-                collection.insert_one({ "company_name" : company_name, "company_data_list" : company_list, "sorted": True })
+                collection.insert_one({ "company_name" : company_name, "company_data_list" : company_list, "timestamp":timestamp, "source_list": source_list})
             else: print "Search Data is already avaliable for: ", company_name
         except:
             print "\t\t Exception in storeComapnyList: ", traceback.format_exc()
@@ -364,13 +366,13 @@ class MongoGetStore(object):
             records = collection.find({"company_name": company_name})
             for record in records:
                 search_list = record["company_data_list"]
-                if "sorted" not in record:
-                    search_list = self.getDistinctResults(search_list, company_name)
-                    search_list = self.getSortedResults(search_list)
-                    record["company_data_list"] = search_list
-                    record["sorted"] = True
-                    collection.update({"_id":record["_id"]}, record)
-                    print "Sorted data and updated it in Mongo"
+                # if "sorted" not in record:
+                #     search_list = self.getDistinctResults(search_list, company_name)
+                #     search_list = self.getSortedResults(search_list)
+                #     record["company_data_list"] = search_list
+                #     record["sorted"] = True
+                #     collection.update({"_id":record["_id"]}, record)
+                #     print "Sorted data and updated it in Mongo"
                 print "Data retreived for ", company_name , "from mongo."
                 break
         except:
@@ -498,7 +500,6 @@ class MongoGetStore(object):
         source_collection = self.source_db["tata_newsletter_panel"]
         mongo_data = {"recipient_id":[],"company_news":[]}
 
-
         if "operation" in search_by and search_by["operation"] in ["preview_newsletter"]:
 
             try:
@@ -507,7 +508,7 @@ class MongoGetStore(object):
                             {"$project" : { "company_news": { "$filter" : {
                                                 "input": "$company_news",
                                                 "as": "cnews",
-                                                "cond": { "$setIsSubset": [["$$cnews.news_id"], "$selected_news"]}}}
+                                                "cond": { "$and": [{ "$setIsSubset" : [["$$cnews.news_id"], "$selected_news"]},{"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]}]}}}
                                             ,"_id" : 0,"recipient_id" : 1}
                             }
                             ]))
@@ -525,7 +526,7 @@ class MongoGetStore(object):
                             {"$project" : { "company_news": { "$filter" : {
                                                 "input": "$company_news",
                                                 "as": "cnews",
-                                                "cond": { "$eq": ["$$cnews.category", search_by["category"]]}}}
+                                                "cond": { "$and": [{ "$eq": ["$$cnews.category", search_by["category"]]},{"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]}]}}}
                                             ,"_id" : 0,"recipient_id" : 1}
                             }
                             ]))
@@ -533,17 +534,22 @@ class MongoGetStore(object):
                 if resp : mongo_data.update(resp[0])
 
             except Exception:
-                print "\t\t Exception in getNewsletterPanel part 1: ", traceback.format_exc()
+                print "\t\t Exception in getNewsletterPanel part 2: ", traceback.format_exc()
 
         else:
             try:
                  resp = list(source_collection.aggregate([
-                        {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
-                        {"$project" : { "company_news": "$company_news","_id" : 0,"recipient_id" : 1}
-                        }]))
+                            {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
+                            {"$project" : { "company_news": { "$filter" : {
+                                                "input": "$company_news",
+                                                "as": "cnews",
+                                                "cond":{"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]}}}
+                                            ,"_id" : 0,"recipient_id" : 1}
+                            }
+                            ]))
                  if resp : mongo_data.update(resp[0])
             except:
-                print "\t\t Exception in getNewsletterPanel part 2 :", traceback.format_exc()
+                print "\t\t Exception in getNewsletterPanel part 3 :", traceback.format_exc()
         return mongo_data
 
 
@@ -552,7 +558,7 @@ class MongoGetStore(object):
         company_news = event_data['company_news']
         news_ids = event_data['news_ids']
         existing_newsids = self.source_db["tata_newsletter_panel"].find({'newsletter_id': newsletter_id}).distinct('company_news.news_id')
-        to_replace_news = filter(lambda ids: ids not in existing_newsids,news_ids)
+        to_replace_news = filter(lambda ids: ids in existing_newsids,news_ids)
         if to_replace_news:
             self.source_db["tata_newsletter_panel"].update(
                     {'newsletter_id': newsletter_id},
@@ -568,7 +574,9 @@ class MongoGetStore(object):
         news_ids = event_data['news_ids']
         self.source_db["tata_newsletter_panel"].update(
                 {'newsletter_id': newsletter_id},
-                {'$addToSet': {'selected_news': {'$each': news_ids}}}
+                # {'$addToSet': {'selected_news': {'$each': news_ids}}}
+                {'$set': {'selected_news':  news_ids}}
+
         )
 
     def removeActionNewsletter(self, event_data):

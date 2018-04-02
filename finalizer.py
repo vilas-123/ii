@@ -130,13 +130,13 @@ class Finalizer(object):
                             if not current_result:
                                 print "No search result found from structures sources. Generating default company dict..."
                                 try:
-                                    original_query = json_data["query"]
-                                    current_result = self.setDefaultCompanyDict(current_result, original_query, company_name)
+                                    # original_query = json_data["query"]
+                                    current_result = self.generateDefaultCompDict(current_result, company_name)
                                     print "default company dict\n", current_result
                                 except Exception as err1:
                                     print "Exception in defaultcomapny maker", err1
                             current_result = self.mongo_obj.getSortedResults(current_result)
-                            self.mongo_obj.storeCompanyList(company_name, current_result)
+                            self.mongo_obj.storeCompanyList(company_name, current_result, json_data)
                             results.extend(current_result)
                     results.extend(json_data['intermediate_results'])
                     if len(company_name_list)>1:
@@ -350,10 +350,6 @@ class Finalizer(object):
             if not kable_iv[each]["ticker"]:
                 kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each]["stripped_name"])
         print "leaving searchResults"
-        # if not kable_iv:
-        #     print "No search result found from structures sources. Generating default company dict..."
-        #     kable_iv  = self.setDefaultCompanyDict(kable_iv, original_query, query)
-        #     print "default company dict\n", kable_iv
         return kable_iv
 
     def searchCompany(self, company_name):
@@ -372,7 +368,7 @@ class Finalizer(object):
                 print "Re-attempt in Pivotal Request :: "
         return search_data
 
-    def setDefaultCompanyDict(self, kable_iv, query, company_name):
+    def generateDefaultCompDict(self, kable_iv, company_name):
         try:
             stripped_name = ""
             ticker = ""
@@ -387,10 +383,10 @@ class Finalizer(object):
             company_dict["company_name"] = company_name
             company_dict["stripped_name"] = stripped_name
             company_dict["ticker"] = ticker
-            company_dict["search_term"] = query
+            company_dict["search_term"] = company_name
             kable_iv.append(company_dict)
         except Exception as e:
-            print "Exception in setDefaultCompanyDict", e, traceback.format_exc()
+            print "Exception in generateDefaultCompDict", e, traceback.format_exc()
         return kable_iv
 
     def tickerFinder(self, valz):

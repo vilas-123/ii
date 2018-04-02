@@ -1760,3 +1760,105 @@ def joinStrList(str_list):
             plain_str = " and ".join(str_list)
     plain_str = plain_str.replace("_"," ")
     return plain_str.strip()
+
+def heatmap_industry_function(data):
+    response = "Sorry, we can't find the industry to which company belongs."
+    if data : response ="Company is associated with " + data.title()
+    return response
+
+def heatmap_icp_products_function(data,query,all_icp_products):
+    response = ''
+    matched_key = []        
+    if len(data) > 0:
+        for x in all_icp_products:
+            tmp = re.compile(r'\b'+x+r'\b').findall(query)
+            if tmp : matched_key.extend(tmp)
+        
+        if matched_key:
+            positive_result  = list(set(matched_key).intersection(set([x.lower() for x in data])))
+            negative_result = [i for i in matched_key if i not in positive_result]
+            if positive_result :
+                if len(positive_result) >1 : response_midword = " are"
+                else : response_midword = " is"
+                response = (', ').join(positive_result).upper()+response_midword +" products of company. "
+            if negative_result :
+                if response:response = response + 'While '
+                if len(negative_result) >1 : response_midword = " are not"
+                else : response_midword = " is not"
+                response = response + (', ').join(negative_result).upper()+response_midword +" products of company. "        
+        else :
+            if len(data) == 1 : response = data[0] +" is the only products right now."
+            if len(data) > 1  : response = ', '.join(data).title() + " are products of company."
+    else : response = "Currently there are no products for company."   
+    return response
+
+def heatmap_revenue_dist_function(data,query,revenue_keys):
+    response = ''
+    mapped_result = {}
+    revenue_keys = revenue_keys.keys()
+    matched_key = []
+    for x in revenue_keys:
+        tmp = re.compile(r'\b'+x+r'\b').findall(query)
+        if tmp : matched_key.extend(tmp)
+        
+    if not matched_key: matched_key = revenue_keys
+    for each in matched_key:
+        key = revenue_keys.get(each,'')
+        if key :
+            response = response +'\n<br>'+key+' : '+ str(data.get(key,0))
+            mapped_result.update({key : data.get(key,0)})
+    
+    if response:        
+        if len(mapped_result)  == 1: response = 'Your company revenue details for '+ response.lstrip('\n').replace(':', 'is')
+        else : response = 'Revenue details for your company are :'+ response
+    else : response = "Sorry we didn't found any revenue information for company"
+    return response
+
+def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
+    response=""
+    nltk_stopwords = stopwords.words("english")
+    lemmatizer = WordNetLemmatizer()
+    all_icp_products = ["gsip","izo","wan","ucaas","ghcc","hosting","mss","move","mmx","ethernet","gvpn","internet"]
+    replace_with = {
+        " icp ":all_icp_products+["ideal customer profile"],
+        " network services revenue ":["network"],
+        " data center services ":["data center"],
+        " mobility & iot ":["mobility","iot","mobility and iot","iot and mobility","iot & mobility"]
+    }
+    revenue_keys = {
+        "total revenue":"Total Revenue",
+        "media":"Media",
+        "network services":"Network Services",
+        "mss":"MSS",
+        "data center services":"Data Center Services",
+        "ucc":"UCC",
+        "mobility & iot":"Mobility & IoT"
+    }
+    mapping_data = {
+        "industry": ["industry","trade","buisness","manufactory"], 
+        "icp_products": ["icp","product","item","goods","thing","element","merchandise"], 
+        "revenue_dist": ["gross","fund","revenue","earnings","gain","receipts","intrest","pay","return","yeild","net","reward","income","credit","earnings"]
+    }
+    for key,value in mapping_data.items():
+        mapping_data[key] = [lemmatizer.lemmatize(i.lower()) for i in value if i.lower() not in stopwords]        
+    mapping_data["revenue_dist"].extend(revenue_keys.keys())
+    
+    query = str(query).encode("utf-8")
+    query = query.translate(None, string.punctuation).lower().strip()
+    original_query = query
+    if data and original_query:
+        for key,values in replace_with.items():
+            for word in values : query = re.sub(r'\b'+word+r'\b', key, query)
+        query_list = [i for i in query.lower().split() if i not in nltk_stopwords]
+        query_stemmed_synonyms = [lemmatizer.lemmatize(i) for i in query_list]        
+        if query_stemmed_synonyms:
+            for key,element_list in mapping_data.items():
+                if any(x in element_list for x in query_stemmed_synonyms):
+                    if key in data.keys():
+                        if key == 'industry'     : response = heatmap_industry_function(data.get(key))
+                        if key == 'icp_products' : response = heatmap_icp_products_function(data.get(key),original_query,all_icp_products)
+                        if key == 'revenue_dist' : response = heatmap_revenue_dist_function(data.get(key),query,revenue_keys)
+                    break
+        print original_query
+        print response           
+    return response

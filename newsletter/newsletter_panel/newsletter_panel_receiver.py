@@ -2,6 +2,7 @@ import json
 import time
 import redis
 import pickle
+import datetime
 
 import gearman
 from socketIO_client import SocketIO
@@ -55,11 +56,17 @@ class Helper(object):
         if "category" in instant and instant["category"]:
             response["news_data"] = mongo_data["company_news"]
             response["count"] = len(mongo_data["company_news"])
+            if response["news_data"]:
+                offset = instant.get('offset',0)
+                limit = instant.get('limit',10)
+                response['news_data'] = response['news_data'][offset:offset+limit]
         else:
             response["category_list"] = []
             map(lambda x : response["category_list"].append(x["category"]) if x["category"] not in response["category_list"] else [], mongo_data["company_news"])
             response["news_data"] = filter(lambda x: x["category"] == response["category_list"][0],mongo_data["company_news"]) if response["category_list"] else []
             response["count"] = len(response["news_data"])
+            
+        
             
         socketIO.emit('send_newslist', response)    
         #####send response to node
@@ -93,7 +100,6 @@ class NewsletterPanel(Helper):
         for comp_id,comp_dict in company_details.items():
             i += 0.01
             timestamp = time.time() + i
-            print timestamp
             data_to_send = {
                 "threads" : num_comps,"company_data" : [comp_dict],"socket_id" : instant["socket_id"],
                 "req_obj_kable" : pickle.dumps(self.req_obj_kable),"req_obj_iv" : pickle.dumps(self.req_obj_iv),
@@ -110,7 +116,6 @@ class NewsletterPanel(Helper):
 
     
     def createPreview(self,instant):
-        
         try:
             set_by = {
             "newsletter_id" : instant["newsletter_id"],
@@ -146,10 +151,13 @@ class NewsletterPanel(Helper):
         if instant["operation"] in ["add_edit_news"] and instant.get("company_news",[]) and not instant.get("news_ids",[]):
             count = 0
             for index,c_news in enumerate(instant["company_news"]):
-                count += 1
-                gen_id = "analyst_"+str(time.time())+"_"+str(count)
-                instant.setdefault("news_ids",[]).append(gen_id)
-                c_news["news_id"] = gen_id
+                if not ("news_id" in c_news and c_news["news_id"]):
+                    count += 1
+                    gen_id = "analyst_"+str(time.time()).replace(".","_")+"_"+str(count)
+                    instant.setdefault("news_ids",[]).append(gen_id)
+                    c_news["news_id"] = gen_id
+                else: instant.setdefault("news_ids",[]).append(c_news["news_id"])
+                c_news["date"] = datetime.datetime.today().strftime("%d/%m/%Y")
                 instant["company_news"][index] = c_news
         
         set_by = {

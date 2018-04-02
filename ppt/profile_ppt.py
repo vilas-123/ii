@@ -10,7 +10,7 @@ from pptx.util import Inches, Pt, Mm
 from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
 from pptx.dml.color import ColorFormat, RGBColor
 from pptx.enum.text import PP_ALIGN
-from common.get_proxy import GetProxyClass
+from get_proxy import GetProxyClass
 from pymongo import MongoClient
 import re
 import subprocess

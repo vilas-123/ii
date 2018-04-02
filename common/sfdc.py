@@ -21,7 +21,7 @@ class SFDCData(object):
             self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
             self.mongo_obj = MongoClient()
-        self.sfdc_master_data_collection = self.mongo_obj["tata_company_data"]["tata_sfdc_data"]
+        self.sfdc_master_data_collection = self.mongo_obj["tata_company_data"]["tata_heatmap_excel_collection"]
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["sfdc_login"]), self.getSfdcName)
@@ -60,12 +60,15 @@ class SFDCData(object):
     def searchResult(self, search_name, sfdc_data_list):
         output = []
         for sfdc_comp in sfdc_data_list:
-            details = deepcopy(self.empty_comp_dict)
-            details["company_name"] = sfdc_comp["customer_names"].lower()
-            details["stripped_name"] = self.cln_obj.synonymsMatch(sfdc_comp["customer_names"], True)
-            details["search_term"] = search_name
-            details["site_link"]["sfdc"] = sfdc_comp
-            output.append(details)
+            try:
+                details = deepcopy(self.empty_comp_dict)
+                details["company_name"] = sfdc_comp["customer_names"].lower()
+                details["stripped_name"] = self.cln_obj.synonymsMatch(sfdc_comp["customer_names"], True)
+                details["search_term"] = search_name
+                details["site_link"]["sfdc"] = sfdc_comp
+                output.append(details)
+            except Exception as e:
+                print "Error in searchResult",e
         return output
 
 if __name__ == "__main__":

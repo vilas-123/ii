@@ -570,26 +570,26 @@ $(document).ready(function() {
     });
 
 
-    $.getJSON("../config.json", function(data){
-      productionServer = data.production_server;
-      //alert(productionServer);
+    // $.getJSON("../config.json", function(data){
+    //   productionServer = data.production_server;
+    //   //alert(productionServer);
 
-      if(productionServer == 1){
-        $('title').text("Tata Comm Marketing Insights");
-        $('.comp_logo').html('<img src="images/bot/logo.png">');
-        $('.beta').show();
-        $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
-        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
-      }
-      else if(productionServer == 0){
-        $('title').text("Insights");
-        $('.comp_logo').html('Insights');
-        $('.beta').hide();
-        $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon0.png)  center 2px no-repeat');
-        $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');
-      }
+    //   if(productionServer == 1){
+    //     $('title').text("Tata Comm Marketing Insights");
+    //     $('.comp_logo').html('<img src="images/bot/logo.png">');
+    //     $('.beta').show();
+    //     $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
+    //     $('.typingBot').css('background', '#fefefe url(../../images/bot/icon1.png)  center center no-repeat');
+    //   }
+    //   else if(productionServer == 0){
+    //     $('title').text("Insights");
+    //     $('.comp_logo').html('Insights');
+    //     $('.beta').hide();
+    //     $('.circle-wrapper').css('background', '#fefefe url(../../images/bot/icon0.png)  center 2px no-repeat');
+    //     $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');
+    //   }
 
-    });
+    // });
 
 
 

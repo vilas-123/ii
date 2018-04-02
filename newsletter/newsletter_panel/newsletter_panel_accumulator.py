@@ -90,6 +90,7 @@ class Accumulator(object):
         self.mongo_obj.storeNewsletterPanel(mongo_data)
         instant["news_letter_status"] = "ready"
         socketIO.emit('news_letter_status', instant)
+        print "Socket call Sent ..."
         ###give socket call 
         
 if __name__ == '__main__':

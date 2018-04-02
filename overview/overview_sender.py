@@ -165,7 +165,7 @@ class OverviewSender(object):
                     "query": data_dict["query"],
                     "data": old_overview_json,
                     "company_id": company_id,
-                    "unique_id":data_dict["socket_id"]+"_"+data_dict["timestamp"],
+                    "unique_id":data_dict["socket_id"]+"_"+str(data_dict["timestamp"]),
                     "tab_name": "overview",
                     "crawler_name": "overview",
                     "company_data": data_dict["company_data"],
@@ -205,7 +205,7 @@ class OverviewSender(object):
                 if "person_ppt_call" in data_dict:
                     bot_data_dict["person_ppt_call"] = True
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
-        self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict))
+        self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
         print 'data sent to heatmap'
         return json.dumps({})
 

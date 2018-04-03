@@ -2,6 +2,7 @@ var serverIp = '';
 var serverPort = '';
 var username = '';
 var bot_id_name = "";
+var productionServer = 1;
 
 
 $.ajax({
@@ -808,6 +809,15 @@ jQuery( document ).ready(function() {
     socket.emit('log_download',{"page":source, "link": link});
 
   });
+
+
+  if(productionServer == 1){
+        $('title').text("Tata Communication Marketing Insights");        
+      }
+      else if(productionServer == 0){
+        $('title').text("Insights");
+      }
+
 
 
 });

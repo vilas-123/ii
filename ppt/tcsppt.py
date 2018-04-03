@@ -25,7 +25,7 @@ from socketIO_client import SocketIO
 from pptx import Presentation
 from pymongo import MongoClient
 from dateutil.relativedelta import relativedelta
-
+import time
 class GenPPT(object):
 
     def __init__(self):
@@ -253,6 +253,7 @@ class GenPPT(object):
             if link:
                 self.common.deleteSlide(link, 0)
                 self.savePDF(self.path + mod_company_id + "/" + str(ppt_name) + ".pptx")
+                self.save_in_mongo(str(ppt_name),company_id)
             print "Final ppt :: ", link
             print "-----"*10
 
@@ -307,7 +308,18 @@ class GenPPT(object):
         except Exception,e:
             print "Error in getPathWithID"
         return path
-
+    
+    def save_in_mongo(self,ppt_name,company_id):
+        try:
+            client = MongoClient()
+            if self.config["mongo_security_flag"] :
+                client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            source_collection = client.tata_company_data.ppt_company_list           
+            source_collection.update({'company_id': company_id},{'$set':{'ppt_name': ppt_name,'timestamp': time.time()}},upsert=True)   
+            client.close()
+        except Exception as e:
+            print "ERROR in save ppt details in mongo : \n", traceback.format_exc()
+        return ""
 if __name__ == '__main__':
     run_obj = GenPPT()
     run_obj.gm_worker.work()

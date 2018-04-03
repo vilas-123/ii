@@ -100,9 +100,9 @@
     }, 
     {
         "Product": "IZO WAN", 
-        "customer_sites": "30-300", 
+        "customer_sites": "30", 
         "CompanyStatus": "Tier 1 Enterprise", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "Manufacturing", 
             "Engineering company / Utility", 
@@ -273,9 +273,9 @@
     }, 
     {
         "Product": "HOSTING", 
-        "customer_sites": "30-300", 
+        "customer_sites": "30", 
         "CompanyStatus": "Tier 2/3 Enterprise", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -294,9 +294,9 @@
     }, 
     {
         "Product": "HOSTING", 
-        "customer_sites": "30-300", 
+        "customer_sites": "30", 
         "CompanyStatus": "Tier 2/3 Enterprise", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -309,7 +309,7 @@
     }, 
     {
         "Product": "HOSTING", 
-        "customer_sites": "30-300", 
+        "customer_sites": "30", 
         "CompanyStatus": "Tier 2/3 Enterprise", 
         "global_footprint": "10", 
         "industry": [
@@ -324,7 +324,7 @@
     }, 
     {
         "Product": "HOSTING", 
-        "customer_sites": "30-300", 
+        "customer_sites": "30", 
         "CompanyStatus": "Tier 2/3 Enterprise", 
         "global_footprint": "10", 
         "industry": [
@@ -342,7 +342,7 @@
         "Product": "MSS", 
         "customer_sites": "300", 
         "CompanyStatus": "Tier 1 Enterprise", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Financial", 
@@ -359,7 +359,7 @@
         "Product": "MSS", 
         "customer_sites": "300", 
         "CompanyStatus": "Tier 1 Enterprise", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -377,7 +377,7 @@
         "Product": "MSS", 
         "customer_sites": "300", 
         "CompanyStatus": "Tier 2/3 Enterprise", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -394,7 +394,7 @@
         "Product": "MSS", 
         "customer_sites": "300", 
         "CompanyStatus": "Tier 2/3 Enterprise", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -412,7 +412,7 @@
         "Product": "MSS", 
         "customer_sites": "300", 
         "CompanyStatus": "Tier 2/3 Enterprise", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -919,7 +919,7 @@
     }, 
     {
         "Product": "SD WAN", 
-        "customer_sites": "30-300", 
+        "customer_sites": "30", 
         "CompanyStatus": "ET500 Company", 
         "global_footprint": "10", 
         "industry": [
@@ -1092,9 +1092,9 @@
     }, 
     {
         "Product": "HOSTING", 
-        "customer_sites": "30-300", 
+        "customer_sites": "30", 
         "CompanyStatus": "Not ET500 Company", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -1115,7 +1115,7 @@
         "Product": "HOSTING", 
         "customer_sites": "300", 
         "CompanyStatus": "ET500 Company", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -1128,7 +1128,7 @@
     }, 
     {
         "Product": "HOSTING", 
-        "customer_sites": "30-300", 
+        "customer_sites": "30", 
         "CompanyStatus": "Not ET500 Company", 
         "global_footprint": "10", 
         "industry": [
@@ -1143,7 +1143,7 @@
     }, 
     {
         "Product": "HOSTING", 
-        "customer_sites": "30-300", 
+        "customer_sites": "30", 
         "CompanyStatus": "Not ET500 Company", 
         "global_footprint": "10", 
         "industry": [
@@ -1161,7 +1161,7 @@
         "Product": "MSS", 
         "customer_sites": "300", 
         "CompanyStatus": "ET500 Company", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Financial", 
@@ -1178,7 +1178,7 @@
         "Product": "MSS", 
         "customer_sites": "300", 
         "CompanyStatus": "ET500 Company", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -1196,7 +1196,7 @@
         "Product": "MSS", 
         "customer_sites": "300", 
         "CompanyStatus": "ET500 Company", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -1214,7 +1214,7 @@
         "Product": "MSS", 
         "customer_sites": "300", 
         "CompanyStatus": "Not ET500 Company", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 
@@ -1232,7 +1232,7 @@
         "Product": "MSS", 
         "customer_sites": "300", 
         "CompanyStatus": "Not ET500 Company", 
-        "global_footprint": "1-10", 
+        "global_footprint": "1", 
         "industry": [
             "IT Enabled Services (ITES)", 
             "Information Technology", 

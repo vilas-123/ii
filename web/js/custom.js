@@ -1,5 +1,6 @@
 
 var selected_tab_list = [];
+var production_server = 1;
 
 
 
@@ -253,6 +254,16 @@ $(document).ready(function() {
       $('#newsContainer').show();
 
     });
+
+
+    if(production_server == 1){
+        $('title').text("TATA Communication | Marketing Insights");
+        $('.logo').html('<img src="images/asmiLogo.png" />');        
+      }
+      else if(production_server == 0){
+        $('title').text("Insights");
+        $('.logo').html('Insights');        
+      }
 
 
 $(document).on("click", ".iframe_open", function(){
@@ -1848,6 +1859,7 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
 
 function createICTchart(type, data, title)
 {
+  // alert('asdf', type);
 
     var browserData = [];
     var dataLen = data.length;
@@ -1855,14 +1867,19 @@ function createICTchart(type, data, title)
     var main_title = '';
     var act_width = $( '#'+type).actual( 'outerWidth' );
     var gtitle = ''
-    if(type == 'byFunction'){
+    if(type == 'byFunction' || type == 'heat_byFunction'){
         gtitle = "Expenditure By Function";
     } else {
         gtitle = "Expenditure By Channel";
     }
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '300px', act_width);
+    // createSvg(type, '300px', act_width);
+    if(type == 'heat_bysegment' || type == 'heat_byFunction'){
+       createSvg(type, '300px', act_width);
+    } else {
+        createSvg(type, '300px', act_width);
+    }
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
         total =  data[i].y + " US$M";

@@ -334,8 +334,9 @@ function botFeedback(feedback_val){
                       "feedback_text": feedback_val, "user_id": "", "company_id": company_id,
                       "data_json": data_json, "replica_json": replica_json, "key_points":key_points, "source":source }
 
-      // console.log("data", data)
+      //console.log("data", data)
       socket.emit('bot_feedback_data_from_ui',data);
+      console.log("emitted data", data);
       $('.alert-success').fadeIn("slow");
       $(this).prop("disabled",true);
       setTimeout(function(){

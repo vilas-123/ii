@@ -46,6 +46,29 @@
 
 <body>
 
+
+    <!--company overview Description modal -->
+  <div class="modal fade" id="sharedAssetsModal" role="dialog">
+    <div class="modal-dialog">
+
+      <!-- Modal content-->
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+          <h4 class="modal-title" id="sharedAssets_category"></h4>
+        </div>
+        <div class="modal-body" id="sharedAssets_products_heatmap">
+        <!-- <ol>
+          <li>Poroduct</li>
+        </ol> -->
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
 <!-- geolocation addrs list modal -->
   <div class="modal fade" id="addrs_list" role="dialog">
     <div class="modal-dialog">
@@ -87,26 +110,7 @@
 
 
 
-    <!--company overview Description modal -->
-  <div class="modal fade" id="sharedAssetsModal" role="dialog">
-    <div class="modal-dialog">
 
-      <!-- Modal content-->
-      <div class="modal-content">
-        <div class="modal-header">
-          <button type="button" class="close" data-dismiss="modal">&times;</button>
-          <h4 class="modal-title" id="sharedAssets_category"></h4>
-        </div>
-        <div class="modal-body" id="sharedAssets_products">
-        <!-- <ol>
-          <li>Poroduct</li>
-        </ol> -->
-
-        </div>
-      </div>
-
-    </div>
-  </div>
 
 
 
@@ -469,14 +473,14 @@
                       <div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
           </li>
 
-          <!-- <li role="presentation" class="disabled" id="heatMap">
+          <li role="presentation" class="disabled" id="heatMap">
              <div class="tabs_checkbox">
                           <input id="checkbox_heatMap" name="tabList" value="heatMap" type="checkbox">
                           <label for="checkbox_heatMap"></label>
                       </div>
                       <a href="#sec13" aria-controls="settings" role="tab">Heat Map</a>
                       <div class="dataLoading">Sorry I dont have <span id="company_name"></span> details in cache - looking for information from external sources, this may take a few minutes..</div>
-          </li> -->
+          </li>
 
 				</ul>
         <div class="clear"></div>
@@ -1115,7 +1119,7 @@
             </div> <!--/tab-title-->
 
 
-              <div class="first_row_box blue_border" style="margin-right: 10px;">
+              <div class="first_row_box blue_border" style="margin-right: 10px; background: #F7FBFE;">
                 <ul>
                   <li>
                     <span class="title_val" id="status">Tier 1 Company</span>
@@ -1135,7 +1139,7 @@
               </div>
 
 
-              <div class="first_row_box blue_border">
+              <div class="first_row_box blue_border" style="background: #F7FBFE;">
                 <ul>
                   <li>
                     <span class="title_val" id="rtm">Top X</span>
@@ -1156,10 +1160,10 @@
 
               <div style="width: 100%;clear: both;display: flex;justify-content: space-evenly;">
                 <div class="left-col">
-                  <div class="heatMapBox heatMapBox_last">
+                  <div class="heatMapBox heatMapBox_last ICP">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">potnetial to sell products based on ICP</div>
-                    <div id="ICP">
+                    <div id="ICP" style="height:200px; overflow: auto;">
                     <!-- <ol class="orderedList">
                       <li>Ethernet<br/><a href="javascript:void(0)" class="heatLinksStyle">Go to Playbook</a></li>
                       <li>Move<br/><a href="javascript:void(0)" class="heatLinksStyle">Go to Marketing Insight</a></li>
@@ -1169,10 +1173,10 @@
                     </div>
                   </div>
 
-                  <div class="heatMapBox heatMapBox_last">
+                  <div class="heatMapBox heatMapBox_last currentaIntent">
                   <div class="container_loader"></div>
-                    <div class="title_heatMapBox">Current Intent <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
-                    <div id="currentaIntent">
+                    <div class="title_heatMapBox">Conversation Points <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+                    <div id="currentaIntent" style="height:131px; overflow: auto;">
                     <!-- <ol class="orderedList">
                       <li>IOT</li>
                       <li>Move</li>
@@ -1182,10 +1186,10 @@
                     </div>
                   </div>
 
-                  <div class="heatMapBox heatMapBox_last">
+                  <div class="heatMapBox heatMapBox_last sharedAssets">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">Shared Assets <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
-                    <div id="sharedAssets">
+                    <div id="sharedAssets" style="height:150px; overflow: auto;">
                     <!-- <ol class="orderedList">
                       <li>Ethernet <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
                       <li>Move <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
@@ -1198,9 +1202,10 @@
                 </div><!-- left-col -->
 
                 <div class="middle-col" style="display:none;">
-                  <div class="heatMapBox heatMapBox_last">
+                  <div class="heatMapBox heatMapBox_last SFDC_Snapshot" style="background: #F7FAFF;">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">SFDC Snapshot</div>
+                    <div class="table-responsive">
                     <table class="table SFDC_table">
                       <tr>
                         <th style="color:#0175E2; text-align: center;"></th>
@@ -1208,44 +1213,46 @@
                         <th style="color:#0175E2; text-align: center;">Unique Products</th>
                         <th style="color:#0175E2; text-align: center;">Total<br/> MRC</th>
                       </tr>
-                      <tr>
-                        <th>Opportunities<br/> in pipeline</th>
-                        <td><div class="sfdc_number">21</div></td>
-                        <td><div class="sfdc_number">03</div></td>
-                        <td><div class="sfdc_number">36.14</div></td>
-                      </tr>
-                      <tr>
-                        <th>Closed Won</th>
-                        <td><div class="sfdc_number">21</div></td>
-                        <td><div class="sfdc_number">03</div></td>
-                        <td><div class="sfdc_number">36.14</div></td>
-                      </tr>
-                      <tr>
-                        <th>Closed Lost</th>
-                        <td><div class="sfdc_number">21</div></td>
-                        <td><div class="sfdc_number">03</div></td>
-                        <td><div class="sfdc_number">36.14</div></td>
-                      </tr>
-
+                      <tbody id="SFDC_table" style="border:0px;">
+                        <!-- <tr>
+                          <th>Opportunities<br/> in pipeline</th>
+                          <td><div class="sfdc_number">21</div></td>
+                          <td><div class="sfdc_number">03</div></td>
+                          <td><div class="sfdc_number">36.14</div></td>
+                        </tr>
+                        <tr>
+                          <th>Closed Won</th>
+                          <td><div class="sfdc_number">21</div></td>
+                          <td><div class="sfdc_number">03</div></td>
+                          <td><div class="sfdc_number">36.14</div></td>
+                        </tr>
+                        <tr>
+                          <th>Closed Lost</th>
+                          <td><div class="sfdc_number">21</div></td>
+                          <td><div class="sfdc_number">03</div></td>
+                          <td><div class="sfdc_number">36.14</div></td>
+                        </tr> -->
+                      </tbody>
                     </table>
+                    </div>
                   </div>
 
-                  <div class="heatMapBox heatMapBox_last">
+                  <div class="heatMapBox heatMapBox_last SFDC_Analysis" >
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">SFDC Analysis</div>
                     <div style="float:left">
-                      <select>
-                      <option>Opportunities in Pipeline</option>
-                      <option>01</option>
-                      <option>01</option>
+                      <select class="filters" id="filter_01">
+                      <option val="">Opportunities in Pipeline</option>
+                      <option val="">01</option>
+                      <option val="">01</option>
                     </select>
                     </div>
 
                     <div style="float:left">
-                      <select>
-                      <option>New opportunities</option>
-                      <option>01</option>
-                      <option>01</option>
+                      <select class="filters" id="filter_02">
+                      <option val="">New opportunities</option>
+                      <option val="">01</option>
+                      <option val="">01</option>
                     </select>
                     </div>
 
@@ -1313,7 +1320,7 @@
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">Key People <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
 
-                    <div class="keyPeple_heatMap_container">
+                    <div class="keyPeple_heatMap_container" style="height: 228px;">
                       <!-- <div class="people_heatMap">
                         <div class="people_img"><img src="images/news_dummy.jpg"></div>
                         <div class="people_info">
@@ -1361,23 +1368,23 @@
                 </div><!--if middle col_does not exist-->
 
                 <div class="right-col" style="margin-right: 0px;">
-                  <div class="heatMapBox heatMapBox_last" style="height: 335px;">
+                  <div class="heatMapBox heatMapBox_last heat_byFunction" style="height: 241px;">
                     <div class="container_loader"></div>
                     <!-- <div class="title_heatMapBox">ICT Spending Byfunction</div> -->
                     <!-- <img src="images/chart1.jpg" style="max-width:100%; margin:0px auto;"/> -->
                     <div id="heat_byFunction"></div>
                   </div>
 
-                  <div class="heatMapBox heatMapBox_last" style="height: 335px;">
+                  <div class="heatMapBox heatMapBox_last heat_bysegment" style="height: 241px;">
                     <div class="container_loader"></div>
                     <!-- <div class="title_heatMapBox">ICT Spending Bysegment</div> -->
                     <!-- <img src="images/chart1.jpg" style="max-width:100%; margin:0px auto;"/> -->
                     <div id="heat_bysegment"></div>
                   </div>
 
-                  <div class="heatMapBox heatMapBox_last revenueBox" style="height: 244px;">
+                  <div class="heatMapBox heatMapBox_last revenueBox" style="height: 245px;">
                     <div class="container_loader"></div>
-                    <div class="title_heatMapBox">Revenue Analysis</div>
+                    <div class="title_heatMapBox">Revenue Analysis <span style="font-size: 12px;">(in millions)</span></div>
                     <!-- <img src="images/revenue.jpg" style="max-width:100%; margin:0px auto;"/> -->
                     <div class="revenue_list" style="height:170px; overflow: auto;">
                       <!-- <div class="revenue">
@@ -1423,7 +1430,7 @@
               </div>
 
 
-              <div style="width: 100%;clear: both;display: flex;justify-content: space-evenly;">
+              <div style="width: 100%;clear: both;display: flex;justify-content: space-evenly; display: none;">
                 <div class="news-col heatMapBox">
                   <!-- <div class="heatMapBox heatMapBox_last"> -->
                   <div class="container_loader"></div>

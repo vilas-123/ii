@@ -1,19 +1,17 @@
 import json
 import gearman
-from socketIO_client import SocketIO
 import traceback
-from copy import deepcopy
 
 class HeatmapReceiver():
     def __init__(self):
         print("HEATMAP RECIVER Listining.............!!!")
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        # with open("./common/worker_name.config") as worker_names:
-        #     self.worker_names = json.load(worker_names)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task("tata_heatmap_reciever", self.main )
+        self.gm_worker.register_task(str(self.worker_names["heatmap"]), self.main )
         self.source_names = ["tata_heatmap_excel", "tata_heatmap_sfdc"]
 
     def main(self, gjob, gdata):

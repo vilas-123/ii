@@ -94,8 +94,8 @@ class RandomMessage(object):
         else:
             ques_resp = ["You can ask me information on any company that comes to mind.",
                         "Type in any company name and I'll try to fetch some key information for you."]
-            text_str_list = ["Hi "+ user_name +", I am ASMI Bot. I'm here to help you with marketing insights.",
-                        "Hi there, I'm ASMI Bot. Welcome to Marketing Insights at TATACOM." ]
+            text_str_list = ["Hi "+ user_name +", I am ASMI from Tata Communications. I'm here to help you with marketing insights. Type in any company name and I'll try to fetch some key information for you.",
+                        "Hi there, I'm ASMI Bot. Welcome to Marketing Insights at Tata Communications. I'm programmed to get company details for you." ]
             if not redirection_call:
                 text_str_list = map(lambda x: x + "<br>" + random.choice(ques_resp),text_str_list)
 

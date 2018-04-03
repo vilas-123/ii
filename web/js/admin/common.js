@@ -93,7 +93,6 @@ $(document).ready(function(){
         $('title').text("Insights");
         $('.tataCommunicationLogo').html('Insights');        
       }
-      
     //});
 
 

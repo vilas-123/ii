@@ -104,6 +104,16 @@ class HtmlCreater(object):
             </table>
         </div>
         """
+        view_more_element = """
+                            <tr>
+                                <td>
+                                    <div class="contentEditableContainer contentTextEditable">
+                                        <div class="contentEditable">
+                                            <a target="_blank" href="{}" class="link3">View more</a></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            """ 
         add_contents_for_category = """
           <div class="movableContent" style="border: 0px; padding-top: 0px; position: relative;">
         	<table border="0" cellpadding="0" cellspacing="0" width="100%">
@@ -181,14 +191,7 @@ class HtmlCreater(object):
 																		<td height="16">
 																		</td>
 																	</tr>
-																	<tr>
-																		<td>
-																			<div class="contentEditableContainer contentTextEditable">
-																				<div class="contentEditable">
-																					<a target="_blank" href="{}" class="link3">View more</a></div>
-																			</div>
-																		</td>
-																	</tr>
+																	{}
 																	<tr>
 																		<td height="16">
 																		</td>
@@ -608,6 +611,7 @@ class HtmlCreater(object):
 
             for each_key in json_data.keys():
                 link_flag = False
+                link_element = ""
                 html_mid = html_mid + add_category.format(str(each_key))
                 for each_value in json_data[each_key]:
                     try:
@@ -619,16 +623,20 @@ class HtmlCreater(object):
                         if link and link.startswith("//") and len(link)>1:
                             link = link[2:]
                         image_link =  (self.server_path + str(each_value["company_domain"])) if each_value["company_domain"] else "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
-                        if value and link and image_link : news_flag = True; html_flag = True
+                        if value and image_link : news_flag = True; html_flag = True
                         if each_value.get("company_id","") not in link_list :
                             link_div = link_div_old.format(each_value.get("news_related_to", ""), each_value.get("company_id",""))
                             link_list.append(each_value["company_id"])
                             link_found = True
+                        if link:
+                            link_element = view_more_element.format(link)
+                        else:
+                            link_element = ""
 
                         if news_flag :
                             if isinstance(value,unicode): value = str(unidecode(value))
                             if isinstance(snippet,unicode): snippet = str(unidecode(snippet))
-                            html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8') , snippet.encode('utf-8'), link, link_div if link_found else "")
+                            html_mid = html_mid + add_contents_for_category.format(image_link, value.encode('utf-8') , snippet.encode('utf-8'), link_element, link_div if link_found else "")
                             list_count += 1
                             link_found = False
                         if list_count == 5 : link_flag = True
@@ -745,15 +753,15 @@ class HtmlCreater(object):
         html_newsletter = self.createHtml(newsletter,company_names)
         if "preview" in analyst_news.get("operation",""):
             analyst_news["preview_newsletter"] = html_newsletter
-            self.login()
-            miss_newsletter = filter(None,map(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients))
+            # self.login()
+            # miss_newsletter = filter(None,map(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients))
             socketIO.emit('send_newslist', analyst_news)
         else:
             self.login()
             miss_newsletter = filter(None,map(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients))
+            self.logout()
         if miss_newsletter or not newsletter:
             print "MISSED TO NOTIFY :",json.dumps(miss_newsletter,indent = 4)
-        self.logout()
         return ""
 
 

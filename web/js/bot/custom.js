@@ -589,9 +589,6 @@ $(document).ready(function() {
         $('.typingBot').css('background', '#fefefe url(../../images/bot/icon0.png)  center center no-repeat');
       }
 
-    //});
-
-
 
     //bot city radio buttons
                 $(document).on('change','.radio-option', function(){

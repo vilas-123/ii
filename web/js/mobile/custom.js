@@ -18,7 +18,7 @@ function heading_processor(key){
 function fileReadyToDownload(url){
   var html = '';
   if(url){
-    alert(Total_downloadLink);
+    //alert(Total_downloadLink);
     Total_downloadLink = Total_downloadLink+1;
     $('.download_file_ready_msg').show();
     html += '<li>Your file is ready to download. Click <a href="'+url+'" class="downloadLink" download>here<!--<i class="fa fa-download"></i>--></a> to Download</li>';

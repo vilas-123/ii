@@ -164,6 +164,7 @@ class TataChatClass(object):
             # if json_data["selection_type"] == "product_question":
             #     redis_data["product_proactive_questions"].append(user_query.strip().lower())
             #     user_query = "@product " + user_query.strip()
+
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
@@ -273,7 +274,7 @@ class TataChatClass(object):
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
 
             if not json_data["selection_type"] == "proactive_question" and redis_data["newsletter_subscription"]:
-                if json_data.get("flag","") == "btn":
+                if json_data.get("flag","") == "btn" and redis_data["company_dict"]:
                     call_crore_extraction = False
                     redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response, json_data)
                 else:

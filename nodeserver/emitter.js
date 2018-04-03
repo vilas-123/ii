@@ -107,7 +107,7 @@ io.sockets.on("connection", function(socket) {
     // });
 
     socket.on("response_decider", function(data){
-        console.log("received response from response_decider1111",data);
+        //console.log("received response from response_decider1111",data);
         //return;
         sid = data.sessionId;
         if(data.user_type && data.user_type == 'analyst')
@@ -465,10 +465,10 @@ io.sockets.on("connection", function(socket) {
 
                               var final_list = [];
                               var redirect_url = "";
-			                        var sereverPort = "";
+			                        var serverPort_redirect = "";
                               // path for asmi
                               if(ui_config.serverip.indexOf("asmi") === -1){
-			                                serverPort = ":"+config.serverport;
+			                                serverPort_redirect = ":"+config.serverport;
 			                         }
   			                      // if(data[udata[row].emailId][0].company_id)
 			                        // {
@@ -491,11 +491,12 @@ io.sockets.on("connection", function(socket) {
                                           if (udata[row].fcmId) {
                                               if (ndata.data[i].flag = "N") {
                                     					    if(ndata.data[i].companyId)	{
-                                    						        redirect_url = ui_config.serverProtocol + ui_config.serverip + serverPort+"/device?fcmId="+udata[row].fcmId+"&companyId="+encodeURIComponent(ndata.data[i].companyId) + "&tabName="+ encodeURIComponent(ndata.data[i].tabName);
+                                    						        redirect_url = ui_config.serverProtocol + ui_config.serverip + serverPort_redirect+"/device?fcmId="+udata[row].fcmId+"&companyId="+encodeURIComponent(ndata.data[i].companyId) + "&tabName="+ encodeURIComponent(ndata.data[i].tabName);
                                     					     } else{
                                     							      redirect_url = "";
                                     						   }
-                                                //common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})})
+						console.log("====redirect", {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})});
+                                                common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":ndata.data[i].notification, data:{redirectionUrl:redirect_url}})
                                               }
                                           }
 					   if (ndata.data[i].flag == "N") {
@@ -520,16 +521,16 @@ io.sockets.on("connection", function(socket) {
                                               device_ndata["notification"] = ndata.data[i].notification;
                                               device_ndata["heading"] = ndata.data[i].heading;
                                               if (ndata.data[i].image_url) {
-                                                  device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort+ "/logo_images/"+ndata.data[i].image_url;
+                                                  device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort_redirect+ "/logo_images/"+ndata.data[i].image_url;
                                               } else {
-                                                  device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort+ "/images/bot/icon1.png";
+                                                  device_ndata["image_url"] = ui_config.serverProtocol + ui_config.serverip + serverPort_redirect+ "/images/bot/icon1.png";
                                               }
                                               if (ndata.data[i].companyId) {
-                                                  device_ndata["redirect_url"] = ui_config.serverProtocol + ui_config.serverip +serverPort+ "/device?guid="+udata[row].deviceId+"&companyId="+encodeURIComponent(ndata.data[i].companyId) + "&tabName=" + encodeURIComponent(ndata.data[i].tabName);
+                                                  device_ndata["redirect_url"] = ui_config.serverProtocol + ui_config.serverip +serverPort_redirect+ "/device?guid="+udata[row].deviceId+"&companyId="+encodeURIComponent(ndata.data[i].companyId) + "&tabName=" + encodeURIComponent(ndata.data[i].tabName);
                                               } else {
                                                     device_ndata["redirect_url"]  = "";
                                               }
-					      console.log("dvice data",device_ndata);
+					      //console.log("dvice data",device_ndata);
                                               emitToDevice(udata[row].deviceId, {"notification_data":[device_ndata]}, "device_notifications");
                                             }
 

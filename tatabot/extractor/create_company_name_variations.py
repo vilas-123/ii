@@ -62,7 +62,7 @@ class CompanyVariationsGenerator(object):
         company_name = company_name.lower().strip()
         company_name = company_name.replace('&', ' & ')
         company_name = re.sub("\'s", " ", company_name)
-        company_name = re.sub("[^A-Za-z0-9&\s]", " ", company_name)
+        company_name = re.sub("[^A-Za-z0-9&\s\.]", " ", company_name)
         company_name = re.sub("\s+", " ", company_name)
         return company_name.lower().strip()
 

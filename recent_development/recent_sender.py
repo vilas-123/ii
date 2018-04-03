@@ -299,6 +299,7 @@ class Helper(object):
             if any(recent_development for recent_development in diary["recent_data"]) and update_flag:
                 if channel in ["SFB","sfb_online"]:
                     if "ppt_flag" in instant:
+                        
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
                         print "\n\n\n---------SOCKET CALL----------","BOT"
                 else:
@@ -319,6 +320,7 @@ class Helper(object):
             elif update_flag:
                 if "ppt_flag" in instant:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
+
             self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
             print 'data sent to heatmap'
         except Exception:
@@ -395,7 +397,7 @@ class RecentDevSender(Helper):
             categories_news, count = [], 0
             for news_batch in recent_news_batch:
                 count = self.callPara2Vec(categories_news, news_batch, count)
-                if count > self.content_limit:
+                if count >= self.content_limit:
                     break
             diary["recent_data"] = self.mergeP2VCrawl(diary["recent_data"], categories_news)
         except Exception:

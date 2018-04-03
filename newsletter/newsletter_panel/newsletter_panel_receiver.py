@@ -3,7 +3,9 @@ import time
 import redis
 import pickle
 import datetime
+import traceback
 
+import pytz
 import gearman
 from socketIO_client import SocketIO
 
@@ -45,6 +47,73 @@ class Helper(object):
             value = pickle.dumps("")
         return value
     
+    def get_ngrams(self,words, n):
+        ngrams = []
+        try:
+            words = words.lower()
+            words_list = [x for x in words.split(" ") if x.strip() != ""]
+            for i in range(1, n+1):
+                for j in range(0, len(words_list) - i+1):
+                    ngrams.append(words_list[j:i+j])
+        except Exception:
+            print traceback.format_exc()
+        return ngrams
+    
+    def searchByOperation(self,pattern, data):
+        data_list = []
+        try:
+            ngrams_list = self.get_ngrams(pattern, len(pattern))
+            ngrams_list.reverse()
+            indexed_ngrams_list = list(enumerate(ngrams_list))
+            ngrams_headlines_dict = {}
+            indexed_data = list(enumerate(data))
+            for i, t in indexed_ngrams_list:
+                for j, d in indexed_data:
+                    headline = d['headline'].lower()
+                    if headline == t or headline.find(" ".join(t)) != -1:
+                        ngrams_headlines_dict[i] = ngrams_headlines_dict.get(i, []) + [j]
+            matched_records_indices = []
+            for i in sorted(ngrams_headlines_dict.keys()):
+                for each in ngrams_headlines_dict[i]:
+                    if each not in matched_records_indices:
+                        matched_records_indices.append(each)
+            print("matched_records_indices: ", matched_records_indices)
+            indexed_data = dict(indexed_data)
+            for index in matched_records_indices:
+                data_list.append(indexed_data[index])
+        except Exception:
+            print traceback.format_exc()
+        return data_list
+    
+    def getTimezoneDiff(self,timezone_name):
+        time_zone = ""
+        if not timezone_name:
+            timezone_name = "Asia/Kolkata"
+        try:
+            time_zone = datetime.datetime.now(pytz.timezone(timezone_name)).strftime('%z')
+        except Exception as e:
+            timezone_name = "Asia/Kolkata"
+            time_zone = datetime.datetime.now(pytz.timezone(timezone_name)).strftime('%z')
+            print "Got Unexpected Timezone: ", timezone_name, e
+            print "setting Asia/Kolkata as default timezone.."    
+        return time_zone
+    
+    
+    def getUtcTime(self,user_time,timezone_name):
+        mod_time = ""
+        try:
+            time_diff = self.getTimezoneDiff(timezone_name)
+            time_diff_minutes = (int(time_diff[:3]) * 60) + int(time_diff[0]+time_diff[3:])
+            user_time_fmt = datetime.datetime.strptime(user_time, '%H:%M')
+            user_time_minutes = user_time_fmt.hour*60 +user_time_fmt.minute
+            utc_time_minutes = user_time_minutes - time_diff_minutes
+            mod_time = str((utc_time_minutes/60).__format__("2"))+":"+str((utc_time_minutes%60).__format__("2"))
+            mod_time = mod_time.replace(' ','0')
+            if mod_time == "00:00": mod_time = "24:00"
+        except Exception,e:
+            print e
+            mod_time = user_time
+        return mod_time
     
     def responseFetchNewsletter(self,instant,mongo_data):
         response = {
@@ -55,7 +124,9 @@ class Helper(object):
         }
         if "category" in instant and instant["category"]:
             response["news_data"] = mongo_data["company_news"]
-            response["count"] = len(mongo_data["company_news"])
+            if "search_by" in instant and instant["search_by"]:
+                response["news_data"] = self.searchByOperation(instant["search_by"],response["news_data"])
+            response["count"] = len(response["news_data"])
             if response["news_data"]:
                 offset = instant.get('offset',0)
                 limit = instant.get('limit',10)
@@ -65,11 +136,7 @@ class Helper(object):
             map(lambda x : response["category_list"].append(x["category"]) if x["category"] not in response["category_list"] else [], mongo_data["company_news"])
             response["news_data"] = filter(lambda x: x["category"] == response["category_list"][0],mongo_data["company_news"]) if response["category_list"] else []
             response["count"] = len(response["news_data"])
-            
-        
-            
         socketIO.emit('send_newslist', response)    
-        #####send response to node
         
 
 class NewsletterPanel(Helper):
@@ -144,6 +211,7 @@ class NewsletterPanel(Helper):
         if "category" in instant and instant["category"]:
             search_by["category"] = instant["category"]
         raw = self.mongo_obj.getNewsletterPanel(search_by)
+                
         self.responseFetchNewsletter(instant,raw)
         
     
@@ -172,7 +240,7 @@ class NewsletterPanel(Helper):
     def sendNewsletter(self,instant):
         set_by = {
             "newsletter_id" : instant["newsletter_id"],
-            "utc_time" : instant["time"],
+            "utc_time" : self.getUtcTime(instant["time"],instant.get("timezone_name","")),
             "notified" : "no"
         }
         self.mongo_obj.sendNewsletter(set_by)

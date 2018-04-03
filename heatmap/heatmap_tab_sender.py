@@ -33,7 +33,7 @@ class HeatmapSender(object):
         self.cache_obj = PlatfromCacheDb()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(self.worker_names["heatmap_sender"], self.heatmapSender )
+        self.gm_worker.register_task(str(self.worker_names["heatmap_sender"]), self.heatmapSender )
         self.porter_stemmer = PorterStemmer()
         self.telegram_alarm = TelegramAlarm()
         self.news_category_list = ['product / infrastructure updates', 'product launches', 'geographic and infrastructure expansion', 'm & a / partnership', 'strategic insights', 'financial highlights', 'news of the week',  'awards & recognition', 'organizational updates', 'other updates']
@@ -95,8 +95,10 @@ class HeatmapSender(object):
                         "query" : company_name,
                         "diary":{'ngrams':self.grams(company_name), 'specific':[], 'product_name': '', 'industry_name': '', 'customer_name': ''}
                     }
+                print "sending job to product_customer"
                 cust_ref_link = self.gm_client.submit_job(str(self.worker_names["product_customer"]), json.dumps(data_to_send))
                 cust_ref_data = json.loads(cust_ref_link.result)["data"]
+                print "received response from product_customer"
                 crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
                 heatmap_json = self.addKeyPeople(excel_data, sfdc_data,key_people_data, company_id)
                 heatmap_json = self.addNews(heatmap_json, recent_data)
@@ -135,9 +137,10 @@ class HeatmapSender(object):
 
             if data_dict["channel"] in ["SFB","sfb_online"]:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                print "emmited to bot"
 
             elif channel not in ["SFB","sfb_online"]:
-                socketIO.emit('heatmap_data_to_ui', bot_data_dict)
+                socketIO.emit('tata_heatmap', bot_data_dict)
 
         except Exception as e:
             print "\n Error in heatmap main : ", traceback.format_exc()

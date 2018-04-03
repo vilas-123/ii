@@ -18,8 +18,6 @@ class Accumulator(object):
         self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
 
     def main(self,g_j,g_d):
-        # import pdb; pdb.set_trace()
-
         instant = json.loads(g_d.data)
         unique_id = instant["unique_id"]
         crawler_data =  instant["data"]

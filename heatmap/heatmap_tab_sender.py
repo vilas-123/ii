@@ -122,6 +122,7 @@ class HeatmapSender(object):
                 "data": heatmap_json[0],
                 "company_id": company_id,
                 "tab_name": "heatmap",
+                "replica_data":heatmap_json[0],
                 "channel" : data_dict.get("channel",""),
                 "query_details": data_dict.get("query_details",{})}
             print bot_data_dict
@@ -257,7 +258,7 @@ class HeatmapSender(object):
         if heatmap_json:
             heatmap_json[0]["news"] = news_list
             for each_category in self.news_category_list:
-                if len(news_list) <= 3 and recent_data:
+                if len(news_list) <= 3 and recent_data and each_category in recent_data.get("news",{}):
                     news_list.extend(recent_data["news"][each_category])
                     if len(news_list) > 3:
                         break

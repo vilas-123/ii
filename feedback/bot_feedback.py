@@ -67,7 +67,6 @@ class BotFeedback(object):
                 "source": source,
                 "key_points": key_points
             }
-
             if tab_name in self.caller:
                 prototype_dict = self.caller[tab_name](replica, prototype_dict, key_name)
             if tab_name in ["recent_development"]:
@@ -126,8 +125,8 @@ class BotFeedback(object):
                 }
                 print "calling " + tab_name +" worker..."
                 worker_name = str(self.worker_name_config[tab_name])
-                if tab_name in ["geographic", "recent_development", "overview", "swot"]:
-                    worker_name = "tata_source_caller"
+                # if tab_name in ["geographic", "recent_development", "overview", "swot"]:
+                #     worker_name = "tata_source_caller"
                 self.cache_db.deleteTabData(data_object.get("company_id",""), tab_name)
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
         except Exception, e:

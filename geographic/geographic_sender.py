@@ -183,7 +183,7 @@ class GeographicSender(object):
                     "query": data_dict["query"],
                     "data": old_geo_with_latlong,
                     "company_id": company_id,
-                    "unique_id":data_dict["socket_id"]+"_"+data_dict["timestamp"],
+                    "unique_id":data_dict["socket_id"]+"_"+str(data_dict["timestamp"]),
                     "tab_name": "geographic",
                     "crawler_name": "geographic",
                     "company_data": data_dict["company_data"],
@@ -191,7 +191,7 @@ class GeographicSender(object):
                     "query_details": data_dict.get("query_details",{})
 
         }
-
+        print old_geo_with_latlong
         if old_geo_with_latlong and any(len(val)>0 for k, val in old_geo_with_latlong.iteritems()) and any(data_changed):
             if channel in ["SFB","sfb_online"]:
                 # return json.dumps(geographic_presence)
@@ -215,7 +215,7 @@ class GeographicSender(object):
 
             if "ppt_flag" in data_dict:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
-        self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict))
+        self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
         print 'data sent to heatmap'
         return json.dumps({})
 

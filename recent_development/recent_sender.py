@@ -320,7 +320,11 @@ class Helper(object):
             elif update_flag:
                 if "ppt_flag" in instant:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
+<<<<<<< HEAD
             self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background= True)
+=======
+            self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
+>>>>>>> acb96ac4953dec014354087463a35f7c1196d346
             print 'data sent to heatmap'
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()

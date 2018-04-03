@@ -209,6 +209,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         return flag
 
     def getCompany(self, query, channel):
+        original_query = query
         query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
         # query = query.replace('&', ' & ').strip()
         matched_company_dict = {}
@@ -218,8 +219,9 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 
         print "Query for company identification: ", query
         if query and not self.allStopwordQuery(query):
-            direct_match_query = re.sub('\s+',' ',re.sub('(\(.+?\))',' ',query))
-            direct_match_query = re.sub("\s+", " ",re.sub("[^A-Za-z0-9&\s]", " ",re.sub("\'s", " ", direct_match_query))).strip()
+            direct_match_query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.'\(\) ]", " ", unidecode(original_query))).strip()
+            direct_match_query = re.sub('\s+',' ',re.sub('(\(.+?\))',' ',direct_match_query))
+            direct_match_query = re.sub("\'s", " ", direct_match_query).strip()
             # direct_match_query = self.comp_var_obj.cleaner(query)
             direct_match_query = self.cleaner_obj.synonymsMatch(direct_match_query)
             if self.comp_resolution_collection.find({"company_name":direct_match_query}).count():

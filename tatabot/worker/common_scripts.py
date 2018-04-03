@@ -8,7 +8,7 @@ from gearman import GearmanClient
 from nltk import word_tokenize, pos_tag
 from nltk.corpus import stopwords
 from tatabot.worker import newsletter_store
-from tatabot.helper.get_feature import strategyFeature, financeFeature, overviewFeature, peopleFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, vendorFeature, researchExpansion, researchFinance, researchLocations, researchProduct, researchShareholding, researchTechnology
+from tatabot.helper.get_feature import strategyFeature, financeFeature, overviewFeature, peopleFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, vendorFeature, researchExpansion, researchFinance, researchLocations, researchProduct, researchShareholding, researchTechnology, heatmapFeature
 
 class CommonScripts(object):
 
@@ -36,7 +36,8 @@ class CommonScripts(object):
             "research_locations": researchLocations,
             "research_product": researchProduct,
             "research_shareholding": researchShareholding,
-            "research_technology": researchTechnology
+            "research_technology": researchTechnology,
+            "heatmap": heatmapFeature
             }
 
     def resetCompanyContext(self, redis_data):

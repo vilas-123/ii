@@ -1,7 +1,7 @@
 import json
 import re
 import random
-from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, personQueries, vendorFeature, researchExpansion, researchFinance, researchLocations, researchProduct, researchShareholding, researchTechnology
+from tatabot.helper.get_feature import financeFeature, peopleFeature, handle_element, overviewFeature, strategyFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, callProfileFinderActive, personQueries, vendorFeature, researchExpansion, researchFinance, researchLocations, researchProduct, researchShareholding, researchTechnology, heatmapFeature
 from common.platform_redis import PlatfromCacheDb
 from helper.getCountryLatLong import addCountryLatLong
 from geographic.geographic_sender import GeographicSender
@@ -30,7 +30,8 @@ class SuggestQuest(object):
             "research_locations": researchLocations,
             "research_product": researchProduct,
             "research_shareholding": researchShareholding,
-            "research_technology": researchTechnology
+            "research_technology": researchTechnology,
+            "heatmap": heatmapFeature
         }
 
     def proactiveFeatures(self, classifier_label, company_id,comp_data, catched_keywords, session_id= "", redis_data_bot={},addition_needs={"channel":""}):

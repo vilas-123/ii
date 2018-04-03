@@ -914,7 +914,7 @@ display: inline-block; text-decoration: none; font-weight:400;}
 .heatLinksStyle:hover {background: #397DBC; color: #fff; text-decoration: none;}
 .heatLinksStyle:active {background: #2a5b89;}
 ol.orderedList {margin: 0px; padding: 0px;}
-ol.orderedList li{padding-bottom: 12px; margin-left: 14px;}
+ol.orderedList li{padding-bottom: 12px; margin-left: 14px; text-transform: capitalize;}
 .plusAccordian {width: 20px; height: 20px; border-radius: 30px; text-align: center; color:#A5A5A5; border:1px solid #A5A5A5; float:right; display: flex; justify-content:center; font-weight:600; font-size: 14px; line-height: 19px; text-decoration: none;}
 .plusAccordian:hover {background: #397DBC; border-color:#397DBC; color: #fff; text-decoration: none;}
 .plusAccordian:active {background: #2a5b89; border-color:#2a5b89;}

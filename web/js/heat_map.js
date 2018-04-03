@@ -21,10 +21,12 @@ function current_intent(data, div){
     }
   }
   $(div).html(html);  
+  setTimeout( function(){$(div).niceScroll().resize()}, 500);
 }
 
 function createHeatMapList(data, div){
   var html = '';
+  var link = '';
   if(data){
     if(checkObject(data.data) && checkObject(data.data.icp_products)){
       var data2 = data.data.icp_products;
@@ -33,7 +35,7 @@ function createHeatMapList(data, div){
       for(var row in data2){
         
         if(data2[row].link && data2[row].link_type){
-          var link = '<a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a>';
+          link = '<a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a>';
         }
 
         if(data2[row].highlight == 'True'){
@@ -50,7 +52,8 @@ function createHeatMapList(data, div){
         html = '<div class="dataNotFound">No data Found</div>';
     }
   }
-  $(div).html(html);  
+  $(div).html(html);
+  setTimeout( function(){$(div).niceScroll().resize()}, 500);  
 }
 
   function heatMap_companyInfo(data){
@@ -121,43 +124,78 @@ function createSharedAssets(data, div){
      html = '<div class="dataNotFound">No data Found</div>';
     }
   }
-  $(div).html(html);  
+  $(div).html(html);
+  setTimeout( function(){$(div).niceScroll().resize()}, 500);  
 }
 
+
+
+// function createHeatKeyPeople(data, div){
+//   var html = '';
+//   if(data){
+//     if(checkObject(data.data) && checkObject(data.data.key_people)){
+//       var data2 = data.data.key_people.;
+//       $('.key_people_col .container_loader').hide();     
+      
+//       for(var row in data2){   
+//       html += '<div class="people_heatMap">';
+//       if(data2[row].profileImg){
+//         html += '<div class="people_img"><img src="'+data2[row].profileImg+'"></div>';
+//       }
+                     
+//       html +='<div class="people_info">';
+//         if(data2[row].name){
+//           html += '<h5>'+data2[row].name+'</h5>';
+//         }
+//         if(data2[row].designation){
+//           html += data2[row].designation+'<br>';
+//         }
+//         if(data2[row].department){
+//           html += data2[row].department ;
+//         }
+                                                  
+//       html +='</div>';
+                        
+//       html += '<div class="clear"></div></div>';
+
+//     }
+
+//       }else{
+//         $('.key_people_col .container_loader').hide();
+//         html = '<div class="dataNotFound">No data Found</div>';
+//     }
+//   }
+//   $(div).html(html);  
+//   setTimeout( function(){$(div).niceScroll().resize()}, 500);
+// }
 
 
 function createHeatKeyPeople(data, div){
   var html = '';
   if(data){
     if(checkObject(data.data) && checkObject(data.data.key_people)){
-      var data2 = data.data.key_people;
+      var data2 = data.data.key_people.key_records;
       $('.key_people_col .container_loader').hide();
-      // html += '<ol class="orderedList">';
-      // for(var row in data2){                
-      //     console.log("data2[row]", data2[row]);
-      //     if(checkObject(data2[row])){
-      //       var plusBtn = '<a href="javascript:void(0)" class="plusAccordian" data-attr="'+row+'" data-toggle="modal" data-target="#sharedAssetsModal">+</a>';
-      //     }          
-      //     html += '<li>'+row+plusBtn+'</li>';
-      //   }
-      //    html += '</ol>'
 
+      console.log("key_records_data2", data2);     
+      
       for(var row in data2){   
-
       html += '<div class="people_heatMap">';
-      if(data2[row].profileImg){
-        html += '<div class="people_img"><img src="'+data2[row].profileImg+'"></div>';
+      if(data2[row].Url && checkObject(data2[row].Url)){
+        html += '<div class="people_img"><img src="'+data2[row].Url+'"></div>';
+      }else{
+        html += '<div class="people_img"><img src="images/icon-person1.png"></div>';
       }
                      
       html +='<div class="people_info">';
         if(data2[row].name){
           html += '<h5>'+data2[row].name+'</h5>';
         }
-        if(data2[row].designation){
-          html += data2[row].designation+'<br>';
+        if(data2[row].Title){
+          html += data2[row].Title+'<br>';
         }
-        if(data2[row].department){
-          html += data2[row].department ;
+        if(data2[row].Description){
+          html += data2[row].Description ;
         }
                                                   
       html +='</div>';
@@ -172,7 +210,9 @@ function createHeatKeyPeople(data, div){
     }
   }
   $(div).html(html);  
+  setTimeout( function(){$(div).niceScroll().resize()}, 500);
 }
+
 
 function createNewsList(data, div){
   var html = '';
@@ -226,6 +266,7 @@ function createNewsList(data, div){
     }
   }
   $(div).html(html);  
+  setTimeout( function(){$(div).niceScroll().resize()}, 500);
 }
 
 
@@ -240,11 +281,15 @@ function createRevenueList(data, div){
 
 
       for(var row in data2){
-        totalRevenue = data2.Total_Revenue;
+        //totalRevenue = data2.Total_Revenue;
         
-        console.log("totalRevenue", totalRevenue);
-        if(row !== 'Total_Revenue'){
+        
+        if(row == 'Total Revenue'){
+          totalRevenue = data2[row];
+          console.log("totalRevenue", totalRevenue);
+        }else {
           width = data2[row] /totalRevenue * 100;
+          console.log("totalRevenue_width", width);
 
           html += '<div class="revenue">';
           html += '<div class="revenue_name">'+row+'</div>';
@@ -263,6 +308,7 @@ function createRevenueList(data, div){
     }
   }
   $(div).html(html);  
+  setTimeout( function(){$(div).niceScroll().resize()}, 500);
 }
 
 
@@ -331,92 +377,112 @@ $(document).on('click', '.plusAccordian', function(){
 });
 
 
-var heat_data = {
-  "tab_name": "heatmap",
-  "company_name": "3m india limited",
-  "query": "oracle",
-  "query_details": {},
-  "timestamp": "1522050817250",
-  "socket_id": "ptkZe3MgBvRY7Ll7AAAB",
-  "company_id": "M20gaW5kaWEgbGltaXRlZF9iYW5nYWxvcmUgX2luZGlh",
-  "channel": "ui",
-  "data":
-  // [
-    {
-      "icp_products": {
-        "ETHERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
-        "INTERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
-        "GSIP": {"link": "", "link_type":"Marekting Insight", "highlight": "True"}
-      },
-      "current_intent": ["product1", "product2", "product3", "product4"],
-      "shared_assets": {
-        "category1":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
-        "category2":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
-        "category3":{}
-      },
-      "client_sites": 243,
-      "revenue_dist": {
-        "Total_Revenue": 25.286981348906306,
-        "Media": 0,
-        "Network Services": 19.976698055343984,
-        "MSS": 0,
-        "Data Center Services": 0.7259293935623212,
-        "UCC": 4.5843539,
-        "Mobility & IoT": 0
-      },
-      "quest_sfdc_names": "Microsoft Corporation",
-      "global_footprint": 211,
-      "industry": "Information Technology",
-      "customer_names": "Microsoft Corporation",
-      "account_rtm": "Top X",
-      "sales_group_name": "Microsoft Corporation",
-      "hq_region": "Americas",
-      "tier": "Tier 1",
-      "sfdc_name": "Microsoft Corporation",
-      "ict_spent": 939.4786,
-      "account_name": "Microsoft Corporation",
-      "key_people":[{"name":"EdPeters1", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters2", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters3", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"},{"name":"EdPeters", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}],
-      "news":[{"headline":"1Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer" , "news_img": "https://codebeautify.org/jsonviewer"}, {"headline":"2Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer", "news_img": "https://codebeautify.org/jsonviewer"}],    
-      "sfdc_snapshot":[["opportunity_in_pipeline",21, 03, 36.14 ],["Closed_won",80, 04, 19.88], ["Closed_lost",80, 04, 19.88]],
+// var heat_data = {
+//   "tab_name": "heatmap",
+//   "company_name": "3m india limited",
+//   "query": "oracle",
+//   "query_details": {},
+//   "timestamp": "1522050817250",
+//   "socket_id": "ptkZe3MgBvRY7Ll7AAAB",
+//   "company_id": "M20gaW5kaWEgbGltaXRlZF9iYW5nYWxvcmUgX2luZGlh",
+//   "channel": "ui",
+//   "data":
+//   // [
+//     {
+//       "icp_products": {
+//         "ETHERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
+//         "INTERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
+//         "GSIP": {"link": "", "link_type":"Marekting Insight", "highlight": "True"}
+//       },
+//       "current_intent": ["product1", "product2", "product3", "product4"],
+//       "shared_assets": {
+//         "category1":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
+//         "category2":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
+//         "category3":{}
+//       },
+//       "client_sites": 243,
+//       "revenue_dist": {
+//         "Total_Revenue": 25.286981348906306,
+//         "Media": 0,
+//         "Network Services": 19.976698055343984,
+//         "MSS": 0,
+//         "Data Center Services": 0.7259293935623212,
+//         "UCC": 4.5843539,
+//         "Mobility & IoT": 0
+//       },
+//       "quest_sfdc_names": "Microsoft Corporation",
+//       "global_footprint": 211,
+//       "industry": "Information Technology",
+//       "customer_names": "Microsoft Corporation",
+//       "account_rtm": "Top X",
+//       "sales_group_name": "Microsoft Corporation",
+//       "hq_region": "Americas",
+//       "tier": "Tier 1",
+//       "sfdc_name": "Microsoft Corporation",
+//       "ict_spent": 939.4786,
+//       "account_name": "Microsoft Corporation",
+//       //"key_people":[{"name":"EdPeters1", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters2", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters3", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"},{"name":"EdPeters", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}],
+//       'key_people': {
+//       'excel_path': 'localhost:7054/docs/key_people/b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E=.xlsx',
+//       'key_records': [
+//         {
+//           'Description': 'Information Technology',
+//           'Title': 'Senior VP & Chief Information Officer',
+//           'Url': '',
+//           'Id': '1505407335_discover_541',
+//           'Email': 'mark.sunday@oracle.com',
+//           'Name': 'Mark Sunday'
+//         },
+//         {
+//           'Description': 'Information Technology',
+//           'Title': 'Chief Security Officer',
+//           'Url': '',
+//           'Id': '1505407335_discover_594',
+//           'Email': 'mary.ann.davidson@oracle.com',
+//           'Name': 'Mary-Ann Davidson'
+//         }]
+//       },
+//       "news":[{"headline":"1Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer" , "news_img": "https://codebeautify.org/jsonviewer"}, {"headline":"2Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer", "news_img": "https://codebeautify.org/jsonviewer"}],    
+//       "sfdc_snapshot":[["opportunity_in_pipeline",21, 03, 36.14 ],["Closed_won",80, 04, 19.88], ["Closed_lost",80, 04, 19.88]],
       
-      "sfdc_analysis":{
-        "id":"0012000000OU9VUAA1",
-        "filter_1":{
+//       "sfdc_analysis":{
+//         "id":"0012000000OU9VUAA1",
+//         "filter_1":{
 
-        "opportunity_in_pipeline":{
-         "sfdc_snapshot":[ 21, 03, 36.14],
-         "products":[
-          {"name":"product1", "prod_count":18, "product_mrc":28.5},
-          {"name":"product2", "prod_count":18, "product_mrc":28.5},
-          {"name":"product3", "prod_count":18, "product_mrc":28.5}
-          ]
-         },
+//         "opportunity_in_pipeline":{
+//          "sfdc_snapshot":[ 21, 03, 36.14],
+//          "products":[
+//           {"name":"product1", "prod_count":18, "product_mrc":28.5},
+//           {"name":"product2", "prod_count":18, "product_mrc":28.5},
+//           {"name":"product3", "prod_count":18, "product_mrc":28.5}
+//           ]
+//          },
 
-         "Closed_won":{
-         "sfdc_snapshot":[80, 04, 19.88],
-         "products":[
-          {"name":"product1", "prod_count":18, "product_mrc":28.5},
-          {"name":"product2", "prod_count":18, "product_mrc":28.5},
-          {"name":"product3", "prod_count":18, "product_mrc":28.5}
-         ]
-        },
+//          "Closed_won":{
+//          "sfdc_snapshot":[80, 04, 19.88],
+//          "products":[
+//           {"name":"product1", "prod_count":18, "product_mrc":28.5},
+//           {"name":"product2", "prod_count":18, "product_mrc":28.5},
+//           {"name":"product3", "prod_count":18, "product_mrc":28.5}
+//          ]
+//         },
 
-       "Closed_lost":{
-       "sfdc_snapshot":[80, 04, 19.88],
-       "products":[
-          {"name":"product1", "prod_count":18, "product_mrc":28.5},
-          {"name":"product2", "prod_count":18, "product_mrc":28.5},
-          {"name":"product3", "prod_count":18, "product_mrc":28.5}
-       ]
-       } 
+//        "Closed_lost":{
+//        "sfdc_snapshot":[80, 04, 19.88],
+//        "products":[
+//           {"name":"product1", "prod_count":18, "product_mrc":28.5},
+//           {"name":"product2", "prod_count":18, "product_mrc":28.5},
+//           {"name":"product3", "prod_count":18, "product_mrc":28.5}
+//        ]
+//        } 
 
-      },
-      "filter_2":"all"
-    }
+//       },
+//       "filter_2":"all"
+//     }
 
-    }
-  // ]
-}
+//     }
+//   // ]
+// }
 
 
 function createSFDC_analysis(data, div){

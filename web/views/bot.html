@@ -92,6 +92,28 @@
 <body>
 
 
+<!--HEAT MAP modal -->
+  <div class="modal fade" id="sharedAssetsModal" role="dialog">
+    <div class="modal-dialog">
+
+      <!-- Modal content-->
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+          <h4 class="modal-title" id="sharedAssets_category"></h4>
+        </div>
+        <div class="modal-body" id="sharedAssets_products_heatmap">
+        <!-- <ol>
+          <li>Poroduct</li>
+        </ol> -->
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
   <!-- geolocation addrs list modal -->
   <div class="modal fade" id="addrs_list" role="dialog">
     <div class="modal-dialog">
@@ -349,7 +371,7 @@
       </div>
 
 
-      <div class="wrapper_graph scrollbox3" style="display: none;">
+      <div class="wrapper_graph scrollbox3">
 
           <div class= "source_links"></div>
 
@@ -426,7 +448,7 @@
           <div class="heatMapBox heatMapBox_last ICP" style="display: none;">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">potnetial to sell products based on ICP</div>
-                    <div id="ICP" style="height:200px; overflow: auto;">
+                    <div id="ICP" class="scrollbox3" style="max-height:200px; overflow: auto;">
                     <!-- <ol class="orderedList">
                       <li>Ethernet<br/><a href="javascript:void(0)" class="heatLinksStyle">Go to Playbook</a></li>
                       <li>Move<br/><a href="javascript:void(0)" class="heatLinksStyle">Go to Marketing Insight</a></li>
@@ -439,7 +461,7 @@
           <div class="heatMapBox heatMapBox_last sharedAssets" style="display: none;">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">Shared Assets <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
-                    <div id="sharedAssets" style="height:150px; overflow: auto;">
+                    <div id="sharedAssets" class="scrollbox3" style="max-height:150px; overflow: auto;">
                     <!-- <ol class="orderedList">
                       <li>Ethernet <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
                       <li>Move <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
@@ -455,7 +477,7 @@
                     <div class="container_loader"></div>
                     <div class="title_heatMapBox">Revenue Analysis <span style="font-size: 12px;">(in millions)</span></div>
                     <!-- <img src="images/revenue.jpg" style="max-width:100%; margin:0px auto;"/> -->
-                    <div class="revenue_list" style="height:170px; overflow: auto;">
+                    <div class="revenue_list scrollbox3" style="max-height:170px; overflow: auto;">
                       <!-- <div class="revenue">
                         <div class="revenue_name">Data center</div>
                         <div class="revenue_value">1.58</div>

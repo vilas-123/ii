@@ -27,14 +27,15 @@ class Accumulator(object):
         print "-----CALL RECEIVED FOR -------",crawler_name
         self.all_calls_data.setdefault(unique_id, self.getRedisData(unique_id))["data"].update({crawler_name : crawler_data})
         instant[unique_id] = self.all_calls_data[unique_id]
+
         if crawler_name == 'heatmap_excel':
-            if not crawler_data[0]['hq_region'] or not crawler_data[0]['industry']:
+            if not crawler_data or not crawler_data[0]['hq_region'] or not crawler_data[0]['industry']:
                 self.overview_flag = True
-            if not crawler_data[0]['global_footprint'] or not crawler_data[0]['client_sites']:
+            if not crawler_data or not crawler_data[0]['global_footprint'] or not crawler_data[0]['client_sites']:
                 self.geographic_flag = True
 
         if crawler_name == 'heatmap_sfdc':
-            if not crawler_data[0].get("Contacts",{}):
+            if not crawler_data or not crawler_data[0].get("Contacts",{}):
                 self.key_people_flag = True
 
         if channel in ["SFB","sfb_online"]:

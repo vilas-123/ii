@@ -374,7 +374,7 @@ class PeopleSender(object):
 			print "ERROR in pptCall\n",traceback.format_exc()
 
 
-	def heatMapData(self,data_to_node,unique_id):
+	def heatMapData(self,data_to_node,unique_id, channel):
 		keys_people = data_to_node["people_data"]["company_data"].keys()
 		final_data=[]
 		for key in keys_people:
@@ -392,7 +392,7 @@ class PeopleSender(object):
 					final_data.append(tedd)
 
 		data_for_heatmap = {"data":final_data,"unique_id":unique_id,"crawler_name":"key_people",
-						   "company_data":[{"company_name":data_to_node['people_data']['company_name']}]}
+							"channel":channel, "company_data":[{"company_name":data_to_node['people_data']['company_name']}]}
 		return data_for_heatmap
 
 
@@ -671,7 +671,7 @@ class PeopleSender(object):
 				socketIO.emit('platform_tab_data_bot', bot_data_dict)
 				print "emitting to bot"
 
-		data_for_heatmap = self.heatMapData(data_to_node,unique_id)
+		data_for_heatmap = self.heatMapData(data_to_node,unique_id, channel)
 		self.heatMapCall(data_for_heatmap)
 		return json.dumps({})
 

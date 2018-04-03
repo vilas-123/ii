@@ -13,31 +13,33 @@ class SpellCorrector():
         self.config = json.load(open("./web/config.json"))
         self.identifier = SpellChecker("en_US",filters=[EmailFilter,URLFilter])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys ,self.abb_keys,self.normalizer_keys, self.research_keys, self.region_mapping_keys = self.keywords()
-        self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys,self.abb_keys,self.research_keys, self.region_mapping_keys]
+        self.swot_keys, self.finance_keys, self.ict_keys, self.people_keys, self.overview_keys, self.recent_dev_keys ,self.abb_keys,self.normalizer_keys, self.research_keys, self.region_mapping_keys, self.country_names_keys, self.heatmap_keys= self.keywords()
+        self.keywords_dicts = [self.swot_keys, self.finance_keys, self.ict_keys, self.overview_keys, self.recent_dev_keys,self.people_keys,self.abb_keys,self.research_keys, self.region_mapping_keys, self.country_names_keys, self.heatmap_keys]
 
     def keywords(self):
-        swot_keys =  json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
+        swot_keys = json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
         finance_keys = json.load(open("tatabot/helper/finance_spell_keys.json",'r'))
         ict_keys = json.load(open("tatabot/helper/ict_spell_keys.json",'r'))
-        people_keys =  json.load(open("tatabot/helper/person_spell_keys.json", "r"))
+        people_keys = json.load(open("tatabot/helper/person_spell_keys.json", "r"))
         overview_keys = json.load(open("tatabot/helper/overview_spell_keys.json", "r"))
         recnt_dev_keys = json.load(open('tatabot/helper/recent_dev_spell_keys.json','r'))
         abb_keys = json.load(open('tatabot/helper/abb_spell_keys.json','r'))
         normalizer_keys = json.load(open('tatabot/helper/normalizer_keys.json','r'))
         research_keys = json.load(open('tatabot/helper/research_spell_keys.json','r'))
         region_mapping_keys = json.load(open('geographic/tata_region_mapping.json','r'))
-        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,abb_keys,normalizer_keys,research_keys,region_mapping_keys
+        country_names_keys = json.load(open('geographic/country_db.json','r'))["country"]
+        heatmap_keys = {"heatmap":["sfdc","ucc","iot","gsip","izo","wan","ucaas","ghcc","hosting","mss","move","mmx","ethernet","gvpn","internet"]}
+        return swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,abb_keys,normalizer_keys,research_keys,region_mapping_keys,country_names_keys,heatmap_keys
 
     def map_keyword(self,word):
-        possibilities = sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: word if word.lower() == key_value[0].lower() or word.lower() in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[])
+        possibilities = sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: word if word.strip().lower() == key_value[0].lower() or word.strip().lower() in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[])
         keyword = possibilities[0] if possibilities else self.suggestion(word)
         return (word,keyword)
 
     def suggestion(self,word):
-        suggestions =  self.identifier.suggest(word)
+        suggestions = self.identifier.suggest(word)
         possibilities = []
-        for sgt_word in suggestions: possibilities.extend(sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: sgt_word if sgt_word == key_value[0] or sgt_word in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[]))
+        for sgt_word in suggestions: possibilities.extend(sum((list(filter(None,map(lambda keywords_dicts: (list(filter(None,(list(map(lambda key_value: sgt_word if sgt_word.strip().lower() == key_value[0].lower() or sgt_word in key_value[1] else "",keywords_dicts.iteritems())))))) ,self.keywords_dicts)))),[]))
         suggested_word = possibilities[0] if possibilities else suggestions[0] if suggestions else word
         return suggested_word
 

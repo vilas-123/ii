@@ -166,7 +166,8 @@ class RandomMessage(object):
             "research_product": "product details",
             "research_shareholding": "shareholding details",
             "research_technology": "technology details",
-            "news_letter_intent": "intent chart"
+            "news_letter_intent": "intent chart",
+            "heatmap":"heatmap"
             }
         tab_name = initial_data.get("tab_name","")
         if not tab_name:
@@ -179,10 +180,10 @@ class RandomMessage(object):
                         data = data.get("people_data",{}).get("company_data",{})
                         people_needed_redis_data = {"fetched_data":{},"person_name":"","company_name":"","company_dict":[comp_dict]}
                         response_text, _, _, _, _ = personQueries(data, people_needed_redis_data, tab_query_mapping[classifier_label], "intial_msg_dummy_socketid",addition_needs)
-                    
-                    elif classifier_label == "geographic":
+
+                    elif classifier_label in ["geographic","recent_development"]:
                         response_text, _, _,_ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)
-                    
+
                     else:
                         response_text, _, _ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)
                     if response_text:

@@ -263,7 +263,7 @@ class Helper(object):
 
             heatmap_dict = {"timestamp" : instant["timestamp"],
                 "socket_id": instant["socket_id"],
-                "unique_id":instant["socket_id"]+"_"+instant["timestamp"],
+                "unique_id":instant["socket_id"]+"_"+str(instant["timestamp"]),
                 "query": instant["query"],
                 "company_name": diary["company_name"],
                 "data": {"news":diary["replica_json"],"intent_data" :diary["intent_data"]},

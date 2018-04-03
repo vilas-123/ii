@@ -86,7 +86,8 @@ class LogisticClassifier():
             "research_locations.txt":"research_locations",
             "research_product.txt":"research_product",
             "research_shareholding.txt":"research_shareholding",
-            "research_technology.txt":"research_technology"
+            "research_technology.txt":"research_technology",
+            "heatmap.txt":"heatmap"
         }
         self.train()
         classifier_result = []
@@ -102,7 +103,6 @@ class LogisticClassifier():
         classifier_result =  [confident_on, confused_on] if (with_confidence - with_confusion) < .05 else [confident_on]
         print dict(zip([confident_on, confused_on], [with_confidence,with_confusion])) , classifier_result
         return classifier_result
-
 
 if __name__ == '__main__':
         while(True):

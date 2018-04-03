@@ -516,7 +516,7 @@ class TataChatProcessor(object):
         data_for_cache["channel"] = "save_cache"
         data_for_cache["ppt_found"] = False
         data_for_cache["feedback_flag"] = False
-        all_worker_list = ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology","heatmap"]
+        all_worker_list = ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"]
         remaining_workers = list(set(all_worker_list) - set(existing_comp_data))
         for keys in remaining_workers:
             data_for_cache["classifier"] = keys

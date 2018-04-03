@@ -101,12 +101,17 @@ class Helper(object):
     
     def getUtcTime(self,user_time,timezone_name):
         mod_time = ""
+        total_day_minutes = 1440
         try:
             time_diff = self.getTimezoneDiff(timezone_name)
             time_diff_minutes = (int(time_diff[:3]) * 60) + int(time_diff[0]+time_diff[3:])
             user_time_fmt = datetime.datetime.strptime(user_time, '%H:%M')
             user_time_minutes = user_time_fmt.hour*60 +user_time_fmt.minute
             utc_time_minutes = user_time_minutes - time_diff_minutes
+            if utc_time_minutes < 0:
+                utc_time_minutes = total_day_minutes + utc_time_minutes
+            if utc_time_minutes >= total_day_minutes:
+                utc_time_minutes = utc_time_minutes % total_day_minutes
             mod_time = str((utc_time_minutes/60).__format__("2"))+":"+str((utc_time_minutes%60).__format__("2"))
             mod_time = mod_time.replace(' ','0')
             if mod_time == "00:00": mod_time = "24:00"

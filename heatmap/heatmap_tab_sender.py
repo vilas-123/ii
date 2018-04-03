@@ -95,8 +95,10 @@ class HeatmapSender(object):
                         "query" : company_name,
                         "diary":{'ngrams':self.grams(company_name), 'specific':[], 'product_name': '', 'industry_name': '', 'customer_name': ''}
                     }
+                print "sending job to product_customer"
                 cust_ref_link = self.gm_client.submit_job(str(self.worker_names["product_customer"]), json.dumps(data_to_send))
                 cust_ref_data = json.loads(cust_ref_link.result)["data"]
+                print "received response from product_customer"
                 crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
                 heatmap_json = self.addKeyPeople(excel_data, sfdc_data,key_people_data, company_id)
                 heatmap_json = self.addNews(heatmap_json, recent_data)

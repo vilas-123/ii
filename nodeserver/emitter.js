@@ -425,7 +425,15 @@ io.sockets.on("connection", function(socket) {
 
         }
       });
-
+      /*
+      * this event added for send data heatmap on platform
+      */
+      socket.on('tata_heatmap', function(data){
+          //console.log("\n\t tata_recent_development", recent_development_data);
+          var socket_id = data.sId
+          delete data.sId
+          io_redis.to(socket_id).emit("tata_heatmap_data_to_ui", data);
+      });
 
       // get calender event from outlook
       socket.on('tata_calender_resp', function(data){
@@ -577,7 +585,7 @@ io.sockets.on("connection", function(socket) {
 
       });
       socket.on('news_letter_status', function(data){
-        console.log("status===", data);
+        //console.log("status===", data);
           var socket_id = data.socket_id;
           if (data.newsletter_id) {
               getStore.newsletterDb.updateNewsletterStatus({id:data.newsletter_id}, function(err, data){

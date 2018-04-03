@@ -27,13 +27,25 @@ class HeatmapMongo(object):
         print len(result)
         return result
 
-    def companySfdcDataByKey(self,**kwargs):
+    def companySfdcAccountDataByKey(self,**kwargs):
         try :
             query = {};result= []
             if kwargs is not None:
                 if kwargs.get('sfdc_name') : query = {"Name" : re.compile(kwargs.get('sfdc_name'), re.IGNORECASE)}
             if query:
                 cursor = self.sfdc_database.SFAccounts.find(query,self.projection)
+                result = [document for document in cursor]
+        except Exception as e:
+            print "ERROR in SFDC Mongo : \n", traceback.format_exc()
+        print len(result)
+        return result
+
+    def companySfdcDealsDataByKey(self, AccountId):
+        try :
+            query = {};result= []
+            query = {"AccountId" : AccountId}
+            if query:
+                cursor = self.sfdc_database.Deals.find(query,self.projection)
                 result = [document for document in cursor]
         except Exception as e:
             print "ERROR in SFDC Mongo : \n", traceback.format_exc()

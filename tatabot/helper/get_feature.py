@@ -1128,7 +1128,7 @@ def recentDevFeatures(recent_json, user_query, comp_data,addition_needs,proactiv
     recent_dev_json = deepcopy(recent_json)
     response_text = ""
     html_resp = ""
-    print "in recentDevFeatures"
+    # print "in recentDevFeatures"
     returnvalue,data_not_found,company_name = [],[],comp_data[0].get("company_name", "") if comp_data and comp_data[0] and ("company_name" in comp_data[0]) else ""
     pre_fix = ""
     attr_inner_key = []
@@ -1819,8 +1819,8 @@ def heatmap_revenue_dist_function(data,query,revenue_keys_dict):
     return response
 
 def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
-    print "inside heatmapFeature"
-    print json.dumps(data, indent=4)
+    # print "inside heatmapFeature"
+    # print json.dumps(data, indent=4)
     channel = addition_needs["channel"]
     catched_keywords = []
     attributes = {

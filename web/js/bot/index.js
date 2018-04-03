@@ -132,6 +132,9 @@ function clearHtml() {
     $('.keyPeople_wrapper').html('');
     $('.keyPeople_wrapper').hide();
     $('#helping_content').hide();
+    $('#sharedAssets_products').html('');
+    localStorage.removeItem('sharedObject');
+
 
     //added for research tab
     flag_source = false;

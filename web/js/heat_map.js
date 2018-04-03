@@ -4,9 +4,9 @@ function current_intent(data, div){
   var html = '';
   var i;
   if(data){
-    if(checkObject(data.data.current_intent)){
+    if(checkObject(data.data) && checkObject(data.data.current_intent)){
       var data2 = data.data.current_intent;
-      $(div+'.container_loader').hide();
+      $('.currentaIntent .container_loader').hide();
       html += '<ol class="orderedList">';
       for(i = 0; i < data2.length; i++){
         
@@ -16,7 +16,8 @@ function current_intent(data, div){
          html += '</ol>'
 
       }else{
-     html = '<div class="dataNotFound">No data Found</div>';
+        $('.currentaIntent .container_loader').hide();
+        html = '<div class="dataNotFound">No data Found</div>';
     }
   }
   $(div).html(html);  
@@ -25,23 +26,28 @@ function current_intent(data, div){
 function createHeatMapList(data, div){
   var html = '';
   if(data){
-    if(checkObject(data.data.icp_products)){
+    if(checkObject(data.data) && checkObject(data.data.icp_products)){
       var data2 = data.data.icp_products;
-      $(div+'.container_loader').hide();
+      $('.ICP .container_loader').hide();
       html += '<ol class="orderedList">';
       for(var row in data2){
         
+        if(data2[row].link && data2[row].link_type){
+          var link = '<a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a>';
+        }
+
         if(data2[row].highlight == 'True'){
-          html += '<li class="highlighted">'+row+'<img src="images/goldStar.png" style="margin-right:3px;" /><br/><a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a></li>';
+          html += '<li class="highlighted">'+row+'<img src="images/goldStar.png" style="margin-right:3px;" /><br/>'+link+'</li>';
         }else{
-          html += '<li>'+row+'<br/><a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a></li>';
+          html += '<li>'+row+'<br/>'+link+'</li>';
         }
 
         }
          html += '</ol>'
 
       }else{
-     html = '<div class="dataNotFound">No data Found</div>';
+        $('.ICP .container_loader').hide();
+        html = '<div class="dataNotFound">No data Found</div>';
     }
   }
   $(div).html(html);  
@@ -50,40 +56,40 @@ function createHeatMapList(data, div){
   function heatMap_companyInfo(data){
   //alert('asdfa');
   if(data){
-    if(data.company_name){
+    if(checkObject(data.data) && data.company_name){
       $('#heat_company').text(data.company_name);
     }else{
-      $('#heat_company').text('No data');
+      $('#heat_company').text('No data').css('color','#ccc');
     }
 
-    if(data.data.industry){
+    if(checkObject(data.data) && data.data.industry){
       $('#comp_type').text(data.data.industry);
     }else{
-      $('#comp_type').text('No data');
+      $('#comp_type').text('No data').css('color','#ccc');
     }
 
-    if(data.data.hq_region){
+    if(checkObject(data.data) && data.data.hq_region){
       $('#region').text(data.data.hq_region);
     }else{
-      $('#region').text('No data');
+      $('#region').text('No data').css('color','#ccc');
     }
 
-    if(data.data.account_rtm){
+    if(checkObject(data.data) && data.data.account_rtm){
       $('#rtm').text(data.data.account_rtm);
     }else{
-      $('#rtm').text('No data');
+      $('#rtm').text('No data').css('color','#ccc');
     }
 
-    if(data.data.global_footprint){
+    if(checkObject(data.data) && data.data.global_footprint){
       $('#globalFootprint').text(data.data.global_footprint);
     }else{
-      $('#globalFootprint').text('No data');
+      $('#globalFootprint').text('No data').css('color','#ccc');
     }
 
-    if(data.data.client_sites){
+    if(checkObject(data.data) && data.data.client_sites){
       $('#clientSiteStats').text(data.data.client_sites);
     }else{
-      $('#clientSiteStats').text('No data');
+      $('#clientSiteStats').text('No data').css('color','#ccc');
     }
 
   }
@@ -94,12 +100,12 @@ function createHeatMapList(data, div){
 function createSharedAssets(data, div){
   var html = '';
   if(data){
-    if(checkObject(data.data.shared_assets)){
+    if(checkObject(data.data) && checkObject(data.data.shared_assets)){
       var data2 = data.data.shared_assets;
       localStorage.setItem('sharedObject', JSON.stringify(data2));
 
       
-      $(div+'.container_loader').hide();
+      $('.sharedAssets .container_loader').hide();
       html += '<ol class="orderedList">';
       for(var row in data2){                         
           console.log("data2[row]", data2[row]);
@@ -111,6 +117,7 @@ function createSharedAssets(data, div){
          html += '</ol>'
 
       }else{
+      $('.sharedAssets .container_loader').hide();
      html = '<div class="dataNotFound">No data Found</div>';
     }
   }
@@ -122,7 +129,7 @@ function createSharedAssets(data, div){
 function createHeatKeyPeople(data, div){
   var html = '';
   if(data){
-    if(checkObject(data.data.key_people)){
+    if(checkObject(data.data) && checkObject(data.data.key_people)){
       var data2 = data.data.key_people;
       $('.key_people_col .container_loader').hide();
       // html += '<ol class="orderedList">';
@@ -160,7 +167,8 @@ function createHeatKeyPeople(data, div){
     }
 
       }else{
-     html = '<div class="dataNotFound">No data Found</div>';
+        $('.key_people_col .container_loader').hide();
+        html = '<div class="dataNotFound">No data Found</div>';
     }
   }
   $(div).html(html);  
@@ -169,7 +177,7 @@ function createHeatKeyPeople(data, div){
 function createNewsList(data, div){
   var html = '';
   if(data){
-    if(checkObject(data.data.news)){
+    if(checkObject(data.data) && checkObject(data.data.news)){
       var data2 = data.data.news;
       $('.news-col .container_loader').hide();
 
@@ -213,7 +221,80 @@ function createNewsList(data, div){
     }
 
       }else{
-     html = '<div class="dataNotFound">No data Found</div>';
+        $('.news-col .container_loader').hide();
+        html = '<div class="dataNotFound">No data Found</div>';
+    }
+  }
+  $(div).html(html);  
+}
+
+
+function createRevenueList(data, div){
+  var html = '';
+  var totalRevenue;
+  var width;
+  if(data){
+    if(checkObject(data.data) && checkObject(data.data.revenue_dist)){
+      var data2 = data.data.revenue_dist;
+      $('.revenueBox .container_loader').hide();
+
+
+      for(var row in data2){
+        totalRevenue = data2.Total_Revenue;
+        
+        console.log("totalRevenue", totalRevenue);
+        if(row !== 'Total_Revenue'){
+          width = data2[row] /totalRevenue * 100;
+
+          html += '<div class="revenue">';
+          html += '<div class="revenue_name">'+row+'</div>';
+          html += '<div class="revenue_value">'+data2[row]+'</div>';
+            html += '<div class="revenue_bar_container">';
+            html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
+            html += '</div>';
+          html += '</div>';
+
+        }
+    }
+
+      }else{
+        $('.revenueBox .container_loader').hide();
+        html = '<div class="dataNotFound">No data Found</div>';
+    }
+  }
+  $(div).html(html);  
+}
+
+
+function createSFDC_Snapshot(data, div){
+  var html = '';
+  if(data){
+    if(checkObject(data.data) && checkObject(data.data.sfdc_snapshot)){
+      var data2 = data.data.sfdc_snapshot;
+      $('.SFDC_Snapshot .container_loader').hide();
+
+
+      for(var row in data2){
+        console.log('SFDC_Snapshot', data2[row]);
+        var data3 = data2[row];        
+        var i;
+        html += '<tr>';
+          for (i = 0; i< data3.length; i++){
+            // html += '<th>'+row+'</th>';
+            if(i == 0){
+              html += '<th>'+data3[i]+'</th>';
+            }else{
+              html += '<td><div class="sfdc_number">'+data3[i]+'</div></td>';  
+            }
+            
+          };
+        html += '</tr>';   
+        
+    }
+
+      }else{
+        $('.SFDC_Snapshot .container_loader').hide();
+        html = '<div class="dataNotFound">No data Found</div>';
     }
   }
   $(div).html(html);  
@@ -222,7 +303,33 @@ function createNewsList(data, div){
 
 
 
+
 $(document).ready(function() {
+
+$(document).on('click', '.plusAccordian', function(){
+  $('#sharedAssets_products_heatmap').html('');
+  var html = '';
+  var shared_assets = localStorage.getItem('sharedObject');
+  console.log("retrievedObject", JSON.parse(shared_assets));
+  var shared_assets2 = JSON.parse(shared_assets);
+
+  var row = $(this).attr('data-attr');
+
+  if(shared_assets2){
+    if(checkObject(shared_assets2)){
+      var data2 = shared_assets2[row];
+      html += '<ol>';
+      for(var row2 in data2){
+       html += '<li><a href="'+data2[row2]+'" target="_blank">'+row2+'</a></li>';
+      }
+      html += '</ol>';
+    }
+  }
+
+  $('#sharedAssets_products_heatmap').html(html);
+
+});
+
 
 var heat_data = {
   "tab_name": "heatmap",
@@ -269,79 +376,71 @@ var heat_data = {
       "ict_spent": 939.4786,
       "account_name": "Microsoft Corporation",
       "key_people":[{"name":"EdPeters1", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters2", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters3", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"},{"name":"EdPeters", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}],
-      "news":[{"headline":"1Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer" , "news_img": "https://codebeautify.org/jsonviewer"}, {"headline":"2Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer", "news_img": "https://codebeautify.org/jsonviewer"}]
+      "news":[{"headline":"1Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer" , "news_img": "https://codebeautify.org/jsonviewer"}, {"headline":"2Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer", "news_img": "https://codebeautify.org/jsonviewer"}],    
+      "sfdc_snapshot":[["opportunity_in_pipeline",21, 03, 36.14 ],["Closed_won",80, 04, 19.88], ["Closed_lost",80, 04, 19.88]],
+      
+      "sfdc_analysis":{
+        "id":"0012000000OU9VUAA1",
+        "filter_1":{
+
+        "opportunity_in_pipeline":{
+         "sfdc_snapshot":[ 21, 03, 36.14],
+         "products":[
+          {"name":"product1", "prod_count":18, "product_mrc":28.5},
+          {"name":"product2", "prod_count":18, "product_mrc":28.5},
+          {"name":"product3", "prod_count":18, "product_mrc":28.5}
+          ]
+         },
+
+         "Closed_won":{
+         "sfdc_snapshot":[80, 04, 19.88],
+         "products":[
+          {"name":"product1", "prod_count":18, "product_mrc":28.5},
+          {"name":"product2", "prod_count":18, "product_mrc":28.5},
+          {"name":"product3", "prod_count":18, "product_mrc":28.5}
+         ]
+        },
+
+       "Closed_lost":{
+       "sfdc_snapshot":[80, 04, 19.88],
+       "products":[
+          {"name":"product1", "prod_count":18, "product_mrc":28.5},
+          {"name":"product2", "prod_count":18, "product_mrc":28.5},
+          {"name":"product3", "prod_count":18, "product_mrc":28.5}
+       ]
+       } 
+
+      },
+      "filter_2":"all"
+    }
+
     }
   // ]
 }
 
 
-
-$(document).on('click', '.plusAccordian', function(){
-  
-
-  var shared_assets = localStorage.getItem('sharedObject');
-  console.log("retrievedObject", JSON.parse(shared_assets));
-  var shared_assets2 = JSON.parse(shared_assets);
-
-  var row = $(this).attr('data-attr');
-
-  if(shared_assets2){
-    if(checkObject(shared_assets2)){
-      var data2 = shared_assets2[row];
-      html += '<ol>';
-      for(var row2 in data2){
-       html += '<li><a href="'+data2[row2]+'" target="_blank">'+row2+'</a></li>';
-      }
-      html += '</ol>';
-    }
-  }
-
-  $('#sharedAssets_products').html('');
-  $('#sharedAssets_products').html(html);
-
-});
-
-
-
-function createRevenueList(data, div){
+function createSFDC_analysis(data, div){
   var html = '';
-  var totalRevenue;
-  var width;
   if(data){
-    if(checkObject(data.data.revenue_dist)){
-      var data2 = data.data.revenue_dist;
-      $('.revenueBox .container_loader').hide();
+    if(checkObject(data.data) && checkObject(data.data.sfdc_analysis)){
+      var data2 = data.data.sfdc_analysis;
+      $('.SFDC_Analysis .container_loader').hide();
 
 
       for(var row in data2){
-        totalRevenue = data2.Total_Revenue;
-        
-        console.log("totalRevenue", totalRevenue);
-        if(row !== 'Total_Revenue'){
-          width = data2[row] /totalRevenue * 100;
+        console.log('SFDC_Snapshot', data2[row]);
+        var data3 = data2[row];        
+        var i;
+        html += '<tr>';
+          for (i = 0; i< data3.length; i++){
 
-          html += '<div class="revenue">';
-          html += '<div class="revenue_name">'+row+'</div>';
-          html += '<div class="revenue_value">'+data2[row]+'</div>';
-            html += '<div class="revenue_bar_container">';
-            html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
-            html += '</div>';
-          html += '</div>';
-
-        }
-
-        
-
-      // if(data2[row].news_img){
-      //     html += '<div class="newsImg"><img src="'+data2[row].news_img+'"></div>';
-      //   }else{
-      //     html += '<div class="newsImg"><img src="images/news_dummy.jpg"></div>';
-      //   }  
-      
-          
-                      
-                    
-
+            if(i == 0){
+              html += '<th>'+data3[i]+'</th>';
+            }else{
+              html += '<td><div class="sfdc_number">'+data3[i]+'</div></td>';  
+            }            
+          };
+        html += '</tr>';           
     }
 
       }else{
@@ -356,6 +455,12 @@ function createRevenueList(data, div){
 
 
 
+
+
+
+
+
+// createSFDC_Snapshot(heat_data, '#SFDC_table')
 // createRevenueList(heat_data, '.revenue_list');
 // createNewsList(heat_data, '.news_list');
 // createHeatKeyPeople(heat_data, '.keyPeple_heatMap_container');

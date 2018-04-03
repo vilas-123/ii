@@ -137,8 +137,9 @@ class HeatmapSender(object):
 
             if data_dict["channel"] in ["SFB","sfb_online"]:
                 self.cache_obj.storeTabData("heatmap", company_id, heatmap_json[0], heatmap_json[0], crawled_timestamp_dict)
-                socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                print "emmited to bot"
+                if "ppt_flag" in data_dict:
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                    print "emmited to bot"
 
             elif channel not in ["SFB","sfb_online"]:
                 socketIO.emit('tata_heatmap', bot_data_dict)

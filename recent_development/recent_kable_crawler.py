@@ -6,7 +6,7 @@ import datetime
 import gearman
 
 from common.mongo_get_store import MongoGetStore
-from recent_development.extract_source import GetSource
+# from recent_development.extract_source import GetSource
 from recent_development.keymodification import KeyModification
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
@@ -20,7 +20,7 @@ class RectDevKableCrawler():
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
         self.keymodification = KeyModification()
-        self.extract_source_obj = GetSource()
+        # self.extract_source_obj = GetSource()
         self.month_to_int = {
             'january': 1, 'february': 2, 'march': 3, 'april': 4, 'may': 5,
             'june': 6, 'july': 7, 'august': 8, 'september': 9, 'october': 10,
@@ -88,15 +88,15 @@ class RectDevKableCrawler():
             if company_dict:
                 company_name = company_dict[0]["company_name"]
                 stripped_company_name = company_dict[0]["stripped_name"]
-    
+
             selected_years = [str(datetime.datetime.utcnow().year)] if kable_last_crawl else [str(datetime.datetime.utcnow().year),str(datetime.datetime.utcnow().year -1)]
-    
+
             if "History" in kable_json and kable_json["History"]:
                 map(lambda n: recent_development_data.append(n) if "Year" in n and n["Year"] in selected_years else {},kable_json["History"])
-    
-            # recent_development_data = self.extract_source_obj.getSourceRDeve(kable_source, recent_development_data, company_name, summary_link)
-            
-            
+
+                # recent_development_data = self.extract_source_obj.getSourceRDeve(kable_source, recent_development_data, company_name, summary_link)
+
+
             recent_development_data = self.filter_news(recent_development_data, kable_last_crawl,kable_source)
             try:
                 print ">>before count :", len(data_dict["data"])

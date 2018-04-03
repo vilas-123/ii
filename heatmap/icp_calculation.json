@@ -1,0 +1,1654 @@
+[
+    {
+        "Product": "GSIP", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GSIPAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "GSIP", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GSIPAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "GSIP", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial"
+        ], 
+        "sites_spread": ">=41% of estate in any one region  (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GSIPIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "GSIP", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GSIPEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Concatination": "GSIPMECAA", 
+        "Product": "GSIP", 
+        "Region": "MECAA", 
+        "CompanyStatus": "Tier 2/3 Enterprise"
+    }, 
+    {
+        "Product": "IZO WAN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "IZO WANAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "IZO WAN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "IZO WANAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "IZO WAN", 
+        "customer_sites": "30", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "1", 
+        "industry": [
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "IZO WANIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "IZO WAN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "IZO WANEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Concatination": "IZO WANMECAA", 
+        "Product": "IZO WAN", 
+        "Region": "MECAA", 
+        "CompanyStatus": "Tier 2/3 Enterprise"
+    }, 
+    {
+        "Product": "UCAAS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Engineering company / Utility", 
+            "Professional"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "UCAASAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "UCAAS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "UCAASAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "UCAAS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": ">=41% of estate in any one region  (APAC, EU, Americas or MECAA)", 
+        "Concatination": "UCAASIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "UCAAS", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "UCAASEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Concatination": "UCAASMECAA", 
+        "Product": "UCAAS", 
+        "Region": "MECAA", 
+        "CompanyStatus": "Tier 2/3 Enterprise"
+    }, 
+    {
+        "Product": "GHCC", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GHCCAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "GHCC", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GHCCAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "GHCC", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GHCCIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "GHCC", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GHCCEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "GHCC", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GHCCMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "HOSTING", 
+        "customer_sites": "30", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "HOSTINGAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Concatination": "HOSTINGAmericas", 
+        "Product": "HOSTING", 
+        "Region": "Americas", 
+        "CompanyStatus": "Tier 2/3 Enterprise"
+    }, 
+    {
+        "Product": "HOSTING", 
+        "customer_sites": "30", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "HOSTINGIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "HOSTING", 
+        "customer_sites": "30", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "HOSTINGEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "HOSTING", 
+        "customer_sites": "30", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "HOSTINGMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "MSS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": ">=41% of estate in any one region  (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MSSAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "MSS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MSSAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "MSS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MSSIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "MSS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MSSEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "MSS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": ">=41% of estate in any one region  (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MSSMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "MOVE", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MOVEAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "MOVE", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MOVEAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Concatination": "MOVEIndia", 
+        "Product": "MOVE", 
+        "Region": "India", 
+        "CompanyStatus": "Tier 2/3 Enterprise"
+    }, 
+    {
+        "Product": "MOVE", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MOVEEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "MOVE", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MOVEMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "MMX", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MMXAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "MMX", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MMXAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "MMX", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MMXIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "MMX", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MMXEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "MMX", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "MMXMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "ETHERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "ETHERNETAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "ETHERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "ETHERNETAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "ETHERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "ETHERNETIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "ETHERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "ETHERNETEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "ETHERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "ETHERNETMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "GVPN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GVPNAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "GVPN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GVPNAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "GVPN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GVPNIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "GVPN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GVPNEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "GVPN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "GVPNMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "INTERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "INTERNETAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "INTERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "INTERNETAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "INTERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 1 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "INTERNETIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "INTERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "INTERNETEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "INTERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Tier 2/3 Enterprise", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=40% of estate in any one region (APAC, EU, Americas or MECAA)", 
+        "Concatination": "INTERNETMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "GSIP", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GSIPAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "GSIP", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GSIPAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "GSIP", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GSIPIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "GSIP", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GSIPEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Concatination": "GSIPMECAA", 
+        "Product": "GSIP", 
+        "Region": "MECAA", 
+        "CompanyStatus": "Not ET500 Company"
+    }, 
+    {
+        "Product": "SD WAN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "SD WANAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "SD WAN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "SD WANAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "SD WAN", 
+        "customer_sites": "30", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "SD WANIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "SD WAN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "SD WANEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Concatination": "SD WANMECAA", 
+        "Product": "SD WAN", 
+        "Region": "MECAA", 
+        "CompanyStatus": "Not ET500 Company"
+    }, 
+    {
+        "Product": "UCAAS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Engineering company / Utility", 
+            "Professional"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "UCAASAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "UCAAS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "UCAASAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "UCAAS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "UCAASIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "UCAAS", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "UCAASEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Concatination": "UCAASMECAA", 
+        "Product": "UCAAS", 
+        "Region": "MECAA", 
+        "CompanyStatus": "Not ET500 Company"
+    }, 
+    {
+        "Product": "GHCC", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GHCCAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "GHCC", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GHCCAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "GHCC", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GHCCIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "GHCC", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GHCCEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "GHCC", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GHCCMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "HOSTING", 
+        "customer_sites": "30", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "HOSTINGAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Concatination": "HOSTINGAmericas", 
+        "Product": "HOSTING", 
+        "Region": "Americas", 
+        "CompanyStatus": "Not ET500 Company"
+    }, 
+    {
+        "Product": "HOSTING", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "HOSTINGIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "HOSTING", 
+        "customer_sites": "30", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "HOSTINGEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "HOSTING", 
+        "customer_sites": "30", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Professional"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "HOSTINGMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "MSS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": ">=61% Sites in India", 
+        "Concatination": "MSSAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "MSS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MSSAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "MSS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MSSIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "MSS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Construction, Infrastructure & Real Estate", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MSSEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "MSS", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "1", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": ">=61% Sites in India", 
+        "Concatination": "MSSMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "MOVE", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MOVEAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "MOVE", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MOVEAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Concatination": "MOVEIndia", 
+        "Product": "MOVE", 
+        "Region": "India", 
+        "CompanyStatus": "Not ET500 Company"
+    }, 
+    {
+        "Product": "MOVE", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MOVEEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "MOVE", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MOVEMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "MMX", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MMXAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "MMX", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MMXAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "MMX", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MMXIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "MMX", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MMXEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "MMX", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "Financial", 
+            "Hospitality & Travel"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "MMXMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "ETHERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "ETHERNETAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "ETHERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "ETHERNETAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "ETHERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "ETHERNETIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "ETHERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "ETHERNETEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "ETHERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "ETHERNETMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "GVPN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GVPNAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "GVPN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GVPNAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "GVPN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GVPNIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "GVPN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GVPNEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "GVPN", 
+        "customer_sites": "300", 
+        "CompanyStatus": "Not ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "GVPNMECAA", 
+        "Region": "MECAA"
+    }, 
+    {
+        "Product": "INTERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "INTERNETAPAC", 
+        "Region": "APAC"
+    }, 
+    {
+        "Product": "INTERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "INTERNETAmericas", 
+        "Region": "Americas"
+    }, 
+    {
+        "Product": "INTERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "INTERNETIndia", 
+        "Region": "India"
+    }, 
+    {
+        "Product": "INTERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "INTERNETEurope", 
+        "Region": "Europe"
+    }, 
+    {
+        "Product": "INTERNET", 
+        "customer_sites": "300", 
+        "CompanyStatus": "ET500 Company", 
+        "global_footprint": "10", 
+        "industry": [
+            "IT Enabled Services (ITES)", 
+            "Information Technology", 
+            "Financial", 
+            "Manufacturing", 
+            "Engineering company / Utility", 
+            "Construction, Infrastructure & Real Estate", 
+            "Professional", 
+            "Hospitality & Travel", 
+            "Trade, Retail, Logistics"
+        ], 
+        "sites_spread": "<=60% Sites in India", 
+        "Concatination": "INTERNETMECAA", 
+        "Region": "MECAA"
+    }
+]

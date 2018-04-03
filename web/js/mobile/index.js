@@ -13,7 +13,7 @@ var show_person_name = "";
 var show_product_name = "";
 var show_product_comp_name = "";
 var logo_path = "";
-var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><img src="images/bot/icon1.png"></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
+// var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot"><!--<img src="images/bot/icon0.png"></div>--><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
 var data_json = "";
 var replica_json = "";
 var company_id = "";
@@ -23,7 +23,9 @@ var c_id = "";
 var limit = 10;
 var timestamp = 0;
 var scroll_flag = false;
+var productionServer ="";
 var offset = 0;
+var productionServer = 1;
 $.ajax({
     type: 'GET',
     url: '../../ui_config_bot.json',
@@ -37,6 +39,14 @@ $.ajax({
     },
     async: false
 });
+
+
+    if(productionServer == 1){
+      var typingHtml = '<div class="typing " style="float:left; clear:both; padding-right:20px;"><div class="typingBot typingAsmi"><!--<img src="images/bot/icon1.png">--></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
+    }else if(productionServer == 0){
+      var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot typingInsights"><!--<img src="images/bot/icon1.png">--></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
+    }
+
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
@@ -688,7 +698,17 @@ var BuildHTML = function () {
     _classCallCheck(this, BuildHTML);
 
     this.messageWrapper = 'message-wrapper';
-    this.circleWrapper = 'circle-wrapper';
+
+    if(productionServer == 1){
+
+      this.circleWrapper = 'circle-wrapper circle-asmin';
+
+    }else if(productionServer == 0){
+
+      this.circleWrapper = 'circle-wrapper circle-insights';
+    }
+
+    // this.circleWrapper = 'circle-wrapper';
     this.textWrapper = 'text-wrapper';
 
     this.meClass = 'me';

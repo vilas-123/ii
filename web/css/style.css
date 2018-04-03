@@ -126,7 +126,7 @@ body{padding:0px;margin:0px;font-family: 'Roboto', sans-serif;}
     cursor: not-allowed !important;
     background-color: transparent !important}
 .tab-title{/*border-bottom:1px solid #eee*/;margin:0px 0px 25px;}
-.tab-title h4{margin:0px 0px -1px; padding:0px 0px 5px;/*border-bottom:1px solid #ccc;*/float:left;font-size: 16px;}
+.tab-title h4{margin:0px 0px -1px; padding:0px 0px 5px;/*border-bottom:1px solid #ccc;*/float:left;font-size: 19px; text-transform: uppercase;}
 ul.tabs_for_report {width:100%; width: calc(100% - 30px);padding: 0px;margin: 0px 15px;margin-bottom: 0px;border-bottom: 1px solid #ccc;margin-bottom: 15px;padding: 0px 15px;}
 ul.tabs_for_report li {display: block;float:left;}
 ul.tabs_for_report li a {display: block; color: #777; padding: 5px 10px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 10px;}
@@ -908,7 +908,7 @@ iframe {display: block; width: 100%; height: 100%; border: none;}
 .highlighted {color: #ff9900;}
 .heatMapBox_last {margin-right:0px!important;}
 .title_heatMapBox {font-size: 16px; font-weight: 500; padding-bottom: 20px;}
-.heatLinksStyle {border:1px solid #ccc; padding: 2px 7px; background: #F6F6F6; border:1px solid #E1E1E1; color:#000; font-size: 12px; margin: 5px 0;
+.heatLinksStyle {border:1px solid #ccc; padding: 2px 7px; background: #F6F6F6; border:1px solid #E1E1E1; color:#000; font-size: 13px; margin: 5px 0;
 display: inline-block; text-decoration: none; font-weight:400;}
 .heatLinksStyle:hover {background: #397DBC; color: #fff; text-decoration: none;}
 .heatLinksStyle:active {background: #2a5b89;}
@@ -926,6 +926,12 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 14px;}
 .opportunities_div ul li {display: block; float:left; padding: 10px 10px;}
 .opportunities_div ul li .opportunity_count {display: block; clear: both; width: 100%; font-weight:500; font-size: 18px;}
 .opportunities_div ul li .opportunity_count_title {color:#0074E5; font-weight: 600;}
+#heat_byFunction h4 , #heat_bysegment h4 {margin: 0px;}
+.revenue {width: 100%; padding: 0 0 13px 0;}
+.revenue_name {float:left;}
+.revenue_value {float: right;}
+.revenue_bar_container {clear: both; width: 100%; background: #E7F3FF; height: 10px;}
+.revenue_bar {width: 30%; height: 10px; background: #6D82D1;}
 
 .news-col {width: 77%; margin: 0px 10px 10px 0px;}
 .key_people_col {width: 40%; margin: 0px 10px 10px 0px;}
@@ -939,7 +945,7 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 14px;}
 .keyPeple_heatMap_container {width: 100%; height: 355px; overflow: auto;}
 .people_heatMap {width: 100%; margin-bottom: 20px; clear:both;}
 .people_heatMap:last-child {margin-bottom: 0px;}
-.people_img {width: 55px; height: 55px; border-radius:60px; overflow: hidden; margin-right: 20px; float: left;}
+.people_img {width: 50px; height: 50px; border-radius:60px; overflow: hidden; margin-right: 20px; float: left;}
 .people_img img {width: 100%;}
 .people_info {float:left; width: calc(100% - 80px); font-size: 13px; line-height: 15px;}
 .people_info h5 {margin: 0 0 5px 0;}

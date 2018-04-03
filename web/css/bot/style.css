@@ -505,10 +505,13 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   width: 37px;
   border-radius: 50%;
   background-color: #fefefe;
-  background: #fefefe url(../../images/bot/icon0.png) center 2px no-repeat;
+  /*background: #fefefe url(../../images/bot/icon0.png)  center 2px no-repeat;*/
   box-shadow: 1px 2px 5px 0px rgba(50, 50, 50, 0.6);
   position: relative;
 }
+.circle-asmin {background: #fefefe url(../../images/bot/icon1.png)  center center no-repeat;}
+.circle-insights {background: #fefefe url(../../images/bot/icon0.png)  center 2px no-repeat;}
+
 .message-wrapper .circle-wrapper .status {bottom: 0px; right: -2px;}
 .time{color: #aec9f4;font-size: 9px; position: absolute;right: 0}
 
@@ -1291,8 +1294,11 @@ background-repeat: no-repeat!important;}
     float: left;
     margin-bottom: 10px;
     position: relative;
-    background: #fefefe url(../../images/bot/icon0.png) center 2px no-repeat;
+    /*background: #fefefe url(../../images/bot/icon0.png)  center center no-repeat;*/
 }
+.typingAsmi {background: #fefefe url(../../images/bot/icon1.png)  center center no-repeat;}
+.typingInsights {background: #fefefe url(../../images/bot/icon0.png)  center center no-repeat;}
+
 .typingBot img {width: 33px;}
 .typingBot .online {background: #0ae23d;}
 /*********pdf style start *************/

@@ -33,7 +33,7 @@ class HeatmapSender(object):
         self.cache_obj = PlatfromCacheDb()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(self.worker_names["heatmap_sender"], self.heatmapSender )
+        self.gm_worker.register_task(str(self.worker_names["heatmap_sender"]), self.heatmapSender )
         self.porter_stemmer = PorterStemmer()
         self.telegram_alarm = TelegramAlarm()
         self.news_category_list = ['product / infrastructure updates', 'product launches', 'geographic and infrastructure expansion', 'm & a / partnership', 'strategic insights', 'financial highlights', 'news of the week',  'awards & recognition', 'organizational updates', 'other updates']
@@ -135,6 +135,7 @@ class HeatmapSender(object):
 
             if data_dict["channel"] in ["SFB","sfb_online"]:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                print "emmited to bot"
 
             elif channel not in ["SFB","sfb_online"]:
                 socketIO.emit('heatmap_data_to_ui', bot_data_dict)

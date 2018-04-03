@@ -49,10 +49,10 @@ $.ajax({
 
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-//serverUrl = "wss://asmiuat.com"
+serverUrl = "wss://asmiuat.com"
 //serverUrl = "http://52.163.227.28:8054";
+var socket = io.connect("", {transports:['websocket']});
 // serverUrl = "http://35.230.19.148:8054";
-var socket = io.connect(serverUrl, {transports:['websocket']});
 // var socket = io.connect("http://52.163.227.28:8054",{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -663,7 +663,7 @@ function viewPdf(url, file_name, type){
       */
       var main_url = url.split('#');
       var url2 = main_url[0];
-      $('.download_current_Pdf').attr("file-name", url2);
+      $('.download_current_Pdf').attr("href", url2);
       PDFJS.getDocument(url2).then(function(pdfDoc_) {
       pdfDoc = pdfDoc_;
       document.getElementById('page_count').textContent = pdfDoc.numPages;
@@ -837,16 +837,16 @@ $(window).on('click', function(){
            $('#pdfContainer').hide();
            count_f=0;
   });
- $('.download_current_Pdf').on('click', function(e){
-           e.stopPropagation();
-           e.preventDefault();
-           var url = $(this).attr("file-name");
-           if(url) {
+ //$('.download_current_Pdf').on('click', function(e){
+   //        e.stopPropagation();
+     //      e.preventDefault();
+       //    var url = $(this).attr("file-name");
+         //  if(url) {
                 // window.open(url, '_blank');
-                fileReadyToDownload(url)
-           }
+           //     fileReadyToDownload(url)
+          // }
 
-        });
+       // });
 
 
   $('#pdfContainer').on('click', function(e){

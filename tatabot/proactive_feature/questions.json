@@ -9,9 +9,9 @@
         "q6" : {"key":"Click here to know the Product Segments", "key_var": ["Product Segment"]},
         "q7" : {"key":"Are you interested in information regarding companies Awards and Recognitions", "key_var": ["Awards and Recognitions"]},
         "q8" : {"key":"What is the Total Revenue?", "key_var": ["Total Revenue"]},
+        "q9" : {"key":"What are the Mergers & Acquisitions?", "key_var": ["Mergers & Acquisitions"]},
+        "q10" : {"key":"What are the recent partnerships made by the company?", "key_var": ["Recent partnerships"]},
         "q11" : {"key":"What is the Net Income?", "key_var": ["Net Income", "Net income of this year"]},
-        "q9" : {"key":"What are the Mergers & Acquisitions", "key_var": ["Mergers & Acquisitions"]},
-        "q10" : {"key":"Partnerships", "key_var": ["Partnerships"]},
         "q12" : {"key":"Would you like to know about the Strategy of this company?", "key_var": ["Strategy"]},
         "q13" : {"key":"Would you like to know the Key Strengths of this company?", "key_var": ["Key Strengths"]},
         "q14" : {"key":"Would you like to know the Key Weakness of this company?", "key_var": ["Key Weakness"]},
@@ -37,13 +37,21 @@
         "q35" : {"key":"Give me product details of this company", "key_var": ["Product details"]},
         "q36" : {"key":"Would you like to know shareholding pattern?", "key_var": ["Shareholding pattern"]},
         "q37" : {"key":"Show me expansion details of this company", "key_var": ["Expansion details"]},
-        "q38" : {"key":"Would you like to know technology details on which company is working on?", "key_var": ["Technology details"]}
+        "q38" : {"key":"Would you like to know technology details on which company is working on?", "key_var": ["Technology details"]},
+        "q39" : {"key":"Would you like to know recent product launches by the company?", "key_var": ["Recent product launches"]},
+        "q40" : {"key":"Click here to know key executive updates inside the company?", "key_var": ["Key executive updates"]},
+        "q41" : {"key":"Would you like to know strategic insights of the company?", "key_var": ["Strategic insights"]},
+        "q42" : {"key":"Show me recent news about investments of company?", "key_var": ["Recent investments"]},
+        "q43" : {"key":"Would you like to recent expansion details of the company?", "key_var": ["Recent expansion details"]},
+        "q44" : {"key":"Would you like to know news of the week of the company?", "key_var": ["News of the week"]},
+        "q45" : {"key":"Would you like to know revenue analysis of the company?", "key_var": ["Revenue analysis"]},
+        "q46" : {"key":"Show me all products that can I sell to this company", "key_var": ["ICP products"]}
         },
-    "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"],
+    "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology","heatmap"],
     "all_questions": {
                 "overview" : ["q3","q4","q5","q2","q27","q28","q29"],
                 "geographic":["q1"],
-                "recent_development":["q7","q9","q30","q23"],
+                "recent_development":["q7","q9","q30","q23","q10","q39","q40","q41","q42","q43"],
                 "people" : ["q21","q24","q25"],
                 "ict": ["q17","q22"],
                 "swot":["q13","q14","q15","q16"],
@@ -55,6 +63,7 @@
                 "research_locations": ["q34"],
                 "research_product": ["q35"],
                 "research_shareholding": ["q36"],
-                "research_technology": ["q38"]
+                "research_technology": ["q38"],
+                "heatmap":["q45","q46"]
     }
 }

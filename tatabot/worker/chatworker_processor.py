@@ -492,7 +492,7 @@ class TataChatProcessor(object):
     def callAllWorkers(self, data_to_send):
         try:
             print "in multi job submit"
-            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"]:
+            for keys in ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology","heatmap"]:
                 data_to_send["classifier"] = keys
                 worker_name = str(self.worker_name_config[keys])
                 print keys
@@ -516,7 +516,7 @@ class TataChatProcessor(object):
         data_for_cache["channel"] = "save_cache"
         data_for_cache["ppt_found"] = False
         data_for_cache["feedback_flag"] = False
-        all_worker_list = ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"]
+        all_worker_list = ["overview", "swot", "geographic", "recent_development", "finance", "ict", "strategy", "people", "client_relation", "vendor","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology","heatmap"]
         remaining_workers = list(set(all_worker_list) - set(existing_comp_data))
         for keys in remaining_workers:
             data_for_cache["classifier"] = keys
@@ -550,7 +550,7 @@ class TataChatProcessor(object):
         person_name = redis_data["person_name"]
         data_to_send = {
             "company_data" : comp_data,
-	    "user_type":json_data.get("user_type", ""),
+            "user_type":json_data.get("user_type", ""),
             "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
             "req_obj_discover" : pickle.dumps(self.req_obj_discover), "socket_id" : json_data["uId"],
             "channel": channel, "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
@@ -561,7 +561,7 @@ class TataChatProcessor(object):
 
             data_to_send = {
                             "company_data" : comp_data,
-			    "user_type":json_data.get("user_type", ""),
+                            "user_type":json_data.get("user_type", ""),
                             "req_obj_kable" : pickle.dumps(self.req_obj_kable), "req_obj_iv" : pickle.dumps(self.req_obj_iv),
                             "req_obj_discover" : pickle.dumps(self.req_obj_discover),
                             "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),

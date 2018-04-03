@@ -471,8 +471,8 @@ $(document).on('click','.tabfeedback_btn',function(e){
         var sec = $(this).attr('data-value');
         $('#feedback_text').attr('data-sec',sec);
         $('.modal-title').text(heading_processor(sec)).css('text-transform','capitalize');
-    //    $('#feedback_modal').modal({backdrop: 'static',
-    //keyboard: false},'show');
+       $('#feedback_modal').modal({backdrop: 'static',
+    keyboard: false},'show');
     });
 
 /************* for feedback like dislike of sharepoint*/

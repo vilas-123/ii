@@ -73,6 +73,7 @@
   <script src="js/bot/custom.js"></script>
   <script src="js/bot/index.js"></script>
   <script src="js/bot/helper.js"></script>
+  <script src="js/bot/heat_map.js"></script>
   <script type="text/javascript">
             // When the document is ready
             $(document).ready(function () {
@@ -348,7 +349,7 @@
       </div>
 
 
-      <div class="wrapper_graph scrollbox3">
+      <div class="wrapper_graph scrollbox3" style="display: none;">
 
           <div class= "source_links"></div>
 
@@ -420,6 +421,74 @@
        For sharepoint search to access the existing knowledge base of Insights – use ‘@Sharepoint’ followed by the query
 
           </div>
+
+
+          <div class="heatMapBox heatMapBox_last ICP" style="display: none;">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">potnetial to sell products based on ICP</div>
+                    <div id="ICP" style="height:200px; overflow: auto;">
+                    <!-- <ol class="orderedList">
+                      <li>Ethernet<br/><a href="javascript:void(0)" class="heatLinksStyle">Go to Playbook</a></li>
+                      <li>Move<br/><a href="javascript:void(0)" class="heatLinksStyle">Go to Marketing Insight</a></li>
+                      <li>Hosting<br/><a href="javascript:void(0)" class="heatLinksStyle">Assets</a></li>
+                      <li>Internet<br/></li>
+                    </ol> -->
+                  </div>
+          </div>
+
+          <div class="heatMapBox heatMapBox_last sharedAssets" style="display: none;">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">Shared Assets <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+                    <div id="sharedAssets" style="height:150px; overflow: auto;">
+                    <!-- <ol class="orderedList">
+                      <li>Ethernet <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
+                      <li>Move <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
+                      <li>internet <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
+                      <li>Hosting <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
+                    </ol> -->
+                  </div>
+          </div>
+
+
+
+          <div class="heatMapBox heatMapBox_last revenueBox" style="height: 245px; display: none;">
+                    <div class="container_loader"></div>
+                    <div class="title_heatMapBox">Revenue Analysis <span style="font-size: 12px;">(in millions)</span></div>
+                    <!-- <img src="images/revenue.jpg" style="max-width:100%; margin:0px auto;"/> -->
+                    <div class="revenue_list" style="height:170px; overflow: auto;">
+                      <!-- <div class="revenue">
+                        <div class="revenue_name">Data center</div>
+                        <div class="revenue_value">1.58</div>
+                        <div class="revenue_bar_container">
+                          <div class="revenue_bar blue"></div>
+                        </div>
+                      </div>
+
+                      <div class="revenue">
+                        <div class="revenue_name">Data center</div>
+                        <div class="revenue_value">1.58</div>
+                        <div class="revenue_bar_container">
+                          <div class="revenue_bar blue"></div>
+                        </div>
+                      </div>
+
+                      <div class="revenue">
+                        <div class="revenue_name">Data center</div>
+                        <div class="revenue_value">1.58</div>
+                        <div class="revenue_bar_container">
+                          <div class="revenue_bar blue"></div>
+                        </div>
+                      </div>
+
+                      <div class="revenue">
+                        <div class="revenue_name">Data center</div>
+                        <div class="revenue_value">1.58</div>
+                        <div class="revenue_bar_container">
+                          <div class="revenue_bar blue"></div>
+                        </div>
+                      </div> -->
+                    </div>
+                  </div>
 
 
 

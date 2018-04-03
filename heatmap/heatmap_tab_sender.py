@@ -137,7 +137,7 @@ class HeatmapSender(object):
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
             elif channel not in ["SFB","sfb_online"]:
-                socketIO.emit('heatmap_data_to_ui', bot_data_dict)
+                socketIO.emit('tata_heatmap', bot_data_dict)
 
         except Exception as e:
             print "\n Error in heatmap main : ", traceback.format_exc()

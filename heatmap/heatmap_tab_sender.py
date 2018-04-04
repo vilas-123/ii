@@ -36,7 +36,7 @@ class HeatmapSender(object):
         self.gm_worker.register_task(str(self.worker_names["heatmap_sender"]), self.heatmapSender )
         self.porter_stemmer = PorterStemmer()
         self.telegram_alarm = TelegramAlarm()
-        self.news_category_list = ['product / infrastructure updates', 'product launches', 'geographic and infrastructure expansion', 'm & a / partnership', 'strategic insights', 'financial highlights', 'news of the week',  'awards & recognition', 'organizational updates', 'other updates']
+        self.priority = ['product launches / infrastructure updates', 'geographic and infrastructure expansion', 'mergers and acquisitions / partnerships','financial highlights / strategic initiatives / investments', 'key executives update', 'news of the week', 'awards & recognition',  'organizational updates', 'other news']
         # self.icp_products_links = {"ETHERNET", "INTERNET", "GSIP", "MSS", "HOSTING", "UCAAS", "SD WAN", "MOVE", "MMX", "GVPN"}
 
     def telegramAlert(self,error):
@@ -48,7 +48,7 @@ class HeatmapSender(object):
             overview_data = {}
             recent_data = {}
             key_people_data = []
-            geography_data = []
+            geography_data = {}
             excel_data = []
             sfdc_data = []
             print "\n inside heatmapSender : "
@@ -70,12 +70,11 @@ class HeatmapSender(object):
             if 'key_people' in crawler_data:
                 key_people_data = crawler_data.get('key_people', [])
             if 'geographic' in crawler_data:
-                geography_data = crawler_data.get('geographic', [])
+                geography_data = crawler_data.get('geographic', {})
 
             acmlr_endmost_call = data_dict.get("endmost", True)
             data = data_dict[unique_id].get("data", [])
             # excel_data = data.get("excel_data",[])
-            crawled_time = data_dict["timestamp"]
             bot_data_dict = {}
             company_data = data_dict.get("company_data", {})
             crawled_timestamp_dict = {}
@@ -99,11 +98,11 @@ class HeatmapSender(object):
                 cust_ref_link = self.gm_client.submit_job(str(self.worker_names["product_customer"]), json.dumps(data_to_send))
                 cust_ref_data = json.loads(cust_ref_link.result)["data"]
                 print "received response from product_customer"
+
                 crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
                 heatmap_json = self.addKeyPeople(excel_data, sfdc_data,key_people_data, company_id)
                 heatmap_json = self.addNews(heatmap_json, recent_data)
                 heatmap_json = self.checkGeneralKeys(heatmap_json, overview_data, geography_data)
-                # import pdb; pdb.set_trace()
 
                 if not "icp_products" in heatmap_json[0] or not heatmap_json[0]["icp_products"]:
                     data_to_icp = {"heatmap_data": heatmap_json[0], "region_wise_spread": geography_data}
@@ -137,8 +136,9 @@ class HeatmapSender(object):
 
             if data_dict["channel"] in ["SFB","sfb_online"]:
                 self.cache_obj.storeTabData("heatmap", company_id, heatmap_json[0], heatmap_json[0], crawled_timestamp_dict)
-                socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                print "emmited to bot"
+                if "ppt_flag" in data_dict:
+                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                    print "emmited to bot"
 
             elif channel not in ["SFB","sfb_online"]:
                 socketIO.emit('tata_heatmap', bot_data_dict)
@@ -151,8 +151,12 @@ class HeatmapSender(object):
 
     def checkGeneralKeys(self, heatmap_json, overview_data, geography_data):
         print "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@"
-        if overview_data:
-            heatmap_json[0]['hq_region'] = overview_data['overview']['headquarter']
+        hq = ""
+        if not heatmap_json[0].get('hq_region',"") and overview_data:
+            hq = overview_data['overview']['headquarter']
+            hq = hq.split(",")[:-1][0]
+            heatmap_json[0]['hq_region'] = hq
+        if not heatmap_json[0].get('industry',"") and overview_data:
             heatmap_json[0]['industry'] = overview_data['overview']['industry_type']
         if geography_data:
             # client_sites = geography_data["total_count"]
@@ -163,8 +167,10 @@ class HeatmapSender(object):
                 global_count = global_count + len(geography_data[each_region])
                 for each_city in geography_data[each_region]:
                     client_sites = client_sites + int(each_city.get("count", "1"))
-            heatmap_json[0]['client_sites'] = client_sites
-            heatmap_json[0]['global_footprint'] = global_count
+            if not heatmap_json[0].get('client_sites',0):
+                heatmap_json[0]['client_sites'] = client_sites
+            if not heatmap_json[0].get('global_footprint',0):
+                heatmap_json[0]['global_footprint'] = global_count
 
         return heatmap_json
 
@@ -233,12 +239,15 @@ class HeatmapSender(object):
         icp_list=self.add_icp_dict(current_intent,icp_list, shared_assets)
         if icp_list:
             del heatmap_json[0]["icp_products"]
-
             if heatmap_json:
                 heatmap_json[0]["icp_products"] = icp_list
                 heatmap_json[0]["shared_assets"] = shared_assets
             elif not heatmap_json:
                 heatmap_json = [{"icp_products":icp_list, "shared_assets": shared_assets}]
+        revenue_dist = heatmap_json[0].get("revenue_dist",{})
+        for key, val in revenue_dist.items():
+            revenue_dist[key] = round(val, 7)
+        heatmap_json[0]['revenue_dist'] = revenue_dist
         return heatmap_json
 
     def getCrawledTimestamp(self, heatmap_dict, crawled_timestamp_dict):
@@ -259,18 +268,18 @@ class HeatmapSender(object):
 
     def addNews(self, heatmap_json, recent_data):
         news_list = []
-        if heatmap_json:
-            heatmap_json[0]["news"] = news_list
-            for each_category in self.news_category_list:
-                if len(news_list) <= 3 and recent_data and each_category in recent_data.get("news",{}):
-                    news_list.extend(recent_data["news"][each_category])
-                    if len(news_list) > 3:
-                        break
-        if news_list:
-            if heatmap_json:
-                heatmap_json[0]["news"] = news_list[:3]
-            else:
-                heatmap_json= [{"news":news_list[:3]}]
+        for each_category in self.priority:
+            if len(news_list) <= 3 and recent_data and each_category in recent_data.get("news",{}):
+                news_list.extend(recent_data["news"][each_category])
+                if len(news_list) > 3:
+                    break
+
+        if heatmap_json and news_list:
+            heatmap_json[0]["news"] = news_list[:3]
+        elif heatmap_json:
+            heatmap_json[0]["news"] = []
+        elif news_list:
+            heatmap_json= [{"news":news_list[:3]}]
 
         return heatmap_json
 
@@ -311,6 +320,9 @@ class HeatmapSender(object):
                 excel_data[0]["key_people"] = {"key_records":key_people_list[:5], "excel_path":excel_path}
             elif not excel_data:
                 excel_data = [{"key_people":{"key_records":[], "excel_path":""}}]
+            elif excel_data and not key_people_list:
+                excel_data[0]["key_people"] = {"key_records":[], "excel_path":excel_path}
+
         except Exception as e:
             print traceback.format_exc()
         return excel_data

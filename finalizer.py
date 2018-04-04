@@ -515,8 +515,9 @@ class Finalizer(object):
         #     company_id = base64.b64encode(generate_id_string)
         #     comp_data[0]["id"] = company_id
         
-        if json_data.get("feedback_flag", False): found_flag, ppt_name, ppt_link = False,'',''
-        else : found_flag, ppt_name, ppt_link = self.checkPptInFolder(comp_data)
+        # if json_data.get("feedback_flag", False): found_flag, ppt_name, ppt_link = False,'',''
+        # else : found_flag, ppt_name, ppt_link = self.checkPptInFolder(comp_data)
+        found_flag = False
         data_to_send = {
                         "company_data" : comp_data,
                         "req_obj_kable" : req_obj_kable,
@@ -553,9 +554,9 @@ class Finalizer(object):
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
             self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
         
-        if found_flag and ppt_link:
-            socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_link, sId = data_to_send["socket_id"]))
-            print "ppt :: ", ppt_link
+        # if found_flag and ppt_link:
+        #     socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_link, sId = data_to_send["socket_id"]))
+        #     print "ppt :: ", ppt_link
 
         print json.dumps(comp_data, indent = 4)
 

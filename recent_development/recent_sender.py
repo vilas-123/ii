@@ -275,8 +275,8 @@ class Helper(object):
                 "crawler_name":"recent_development",
                 "query_details": instant.get("query_details",{})}
 
-            if ("bypass_crawler" in instant and instant["bypass_crawler"]):
-                update_flag = True
+            # if ("bypass_crawler" in instant and instant["bypass_crawler"]):
+            #     update_flag = True
             if (not ppt_found_flag and not "ppt_flag" in instant) and acmlr_endmost_call:
                 intent_data_graph = diary.get('intent_data',{})
                 intent_data_graph = intent_data_graph.get('intent_data_graph',{})
@@ -296,7 +296,7 @@ class Helper(object):
 
                 self.intentChart(diary["intent_data"].get("intent_data_graph",{}), diary["company_id"], diary["company_name"])
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-            if any(recent_development for recent_development in diary["recent_data"]) and update_flag:
+            if any(recent_development for recent_development in diary["recent_data"]) :
                 if channel in ["SFB","sfb_online"]:
                     if "ppt_flag" in instant:
                         
@@ -312,7 +312,7 @@ class Helper(object):
                                                             "company_id": diary["company_id"]})
                     print "\n\n\n---------SOCKET CALL----------","PLATFORM"
 
-            elif channel not in ["SFB","sfb_online"] and update_flag:
+            elif channel not in ["SFB","sfb_online"]:
                 socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : instant["socket_id"],"company_id": diary["company_id"]})
                 print "\n\n\n---------SOCKET CALL----------","PLATFORM"
 

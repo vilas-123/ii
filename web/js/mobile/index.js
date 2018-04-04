@@ -49,10 +49,10 @@ $.ajax({
 
 
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "wss://asmiuat.com"
-//serverUrl = "http://52.163.227.28:8054";
-var socket = io.connect("", {transports:['websocket']});
+// serverUrl = "wss://asmiuat.com"
 // serverUrl = "http://35.230.19.148:8054";
+var socket = io.connect(serverUrl, {transports:['websocket']});
+
 // var socket = io.connect("http://52.163.227.28:8054",{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0 , light: 0};
@@ -136,6 +136,22 @@ function clearHtml() {
     $("#product_crisil").find(".panel-collapse").removeClass("in");
     $("#product_crisil").find("a").css("cursor", "default");
     $("#product_crisil").find(".like-btn").hide();
+    
+    $('#ICP').html('');
+    $('.ICP').hide();
+    $('#revenue_list').html('');
+    $('.revenueBox').hide();
+    $('.sharedAssets').hide();
+    $('#sharedAssets').html('');
+    $('.SFDC_Snapshot').hide();
+    $('#sharedAssets_products').html('');
+    localStorage.removeItem('sharedObject');
+    localStorage.removeItem('selected_sfdc');
+    $('#no_unique_products').html('');
+    $('#count').html('');
+    $('#total_MRC').html('');
+    $('#revenue_SFDC_analysis').html('');
+
   }
   function urlify(text, channel) {
 

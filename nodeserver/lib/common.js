@@ -527,7 +527,7 @@ var Common = function () {};
               // console.log("also here",id_list, id);
               if (id_list.indexOf(id) === -1) {
                   flag = true;
-                  getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg},true, function(){});
+                  getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg, type:"msg"},true, function(){});
               }
 
           }

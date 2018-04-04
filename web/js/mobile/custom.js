@@ -215,7 +215,7 @@ $(document).ready(function() {
     // var Total_downloadLink = $('#download_FileList li').length;
     $(document).on('click', '.downloadLink', function(){
       $(this).parents('li').remove();
-      alert(Total_downloadLink);
+      // alert(Total_downloadLink);
       Total_downloadLink = Total_downloadLink -1;
       if(Total_downloadLink < 1){
         $('.download_file_ready_msg').hide();

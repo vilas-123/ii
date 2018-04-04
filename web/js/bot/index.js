@@ -132,8 +132,21 @@ function clearHtml() {
     $('.keyPeople_wrapper').html('');
     $('.keyPeople_wrapper').hide();
     $('#helping_content').hide();
+    
+    $('#ICP').html('');
+    $('.ICP').hide();
+    $('#revenue_list').html('');
+    $('.revenueBox').hide();
+    $('.sharedAssets').hide();
+    $('#sharedAssets').html('');
+    $('.SFDC_Snapshot').hide();
     $('#sharedAssets_products').html('');
     localStorage.removeItem('sharedObject');
+    localStorage.removeItem('selected_sfdc');
+    $('#no_unique_products').html('');
+    $('#count').html('');
+    $('#total_MRC').html('');
+    $('#revenue_SFDC_analysis').html('');
 
 
     //added for research tab

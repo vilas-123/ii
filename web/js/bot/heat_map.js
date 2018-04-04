@@ -1,17 +1,22 @@
 //HEAT MAP FUNCTIONS
 
 
+var setScroll = function(i) {
+        if($(i).length>0)
+        $(i).niceScroll().updateScrollBar();
+} 
+
 function createHeatMapList(data, div){
   var html = '';
   var link = '';
   if(data){
+
+    $('.ICP').show();
+    $('.right_sec').show();
+
     if(checkObject(data.data) && checkObject(data.data.icp_products)){
       var data2 = data.data.icp_products;
       $('.ICP .container_loader').hide();
-      
-      $('.right_sec').show();
-      $('.ICP').show();
-
       html += '<ol class="orderedList">';
       for(var row in data2){
         
@@ -33,51 +38,11 @@ function createHeatMapList(data, div){
         html = '<div class="dataNotFound">No data Found</div>';
     }
   }
-  $(div).html(html);  
-}
-
-
-
-  function heatMap_companyInfo(data){
-  //alert('asdfa');
-  if(data){
-    if(checkObject(data.data) && data.company_name){
-      $('#heat_company').text(data.company_name);
-    }else{
-      $('#heat_company').text('No data').css('color','#ccc');
-    }
-
-    if(checkObject(data.data) && data.data.industry){
-      $('#comp_type').text(data.data.industry);
-    }else{
-      $('#comp_type').text('No data').css('color','#ccc');
-    }
-
-    if(checkObject(data.data) && data.data.hq_region){
-      $('#region').text(data.data.hq_region);
-    }else{
-      $('#region').text('No data').css('color','#ccc');
-    }
-
-    if(checkObject(data.data) && data.data.account_rtm){
-      $('#rtm').text(data.data.account_rtm);
-    }else{
-      $('#rtm').text('No data').css('color','#ccc');
-    }
-
-    if(checkObject(data.data) && data.data.global_footprint){
-      $('#globalFootprint').text(data.data.global_footprint);
-    }else{
-      $('#globalFootprint').text('No data').css('color','#ccc');
-    }
-
-    if(checkObject(data.data) && data.data.client_sites){
-      $('#clientSiteStats').text(data.data.client_sites);
-    }else{
-      $('#clientSiteStats').text('No data').css('color','#ccc');
-    }
-
-  }
+  $(div).html(html);
+  setTimeout( function(){    
+    $(div).niceScroll();
+    $(window).trigger('resize');
+  }, 500);
 }
 
 
@@ -85,15 +50,16 @@ function createHeatMapList(data, div){
 function createSharedAssets(data, div){
   var html = '';
   if(data){
+
+    $('.sharedAssets').show();
+    $('.right_sec').show();
+
     if(checkObject(data.data) && checkObject(data.data.shared_assets)){
       var data2 = data.data.shared_assets;
       localStorage.setItem('sharedObject', JSON.stringify(data2));
 
       
       $('.sharedAssets .container_loader').hide();
-      $('.right_sec').show();
-      $('.sharedAssets').show();
-
       html += '<ol class="orderedList">';
       for(var row in data2){                         
           console.log("data2[row]", data2[row]);
@@ -109,11 +75,12 @@ function createSharedAssets(data, div){
      html = '<div class="dataNotFound">No data Found</div>';
     }
   }
-  $(div).html(html);  
+  $(div).html(html);
+  setTimeout( function(){    
+    $(div).niceScroll();
+    $(window).trigger('resize');
+  }, 500);
 }
-
-
-
 
 
 function createRevenueList(data, div){
@@ -121,19 +88,25 @@ function createRevenueList(data, div){
   var totalRevenue;
   var width;
   if(data){
+
+    $('.revenueBox').show();
+    $('.right_sec').show();
+
     if(checkObject(data.data) && checkObject(data.data.revenue_dist)){
       var data2 = data.data.revenue_dist;
       $('.revenueBox .container_loader').hide();
-      $('.right_sec').show();
-      $('.revenueBox').show();
 
 
       for(var row in data2){
-        totalRevenue = data2.Total_Revenue;
+        //totalRevenue = data2.Total_Revenue;
         
-        console.log("totalRevenue", totalRevenue);
-        if(row !== 'Total_Revenue'){
+        
+        if(row == 'Total Revenue'){
+          totalRevenue = data2[row];
+          console.log("totalRevenue", totalRevenue);
+        }else {
           width = data2[row] /totalRevenue * 100;
+          console.log("totalRevenue_width", width);
 
           html += '<div class="revenue">';
           html += '<div class="revenue_name">'+row+'</div>';
@@ -152,9 +125,199 @@ function createRevenueList(data, div){
     }
   }
   $(div).html(html);  
+  setTimeout( function(){    
+    $(div).niceScroll();
+    $(window).trigger('resize');
+  }, 500);
 }
 
 
+
+
+
+
+
+function createSFDC_Snapshot(data, div){
+
+  var html = '';
+  if(data){
+
+    $('.SFDC_Snapshot').show();
+    $('.right_sec').show();
+
+    if(checkObject(data.data) && checkObject(data.data.sfdc_snapshot)){
+      var data2 = data.data.sfdc_snapshot;
+      $('.SFDC_Snapshot .container_loader').hide();
+
+
+      for(var row in data2){
+        console.log('SFDC_Snapshot', data2[row]);
+        var data3 = data2[row];        
+        var i;
+        html += '<tr>';
+          for (i = 0; i< data3.length; i++){
+            // html += '<th>'+row+'</th>';
+            if(i == 0){
+              html += '<th>'+data3[i]+'</th>';
+            }else{
+              html += '<td><div class="sfdc_number">'+data3[i]+'</div></td>';  
+            }
+            
+          };
+        html += '</tr>';   
+        
+    }
+
+      }else{
+        $('.SFDC_Snapshot .container_loader').hide();
+        html = '<div class="dataNotFound">No data Found</div>';
+    }
+  }
+  $(div).html(html);  
+}
+
+
+function createRevenueList_SFDC_analysis(data, div, totalRevenue){
+  var html = '';
+  var totalRevenue =totalRevenue;
+  var width;
+  if(data){
+
+    
+    if(checkObject(data)){      
+      $('#revenue_SFDC_analysis .container_loader').hide();
+
+
+      for(var row in data){
+        width = data[row].prod_count / totalRevenue * 100;  
+        console.log('totalRevenue: ', totalRevenue, 'width_percentage: ', width);      
+        html += '<div class="revenew_row">';
+        html += '<div class="revenue_graph">';                          
+        html += '<div class="revenue">';
+        if(data[row].name){
+          html += '<div class="revenue_name">'+data[row].name+'</div>';
+        }
+        if(data[row].prod_count){
+          html += '<div class="revenue_value">'+data[row].prod_count+'</div>';
+        }              
+        html += '<div class="revenue_bar_container"><div class="revenue_bar blue" style="width: '+width+';"></div></div>';
+        html += '</div>';
+        html += '</div>';
+        if(data[row].product_mrc){
+          html += '<div class="MRC_value">'+data[row].product_mrc+'</div>';
+        }        
+        html += '</div>';
+        html += '<div class="clear"></div>';        
+    }
+
+    }else{
+        $('#revenue_SFDC_analysis .container_loader').hide();
+        html = '<div class="dataNotFound">No data Found</div>';
+    }
+  }
+
+  $(div).html(html); 
+
+  setTimeout( function(){    
+    $(div).niceScroll();
+    $(window).trigger('resize');
+  }, 500);
+
+}
+
+
+function setSFDC_SelectedData(){
+  var totalRevenue;
+  console.log('Val: ', $('#filter_02').val());
+  var data = localStorage.getItem('selected_sfdc');
+  if (data) {
+      data = JSON.parse(data);
+  // console.log("sfdc_storedData", JSON.parse(data));
+  var selectedFilterVal = $('#filter_02').val();  
+  if(checkObject(data) && checkObject(data[selectedFilterVal])) {
+      
+      // console.log('filterVal: ', selectedFilterVal, 'row: ', selectedFilterVal);
+      var data2 = data[selectedFilterVal];
+
+        // check sfdc snapshot
+        if(checkObject(data2.sfdc_snapshot)){
+          var i = 0;
+
+        
+            if(data2.sfdc_snapshot[0]){
+              $('#no_unique_products').html(data2.sfdc_snapshot[0]);
+            }
+            if(data2.sfdc_snapshot[1]){
+              $('#count').html(data2.sfdc_snapshot[1]);
+            }
+            if(data2.sfdc_snapshot[2]){
+              $('#total_MRC').html(data2.sfdc_snapshot[2]);
+              totalRevenue = data2.sfdc_snapshot[2];
+            }
+          
+           
+
+        }
+        // call for drow rows
+         if(checkObject(data2.products)){
+            createRevenueList_SFDC_analysis(data2.products, '#revenue_SFDC_analysis', totalRevenue);        
+         }   
+    
+  }else{
+
+  }
+  } 
+  
+}
+
+function createSFDC_analysis(data, div){
+  var html = '';
+  if(data){
+    
+    $('.SFDC_Analysis').show();
+    $('.right_sec').show();
+
+    if(checkObject(data.data) && checkObject(data.data.sfdc_analysis)){
+       localStorage.removeItem('selected_sfdc');
+      var data2 = data.data.sfdc_analysis;
+      $('.SFDC_Analysis .container_loader').hide();
+
+      var filter1_otions='';
+      for(var row in data2){
+       
+        filter1_otions += '<option val="'+row+'">'+row+'</option>';
+        var data3 = data2[row];
+        
+        if(checkObject(data3)){
+          console.log('selected_sfdc', data3);          
+          localStorage.setItem('selected_sfdc', JSON.stringify(data3));
+          var filter2_otions = '';
+          var i = 0;
+          var selected = '';
+          for(var row2 in data3){
+            if(i==0){
+              selected = 'selected';
+            }else{
+              selected = '';
+            }
+            filter2_otions += '<option data-value="'+row+'" '+selected+' val="'+row2+'">'+row2+'</option>';
+            i++;                    
+          }
+          $('#filter_02').html(filter2_otions);
+          setSFDC_SelectedData();
+        }
+ 
+        
+    }
+    $('#filter_01').html(filter1_otions);
+
+      }else{
+     html = '<div class="dataNotFound">No data Found</div>';
+    }
+  }
+  //$(div).html(html);  
+  return html;
+}
 
 
 
@@ -187,6 +350,38 @@ $(document).on('click', '.plusAccordian', function(){
 });
 
 
+// $(".keyPeple_heatMap_container").mouseover(function() {
+//         $(".keyPeple_heatMap_container").getNiceScroll().resize();
+// });
+
+$(".heatMap_scroll").mouseover(function() {
+        $(".heatMap_scroll").getNiceScroll().resize();
+});
+
+$(document).on('change', '#filter_02',function(){
+    setSFDC_SelectedData();
+});
+
+
+$(document).on('change', '#filter_01',function(){
+    localStorage.removeItem('selected_sfdc');
+    $('#no_unique_products').html('');
+    $('#count').html('');
+    $('#total_MRC').html('');
+    $('#revenue_SFDC_analysis').html('');
+    $('.SFDC_Analysis .container_loader').show();
+    $('#revenue_SFDC_analysis .container_loader').show();
+
+    var current_company = getCurrentCompany();
+    var dataToSend = [];
+        dataToSend['company_id']= current_company;
+        dataToSend['selected_val']= $('#filter_01').val();
+
+    console.log('dataToSend', dataToSend);
+    // socket.emit('main_category_change', dataToSend);
+});
+
+
 var heat_data = {
   "tab_name": "heatmap",
   "company_name": "3m india limited",
@@ -197,7 +392,6 @@ var heat_data = {
   "company_id": "M20gaW5kaWEgbGltaXRlZF9iYW5nYWxvcmUgX2luZGlh",
   "channel": "ui",
   "data":
-  // [
     {
       "icp_products": {
         "ETHERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
@@ -212,7 +406,7 @@ var heat_data = {
       },
       "client_sites": 243,
       "revenue_dist": {
-        "Total_Revenue": 25.286981348906306,
+        "Total Revenue": 25.286981348906306,
         "Media": 0,
         "Network Services": 19.976698055343984,
         "MSS": 0,
@@ -231,47 +425,101 @@ var heat_data = {
       "sfdc_name": "Microsoft Corporation",
       "ict_spent": 939.4786,
       "account_name": "Microsoft Corporation",
-      "key_people":[{"name":"EdPeters1", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters2", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters3", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}, {"name":"EdPeters", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"},{"name":"EdPeters", "designation":"Vice President, Technology", "department":"(United global business unit) ", "profileImg": "https://codebeautify.org/img/codebeautify_logo.png"}],
-      "news":[{"headline":"1Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer" , "news_img": "https://codebeautify.org/jsonviewer"}, {"headline":"2Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer", "news_img": "https://codebeautify.org/jsonviewer"}],    
-      "sfdc_snapshot":[["opportunity_in_pipeline",21, 03, 36.14 ],["Closed_won",80, 04, 19.88], ["Closed_lost",80, 04, 19.88]],
-      
-      "sfdc_analysis":{
-        "id":"0012000000OU9VUAA1",
-        "filter_1":{
-
-        "opportunity_in_pipeline":{
-         "sfdc_snapshot":[ 21, 03, 36.14],
-         "products":[
-          {"name":"product1", "prod_count":18, "product_mrc":28.5},
-          {"name":"product2", "prod_count":18, "product_mrc":28.5},
-          {"name":"product3", "prod_count":18, "product_mrc":28.5}
-          ]
-         },
-
-         "Closed_won":{
-         "sfdc_snapshot":[80, 04, 19.88],
-         "products":[
-          {"name":"product1", "prod_count":18, "product_mrc":28.5},
-          {"name":"product2", "prod_count":18, "product_mrc":28.5},
-          {"name":"product3", "prod_count":18, "product_mrc":28.5}
-         ]
+      'key_people': {
+      'excel_path': 'localhost:7054/docs/key_people/b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E=.xlsx',
+      'key_records': [
+        {
+          'Description': 'Information Technology',
+          'Title': 'Senior VP & Chief Information Officer',
+          'Url': '',
+          'Id': '1505407335_discover_541',
+          'Email': 'mark.sunday@oracle.com',
+          'Name': 'Mark Sunday'
         },
-
-       "Closed_lost":{
-       "sfdc_snapshot":[80, 04, 19.88],
-       "products":[
-          {"name":"product1", "prod_count":18, "product_mrc":28.5},
-          {"name":"product2", "prod_count":18, "product_mrc":28.5},
-          {"name":"product3", "prod_count":18, "product_mrc":28.5}
-       ]
-       } 
-
+        {
+          'Description': 'Information Technology',
+          'Title': 'Chief Security Officer',
+          'Url': '',
+          'Id': '1505407335_discover_594',
+          'Email': 'mary.ann.davidson@oracle.com',
+          'Name': 'Mary-Ann Davidson'
+        }]
       },
-      "filter_2":"all"
+      "news":[{"headline":"1Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer" , "news_img": "https://codebeautify.org/jsonviewer"}, {"headline":"2Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer", "news_img": "https://codebeautify.org/jsonviewer"}],          
+      "sfdc_snapshot": [
+    ["opportunity_in_pipeline", "21", "03", "36.14"],
+    ["Closed_won", "80", "04", "19.88"],
+    ["Closed_lost", "80", "04", "19.88"]
+  ],
+  "sfdc_analysis": {
+    "opportunity_in_pipeline": {
+      "new_opportunities": {
+        "sfdc_snapshot": [
+          "21",
+          "03",
+          "36.14"
+        ],
+        "products": [{
+            "name": "product1",
+            "prod_count": 18,
+            "product_mrc": 28.5
+          },
+          {
+            "name": "product2",
+            "prod_count": 18,
+            "product_mrc": 28.5
+          },
+          {
+            "name": "product3",
+            "prod_count": 18,
+            "product_mrc": 28.5
+          }
+        ]
+      },
+      "all": {
+        "sfdc_snapshot": [],
+        "products": [{
+            "name": "",
+            "prod_count": null,
+            "product_mrc": null
+          },
+          {
+            "name": "",
+            "prod_count": null,
+            "product_mrc": null
+          },
+          {
+            "name": "",
+            "prod_count": null,
+            "product_mrc": null
+          }
+        ]
+      },
+      "renewable": {
+        "sfdc_snapshot": [],
+        "products": [{
+            "name": "",
+            "prod_count": null,
+            "product_mrc": null
+          },
+          {
+            "name": "",
+            "prod_count": null,
+            "product_mrc": null
+          },
+          {
+            "name": "",
+            "prod_count": null,
+            "product_mrc": null
+          }
+        ]
+      }
+    },
+    "Closed_won": {},
+    "Closed_lost": {}
+  }
     }
-
-    }
-  // ]
+  
 }
 
 
@@ -286,10 +534,18 @@ var heat_data = {
 
 
 
+
+
+// createSFDC_analysis(heat_data, '#SFDC_analysis');
+// createSFDC_Snapshot(heat_data, '#SFDC_table');
 // createRevenueList(heat_data, '.revenue_list');
 // createSharedAssets(heat_data, '#sharedAssets');
 // createHeatMapList(heat_data, '#ICP');
+
+
 // current_intent(heat_data, '#currentaIntent');
+// createNewsList(heat_data, '.news_list');
+// createHeatKeyPeople(heat_data, '.keyPeple_heatMap_container');
 // heatMap_companyInfo(heat_data);
 
 });

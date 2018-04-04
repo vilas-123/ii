@@ -127,12 +127,14 @@
   "heatmap":[
       "heatmap",
       "ideal customer profile",
-      "sfdc contact",
-      "sfdc contacts",
-      "sfdc key executive",
-      "sfdc key executives",
       "sfdc analysis",
       "sfdc snapshot",
-      "revenue analysis"
+      "revenue analysis",
+      "global footprint",
+      "global footprints"
+      "global site",
+      "global sites",
+      "client site",
+      "client sites"
   ]
 }

@@ -36,7 +36,7 @@ class HeatmapSender(object):
         self.gm_worker.register_task(str(self.worker_names["heatmap_sender"]), self.heatmapSender )
         self.porter_stemmer = PorterStemmer()
         self.telegram_alarm = TelegramAlarm()
-        self.news_category_list = ['product / infrastructure updates', 'product launches', 'geographic and infrastructure expansion', 'm & a / partnership', 'strategic insights', 'financial highlights', 'news of the week',  'awards & recognition', 'organizational updates', 'other updates']
+        self.priority = ['product launches / infrastructure updates', 'geographic and infrastructure expansion', 'mergers and acquisitions / partnerships','financial highlights / strategic initiatives / investments', 'key executives update', 'news of the week', 'awards & recognition',  'organizational updates', 'other news']
         # self.icp_products_links = {"ETHERNET", "INTERNET", "GSIP", "MSS", "HOSTING", "UCAAS", "SD WAN", "MOVE", "MMX", "GVPN"}
 
     def telegramAlert(self,error):
@@ -169,7 +169,7 @@ class HeatmapSender(object):
                     client_sites = client_sites + int(each_city.get("count", "1"))
             if not heatmap_json[0].get('client_sites',0):
                 heatmap_json[0]['client_sites'] = client_sites
-            if not not heatmap_json[0].get('global_footprint',0):
+            if not heatmap_json[0].get('global_footprint',0):
                 heatmap_json[0]['global_footprint'] = global_count
 
         return heatmap_json
@@ -246,7 +246,7 @@ class HeatmapSender(object):
                 heatmap_json = [{"icp_products":icp_list, "shared_assets": shared_assets}]
         revenue_dist = heatmap_json[0].get("revenue_dist",{})
         for key, val in revenue_dist.items():
-            revenue_dist[key] = round(val, 3)
+            revenue_dist[key] = round(val, 7)
         heatmap_json[0]['revenue_dist'] = revenue_dist
         return heatmap_json
 
@@ -268,7 +268,7 @@ class HeatmapSender(object):
 
     def addNews(self, heatmap_json, recent_data):
         news_list = []
-        for each_category in self.news_category_list:
+        for each_category in self.priority:
             if len(news_list) <= 3 and recent_data and each_category in recent_data.get("news",{}):
                 news_list.extend(recent_data["news"][each_category])
                 if len(news_list) > 3:

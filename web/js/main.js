@@ -813,36 +813,8 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
       
       if (!company_to_show || company_to_show == company_knock){
       console.log("*************-------IN HEAT MAP-------**********************");
-        // if(tata_heatmap.company_name && checkObject(tata_heatmap.company_name) && tata_heatmap.data.industry && checkObject(tata_heatmap.company_name) && tata_heatmap.data.hq_region && checkObject(tata_heatmap.data.hq_region) && tata_heatmap.data.account_rtm && checkObject(tata_heatmap.data.account_rtm) && data.data.global_footprint && checkObject(tata_heatmap.data.global_footprint) && tata_heatmap.data.client_sites && checkObject(tata_heatmap.data.client_sites) ) {
-        //   heatMap_companyInfo(heat_data);
-        // }
-
-        // if (tata_heatmap.data.current_intent && checkObject(tata_heatmap.data.current_intent)){
-        //   current_intent(tata_heatmap, '#currentaIntent');
-        // }
-
-        // if (tata_heatmap.data.icp_products && checkObject(tata_heatmap.data.icp_products)){
-        //   createHeatMapList(tata_heatmap, '#ICP');
-        // }
-
-        // if (tata_heatmap.data.shared_assets && checkObject(tata_heatmap.data.shared_assets)){
-        //   createSharedAssets(tata_heatmap, '#sharedAssets');
-        // }
-
-        // if (tata_heatmap.data.key_people && checkObject(tata_heatmap.data.key_people)){
-        //   createHeatKeyPeople(tata_heatmap, '.keyPeple_heatMap_container');
-        // }
-
-        // if (tata_heatmap.data.news && checkObject(tata_heatmap.data.news)){
-        //   createNewsList(tata_heatmap, '.news_list');
-        // }
-
-        // if (tata_heatmap.data.revenue_dist && checkObject(tata_heatmap.data.revenue_dist)){
-        //   createRevenueList(tata_heatmap, '.revenue_list');
-        // }
-
-
         
+
           heatMap_companyInfo(tata_heatmap);
           current_intent(tata_heatmap, '#currentaIntent');
           createHeatMapList(tata_heatmap, '#ICP');
@@ -850,6 +822,15 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
           createHeatKeyPeople(tata_heatmap, '.keyPeple_heatMap_container');  
           createNewsList(tata_heatmap, '.news_list');      
           createRevenueList(tata_heatmap, '.revenue_list');
+
+
+          if(tata_heatmap.data.sfdc_snapshot && checkObject(tata_heatmap.data.sfdc_snapshot)){
+            $('.middle-col_2').hide();
+            $('.middle-col').show();
+            $('.bottom_row').show().css('display','flex');
+            createSFDC_Snapshot(tata_heatmap, '#SFDC_table');
+            createSFDC_analysis(tata_heatmap, '#SFDC_analysis');
+          }
         
 
 
@@ -860,33 +841,10 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
 
       }
 
-
-      //   if(tata_heatmap && checkObject(tata_strategy.strategy_data) && checkObject(tata_strategy.strategy_data.company_data.data)){
-      //   var company_to_show = getCurrentCompany()
-      //   var company_knock = tata_strategy.strategy_data["company_id"]
-      //   console.log("*************-------STRATEGY-------**********************",company_to_show,company_knock,(!company_to_show || company_to_show == company_knock));
-      //   if (!company_to_show || company_to_show == company_knock){
-      //       console.log("*************-------IN-------**********************");
-      //           $('#checkbox_strategy').closest(".tabs_checkbox").css('display','block');
-
-      //           tabFeedbackBtn("strategy", true)
-      //           localStorage.setItem('strategy',JSON.stringify(tata_strategy.strategy_data));
-      //           createStratergy(tata_strategy.strategy_data.company_data.data);
-
-      //       //     setTimeout(function(){
-      //       //     $('.loader').hide();
-      //       // },1000);
-      //       //    enableTabs('heatMap','sec13', false);
-      //   }
-
-      // } 
-
     } else{
         enableTabs('heatMap','sec13', false);
         tabFeedbackBtn("heatMap", false);
     }
-    
-
 });
 
 
@@ -2113,6 +2071,11 @@ function clearData(){
     $('#sec13').removeClass('active');
     $('#sharedAssets_products').html('');
     localStorage.removeItem('sharedObject');
+    localStorage.removeItem('selected_sfdc');
+    $('#no_unique_products').html('');
+    $('#count').html('');
+    $('#total_MRC').html('');
+    $('#revenue_SFDC_analysis').html('');
     var checkboxContainer = $(".tabs_checkbox");
 
     // checkboxContainer.css('visibility' , 'hidden');

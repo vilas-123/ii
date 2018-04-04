@@ -48,7 +48,7 @@ class HeatmapSender(object):
             overview_data = {}
             recent_data = {}
             key_people_data = []
-            geography_data = []
+            geography_data = {}
             excel_data = []
             sfdc_data = []
             print "\n inside heatmapSender : "
@@ -70,7 +70,7 @@ class HeatmapSender(object):
             if 'key_people' in crawler_data:
                 key_people_data = crawler_data.get('key_people', [])
             if 'geographic' in crawler_data:
-                geography_data = crawler_data.get('geographic', [])
+                geography_data = crawler_data.get('geographic', {})
 
             acmlr_endmost_call = data_dict.get("endmost", True)
             data = data_dict[unique_id].get("data", [])
@@ -239,12 +239,15 @@ class HeatmapSender(object):
         icp_list=self.add_icp_dict(current_intent,icp_list, shared_assets)
         if icp_list:
             del heatmap_json[0]["icp_products"]
-
             if heatmap_json:
                 heatmap_json[0]["icp_products"] = icp_list
                 heatmap_json[0]["shared_assets"] = shared_assets
             elif not heatmap_json:
                 heatmap_json = [{"icp_products":icp_list, "shared_assets": shared_assets}]
+        revenue_dist = heatmap_json[0].get("revenue_dist",{})
+        for key, val in revenue_dist.items():
+            revenue_dist[key] = round(val, 3)
+        heatmap_json[0]['revenue_dist'] = revenue_dist
         return heatmap_json
 
     def getCrawledTimestamp(self, heatmap_dict, crawled_timestamp_dict):
@@ -265,18 +268,18 @@ class HeatmapSender(object):
 
     def addNews(self, heatmap_json, recent_data):
         news_list = []
-        if heatmap_json:
-            heatmap_json[0]["news"] = news_list
-            for each_category in self.news_category_list:
-                if len(news_list) <= 3 and recent_data and each_category in recent_data.get("news",{}):
-                    news_list.extend(recent_data["news"][each_category])
-                    if len(news_list) > 3:
-                        break
-        if news_list:
-            if heatmap_json:
-                heatmap_json[0]["news"] = news_list[:3]
-            else:
-                heatmap_json= [{"news":news_list[:3]}]
+        for each_category in self.news_category_list:
+            if len(news_list) <= 3 and recent_data and each_category in recent_data.get("news",{}):
+                news_list.extend(recent_data["news"][each_category])
+                if len(news_list) > 3:
+                    break
+
+        if heatmap_json and news_list:
+            heatmap_json[0]["news"] = news_list[:3]
+        elif heatmap_json:
+            heatmap_json[0]["news"] = []
+        elif news_list:
+            heatmap_json= [{"news":news_list[:3]}]
 
         return heatmap_json
 

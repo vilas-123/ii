@@ -1098,7 +1098,7 @@ def getNewsCategories(query, categories_news):
     regexmap = {
         "mergers and acquisitions / partnerships": r"(acquisitions?|mergers?|partnerships?|partnere?d?s?|collaborate?d?s?|associations?|associate?d?)",
         "product launches / infrastructure updates": r"(launch(?:es)?|product updates?|infrastructur(?:e|al) updates?)",
-        "financial higlights / strategic initiatives / investments": r"(financials?|finance|investments?|invests?|strategy|strategi(?:c|es))",
+        "financial highlights / strategic initiatives / investments": r"(financials?|finance|investments?|invests?|strategy|strategi(?:c|es))",
         "other news": "",
         "awards & recognitions": r"(awards?|prizes?|recognitions?|recognized as|achievements?|achieved?|won|winner)",
         "news of the week": r"(news of (?:the)?\s?week)",
@@ -1772,7 +1772,7 @@ def heatmap_icp_products_function(data,query,all_icp_products):
         if empty_products:
             response = response + " You have lower probability of selling " + joinStrList(empty_products) + " to this company."
     else:
-        response = joinStrList(data.keys()) + " are the possible products that you can sell to this company based on the icp."
+        response = joinStrList(data.keys()) + " are the possible products that you can sell to this company based on the ICP."
     #
     #
     # if len(data) > 0:
@@ -1878,7 +1878,7 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
                             response = "This company has total " + str(data.get(key)) + " client sites."
                     break
         if not response and not specific_query:
-            response = "SFDC analysis for the company is as follows:"
+            response = "Heat map data for the company is as follows:"
             valid_keys = ["customer_names","hq_region","industry","global_footprint","client_sites","revenue_dist","icp_products"]
             for key in valid_keys:
                 if key in data:

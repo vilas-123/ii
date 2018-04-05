@@ -6,6 +6,61 @@ var setScroll = function(i) {
         $(i).niceScroll().updateScrollBar();
 } 
 
+
+function heatMap_companyInfo(data){
+  console.log('heatMap_companyInfoDa', data);
+  if(data){
+    // console.log();
+
+     $('.heatmap_company_info').show();
+    $('.right_sec').show();
+
+    if(data.account_name){
+      $('#heat_company').text(data.account_name);
+    }else{
+      $('#heat_company').text('No data').css('color','#ccc');
+    }
+
+    if(checkObject(data.data) && data.data.tier){
+      $('#status').text(data.data.tier);
+    }else{
+      $('#status').text('No data').css('color','#ccc');
+    }
+
+    if(data.industry){
+      $('#comp_type').text(data.industry);
+    }else{
+      $('#comp_type').text('No data').css('color','#ccc');
+    }
+
+    if(data.hq_region){
+      $('#region').text(data.hq_region);
+    }else{
+      $('#region').text('No data').css('color','#ccc');
+    }
+
+    if(data.account_rtm){
+      $('#rtm').text(data.account_rtm);
+    }else{
+      $('#rtm').text('No data').css('color','#ccc');
+    }
+
+    if(data.global_footprint){
+      $('#globalFootprint').text(data.global_footprint);
+    }else{
+      $('#globalFootprint').text('No data').css('color','#ccc');
+    }
+
+    if(data.client_sites){
+      $('#clientSiteStats').text(data.client_sites);
+    }else{
+      $('#clientSiteStats').text('No data').css('color','#ccc');
+    }
+
+  }
+}
+
+
 function createHeatMapList(data, div){
   var html = '';
   var link = '';
@@ -95,29 +150,48 @@ function createRevenueList(data, div){
     if(checkObject(data.data) && checkObject(data.data.revenue_dist)){
       var data2 = data.data.revenue_dist;
       $('.revenueBox .container_loader').hide();
+      var revenue;
 
+      var sortable = [];
+      for (var vehicle in data2) {
+         sortable.push([vehicle, data2[vehicle]]);
+      }
+
+      sortable.sort(function(a, b) {
+         return b[1] - a[1];
+      })
+
+      console.log(sortable);
 
       for(var row in data2){
-        //totalRevenue = data2.Total_Revenue;
-        
-        
+        //totalRevenue = data2.Total_Revenue;              
+
         if(row == 'Total Revenue'){
           totalRevenue = data2[row];
           console.log("totalRevenue", totalRevenue);
-        }else {
+          $('#totalRevenue').html(totalRevenue);
+        }
           width = data2[row] /totalRevenue * 100;
           console.log("totalRevenue_width", width);
+          revenue = data2[row];
+          console.log('revenue', revenue);          
+    }
+
+          for(var sortRow in sortable){
+            console.log('sortable[sortRow]',sortable[sortRow][0]);
+            width = sortable[sortRow][1] /totalRevenue * 100;
 
           html += '<div class="revenue">';
-          html += '<div class="revenue_name">'+row+'</div>';
-          html += '<div class="revenue_value">'+data2[row]+'</div>';
+          html += '<div class="revenue_name">'+sortable[sortRow][0]+'</div>';
+          html += '<div class="revenue_value">'+sortable[sortRow][1]+'</div>';
             html += '<div class="revenue_bar_container">';
             html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
             html += '</div>';
           html += '</div>';
 
-        }
-    }
+          }
+          
+
 
       }else{
         $('.revenueBox .container_loader').hide();
@@ -535,7 +609,7 @@ var heat_data = {
 
 
 
-
+// heatMap_companyInfo(heat_data);
 // createSFDC_analysis(heat_data, '#SFDC_analysis');
 // createSFDC_Snapshot(heat_data, '#SFDC_table');
 // createRevenueList(heat_data, '.revenue_list');
@@ -546,6 +620,6 @@ var heat_data = {
 // current_intent(heat_data, '#currentaIntent');
 // createNewsList(heat_data, '.news_list');
 // createHeatKeyPeople(heat_data, '.keyPeple_heatMap_container');
-// heatMap_companyInfo(heat_data);
+
 
 });

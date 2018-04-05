@@ -880,7 +880,8 @@ iframe {display: block; width: 100%; height: 100%; border: none;}
 
 
 /********************HEATMAP STYLE START****************************/
-.first_row_box {border: 1px solid #0074E1;  width: calc(50% - 5px); float:left; margin-bottom: 10px;}
+#heat_byFunction_svg , #heat_bysegment_svg {margin-top: -34px;}
+.first_row_box {border: 1px solid #9BBEDE;  width: calc(50% - 5px); float:left; margin-bottom: 10px;}
 .first_row_box ul {list-style-type: none; padding: 0px; margin: 0px; display: block; display: flex; justify-content:space-around; align-items: center; height: 70px;}
 .first_row_box ul li {display: block; padding: 0px 10px;}
 .first_row_box ul li span {display: block;width: 100%;}
@@ -905,7 +906,7 @@ iframe {display: block; width: 100%; height: 100%; border: none;}
   margin: -15px;
   /*display: none;*/
 }
-.dataNotFound {color: #ff8080; margin-top: 20px;}
+.dataNotFound {color: #ff8080;}
 .highlighted {color: #ff9900;}
 .heatMapBox_last {margin-right:0px!important;}
 .title_heatMapBox {font-size: 16px; font-weight: 500; padding-bottom: 20px;}
@@ -927,7 +928,7 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 14px; text-transform: capit
 .opportunities_div ul li {display: block; float:left; padding: 10px 10px;}
 .opportunities_div ul li .opportunity_count {display: block; clear: both; width: 100%; font-size: 18px;}
 .opportunities_div ul li .opportunity_count_title {color:#0074E5; }
-#heat_byFunction h4 , #heat_bysegment h4 {margin: 0px;}
+#heat_byFunction h4 , #heat_bysegment h4 {margin: 0px; font-size: 16px;}
 .revenue {width: 100%; padding: 0 0 13px 0;}
 .revenue_name {float:left;}
 .revenue_value {float: right;}
@@ -942,8 +943,8 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 14px; text-transform: capit
 .newsImg img {width: 100%;}
 .news_short_description {float: left; /*width: calc(100% - 181px);*/ width: 100%; border-bottom: 1px dotted #ccc;}
 .news_short_description h5 {margin-bottom: 5px; font-size: 15px; margin-top:0px;}
-.news_date {font-size: 12px; padding: 5px 0; color:#8c8c8c;}
-.news_details {float:left;}
+.news_date {font-size: 12px; padding: 0 0 10px 0; color:#8c8c8c;}
+.news_details {float:left; padding-bottom: 10px;}
 .keyPeple_heatMap_container {width: 100%; height: 355px; overflow: auto;}
 .people_heatMap {width: 100%; margin-bottom: 15px; clear:both;}
 .people_heatMap:last-child {margin-bottom: 0px;}

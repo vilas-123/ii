@@ -45,7 +45,7 @@
         "q43" : {"key":"Would you like to recent expansion details of the company?", "key_var": ["Recent expansion details"]},
         "q44" : {"key":"Would you like to know news of the week of the company?", "key_var": ["News of the week"]},
         "q45" : {"key":"Click here to see revenue analysis of the company?", "key_var": ["Revenue analysis"]},
-        "q46" : {"key":"Show me all products that can I sell to this company", "key_var": ["ICP products"],
+        "q46" : {"key":"Show me all products that can I sell to this company", "key_var": ["ICP products"]},
         "q47" : {"key":"Click here to see heatmap for this company", "key_var": ["Heatmap"]}
         },
     "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology","heatmap"],

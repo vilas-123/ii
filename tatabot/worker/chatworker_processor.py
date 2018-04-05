@@ -849,7 +849,7 @@ class TataChatProcessor(object):
             if excel_name:
                 excel_path = "docs/horizontal_results/" + excel_name
                 header = "These are the results for your requirement"
-                excel_resp = "<div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">" + str(excel_name) + '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
+                excel_resp = "<div class='document_msg'><span class='docName' data_file=" + excel_path + ">" + str(excel_name) + '</span><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
                 response_text = header + "<br>" + excel_resp
         response["response_text"] = response_text
         return response

@@ -853,6 +853,7 @@ console.log(sql);
               "companyId",
               "tabName",
               "image",
+              "type",
               data.comment,
               data.id,
               starttime,

@@ -16,7 +16,7 @@
         "q13" : {"key":"Would you like to know the Key Strengths of this company?", "key_var": ["Key Strengths"]},
         "q14" : {"key":"Would you like to know the Key Weakness of this company?", "key_var": ["Key Weakness"]},
         "q15" : {"key":"Would you like to know the Key Threats of this company?", "key_var": ["Key Threats"]},
-        "q16" : {"key":"Would you like to know the Key Opportunities of this company?", "key_var": ["Key Opportunities"]},
+        "q16" : {"key":"Would you like to know the Key Opportunities for this company?", "key_var": ["Key Opportunities"]},
         "q17" : {"key":"Would you like to know the ICT spending?", "key_var": ["ICT spend"]},
         "q18" : {"key":"Litigations On Company", "key_var": ["Litigations On Company"]},
         "q19" : {"key":"Would you like to know finacial insights of this company", "key_var": ["Finacial insights"]},
@@ -44,8 +44,9 @@
         "q42" : {"key":"Show me recent news about investments of company?", "key_var": ["Recent investments"]},
         "q43" : {"key":"Would you like to recent expansion details of the company?", "key_var": ["Recent expansion details"]},
         "q44" : {"key":"Would you like to know news of the week of the company?", "key_var": ["News of the week"]},
-        "q45" : {"key":"Would you like to know revenue analysis of the company?", "key_var": ["Revenue analysis"]},
-        "q46" : {"key":"Show me all products that can I sell to this company", "key_var": ["ICP products"]}
+        "q45" : {"key":"Click here to see revenue analysis of the company?", "key_var": ["Revenue analysis"]},
+        "q46" : {"key":"Show me all products that can I sell to this company", "key_var": ["ICP products"]},
+        "q47" : {"key":"Click here to see heatmap for this company", "key_var": ["Heatmap"]}
         },
     "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology","heatmap"],
     "all_questions": {
@@ -64,6 +65,6 @@
                 "research_product": ["q35"],
                 "research_shareholding": ["q36"],
                 "research_technology": ["q38"],
-                "heatmap":["q45","q46"]
+                "heatmap":["q45","q46","q47"]
     }
 }

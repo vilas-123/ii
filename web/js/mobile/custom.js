@@ -215,7 +215,7 @@ $(document).ready(function() {
     // var Total_downloadLink = $('#download_FileList li').length;
     $(document).on('click', '.downloadLink', function(){
       $(this).parents('li').remove();
-      alert(Total_downloadLink);
+      // alert(Total_downloadLink);
       Total_downloadLink = Total_downloadLink -1;
       if(Total_downloadLink < 1){
         $('.download_file_ready_msg').hide();
@@ -457,7 +457,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
         if(like_class == 'up-btn'){
             $('#feedback_text').attr('data-choice',1);
         } else {
-            $('#feedback_text').attr('data-choice',0);
+            $('#feedback_text').attr('data-choice',-1);
         }
         if($(this).attr('data-line')){
             $('#feedback_text').attr('data-line',$(this).attr('data-line'));

@@ -1096,24 +1096,15 @@ def modifyRecentDevKey(recent_dev_json):
 def getNewsCategories(query, categories_news):
     query = re.sub(r'[^A-Za-z0-9 ]',' ',query)
     regexmap = {
-        'financial highlights':r"(financials?|finance)",
-        'product launches':r"(launch(?:es)?)",
-        'geographic and infrastructure expansion':r"(expansion)",
-        'product / infrastructure updates':r"(product updates?|infrastructur(?:e|al) updates?)",
-        'strategic initiatives / investments':r"(investments?)",
-        'strategic initiatives / investment':r"(investments?)",
-        'organizational updates':r"(organi(?:z|s)ational\s?(?:updates?news?)?)",
-        'others':"",
-        'key executive updates':r"(appoints?|appointments?|resigns?|resignations?|key executives?|key people)",
-        'financial highlights & strategic initiatives':r"(financials?|finance|strategy|strategi(?:c|es))",
-        'm&a / partnership':r"(acquisitions?|mergers?|partnerships?|partnere?d?s?|collaborate?d?s?|associations?|associate?d?)",
-        'other updates':"",
-        'news of the week':r"(news of (?:the)?\s?week)",
-        'investment / strategic initiatives':r"(invests?|investments?)",
-        'other news':"",
-        'm & a / partnership': r"(acquisitions?|mergers?|partnerships?|partnere?d?s?|collaborate?d?s?|associations?|associate?d?)",
-        'strategic insights':r"(strategy|strategi(?:c|es))",
-        'awards & recognition':r"(awards?|prizes?|recognitions?|recognized as|achievements?|achieved?|won|winner)"
+        "mergers and acquisitions / partnerships": r"(acquisitions?|mergers?|partnerships?|partnere?d?s?|collaborate?d?s?|associations?|associate?d?)",
+        "product launches / infrastructure updates": r"(launch(?:es)?|product updates?|infrastructur(?:e|al) updates?)",
+        "financial highlights / strategic initiatives / investments": r"(financials?|finance|investments?|invests?|strategy|strategi(?:c|es))",
+        "other news": "",
+        "awards & recognitions": r"(awards?|prizes?|recognitions?|recognized as|achievements?|achieved?|won|winner)",
+        "news of the week": r"(news of (?:the)?\s?week)",
+        "geographic and infrastructure expansion": r"(expansion)",
+        "organizational updates": r"(organi(?:z|s)ational\s?(?:updates?news?)?)",
+        "key executives update": r"(appoints?|appointments?|resigns?|resignations?|key executives?|key people)"
     }
     found_topics = []
     for topic_name, regex_exp in regexmap.items():
@@ -1781,7 +1772,7 @@ def heatmap_icp_products_function(data,query,all_icp_products):
         if empty_products:
             response = response + " You have lower probability of selling " + joinStrList(empty_products) + " to this company."
     else:
-        response = joinStrList(data.keys()) + " are the possible products that you can sell to this company based on the icp."
+        response = joinStrList(data.keys()) + " are the possible products that you can sell to this company based on the ICP."
     #
     #
     # if len(data) > 0:
@@ -1852,7 +1843,9 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
     mapping_data = {
         "industry": ["industry","trade","buisness","manufactory"],
         "icp_products": ["icp","product","item","goods","thing","element","merchandise","sell"],
-        "revenue_dist": ["gross","fund","revenue","earnings","gain","receipts","intrest","pay","return","yeild","net","reward","income","credit","earnings"]
+        "revenue_dist": ["gross","fund","revenue","earnings","gain","receipts","intrest","pay","return","yeild","net","reward","income","credit","earnings"],
+        "global_footprint":["global footprint","countries","country","global footprints"],
+        "client_sites":["sites","client sites","office","offices"]
         }
 
     for key,value in mapping_data.items():
@@ -1861,6 +1854,7 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
 
     query = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', query.strip().lower()))
     original_query = query
+
     if data and original_query:
         for key,values in replace_with.items():
             query = re.sub(r'\b'+r'\b|\b'.join(values)+r'\b', key, query)
@@ -1871,21 +1865,30 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
                 if any(x in element_list for x in query_stemmed_synonyms):
                     if key in data.keys():
                         specific_query = True
-                        if key == 'industry'    : response = heatmap_industry_function(data.get(key))
-                        if key == 'icp_products': response = heatmap_icp_products_function(data.get(key),original_query,all_icp_products)
-                        if key == 'revenue_dist': response = heatmap_revenue_dist_function(data.get(key),query,revenue_keys)
+                        if key == 'industry':response = heatmap_industry_function(data.get(key))
+                        if key == 'icp_products':
+                            response = heatmap_icp_products_function(data.get(key),original_query,all_icp_products)
+                            if response: attributes["attributes_data"]["inner_keys"].append("icp_products")
+                        if key == 'revenue_dist':
+                            response = heatmap_revenue_dist_function(data.get(key),query,revenue_keys)
+                            if response: attributes["attributes_data"]["inner_keys"].append("revenue_dist")
+                        if key == "global_footprint" and data.get(key):
+                            response = "This company has presence in "+str(data.get(key))+(" country" if data.get(key)==1 else " countries")
+                        if key == "client_sites" and data.get(key):
+                            response = "This company has total " + str(data.get(key)) + " client sites."
                     break
         if not response and not specific_query:
-            response ="SFDC analysis for the company is as follows:"
-            valid_keys = ["customer_names","hq_region","industry","global_footprint","client_sites","revenue_dist","icp_products"]
-            for key in valid_keys:
-                if key in data:
-                    if isinstance(data[key],str) or isinstance(data[key],unicode):
-                        response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + str(data[key])
-                    if key == "icp_products":
-                        response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + joinStrList(data[key].keys())
-                    elif isinstance(data[key],dict):
-                        response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b>"
-                        for subkey,val in data[key].items():
-                            response += "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + subkey + ": " + str(val)
+            response = "This is the heatmap for this company"
+            # response = "Heat map data for the company is as follows:"
+            # valid_keys = ["customer_names","hq_region","industry","global_footprint","client_sites","revenue_dist","icp_products"]
+            # for key in valid_keys:
+            #     if key in data:
+            #         if isinstance(data[key],str) or isinstance(data[key],unicode):
+            #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + str(data[key])
+            #         if key == "icp_products":
+            #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + joinStrList(data[key].keys())
+            #         elif isinstance(data[key],dict):
+            #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b>"
+            #             for subkey,val in data[key].items():
+            #                 response += "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + subkey + ": " + str(val)
     return response, attributes, catched_keywords

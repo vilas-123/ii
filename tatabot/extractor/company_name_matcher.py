@@ -105,6 +105,9 @@ class CompanyNameFinder(object):
                 and_index = query_tokens.index(mod_query.split()[-1])
                 if and_index: mod_query = " ".join(query_tokens[:and_index+2])
 
+            if mod_query.isdigit():
+                mod_query = ""
+
         except Exception as e:
             print "\n Error in modify Query : ", traceback.format_exc(), e
         return mod_query.lower().strip()

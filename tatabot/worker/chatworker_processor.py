@@ -19,6 +19,8 @@ from tatabot.helper.log_reg_clf_multilab import LogisticClassifier
 from tatabot.helper.get_feature import callProfileFinderActive
 from tatabot.helper.get_feature import personQueries
 from tatabot.helper.contact_lists_reader import write_contacts
+from tatabot.helper.horizontal_features import horizontal, checkHorizontalQuery
+from tatabot.helper.horizontal_excel import write_horizontal_results
 from tatabot.get_proxy import GetProxyClass
 from nltk import word_tokenize, pos_tag, ngrams
 from nltk.corpus import stopwords
@@ -171,6 +173,9 @@ class TataChatProcessor(object):
                         person_name = redis_data["person_name"]
 
             if not json_data["selection_type"] == "proactive_question":
+                if checkHorizontalQuery(user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
+                    response = self.getHorizontalResults(user_query, response)
+
                 if company_name and self.checkCompanyContactQuery(company_name, user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
                     response = self.getContacts(company_name, response)
                     redis_data["company_suggestion_asked"] = False
@@ -824,6 +829,31 @@ class TataChatProcessor(object):
         except Exception, e:
             print "Exception in update_company_dashboard:\n", traceback.format_exc()
 
+    # def checkHorizontalQuery(self,query):
+    #     flag = False
+    #     re_patterns = [
+    #         "(companies|accounts?).+?(?:having|whom|with|which|who).+",
+    #         "(companies|accounts?) ?(?:operating|working)? ?(?:in|from)"
+    #     ]
+    #     for pattern in re_patterns:
+    #         if re.search(pattern,query):
+    #             flag = True
+    #             break
+    #     return flag
+
+    def getHorizontalResults(self, query, response):
+        response_text = ""
+        mongo_results = horizontal(query)
+        if mongo_results:
+            excel_name = write_horizontal_results(mongo_results)
+            if excel_name:
+                excel_path = "docs/horizontal_results/" + excel_name
+                header = "These are the results for your requirement"
+                excel_resp = "<div class='document_msg'><span class='docName' data_file=" + excel_path + ">" + str(excel_name) + '</span><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
+                response_text = header + "<br>" + excel_resp
+        response["response_text"] = response_text
+        return response
+
     def checkCompanyContactQuery(self, company_name, query):
         flag = False
         company_name = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',company_name.strip().lower()))
@@ -894,7 +924,10 @@ class TataChatProcessor(object):
                 if excel_link:
                     # old_path = "http://" + str(self.config["serverip"]) + ":" + str("7054") +"/"
                     excel_path = "docs/contacts/" + excel_link
-                    excel_resp = '<br><a href="' + excel_path + '"><img src="images/bot/excel.png" alt="Download Contacts" /></a><br><b><a href="' + excel_path + '">' + excel_link + '</a></b>'
+                    # excel_resp = '<br><a href="' + excel_path + '"><img src="images/bot/excel.png" alt="Download Contacts" /></a><br><b><a href="' + excel_path + '">' + excel_link + '</a></b>'
+
+                    excel_resp = "<div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">" + str(excel_link) + '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
+
                 response_text = header + "<br>" + contacts_resp + excel_resp
             del mongo_obj
         except Exception as e:

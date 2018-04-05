@@ -785,6 +785,9 @@ function dataParser(data){
       case "research":
           setResearchResponse(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
       break;
+      case "heatmap":
+          setHeatmapResponse(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
+      break;
 
     default:
 
@@ -929,6 +932,40 @@ function setSwot(outer_keys, inner_keys, data){
           }
           if (inner_keys.indexOf("threats") != -1) {
               swot(data, 'threats');
+          }
+    }
+}
+
+function setHeatmapResponse(outer_keys, inner_keys, data){
+    if (checkObject(data)) { 
+      console.log("heatmap_data", data);
+    var temp_data = {data:data};     
+
+          // heatMap_companyInfo(data);
+          
+          if (inner_keys.indexOf("icp_products") != -1) {          
+              createHeatMapList(temp_data, '#ICP');
+          }
+          if (inner_keys.indexOf("revenue_dist") != -1) {          
+              createRevenueList(temp_data, '.revenue_list');
+          }
+          if (inner_keys.indexOf("shared_assets") != -1) {          
+              createSharedAssets(temp_data, '#sharedAssets');
+          }
+          if (inner_keys.indexOf("sfdc_analysis") != -1) {          
+              createSFDC_analysis(temp_data, '#SFDC_analysis');
+          }
+          if (inner_keys.indexOf("sfdc_snapshot") != -1) {          
+              createSFDC_Snapshot(temp_data, '#SFDC_table')
+          }            
+
+          if (!checkObject(inner_keys)) {
+            heatMap_companyInfo(data);
+            createHeatMapList(temp_data, '#ICP');
+            createRevenueList(temp_data, '.revenue_list');
+            // createSharedAssets(temp_data, '#sharedAssets');
+            // createSFDC_analysis(temp_data, '#SFDC_analysis');
+            // createSFDC_Snapshot(temp_data, '#SFDC_table');
           }
     }
 }

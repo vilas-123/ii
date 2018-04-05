@@ -109,17 +109,17 @@ io.sockets.on("connection", function(socket) {
     socket.on("response_decider", function(data){
         //console.log("received response from response_decider1111",data);
         //return;
-        sid = data.sessionId;
+        var sid = data.sessionId;
         if(data.user_type && data.user_type == 'analyst')
-	{
-	     emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
-	} else {
+      	{
+      	     emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
+      	} else {
 
         common.getOnlineIDs('normal',redisclient, data.user_id,data.response_text, getStore, function(err, sdata){
             if (err) {
 
             } else{
-              console.log("called here", sdata);
+              // console.log("called here", sdata);
               if (!sdata) { // user is offline so no need to send msgs
 		console.log("ooooooooooo");
                 emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
@@ -393,7 +393,7 @@ io.sockets.on("connection", function(socket) {
       */
       socket.on('get_address_details', function(dataToNode){
         dataToNode = JSON.parse(dataToNode);
-        console.log("In get_address_details", dataToNode, dataToNode["address_details"]);
+        // console.log("In get_address_details", dataToNode, dataToNode["address_details"]);
         if (dataToNode && dataToNode.address_details) {
           console.log("In if Condition");
           var socket_id = dataToNode.sId;
@@ -429,9 +429,9 @@ io.sockets.on("connection", function(socket) {
       * this event added for send data heatmap on platform
       */
       socket.on('tata_heatmap', function(data){
-          //console.log("\n\t tata_recent_development", recent_development_data);
-          var socket_id = data.sId
-          delete data.sId
+          //console.log("\n\t heatmap", data);
+          var socket_id = data.socket_id
+          delete data.socket_id;
           io_redis.to(socket_id).emit("tata_heatmap_data_to_ui", data);
       });
 
@@ -447,7 +447,7 @@ io.sockets.on("connection", function(socket) {
             if (err) {
                 console.log("error in get user email", err);
             } else {
-            console.log("udata ",udata);
+            // console.log("udata ",udata);
               if(!common.isEmpty(udata)){
                 var user_list = [];
                 // for(var user in udata){
@@ -519,7 +519,7 @@ io.sockets.on("connection", function(socket) {
 					}
 
                                         }
-					console.log("her in ", udata[row].deviceId)
+					console.log("her in ", udata[row].deviceId);
                                         if (udata[row].deviceId) {
                                             var device_ndata = {};
                                             // send msgs only once
@@ -546,7 +546,7 @@ io.sockets.on("connection", function(socket) {
                                       }
                                       // update notifications pushed to devices to avoid resend
                                       if (user_list) {
-				       console.log("users", user_list);
+				      //  console.log("users", user_list);
                                         getStore.logDb.updateNotificationforUser({flag:'D',uids:user_list, nid:0},function(err, data){
                                            if (err) {
                                                console.log("error in read reciept");

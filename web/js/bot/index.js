@@ -132,8 +132,28 @@ function clearHtml() {
     $('.keyPeople_wrapper').html('');
     $('.keyPeople_wrapper').hide();
     $('#helping_content').hide();
+    
+    $('#ICP').html('');
+    $('.ICP').hide();
+    $('#revenue_list').html('');
+    $('.revenueBox').hide();
+    $('.sharedAssets').hide();
+    $('#sharedAssets').html('');
+    $('.SFDC_Snapshot').hide();
     $('#sharedAssets_products').html('');
     localStorage.removeItem('sharedObject');
+    localStorage.removeItem('selected_sfdc');
+    $('#no_unique_products').html('');
+    $('#count').html('');
+    $('#total_MRC').html('');
+    $('#revenue_SFDC_analysis').html('');
+    $('.heatmap_company_info').hide();
+    $('#heat_company').text('');
+    $('#comp_type').text('');
+    $('#region').text('');
+    $('#rtm').text('');
+    $('#globalFootprint').text('');
+    $('#clientSiteStats').text('');
 
 
     //added for research tab

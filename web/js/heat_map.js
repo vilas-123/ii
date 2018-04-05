@@ -68,13 +68,23 @@ function createHeatMapList(data, div){
   }, 500);
 }
 
-  function heatMap_companyInfo(data){
+  
+
+
+function heatMap_companyInfo(data){
   //alert('asdfa');
   if(data){
+   
     if(checkObject(data.data) && data.company_name){
       $('#heat_company').text(data.company_name);
     }else{
       $('#heat_company').text('No data').css('color','#ccc');
+    }
+
+    if(checkObject(data.data) && data.data.tier){
+      $('#status').text(data.data.tier);
+    }else{
+      $('#status').text('No data').css('color','#ccc');
     }
 
     if(checkObject(data.data) && data.data.industry){
@@ -255,20 +265,20 @@ function createNewsList(data, div){
                                                    
         html += '<div class="news_short_description">';
         
-        if(data2[row].headline){
-          html += '<h5>'+data2[row].headline+'</h5>';
+        if(data2[row].headline && data2[row].link){
+          html += '<h5><a href="'+data2[row].link+'" target="_blank">'+data2[row].headline+'</a></h5>';
         }
 
         if(data2[row].date){
                 html += '<div class="news_date">'+data2[row].date+'</div>';
         } 
 
-        if(data2[row].link){
-                var link = '<br/><a href="'+data2[row].link+'" target="_blank" style="font-weight:500; margin:10px 0; display:block; float:left;">View More</a>';
-        } 
+        // if(data2[row].link){
+        //         var link = '<br/><a href="'+data2[row].link+'" target="_blank" style="font-weight:500; margin:10px 0; display:block; float:left;">View More</a>';
+        // } 
 
         if(data2[row].snippet){
-                html += '<div class="news_details">'+data2[row].snippet+ link+'</div>';
+                html += '<div class="news_details">'+data2[row].snippet+'</div>';
         }  
                         
                         
@@ -294,6 +304,52 @@ function createNewsList(data, div){
 }
 
 
+// function createRevenueList(data, div){
+//   var html = '';
+//   var totalRevenue;
+//   var width;
+//   if(data){
+//     if(checkObject(data.data) && checkObject(data.data.revenue_dist)){
+//       var data2 = data.data.revenue_dist;
+//       $('.revenueBox .container_loader').hide();
+//       var revenue;
+
+//       for(var row in data2){
+//         //totalRevenue = data2.Total_Revenue;              
+
+//         if(row == 'Total Revenue'){
+//           totalRevenue = data2[row];
+//           console.log("totalRevenue", totalRevenue);
+//           $('#totalRevenue').html(totalRevenue);
+//         }
+//           width = data2[row] /totalRevenue * 100;
+//           console.log("totalRevenue_width", width);
+//           revenue = data2[row];
+//           console.log('revenue', revenue);
+
+//           html += '<div class="revenue">';
+//           html += '<div class="revenue_name">'+row+'</div>';
+//           html += '<div class="revenue_value">'+data2[row]+'</div>';
+//             html += '<div class="revenue_bar_container">';
+//             html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
+//             html += '</div>';
+//           html += '</div>';
+//     }
+
+//       }else{
+//         $('.revenueBox .container_loader').hide();
+//         html = '<div class="dataNotFound">No data Found</div>';
+//     }
+//   }
+//   $(div).html(html);  
+//   setTimeout( function(){    
+//     $(div).niceScroll();
+//     $(window).trigger('resize');
+//   }, 500);
+// }
+
+
+
 function createRevenueList(data, div){
   var html = '';
   var totalRevenue;
@@ -302,29 +358,48 @@ function createRevenueList(data, div){
     if(checkObject(data.data) && checkObject(data.data.revenue_dist)){
       var data2 = data.data.revenue_dist;
       $('.revenueBox .container_loader').hide();
+      var revenue;
 
+      var sortable = [];
+      for (var vehicle in data2) {
+         sortable.push([vehicle, data2[vehicle]]);
+      }
+
+      sortable.sort(function(a, b) {
+         return b[1] - a[1];
+      })
+
+      console.log(sortable);
 
       for(var row in data2){
-        //totalRevenue = data2.Total_Revenue;
-        
-        
+        //totalRevenue = data2.Total_Revenue;              
+
         if(row == 'Total Revenue'){
           totalRevenue = data2[row];
           console.log("totalRevenue", totalRevenue);
-        }else {
+          $('#totalRevenue').html(totalRevenue);
+        }
           width = data2[row] /totalRevenue * 100;
           console.log("totalRevenue_width", width);
+          revenue = data2[row];
+          console.log('revenue', revenue);          
+    }
+
+          for(var sortRow in sortable){
+            console.log('sortable[sortRow]',sortable[sortRow][0]);
+            width = sortable[sortRow][1] /totalRevenue * 100;
 
           html += '<div class="revenue">';
-          html += '<div class="revenue_name">'+row+'</div>';
-          html += '<div class="revenue_value">'+data2[row]+'</div>';
+          html += '<div class="revenue_name">'+sortable[sortRow][0]+'</div>';
+          html += '<div class="revenue_value">'+sortable[sortRow][1]+'</div>';
             html += '<div class="revenue_bar_container">';
             html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
             html += '</div>';
           html += '</div>';
 
-        }
-    }
+          }
+          
+
 
       }else{
         $('.revenueBox .container_loader').hide();
@@ -337,6 +412,7 @@ function createRevenueList(data, div){
     $(window).trigger('resize');
   }, 500);
 }
+
 
 
 

@@ -1879,11 +1879,11 @@ function createICTchart(type, data, title)
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
     // createSvg(type, '300px', act_width);
-    if(type == 'heat_bysegment' || type == 'heat_byFunction'){
-       createSvg(type, '200px', act_width);
-    } else {
+    // if(type == 'heat_bysegment' || type == 'heat_byFunction'){
+    //    createSvg(type, '200px', act_width);
+    // } else {
         createSvg(type, '300px', act_width);
-    }
+    // }
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
         total =  data[i].y + " US$M";
@@ -1960,11 +1960,11 @@ function createHeatmap_ICTchart(type, data, title)
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
     // createSvg(type, '300px', act_width);
-    if(type == 'heat_bysegment' || type == 'heat_byFunction'){
-       createSvg(type, '200px', act_width);
-    } else {
-        createSvg(type, '200px', act_width);
-    }
+    // if(type == 'heat_bysegment' || type == 'heat_byFunction'){
+       createSvg(type, '260px', act_width);
+    // } else {
+    //     createSvg(type, '200px', act_width);
+    // }
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
         total =  data[i].y + " US$M";
@@ -1991,17 +1991,17 @@ nv.addGraph(function() {
   var chart = nv.models.pieChart()
       .x(function(d) { return d.name })
       .y(function(d) { return d.y })
-      .showLabels(false)     //Display pie labels
+      .showLabels(true)     //Display pie labels
       .labelThreshold(.05)  //Configure the minimum slice size for labels to show up
       .labelType("percent") //Configure what type of data to show in the label. Can be "key", "value" or "percent"
       .donut(true)          //Turn on Donut mode. Makes pie chart look tasty!
-      .donutRatio(0.50)     //Configure how big you want the donut hole size to be.
-      .width(act_width + 30);
+      .donutRatio(0.60)     //Configure how big you want the donut hole size to be.
+      .width(act_width );
 
-      chart.showLegend(true);
-      chart.legendPosition("right");
-      chart.title("");
-      chart.titleOffset(0);
+      chart.showLegend(false);
+      // chart.legendPosition("right");
+      chart.title("--");
+      chart.titleOffset(-20);
 
 
     d3.select("#"+type+"_svg")

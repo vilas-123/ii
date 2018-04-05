@@ -1,4 +1,4 @@
-* {
+ * {
   box-sizing: border-box;
 }
 
@@ -586,10 +586,10 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .middle-col_2 .news-col , .middle-col_2 .key_people_col {width: 100%;}
 .middle-col_2 {width: 42%; margin: 0px 10px 0px 0px;}
 .right-col {width: 34%; margin: 0px 10px 0px 0px;}
-.heatMapBox {border:1px solid #DBDEE7; padding: 15px; margin-bottom: 10px; position: relative; background: #fff;}
+.heatMapBox {border:1px solid #DBDEE7; padding: 15px; margin-bottom: 10px; position: relative; background: #fff; margin-top:20px;}
 .container_loader {
   background-color: #ffffff;
-  background-image: url("../../images/heatLoader.gif");
+  background-image: url("../images/heatLoader.gif");
   /*background-size: 25px 25px;*/
   background-position:center center;
   background-repeat: no-repeat;
@@ -609,7 +609,7 @@ display: inline-block; text-decoration: none; font-weight:400;}
 .heatLinksStyle:hover {background: #397DBC; color: #fff; text-decoration: none;}
 .heatLinksStyle:active {background: #2a5b89;}
 ol.orderedList {margin: 0px; padding: 0px;}
-ol.orderedList li{padding-bottom: 12px; margin-left: 14px;}
+ol.orderedList li{padding-bottom: 12px; margin-left: 18px; text-transform: capitalize;}
 .plusAccordian {width: 20px; height: 20px; border-radius: 30px; text-align: center; color:#A5A5A5; border:1px solid #A5A5A5; float:right; display: flex; justify-content:center; font-weight:600; font-size: 14px; line-height: 19px; text-decoration: none;}
 .plusAccordian:hover {background: #397DBC; border-color:#397DBC; color: #fff; text-decoration: none;}
 .plusAccordian:active {background: #2a5b89; border-color:#2a5b89;}
@@ -620,8 +620,8 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 14px;}
 .SFDC_table tr {border:0px; border:0px!important;}
 .opportunities_div ul {list-style: none; margin: 0px; padding: 0px;}
 .opportunities_div ul li {display: block; float:left; padding: 10px 10px;}
-.opportunities_div ul li .opportunity_count {display: block; clear: both; width: 100%; font-weight:500; font-size: 18px;}
-.opportunities_div ul li .opportunity_count_title {color:#0074E5; font-weight: 600;}
+.opportunities_div ul li .opportunity_count {display: block; clear: both; width: 100%; font-size: 18px;}
+.opportunities_div ul li .opportunity_count_title {color:#0074E5; }
 #heat_byFunction h4 , #heat_bysegment h4 {margin: 0px;}
 .revenue {width: 100%; padding: 0 0 13px 0;}
 .revenue_name {float:left;}
@@ -635,16 +635,16 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 14px;}
 .news {width: 100%; padding-bottom: 20px;}
 .newsImg {width: 160px; float: left; margin-right: 20px;}
 .newsImg img {width: 100%;}
-.news_short_description {float: left; width: calc(100% - 181px);}
+.news_short_description {float: left; /*width: calc(100% - 181px);*/ width: 100%; border-bottom: 1px dotted #ccc;}
 .news_short_description h5 {margin-bottom: 5px; font-size: 15px; margin-top:0px;}
 .news_date {font-size: 12px; padding: 5px 0; color:#8c8c8c;}
 .news_details {float:left;}
 .keyPeple_heatMap_container {width: 100%; height: 355px; overflow: auto;}
-.people_heatMap {width: 100%; margin-bottom: 20px; clear:both;}
+.people_heatMap {width: 100%; margin-bottom: 15px; clear:both;}
 .people_heatMap:last-child {margin-bottom: 0px;}
-.people_img {width: 50px; height: 50px; border-radius:60px; overflow: hidden; margin-right: 20px; float: left;}
+.people_img {width: 45px; height: 45px; border-radius:60px; overflow: hidden; margin-right: 20px; float: left;}
 .people_img img {width: 100%;}
-.people_info {float:left; width: calc(100% - 80px); font-size: 13px; line-height: 15px;}
+.people_info {float:left; width: calc(100% - 80px); font-size: 13px; line-height: 15px; padding-top: 6px;}
 .people_info h5 {margin: 0 0 5px 0;}
 .filters {background: #F6F6F6;border: 1px solid #E1E1E1;width: 200px;height: 40px;margin-right: 10px;}
 #sharedAssets_products_heatmap {height: 300px;}
@@ -656,6 +656,10 @@ background: #E4F2FF;
 border: 1px solid #256FAC;
 width: 100%;
 padding: 10px;}
+.revenew_row { width: 100%; padding: 0px 10px;}
+.revenue_graph {width: 80%; float:left;}
+.MRC_value {width: 20%; float:left; padding-left: 5px; text-align: center; font-size: 14px; font-weight: 500;}
+
 /********************HEATMAP STYLE ENDS****************************/
 
 .btn-flat2{    background: #CBD6DF;

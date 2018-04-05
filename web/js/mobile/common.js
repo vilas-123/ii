@@ -947,8 +947,11 @@ function setSwot(outer_keys, inner_keys, data){
 
 function setHeatmapResponse(outer_keys, inner_keys, data){
     if (checkObject(data)) { 
+      console.log("heatmap_data", data);
     var temp_data = {data:data};     
 
+          // heatMap_companyInfo(data);
+          
           if (inner_keys.indexOf("icp_products") != -1) {          
               createHeatMapList(temp_data, '#ICP');
           }
@@ -966,6 +969,7 @@ function setHeatmapResponse(outer_keys, inner_keys, data){
           }            
 
           if (!checkObject(inner_keys)) {
+            heatMap_companyInfo(data);
             createHeatMapList(temp_data, '#ICP');
             createRevenueList(temp_data, '.revenue_list');
             // createSharedAssets(temp_data, '#sharedAssets');

@@ -151,6 +151,13 @@ function clearHtml() {
     $('#count').html('');
     $('#total_MRC').html('');
     $('#revenue_SFDC_analysis').html('');
+    $('.heatmap_company_info').hide();
+    $('#heat_company').text('');
+    $('#comp_type').text('');
+    $('#region').text('');
+    $('#rtm').text('');
+    $('#globalFootprint').text('');
+    $('#clientSiteStats').text('');
 
   }
   function urlify(text, channel) {

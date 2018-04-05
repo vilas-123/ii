@@ -212,6 +212,7 @@ $(document).ready(function(){
   $('#news_view').on('show.bs.modal', function (e) {
   var $invoker = $(e.relatedTarget);
   $('#news_msg').html("");
+  $('#search_chat_txt_news').html("");
   news_offset = 0;
   news_prev_offset = 0;
   //localStorage.removeItem("news_list");
@@ -390,7 +391,7 @@ $(document).on('submit','#news_form', function(e){
         event.file.meta.news_link = link;
         event.file.meta.heading = heading;
         event.file.meta.description = description;
-        event.file.meta.id = parseInt(id);
+        event.file.meta.id = id;
         event.file.meta.category = category;
         event.file.meta.newsletter_id = parseInt(newsletter_id);
           //console.log("here", event.file);
@@ -401,24 +402,27 @@ $(document).on('submit','#news_form', function(e){
             // console.log("files", [files]);
             siofu.submitFiles([files]);
             resetNewsForm();
-            news_offset = 0;
-            news_prev_offset = 0;
+             $('#search_chat_txt_news').html("");
+              news_offset = 0;
+              news_prev_offset = 0;
             // callForNewsList();
 
       } else {
         resetNewsForm();
-        news_offset = 0;
-        news_prev_offset = 0;
+         $('#search_chat_txt_news').html("");
+          news_offset = 0;
+          news_prev_offset = 0;
         // callForNewsList();
 
       }
     } else {
-        var image_url = $("#news_img").prop("src");
+        var image_url = default_image;
         console.log("===============",{heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
         socket.emit("save_news", {heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: parseInt(newsletter_id), category: category, image_url:image_url});
         resetNewsForm();
-        news_offset = 0;
-        news_prev_offset = 0;
+         $('#search_chat_txt_news').html("");
+          news_offset = 0;
+          news_prev_offset = 0;
         // callForNewsList();
     }
 
@@ -438,6 +442,8 @@ $(document).on("click", ".category_btn", function(e){
   }
   news_offset = 0;
   news_prev_offset = 0;
+           //$('#search_chat_txt_news').html("");
+
   $(".category_btn").removeClass("selected");
   $(this).addClass("selected");
   resetNewsForm();

@@ -116,7 +116,6 @@ class Nojitter(object):
                                     "snippet": snippet
                                 }
                                 news_list.append(content_dict)
-                print json.dumps(news_list, indent=3)
                 return news_list
         except Exception:
             print "Error"
@@ -136,7 +135,6 @@ class Nojitter(object):
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
                 stripped_comp_name = company_dict[0]['stripped_name']
-                print company_name
 
             last_crawl_timestamp = int(data_dict.get('nojitter_last_crawl', 0))
             try:
@@ -155,15 +153,13 @@ class Nojitter(object):
             try:
                 # pass
                 # data_dict["data"] = filterNews(data_dict["data"], company_name)
-                print ">>before"
-                print json.dumps(data_dict["data"], indent=4)
+                print ">>before : ",len(nojitterdata)
                 nojitterdata = map(
                         lambda d: self.keymodification.changeKeys(d, "nojitter", time.time()),
                         NewsHeadingRelevancy().main(nojitterdata, company_name, stripped_comp_name)
                 )
+                print ">>After : ",len(nojitterdata)
                 data_dict['data'] = nojitterdata if nojitterdata else []
-                print ">>After"
-                print json.dumps(data_dict["data"], indent=4)
                 # data_dict["data"] = NewsHeadingRelevancy.main(data_dict["data"],company_name, stripped_comp_name )
             except Exception:
                 print "ERROR in News Selection algorithm", traceback.format_exc()

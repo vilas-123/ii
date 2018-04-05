@@ -89,7 +89,6 @@ class Telecoms(object):
                             date = date.strftime('%d/%m/%Y')
                             content_dict = {"date": date, "heading": heading, "link": news_link, "snippet": summary}
                             news_list.append(content_dict)
-                    print json.dumps(news_list, indent=4)
                     return news_list
                 else:
                     print "Error in connection"
@@ -97,6 +96,7 @@ class Telecoms(object):
         except Exception:
             print "Error"
             print traceback.format_exc()
+        return news_list
 
     def main(self, gjob, gdata):
         try:
@@ -120,7 +120,6 @@ class Telecoms(object):
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
                 stripped_comp_name = company_dict[0]['stripped_name']
-                print company_name
 
             try:
                 news_list = self.getData(company_name, last_crawl_date)
@@ -134,7 +133,6 @@ class Telecoms(object):
                     )
 
                     print ">>After count :", len(news_list)
-                    print news_list
                 except Exception:
                     print "ERROR in News Selection algorithm", traceback.format_exc()
             except Exception:

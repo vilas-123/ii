@@ -81,7 +81,6 @@ class HinduNews(object):
                     date = date.strftime('%d/%m/%Y')
                     content_dict = {"date": date, "heading": heading.capitalize(), "link": link, "snippet": snippet}
                     news_list.append(content_dict)
-            print json.dumps(news_list, indent=3)
         except Exception:
             print traceback.format_exc()
         return news_list
@@ -103,7 +102,6 @@ class HinduNews(object):
                 last_crawl_date = datetime.date.fromtimestamp(last_crawl_timestamp/1000)
 
             company_dict = data_dict["company_data"]
-            hindunews_data = {}
 
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
@@ -120,9 +118,7 @@ class HinduNews(object):
                         NewsHeadingRelevancy().main(news_list, company_name, stripped_comp_name)
                 )
 
-                hindunews_data = news_list
                 print ">>After count :", len(news_list)
-                print news_list
 
             except Exception:
                 print "\n Error in hindu news crawler : "
@@ -132,11 +128,9 @@ class HinduNews(object):
             print "\n Error in main : "
             print traceback.format_exc()
 
-        data_dict["data"] = hindunews_data
+        data_dict["data"] = news_list
         data_dict[unique_id]["crawled_timestamp_dict"] = {"hindu_news": time.time() if data_dict["data"] else last_crawl_timestamp}
         data_dict["fresh_data"] = True if news_list else False
-        print len(data_dict['data'])
-        print data_dict['data']
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
         return json.dumps({})
 

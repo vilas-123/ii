@@ -191,7 +191,7 @@ class MoneyControlCrawler(object):
                 all_products_list.extend(row_values)
                 data_to_send = {"product": {"table_list": all_products_list}, "sId": sId, "source": "moneycontrol"}
                 # socketIO.emit("company_details_accenture", json.dumps(data_to_send))
-            print json.dumps(data_to_send, indent=4)
+            # print json.dumps(data_to_send, indent=4)
         except Exception as e:
             print "\nError in getCompanyProducts", traceback.format_exc(), e
 
@@ -229,9 +229,9 @@ class MoneyControlCrawler(object):
                     table_dict[bghdr][bglgt].append(new_tr)
                 if new_tr:
                     new_table.append(new_tr)
-            print "-------", json.dumps(new_table, indent=4)
-            print "\n\n\n\n"
-            print json.dumps(table_dict, indent=4)
+            # print "-------", json.dumps(new_table, indent=4)
+            # print "\n\n\n\n"
+            # print json.dumps(table_dict, indent=4)
             if div_type == "div1":
                 return new_table
             else:

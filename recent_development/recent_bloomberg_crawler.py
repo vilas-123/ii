@@ -156,8 +156,7 @@ class RectDevBlmbergCrawler():
             )
 
             print ">>After count :", len(blmbrg_data)
-            from pprint import pprint
-            pprint(blmbrg_data)
+
         except Exception:
             print "ERROR in News Selection algorithm", traceback.format_exc()
 

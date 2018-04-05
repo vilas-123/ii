@@ -108,7 +108,7 @@ class HeatmapSender(object):
                     data_to_icp = {"heatmap_data": heatmap_json[0], "region_wise_spread": geography_data}
                     icp_product_list = self.gm_client.submit_job("get_icp_product_list", json.dumps(data_to_icp))
                     icp_product_list = json.loads(icp_product_list.result)
-
+                    heatmap_json[0]["icp_products"] = icp_product_list
                 heatmap_json = self.changeStructure(heatmap_json, cust_ref_data,  recent_data)
 
             except Exception as e:
@@ -246,7 +246,7 @@ class HeatmapSender(object):
                 heatmap_json = [{"icp_products":icp_list, "shared_assets": shared_assets}]
         revenue_dist = heatmap_json[0].get("revenue_dist",{})
         for key, val in revenue_dist.items():
-            revenue_dist[key] = round(val, 7)
+            revenue_dist[key] = round(float(val), 7)
         heatmap_json[0]['revenue_dist'] = revenue_dist
         return heatmap_json
 

@@ -642,7 +642,7 @@ $(document).ready(function() {
 
 
       $(".chat-window").height(Height - 30);
-      $(".right_sec , .wrapper_graph").height(WindowHeight - 80);
+      // $(".right_sec , .wrapper_graph").height(WindowHeight - 80);
       $('.rightCol').height(WindowHeight);
 
 

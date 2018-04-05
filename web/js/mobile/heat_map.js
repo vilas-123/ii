@@ -22,8 +22,8 @@ function heatMap_companyInfo(data){
       $('#heat_company').text('No data').css('color','#ccc');
     }
 
-    if(checkObject(data.data) && data.data.tier){
-      $('#status').text(data.data.tier);
+    if(data.tier){
+      $('#status').text(data.tier);
     }else{
       $('#status').text('No data').css('color','#ccc');
     }
@@ -96,10 +96,10 @@ function createHeatMapList(data, div){
     }
   }
   $(div).html(html);
-  setTimeout( function(){    
-    $(div).niceScroll();
-    $(window).trigger('resize');
-  }, 500);
+  // setTimeout( function(){    
+  //   $(div).niceScroll();
+  //   $(window).trigger('resize');
+  // }, 500);
 }
 
 
@@ -134,10 +134,10 @@ function createSharedAssets(data, div){
     }
   }
   $(div).html(html);
-  setTimeout( function(){    
-    $(div).niceScroll();
-    $(window).trigger('resize');
-  }, 500);
+  // setTimeout( function(){    
+  //   $(div).niceScroll();
+  //   $(window).trigger('resize');
+  // }, 500);
 }
 
 
@@ -203,10 +203,10 @@ function createRevenueList(data, div){
     }
   }
   $(div).html(html);  
-  setTimeout( function(){    
-    $(div).niceScroll();
-    $(window).trigger('resize');
-  }, 500);
+  // setTimeout( function(){    
+  //   $(div).niceScroll();
+  //   $(window).trigger('resize');
+  // }, 500);
 }
 
 
@@ -298,10 +298,10 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
 
   $(div).html(html); 
 
-  setTimeout( function(){    
-    $(div).niceScroll();
-    $(window).trigger('resize');
-  }, 500);
+  // setTimeout( function(){    
+  //   $(div).niceScroll();
+  //   $(window).trigger('resize');
+  // }, 500);
 
 }
 

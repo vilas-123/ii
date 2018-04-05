@@ -99,7 +99,7 @@ class RectDevKableCrawler():
 
             recent_development_data = self.filter_news(recent_development_data, kable_last_crawl,kable_source)
             try:
-                print ">>before count :", len(data_dict["data"])
+                print ">>before count :", len(recent_development_data)
                 recent_development_data = map(
                         lambda d: self.keymodification.changeKeys(d, "kable", time.time()),
                         filter(None,NewsHeadingRelevancy().main(recent_development_data, company_name, stripped_company_name))
@@ -115,7 +115,6 @@ class RectDevKableCrawler():
         data_dict["fresh_data"] = True if "data" in data_dict and data_dict["data"] else False
         data_dict[unique_id]["crawled_timestamp_dict"] = {"kable": time.time() if data_dict["data"] else kable_last_crawl}
 
-        print data_dict['data']
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True)
         return json.dumps({})
 

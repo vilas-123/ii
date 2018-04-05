@@ -2,7 +2,7 @@ import json
 import re
 import traceback
 from nltk.corpus import stopwords
-from nltk.stem import RegexpStemmer
+from nltk.stem import RegexpStemmer,WordNetLemmatizer
 from titlecase import titlecase
 import time
 from datetime import datetime
@@ -31,6 +31,7 @@ with open("tatabot/worker_name.config","r") as config_file:
     worker_name_config = json.load(config_file)
 
 gm_client = GearmanClient([ str(config["gearmanip"]) + ":" + str(config["gearmanport"]) ])
+wn_lemmatizer = WordNetLemmatizer()
 
 with open("tatabot/helper/country_db.json","r") as country:
     country_db = json.load(country)["country"]
@@ -88,6 +89,8 @@ def geographyFeature(geography_json, query, comp_data,addition_needs,proactive_f
         region_vars = ["region","zone","domain","sector","province","division"]
 
         stemmed_query = " ".join(map(lambda x:regexstem.stem(x), query.strip().lower().split()))
+        stemmed_query = re.sub(r'middle east \w+? central asia','mecca',stemmed_query)
+        stemmed_query = re.sub(r'asia pacific','apac',stemmed_query)
         query_continents = re.findall(r'\b'+r'\b|\b'.join(continents_mapping.keys())+r'\b',stemmed_query)
         query_countries = re.findall(r'\b'+r'\b|\b'.join(country_names)+r'\b',query.strip().lower())
         query_regions = re.findall(r'\b'+r'\b|\b'.join(regions_mapping.keys())+r'\b',stemmed_query)
@@ -1093,24 +1096,15 @@ def modifyRecentDevKey(recent_dev_json):
 def getNewsCategories(query, categories_news):
     query = re.sub(r'[^A-Za-z0-9 ]',' ',query)
     regexmap = {
-        'financial highlights':r"(financials?|finance)",
-        'product launches':r"(launch(?:es)?)",
-        'geographic and infrastructure expansion':r"(expansion)",
-        'product / infrastructure updates':r"(product updates?|infrastructure updates?)",
-        'strategic initiatives / investments':r"(investments?)",
-        'strategic initiatives / investment':r"(investments?)",
-        'organizational updates':r"(organi(?:z|s)ational\s?(?:updates?news?)?)",
-        'others':"",
-        'key executive updates':r"(appoints?|appointments?|resigns?|resignations?)",
-        'financial highlights & strategic initiatives':r"(financials?|finance|strategy|strategi(?:c|es))",
-        'm&a / partnership':r"(acquisitions?|mergers?|partnerships?|partnere?d?s?|collaborate?d?s?|associations?|associate?d?)",
-        'other updates':"",
-        'news of the week':r"(news of (?:the)?\s?week)",
-        'investment / strategic initiatives':r"(invests?|investments?)",
-        'other news':"",
-        'm & a / partnership': r"(acquisitions?|mergers?|partnerships?|partnere?d?s?|collaborate?d?s?|associations?|associate?d?)",
-        'strategic insights':r"(strategy|strategi(?:c|es))",
-        'awards & recognition':r"(awards?|prizes?|recognitions?|recognized as|achievements?|achieved?|won|winner)"
+        "mergers and acquisitions / partnerships": r"(acquisitions?|mergers?|partnerships?|partnere?d?s?|collaborate?d?s?|associations?|associate?d?)",
+        "product launches / infrastructure updates": r"(launch(?:es)?|product updates?|infrastructur(?:e|al) updates?)",
+        "financial highlights / strategic initiatives / investments": r"(financials?|finance|investments?|invests?|strategy|strategi(?:c|es))",
+        "other news": "",
+        "awards & recognitions": r"(awards?|prizes?|recognitions?|recognized as|achievements?|achieved?|won|winner)",
+        "news of the week": r"(news of (?:the)?\s?week)",
+        "geographic and infrastructure expansion": r"(expansion)",
+        "organizational updates": r"(organi(?:z|s)ational\s?(?:updates?news?)?)",
+        "key executives update": r"(appoints?|appointments?|resigns?|resignations?|key executives?|key people)"
     }
     found_topics = []
     for topic_name, regex_exp in regexmap.items():
@@ -1125,7 +1119,7 @@ def recentDevFeatures(recent_json, user_query, comp_data,addition_needs,proactiv
     recent_dev_json = deepcopy(recent_json)
     response_text = ""
     html_resp = ""
-    print "in recentDevFeatures"
+    # print "in recentDevFeatures"
     returnvalue,data_not_found,company_name = [],[],comp_data[0].get("company_name", "") if comp_data and comp_data[0] and ("company_name" in comp_data[0]) else ""
     pre_fix = ""
     attr_inner_key = []
@@ -1760,3 +1754,141 @@ def joinStrList(str_list):
             plain_str = " and ".join(str_list)
     plain_str = plain_str.replace("_"," ")
     return plain_str.strip()
+
+def heatmap_industry_function(industry_name):
+    response = ""
+    if industry_name : response ="Company is associated with " + industry_name
+    return response
+
+def heatmap_icp_products_function(data,query,all_icp_products):
+    response = ''
+    # matched_key = []
+    query_products = re.findall(r'\b'+r'\b|\b'.join(all_icp_products),query,flags=re.I)
+    if query_products:
+        found_products = list(set(query_products).intersection(data.keys()))
+        empty_products = list(set(query_products) - set(found_products))
+        if found_products:
+            response = "You can sell " + joinStrList(found_products) + " to this company."
+        if empty_products:
+            response = response + " You have lower probability of selling " + joinStrList(empty_products) + " to this company."
+    else:
+        response = joinStrList(data.keys()) + " are the possible products that you can sell to this company based on the ICP."
+    #
+    #
+    # if len(data) > 0:
+    #     for x in all_icp_products:
+    #         tmp = re.compile(r'\b'+x+r'\b').findall(query)
+    #         if tmp : matched_key.extend(tmp)
+    #
+    #     if matched_key:
+    #         positive_result  = list(set(matched_key).intersection(set([x.lower() for x in data])))
+    #         negative_result = [i for i in matched_key if i not in positive_result]
+    #         if positive_result :
+    #             if len(positive_result) >1 : response_midword = " are"
+    #             else : response_midword = " is"
+    #             response = (', ').join(positive_result).upper()+response_midword +" products of company. "
+    #         if negative_result :
+    #             if response:response = response + 'While '
+    #             if len(negative_result) >1 : response_midword = " are not"
+    #             else : response_midword = " is not"
+    #             response = response + (', ').join(negative_result).upper()+response_midword +" products of company. "
+    #     else :
+    #         if len(data) == 1 : response = data[0] +" is the only products right now."
+    #         if len(data) > 1  : response = ', '.join(data).title() + " are products of company."
+    # else : response = "Currently there are no products for company."
+    return response
+
+def heatmap_revenue_dist_function(data,query,revenue_keys_dict):
+    response = ''
+    revenue_keys = revenue_keys_dict.keys()
+    matched_key = re.findall(r'\b'+r'\b|\b'.join(revenue_keys_dict.keys())+r'\b',query,flags=re.I)
+    if not matched_key: matched_key = revenue_keys
+    for key in matched_key:
+        response = response +'<br><b>'+revenue_keys_dict[key]+':</b> '+ str(data.get(revenue_keys_dict[key],0))
+    if response:
+        response = 'Revenue details are as follow:' + response
+    return response
+
+def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
+    # print "inside heatmapFeature"
+    # print json.dumps(data, indent=4)
+    channel = addition_needs["channel"]
+    catched_keywords = []
+    attributes = {
+        "json_type": "heatmap",
+        "attributes_data": {
+            "inner_keys": []
+        }
+    }
+    response = ""
+    nltk_stopwords = stopwords.words("english")
+    specific_query = False
+
+    all_icp_products = ["gsip","izo","wan","ucaas","ghcc","hosting","mss","move","mmx","ethernet","gvpn","internet"]
+    replace_with = {
+        "icp": ["ideal customer profile"],
+        "network services revenue":["network"],
+        "data center services":["data center"],
+        "mobility & iot":["mobility","iot","mobility and iot","iot and mobility","iot & mobility"]
+        }
+    revenue_keys = {
+        "total revenue":"Total Revenue",
+        "media":"Media",
+        "network services":"Network Services",
+        "mss":"MSS",
+        "data center services":"Data Center Services",
+        "ucc":"UCC",
+        "mobility & iot":"Mobility & IoT"
+        }
+    mapping_data = {
+        "industry": ["industry","trade","buisness","manufactory"],
+        "icp_products": ["icp","product","item","goods","thing","element","merchandise","sell"],
+        "revenue_dist": ["gross","fund","revenue","earnings","gain","receipts","intrest","pay","return","yeild","net","reward","income","credit","earnings"],
+        "global_footprint":["global footprint","countries","country","global footprints"],
+        "client_sites":["sites","client sites","office","offices"]
+        }
+
+    for key,value in mapping_data.items():
+        mapping_data[key] = [wn_lemmatizer.lemmatize(i.lower()) for i in value if i.lower() not in nltk_stopwords]
+    mapping_data["revenue_dist"].extend(revenue_keys.keys())
+
+    query = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', query.strip().lower()))
+    original_query = query
+
+    if data and original_query:
+        for key,values in replace_with.items():
+            query = re.sub(r'\b'+r'\b|\b'.join(values)+r'\b', key, query)
+        query_stemmed_synonyms = [wn_lemmatizer.lemmatize(i) for i in query.lower().split() if i not in nltk_stopwords]
+
+        if query_stemmed_synonyms:
+            for key,element_list in mapping_data.items():
+                if any(x in element_list for x in query_stemmed_synonyms):
+                    if key in data.keys():
+                        specific_query = True
+                        if key == 'industry':response = heatmap_industry_function(data.get(key))
+                        if key == 'icp_products':
+                            response = heatmap_icp_products_function(data.get(key),original_query,all_icp_products)
+                            if response: attributes["attributes_data"]["inner_keys"].append("icp_products")
+                        if key == 'revenue_dist':
+                            response = heatmap_revenue_dist_function(data.get(key),query,revenue_keys)
+                            if response: attributes["attributes_data"]["inner_keys"].append("revenue_dist")
+                        if key == "global_footprint" and data.get(key):
+                            response = "This company has presence in "+str(data.get(key))+(" country" if data.get(key)==1 else " countries")
+                        if key == "client_sites" and data.get(key):
+                            response = "This company has total " + str(data.get(key)) + " client sites."
+                    break
+        if not response and not specific_query:
+            response = "This is the heatmap for this company"
+            # response = "Heat map data for the company is as follows:"
+            # valid_keys = ["customer_names","hq_region","industry","global_footprint","client_sites","revenue_dist","icp_products"]
+            # for key in valid_keys:
+            #     if key in data:
+            #         if isinstance(data[key],str) or isinstance(data[key],unicode):
+            #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + str(data[key])
+            #         if key == "icp_products":
+            #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + joinStrList(data[key].keys())
+            #         elif isinstance(data[key],dict):
+            #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b>"
+            #             for subkey,val in data[key].items():
+            #                 response += "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + subkey + ": " + str(val)
+    return response, attributes, catched_keywords

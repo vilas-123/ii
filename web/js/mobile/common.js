@@ -353,7 +353,7 @@ function setIct(outer_keys, inner_keys, tab_data, all_flag){
 
 function createRecentDevelopmentTable(data){
   var html = '';
-    var html_div = '';
+    // var html_div = '';
     $('.popOverlay').show();
       $('.right_sec').show();
     if (checkObject(data.intent_data)) {
@@ -372,7 +372,7 @@ function createRecentDevelopmentTable(data){
 
       //  console.log("recent data+++", data.data)
 
-        // var html_div = '';
+        var html_div = '';
         var keys = Object.keys(data.data)
         keys.sort().reverse()
 
@@ -404,6 +404,9 @@ function createRecentDevelopmentTable(data){
                       if(data['data'][year][i].headline){
                         str = data['data'][year][i].headline;
                       }
+                      if(data['data'][year][i].date){                      
+                        var recent_date = '<br/><span class="recent_date" style="margin: 5px 0; display: inline-block;font-size: 12px;">Date: '+data['data'][year][i].date+'</span>'
+                      }
                       if(data['data'][year][i].link){
                         // str1 = data['data'][year][i].link;
                         var link = data['data'][year][i].link.split(/Source\s?:\s?/);
@@ -413,7 +416,7 @@ function createRecentDevelopmentTable(data){
                       var newsId = data['data'][year][i].news_id;
                       // var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
                       var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+newsId+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+newsId+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
-                      html_div += '<td class="v-align " >'+str+str0+str1+'</td>';
+                      html_div += '<td class="v-align " >'+str+str0+recent_date+str1+'</td>';
                       html_div += "</tr>";
                       cnt = cnt +1;
                   }
@@ -426,13 +429,13 @@ function createRecentDevelopmentTable(data){
     // $('#development_table').html(html_div);
 
     html += html_div;
-    if (html_div) {
+    if (html) {
       //console.log(html_div);
       $('.popOverlay').show();
       $('.right_sec').show();
       $('#development_table').show();
       $('.development-table-div').show();
-      $('#development_table').html(html_div);
+      $('#development_table').html(html);
     }
 
 }
@@ -482,25 +485,23 @@ function setContacts(outer_keys, inner_keys, data){
 
 function setRecentDevelopment(outer_keys, inner_keys, data){
     if (checkObject(data)) {
-      console.log("developmentData" , data);
+      // console.log("developmentData" , data);
 
       if (inner_keys.indexOf("intent_data") === -1 && inner_keys.indexOf("recent_development") !== -1) {
-            if (data.hasOwnProperty("intent_data_graph")){
-              delete data.intent_data_graph;
+            if (data.intent_data && data.intent_data.hasOwnProperty("intent_data_graph")){
+              delete data.intent_data.intent_data_graph;
             }
-            if (data.hasOwnProperty("intent_data")){
-              delete data.intent_data;
+            if (data.intent_data && data.hasOwnProperty("intent_data")){
+              delete data.intent_data.intent_data;
             }
           }
-      console.log("developmentData after deleting" , data);
-            for(var row in data){
-              if (inner_keys.indexOf("intent_data") !== -1 && row == "intent_data_graph") {
-                  convertDataForIntentChart(data[row]);
-                  return;
-              }
-            }
+      // console.log("developmentData after deleting" , data);           
+              if (checkObject(data.intent_data) && inner_keys.indexOf("intent_data") !== -1 && checkObject(data.intent_data.intent_data_graph)) {
+                  convertDataForIntentChart(data.intent_data.intent_data_graph);
+                  
+              }            
         createRecentDevelopmentTable(data);
-        console.log("developmentData__" , data);
+        // console.log("developmentData__" , data);
 
         setSource(data);
     }
@@ -768,6 +769,9 @@ function dataParser(data){
       case "research":
           setResearchResponse(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
       break;
+      case "heatmap":
+          setHeatmapResponse(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
+      break;
 
     default:
 
@@ -939,6 +943,42 @@ function setSwot(outer_keys, inner_keys, data){
           }
     }
 }
+
+
+function setHeatmapResponse(outer_keys, inner_keys, data){
+    if (checkObject(data)) { 
+      console.log("heatmap_data", data);
+    var temp_data = {data:data};     
+
+          // heatMap_companyInfo(data);
+          
+          if (inner_keys.indexOf("icp_products") != -1) {          
+              createHeatMapList(temp_data, '#ICP');
+          }
+          if (inner_keys.indexOf("revenue_dist") != -1) {          
+              createRevenueList(temp_data, '.revenue_list');
+          }
+          if (inner_keys.indexOf("shared_assets") != -1) {          
+              createSharedAssets(temp_data, '#sharedAssets');
+          }
+          if (inner_keys.indexOf("sfdc_analysis") != -1) {          
+              createSFDC_analysis(temp_data, '#SFDC_analysis');
+          }
+          if (inner_keys.indexOf("sfdc_snapshot") != -1) {          
+              createSFDC_Snapshot(temp_data, '#SFDC_table')
+          }            
+
+          if (!checkObject(inner_keys)) {
+            heatMap_companyInfo(data);
+            createHeatMapList(temp_data, '#ICP');
+            createRevenueList(temp_data, '.revenue_list');
+            // createSharedAssets(temp_data, '#sharedAssets');
+            // createSFDC_analysis(temp_data, '#SFDC_analysis');
+            // createSFDC_Snapshot(temp_data, '#SFDC_table');
+          }
+    }
+}
+
 
 function setTwitter(outer_keys, inner_keys, data){
     if (checkObject(data)) {

@@ -187,7 +187,6 @@ class PrnewsCrawler(object):
         data_dict["data"] = news_list
         data_dict["fresh_data"] = True if news_list else False
         data_dict[unique_id]["crawled_timestamp_dict"] = {"prnews": time.time() if data_dict["data"] else prnews_last_crawl}
-        print len(data_dict['data'])
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
         return json.dumps({})
 

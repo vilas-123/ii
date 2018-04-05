@@ -105,6 +105,9 @@ class CompanyNameFinder(object):
                 and_index = query_tokens.index(mod_query.split()[-1])
                 if and_index: mod_query = " ".join(query_tokens[:and_index+2])
 
+            if mod_query.isdigit():
+                mod_query = ""
+
         except Exception as e:
             print "\n Error in modify Query : ", traceback.format_exc(), e
         return mod_query.lower().strip()
@@ -117,7 +120,8 @@ class CompanyNameFinder(object):
         company_name_list = []
         # if query.lower().strip() not in self.blacklist and query in self.all_company_names:
         #     company_name_list.append(query)
-        if query.lower().strip() not in self.blacklist and query.lower().strip() not in self.all_cities:
+        lemmatize_query = self.lemmatization(query)
+        if not set(lemmatize_query.lower().split()) <= set(self.blacklist) and not set(query.lower().split()) <= set(self.all_cities):
             match = self.modified_company_db.find({"company_name":query.strip().lower()})
             if match.count():
                 company_name_list.append(query)

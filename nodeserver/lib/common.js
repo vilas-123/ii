@@ -527,7 +527,7 @@ var Common = function () {};
               // console.log("also here",id_list, id);
               if (id_list.indexOf(id) === -1) {
                   flag = true;
-                  getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg},true, function(){});
+                  getStore.logDb.setNotificationLog({user_list: [id], id:0, comment:msg, type:"msg"},true, function(){});
               }
 
           }
@@ -1487,7 +1487,6 @@ var Common = function () {};
             Common.prototype.autocompletenewsletteruser =  function (query, cb){
                var suggestions = [];
                req('http://localhost:8983/solr/newsletter_recepients/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=name_str+asc&wt=json', function (error, status,response ) {
-                  //console.log("|||----->>>" ,response);
                   if (error) {
                       cb(error, null);
                   }
@@ -1513,7 +1512,6 @@ var Common = function () {};
            Common.prototype.autocompletenewslettercompany =  function (query, cb){
              var suggestions = [];
               req('http://localhost:8983/solr/newsletter_companies3/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=company_name_str+asc&wt=json', function (error, status,response ) {
-                  //console.log("|||----->>>" ,response);
                   if (error) {
                       cb(error, null);
                   }

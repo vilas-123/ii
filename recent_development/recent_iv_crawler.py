@@ -2,9 +2,11 @@ import gearman
 import json
 from helper.cleaner import Cleaner
 from common.iv_api import InsideViewApi
+from recent_development.get_snippet import SnippetModification
+
 
 class RectDevIvCrawler():
-    
+
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -15,7 +17,7 @@ class RectDevIvCrawler():
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("rect_dev_iv_crawler", self.extractRecentDevelopmentIv)
-        
+
     def getCID(self, company_name, company_dict):
         try:
             cid = ""
@@ -44,7 +46,7 @@ class RectDevIvCrawler():
             recent_development_data[year].append(desc)
 
         return recent_development_data
-    
+
     def extractRecentDevelopmentIV(self,gjob, gdata):
         company_dict = json.loads(gdata.data)
         company_name = ""
@@ -57,11 +59,11 @@ class RectDevIvCrawler():
         data_dict["crawler_name"] = "iv"
         data_dict["fresh_data"] = False
         company_data_dict = data_dict["company_data"]
-        
+
         if company_data_dict:
             company_name = company_data_dict[0]["company_name"]
             company_id = company_data_dict[0]["id"]
-        
+
         req_obj = { "collection_name": self.config["recent_development_collection"], "company_id": company_id }
 
         for record in self.mongo_obj.getCompanyData(req_obj):
@@ -69,19 +71,19 @@ class RectDevIvCrawler():
                 data_from_mongo = record["company_data"]
                 data_dict["data"] = data_from_mongo
                 break
-            
+
         if not data_from_mongo:
             data_dict["fresh_data"] = True
-        
+
             try:
                 if len(company_dict) > 0:
                     if "stripped_name" in company_dict[0] and company_dict[0]["stripped_name"]:
                         company_name = company_dict[0]["stripped_name"]
                         company_dict_new = company_dict[0]
-        
+
                 if company_name:
                     cid = self.getCID(company_name, company_dict_new)
-        
+
                 if cid:
                     news_data = self.iv_api_obj.getNews(cid)
                     print "news_data\n\n\n", news_data

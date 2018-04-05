@@ -34,6 +34,8 @@ class BloombergCrawl(object):
         rsp_json = {}
         link = "https://www.bloomberg.com/markets/api/profile/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
+        # import pdb; pdb.set_trace()
+
         try:
             rsp_json = response.json()
         except Exception as e:
@@ -56,6 +58,7 @@ class BloombergCrawl(object):
         key_people_executives = []
         link = "https://www.bloomberg.com/markets/api/management/executives/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
+        # import pdb; pdb.set_trace()
         try:
             rsp_json = response.json()
         except Exception as e:
@@ -99,6 +102,7 @@ class BloombergCrawl(object):
         rsp_json = {}
         link = "https://www.bloomberg.com/markets/api/management/board/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
+        # import pdb; pdb.set_trace()
         try:
             rsp_json = response.json()
         except Exception as e:
@@ -125,6 +129,7 @@ class BloombergCrawl(object):
         company_news_final = []
         link = "https://www.bloomberg.com/markets/api/news/company-news/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
+        # import pdb; pdb.set_trace()
         try:
             if response.status_code == 200:
                 rsp_json = response.json()
@@ -163,6 +168,7 @@ class BloombergCrawl(object):
         press_releases_final = []
         link = "https://www.bloomberg.com/markets/api/news/press-releases/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
+        # import pdb; pdb.set_trace()
         try:
             rsp_json = response.json()
         except Exception as e:
@@ -195,6 +201,7 @@ class BloombergCrawl(object):
         rsp_json = {}
         link = "https://www.bloomberg.com/markets/api/security/detailed/" + ticker + "%3A" + country_code + "?locale=en"
         response = requests.get(link, proxies = self.proxy_dict)
+        # import pdb; pdb.set_trace()
         try:
             rsp_json = response.json()
         except Exception as e:

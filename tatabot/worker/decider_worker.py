@@ -230,7 +230,8 @@ class Decider():
                 self.db.commit()
                 if sql_answer and sql_answer[0] and sql_answer[0][0]:
                     db_answer = sql_answer[0][0]
-                if channel_response.strip().lower() and db_answer.strip().lower() != channel_response.strip().lower():
+
+                if channel_response.strip().lower() and channel_response != self.no_response and db_answer.strip().lower() != channel_response.strip().lower():
                     print "**** Sending multiple response of current context.."
                     send_to_ui = True
 

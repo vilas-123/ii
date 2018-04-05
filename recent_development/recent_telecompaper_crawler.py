@@ -49,7 +49,6 @@ class Telecompaper(object):
 
     def getData(self, company, last_crawl_date):
         try:
-            print company
             company = company.replace(" ", "-")
             content_dict = {}
             news_list = []
@@ -79,7 +78,6 @@ class Telecompaper(object):
                         date = date.strftime('%d/%m/%Y')
                         content_dict = {"date": date, "heading": heading, "link": link, "snippet": para}
                         news_list.append(content_dict)
-                print json.dumps(news_list, indent=4)
             return news_list
         except Exception as e:
             print "Error", e
@@ -108,7 +106,6 @@ class Telecompaper(object):
 
             try:
                 news_list = self.getData(company_name, last_crawl_date)
-                print telecompaperdata, "data from format change >>>>>>>>>>>>>>>>>>>>>>>>>>>"
 
                 try:
                     print ">>before count :", len(news_list)
@@ -132,7 +129,6 @@ class Telecompaper(object):
         data_dict["data"] = news_list
         data_dict["fresh_data"] = True if news_list else False
         data_dict[unique_id]["crawled_timestamp_dict"] = {"telecompaper": time.time() if data_dict["data"] else last_crawl_timestamp}
-        print "lenght : ",len(data_dict['data'])
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
         return json.dumps({})
 

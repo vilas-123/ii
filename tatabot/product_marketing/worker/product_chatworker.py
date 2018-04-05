@@ -1,4 +1,4 @@
-############# ##################################################################### 
+############# #####################################################################
 import json
 import time
 import gearman
@@ -6,14 +6,14 @@ import traceback
 from nltk import ngrams
 from copy import deepcopy
 from tatabot.product_marketing.db.redis_handler import DBase
-############# ##################################################################### 
-    
-    
-    
-############ PRODUCT HELPER CLASS #####################################################################            
+############# #####################################################################
+
+
+
+############ PRODUCT HELPER CLASS #####################################################################
 class Helper(object):
 
-##################################################################### 
+#####################################################################
     def __init__(self):
         try:
             super(Helper,self).__init__()
@@ -30,15 +30,15 @@ class Helper(object):
         except Exception:
             print "EXCEPTION : ",traceback.format_exc()
 
-##################################################################### 
+#####################################################################
     def grams(self,query):
         q_grams = {}
         words_num = len(query.split())
-        g_limit = words_num + 1 
+        g_limit = words_num + 1
         q_grams = dict(map(lambda grams: (grams,map(lambda ngram : " ".join(ngram),ngrams(query.split(), grams))),range(1,g_limit,1)))
         return q_grams
 
-##################################################################### 
+#####################################################################
     def messenger(self,instant,replica,diary):
         # import pdb; pdb.set_trace()
         accumulate_id = "{0}*_*{1}".format(instant["session_id"], instant["timestamp"])
@@ -47,7 +47,7 @@ class Helper(object):
             "diary" : diary,
             "replica" : replica,
             "accumulate_id" :accumulate_id,
-            "threads" : len(diary["specific"]) if diary["specific"] else self.sources                       
+            "threads" : len(diary["specific"]) if diary["specific"] else self.sources
         })
         try:
             map(lambda k: self.gm_client.submit_job(str(self.worker_names[k]), json.dumps(to_crawlers), background = True),diary["specific"] if diary["specific"] else self.source_names)
@@ -55,10 +55,10 @@ class Helper(object):
         except Exception:
             print "EXCEPTION IN MESSENGER"
 
-############ PRODUCT CHAT WORKER CLASS #####################################################################             
+############ PRODUCT CHAT WORKER CLASS #####################################################################
 class ProductChatWorker(Helper):
 
-#####################################################################     
+#####################################################################
     def __init__(self):
         try:
             super(ProductChatWorker, self).__init__()
@@ -86,11 +86,11 @@ class ProductChatWorker(Helper):
         if not operate : diary["specific"].append("product_responder")
         return operate
 
-#####################################################################     
+#####################################################################
     def assist(self,instant,replica,diary):
         try:
             diary["ngrams"] = self.grams(instant["query"])
-            #playbook 
+            #playbook
             if instant["selection_type"] == "product_playbook_productive":
                 replica["playbook_productive"].append(instant["query"])
                 diary["specific"].append("product_playbook")
@@ -109,9 +109,10 @@ class ProductChatWorker(Helper):
                 diary["specific"].append("product_sharepoint")
         except Exception:
             print "EXCEPTION IN ASSIST :",traceback.format_exc()
-        
-#####################################################################         
+
+#####################################################################
     def interface(self,g_j,g_d):
+        import pdb; pdb.set_trace()
         instant, diary, replica = json.loads(g_d.data), deepcopy(self.diary), {}
         self.initialize(instant,replica,diary)
         operate = self.receptionist(instant,replica,diary) #handling chatworker direct call need to responder
@@ -119,8 +120,8 @@ class ProductChatWorker(Helper):
             self.assist(instant,replica,diary)
         self.messenger(instant,replica,diary)
         return ""
-#####################################################################         
-        
+#####################################################################
+
 if __name__ == '__main__':
     # ProductChatWorker().interface()
     ProductChatWorker().gm_worker.work()
@@ -132,7 +133,5 @@ if __name__ == '__main__':
         #     "timestamp" : str(time.time()),
         #     "query" : "tell me about cisco spark"
         # }
-    
+
  #***************************************************************************************************************#
-   
-    

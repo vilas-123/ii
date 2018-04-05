@@ -149,7 +149,7 @@ class Helper(object):
         sent_news = []
         raw = self.mongoTrustee(subs_email)
         sent_news = sum(map(lambda x: x["comp_news"] if "comp_news" in x and x["comp_news"] else [],raw),[])
-        print "MONGO RESPONSE : ",sent_news
+        # print "MONGO RESPONSE : ",sent_news
         return sent_news
     
     def newsSelector(self,comp_news,sent_news):

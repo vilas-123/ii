@@ -1,8 +1,6 @@
 {
   "finance": [
-    "finance",
     "income",
-    "revenue",
     "profit",
     "financial overview",
     "financial insight",
@@ -41,8 +39,6 @@
     "educational detail",
     "educational info",
     "educational information",
-    "membership",
-    "member",
     "twitter follower",
     "twitter detail",
     "twitter id",
@@ -66,10 +62,6 @@
     "tweet analytics",
     "analysis of tweets",
     "analysis of tweets",
-    "honor",
-    "award",
-    "achievement",
-    "publication",
     "facebook id",
     "facebook link",
     "facebook profile",
@@ -92,7 +84,6 @@
     "operating location"
   ],
   "overview": [
-    "overview",
     "foundation date",
     "foundation day",
     "founded",
@@ -115,15 +106,38 @@
     "acquisition",
     "focus area",
     "intent data",
-    "recent news"
+    "recent news",
+    "recent development",
+    "recent developments",
+    "product launches",
+    "recent expansion details",
+    "recent investments",
+    "key executive updates",
+    "recent partnerships"
   ],
   "vendor": [
     "vendor"
   ],
-  "research_expansion":["expansion"],
+  "research_expansion":[],
   "research_finance":["financial result"],
-  "research_locations":["plant location"],
+  "research_locations":[],
   "research_product":[],
   "research_shareholding":["shareholding"],
-  "research_technology":[]
+  "research_technology":[],
+  "heatmap":[
+      "heatmap",
+      "heat map",
+      "icp product",
+      "icp products",
+      "ideal customer profile",
+      "sfdc analysis",
+      "sfdc snapshot",
+      "revenue analysis",
+      "global footprint",
+      "global footprints",
+      "global site",
+      "global sites",
+      "client site",
+      "client sites"
+  ]
 }

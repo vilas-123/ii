@@ -111,7 +111,8 @@ def createButtons(button_list):
 def modifyTime(data):
     total_day_minutes = 1440
     weekdays = ["monday", "tuesday", "wednesday", "thursday","friday", "saturday", "sunday"]
-    timezone = (int(data["time_diff"][:3]) * 60) + int(data["time_diff"][3:])
+    timezone = (int(data["time_diff"][:3]) * 60) + int(data["time_diff"][0]+data["time_diff"][3:])
+    # timezone = (int(data["time_diff"][:3]) * 60) + int(data["time_diff"][3:])
     day = data["day"]
     time = int(re.findall(r'\d{1,2}',data["time"])[0])
     cleantime = re.sub(r'[^a-zA-Z0-9]','',data["time"])

@@ -130,8 +130,8 @@ class Finalizer(object):
                             if not current_result:
                                 print "No search result found from structures sources. Generating default company dict..."
                                 try:
-                                    original_query = json_data["query"]
-                                    current_result = self.setDefaultCompanyDict(current_result, original_query, company_name)
+                                    # original_query = json_data["query"]
+                                    current_result = self.generateDefaultCompDict(current_result, company_name)
                                     print "default company dict\n", current_result
                                 except Exception as err1:
                                     print "Exception in defaultcomapny maker", err1
@@ -350,10 +350,6 @@ class Finalizer(object):
             if not kable_iv[each]["ticker"]:
                 kable_iv[each]["ticker"] = self.tickerFinder(kable_iv[each]["stripped_name"])
         print "leaving searchResults"
-        # if not kable_iv:
-        #     print "No search result found from structures sources. Generating default company dict..."
-        #     kable_iv  = self.setDefaultCompanyDict(kable_iv, original_query, query)
-        #     print "default company dict\n", kable_iv
         return kable_iv
 
     def searchCompany(self, company_name):
@@ -372,7 +368,7 @@ class Finalizer(object):
                 print "Re-attempt in Pivotal Request :: "
         return search_data
 
-    def setDefaultCompanyDict(self, kable_iv, query, company_name):
+    def generateDefaultCompDict(self, kable_iv, company_name):
         try:
             stripped_name = ""
             ticker = ""
@@ -387,10 +383,10 @@ class Finalizer(object):
             company_dict["company_name"] = company_name
             company_dict["stripped_name"] = stripped_name
             company_dict["ticker"] = ticker
-            company_dict["search_term"] = query
+            company_dict["search_term"] = company_name
             kable_iv.append(company_dict)
         except Exception as e:
-            print "Exception in setDefaultCompanyDict", e, traceback.format_exc()
+            print "Exception in generateDefaultCompDict", e, traceback.format_exc()
         return kable_iv
 
     def tickerFinder(self, valz):
@@ -514,12 +510,14 @@ class Finalizer(object):
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
         req_obj_agent3 = pickle.dumps(self.req_obj_agent3)
-        # found_flag, ppt_name = self.checkPptInFolder(comp_data)
-        # print "ppt found in folder", found_flag, ppt_name
         # if comp_data:
         #     generate_id_string = comp_data[0]["company_name"] + "_" + comp_data[0]["city"] + "_" + comp_data[0]["country"]
         #     company_id = base64.b64encode(generate_id_string)
         #     comp_data[0]["id"] = company_id
+        
+        # if json_data.get("feedback_flag", False): found_flag, ppt_name, ppt_link = False,'',''
+        # else : found_flag, ppt_name, ppt_link = self.checkPptInFolder(comp_data)
+        found_flag = False
         data_to_send = {
                         "company_data" : comp_data,
                         "req_obj_kable" : req_obj_kable,
@@ -529,7 +527,7 @@ class Finalizer(object):
                         "socket_id" : json_data["uId"],
                         "channel":json_data["channel"],
                         "timestamp" : str(json_data["timestamp"]),
-                        "ppt_found" : False,
+                        "ppt_found" : found_flag,
                         "feedback_flag" : json_data.get("feedback_flag", False),
                         "query" : json_data.get("query","")
                         }
@@ -554,8 +552,12 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
-        # if found_flag:
-        #     self.sendPptToUI(ppt_name, json_data["uId"], comp_data[0]["id"])
+            self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
+        
+        # if found_flag and ppt_link:
+        #     socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_link, sId = data_to_send["socket_id"]))
+        #     print "ppt :: ", ppt_link
+
         print json.dumps(comp_data, indent = 4)
 
 
@@ -567,6 +569,7 @@ class Finalizer(object):
     def checkPptInFolder(self, comp_data):
         found_ppt = False
         ppt_name = ""
+        ppt_link=''
         company_id = comp_data[0]["id"]
         # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         if self.config["mongo_security_flag"]:
@@ -579,14 +582,15 @@ class Finalizer(object):
         if mongo_doc:
             ppt_path = "web/docs/All/"+company_id
             if not os.path.exists(ppt_path) : os.makedirs(ppt_path)
-            if str(mongo_doc["ppt_name"])+".pptx" in os.listdir(ppt_path+"/"):
+            if str(mongo_doc["ppt_name"])+".pptx" in os.listdir(ppt_path+"/") and time.time() - mongo_doc["timestamp"] < 86400:
                 found_ppt = True
                 ppt_name = mongo_doc["ppt_name"]
+                ppt_link = '/docs/All/'+company_id +"/"+ str(mongo_doc["ppt_name"])+".pptx"
             else:
                 _ = db.delete_one({"company_id":company_id})
             if not os.listdir(ppt_path+"/"):
                 os.rmdir(ppt_path)
-        return found_ppt, ppt_name
+        return found_ppt, ppt_name, ppt_link
 
     # def testing(self,json_data, data, company_name_list):
     #     with open("Accenture/query_list_with_company.json") as fr:

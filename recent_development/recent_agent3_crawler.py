@@ -137,7 +137,6 @@ class Agent3Crawler(object):
                 # trending_data = trending_data.get("topic_data",{})
                 trending_data, graph_data = self.agent3_obj.selectNotificationData(trending_data)
                 trending_data = self.agent3_obj.frameSentencesForTrending(trending_data)
-                print "trending data : ", trending_data
                 news = self.getNews(agent3_id, agent3_last_crawl)
                 news = self.convertToFormat(news)
                 try:
@@ -161,8 +160,6 @@ class Agent3Crawler(object):
             print "Exception in recent agent3"
             print traceback.format_exc()
 
-        print len(data_dict['data'])
-        print data_dict['data']
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True)
         return json.dumps(news)
 

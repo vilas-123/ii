@@ -117,7 +117,6 @@ class CapacityMediaCrawler():
                 # converting from milliseconds to seconds
                 last_crawl_date = datetime.date.fromtimestamp(last_crawl_timestamp/1000)
 
-            capacitymediadata = {}
 
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
@@ -136,7 +135,6 @@ class CapacityMediaCrawler():
                     )
 
                     print ">>After count :", len(news_list)
-                    print news_list
                     capacitymediadata = news_list
                 except Exception:
                     print "ERROR in News Selection algorithm", traceback.format_exc()
@@ -147,7 +145,7 @@ class CapacityMediaCrawler():
         except Exception:
             print "\n Error in main : ", traceback.format_exc()
 
-        data_dict["data"] = capacitymediadata
+        data_dict["data"] = news_list
         data_dict['capacity_media_last_crawl'] = time.time()
         data_dict["fresh_data"] = True if news_list else False
         data_dict[unique_id]["crawled_timestamp_dict"] = {"capacity_media": time.time() if data_dict["data"] else last_crawl_timestamp}

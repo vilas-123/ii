@@ -245,10 +245,10 @@ class Helper(object):
             acmlr_endmost_call = instant.get('endmost', True)
             bypass_crawler = instant.get('bypass_crawler', False)
             skip_newsletter_call = instant.get('skip_newsletter_call', False)
-    
+
             if "bypass_crawler" not in instant:
                 update_flag = self.data_analyzer_obj.recentDevAnalyzer(diary.get("stored_data",{}), diary["recent_data"], "recent_development")
-    
+
             bot_data_dict = {"timestamp" : instant["timestamp"],
                 "socket_id": instant["socket_id"],
                 "query": instant["query"],
@@ -260,8 +260,23 @@ class Helper(object):
                 "company_dict": instant["company_data"],
                 "channel": channel,
                 "query_details": instant.get("query_details",{})}
-            if ("bypass_crawler" in instant and instant["bypass_crawler"]):
-                update_flag = True
+
+            heatmap_dict = {"timestamp" : instant["timestamp"],
+                "socket_id": instant["socket_id"],
+                "unique_id":instant["socket_id"]+"_"+str(instant["timestamp"]),
+                "query": instant["query"],
+                "company_name": diary["company_name"],
+                "data": {"news":diary["replica_json"],"intent_data" :diary["intent_data"]},
+                "replica_data": diary["replica_json"],
+                "company_id": diary["company_id"],
+                "tab_name": "recent_development",
+                "company_data": instant["company_data"],
+                "channel": channel,
+                "crawler_name":"recent_development",
+                "query_details": instant.get("query_details",{})}
+
+            # if ("bypass_crawler" in instant and instant["bypass_crawler"]):
+            #     update_flag = True
             if (not ppt_found_flag and not "ppt_flag" in instant) and acmlr_endmost_call:
                 intent_data_graph = diary.get('intent_data',{})
                 intent_data_graph = intent_data_graph.get('intent_data_graph',{})
@@ -281,9 +296,10 @@ class Helper(object):
 
                 self.intentChart(diary["intent_data"].get("intent_data_graph",{}), diary["company_id"], diary["company_name"])
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-            if any(recent_development for recent_development in diary["recent_data"]) and update_flag:
+            if any(recent_development for recent_development in diary["recent_data"]) :
                 if channel in ["SFB","sfb_online"]:
                     if "ppt_flag" in instant:
+                        
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
                         print "\n\n\n---------SOCKET CALL----------","BOT"
                 else:
@@ -296,7 +312,7 @@ class Helper(object):
                                                             "company_id": diary["company_id"]})
                     print "\n\n\n---------SOCKET CALL----------","PLATFORM"
 
-            elif channel not in ["SFB","sfb_online"] and update_flag:
+            elif channel not in ["SFB","sfb_online"]:
                 socketIO.emit('tata_recent_development', {'recent_development_data': {}, "sId" : instant["socket_id"],"company_id": diary["company_id"]})
                 print "\n\n\n---------SOCKET CALL----------","PLATFORM"
 
@@ -304,8 +320,9 @@ class Helper(object):
             elif update_flag:
                 if "ppt_flag" in instant:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                    print "\n\n\n---------SOCKET CALL----------","BOT"
 
+            self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
+            print 'data sent to heatmap'
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()
 
@@ -380,7 +397,7 @@ class RecentDevSender(Helper):
             categories_news, count = [], 0
             for news_batch in recent_news_batch:
                 count = self.callPara2Vec(categories_news, news_batch, count)
-                if count > self.content_limit:
+                if count >= self.content_limit:
                     break
             diary["recent_data"] = self.mergeP2VCrawl(diary["recent_data"], categories_news)
         except Exception:
@@ -431,7 +448,7 @@ class RecentDevSender(Helper):
                 self.sfbMerchant(instant, diary)
         except Exception:
             print traceback.format_exc()
-            
+
         return ""
 
 

@@ -154,7 +154,7 @@ class HeatmapSender(object):
         hq = ""
         if not heatmap_json[0].get('hq_region',"") and overview_data:
             hq = overview_data['overview']['headquarter']
-            hq = hq.split(",")[:-1][0]
+            hq = hq.split(",")[-1:][0]
             heatmap_json[0]['hq_region'] = hq
         if not heatmap_json[0].get('industry',"") and overview_data:
             heatmap_json[0]['industry'] = overview_data['overview']['industry_type']

@@ -759,7 +759,7 @@ app.get('/loadhtml',  function(req,res){
 /*
 * added for redirect to platform page with auth
 */
-app.get('/platform', ensureAuthenticated, function(req,res){
+app.get('/platform',ensureAuthenticated, function(req,res){
 
       // TODO: add auth code here
       if(!config.production_server) {
@@ -783,7 +783,7 @@ app.get('/platform', ensureAuthenticated, function(req,res){
 /*
 * added for bot page
 */
-app.get('/bot',  function(req,res){
+app.get('/bot', ensureAuthenticated, function(req,res){
       // TODO: add auth code here
 
       if(!config.production_server) {
@@ -813,9 +813,18 @@ app.get('/bot',  function(req,res){
 /*
 * added for bot page
 */
-app.get('/mobile', function(req,res){
+app.get('/mobile',  function(req,res){
       // TODO: add auth code here
 
+      if(config.production_server) {
+
+        var min = Math.ceil(1);
+        var max = Math.floor(9999999);
+          req.session.username = 'normaluser';
+        req.session.type = "normal"
+        req.session.user_id = 2;
+          req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+      }
 
       if (req.session.username  && req.session.type) {
           // console.log("session",req.session);
@@ -842,7 +851,11 @@ app.post('/login', function(req, res) {
             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
             // getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
             req.session.save(function(err) {
-              res.redirect("/admin");
+		if(req.session.prev_path) {
+		   res.redirect(req.session.prev_path);	
+		} else {
+		   res.redirect("/admin");	
+		}
             });
           } else {
               res.render('login', {message: '#error'});
@@ -855,8 +868,10 @@ app.post('/login', function(req, res) {
 // for admin user login
 app.get('/admin', function(req, res) {
     if (req.session.admin_name) {
+	req.session.prev_path = "";
         res.render('admin', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
+	req.session.prev_path = "/admin";
       // console.log("lognnnn",req.session);
       res.render('login', {message: ''});
     }
@@ -873,9 +888,15 @@ app.get('/feedback', function(req, res) {
 
 // for feedback pagemitToAllSocketse
 app.get('/newsletter', function(req, res) {
-
-        res.render('newsletter', {host: serverIp, port: serverPort});
-
+    
+   if(req.session.admin_name){
+	req.session.prev_path = "";
+	res.render('newsletter', {username:req.session.admin_name,  host: serverIp, port: serverPort});
+   } else {
+	req.session.prev_path = "/newsletter";	
+	res.render("login", {message:""});
+   }
+    
 });
 
 
@@ -1206,6 +1227,8 @@ io.sockets.on("connection", function(socket) {
                             "company_domain": image_path
                           }];
                           saveNews(data_to_send);
+			  io.to(socket.id).emit("status_msg", {"type": "news_insert", "status": true});
+
                         }
 
                     });

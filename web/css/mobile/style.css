@@ -303,6 +303,8 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
     position: relative;
     float: left;
     overflow: auto;
+    height: 100%;
+    overflow: auto;
 }
 
 .logo_middle{
@@ -570,11 +572,12 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 
 /********************HEATMAP STYLE START****************************/
+.heatmap_company_info {margin-bottom: 10px;}
 .first_row_box {border: 1px solid #0074E1;  width: calc(50% - 5px); float:left; margin-bottom: 10px;}
 .first_row_box ul {list-style-type: none; padding: 0px; margin: 0px; display: block; display: flex; justify-content:space-around; align-items: center; height: 70px;}
 .first_row_box ul li {display: block; padding: 0px 10px;}
 .first_row_box ul li span {display: block;width: 100%;}
-.first_row_box ul li span.title_val {font-size: 18px; font-weight: 500; color: #0074E1;}
+.first_row_box ul li span.title_val {font-size: 14px; font-weight: 500; color: #0074E1;}
 .first_row_box ul li span.heatMaptitle {font-size: 12px; text-transform: uppercase; color: #707477;}
 .left-col {width: 22%; margin: 0px 10px 0px 0px;}
 .middle-col {width: 42%; margin: 0px 10px 0px 0px;}

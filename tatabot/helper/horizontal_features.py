@@ -1,4 +1,5 @@
 from pymongo import MongoClient
+import traceback
 import json
 import regex
 import logging
@@ -184,7 +185,7 @@ def horizontal(query):
                 else:
                     icp_filter = {'$all': product_list}
             else:
-                product_list = [product_list[0][1]]
+                product_list = [product_list[0][1].upper()]
                 icp_filter = {'$in': product_list}
             mongo_query_filters['icp_products'] = icp_filter
 
@@ -210,7 +211,7 @@ def horizontal(query):
         region_list = []
         region_rx = regex.compile(r'(\b\L<region>\b)', region=region)
         for pat in region_rx.finditer(query):
-            region_list.append(pat.group())
+            region_list.append(str(pat.group()))
         has_region = True if region_list else False
 
         if has_region:
@@ -243,9 +244,47 @@ def horizontal(query):
             mongo_results = list(heatmap_excel_collection.find(mongo_query_filters))
             print "horizontal result: ", len(mongo_results)
     except Exception as e:
-        print "Exception in horizontal section:\n",e
+        print "Exception in horizontal section:\n",traceback.format_exc(),e
     return mongo_results
 
+def checkHorizontalQuery(query):
+    flag = False
+    try:
+        query = query.lower()
+        icp_rx = regex.compile(r'(\b\L<products>\b)', products=icp_products)
+        icp_rx = icp_rx.search(query)
+        has_icp = True if icp_rx else False
+
+        for _industry in industry:
+            industry_rx = regex.compile(r'(\b\L<industry>\b)', industry=industry[_industry])
+            industry_rx = industry_rx.search(query)
+            if industry_rx:
+                has_industry = True
+                break
+        else:
+            has_industry = False
+
+        region_rx = regex.compile(r'(\b\L<region>\b)', region=region)
+        region_rx = region_rx.search(query)
+        has_region = True if region_rx else False
+
+        has_flags = [has_icp, has_region, has_industry]
+
+        if has_flags.count(True) > 1:
+            flag = True
+
+        if not flag:
+            re_patterns = [
+               "(companies|accounts?).+?(?:having|whom|with|which|who).+",
+               "(companies|accounts?) ?(?:operating|working)? ?(?:in|from)"
+            ]
+            for pattern in re_patterns:
+                if regex.search(pattern, query):
+                    flag = True
+                    break
+    except Exception as e:
+        print "Error in checkHorizontalQuery:\n", traceback.format_exc()
+    return flag
 
 if __name__ == '__main__':
     from pprint import pformat

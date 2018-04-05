@@ -320,7 +320,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 
 .wrapper_graph {
-    /*height: 100%;*/
+    height: 100%;
     width: calc(100% - 120px);
     position: relative;
     float: left;
@@ -575,6 +575,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 
 /********************HEATMAP STYLE START****************************/
+.heatmap_company_info {margin-bottom: 10px;}
 .first_row_box {border: 1px solid #0074E1;  width: calc(50% - 5px); float:left; margin-bottom: 10px;}
 .first_row_box ul {list-style-type: none; padding: 0px; margin: 0px; display: block; display: flex; justify-content:space-around; align-items: center; height: 70px;}
 .first_row_box ul li {display: block; padding: 0px 10px;}
@@ -586,7 +587,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .middle-col_2 .news-col , .middle-col_2 .key_people_col {width: 100%;}
 .middle-col_2 {width: 42%; margin: 0px 10px 0px 0px;}
 .right-col {width: 34%; margin: 0px 10px 0px 0px;}
-.heatMapBox {border:1px solid #DBDEE7; padding: 15px; margin-bottom: 10px; position: relative; background: #fff; margin-top:20px;}
+.heatMapBox {border:1px solid #DBDEE7; padding: 15px; margin-bottom: 10px; position: relative; background: #fff; margin-top:0px;}
 .container_loader {
   background-color: #ffffff;
   background-image: url("../images/heatLoader.gif");

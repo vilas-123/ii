@@ -1878,16 +1878,17 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
                             response = "This company has total " + str(data.get(key)) + " client sites."
                     break
         if not response and not specific_query:
-            response = "Heat map data for the company is as follows:"
-            valid_keys = ["customer_names","hq_region","industry","global_footprint","client_sites","revenue_dist","icp_products"]
-            for key in valid_keys:
-                if key in data:
-                    if isinstance(data[key],str) or isinstance(data[key],unicode):
-                        response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + str(data[key])
-                    if key == "icp_products":
-                        response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + joinStrList(data[key].keys())
-                    elif isinstance(data[key],dict):
-                        response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b>"
-                        for subkey,val in data[key].items():
-                            response += "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + subkey + ": " + str(val)
+            response = "This is the heatmap for this company"
+            # response = "Heat map data for the company is as follows:"
+            # valid_keys = ["customer_names","hq_region","industry","global_footprint","client_sites","revenue_dist","icp_products"]
+            # for key in valid_keys:
+            #     if key in data:
+            #         if isinstance(data[key],str) or isinstance(data[key],unicode):
+            #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + str(data[key])
+            #         if key == "icp_products":
+            #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + joinStrList(data[key].keys())
+            #         elif isinstance(data[key],dict):
+            #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b>"
+            #             for subkey,val in data[key].items():
+            #                 response += "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + subkey + ": " + str(val)
     return response, attributes, catched_keywords

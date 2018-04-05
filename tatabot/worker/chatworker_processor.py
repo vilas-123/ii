@@ -19,7 +19,7 @@ from tatabot.helper.log_reg_clf_multilab import LogisticClassifier
 from tatabot.helper.get_feature import callProfileFinderActive
 from tatabot.helper.get_feature import personQueries
 from tatabot.helper.contact_lists_reader import write_contacts
-from tatabot.helper.horizontal_features import horizontal
+from tatabot.helper.horizontal_features import horizontal, checkHorizontalQuery
 from tatabot.helper.horizontal_excel import write_horizontal_results
 from tatabot.get_proxy import GetProxyClass
 from nltk import word_tokenize, pos_tag, ngrams
@@ -173,7 +173,7 @@ class TataChatProcessor(object):
                         person_name = redis_data["person_name"]
 
             if not json_data["selection_type"] == "proactive_question":
-                if self.checkHorizontalQuery(user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
+                if checkHorizontalQuery(user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
                     response = self.getHorizontalResults(user_query, response)
 
                 if company_name and self.checkCompanyContactQuery(company_name, user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
@@ -829,17 +829,17 @@ class TataChatProcessor(object):
         except Exception, e:
             print "Exception in update_company_dashboard:\n", traceback.format_exc()
 
-    def checkHorizontalQuery(self,query):
-        flag = False
-        re_patterns = [
-            "(companies|accounts?).+?(?:having|whom|with|which|who).+",
-            "(companies|accounts?) ?(?:operating|working)? ?(?:in|from)"
-        ]
-        for pattern in re_patterns:
-            if re.search(pattern,query):
-                flag = True
-                break
-        return flag
+    # def checkHorizontalQuery(self,query):
+    #     flag = False
+    #     re_patterns = [
+    #         "(companies|accounts?).+?(?:having|whom|with|which|who).+",
+    #         "(companies|accounts?) ?(?:operating|working)? ?(?:in|from)"
+    #     ]
+    #     for pattern in re_patterns:
+    #         if re.search(pattern,query):
+    #             flag = True
+    #             break
+    #     return flag
 
     def getHorizontalResults(self, query, response):
         response_text = ""

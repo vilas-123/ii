@@ -391,14 +391,14 @@ class PeopleSender(object):
 					tedd["Id"] = each.get("id","")
 					final_data.append(tedd)
 
-		data_for_heatmap = {"data":final_data,"unique_id":unique_id,"crawler_name":"key_people",
-							"channel":channel, "company_data":[{"company_name":data_to_node['people_data']['company_name']}]}
+		data_for_heatmap = {"data":final_data,"unique_id":unique_id,"crawler_name":"key_people","channel":channel, "company_data":[{"company_name":data_to_node['people_data']['company_name']}]}
 		return data_for_heatmap
 
 
 	def heatMapCall(self,data_for_heatmap):
 		try:
 			if data_for_heatmap:
+                                print "data to heatmap",data_for_heatmap
 				print "\n Call to HeatMap Accumulator...\n"
 				self.gm_client.submit_job("tata_heatmap_accumulator",json.dumps(data_for_heatmap), background= True)
 		except Exception:
@@ -601,6 +601,7 @@ class PeopleSender(object):
 						"company_id" : company_id,
 						"source_link" : source_link
 									},
+                                        "socket_id":socket_id,
 					"sId" : socket_id}
 
 				data_for_ppt = {

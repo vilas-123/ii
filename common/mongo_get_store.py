@@ -430,6 +430,7 @@ class MongoGetStore(object):
 
     def readRecentBlacklist(self,company_id,url_list):
         source_collection = self.source_db["tata_recent_development_blacklist"]
+        resp =[]
         try:
             resp = list(source_collection.aggregate(
                 [

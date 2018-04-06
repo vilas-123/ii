@@ -76,43 +76,43 @@ function heatMap_companyInfo(data){
   if(data){
    
     if(checkObject(data.data) && data.company_name){
-      $('#heat_company').text(data.company_name);
+      $('#heat_company').text(data.company_name).css('color','#0074E1');
     }else{
       $('#heat_company').text('No data').css('color','#ccc');
     }
 
     if(checkObject(data.data) && data.data.tier){
-      $('#status').text(data.data.tier);
+      $('#status').text(data.data.tier).css('color','#0074E1');
     }else{
       $('#status').text('No data').css('color','#ccc');
     }
 
     if(checkObject(data.data) && data.data.industry){
-      $('#comp_type').text(data.data.industry);
+      $('#comp_type').text(data.data.industry).css('color','#0074E1');
     }else{
       $('#comp_type').text('No data').css('color','#ccc');
     }
 
     if(checkObject(data.data) && data.data.hq_region){
-      $('#region').text(data.data.hq_region);
+      $('#region').text(data.data.hq_region).css('color','#0074E1');
     }else{
       $('#region').text('No data').css('color','#ccc');
     }
 
     if(checkObject(data.data) && data.data.account_rtm){
-      $('#rtm').text(data.data.account_rtm);
+      $('#rtm').text(data.data.account_rtm).css('color','#0074E1');
     }else{
       $('#rtm').text('No data').css('color','#ccc');
     }
 
     if(checkObject(data.data) && data.data.global_footprint){
-      $('#globalFootprint').text(data.data.global_footprint);
+      $('#globalFootprint').text(data.data.global_footprint).css('color','#0074E1');
     }else{
       $('#globalFootprint').text('No data').css('color','#ccc');
     }
 
     if(checkObject(data.data) && data.data.client_sites){
-      $('#clientSiteStats').text(data.data.client_sites);
+      $('#clientSiteStats').text(data.data.client_sites).css('color','#0074E1');
     }else{
       $('#clientSiteStats').text('No data').css('color','#ccc');
     }

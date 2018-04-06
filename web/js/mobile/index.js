@@ -67,7 +67,7 @@ if (headers.split("\n").length > 4) {
 
     remote_ip = headers.split("\n")[4].replace("access-control-allow-origin: ", "").trim().split(":");
     remote_ip = remote_ip[remote_ip.length -1];
-    console.log(remote_ip)
+    // console.log(remote_ip)
 }
 
 function clearHtml() {
@@ -192,7 +192,7 @@ function getTimeZone(){
 
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
-        console.log("tab_data", tab_data);
+        // console.log("tab_data", tab_data);
         var source_links = "Source Link(s): ";
         for (var link_index in tab_data.source_link){
 
@@ -235,7 +235,7 @@ function statusToShow(){
 
 function changeStats(stats) {
     var status = stats.status;
-    console.log("going ot change status")
+    // console.log("going ot change status")
     if (status == true) {
         $(".communications_status").attr("src","images/mobile/status.png");
     } else {
@@ -359,7 +359,7 @@ function botFeedback(feedback_val){
 
       //console.log("data", data)
       socket.emit('bot_feedback_data_from_ui',data);
-      console.log("emitted data", data);
+      // console.log("emitted data", data);
       $('.alert-success').fadeIn("slow");
       $(this).prop("disabled",true);
       setTimeout(function(){
@@ -397,7 +397,7 @@ function sharePointFeedback(feedback_val){
                     "company_name" : company_name,
                     "company_id" : company_id}
 
-      console.log("share", data);
+      // console.log("share", data);
       socket.emit('get_sharepoint_feedbak_bot',data);
 
       $('.alert-success').fadeIn("slow");
@@ -453,7 +453,7 @@ socket.on('download_selected_ppt_bot', function(data) { //disconnect event
       count_f = 0;
 
    }else {
-      console.log("empty link");
+      // console.log("empty link");
       $('#ppt_error').show();
       setTimeout(function(){
         $('#ppt_error').hide();
@@ -465,7 +465,7 @@ socket.on('download_selected_ppt_bot', function(data) { //disconnect event
 
 
 function removeName(sid, context_name) {
-    console.log("socket id removal  happens: ", sid,context_name);
+    // console.log("socket id removal  happens: ", sid,context_name);
     socket.emit('remove_context_name', sid, context_name);
 }
 
@@ -588,7 +588,7 @@ function viewPdf(url, file_name, type){
         pageNumPending = null,
         scale = 0.90,
         canvas = document.getElementById('the-canvas');
-        console.log(canvas);
+        // console.log(canvas);
         var ctx = canvas.getContext('2d');
         var renderTask;
         $('.pdf_loader').show();
@@ -710,7 +710,7 @@ function viewPdf(url, file_name, type){
     } catch (e) {
         $('.pdf_loader').hide();
         $('.pdf_errorMessage').show();
-        console.log("error in page rendring",e);
+        // console.log("error in page rendring",e);
         // TODO: add error msg here
     }
   }
@@ -848,7 +848,7 @@ function sendMessage(text) {
 
     $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
     //$input.focus();
-    console.log("\n Communication status is offline!!!");
+    // console.log("\n Communication status is offline!!!");
     //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
   }
 }
@@ -880,7 +880,7 @@ $(window).on('click', function(){
   // added for demo only
   $('#pdfContainer').on('click','.download_pdf',function(event){
       var ppt = JSON.parse(localStorage.getItem("ppt_data"));
-      console.log('download');
+      // console.log('download');
 
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
@@ -955,11 +955,11 @@ $(window).on('click', function(){
     }
 
   } catch (e) {
-      console.log("error in parse ppt",e);
+      // console.log("error in parse ppt",e);
   }
   if (checkObject(ppt_data)) {
     // TODO: add to menu
-    console.log("data of ppt",ppt_data);
+    // console.log("data of ppt",ppt_data);
     create_PDF_cart(ppt_data);
     localStorage.setItem("ppt_data",JSON.stringify(ppt_data));
 
@@ -1007,7 +1007,7 @@ $(window).on('click', function(){
 
 
   function scrollBottom(old_offset) {
-        console.log("scroll to bottom",old_offset);
+        // console.log("scroll to bottom",old_offset);
         if ($("#content").find(".me").length) {
           var pos = $("#content").find('.me').last().offset().top - $("#content").find('.me').last().parent().offset().top + $("#content").find('.me').last().parent().scrollTop();
           jQuery($content).animate({
@@ -1018,7 +1018,7 @@ $(window).on('click', function(){
 
       }
   socket.on('initial_msg', function(initial_msg){
-      console.log("\n initial_msg = ", initial_msg);
+      // console.log("\n initial_msg = ", initial_msg);
       messenger.recieve(initial_msg.response_text);
 
       // added for get history from server
@@ -1028,7 +1028,7 @@ $(window).on('click', function(){
 
   // get history
   socket.on('send_chat_log', function(data){
-    console.log("chat logs",data);
+    // console.log("chat logs",data);
     if (checkObject(data) && checkObject(data.user_chat)) {
         createChats(data.user_chat);
     }
@@ -1039,7 +1039,7 @@ $(window).on('click', function(){
 
   });
   function buildSent(message) {
-    console.log('sending: ', message.text);
+    // console.log('sending: ', message.text);
     var old_offset = $("#content").prop('scrollHeight');
     $content.append(buildHTML.me(message.text));
     safeText(message.text, getCurrentTime());
@@ -1057,11 +1057,11 @@ $(window).on('click', function(){
   var HiddenDivHeight = 0;
   function buildRecieved(message) {
     $(".typing").remove();
-    console.log('recieving: ', message.text.length);
+    // console.log('recieving: ', message.text.length);
 
     $('.hiddenDiv').append(message.text);
     HiddenDivHeight = $('.hiddenDiv').height();
-    console.log('hiddenHeight' , HiddenDivHeight);
+    // console.log('hiddenHeight' , HiddenDivHeight);
 
     var msgHtml = ''
     if(HiddenDivHeight > 200) {
@@ -1148,7 +1148,7 @@ $(window).on('click', function(){
 
 
   function sendChatVoice(chat_text) {
-        console.log("send-chat");
+        // console.log("send-chat");
         var text = chat_text;
         if (stats.status === true) {
 
@@ -1170,7 +1170,7 @@ $(window).on('click', function(){
             //$("#msgbox").append(typingHtml);
           }
         } else {
-          console.log("\n Communication status is offline!!!");
+          // console.log("\n Communication status is offline!!!");
           //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
         }
     }
@@ -1218,23 +1218,23 @@ $(window).on('click', function(){
                     }
                 }
                 //r.innerHTML = finalTranscripts + '<span style="color:#999">' + interimTranscripts + '</span>';
-                console.log("====="+finalTranscripts);
+                // console.log("====="+finalTranscripts);
                 //document.getElementById("input_text").value = finalTranscripts;
                 if(finalTranscripts.length !== 0){
                 sendChatVoice(finalTranscripts);
-                console.log(finalTranscripts);
+                // console.log(finalTranscripts);
                 finalTranscripts = '';
                 }
             };
             speechRecognizer.onspeechend = function() {
-                console.log('Speech has stopped being detected');
+                // console.log('Speech has stopped being detected');
                 //mic animation ends
                 $('.circleMic').hide();
                 $('.circleMic').removeClass('zoomIn');
 
             };
             speechRecognizer.onerror = function (event) {
-                console.log("error: ",event.error);
+                // console.log("error: ",event.error);
                 $('.circleMic').hide();
                 $('.circleMic').removeClass('zoomIn');
             };
@@ -1246,7 +1246,7 @@ $(window).on('click', function(){
 
         }else{
             //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
-            console.log("Your browser is not supported. If google chrome, please upgrade!");
+            // console.log("Your browser is not supported. If google chrome, please upgrade!");
         }
 
     }
@@ -1292,7 +1292,7 @@ $(window).on('click', function(){
 
     // $("#pdf_show").attr("src", "").html("");
     // $("#pdf_show").hide();
-     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
+     // console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
 
 
@@ -1300,7 +1300,7 @@ $(window).on('click', function(){
 
     //to display help content on right hand side when user type help
     if (data.help_flag) {
-      console.log("+++++++++ key true");
+      // console.log("+++++++++ key true");
       $('.right_sec').show();
       $('.popOverlay').show();
       $('#helping_content').show();
@@ -1330,11 +1330,11 @@ $(window).on('click', function(){
         $(".logo_middle").addClass("logoTop")
         //if (logo_path){ $(".right-logo-section").append("<img src='"+logo_path+"' style='width:70px;height:70px;'></img>")     }
 
-        console.log("inside graph");
+        // console.log("inside graph");
         var outer_keys = data.attributes.attributes_data.outer_keys;
         var inner_keys = data.attributes.attributes_data.inner_keys;
         var tab_data = data.data_json;
-        console.log(typeof(outer_keys), typeof(inner_keys))
+        // console.log(typeof(outer_keys), typeof(inner_keys))
         if ((inner_keys == undefined || inner_keys.length ==0) && (outer_keys == undefined || outer_keys.length == 0 )) {
             $(".logo_middle").removeClass("logoTop");
         }
@@ -1351,7 +1351,7 @@ $(window).on('click', function(){
 
 
   socket.on('contexts_name_to_ui', function(data){
-    console.log("contex start");
+    // console.log("contex start");
     var redis_obj;
     var sid;
     if (data && data.redis_data && data.session_id) {
@@ -1362,7 +1362,7 @@ $(window).on('click', function(){
      {
       c_id = redis_obj.company_dict[0].id;
      }
-    console.log("====>", redis_obj)
+    // console.log("====>", redis_obj)
     if(redis_obj){
       var company_name = redis_obj.company_name;
     var person_name = redis_obj.person_name;
@@ -1370,9 +1370,9 @@ $(window).on('click', function(){
     var product_comp_name = redis_obj.product_comp_name;
     logo_path = redis_obj.logo_path;
 
-    console.log("\n company_name = ", show_person_name);
-    console.log("\n person_name_val = ", person_name);
-    console.log("\n logoPath = ", logo_path);
+    // console.log("\n company_name = ", show_person_name);
+    // console.log("\n person_name_val = ", person_name);
+    // console.log("\n logoPath = ", logo_path);
 
     if (!company_name){
         $(".logo_middle1").html("");
@@ -1383,7 +1383,7 @@ $(window).on('click', function(){
 
         $("#comp_btn_out").remove();
         if (company_name) {
-            console.log("comp context: ", logo_path);
+            // console.log("comp context: ", logo_path);
             $(".logo_middle1").html("");
             $(".logo_left").html("");
 
@@ -1429,7 +1429,7 @@ $(window).on('click', function(){
 
     }
 
-    console.log("\n contexts_name_to_ui part over ");
+    // console.log("\n contexts_name_to_ui part over ");
     }
 
   });
@@ -1505,7 +1505,7 @@ $(window).on('click', function(){
         var selection_type = $(this).attr('selection-type');
         var value = $(this).attr('data-value');
 
-        console.log(comp_data, comp_name,selection_type);
+        // console.log(comp_data, comp_name,selection_type);
         var header_text = "";
         var date = new Date();
         var timestamp = date.toString("dd MMM yyyy hh:mm:ss");

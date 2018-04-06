@@ -17,7 +17,7 @@ $(document).ready(function(){
       //Opening closing news container scritp
       var count_i = 0;
       $('.notification').on('click', function(){
-          console.log($('.newsDetails').find("*").length);
+          // console.log($('.newsDetails').find("*").length);
             if ($('.newsDetails').find("*").length > 0) {
               if(count_i==0){
                     $('#newsContainer').show();
@@ -34,7 +34,7 @@ $(document).ready(function(){
 
             });
             $("body").on("custom-scroll", ".newsContainer", function(){
-              console.log("=========", $(this).prop('clientHeight'));
+              // console.log("=========", $(this).prop('clientHeight'));
                if (($(this).scrollTop() + $(this).prop('clientHeight')) == $(this).prop('scrollHeight')) {
                   if (scroll_flag) {
                       getNotification();
@@ -84,7 +84,7 @@ function getNotification(){
   socket.emit("get_notifications", {t_zone:getTimeZone(), limit:not_limit, offset: not_offset});
 }
 socket.on('bot_notifications', function(data) {
-  console.log("here are notificationsddddddd", data);
+  // console.log("here are notificationsddddddd", data);
     if (checkObject(data) && checkObject(data.notification_data)) {
         scroll_flag = true;
         //timestamp = data.notification_data.timestamp;

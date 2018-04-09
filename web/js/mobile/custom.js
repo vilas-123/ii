@@ -46,7 +46,7 @@ function fileReadyToDownload(url){
                  $('.swot-sec').show();
                  $('.swot-sec-overlay').hide();
 
-                 console.log("swot_section");
+                 // console.log("swot_section");
 
                 if (key.indexOf("summarize") === -1) {
                     org_data[key] = swot_json.swot[key];
@@ -381,13 +381,13 @@ $(document).on('click' , '#closeRightSection', function(){
 
 $(document).on('click','#development_table a.down-btn',function(e){
     e.preventDefault();
-    console.log('clickedDown',$(this).parents('td').attr('class'));
+    // console.log('clickedDown',$(this).parents('td').attr('class'));
 
       var row = $(this).parents('tr')
       var tdLength = row.children().length;
       var rowSpan = $(this).parents('tr').children().first().attr('rowspan');
-      console.log('tr childrens', tdLength);
-      console.log('rowSpan', rowSpan);
+      // console.log('tr childrens', tdLength);
+      // console.log('rowSpan', rowSpan);
 
       if(tdLength == 1){
         $(this).parents('td').hide();
@@ -515,12 +515,12 @@ $(document).on('click','.like-btn1 a',function(e){
     });
 
       $('#Overall_feedback_submit').on('click',function(){
-        console.log("hdssgfsdgf shdfgsdhfg ");
+        // console.log("hdssgfsdgf shdfgsdhfg ");
         $('#overallfeedback_form').find(':submit').click();
       });
 
       $('#overallfeedback_form').on('submit',function(e){
-        console.log("overallfeedback_formSubmited");
+        // console.log("overallfeedback_formSubmited");
         e.preventDefault();
         var overallFeedback_val="";
         overallFeedback_val = $('#overall_feedback_text').val();
@@ -534,7 +534,7 @@ $(document).on('click','.like-btn1 a',function(e){
                       $('.alert-success2').hide();
                       $('#overall_feedbackModal').modal('toggle');
                     }, 1500);
-                    console.log("++++____",data);
+                    // console.log("++++____",data);
                 }
       });
 
@@ -558,9 +558,9 @@ $(document).on('click','.like-btn1 a',function(e){
         var fdbk_type = $('.modal-title').attr('modal-type');
         $('#feedback_text').val("");
 
-        console.log("fdbk_type", fdbk_type);
+        // console.log("fdbk_type", fdbk_type);
         if (fdbk_type == "sharepoint_feedback") {
-            console.log('123');
+            // console.log('123');
             sharePointFeedback(feedback_val);
 
         }
@@ -568,7 +568,7 @@ $(document).on('click','.like-btn1 a',function(e){
             botFeedback(feedback_val);
         }
         else if (fdbk_type && fdbk_type == "tab_feedback") {
-            console.log("submitted for feddback", feedback_val)
+            // console.log("submitted for feddback", feedback_val)
             var sid = $('#search_bar').attr('data-com_id');
             //var tab_name = $('.modal-title').val()
             var tab_name = $('.modal-title').attr('modal-tab-name')
@@ -584,7 +584,7 @@ $(document).on('click','.like-btn1 a',function(e){
             if (tab_name == "geographical_presence") {
                 tab_name = "geographic";
             }
-            console.log("tab_name", tab_name)
+            // console.log("tab_name", tab_name)
 
 
             if (company_id) {
@@ -601,7 +601,7 @@ $(document).on('click','.like-btn1 a',function(e){
                 if (feedback_val) {
                     socket.emit('get_tab_feedback',data);
                     $('.alert-success').fadeIn("slow");
-                    console.log("FeedbackData", data);
+                    // console.log("FeedbackData", data);
                 }
 
                 $(this).prop("disabled",true);
@@ -636,7 +636,7 @@ $(document).on('click','.like-btn1 a',function(e){
 
 
                   if(sec_con == 'recent_development'){
-                        console.log("inside recent development");
+                        // console.log("inside recent development");
                         var newData = {};
                         newData["downvote"]= 0;
                         newData["id"]=key;
@@ -1269,7 +1269,7 @@ function createFinancialData(yearly, type, currency, format)
 
            }
         }
-        console.log("ydata, xdata", row, ydata, xdata, cnt, type, text)
+        // console.log("ydata, xdata", row, ydata, xdata, cnt, type, text)
         finacialChart(row, ydata, xdata, cnt, type, text, alldata, currency, format);
         cnt = cnt + 1;
     }
@@ -1568,7 +1568,7 @@ nv.addGraph(function() {
 
 function orgChart(treeData, div_id){
 
-  console.log(treeData);
+  // console.log(treeData);
     $('.right_sec').show();
     $('.popOverlay').show();
     var company_name = $('#search_bar').attr('data-com_name');
@@ -2046,115 +2046,6 @@ $('.popOverlay').show();
 });
 
 }
-
-// function createGeographData(data){
-
-
-//     //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
-//     var graph = []
-//     for(key in data){
-//        var graph_data = {};
-
-//         if(key != "Other" & key.trim() != "source_link"){
-//             if (data[key] && data[key] !== "") {
-//               for(sub_key in data[key]){
-
-//                   graph.push({'code':data[key][sub_key],'z':30});
-//               }
-//             }
-
-
-//         } else {
-//             if(key == "source_link") {
-//                  if(data[key]){
-//                     console.log(data[key]);
-//                     setSource('sec8',data[key]);
-//                 }
-//             }
-//         }
-//     }
-//    geograph(graph);
-
-// }
-
-// function geograph(data){
-//     console.log("datta",data);
-//     //var data = [{code: "AF", z: 30},
-//     //            {code: "IN", z: 30},
-//     //            ];
-//     $('.right_sec').show();
-//     $('.popOverlay').show();
-//     Highcharts.mapChart('geographical_presence_graph', {
-//         chart: {
-//             borderWidth: 1,
-//             map: 'custom/world',
-//             height: 400
-//         },
-
-//         title: {
-//             text: ''
-//         },
-
-//         subtitle: {
-//             text: ''
-//         },
-
-//         legend: {
-//             // enabled: false
-//         },
-
-//         mapNavigation: {
-//             enabled: true,
-//             buttonOptions: {
-//                 verticalAlign: 'bottom'
-//             }
-//         },
-//         credits: {
-//         enabled: false
-//     },
-//         series: [{
-//             name: 'Countries',
-//             color: '#E0E0E0',
-//             enableMouseTracking: false
-//         }, {
-//             type: 'mapbubble',
-//             name: 'Presence',
-//             joinBy: ['iso-a2', 'code'],
-//             data: data,
-//             minSize: 3,
-//             maxSize: '8%',
-//             tooltip: {
-
-//                 pointFormat: '{point.name}'
-//             }
-//         }]
-//     },function(chart) {
-//       if (checkObject(chart.series[1].data)) {
-//         var table_html = '';
-//         var i = 1;
-//         // table_html += '<tr class="geo-row"><td class="geo-td"><strong>Presence</strong></td><td class="text-center geo-td">Feedback</td></tr>';
-//         for(var key in chart.series[1].data){
-//             if(i==1){
-
-//                table_html += '<tr class="geo-row">';
-//             }
-//             if (chart.series[1].data[key]){
-
-//                table_html += '<td class="geo-hd" >'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"><img style="" src="images/mobile/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/mobile/downvote.png"></i></a></div></td>';
-//             }
-//             i++;
-//             if (i==4) {
-//                 table_html+='</tr>';
-//                 i=1;
-//             }
-
-//         }
-//         var final_html = '<table><tbody>' + table_html + '</tbody></table>';
-//         $("#geo_table").html(final_html);
-//       }
-
-//     });
-// }
 
 function createDownloadLink(link){
     //link  = "images/bar-graph.png";

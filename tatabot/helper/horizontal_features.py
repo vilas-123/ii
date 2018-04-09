@@ -19,7 +19,7 @@ class HorizontalQueries():
                 'minimum', 'minimum of', 'min', 'min of', 'grtr', 'greater',
                 'and greater', 'greater than', 'greater thn', 'hghr', 'higher',
                 'higher thn', 'higher than', 'more than', 'more thn', 'above', 'abov',
-                'not below', 'not lesser than', 'not less than',"more than equal to"
+                'not below', 'not lesser than', 'not less than', "more than equal to"
             ],
 
             'or_greater': [
@@ -32,7 +32,7 @@ class HorizontalQueries():
                 'not greater than', 'not greater thn', 'lower', 'lower thn',
                 'not higher than', 'maximum', 'max', 'below', 'upto', 'up to', 'under',
                 'till', 'not above', 'not abov', 'not more than', 'not more thn',
-                'and less',"less than equal to"
+                'and less', "less than equal to"
             ],
 
             'or_lesser': [
@@ -54,7 +54,13 @@ class HorizontalQueries():
             "ucaas", "ghcc", "gsip", "izo wan"
         ]
 
-        self.region = ["europe", "india", "americas", "apac", "mecaa", "india"]
+        self.region = {
+            'india': ['ind', 'india', 'indian'],
+            'europe': ['eu', 'european union', 'europe'],
+            'americas': ['america', 'american', 'americas'],
+            'apac': ['apac'],
+            'mecaa': ['mecaa']
+        }
 
         self.industry = {
             "Information Technology": ['information technology'],
@@ -82,7 +88,7 @@ class HorizontalQueries():
                 'or_greater': '$gte',
                 'and_lesser': '$lte',
                 'or_lesser': '$lte',
-                'equal_to':'$eq'
+                'equal_to': '$eq'
         }
         i = 0
         while geo_spans and op_list:
@@ -199,23 +205,23 @@ class HorizontalQueries():
             if has_industry:
                 # if more than one industry is mentioned the mongo query by default uses a or
                 industry_list = [_industry[1] for _industry in industry_list]
-                industry_filter = {'$in': industry_list}
+                industry_filter = {"$regex":"|".join(industry_list),"$options":"i"}
                 mongo_query_filters['industry'] = industry_filter
 
             # =========================================================================
-
-            # Check for region
             region_list = []
-            region_rx = regex.compile(r'(\b\L<region>\b)', region=self.region)
-            for pat in region_rx.finditer(query):
-                region_list.append(str(pat.group()))
+            for _region in self.region:
+                region_rx = regex.compile(r'(\b\L<region>\b)', region=self.region[_region])
+                for pat in region_rx.finditer(query):
+                    region_list.append([pat.span(), _region])
             has_region = True if region_list else False
 
             if has_region:
                 # if more than one region is mentioned the mongo query by default uses a or
-                # region_filter = {'$in': region_list}
+                region_list = [_region[1] for _region in region_list]
                 region_filter = {"$regex":"|".join(region_list),"$options":"i"}
-                mongo_query_filters['hq_region'] = region_filter
+                mongo_query_filters['region'] = region_filter
+
 
             # =========================================================================
 

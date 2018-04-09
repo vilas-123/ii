@@ -804,20 +804,20 @@ socket.on('tata_not_found_to_ui', function(data) { //connected event
 
 
 socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
-    // console.log("ui-----------heatmap", tata_heatmap);
+     console.log("ui-----------heatmap", tata_heatmap);
     if (checkObject(tata_heatmap)) {
       var company_to_show = getCurrentCompany()
       var company_knock = tata_heatmap.company_id;
 
       // console.log("heatMap_company_knock:", company_knock , "company_to_show:",company_to_show);
-      
+
       if (!company_to_show || company_to_show == company_knock){
       // console.log("*************-------IN HEAT MAP-------**********************");
-        
+
         if(tata_heatmap.data && tata_heatmap.data.current_intent){
           current_intent(tata_heatmap, '#currentaIntent');
         }
-       
+
         if(tata_heatmap.data && tata_heatmap.data.icp_products){
           createHeatMapList(tata_heatmap, '#ICP');
         }
@@ -825,10 +825,10 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
           createSharedAssets(tata_heatmap, '#sharedAssets');
         }
         if(tata_heatmap.data && tata_heatmap.data.key_people){
-          createHeatKeyPeople(tata_heatmap, '.keyPeple_heatMap_container');  
+          createHeatKeyPeople(tata_heatmap, '.keyPeple_heatMap_container');
         }
         if(tata_heatmap.data && tata_heatmap.data.news){
-          createNewsList(tata_heatmap, '.news_list');  
+          createNewsList(tata_heatmap, '.news_list');
         }
         if(tata_heatmap.data && tata_heatmap.data.revenue_dist){
           createRevenueList(tata_heatmap, '.revenue_list');
@@ -836,7 +836,7 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
         // if(data.company_name && data.data.tier && data.data.industry && data.data.hq_region && data.data.account_rtm && data.data.global_footprint && data.data.client_sites ){
           heatMap_companyInfo(tata_heatmap);
         // }
-          
+
 
           if(tata_heatmap.data.sfdc_snapshot && checkObject(tata_heatmap.data.sfdc_snapshot)){
             $('.middle-col_2').hide();
@@ -845,7 +845,7 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
             createSFDC_Snapshot(tata_heatmap, '#SFDC_table');
             createSFDC_analysis(tata_heatmap, '#SFDC_analysis');
           }
-        
+
 
 
         setTimeout(function(){
@@ -1204,7 +1204,7 @@ function setICT(ict_data) {
       createICTchart('byChannel', ict_data.ict_data.byChannel, '');
       $('.heat_bysegment .container_loader').hide();
       createHeatmap_ICTchart('heat_bysegment', ict_data.ict_data.byChannel, '');
-      
+
   } else{
        $('#byChannel').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
        $('.heat_bysegment .container_loader').hide();
@@ -1637,7 +1637,7 @@ function createSelectedCompany(data) {
 }
 
 function searchValComp(data) {
-  
+
 
   if(data.id && data.company_name){
     $('#search_bar').attr('data-com_id', data.id);
@@ -2146,13 +2146,13 @@ function getBase64FromImageUrl(url) {
 function exportToPdf(){
     var pdfDoc = new jsPDF('p','px',[580, 630]);
      window.scrollTo(0, 0);
-    
+
     pdfDoc.addHTML($('#sec6')[0], 0, 0, {
       'background': '#fff',
        'margin':5,
     },function(){pdfDoc.save('sample.pdf');});
 
-    
+
 
 }
 

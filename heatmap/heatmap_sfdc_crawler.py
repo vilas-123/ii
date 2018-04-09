@@ -15,8 +15,9 @@ class HeatmapSfdcCrawler():
         self.heatmap_mongo = HeatmapMongo()
 
     def findLatest(self, sfdc_list):
-        # sfdc_data_dict = {}
-        sfdc_data_dict = sfdc_list[0]
+        sfdc_data_dict = {}
+	if sfdc_list:
+            sfdc_data_dict = sfdc_list[0]
         for each in sfdc_list:
             if each['LastActivityDate'] > sfdc_data_dict['LastActivityDate']:
                 sfdc_data_dict = each
@@ -34,7 +35,9 @@ class HeatmapSfdcCrawler():
             sfdc_data = []
             sfdc_data= self.heatmap_mongo.companySfdcAccountDataByKey(sfdc_name = sfdc_name.title())
             sfdc_data = self.findLatest(sfdc_data)
-            sfdc_deals_data= self.heatmap_mongo.companySfdcDealsDataByKey(sfdc_data["Id"])
+	    sfdc_deals_data = {}
+	    if sfdc_data:
+                sfdc_deals_data= self.heatmap_mongo.companySfdcDealsDataByKey(sfdc_data["Id"])
             sfdc_deals_data.update(sfdc_data)
             print (json.dumps(sfdc_deals_data,indent = 4))
             data_dict.update({"data":[sfdc_deals_data],"crawler_type" : "heatmap","crawler_name" : "heatmap_sfdc"})

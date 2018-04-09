@@ -87,7 +87,7 @@ class BotResponder(object):
 							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = personQueries(data, redis_data, user_query, socket_id,addition_needs)
 							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
 
-					elif tab_name in ["geographic","recent_development"]:
+					elif tab_name in ["geographic","recent_development","heatmap"]:
 						redis_data["fetched_data"][tab_name] = data
 						response_text, query_details["attributes"], catched_keywords, query_details["data_json"] = self.common_scripts.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
 						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)

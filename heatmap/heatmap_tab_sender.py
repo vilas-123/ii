@@ -137,6 +137,7 @@ class HeatmapSender(object):
 
             if data_dict["channel"] in ["SFB","sfb_online"]:
                 self.cache_obj.storeTabData("heatmap", company_id, heatmap_json[0], heatmap_json[0], crawled_timestamp_dict)
+		print json.dumps(bot_data_dict,indent=4)
                 if "ppt_flag" in data_dict:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
                     print "emmited to bot"
@@ -289,8 +290,8 @@ class HeatmapSender(object):
             key_people_list = []
             records = []
             excel_path = ""
-            if sfdc_data:
-                if sfdc_data[0] and excel_data:
+            if sfdc_data and sfdc_data[0]:
+                if excel_data:
                     excel_data[0]["sfdc_analysis"] = sfdc_data[0].get("sfdc_analysis",{})
                     excel_data[0]["sfdc_snapshot"] = sfdc_data[0].get("sfdc_snapshot",[])
                 else:

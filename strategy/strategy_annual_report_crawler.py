@@ -178,6 +178,7 @@ class StrategyAnnualReportCrawler(object):
                 company_url = company_dict["company_url"]
                 crawler_source_name, url = self.sourceDecider(company_name)
                 link = ""
+                download_path =""
                 download_flag = False
                 # url = ""
                 # crawler_source_name = "ask_search"
@@ -196,9 +197,10 @@ class StrategyAnnualReportCrawler(object):
                         obj = json.loads(job.result)
                         download_flag = obj["download_flag"]
                         link = obj["link"]
+                        download_path = obj["pdf_path"]
                         print "download_flag :: ", download_flag , "  link :: ", link
 
-                filtered_data_dict = self.dataExtractorFilter.run(data_dict, company_name, stripped_comp_name, url, crawler_source_name, link , download_flag)
+                filtered_data_dict = self.dataExtractorFilter.run(data_dict, company_name, stripped_comp_name, url, crawler_source_name, link , download_flag,download_path)
                 data_dict["swot_strategy_data"] = {}
                 data_dict["data"]["source_link"] = filtered_data_dict["source_link"]
                 if crawler_source_name == "sec":

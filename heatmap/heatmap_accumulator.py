@@ -46,12 +46,15 @@ class Accumulator(object):
                         if key in data_to_send:
                             del data_to_send[key]
                     data_to_send['classifier'] = "people"
+		    data_to_send["ppt_found"] = False
+	            data_to_send["feedback_flag"] = False
                     self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)
                     print "calling key people worker"
 
         if channel in ["SFB","sfb_online"]:
             if len(list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
                print "\n\n---------- ALL --------",unique_id
+	       print json.dumps(instant,indent=4)
                instant["endmost"] = True
                self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
                del self.all_calls_data[unique_id]

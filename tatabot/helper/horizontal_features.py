@@ -19,7 +19,7 @@ class HorizontalQueries():
                 'minimum', 'minimum of', 'min', 'min of', 'grtr', 'greater',
                 'and greater', 'greater than', 'greater thn', 'hghr', 'higher',
                 'higher thn', 'higher than', 'more than', 'more thn', 'above', 'abov',
-                'not below', 'not lesser than', 'not less than'
+                'not below', 'not lesser than', 'not less than',"more than equal to"
             ],
 
             'or_greater': [
@@ -32,12 +32,13 @@ class HorizontalQueries():
                 'not greater than', 'not greater thn', 'lower', 'lower thn',
                 'not higher than', 'maximum', 'max', 'below', 'upto', 'up to', 'under',
                 'till', 'not above', 'not abov', 'not more than', 'not more thn',
-                'and less'
+                'and less',"less than equal to"
             ],
 
             'or_lesser': [
                 'or lesser', 'and lesser', 'and below', 'or below', 'or less',
             ],
+            'equal_to': ['equal to']
 
             # 'whoare': ['names of', 'name of', 'who are', 'who r', 'list of', 'who is ', 'whos']
         }
@@ -80,7 +81,8 @@ class HorizontalQueries():
                 'and_greater': '$gte',
                 'or_greater': '$gte',
                 'and_lesser': '$lte',
-                'or_lesser': '$lte'
+                'or_lesser': '$lte',
+                'equal_to':'$eq'
         }
         i = 0
         while geo_spans and op_list:
@@ -108,9 +110,9 @@ class HorizontalQueries():
                 match = ''
 
                 if tag == 'client_sites':
-                    match = regex.search(r'\blocations?\b', query[start_ind:end_ind])
-                elif tag == 'global_footprint':
                     match = regex.search(r'\bfootprints?\b|\bcountry\b|\bcountries\b', query[start_ind: end_ind])
+                elif tag == 'global_footprint':
+                    match = regex.search(r'\blocations?\b', query[start_ind:end_ind])
 
                 if match:
                     # field_op_map.append((geo_spans[0][0], (op_list[0][0], op_list[0][-1])))
@@ -142,13 +144,16 @@ class HorizontalQueries():
 
             # Extracting comparison operators like more than, less than and likewise
             op_list = []
-            num_rx = regex.compile(r'(\d+)')
+            num_rx = regex.compile(r'(\d+)\s?(million|mill?|billion|bil?)?')
             op_rx = regex.compile(r'\b\L<ops>\b', ops=self.op_word_mapping.keys())
 
             def cal_back(match):
-                num = num_rx.search(query[match.span()[1]:])
-                if num:
-                    num = int(num.group())
+                _num = num_rx.search(query[match.span()[1]:])
+                if _num:
+                    num = int(_num.groups()[0])
+                    bil_mil = str(_num.groups()[1])
+                    if bil_mil in ['billion', 'bil']:
+                        num *= 1000
                     op_list.append((self.op_word_mapping[match.group()], match.span(), num))
                 return match.group(0)
 
@@ -228,6 +233,19 @@ class HorizontalQueries():
                 geo_spans.append(('client_sites', sites_rx.span()))
             has_sites = True if sites_rx else False
 
+
+            # Check for ict spent
+            ict_rx = regex.search(r'(\bict (?:spen[t,d])?)', query)
+            if ict_rx:
+                geo_spans.append(('ict_spent', ict_rx.span()))
+            has_ict = True if ict_rx else False
+
+            # Check for revenue
+            revenue_rx = regex.search(r'(\brevenue\b)', query)
+            if revenue_rx:
+                geo_spans.append(('revenue_dist.Total Revenue', revenue_rx.span()))
+            has_revenue = True if revenue_rx else False
+
             geo_spans.sort(key=lambda x: x[1][0])
 
             mongo_query_filters = self.make_filter(geo_spans, op_list, query, mongo_query_filters)
@@ -236,11 +254,12 @@ class HorizontalQueries():
                 if region_list: resp = resp + "<br><b>Region" + ("s" if len(region_list)>1 else "") + ":</b> " + ", ".join(region_list)
                 if product_list: resp = resp + "<br><b>Product" + ("s" if len(product_list)>1 else "") + ":</b> " + ", ".join(product_list)
                 if industry_list: resp = resp + "<br><b>Industr" + ("ies" if len(industry_list)>1 else "y") + ":</b> " + ", ".join(industry_list)
-                for section in ["client_sites","global_footprint"]:
+                for section in ["client_sites","global_footprint","ict_spent"]:
                     if mongo_query_filters.get(section):
                         if len(mongo_query_filters[section])==1:
                             key = mongo_query_filters[section].keys()[0]
-                            resp = resp + "<br><b>" + section.replace("_"," ").title() + "</b>" + (" > " if key == "$gte" else " < ") + str(mongo_query_filters[section][key])
+                            resp = resp + "<br><b>" + section.replace("_"," ").title() + "</b>" + (" > " if key == "$gte" else " < " if key == "$lte" else ": ") + str(mongo_query_filters[section][key])
+                            if section in ["ict_spent"]: resp += " million"
                         else:
                             resp = resp + "<br>" + str(mongo_query_filters[section]["$gte"]) + " < <b>" + section.replace("_"," ").title() + "</b> < " + str(mongo_query_filters[section]["$lte"])
         except Exception as e:
@@ -249,7 +268,7 @@ class HorizontalQueries():
 
     def getExistanceFlags(self, query):
         query = query.lower()
-        flags_dict = {"icp":False,"industry":False,"region":False}
+        flags_dict = {"icp":False,"industry":False,"region":False,"ict":False,"revenue":False}
 
         #checking existance of ICP
         icp_rx = regex.compile(r'(\b\L<products>\b)', products=self.icp_products)
@@ -268,6 +287,9 @@ class HorizontalQueries():
         region_rx = regex.compile(r'(\b\L<region>\b)', region=self.region)
         region_rx = region_rx.search(query)
         flags_dict["region"] = True if region_rx else False
+
+        flags_dict["ict"] = bool(regex.search(r'(\bict (?:spen[t,d])?\b)', query))
+        flags_dict["revenue"] = bool(regex.search(r'(\brevenue\b)', query))
         return flags_dict
 
 if __name__ == '__main__':

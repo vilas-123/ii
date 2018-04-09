@@ -113,7 +113,9 @@ $(document).ready(function(){
     // TODO: add error msg here
   }
   try {
-      socket = io.connect(host,{transports:['websocket']});
+    var serverUrl = "http://35.230.19.148:8054";
+      // socket = io.connect(host,{transports:['websocket']});
+      socket = io.connect(serverUrl,{transports:['websocket']});
   } catch (e) {
     // TODO: handle error;
   }

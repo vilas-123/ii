@@ -32,11 +32,12 @@ class HeatmapSfdcCrawler():
             sfdc = site_link.get('sfdc',{})
             sfdc_name = sfdc.get('sfdc_name','')
             sfdc_data = []
-            # sfdc_data= self.heatmap_mongo.companySfdcAccountDataByKey(sfdc_name = sfdc_name.title())
-            # sfdc_data = self.findLatest(sfdc_data)
-            # sfdc_deals_data= self.heatmap_mongo.companySfdcDealsDataByKey(sfdc_data["Id"])
-            print (json.dumps(sfdc_data,indent = 4))
-            data_dict.update({"data":sfdc_data,"crawler_type" : "heatmap","crawler_name" : "heatmap_sfdc"})
+            sfdc_data= self.heatmap_mongo.companySfdcAccountDataByKey(sfdc_name = sfdc_name.title())
+            sfdc_data = self.findLatest(sfdc_data)
+            sfdc_deals_data= self.heatmap_mongo.companySfdcDealsDataByKey(sfdc_data["Id"])
+            sfdc_deals_data.update(sfdc_data)
+            print (json.dumps(sfdc_deals_data,indent = 4))
+            data_dict.update({"data":[sfdc_deals_data],"crawler_type" : "heatmap","crawler_name" : "heatmap_sfdc"})
             self.gm_client.submit_job("tata_heatmap_accumulator", json.dumps(data_dict), background= True)
             print("SFDC Data sent to accumulator.............!!!")
         except Exception as e:

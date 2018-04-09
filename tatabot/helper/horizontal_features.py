@@ -241,10 +241,10 @@ class HorizontalQueries():
             has_ict = True if ict_rx else False
 
             # Check for revenue
-            revenue_rx = regex.search(r'(\brevenue\b)', query)
-            if revenue_rx:
-                geo_spans.append(('revenue_dist.Total Revenue', revenue_rx.span()))
-            has_revenue = True if revenue_rx else False
+            # revenue_rx = regex.search(r'(\brevenue\b)', query)
+            # if revenue_rx:
+            #     geo_spans.append(('revenue_dist.Total Revenue', revenue_rx.span()))
+            # has_revenue = True if revenue_rx else False
 
             geo_spans.sort(key=lambda x: x[1][0])
 

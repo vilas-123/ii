@@ -127,7 +127,21 @@ function createTopUserList(data, key, divId){
 
         noOfFiles(data ,"file_download", "no_of_files_downloaded");
 
-      }else {
+      }
+      // else if (key == "new_unique_users") {
+
+      //   noOfFiles(data ,"new_unique_users", "newUniqueusers");
+
+      // }else if (key == "active_users_percentage") {
+
+      //   noOfFiles(data ,"active_users_percentage", "active_percentage_users");
+
+      // }else if (key == "resolved_queried_companies") {
+
+      //   noOfFiles(data ,"resolved_queried_companies", "resolvedQueriedCompanies");
+
+      // }
+      else {
 
         var html = createList(data[key]);
           $('#'+ divId).html(html);
@@ -139,6 +153,7 @@ function createTopUserList(data, key, divId){
       setTimeout(function(){
         $("#" + divId).siblings(".loaderOverlay").hide();
         $("#" + divId).siblings(".errorOverlay").show();
+        $("#" + divId).parents('.board').siblings(".errorOverlay").show();
       } , 1000);
 
     }
@@ -156,6 +171,10 @@ function noOfFiles(data ,key, divId){
 
   if (checkObject(data)) {
 
+    setTimeout(function(){
+        $("#" + divId).parents('.board').siblings(".loaderOverlay").hide();
+    }, 1000);
+
     if(data[key]){
       var text = data[key].count ;
     $('#'+ divId).text(text);
@@ -165,6 +184,11 @@ function noOfFiles(data ,key, divId){
 
 
 } else {
+  setTimeout(function(){
+        $("#" + divId).parents('.board').siblings(".loaderOverlay").hide();
+        $("#" + divId).parents('.board').siblings(".errorOverlay").hide();
+      } , 1000);
+
   $('#'+ divId).text("--");
 }
 
@@ -282,7 +306,7 @@ $(document).ready(function(){
   socket.on("send_data_admin",function(data){
       if (checkObject(data)) {
 
-          //console.log("------------",data);
+          console.log("------------",data);
           for (var row in data) {
               createTopUserList(data , row , mapping[row]);
           }

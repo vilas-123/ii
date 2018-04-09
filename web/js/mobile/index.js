@@ -23,7 +23,6 @@ var c_id = "";
 var limit = 10;
 var timestamp = 0;
 var scroll_flag = false;
-var productionServer ="";
 var offset = 0;
 var productionServer = 1;
 $.ajax({

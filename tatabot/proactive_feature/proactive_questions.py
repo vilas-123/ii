@@ -65,7 +65,7 @@ class SuggestQuest(object):
                         if domain_name in ["people"]:
                             answer_text, _, catched_keywords2, domain_data[domain_name]["json_data"], attributes = self.domain_mapper[domain_name](domain_data[domain_name]["json_data"], redis_data_bot, variation, session_id,addition_needs)
 
-                        elif domain_name in ["geographic","recent_development"]:
+                        elif domain_name in ["geographic","recent_development","heatmap"]:
                             answer_text, attributes, catched_keywords2, domain_data[domain_name]["json_data"] = self.domain_mapper[domain_name](domain_json_data, variation, comp_data,addition_needs, proactive_flag = True)
 
                         else:

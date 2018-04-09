@@ -3,6 +3,8 @@ import re
 import traceback
 from nltk.corpus import stopwords
 from nltk.stem import RegexpStemmer,WordNetLemmatizer
+from common.platform_redis import PlatfromCacheDb
+from heatmap.heatmap_tab_sender import HeatmapSender
 from titlecase import titlecase
 import time
 from datetime import datetime
@@ -15,6 +17,8 @@ reload(sys)
 sys.setdefaultencoding('utf-8')
 from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
 
+cache_obj = PlatfromCacheDb()
+heatmap_obj = HeatmapSender()
 research_key_mapper = {
     "expansion": {"annualreport":"expansion_data"},
     "finance": {"moneycontrol":"financial_results_table","smc":"financial_results", "annualreport":"financial_results"},
@@ -1891,4 +1895,17 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
             #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b>"
             #             for subkey,val in data[key].items():
             #                 response += "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + subkey + ": " + str(val)
-    return response, attributes, catched_keywords
+    additional_tab_data = ["ict","recent_development"]
+    if not attributes["attributes_data"]["inner_keys"] and comp_data:
+        for tab_name in additional_tab_data:
+            platform_cache = cache_obj.getTabData(tab_name, comp_data[0].get("id",""))
+            if platform_cache:
+                if tab_name == "recent_development":
+                    data['current_intent'] = platform_cache.get('company_data',{}).get('intent_data',{}).get('intent_data_graph',{}).keys()
+                    cache_news_data = {"news":platform_cache.get('company_data',{}).get('data',{})}
+                    news_info = heatmap_obj.addNews([data],cache_news_data)
+                    if news_info and news_info[0].get('news'):
+                        data['news'] = news_info[0]['news']
+                else:
+                    data[tab_name] = deepcopy(platform_cache)
+    return response, attributes, catched_keywords, data

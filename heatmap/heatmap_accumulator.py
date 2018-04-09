@@ -2,6 +2,7 @@ import json
 import traceback
 import redis
 import gearman
+from copy import deepcopy
 
 class Accumulator(object):
     def __init__(self):
@@ -37,9 +38,19 @@ class Accumulator(object):
         if crawler_name == 'heatmap_sfdc':
             if not crawler_data or not crawler_data[0].get("Contacts",{}):
                 self.key_people_flag = True
+                if channel in ["SFB","sfb_online"]:
+                    self.bot_sources.append('key_people')
+                    data_to_send = deepcopy(instant)
+                    delete_keys = ['crawler_type','sfdc_flag','crawler_name','data']
+                    for key in delete_keys:
+                        if key in data_to_send:
+                            del data_to_send[key]
+                    data_to_send['classifier'] = "people"
+                    self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)
+                    print "calling key people worker"
 
         if channel in ["SFB","sfb_online"]:
-           if len(list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
+            if len(list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
                print "\n\n---------- ALL --------",unique_id
                instant["endmost"] = True
                self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)

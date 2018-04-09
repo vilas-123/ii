@@ -55,6 +55,7 @@ class HeatmapSender(object):
             data_dict = json.loads(gearman_data.data)
             company_name = ""
             data_changed = []
+            # import pdb; pdb.set_trace()
 
             channel = data_dict["channel"]
             unique_id = data_dict["unique_id"]
@@ -104,7 +105,7 @@ class HeatmapSender(object):
                 heatmap_json = self.addNews(heatmap_json, recent_data)
                 heatmap_json = self.checkGeneralKeys(heatmap_json, overview_data, geography_data)
 
-                if not "icp_products" in heatmap_json[0] or not heatmap_json[0]["icp_products"]:
+                if heatmap_json and not "icp_products" in heatmap_json[0] or not heatmap_json[0]["icp_products"]:
                     data_to_icp = {"heatmap_data": heatmap_json[0], "region_wise_spread": geography_data}
                     icp_product_list = self.gm_client.submit_job("get_icp_product_list", json.dumps(data_to_icp))
                     icp_product_list = json.loads(icp_product_list.result)
@@ -118,7 +119,7 @@ class HeatmapSender(object):
             update_flag = False
             bot_data_dict = {"timestamp": data_dict["timestamp"],
                 "socket_id": data_dict["socket_id"],
-                "query": data_dict["query"],
+                "query": data_dict.get("query",""),
                 "company_name": company_name,
                 "data": heatmap_json[0],
                 "company_id": company_id,
@@ -154,7 +155,7 @@ class HeatmapSender(object):
         hq = ""
         if not heatmap_json[0].get('hq_region',"") and overview_data:
             hq = overview_data['overview']['headquarter']
-            hq = hq.split(",")[:-1][0]
+            hq = hq.split(",")[-1:][0]
             heatmap_json[0]['hq_region'] = hq
         if not heatmap_json[0].get('industry',"") and overview_data:
             heatmap_json[0]['industry'] = overview_data['overview']['industry_type']
@@ -246,7 +247,7 @@ class HeatmapSender(object):
                 heatmap_json = [{"icp_products":icp_list, "shared_assets": shared_assets}]
         revenue_dist = heatmap_json[0].get("revenue_dist",{})
         for key, val in revenue_dist.items():
-            revenue_dist[key] = round(float(val), 7)
+            revenue_dist[key] = round(val, 7)
         heatmap_json[0]['revenue_dist'] = revenue_dist
         return heatmap_json
 
@@ -289,6 +290,12 @@ class HeatmapSender(object):
             records = []
             excel_path = ""
             if sfdc_data:
+                if sfdc_data[0] and excel_data:
+                    excel_data[0]["sfdc_analysis"] = sfdc_data[0].get("sfdc_analysis",{})
+                    excel_data[0]["sfdc_snapshot"] = sfdc_data[0].get("sfdc_snapshot",[])
+                else:
+                    excel_data = [{"sfdc_analysis":sfdc_data[0].get("sfdc_analysis",{}), "sfdc_snapshot":sfdc_data[0].get("sfdc_snapshot",[])}]
+
                 if sfdc_data[0].get("Contacts",{}):
                     records = sfdc_data[0].get("Contacts",{}).get("records",[])
                 if records:
@@ -315,11 +322,13 @@ class HeatmapSender(object):
                     #key_people_json["Type"] =  each["attributes"]["type"]
                     key_people_list.append(key_people_json)
             print key_people_list
-            if key_people_list:
+            if key_people_list and excel_data:
                 excel_path = self.generateExcel(key_people_list, company_id)
                 excel_data[0]["key_people"] = {"key_records":key_people_list[:5], "excel_path":excel_path}
-            elif not excel_data:
-                excel_data = [{"key_people":{"key_records":[], "excel_path":""}}]
+            elif not excel_data and key_people_list:
+                excel_data = [{"key_people":{"key_records":key_people_list, "excel_path":""}}]
+            elif not excel_data and not key_people_list:
+                excel_data = [{"key_people":{"key_records":[], "excel_path":excel_path}}]
             elif excel_data and not key_people_list:
                 excel_data[0]["key_people"] = {"key_records":[], "excel_path":excel_path}
 

@@ -14,7 +14,7 @@ body {
   font-family: 'Roboto', sans-serif!important;
     background-position: center;
     background-size: 300px;
-    font-weight: 500;
+    /*font-weight: 500;*/
     font-size: 15px;
 
 }
@@ -320,7 +320,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 
 .wrapper_graph {
-    height: 100%;
+    /*height: 100%;*/
     width: calc(100% - 120px);
     position: relative;
     float: left;
@@ -576,9 +576,9 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 /********************HEATMAP STYLE START****************************/
 .heatmap_company_info {margin-bottom: 10px;}
-.first_row_box {border: 1px solid #0074E1;  width: calc(50% - 5px); float:left; margin-bottom: 10px;}
-.first_row_box ul {list-style-type: none; padding: 0px; margin: 0px; display: block; display: flex; justify-content:space-around; align-items: center; height: 70px;}
-.first_row_box ul li {display: block; padding: 0px 10px;}
+.first_row_box {border: 1px solid #9BBEDE;  width: calc(50% - 5px); float:left; margin-bottom: 10px;}
+.first_row_box ul {list-style-type: none; padding: 0px; margin: 0px; display: block;  width: 100%;}
+.first_row_box ul li {display: block; padding: 5px 10px; width: 100%;}
 .first_row_box ul li span {display: block;width: 100%;}
 .first_row_box ul li span.title_val {font-size: 18px; font-weight: 500; color: #0074E1;}
 .first_row_box ul li span.heatMaptitle {font-size: 12px; text-transform: uppercase; color: #707477;}
@@ -590,7 +590,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .heatMapBox {border:1px solid #DBDEE7; padding: 15px; margin-bottom: 10px; position: relative; background: #fff; margin-top:0px;}
 .container_loader {
   background-color: #ffffff;
-  background-image: url("../images/heatLoader.gif");
+  background-image: url("../../images/bot/heatLoader.gif");
   /*background-size: 25px 25px;*/
   background-position:center center;
   background-repeat: no-repeat;
@@ -604,27 +604,29 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .dataNotFound {color: #ff8080; margin-top: 20px;}
 .highlighted {color: #ff9900;}
 .heatMapBox_last {margin-right:0px!important;}
-.title_heatMapBox {font-size: 16px; font-weight: 500; padding-bottom: 20px;}
+.title_heatMapBox {font-size: 18px; font-weight: 400; padding-bottom: 20px;}
 .heatLinksStyle {border:1px solid #ccc; padding: 2px 7px; background: #F6F6F6; border:1px solid #E1E1E1; color:#000; font-size: 13px; margin: 5px 0;
 display: inline-block; text-decoration: none; font-weight:400;}
 .heatLinksStyle:hover {background: #397DBC; color: #fff; text-decoration: none;}
 .heatLinksStyle:active {background: #2a5b89;}
 ol.orderedList {margin: 0px; padding: 0px;}
-ol.orderedList li{padding-bottom: 12px; margin-left: 18px; text-transform: capitalize;}
+ol.orderedList li{padding-bottom: 12px; margin: 0px 18px; text-transform: capitalize; width:43%; width: calc(50% - 40px); float: left; font-weight:400;}
+ol.orderedList li:nth-child(odd){border-right:1px solid #E1E1E1;}
 .plusAccordian {width: 20px; height: 20px; border-radius: 30px; text-align: center; color:#A5A5A5; border:1px solid #A5A5A5; float:right; display: flex; justify-content:center; font-weight:600; font-size: 14px; line-height: 19px; text-decoration: none;}
 .plusAccordian:hover {background: #397DBC; border-color:#397DBC; color: #fff; text-decoration: none;}
 .plusAccordian:active {background: #2a5b89; border-color:#2a5b89;}
-.sfdc_number {border:1px solid #A2C6E8; background: #EEF7FF; width: 100%; padding: 5px 10px; font-size: 16px; font-weight: 500; text-align: center; width: 65px; text-overflow: ellipsis;}
+.sfdc_number {border:1px solid #A2C6E8; background: #EEF7FF; width: 100%; padding: 5px 10px; font-size: 13px; font-weight: 400; text-align: center; width: 70px; text-overflow: ellipsis;}
 .SFDC_table {border:0px; margin-bottom: 0px;}
 .SFDC_table th {font-weight: 400; border:0px!important; padding: 3px!important; line-height: 14px!important;}
 .SFDC_table td {border:0px; border:0px!important; line-height: 16px!important; width:80px;}
 .SFDC_table tr {border:0px; border:0px!important;}
 .opportunities_div ul {list-style: none; margin: 0px; padding: 0px;}
-.opportunities_div ul li {display: block; float:left; padding: 10px 10px;}
+.opportunities_div ul li {display: block; float:left; padding: 10px 10px  10px 0px;}
 .opportunities_div ul li .opportunity_count {display: block; clear: both; width: 100%; font-size: 18px;}
 .opportunities_div ul li .opportunity_count_title {color:#0074E5; }
-#heat_byFunction h4 , #heat_bysegment h4 {margin: 0px;}
-.revenue {width: 100%; padding: 0 0 13px 0;}
+#heat_byFunction h4 , #heat_byChannel h4 {margin: 0px; font-weight: 400;}
+#heat_byFunction_svg, #heat_byChannel_svg {margin-top: -34px;}
+.revenue {width: 100%; padding: 0 0 13px 0; font-weight:400;}
 .revenue_name {float:left;}
 .revenue_value {float: right;}
 .revenue_bar_container {clear: both; width: 100%; background: #E7F3FF; height: 10px;}
@@ -639,7 +641,7 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 18px; text-transform: capit
 .news_short_description {float: left; /*width: calc(100% - 181px);*/ width: 100%; border-bottom: 1px dotted #ccc;}
 .news_short_description h5 {margin-bottom: 5px; font-size: 15px; margin-top:0px;}
 .news_date {font-size: 12px; padding: 5px 0; color:#8c8c8c;}
-.news_details {float:left;}
+.news_details {float:left; padding-bottom: 10px;}
 .keyPeple_heatMap_container {width: 100%; height: 355px; overflow: auto;}
 .people_heatMap {width: 100%; margin-bottom: 15px; clear:both;}
 .people_heatMap:last-child {margin-bottom: 0px;}
@@ -657,9 +659,16 @@ background: #E4F2FF;
 border: 1px solid #256FAC;
 width: 100%;
 padding: 10px;}
-.revenew_row { width: 100%; padding: 0px 10px;}
+.revenew_row { width: 100%; padding: 0px 10px 0 0;}
 .revenue_graph {width: 80%; float:left;}
-.MRC_value {width: 20%; float:left; padding-left: 5px; text-align: center; font-size: 14px; font-weight: 500;}
+.MRC_value {width: 20%; float:right; padding-left: 5px; text-align: center; font-size: 14px; font-weight: 500;}
+.heatmap_btn {display: block; padding: 5px 10px; border: 1px solid #4778BD; transition: all 0.2s;width: 150px;
+text-align: center; margin: 10px 10px 10px 0px; float:left; display: none; color:#000;}
+.heatmap_btn:hover {color: #fff; text-decoration: none; background: #4778BD;}
+.heatmap_btn:active {background: #224f77}
+.heatmap_btn.active {color: #fff; text-decoration: none; background: #4778BD;}
+.heatmap_tabs_content {display:none; width: 100%;}
+.smallIcon {margin-right: 5px;}
 
 /********************HEATMAP STYLE ENDS****************************/
 

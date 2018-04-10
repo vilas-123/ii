@@ -35,7 +35,7 @@ function viewPdf(url, file_name, type){
         pageNumPending = null,
         scale = 0.90,
         canvas = document.getElementById('the-canvas');
-        console.log(canvas);
+        // console.log(canvas);
         var ctx = canvas.getContext('2d');
         var renderTask;
         $('.pdf_loader').show();
@@ -157,7 +157,7 @@ function viewPdf(url, file_name, type){
     } catch (e) {
         $('.pdf_loader').hide();
         $('.pdf_errorMessage').show();
-        console.log("error in page rendring",e);
+        // console.log("error in page rendring",e);
         // TODO: add error msg here
     }
   }
@@ -209,42 +209,13 @@ function create_sharepoint_list(data){
 $(document).ready(function() {
 
 
-
-    //   $(document).on('click','.doc_iframe_open', function(){
-    //   var iframeLink = $(this).attr('data-link');
-    //   console.log("+++", iframeLink);
-    //   $('.iframe_wrapper').attr('src', iframeLink);
-    // })
-
-// var data = {
-//                "edinburgh" : [
-//                    "9-10 St Andrew Square, Edinburgh, EH2 2AF, Scotland, United Kingdom"
-//                ],
-//                "belfast" : [
-//                    "Cromac St, Belfast, Northern Ireland, United Kingdom"
-//                ],
-//                "manchester airport" : [
-//                    "Kingsley Hall 20 Bailey Ln, Manchester Airport, M90 4AN, England, United Kingdom"
-//                ],
-//                "greater london" : [
-//                    "30 Fenchurch St, Greater London, EC3M 3AD, England, United Kingdom"
-//                ],
-//                "tyne and wear" : [
-//                    "15A Cobalt Business Park 1 Quick Silver Way, Tyne and Wear, NE27 0QQ, England, United Kingdom"
-//                ]
-//            }
-//     renderAddrList(data);
-
-
-
-
   $(document).on("click", ".countryTd", function(){
     var comp_id = getCurrentCompany();
     var countryCode = $(this).attr('data-attr');
     var socket_id = socket.id;
     var dataToSend = {'country_code':countryCode, 'company_id': comp_id, 'sId': socket_id};
 
-    console.log('99999999', dataToSend);
+    // console.log('99999999', dataToSend);
     socket.emit('send_addrs_list', dataToSend);
   });
 
@@ -282,7 +253,7 @@ $(document).on("click", ".iframe_open", function(){
       var comp_name = $('#search_bar').attr('data-com_name');
 
       if(comp_name && comp_name !== ''){
-        console.log("arati" , comp_name);
+        // console.log("arati" , comp_name);
         $(this).find('.dataLoading').show();
         $('.dataLoading #company_name').text('"'+comp_name+ '"');
       }
@@ -342,11 +313,11 @@ $(document).on("click", ".iframe_open", function(){
       $(document).on('click', '#deselect_Company', function(e){
       e.preventDefault();
 
-      console.log('deselect');
+      // console.log('deselect');
 
       var comp_id = $('#search_bar').attr('data-com_id');
       var resolved_company_name = $('.company').attr('data-attr');
-      console.log("resolved+++++",comp_id);
+      // console.log("resolved+++++",comp_id);
       var date = new Date();
       var timestamp = date.toString("dd MMM yyyy hh:mm:ss");
       date = new Date(timestamp);
@@ -364,12 +335,12 @@ $(document).on("click", ".iframe_open", function(){
 
       //overall feedback
       $('#Overall_feedback_submit').on('click',function(){
-        console.log("hdssgfsdgf shdfgsdhfg ");
+        // console.log("hdssgfsdgf shdfgsdhfg ");
         $('#overallfeedback_form').find(':submit').click();
       });
 
       $('#overallfeedback_form').on('submit',function(e){
-        console.log("overallfeedback_formSubmited");
+        // console.log("overallfeedback_formSubmited");
         e.preventDefault();
         var overallFeedback_val="";
         overallFeedback_val = $('#overall_feedback_text').val();
@@ -383,7 +354,7 @@ $(document).on("click", ".iframe_open", function(){
                       $('.alert-success2').hide();
                       $('#overall_feedbackModal').modal('toggle');
                     }, 1500);
-                    console.log("++++____",data);
+                    // console.log("++++____",data);
                 }
       });
 
@@ -481,28 +452,7 @@ $(document).on("click", ".iframe_open", function(){
 
     });
 
-    //tabs checkbox values collected in array
-
-    // var selectedTabList = [];
-
-
-    // $("input[name=tabList]").change(function(){{
-
-    //   if($(this).prop('checked')==true){
-    //     selectedTabList.push($(this).val());
-
-    //   }else if($(this).prop('checked')!==true){
-
-    //     var indx = selectedTabList.indexOf($(this).val());
-    //     selectedTabList.splice(indx, 1)
-
-    //   }
-
-    //   console.log(selectedTabList);
-
-    // }});
-
-    // console.log("+++", selectedTabList);
+    
 
     function selectTabList(){
       var selectedTabList = [];
@@ -607,7 +557,7 @@ $(document).on('click','.tabfeedback_btn',function(e){
 
 /************* for feedback like dislike of sharepoint*/
 $(document).on('click','.like-btn1 a',function(e){
-  console.log("like clicked")
+  // console.log("like clicked")
         e.preventDefault();
         resetAttributes();
         $('#feedback_text').val('');
@@ -667,10 +617,10 @@ $(document).on('click','.like-btn1 a',function(e){
         var fdbk_type = $('.modal-title').attr('modal-type');
         $('#feedback_text').val("");
 
-        console.log("fdbk_type", fdbk_type);
+        // console.log("fdbk_type", fdbk_type);
 
         if (fdbk_type == "sharepoint_feedback") {
-            console.log('123');
+            // console.log('123');
             sharePointFeedback(feedback_val);
 
         }
@@ -708,7 +658,7 @@ $(document).on('click','.like-btn1 a',function(e){
             if (checkObject(data)) {
                 if (feedback_val) {
                     socket.emit('get_tab_feedback',data);
-                    console.log("++++fedbackData1", data);
+                    // console.log("++++fedbackData1", data);
                     $('.alert-success').fadeIn("slow");
                 }
 
@@ -741,7 +691,7 @@ $(document).on('click','.like-btn1 a',function(e){
 
 
                       if(sec_con == 'recent_development'){
-                        console.log("inside recent development");
+                        // console.log("inside recent development");
                         var newData = {};
                         newData["downvote"]= 0;
                         newData["id"]=key;
@@ -810,7 +760,7 @@ $(document).on('click','.like-btn1 a',function(e){
                             data["remote_ip"] = remote_ip;
                             data["timestamp"] = tm_stamp;
                             socket.emit('get_feedback_new',data);
-                            console.log("++++feedbackData", data);
+                            // console.log("++++feedbackData", data);
                             $('.alert-success').fadeIn("slow");
                             $(this).prop("disabled",true);
                             setTimeout(function(){
@@ -1604,70 +1554,10 @@ function createICTtable(data)
 
 
 
-// function createRecentDevelopmentTable(data){
-
-//     var html_div = '';
-//     var keys = Object.keys(data)
-//     keys.sort().reverse()
-
-//     //console.log("in recent",data);
-
-//     for(var ind in keys){
-//         var rowspan = 0;
-//         var year = keys[ind]
-
-//    var cnt = 0;
-
-//         if(data[year] instanceof Object){
-
-//             //if(data[row].subSegment.length > 0) {
-//             if (year == "intent_data_graph") {
-//               if (checkObject(data[year])) {
-//                     convertDataForIntentChart(data[year]);
-//               }
-
-//             } else {
-//               rowspan = data[year].length;
-
-//               html_div += '<tr>';
-//               html_div += '<td class="v-align grey-bg" rowspan="'+rowspan+'">'+heading_processor(year)+'</td>';
-//               rowspan += 1;
-//               for ( var i = 0 ; i < data[year].length; i++){
-//               //for ( var i =  data[year].length -1 ; i >= 0; i--){
-//                   if(cnt > 0){
-//                       html_div += '<tr>';
-//                   }
-//                   var str = '';
-//                   if(data[year][i].indexOf("Source") !== -1){
-
-//                       var link = data[year][i].split(/Source\s?:\s?/);
-
-//                       //if(link[1].indexOf("kable") !== -1){
-//                            //str = link[0]+'&nbsp;Source:[kable]';
-//                       //} else {
-//                            str = link[0]+'<br>Source: <a href="'+link[1]+'" target="_blank">'+link[1]+'</a>';
-//                       //}
-
-//                   } else{
-//                       str = data[year][i];
-//                   }
-//                   var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
-//                   html_div += '<td class="v-align " >'+str+str1+'</td>';
-//                   html_div += "</tr>";
-//                   cnt = cnt +1;
-//               }
-//             }
-
-//         }
-//     }
-//     //console.log(html_div);
-//     $('#development_table').html(html_div);
-
-// }
 
 
 function createRecentDevelopmentTable(data){
-  console.log('recent_data', data);
+  // console.log('recent_data', data);
 var html = '';
 if (checkObject(data.intent_data)) {
   if (checkObject(data.intent_data.intent_data)) {
@@ -1720,13 +1610,13 @@ if (checkObject(data.intent_data)) {
                     }
                     if(data['data'][year][i].link){
                       // str1 = data['data'][year][i].link;
-                      var link = data['data'][year][i].link.split(/Source\s?:\s?/);
-                      // var link = data['data'][year][i].link;
+                      // var link = data['data'][year][i].link.split(/Source\s?:\s?/);
+                       var link = data['data'][year][i].link;
                       
-                      // if (!link.match(/^[a-zA-Z]+:\/\//))
-                      //   {
-                      //       link = 'http://' + link;
-                      //   }
+                      if (!link.match(/^[a-zA-Z]+:\/\//))
+                        {
+                            link = 'http://' + link;
+                        }
                       
                       str0 = '<br>Source: <a href="'+link+'" target="_blank">'+link+'</a>';
                     }
@@ -1751,42 +1641,6 @@ if (checkObject(data.intent_data)) {
     $('#development_table').html(html);
 
 }
-
-
-// function createRecentDevelopmentTable(data){
-//   console.log('recent_data', data);
-//   var html = '';
-//   if(checkObject(data)){
-//     for(var row in data){
-//       if(row == 'intent_data'){
-//         if(data[row].intent_data_graph){
-//           convertDataForIntentChart(data[row].intent_data_graph);
-//         }
-//       }else if(row == 'data'){
-//         var rowspan = 0;
-//         console.log('data[row]', data[row]);
-
-//         for(var key in data[row]){
-//           rowspan = data[row][key].length;
-//           console.log('rowspan', rowspan);
-//           if(rowspan == 1){
-//             html += '<tr><td rowspan="'+rowspan+'">'+key+'</td><td>'++'</td></tr>';
-//           }else{}
-
-//         }
-
-
-//       }
-//     }
-
-//   }
-
-
-//     $('#development_table').html(html);
-
-// }
-
-
 
 
 function createFinancialData(yearly, type, currency, format)
@@ -1889,7 +1743,7 @@ function createICTchart(type, data, title)
     // if(type == 'heat_bysegment' || type == 'heat_byFunction'){
     //    createSvg(type, '200px', act_width);
     // } else {
-        createSvg(type, '300px', act_width);
+        createSvg(type, '300px', act_width+"px");
     // }
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
@@ -2197,7 +2051,7 @@ tree = d3.layout.tree().size([height, newWidth]);
 
         .attr("y", function(d) {
           return d.children  || d._children ? 55 : 55;
-        console.log(d.children)
+        // console.log(d.children)
         })
         .attr("dy", function(d){
             return d.children  || d._children ? 0 : 0;
@@ -2656,7 +2510,7 @@ d3.json("js/world-110m2.json", function(error, topology) {
        .attr("r", 7)
        .style("fill", "rgba(124,181,236,0.5)")
        .style("stroke" , "#7cb5ec");
-       console.log("+++",data)
+       // console.log("+++",data)
 
 
 
@@ -2716,20 +2570,7 @@ function createDownloadLink(link){
     var checkboxContainer = $(".tabs_checkbox");
     selected_tab_list = [];
     btn.show();
-    //checkboxContainer.show();
-    //setTimeout(function(){
-    //      checkboxContainer.css('visibility' , 'visible');
-    //
-    //for(var row in map_dct_tab){
-    //
-    //    var sec_name = map_dct_tab_sec[row];
-    //    var class_sec = ".class_" + sec_name;
-    //    console.log(class_sec,"---------",$(class_sec).siblings().css('visibility'));
-    //    if ($(class_sec).siblings().css('visibility') === 'hidden') {
-    //
-    //    }
-    //}
-    // },2000);
+    
 
     if (link.flag && link.flag == 'selected') {
       var source = window.location.href;

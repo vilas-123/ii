@@ -53,7 +53,7 @@ class RectDevKableCrawler():
                 year = int(news['Year'])
                 news['date'] = datetime.date(year, month, day)
                 if from_date < news['date'] < to_date:
-                    news['date'] = news['date'].strftime('%Y-%m-%d')
+                    news['date'] = news['date'].strftime('%d/%m/%Y')
                     news.pop('Year')
                     news.update({"heading":news['Description'], "link" :source_link,"snippet":""})
                     data.append(news)

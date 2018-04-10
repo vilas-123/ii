@@ -314,6 +314,21 @@ function sendCallToPlatform(query_obj){
 
 }
 
+
+//used for send call to heatmap worker
+function sendCallToHeatmap(query_obj){
+  var dataToSend = JSON.stringify(query_obj);
+
+  var job = gearman_client.submitJob('heatmap_sfdc', dataToSend, background = true);
+  console.log("gearman job submitted");
+
+ job.on("error", function(error){
+         console.log(error.message);
+      });
+
+}
+
+
 //used for send call to sync access token
 function sendCallSyncAccessToken(accessToken, refreshToken, email, err){
 
@@ -826,7 +841,7 @@ app.get('/mobile', ensureAuthenticated , function(req,res){
         req.session.user_id = 2;
           req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       }
- 
+
 
       if (req.session.username  && req.session.type) {
           // console.log(ureAuthenticatedsession",req.session);
@@ -1439,45 +1454,45 @@ socket.on("connected", function(data) {
   socket.on("search_comment", function(data){
 
   });
-
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';
 
       var date = new Date();
       var input_timestamp = date.getTime();
-       if(!data.query){
-        var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip};
-        if (data.resolved_company) { // to save selected company in mongo after selected from list
-            query_obj['resolved_company_name'] = data.resolved_company;
-          }
-          if (data.company_suggestions && data.comp_id) {
-            query_obj['company_suggestions'] = true;
-              query_obj['company_id'] = data.comp_id;
-              // used for sending resolve company name after not this company
-              query_obj['resolved_company_name'] = data.resolved_company_name;
-          }
+      if (socket.request.session.user_id) {
+             if(!data.query){
+              var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, user_id:socket.request.session.user_id};
+              if (data.resolved_company) { // to save selected company in mongo after selected from list
+                  query_obj['resolved_company_name'] = data.resolved_company;
+                }
+                if (data.company_suggestions && data.comp_id) {
+                  query_obj['company_suggestions'] = true;
+                    query_obj['company_id'] = data.comp_id;
+                    // used for sending resolve company name after not this company
+                    query_obj['resolved_company_name'] = data.resolved_company_name;
+                }
 
-          sendCallToPlatform(query_obj);
-        }  else {
-            common.getQueryIdForPlatform(data.query, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
-            console.log("errr",err);
-            var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
-            // console.log("innnnn conditions",query_obj);
-                 if (data.resolved_company) { // to save selected company in mongo after selected from list
-            query_obj['resolved_company_name'] = data.resolved_company;
-          }
-          if (data.company_suggestions && data.comp_id) {
-            query_obj['company_suggestions'] = true;
-              query_obj['company_id'] = data.comp_id;
-              // used for sending resolve company name after not this company
-              query_obj['resolved_company_name'] = data.resolved_company_name;
-          }
-          //console.log("query_obj", query_obj)
-          sendCallToPlatform(query_obj);
-           });
-        }
-
+                sendCallToPlatform(query_obj);
+              }  else {
+                  common.getQueryIdForPlatform(data.query, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
+                  console.log("errr",err);
+                  var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid, user_id:socket.request.session.user_id};
+                  // console.log("innnnn conditions",query_obj);
+                       if (data.resolved_company) { // to save selected company in mongo after selected from list
+                  query_obj['resolved_company_name'] = data.resolved_company;
+                }
+                if (data.company_suggestions && data.comp_id) {
+                  query_obj['company_suggestions'] = true;
+                    query_obj['company_id'] = data.comp_id;
+                    // used for sending resolve company name after not this company
+                    query_obj['resolved_company_name'] = data.resolved_company_name;
+                }
+                //console.log("query_obj", query_obj)
+                sendCallToPlatform(query_obj);
+                 });
+              }
+           }
   });
 
   //get profile Event
@@ -1511,8 +1526,9 @@ socket.on("connected", function(data) {
       // console.log("data on company = ",data);
       var dataToSend = '';
       var date = new Date();
-      var input_timestamp = date.getTime();
-      var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui", "remote_ip":data.remote_ip, "_id":data._id,"timestamp":input_timestamp,"url_id":data.url_id};
+      if(socket.request.session.user_id){
+         var input_timestamp = date.getTime();
+      var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui", "remote_ip":data.remote_ip, "_id":data._id,"timestamp":input_timestamp,"url_id":data.url_id, "user_id":socket.request.session.user_id};
        dataToSend = JSON.stringify(query_obj);
 
        var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
@@ -1520,6 +1536,8 @@ socket.on("connected", function(data) {
               console.log(error.message);
            });
 
+      }
+     
   });
 
   //get get_feedback Event
@@ -2930,7 +2948,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                    user_list.push(data.user_list[i].emailid);
                  }
                   var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, id:data.id};
-                   getStore.newsletterDb.updateNewsletter(param, function(err, data){
+                   getStore.newsletterDb.updateNewsletter(param, function(err, udata){
                       if (err) {
                           console.log("error in set Newsletter", err);
                           io.to(socket.id).emit("status_msg", {"type": "update", "status": false});
@@ -2955,6 +2973,16 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
 
  });
 
+socket.on('main_category_change', function(data){
+
+  console.log("called here", data);
+   if (data.selected_val && data.ID) {
+   data['socket_id'] = socket.id;
+
+    sendCallToHeatmap(data);
+   }
+
+ });
 
 });
 });

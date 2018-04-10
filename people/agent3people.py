@@ -177,7 +177,7 @@ class KeyPeopleAgent3(object):
                 print "getting data.."
                 # self.agent3_obj.updateAllPeople(session) #updateMongoCollection for all the employees available on Agent3
                 if stripped_comp_name:
-                    match_output = self.agent3_obj.getMatchedId(stripped_comp_name, session) #funtion to match company and return agent3Id
+                    match_output = self.agent3_obj.getMatchedId(company_name,stripped_comp_name, session) #funtion to match company and return agent3Id
                     agent3_comp_id = match_output.get("matched_id","")
                     agent3_comp_name = match_output["agent3_comp_name"]
                     if agent3_comp_name and agent3_comp_id:

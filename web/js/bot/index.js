@@ -61,7 +61,7 @@ if (headers.split("\n").length > 4) {
 
     remote_ip = headers.split("\n")[4].replace("access-control-allow-origin: ", "").trim().split(":");
     remote_ip = remote_ip[remote_ip.length -1];
-    console.log(remote_ip)
+    // console.log(remote_ip)
 }
 
 var inverter = 1;
@@ -70,7 +70,7 @@ var start = 0;
 try{
     window.speechRecognizer = new webkitSpeechRecognition();
 }catch(err){
-        console.log(err);
+        // console.log(err);
 }
 
 
@@ -140,6 +140,7 @@ function clearHtml() {
     $('.sharedAssets').hide();
     $('#sharedAssets').html('');
     $('.SFDC_Snapshot').hide();
+    $('#SFDC_table').html('');
     $('#sharedAssets_products').html('');
     localStorage.removeItem('sharedObject');
     localStorage.removeItem('selected_sfdc');
@@ -154,6 +155,21 @@ function clearHtml() {
     $('#rtm').text('');
     $('#globalFootprint').text('');
     $('#clientSiteStats').text('');
+    $('.news_box').hide();
+    $('.currentaIntent').hide();
+    $('.keyPeople_heatmap').hide();
+    $('#currentaIntent').text('');
+    $('.news_list ').text('');
+    $('.keyPeple_heatMap_container').text('');
+    $('.heatmap_btn').hide();
+    $('.heatmap_tabs_content').hide();
+    $('#heat_byFunction').html('');
+    $('#heat_byChannel').html('');
+    $('.heat_byFunction').hide();
+    $('.heat_byChannel').hide();
+    $('.SFDC_Analysis').hide();
+    $('#filter_01').html('');
+    $('#filter_02').html('');
 
 
     //added for research tab
@@ -170,7 +186,7 @@ function clearHtml() {
 
   function setSource(tab_data){
     if (tab_data && tab_data.source_link){
-        console.log("tab_data", tab_data);
+        // console.log("tab_data", tab_data);
         var source_links = "Source Link(s): ";
         for (var link_index in tab_data.source_link){
 
@@ -209,7 +225,7 @@ function clearHtml() {
 
 function changeStats(stats) {
     var status = stats.status;
-    console.log("going ot change status")
+    // console.log("going ot change status")
     if (status == true) {
         $(".communications_status").attr("src","images/bot/status.png");
 
@@ -317,7 +333,7 @@ function botFeedback(feedback_val){
 
       // console.log("data", data)
       socket.emit('bot_feedback_data_from_ui',data);
-      console.log("emitted data", data);
+      // console.log("emitted data", data);
       $('.alert-success').fadeIn("slow");
       $(this).prop("disabled",true);
       setTimeout(function(){
@@ -363,7 +379,7 @@ function sharePointFeedback(feedback_val){
     var pptx = $('#feedback_text').attr('data_file');
     var company_name = $('#feedback_text').attr('data-company');
     var company_id = $('#feedback_text').attr('data-companyid');
-    console.log("---------------",feedback_text)
+    // console.log("---------------",feedback_text)
     if (choice && QId && query && hyper_link && pptx){
       var data = {  "user_id":"",
                     "query_id": QId,
@@ -379,7 +395,7 @@ function sharePointFeedback(feedback_val){
                     "company_name" : company_name,
                     "company_id" : company_id}
 
-      console.log("share ------", data);
+      // console.log("share ------", data);
       socket.emit('get_sharepoint_feedbak_bot',data);
 
       $('.alert-success').fadeIn("slow");
@@ -419,17 +435,21 @@ socket.on('disconnect', function(msg) { //disconnect event
     stats = {status: false};
     changeStats(stats);
 });
+socket.on('get_heatmap_filterdata', function(data) { //disconnect event
+    var temp_data = {data:data}; 
+    createSFDC_analysis(temp_data, '#SFDC_analysis');
+});
 
 
 socket.on('download_selected_ppt_bot', function(data) { //disconnect event
-  console.log("In event");
-  console.log("data.linkOutSide", data);
+  // console.log("In event");
+  // console.log("data.linkOutSide", data);
 
     if(data && data.link) {
-      console.log("data.link", data.link);
+      // console.log("data.link", data.link);
 
 
-        console.log("ppt downloaded");
+        // console.log("ppt downloaded");
         var popup = window.open(data.link, '_blank');
         setTimeout(function(){ popup.close()},1000);
         $('#pdfIcon').hide();
@@ -438,7 +458,7 @@ socket.on('download_selected_ppt_bot', function(data) { //disconnect event
 
 
    }else {
-        console.log("empty link");
+        // console.log("empty link");
         $('#ppt_error').show();
          setTimeout(function(){
            $('#ppt_error').hide();
@@ -462,7 +482,7 @@ function getParameterByName(name, url) {
 
 
 function removeName(sid, context_name) {
-    console.log("socket id removal  happens: ", sid,context_name);
+    // console.log("socket id removal  happens: ", sid,context_name);
     socket.emit('remove_context_name', sid, context_name);
 }
 
@@ -584,7 +604,7 @@ function viewPdf(url, file_name, type){
         pageNumPending = null,
         scale = 0.90,
         canvas = document.getElementById('the-canvas');
-        console.log(canvas);
+        // console.log(canvas);
         var ctx = canvas.getContext('2d');
       	var renderTask;
       	$('.pdf_loader').show();
@@ -706,7 +726,7 @@ function viewPdf(url, file_name, type){
     } catch (e) {
         $('.pdf_loader').hide();
         $('.pdf_errorMessage').show();
-        console.log("error in page rendring",e);
+        // console.log("error in page rendring",e);
         // TODO: add error msg here
     }
   }
@@ -832,7 +852,7 @@ $(document).ready(function () {
             $('.circleMic').hide();
             $('.circleMic').removeClass('zoomIn');
             startConverting(start = 0);
-            console.log("stopped recognition");
+            // console.log("stopped recognition");
 
         }else{
             inverter = 0;
@@ -840,7 +860,7 @@ $(document).ready(function () {
             // $("#mic_on").show();
             $('.circleMic').show();
             $('.circleMic').addClass('zoomIn');
-            console.log("mic on");
+            // console.log("mic on");
             //startConverting(start = 1);
             startConverting1(start = 1);
         }
@@ -938,11 +958,11 @@ $(document).ready(function () {
     }
 
   } catch (e) {
-      console.log("error in parse ppt",e);
+      // console.log("error in parse ppt",e);
   }
   if (checkObject(ppt_data)) {
     // TODO: add to menu
-    console.log("data of ppt",ppt_data);
+    // console.log("data of ppt",ppt_data);
     create_PDF_cart(ppt_data);
     localStorage.setItem("ppt_data",JSON.stringify(ppt_data));
 
@@ -987,7 +1007,7 @@ $(document).ready(function () {
 
 
   function scrollBottom(old_offset) {
-        console.log("scroll to bottom",old_offset);
+        // console.log("scroll to bottom",old_offset);
         if ($("#content").find(".me").length) {
           var pos = $("#content").find('.me').last().offset().top - $("#content").find('.me').last().parent().offset().top + $("#content").find('.me').last().parent().scrollTop();
           jQuery($content).animate({
@@ -998,7 +1018,7 @@ $(document).ready(function () {
 
       }
   socket.on('initial_msg', function(initial_msg){
-      console.log("\n initial_msg = ", initial_msg);
+      // console.log("\n initial_msg = ", initial_msg);
 
       messenger.recieve(initial_msg.response_text);
 
@@ -1009,7 +1029,7 @@ $(document).ready(function () {
 
   // get history
   socket.on('send_chat_log', function(data){
-    console.log("chat logs",data);
+    // console.log("chat logs",data);
     if (checkObject(data) && checkObject(data.user_chat)) {
         createChats(data.user_chat);
     }
@@ -1022,7 +1042,7 @@ $(document).ready(function () {
   });
 
   function buildSent(message) {
-    console.log('sending: ', message.text);
+    // console.log('sending: ', message.text);
     var old_offset = $("#content").prop('scrollHeight');
     $content.append(buildHTML.me(message.text));
     safeText(message.text, getCurrentTime());
@@ -1041,11 +1061,11 @@ $(document).ready(function () {
   var HiddenDivHeight = 0;
   function buildRecieved(message) {
     $(".typing").remove();
-    console.log('recieving: ', message.text.length);
+    // console.log('recieving: ', message.text.length);
 
     $('.hiddenDiv').append(message.text);
     HiddenDivHeight = $('.hiddenDiv').height();
-    console.log('hiddenHeight' , HiddenDivHeight);
+    // console.log('hiddenHeight' , HiddenDivHeight);
 
     var msgHtml = ''
     if(HiddenDivHeight > 200) {
@@ -1123,7 +1143,7 @@ $(document).ready(function () {
 
       $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
       $input.focus();
-      console.log("\n Communication status is offline!!!");
+      // console.log("\n Communication status is offline!!!");
       //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
     }
   }
@@ -1170,7 +1190,7 @@ $(document).ready(function () {
 
 
   function sendChatVoice(chat_text) {
-        console.log("send-chat");
+        // console.log("send-chat");
         var text = chat_text;
         if (stats.status === true) {
 
@@ -1192,98 +1212,20 @@ $(document).ready(function () {
             //$("#msgbox").append(typingHtml);
           }
         } else {
-          console.log("\n Communication status is offline!!!");
+          // console.log("\n Communication status is offline!!!");
           //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
         }
     }
 
 
 
-    //var micCircle = 0;
-     //for voice conversion to text
-  //   function startConverting () {
-  //       if('webkitSpeechRecognition' in window){
-  //           var speechRecognizer = new webkitSpeechRecognition();
-  //           //speechRecognizer.continuous = true;
-  //           speechRecognizer.continuous = false;
-  //           speechRecognizer.interimResults = true;
-  //           speechRecognizer.lang = 'en-IN';
-  //           speechRecognizer.start();
-
-  //           //mic animation start
-  //             $('.circleMic').show();
-  //             $('.circleMic').addClass('zoomIn');
-
-
-  //           var finalTranscripts = '';
-
-  //           speechRecognizer.onresult = function(event){
-  //               var interimTranscripts = '';
-  //               if (typeof (event.results) == 'undefined') {
-	 //            speechRecognizer.onend = null;
-	 //            speechRecognizer.stop();
-	 //            //upgrade();
-
-  //             //mic animation ends
-  //               $('.circleMic').hide();
-  //               $('.circleMic').removeClass('zoomIn');
-	 //            return;
-
-
-
-	 //        }
-  //               for(var i = event.resultIndex; i < event.results.length; i++){
-  //                   var transcript = event.results[i][0].transcript;
-  //                   transcript.replace("\n", "<br>");
-  //                   if(event.results[i].isFinal){
-  //                       finalTranscripts += transcript;
-  //                   }else{
-  //                       interimTranscripts += transcript;
-  //                   }
-  //               }
-  //               //r.innerHTML = finalTranscripts + '<span style="color:#999">' + interimTranscripts + '</span>';
-  //               console.log("====="+finalTranscripts);
-  //               //document.getElementById("input_text").value = finalTranscripts;
-  //               if(finalTranscripts.length !== 0){
-  //               sendChatVoice(finalTranscripts);
-  //               console.log(finalTranscripts);
-  //               finalTranscripts = '';
-  //               }
-  //           };
-  //           speechRecognizer.onspeechend = function() {
-  //               console.log('Speech has stopped being detected');
-  //               //mic animation ends
-  //               $('.circleMic').hide();
-  //               $('.circleMic').removeClass('zoomIn');
-
-  //           };
-  //           speechRecognizer.onerror = function (event) {
-  //               console.log("error: ",event.error);
-  //               speechRecognizer.stop();
-  //               $('.circleMic').hide();
-  //               $('.circleMic').removeClass('zoomIn');
-  //           };
-
-	 //    speechRecognizer.onend = function (event) {
-		// speechRecognizer.start();
-	 //    };
-
-
-  //       }else{
-  //           //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
-  //           console.log("Your browser is not supported. If google chrome, please upgrade!");
-  //       }
-
-  //   }
-
-
   function startConverting (start) {
         start = start ? start : 0;
         window.speechRecognizer.continuous = true;
         window.speechRecognizer.interimResults = true;
-        console.log("previous message >>>>>>>>>>>");
+        // console.log("previous message >>>>>>>>>>>");
         window.speechRecognizer.lang = 'hi';
-        console.log("starting speech");
+        // console.log("starting speech");
         if('webkitSpeechRecognition' in window && start === 1){
             var finalTranscripts = '';
 
@@ -1298,10 +1240,10 @@ $(document).ready(function () {
                         interimTranscripts += transcript;
                     }
                 }
-                console.log("====="+finalTranscripts);
+                // console.log("====="+finalTranscripts);
                 if(finalTranscripts.length !== 0){
                     sendChatVoice(finalTranscripts);
-                    console.log(finalTranscripts);
+                    // console.log(finalTranscripts);
                     finalTranscripts = '';
                 }
             };
@@ -1313,7 +1255,7 @@ $(document).ready(function () {
                 $('.circleMic').hide();
                 $('.circleMic').removeClass('zoomIn');
                 inverter = 1;
-                console.log('Speech has stopped being detected');
+                // console.log('Speech has stopped being detected');
 
             };
             window.speechRecognizer.onerror = function (event) {
@@ -1325,14 +1267,14 @@ $(document).ready(function () {
                 $('.circleMic').removeClass('zoomIn');
                 inverter = 1;
 
-                console.log("error: ",event.error);
+                // console.log("error: ",event.error);
             };
             window.speechRecognizer.start();
 
         }else{
             window.speechRecognizer.stop();
             //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
-            console.log("Either you have stopped recognition or Your browser is not supported. If google chrome, please upgrade!");
+            // console.log("Either you have stopped recognition or Your browser is not supported. If google chrome, please upgrade!");
         }
     }
 
@@ -1340,9 +1282,9 @@ $(document).ready(function () {
         //window.speechRecognizer.continuous = true;
         start = start ? start : 0;
         window.speechRecognizer.interimResults = true;
-        console.log("previous message >>>>>>>>>>>");
+        // console.log("previous message >>>>>>>>>>>");
         window.speechRecognizer.lang = 'en-IN';
-        console.log("starting speech");
+        // console.log("starting speech");
         if('webkitSpeechRecognition' in window && start === 1){
             var finalTranscripts = '';
 
@@ -1357,10 +1299,10 @@ $(document).ready(function () {
                         interimTranscripts += transcript;
                     }
                 }
-                console.log("=====from english"+finalTranscripts);
+                // console.log("=====from english"+finalTranscripts);
                 if(finalTranscripts.length !== 0){
                     sendChatVoice(finalTranscripts);
-                    console.log(finalTranscripts);
+                    // console.log(finalTranscripts);
                     finalTranscripts = '';
                 }
             };
@@ -1371,7 +1313,7 @@ $(document).ready(function () {
                 $('.circleMic').hide();
                 $('.circleMic').removeClass('zoomIn');
                 inverter = 1;
-                console.log('Speech has stopped being detected');
+                // console.log('Speech has stopped being detected');
 
             };
             window.speechRecognizer.onerror = function (event) {
@@ -1382,14 +1324,14 @@ $(document).ready(function () {
                 $('.circleMic').hide();
                 $('.circleMic').removeClass('zoomIn');
                 inverter = 1;
-                console.log("error: ",event.error);
+                // console.log("error: ",event.error);
             };
             window.speechRecognizer.start();
 
         }else{
             window.speechRecognizer.stop();
             //r.innerHTML = 'Your browser is not supported. If google chrome, please upgrade!';
-            console.log("Either you have stopped recognition or Your browser is not supported. If google chrome, please upgrade!");
+            // console.log("Either you have stopped recognition or Your browser is not supported. If google chrome, please upgrade!");
         }
     }
 
@@ -1446,7 +1388,7 @@ $(document).ready(function () {
 
 //to display help content on right hand side when user type help
     if (data.help_flag) {
-      console.log("+++++++++ key true");
+      // console.log("+++++++++ key true");
       $('.right_sec').show();
       $('#helping_content').show();
     }
@@ -1475,11 +1417,11 @@ $(document).ready(function () {
         $(".logo_middle").addClass("logoTop")
         //if (logo_path){ $(".right-logo-section").append("<img src='"+logo_path+"' style='width:70px;height:70px;'></img>")     }
 
-        console.log("inside graph");
+        // console.log("inside graph");
         var outer_keys = data.attributes.attributes_data.outer_keys;
         var inner_keys = data.attributes.attributes_data.inner_keys;
         var tab_data = data.data_json;
-        console.log(typeof(outer_keys), typeof(inner_keys))
+        // console.log(typeof(outer_keys), typeof(inner_keys))
         if ((inner_keys == undefined || inner_keys.length ==0) && (outer_keys == undefined || outer_keys.length == 0 )) {
             $(".logo_middle").removeClass("logoTop");
         }
@@ -1496,7 +1438,7 @@ $(document).ready(function () {
 
 
   socket.on('contexts_name_to_ui', function(data){
-    console.log("contex start");
+    // console.log("contex start");
     var redis_obj;
     var sid;
     if (data && data.redis_data && data.session_id) {
@@ -1517,9 +1459,9 @@ $(document).ready(function () {
     var product_comp_name = redis_obj.product_comp_name;
     logo_path = redis_obj.logo_path;
 
-    console.log("\n company_name = ", show_person_name);
-    console.log("\n person_name_val = ", person_name);
-    console.log("\n logoPath = ", logo_path);
+    // console.log("\n company_name = ", show_person_name);
+    // console.log("\n person_name_val = ", person_name);
+    // console.log("\n logoPath = ", logo_path);
 
     if (!company_name){
         $(".logo_middle1").html("");
@@ -1530,7 +1472,7 @@ $(document).ready(function () {
 
         $("#comp_btn_out").remove();
         if (company_name) {
-            console.log("comp context: ", logo_path);
+            // console.log("comp context: ", logo_path);
             $(".logo_middle1").html("");
             $(".logo_left").html("");
 
@@ -1582,7 +1524,7 @@ $(document).ready(function () {
 
     }
 
-    console.log("\n contexts_name_to_ui part over ");
+    // console.log("\n contexts_name_to_ui part over ");
     }
 
   });
@@ -1658,7 +1600,7 @@ $(document).ready(function () {
         var selection_type = $(this).attr('selection-type');
         var value = $(this).attr('data-value');
 
-        console.log(comp_data, comp_name,selection_type);
+        // console.log(comp_data, comp_name,selection_type);
         var header_text = "";
         var date = new Date();
         var timestamp = date.toString("dd MMM yyyy hh:mm:ss");

@@ -215,8 +215,9 @@ class GeographicSender(object):
 
             if "ppt_flag" in data_dict:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
-        self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
-        print 'data sent to heatmap'
+        if acmlr_endmost_call:
+            self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
+            print 'data sent to heatmap'
         return json.dumps({})
 
     def getCrawledTimestamp(self, geo_dict, crawled_timestamp_dict):

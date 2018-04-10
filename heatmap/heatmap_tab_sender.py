@@ -36,6 +36,7 @@ class HeatmapSender(object):
         self.gm_worker.register_task(str(self.worker_names["heatmap_sender"]), self.heatmapSender )
         self.porter_stemmer = PorterStemmer()
         self.telegram_alarm = TelegramAlarm()
+        self.heatmap_dict = {}
         self.priority = ['product launches / infrastructure updates', 'geographic and infrastructure expansion', 'mergers and acquisitions / partnerships','financial highlights / strategic initiatives / investments', 'key executives update', 'news of the week', 'awards & recognition',  'organizational updates', 'other news']
         # self.icp_products_links = {"ETHERNET", "INTERNET", "GSIP", "MSS", "HOSTING", "UCAAS", "SD WAN", "MOVE", "MMX", "GVPN"}
 
@@ -45,6 +46,7 @@ class HeatmapSender(object):
 
     def heatmapSender(self, gearman_job, gearman_data):
         try:
+            # import pdb; pdb.set_trace()
             overview_data = {}
             recent_data = {}
             key_people_data = []
@@ -53,108 +55,125 @@ class HeatmapSender(object):
             sfdc_data = []
             print "\n inside heatmapSender : "
             data_dict = json.loads(gearman_data.data)
-            company_name = ""
-            data_changed = []
+            if not "sfdc_flag" in data_dict:
+                company_name = ""
+                data_changed = []
+                channel = data_dict["channel"]
+                unique_id = data_dict["unique_id"]
+                crawler_data = data_dict[unique_id]["data"]
+                if "heatmap_excel" in crawler_data:
+                    excel_data = crawler_data.get("heatmap_excel",[])
+                if "heatmap_sfdc" in crawler_data:
+                    sfdc_data = crawler_data.get("heatmap_sfdc",[])
+                if 'recent_development' in crawler_data:
+                    recent_data = crawler_data.get('recent_development',{})
+                if 'overview' in crawler_data:
+                    overview_data = crawler_data.get('overview',{})
+                if 'key_people' in crawler_data:
+                    key_people_data = crawler_data.get('key_people', [])
+                if 'geographic' in crawler_data:
+                    geography_data = crawler_data.get('geographic', {})
 
-            channel = data_dict["channel"]
-            unique_id = data_dict["unique_id"]
-            crawler_data = data_dict[unique_id]["data"]
-            if "heatmap_excel" in crawler_data:
-                excel_data = crawler_data.get("heatmap_excel",[])
-            if "heatmap_sfdc" in crawler_data:
-                sfdc_data = crawler_data.get("heatmap_sfdc",[])
-            if 'recent_development' in crawler_data:
-                recent_data = crawler_data.get('recent_development',{})
-            if 'overview' in crawler_data:
-                overview_data = crawler_data.get('overview',{})
-            if 'key_people' in crawler_data:
-                key_people_data = crawler_data.get('key_people', [])
-            if 'geographic' in crawler_data:
-                geography_data = crawler_data.get('geographic', {})
+                acmlr_endmost_call = data_dict.get("endmost", True)
+                data = data_dict[unique_id].get("data", [])
+                # excel_data = data.get("excel_data",[])
+                bot_data_dict = {}
+                company_data = data_dict.get("company_data", {})
+                crawled_timestamp_dict = {}
+                socket_id = data_dict["socket_id"]
 
-            acmlr_endmost_call = data_dict.get("endmost", True)
-            data = data_dict[unique_id].get("data", [])
-            # excel_data = data.get("excel_data",[])
-            bot_data_dict = {}
-            company_data = data_dict.get("company_data", {})
-            crawled_timestamp_dict = {}
-            socket_id = data_dict["socket_id"]
+                if company_data:
+                    company_name = company_data[0].get("company_name", "")
+                    company_id = company_data[0].get("id", "")
+                try:
+                    data_to_send = {
+                            "tab_name":"heatmap",
+                            "product_name" : "",
+                            "customer_name" : "",
+                            "uId" : data_dict["socket_id"],
+                            "selection_type":"",
+                            "timestamp" : data_dict["timestamp"],
+                            "query" : company_name,
+                            "diary":{'ngrams':self.grams(company_name), 'specific':[], 'product_name': '', 'industry_name': '', 'customer_name': ''}
+                        }
+                    print "sending job to product_customer"
+                    cust_ref_link = self.gm_client.submit_job(str(self.worker_names["product_customer"]), json.dumps(data_to_send))
+                    cust_ref_data = json.loads(cust_ref_link.result)["data"]
+                    print "received response from product_customer"
 
-            if company_data:
-                company_name = company_data[0].get("company_name", "")
-                company_id = company_data[0].get("id", "")
-            try:
-                data_to_send = {
-                        "tab_name":"heatmap",
-                        "product_name" : "",
-                        "customer_name" : "",
-                        "uId" : data_dict["socket_id"],
-                        "selection_type":"",
-                        "timestamp" : data_dict["timestamp"],
-                        "query" : company_name,
-                        "diary":{'ngrams':self.grams(company_name), 'specific':[], 'product_name': '', 'industry_name': '', 'customer_name': ''}
-                    }
-                print "sending job to product_customer"
-                cust_ref_link = self.gm_client.submit_job(str(self.worker_names["product_customer"]), json.dumps(data_to_send))
-                cust_ref_data = json.loads(cust_ref_link.result)["data"]
-                print "received response from product_customer"
+                    crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
+                    heatmap_json = self.addKeyPeople(excel_data, sfdc_data,key_people_data, company_id)
+                    heatmap_json = self.addNews(heatmap_json, recent_data)
+                    heatmap_json = self.checkGeneralKeys(heatmap_json, overview_data, geography_data)
 
-                crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
-                heatmap_json = self.addKeyPeople(excel_data, sfdc_data,key_people_data, company_id)
-                heatmap_json = self.addNews(heatmap_json, recent_data)
-                heatmap_json = self.checkGeneralKeys(heatmap_json, overview_data, geography_data)
+                    if heatmap_json and not "icp_products" in heatmap_json[0] or not heatmap_json[0]["icp_products"]:
+                        data_to_icp = {"heatmap_data": heatmap_json[0], "region_wise_spread": geography_data}
+                        icp_product_list = self.gm_client.submit_job("get_icp_product_list", json.dumps(data_to_icp))
+                        icp_product_list = json.loads(icp_product_list.result)
+                        heatmap_json[0]["icp_products"] = icp_product_list
+                    heatmap_json = self.changeStructure(heatmap_json, cust_ref_data,  recent_data)
 
-                if not "icp_products" in heatmap_json[0] or not heatmap_json[0]["icp_products"]:
-                    data_to_icp = {"heatmap_data": heatmap_json[0], "region_wise_spread": geography_data}
-                    icp_product_list = self.gm_client.submit_job("get_icp_product_list", json.dumps(data_to_icp))
-                    icp_product_list = json.loads(icp_product_list.result)
-                    heatmap_json[0]["icp_products"] = icp_product_list
-                heatmap_json = self.changeStructure(heatmap_json, cust_ref_data,  recent_data)
+                except Exception as e:
+                    print traceback.format_exc()
+                    print "Exception in heatmap", e
+                    self.telegramAlert(e)
+                update_flag = False
+                bot_data_dict = {"timestamp": data_dict["timestamp"],
+                    "socket_id": data_dict["socket_id"],
+                    "query": data_dict.get("query",""),
+                    "company_name": company_name,
+                    "data": heatmap_json[0],
+                    "company_id": company_id,
+                    "tab_name": "heatmap",
+                    "replica_data":heatmap_json[0],
+                    "channel" : data_dict.get("channel",""),
+                    "query_details": data_dict.get("query_details",{})}
+                print bot_data_dict
+                if data_dict["channel"] in ["SFB","sfb_online"]:
+                    self.cache_obj.storeTabData("heatmap", company_id, heatmap_json[0], heatmap_json[0], crawled_timestamp_dict)
+                    if "ppt_flag" in data_dict:
+                        socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                        print "emmited to bot"
 
-            except Exception as e:
-                print traceback.format_exc()
-                print "Exception in heatmap", e
-                self.telegramAlert(e)
-            update_flag = False
-            bot_data_dict = {"timestamp": data_dict["timestamp"],
-                "socket_id": data_dict["socket_id"],
-                "query": data_dict["query"],
-                "company_name": company_name,
-                "data": heatmap_json[0],
-                "company_id": company_id,
-                "tab_name": "heatmap",
-                "replica_data":heatmap_json[0],
-                "channel" : data_dict.get("channel",""),
-                "query_details": data_dict.get("query_details",{})}
-            print bot_data_dict
-            #
-            # if data_changed:
-            #     update_flag = any(data_changed)
-            #
-            # if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
-            #     data_changed = [ True ]
+                elif channel not in ["SFB","sfb_online"]:
+                    # import pdb; pdb.set_trace()
+                    if data_dict.get("endmost", False):
+                        data = bot_data_dict.get('data', {})
+                        self.heatmap_dict.update(data)
+                        bot_data_dict["data"] = self.heatmap_dict
+                        socketIO.emit('tata_heatmap', bot_data_dict)
+                        self.heatmap_dict = {}
 
-            if data_dict["channel"] in ["SFB","sfb_online"]:
-                self.cache_obj.storeTabData("heatmap", company_id, heatmap_json[0], heatmap_json[0], crawled_timestamp_dict)
-                if "ppt_flag" in data_dict:
-                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                    print "emmited to bot"
+                    else:
+                        data = bot_data_dict.get('data', {})
+                        self.heatmap_dict.update(data)
+                        bot_data_dict["data"] = {k:v for k,v in self.heatmap_dict.items() if v}
+                        socketIO.emit('tata_heatmap', bot_data_dict)
+                    # self.gm_client.submit_job('main_category_change',json.dumps({"selected_val":"Closed Lost"}))
 
-            elif channel not in ["SFB","sfb_online"]:
-                socketIO.emit('tata_heatmap', bot_data_dict)
+            elif "sfdc_flag" in data_dict and data_dict["sfdc_flag"]:
+                bot_data_dict = {
+                    "socket_id": data_dict["socket_id"],
+                    "data": data_dict.get("data",{}),
+                    "company_id": data_dict.get("company_id",""),
+                    # "company_id": company_id,
+                    "tab_name": "heatmap"}
+                if data_dict.get("channel","") not in ["SFB", "sfb_online"]:
+                    socketIO.emit('tata_heatmap', bot_data_dict)
+                else:
+                    socketIO.emit('send_heatmap_filterdata', bot_data_dict)
 
         except Exception as e:
             print "\n Error in heatmap main : ", traceback.format_exc()
             self.telegramAlert(e)
-        # print "Response send\n\n",bot_data_dict,"*"*50,"\n\n"
+            # print "Response send\n\n",bot_data_dict,"*"*50,"\n\n"
         return json.dumps({})
 
     def checkGeneralKeys(self, heatmap_json, overview_data, geography_data):
-        print "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@"
         hq = ""
         if not heatmap_json[0].get('hq_region',"") and overview_data:
             hq = overview_data['overview']['headquarter']
-            hq = hq.split(",")[:-1][0]
+            hq = hq.split(",")[-1:][0]
             heatmap_json[0]['hq_region'] = hq
         if not heatmap_json[0].get('industry',"") and overview_data:
             heatmap_json[0]['industry'] = overview_data['overview']['industry_type']
@@ -171,7 +190,6 @@ class HeatmapSender(object):
                 heatmap_json[0]['client_sites'] = client_sites
             if not heatmap_json[0].get('global_footprint',0):
                 heatmap_json[0]['global_footprint'] = global_count
-
         return heatmap_json
 
     def grams(self,query):
@@ -288,7 +306,13 @@ class HeatmapSender(object):
             key_people_list = []
             records = []
             excel_path = ""
-            if sfdc_data:
+            if sfdc_data and sfdc_data[0]:
+                if excel_data:
+                    excel_data[0]["sfdc_analysis"] = sfdc_data[0].get("sfdc_analysis",{})
+                    excel_data[0]["sfdc_snapshot"] = sfdc_data[0].get("sfdc_snapshot",[])
+                else:
+                    excel_data = [{"sfdc_analysis":sfdc_data[0].get("sfdc_analysis",{}), "sfdc_snapshot":sfdc_data[0].get("sfdc_snapshot",[])}]
+
                 if sfdc_data[0].get("Contacts",{}):
                     records = sfdc_data[0].get("Contacts",{}).get("records",[])
                 if records:
@@ -314,12 +338,14 @@ class HeatmapSender(object):
                     key_people_json["Url"] =  each["LinkedInUrl"]
                     #key_people_json["Type"] =  each["attributes"]["type"]
                     key_people_list.append(key_people_json)
-            print key_people_list
-            if key_people_list:
+            if key_people_list and excel_data:
                 excel_path = self.generateExcel(key_people_list, company_id)
                 excel_data[0]["key_people"] = {"key_records":key_people_list[:5], "excel_path":excel_path}
-            elif not excel_data:
-                excel_data = [{"key_people":{"key_records":[], "excel_path":""}}]
+            elif not excel_data and key_people_list:
+                excel_path = self.generateExcel(key_people_list, company_id)
+                excel_data = [{"key_people":{"key_records":key_people_list[:5], "excel_path":excel_path}}]
+            elif not excel_data and not key_people_list:
+                excel_data = [{"key_people":{"key_records":[], "excel_path":excel_path}}]
             elif excel_data and not key_people_list:
                 excel_data[0]["key_people"] = {"key_records":[], "excel_path":excel_path}
 

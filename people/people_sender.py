@@ -391,19 +391,7 @@ class PeopleSender(object):
 					tedd["Id"] = each.get("id","")
 					final_data.append(tedd)
 
-		data_for_heatmap = {"data":final_data,"unique_id":unique_id,"crawler_name":"key_people","channel":channel, "company_data":[{"company_name":data_to_node['people_data']['company_name']}]}
-		return data_for_heatmap
-
-
-	def heatMapCall(self,data_for_heatmap):
-		try:
-			if data_for_heatmap:
-                                print "data to heatmap",data_for_heatmap
-				print "\n Call to HeatMap Accumulator...\n"
-				self.gm_client.submit_job("tata_heatmap_accumulator",json.dumps(data_for_heatmap), background= True)
-		except Exception:
-			print "Error in HeatMapCall \n",traceback.format_exc()
-
+		return final_data
 
 	def createSourceWiseData(self, db_data):
 		output = {}
@@ -601,7 +589,6 @@ class PeopleSender(object):
 						"company_id" : company_id,
 						"source_link" : source_link
 									},
-                                        "socket_id":socket_id,
 					"sId" : socket_id}
 
 				data_for_ppt = {
@@ -672,8 +659,18 @@ class PeopleSender(object):
 				socketIO.emit('platform_tab_data_bot', bot_data_dict)
 				print "emitting to bot"
 
-		data_for_heatmap = self.heatMapData(data_to_node,unique_id, channel)
-		self.heatMapCall(data_for_heatmap)
+		if acmlr_endmost_call:
+			final_data = self.heatMapData(data_to_node,unique_id, channel)
+			data_for_heatmap = deepcopy(data_dict)
+			data_for_heatmap['data'] = final_data
+			data_for_heatmap['company_data'] = data_dict["company_dict"]
+			data_for_heatmap['tab_label'] = "key_people"
+			data_for_heatmap['crawler_name'] = "key_people"
+			data_for_heatmap['query'] = data_dict.get("worker_data",{}).get("query","")
+			to_delete_keys = [data_dict.get('unique_id',''),'call_from','total_calls','db_data_source','worker_data','company_dict','from_db']
+			for rm_key in to_delete_keys:
+				if rm_key in data_for_heatmap: del data_for_heatmap[rm_key]
+			self.gm_client.submit_job("tata_heatmap_accumulator",json.dumps(data_for_heatmap), background= True)
 		return json.dumps({})
 
 	def createDataForUI(self, dept_people, data_to_node):

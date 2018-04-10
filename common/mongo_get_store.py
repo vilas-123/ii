@@ -488,21 +488,58 @@ class MongoGetStore(object):
         if s_rslts: rslts = s_rslts[0]
         return rslts
 
-    def storeNewsletterPanel(self, mongo_data):
+    def storeNewsletterPanel(self,mongo_data):
         source_collection = self.source_db["tata_newsletter_panel"]
-        search_by = {"newsletter_id": mongo_data["newsletter_id"]}
         try:
-            source_collection.update(search_by, mongo_data, upsert = True)
-            print mongo_data["newsletter_id"], ":==>> data inserted in mongo!"
-        except:
-            print "\t\t Exception in storeNewsletterPanel: ", traceback.format_exc()
+            resp = list(source_collection.aggregate([
+                        {"$match" : { "newsletter_id" : mongo_data["newsletter_id"]}},
+                        { "$project": { "news_exists": 
+                                        {"$setIntersection": [{ "$map": {
+                                            "input": "$company_news",
+                                            "as": "cnews",
+                                            "in":  "$$cnews.news_id"
+                                        }} ,map(lambda d: d["news_id"],mongo_data["company_news"])]}, "_id":0, "sent_news": 1}
+
+                        }]))
+        
+            if resp :
+                print "before crawled_news : ", len(mongo_data["company_news"])
+                mongo_data["sent_news"] = resp[0]["sent_news"]
+                if resp[0]["news_exists"] : mongo_data["company_news"] = filter(lambda d: d["news_id"] not in resp[0]["news_exists"], mongo_data["company_news"])
+                print "after crawled_news : ", len(mongo_data["company_news"])
+                source_collection.update(
+                    {"newsletter_id" : mongo_data["newsletter_id"]},
+                    {
+                      '$pull': {
+                        'company_news': {
+                            'company_id': {
+                                '$nin': mongo_data["newsletter_companys"]}}
+                        }
+                    },
+                    True
+                )
+            source_collection.update(
+                {"newsletter_id" : mongo_data["newsletter_id"]},
+                {'$pushAll': {
+                        "company_news": mongo_data["company_news"]
+                    },
+                  '$set': {
+                        "selected_news":  [],
+                        "recipient_id" : mongo_data["recipient_id"],
+                        "sent_news" : mongo_data["sent_news"]
+                    }
+                },
+                True
+            )
+            print "STORED NEWSLETTER FOR :", mongo_data["newsletter_id"]
+        except Exception:
+            print "\t\t Exception in storeNewsletterPanel : ", traceback.format_exc()
+
 
     def getNewsletterPanel(self,search_by):
         source_collection = self.source_db["tata_newsletter_panel"]
         mongo_data = {"recipient_id":[],"company_news":[]}
-
         if "operation" in search_by and search_by["operation"] in ["preview_newsletter"]:
-
             try:
                 resp = list(source_collection.aggregate([
                             {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
@@ -518,7 +555,6 @@ class MongoGetStore(object):
 
             except Exception:
                 print "\t\t Exception in getNewsletterPanel part 1: ", traceback.format_exc()
-
 
         elif "category" in search_by and search_by["category"]:
             try:

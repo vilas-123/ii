@@ -48,7 +48,7 @@ table td.centiments, table th.centiments {text-align: center; align-items: cente
 .user_Wrp .list-group {box-shadow: none; margin-bottom: 0px;}
 .grayBox .list-group-item , .user_Wrp .list-group-item{border:0px;}
 .badge {border-radius: 3px; background: #dce3eb; width: 50px; text-align: center; color: #08314a; font-weight: 400; padding: 3px 0;}
-.displaBox {border-radius: 3px; border-bottom: 4px solid #b73f7c; background: #fff; padding: 20px;}
+.displaBox {border-radius: 3px; border-bottom: 4px solid #b73f7c; background: #fff; padding: 20px; position: relative;}
 .bordHeading {font-size: 15px; font-weight: 700; display: block;}
 .bord {min-height: 130px;}
 .download_no_box {background: url(../../images/admin/icon/dowload.png) left center no-repeat; border-bottom: 1px solid #98c2f3;}
@@ -115,7 +115,7 @@ a.profileName {margin-top: 0px; display: inline-block; margin-left: 40px;}
 .OppUserTxt .userPhotoChat {margin-right: 20px; float: left;}
 .userTxt .textBox {float: right;}
 .OppUserTxt .textBox {float: left;}
-.triangle {width: 16px; height: 17px; position: absolute;top: -2px; }
+.triangle {width: 16px; height: 17px; position: absolute;top: -3px; }
 .trngLeft {right: auto; left: -12px;}
 .trngRight {right: auto; right: -15px;}
 .btn {background: #fff;}
@@ -150,9 +150,10 @@ button {outline: 0px!important;}
   }
   .loaderOverlay {position: absolute; width: 100%; height: 100%;
     background: #fff url(../../images/45.gif) center center no-repeat; z-index: 999; opacity: 0.5;}
-    .bigscreenLoader {width: calc(100% - 20px)!important;}
+  .bigscreenLoader {width: calc(100% - 20px)!important;}
   .errorOverlay {position: absolute; width: 100%; margin-top: 45%; text-align: center; color: #E1434D; display: none; z-index: 9; height: 100%;}
-
+  .displaBox .errorOverlay ,.displaBox .loaderOverlay  {margin: -20px;}
+.subTitle {color: gray; font-size: 13px;}
 /*************nice scrollbar style*********/
 
 #scrollbox3 {

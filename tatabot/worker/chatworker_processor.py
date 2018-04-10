@@ -3,29 +3,21 @@ import re
 import json
 import pickle
 import redis
-import copy
 import traceback
 import time
 import random
-import threading
-import pickle
-import traceback
 # import codecs
 from copy import deepcopy
-from unidecode import unidecode
 from pymongo import MongoClient
 from gearman import GearmanClient, GearmanWorker
 from tatabot.helper.log_reg_clf_multilab import LogisticClassifier
 from tatabot.helper.get_feature import callProfileFinderActive
 from tatabot.helper.get_feature import personQueries
 from tatabot.helper.contact_lists_reader import write_contacts
-from tatabot.helper.horizontal_features import horizontal, checkHorizontalQuery
+from tatabot.helper.horizontal_features import HorizontalQueries
 from tatabot.helper.horizontal_excel import write_horizontal_results
 from tatabot.get_proxy import GetProxyClass
-from nltk import word_tokenize, pos_tag, ngrams
-from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
-import itertools
 from tatabot.worker.company_logo_crawler import LogoCrawler
 from tatabot.helper.spell_corrector import SpellCorrector
 from common.platform_redis import PlatfromCacheDb
@@ -57,9 +49,14 @@ class TataChatProcessor(object):
             self.designation_keys = json.load(fr2)
         with open('tatabot/extractor/company_abbreviations.json') as fr:
             self.company_abbreviations = json.load(fr)
-        # with codecs.open('geographic/country_city.json', "r",encoding='utf-8', errors='ignore') as fr3:
-        #     all_city_dict = json.load(fr3)
-        #     self.all_cities = map(lambda x: x.strip().lower(), list(itertools.chain.from_iterable(all_city_dict.values())))
+        if self.config["mongo_security_flag"]:
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_obj = MongoClient()
+        self.heatmap_excel_collection = mongo_obj["tata_company_data"]["tata_heatmap_excel_collection"]
+        self.company_ppt_collection = mongo_obj["tata_company_data"]["ppt_company_list"]
+        self.person_ppt_collection = mongo_obj["tata_company_data"]["person_ppt"]
+        self.people_collection = mongo_obj["tata_comm"]["tata_people_profile"]
         self.lemmatizer = WordNetLemmatizer()
         self.debug = 0
         self.default_company_obj = SetDefaultCompany()
@@ -71,6 +68,7 @@ class TataChatProcessor(object):
         self.proxy_dict = GetProxyClass().getProxy()
         self.common_scripts = CommonScripts()
         self.geographic_sender_obj = GeographicSender()
+        self.horizontal_obj = HorizontalQueries()
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj_comp_list = redis.StrictRedis(host='localhost', port=6379, db=9)
@@ -173,7 +171,7 @@ class TataChatProcessor(object):
                         person_name = redis_data["person_name"]
 
             if not json_data["selection_type"] == "proactive_question":
-                if checkHorizontalQuery(user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
+                if self.checkHorizontalQuery(user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
                     response = self.getHorizontalResults(user_query, response)
 
                 if company_name and self.checkCompanyContactQuery(company_name, user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
@@ -414,7 +412,6 @@ class TataChatProcessor(object):
                         "query" : user_query,
                         "ppt_flag": True,
                         "query_details": redis_data["query_details"]
-
                     }
         if self.checkWho(user_query):
             response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
@@ -448,7 +445,7 @@ class TataChatProcessor(object):
         response_text = ""
         comp_data = redis_data["company_dict"]
         company_id = ""
-        addition_needs = {"channel" : data_to_send["channel"]}
+        addition_needs = {"channel" : data_to_send["channel"],"user_id":data_to_send['query_details'].get('user_id',0)}
         redis_data["classifier_label"] = classifier_label
         if comp_data: company_id = comp_data[0]["id"]
         platform_cache = self.cache_obj.getTabData(classifier_label, company_id)
@@ -473,7 +470,7 @@ class TataChatProcessor(object):
             #     Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
             #     if Count_data:
             #         redis_data["query_details"]["data_json"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(redis_data["query_details"]["data_json"]), Count_data)
-            if classifier_label in ["geographic","recent_development"]:
+            if classifier_label in ["geographic","recent_development","heatmap"]:
                 response_text, redis_data["query_details"]["attributes"], catched_keywords,redis_data["query_details"]["data_json"] = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
             else:
                 response_text, redis_data["query_details"]["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
@@ -678,14 +675,7 @@ class TataChatProcessor(object):
     def pptExistenceVerifier(self, company_id):
         found_ppt = False
         ppt_name = ""
-        if self.config["mongo_security_flag"]:
-            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        else:
-            mongo_obj = MongoClient()
-        # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        db = mongo_obj[str(self.config["ppt_names_mongodb"])]["ppt_company_list"]
-        mongo_doc = db.find_one({"company_id":company_id})
-        mongo_obj.close()
+        mongo_doc = self.company_ppt_collection.find_one({"company_id":company_id})
         mod_company_id = company_id.replace("/","@FORWARD@")
         if mongo_doc:
             ppt_path = "web/docs/All/"+mod_company_id
@@ -703,15 +693,8 @@ class TataChatProcessor(object):
         flag = False
         ppt_link = ""
         try:
-            if self.config["mongo_security_flag"]:
-                mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            else:
-                mongo_obj = MongoClient()
-            # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
             name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
-            return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
-            mongo_obj.close()
+            return_value = self.person_ppt_collection.find_one(dict(name = name, company_id = company_id))
             if return_value and "link" in return_value and os.path.exists(return_value["link"]):
                 flag = True
                 ppt_link = return_value["link"]
@@ -769,7 +752,7 @@ class TataChatProcessor(object):
     def handlePersonTypeQuery(self, data_to_send, redis_data, user_query, session_id):
         response_text = self.no_response
         company_id = ""
-        addition_needs = {"channel":data_to_send["channel"]}
+        addition_needs = {"channel":data_to_send["channel"],"user_id":data_to_send['query_details'].get('user_id',0)}
         if "company_dict" in redis_data and redis_data["company_dict"]:
             company_id = redis_data["company_dict"][0]["id"]
 
@@ -829,28 +812,35 @@ class TataChatProcessor(object):
         except Exception, e:
             print "Exception in update_company_dashboard:\n", traceback.format_exc()
 
-    # def checkHorizontalQuery(self,query):
-    #     flag = False
-    #     re_patterns = [
-    #         "(companies|accounts?).+?(?:having|whom|with|which|who).+",
-    #         "(companies|accounts?) ?(?:operating|working)? ?(?:in|from)"
-    #     ]
-    #     for pattern in re_patterns:
-    #         if re.search(pattern,query):
-    #             flag = True
-    #             break
-    #     return flag
+    def checkHorizontalQuery(self,query):
+        flag = False
+        re_patterns = [
+                "(companies|accounts?).+?(?:having|whom|with|which|who).+",
+                "(companies|accounts?) ?(?:operating|working)? ?(?:in|from)"
+            ]
+        existance_dict = self.horizontal_obj.getExistanceFlags(query)
+        if existance_dict.values().count(True) > 1:
+            flag = True
+        if not flag:
+            flag = any(map(lambda pattern:re.search(pattern,query,flags=re.I), re_patterns))
+        return flag
 
     def getHorizontalResults(self, query, response):
         response_text = ""
-        mongo_results = horizontal(query)
-        if mongo_results:
-            excel_name = write_horizontal_results(mongo_results)
-            if excel_name:
-                excel_path = "docs/horizontal_results/" + excel_name
-                header = "These are the results for your requirement"
-                excel_resp = "<div class='document_msg'><span class='docName' data_file=" + excel_path + ">" + str(excel_name) + '</span><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
-                response_text = header + "<br>" + excel_resp
+        results = []
+        mongo_query, resp = self.horizontal_obj.getMongoQuery(query)
+        if mongo_query:
+            response_text = "This is what I extracted from your query:" + resp
+            results = self.heatmap_excel_collection.find(mongo_query)
+            if results.count():
+                excel_name = write_horizontal_results(results)
+                if excel_name:
+                    excel_path = "docs/horizontal_results/" + excel_name
+                    header = "<br><br>These are the results for your requirement"
+                    excel_resp = "<div class='document_msg'><span class='docName' data_file=" + excel_path + ">" + str(excel_name) + '</span><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
+                    response_text += header + "<br><b>No. of companies found: </b>" + str(results.count()) + "<br>" + excel_resp
+            else:
+                response_text += "<br><br>We don't find any results matching your criteria"
         response["response_text"] = response_text
         return response
 
@@ -883,16 +873,10 @@ class TataChatProcessor(object):
                 }
             }
         try:
-            if self.config["mongo_security_flag"]:
-                mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            else:
-                mongo_obj = MongoClient()
-            # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            people_db = mongo_obj["tata_comm"]
-            people_collection = people_db["tata_people_profile"]
+
             check_keys = ["email", "mobile","phone","fax","address"]
             valid_profiles = []
-            res_profiles = people_collection.find({"company":{'$regex':r"^"+company_name+r"$", "$options":'i'}})
+            res_profiles = self.people_collection.find({"company":{'$regex':r"^"+company_name+r"$", "$options":'i'}})
             for each in res_profiles:
                 contact_field = each["info"]["contact"]
                 if "address_dict" in contact_field:
@@ -929,7 +913,6 @@ class TataChatProcessor(object):
                     excel_resp = "<div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">" + str(excel_link) + '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
 
                 response_text = header + "<br>" + contacts_resp + excel_resp
-            del mongo_obj
         except Exception as e:
             print "Error in getContacts:\n", traceback.format_exc()
             self.telegramAlert(e)

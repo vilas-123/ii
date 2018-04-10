@@ -19,98 +19,6 @@ function heading_processor(key){
    }
 
 
-// function createKeyPeople_new(data){
-//     console.log("++++keyPeoplDate" , data);
-//     $('.right_sec').show();
-//     $('.keyPeople_new').show();
-//     var html = '';
-//     var parentIndex = 0;
-//     var childIndex = 0;
-//     if(checkObject(data)){
-//       console.log("In Keypeople");
-      
-//       for(var row in data){
-//         childIndex = 0;
-//         console.log("data", data);
-//         parentIndex += 1;
-//         console.log("index", parentIndex);
-//         html += '<h4>'+row+'</h4>';
-//         html += '<div class="panel-group" id="'+parentIndex+'">';
-//         console.log("datarow:", data[row],"dataChildren:", data[row].children);
-//         if(data[row].children && data[row].children.length > 0){
-//           console.log("In data children++++++");
-//           var data2 = data[row].children;
-
-//           for(var row2 in data2){
-//             console.log(data2[row2]);
-//             childIndex += 1;
-//             var img;
-//             var fullName;
-//             var title;
-//             var location;
-//             var linkedin;
-//             var twitterlink;
-//             var collpasibleNo = parentIndex.toString() + childIndex;
-//             html+= '<div class="panel panel-default"><div class="panel-heading"><div class="people_container"><div class="peopleInfo_container">';
-//             if(data2[row2].image_url){
-//               html += '<div class="people_photo"><img src="'+data2[row2].image_url+'"/></div>';
-//             }                            
-//             html += '<div class="people_info">';
-//             if(data2[row2].fullName){
-//               html += '<div class="people_name">'+data2[row2].fullName+'</div>';
-//             }  
-//             if(data2[row2].title){
-//               html += '<div class="people_designation">'+data2[row2].title+'</div>';
-//             }                              
-                                  
-//             if(data2[row2].location){
-//               html += '<div class="people_location">'+data2[row2].location+'</div>';
-//             }                  
-            
-                                  
-//             html += '</div><a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a></div>';
-//            //people container closed       
-            
-//             html +='<div class="people_more_info">';
-            
-//             if(data[row].children && data[row].children.length > 0){
-//               html += '<div class="reportingTeam" data-toggle="collapse" data-parent="#'+parentIndex+'" href="#collapse'+collpasibleNo+'"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div>';
-//             }
-//             if(data2[row2].linkedInUrl || data2[row2].twitterHandle){
-//               html += '<div class="connect_media">';                            
-//               if(data2[row2].linkedInUrl){
-//                 html += '<a href="javascript:void(0)" target="_blank" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a>';
-//               }                      
-//               if(data2[row2].twitterHandle){
-//                 html += '<a href="javascript:void(0)" target="_blank" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a>';
-//               }                      
-//               html += '</div>';
-//             }
-                                                            
-//             html +='</div><div class="clear"></div></div></div>';
-//             if(data[row].children && data[row].children.length > 0){
-//               html += '<div id="collapse'+collpasibleNo+'" class="panel-collapse collapse"><div class="panel-body">01</div></div>';
-//             }
-            
-//             html += '</div>';                                             
-
-//           }
-//         }
-//         html += '</div>';
-//       }
-
-
-//     // html += '<div class="panel-group" id="accordion1"><div class="panel panel-default"><div class="panel-heading"><div class="people_container"><div class="peopleInfo_container"><div class="people_photo"></div><div class="people_info"><div class="people_name">Lorrence (Larry) Ellison </div><div class="people_designation">Executive Chairman of the board & chief Technology Officer Finanace</div><div class="people_location">Newyork, USA</div></div><a href="javascript:void(0)" class="newKeypeople_flag" title="downvote"><i class="fa fa-flag"></i></a></div><div class="people_more_info"><div class="reportingTeam" data-toggle="collapse" data-parent="#accordion1" href="#collapse1"><div class="teamIcon"><img src="images/bot/teams.png" /></div>Reporting Team <span><i class="fa fa-angle-down"></i></span></div><div class="connect_media"><a href="javascript:void(0)" class="linkedin_newKey"><i class="fa fa-linkedin"></i>&nbsp;&nbsp;Connect on Linkedin</a><a href="javascript:void(0)" class="twitter_newKey"><i class="fa fa-twitter"></i>&nbsp;&nbsp;Connect on Twitter</a></div></div><div class="clear"></div></div></div><div id="collapse1" class="panel-collapse collapse in"><div class="panel-body">01</div></div></div></div>';
-
-//     } 
-
-//     //return html;
-//     $('.keyPeople_new').html(html);
-// }
-
-
-
-
 var rec_html ='';
 var parentIndex = 0;
 var childIndex = 0;
@@ -122,7 +30,7 @@ function createKeyPeople_new(data){
     
     
     if(checkObject(data)){
-      console.log("In Keypeople");      
+      // console.log("In Keypeople");      
         // childIndex = 0;
         // parentIndex += 1;
         
@@ -148,7 +56,7 @@ function recursive(data){
 
       for(var row2 in data2){
         childIndex += 1;
-        console.log('Inside Data Loop');
+        // console.log('Inside Data Loop');
         rec_html += '<div class="panel panel-default">';
         rec_html += '<div class="panel-heading"><div class="people_container">';
 
@@ -344,202 +252,6 @@ $(document).ready(function() {
       }
   });
 
-// var data = {
-//                "edinburgh" : [
-//                    "9-10 St Andrew Square, Edinburgh, EH2 2AF, Scotland, United Kingdom"
-//                ],
-//                "belfast" : [
-//                    "Cromac St, Belfast, Northern Ireland, United Kingdom"
-//                ],
-//                "manchester airport" : [
-//                    "Kingsley Hall 20 Bailey Ln, Manchester Airport, M90 4AN, England, United Kingdom"
-//                ],
-//                "greater london" : [
-//                    "30 Fenchurch St, Greater London, EC3M 3AD, England, United Kingdom"
-//                ],
-//                "tyne and wear" : [
-//                    "15A Cobalt Business Park 1 Quick Silver Way, Tyne and Wear, NE27 0QQ, England, United Kingdom"
-//                ]
-//            }
-//     renderAddrList(data);
-
-// var data = {
-//   "c-suit": {
-//     "title": "",
-//     "country": "",
-//     "twitterHandle": "https://twitter.com/login?lang=en",
-//     "linkedInUrl": "https://in.linkedin.com/",
-//     "image_url": "images/company1.jpg",
-//     "address": "",
-//     "fullName": "paren1(c-suit)",
-//     "root": true,
-//     "children": [
-//       {
-//         "image_url": "images/icon-person1.png",
-//         "fullName": "child1(c-suit)",
-//         "title": "Executive VP, Chief of Staff & Head of Corporate Development",
-//         "address": "",
-//         "country": "",
-//         "geography": "",
-//         "twitterHandle": "https://twitter.com/login?lang=en",
-//         "linkedInUrl": "https://in.linkedin.com/",
-//         "children": [
-//           {
-//             "image_url": "images/icon-person1.png",
-//             "fullName": "children1(c-suit)",
-//             "title": "Executive VP, Chief of Staff & Head of Corporate Development",
-//             "address": "",
-//             "country": "",
-//             "geography": "",
-//             "twitterHandle": "https://twitter.com/login?lang=en",
-//             "linkedInUrl": "https://in.linkedin.com/",
-//             "children": [
-//               {
-//                 "image_url": "images/icon-person1.png",
-//                 "fullName": "grandChild1(c-suit)",
-//                 "title": "Executive VP, Chief of Staff & Head of Corporate Development",
-//                 "address": "",
-//                 "country": "",
-//                 "geography": "",
-//                 "twitterHandle": "https://twitter.com/login?lang=en",
-//                 "linkedInUrl": "https://in.linkedin.com/",
-//                 "children": []
-//               }
-//             ]
-//           },
-//           {
-//             "image_url": "images/icon-person1.png",
-//             "fullName": "children2(c-suit)",
-//             "title": "Executive VP, Chief of Staff & Head of Corporate Development",
-//             "address": "",
-//             "country": "",
-//             "geography": "",
-//             "twitterHandle": "https://twitter.com/login?lang=en",
-//             "linkedInUrl": "https://in.linkedin.com/",
-//             "children": []
-//           },
-//           {
-//             "image_url": "images/icon-person1.png",
-//             "fullName": "children3(c-suit)",
-//             "title": "Executive VP, Chief of Staff & Head of Corporate Development",
-//             "address": "",
-//             "country": "",
-//             "geography": "",
-//             "twitterHandle": "https://twitter.com/login?lang=en",
-//             "linkedInUrl": "https://in.linkedin.com/",
-//             "children": []
-//           }
-//         ]
-//       },
-//       {
-//         "image_url": "images/icon-person1.png",
-//         "fullName": "child2 (c-suit)",
-//         "title": "Executive VP, Chief of Staff & Head of Corporate Development",
-//         "address": "",
-//         "country": "",
-//         "geography": "",
-//         "twitterHandle": "https://twitter.com/login?lang=en",
-//         "linkedInUrl": "https://in.linkedin.com/",
-//         "children": []
-//       }
-//     ]
-//   },
-//   "Tedd":{
-//     "title": "",
-//     "country": "",
-//     "twitterHandle": "https://twitter.com/login?lang=en",
-//     "linkedInUrl": "https://in.linkedin.com/",
-//     "image_url": "images/company1.jpg",
-//     "address": "",
-//     "fullName": "paren1(Tedd)",
-//     "root": true,
-//     "children": [{
-//         "image_url": "images/icon-person1.png",
-//         "fullName": "child1 (Tedd)",
-//         "title": "Executive VP, Chief of Staff & Head of Corporate Development",
-//         "address": "",
-//         "country": "",
-//         "geography": "",
-//         "twitterHandle": "https://twitter.com/login?lang=en",
-//         "linkedInUrl": "https://in.linkedin.com/",
-//         "children": []
-//       }]
-//   },
-//   "Finance":{
-//     "title": "",
-//     "country": "",
-//     "twitterHandle": "https://twitter.com/login?lang=en",
-//     "linkedInUrl": "https://in.linkedin.com/",
-//     "image_url": "images/company1.jpg",
-//     "address": "",
-//     "fullName": "paren1(Finance)",
-//     "root": true,
-//     "children": [{
-//         "image_url": "images/icon-person1.png",
-//         "fullName": "child1 (Finance)",
-//         "title": "Executive VP, Chief of Staff & Head of Corporate Development",
-//         "address": "",
-//         "country": "",
-//         "geography": "",
-//         "twitterHandle": "https://twitter.com/login?lang=en",
-//         "linkedInUrl": "https://in.linkedin.com/",
-//         "children": [{
-//         "image_url": "images/icon-person1.png",
-//         "fullName": "childrens1 (Finance)",
-//         "title": "Executive VP, Chief of Staff & Head of Corporate Development",
-//         "address": "",
-//         "country": "",
-//         "geography": "",
-//         "twitterHandle": "https://twitter.com/login?lang=en",
-//         "linkedInUrl": "https://in.linkedin.com/",
-//         "children": []
-//       }]
-//       }]
-//   }
-// }
-
-  // createKeyPeople_new(data);
-
-//   var recentDev_data = {
-//     "company_data":{
-//             "data":[
-//                 {
-//                   "heading":"Heading01",
-//                   "snippet":"asdf asdfasdf",
-//                   "date":"02 feb 2018"
-//                 },
-//                 {
-//                   "heading":"Heading01",
-//                   "snippet":"asdf asdfasdf",
-//                   "date":"02 feb 2018"
-//                 },
-//                 {
-//                   "heading":"Heading01",
-//                   "snippet":"asdf asdfasdf",
-//                   "date":"02 feb 2018"
-//                 }
-//             ],
-//             "intend_data":{
-//                 "intent_data_graph":{},
-//                 "intent_data": []
-//             }
-//     },  
-//  "replica_data":{
-//             "data":[
-//                 {
-//                     "upvote" : 0,
-//                     "downvote" : 0,
-//                     "source_name" : "",
-//                     "source_link" : "",
-//                     "id" : "" ,
-//                     "tab_name": "recent_development",
-//                     "net_result" : 0
-//                 }
-//             ]
-//  }
-// }
-
-// createRecentDevelopmentTable(recentDev_data);
 
 
   $(document).on("click", ".countryTd", function(){
@@ -548,7 +260,7 @@ $(document).ready(function() {
     var socket_id = socket.id;
     var dataToSend = {'country_code':countryCode, 'company_id': comp_id, 'sId': socket_id};
 
-    console.log('99999999', dataToSend);
+    // console.log('99999999', dataToSend);
     if(comp_id){
       socket.emit('send_addrs_list', dataToSend);
     }
@@ -642,7 +354,7 @@ $(document).ready(function() {
 
 
       $(".chat-window").height(Height - 30);
-      // $(".right_sec , .wrapper_graph").height(WindowHeight - 80);
+      $(".right_sec , .wrapper_graph").height(WindowHeight - 80);
       $('.rightCol').height(WindowHeight);
 
 
@@ -692,74 +404,15 @@ $(document).ready(function() {
 
 
 
-    //fireworksgif animation on like button
-    // function generateRandom() {
-    //   var num = Math.floor(Math.random() * 800);
-    //   return num;
-    // }
-
-    // $(document).on('click','.like-btn1 a.up-btn',function(e){
-    //     e.preventDefault();
-
-    //     setTimeout(function(){
-    //     var left = generateRandom();
-    //     // var top = generateRandom();
-    //     var top = 200;
-    //     console.log(left , top);
-    //     $(".fireworksContainer1").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "170px"});
-    //     $('.fireworksContainer1').show();
-    //     $('.fireworksContainer1').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
-    //   }, 100);
-
-    //   setTimeout(function(){
-    //     var left = generateRandom();
-    //     //var top = generateRandom();
-    //     var top = 250;
-    //     console.log(left , top);
-    //     $(".fireworksContainer2").css({"position":"absolute","top": top + "px", "left": left + "px", "z-index": 999999 , "width": "250px"});
-    //     $('.fireworksContainer2').show();
-    //     $('.fireworksContainer2').append('<img src="images/bot/upvote-blast.gif" title="fireworks"/>');
-    //   }, 50);
-
-    //   setTimeout(function(){
-    //     var left = generateRandom();
-    //     //var top = generateRandom();
-    //     var top = 100;
-    //     console.log(left , top);
-    //     $(".fireworksContainer3").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "360px"});
-    //     $('.fireworksContainer3').show();
-    //     $('.fireworksContainer3').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
-    //   }, 70);
-
-    //   setTimeout(function(){
-    //     var left = generateRandom();
-    //     //var top = generateRandom();
-    //     var top = 150;
-    //     console.log(left , top);
-    //     $(".fireworksContainer4").css({"position":"absolute","top": top + "px", "left": left + "px" , "z-index": 999999 , "width": "220px"});
-    //     $('.fireworksContainer4').show();
-    //     $('.fireworksContainer4').append('<img src="images/bot/upvote-blast.gif" width="100%" title="fireworks"/>');
-    //   }, 150);
-
-
-
-
-    //   setTimeout(function(){
-    //     $('.fireworksContainer4 , .fireworksContainer3 , .fireworksContainer2 , .fireworksContainer1').html('');
-    //   }, 2000);
-
-    // });
-
-
   $(document).on('click','#development_table a.down-btn',function(e){
     e.preventDefault();
-    console.log('clickedDown',$(this).parents('td').attr('class'));
+    // console.log('clickedDown',$(this).parents('td').attr('class'));
 
       var row = $(this).parents('tr');
       var tdLength = row.children().length;
       var rowSpan = $(this).parents('tr').children().first().attr('rowspan');
-      console.log('tr childrens', tdLength);
-      console.log('rowSpan', rowSpan);
+      // console.log('tr childrens', tdLength);
+      // console.log('rowSpan', rowSpan);
 
       if(tdLength == 1){
         //$(this).parents('td').hide();
@@ -963,12 +616,12 @@ $(document).on('click','.like-btn1 a',function(e){
 
 
       $('#Overall_feedback_submit').on('click',function(){
-        console.log("hdssgfsdgf shdfgsdhfg ");
+        // console.log("hdssgfsdgf shdfgsdhfg ");
         $('#overallfeedback_form').find(':submit').click();
       });
 
       $('#overallfeedback_form').on('submit',function(e){
-        console.log("overallfeedback_formSubmited");
+        // console.log("overallfeedback_formSubmited");
         e.preventDefault();
         var overallFeedback_val="";
         overallFeedback_val = $('#overall_feedback_text').val();
@@ -982,7 +635,7 @@ $(document).on('click','.like-btn1 a',function(e){
                       $('.alert-success2').hide();
                       $('#overall_feedbackModal').modal('toggle');
                     }, 1500);
-                    console.log("++++____",data);
+                    // console.log("++++____",data);
                 }
       });
 
@@ -1013,13 +666,13 @@ $(document).on('click','.like-btn1 a',function(e){
 
 
     $('#feedback_submit').on('click',function(){
-        console.log("hdssgfsdgf shdfgsdhfg ");
+        // console.log("hdssgfsdgf shdfgsdhfg ");
         $('#feedback_form').find(':submit').click();
     });
 
 
     $('#feedback_form').on('submit',function(e){
-      console.log("submited");
+      // console.log("submited");
         e.preventDefault();
         var feedback_val="";
         feedback_val = $('#feedback_text').val();
@@ -1028,9 +681,9 @@ $(document).on('click','.like-btn1 a',function(e){
         var fdbk_type = $('.modal-title').attr('modal-type');
         $('#feedback_text').val("");
 
-        console.log("fdbk_type", fdbk_type);
+        // console.log("fdbk_type", fdbk_type);
         if (fdbk_type == "sharepoint_feedback") {
-            console.log('123');
+            // console.log('123');
             sharePointFeedback(feedback_val);
 
         }
@@ -1038,7 +691,7 @@ $(document).on('click','.like-btn1 a',function(e){
             botFeedback(feedback_val);
         }
         else if (fdbk_type && fdbk_type == "tab_feedback") {
-            console.log("submitted for feddback", feedback_val)
+            // console.log("submitted for feddback", feedback_val)
             var sid = $('#search_bar').attr('data-com_id');
             //var tab_name = $('.modal-title').val()
             var tab_name = $('.modal-title').attr('modal-tab-name')
@@ -1054,7 +707,7 @@ $(document).on('click','.like-btn1 a',function(e){
             if (tab_name == "geographical_presence") {
                 tab_name = "geographic";
             }
-            console.log("tab_name", tab_name)
+            // console.log("tab_name", tab_name)
 
 
             if (company_id) {
@@ -1071,7 +724,7 @@ $(document).on('click','.like-btn1 a',function(e){
                 if (feedback_val) {
                     socket.emit('get_tab_feedback',data);
                     $('.alert-success').fadeIn("slow");
-                    console.log("FeedbackData", data);
+                    // console.log("FeedbackData", data);
                 }
 
                 $(this).prop("disabled",true);
@@ -1107,7 +760,7 @@ $(document).on('click','.like-btn1 a',function(e){
 
 
                     if(sec_con == 'recent_development'){
-                        console.log("inside recent development");
+                        // console.log("inside recent development");
                         var newData = {};
                         newData["downvote"]= 0;
                         newData["id"]=key;
@@ -1790,7 +1443,7 @@ function createFinancialData(yearly, type, currency, format)
 
            }
         }
-        console.log("ydata, xdata", row, ydata, xdata, cnt, type, text)
+        // console.log("ydata, xdata", row, ydata, xdata, cnt, type, text)
         finacialChart(row, ydata, xdata, cnt, type, text, alldata, currency, format);
         cnt = cnt + 1;
     }
@@ -1854,148 +1507,6 @@ function createSvg(divId, height, width){
 function createICTchart(type, data, title)
 {
 
-//     var colors = Highcharts.getOptions().colors;
-//     var browserData = [];
-//     var dataLen = data.length;
-//     var total = "";
-//     var main_title = '';
-//     for (i = 0; i < dataLen; i += 1) {
-//     if(data[i].name && data[i].name == "Total ICT Expenditure"){
-//         total =  data[i].y;
-//         main_title = data[i].name;
-//         continue;
-//     }
-//     if(data[i].name == "Technology(product)vendors(direct)")
-//     {
-//         data[i].name = "Technology(product) vendors(direct)";
-//     }
-//     var gtitle = ''
-//     if(type == 'byFunction'){
-//         gtitle = "Expenditure By Function";
-//     } else if(type == 'byChannel'){
-//         gtitle = "Expenditure By Channel";
-//     }else if(type == 'bySegment'){
-//         gtitle = "Expenditure By Segment";
-//     }
-
-//     // add browser data
-//     if (type == "bySegment") {
-//         browserData.push({
-//             name: data[i].name,
-//             y: parseFloat(data[i].value),
-//             color: colors[i]
-//         });
-//     }else{
-//         browserData.push({
-//             name: data[i].name,
-//             y: parseFloat(data[i].y),
-//             color: colors[i]
-//         });
-//     }
-
-
-// }
-
-// // Create the chart
-// Highcharts.chart({
-
-
-//     chart: {
-//         renderTo:type,
-//         type: 'pie',
-//         height:500,
-//         spacing: [20,20,20,20],
-
-
-//     },
-
-//     legend:{
-//         enabled:false
-//     },
-
-//     title: {
-//         text:gtitle,
-//         margin: 1
-
-
-//     },
-
-//     yAxis: {
-//         title: {
-//             text: ''
-//         }
-//     },
-//     plotOptions: {
-//         pie: {
-//             allowPointSelect: true,
-//             shadow: false,
-//             center: ['50%', '50%']
-//         },
-//          point: {
-//                     events: {
-//                         mouseOver: function(event) {
-//                             this.slice(true);
-//                         },
-//                         mouseOut: function(event) {
-//                             this.slice(false);
-//                         }
-//                     }
-//          }
-//     },
-//     tooltip: {
-//     formatter: function() {
-//         return '</b><b>' + this.y + '%</b>';
-
-//     }
-// },
-//      credits: {
-//         enabled: false
-//     },
-//     series: [{
-
-//         name: '',
-//         data: browserData,
-//         size: '50%',
-//         innerSize: '50%',
-//         dataLabels: {
-//             enabled: true,
-//             style: {
-//                 width: '100px'
-//             },
-//         },
-//         showInLegend: true
-
-
-
-
-
-//     }]
-// },function(chart) { // on complete
-//         var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
-//         var textY = chart.plotTop  + (chart.plotHeight * 0.5);
-
-
-
-//         var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
-//         span += '<span style="font-size: 13px;text-align:center;">'+total+'</span><br>';
-//         span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
-//         span += '</span>';
-//         $('.highcharts-legend').remove();
-//         $("#addText_"+type).html(span);
-//         span = $('#pieChartInfoText_'+type);
-//         //if(type == "byFunction"){
-//             span.css('left', textX + (span.width() * -0.65));
-//             span.css('top', textY + (span.height() * 2.3));
-//         //} else{
-//             //span.css('left', (textX + (span.width() ))*1.44);
-//             //span.css('top', textY + (span.height() * 0.1));
-//         //}
-
-
-
-//     });
-
-
     $('.right_sec').show();
     var browserData = [];
     var dataLen = data.length;
@@ -2014,7 +1525,102 @@ function createICTchart(type, data, title)
     }
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '280px', act_width);
+    createSvg(type, '280px', act_width+"px");
+    for (i = 0; i < dataLen; i += 1) {
+      if (data[i].y) {
+          sub_total = sub_total + parseFloat(data[i].y);
+      } else if(data[i].value){
+          sub_total = sub_total + parseFloat(data[i].value);
+      }
+
+    if(data[i].name && data[i].name == "Total ICT Expenditure"){
+        total =  data[i].y + " US$M";
+        main_title = data[i].name;
+        continue;
+    }
+    if(data[i].name == "Technology(product)vendors(direct)")
+    {
+        data[i].name = "Technology(product) vendors(direct)";
+    }
+    var value = data[i].y ? data[i].y : data[i].value;
+    // add browser data
+    browserData.push({
+        name: data[i].name,
+        y: value,
+        // color: colors[i]
+    });
+
+  }
+  if (type == "bySegment") {
+      total = sub_total.toFixed(2) + " US$M";
+  }
+
+// Create the chart
+
+nv.addGraph(function() {
+  var chart = nv.models.pieChart()
+      .x(function(d) { return d.name })
+      .y(function(d) { return d.y })
+      .showLabels(true)     //Display pie labels
+      .labelThreshold(.05)  //Configure the minimum slice size for labels to show up
+      .labelType("percent") //Configure what type of data to show in the label. Can be "key", "value" or "percent"
+      .donut(true)          //Turn on Donut mode. Makes pie chart look tasty!
+      .donutRatio(0.55)     //Configure how big you want the donut hole size to be.
+      ;
+
+      chart.showLegend(false);
+      chart.title("--");
+      chart.titleOffset(-20);
+
+
+    d3.select("#"+type+"_svg")
+        .datum(browserData)
+        .transition().duration(350)
+        .call(chart);
+
+    chart.pie.dispatch.on('renderEnd', function() {
+      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","10px").attr("fill","#333");
+      d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;
+    });
+
+
+
+     nv.utils.windowResize(function(){chart.update; d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
+     d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;});
+  return chart;
+});
+}
+
+
+
+
+function createHeatmap_ICTchart(type, data, title)
+{
+
+    $('.right_sec').show();
+    $('#show_ICT').show();
+    
+
+    var browserData = [];
+    var dataLen = data.length;
+    var total = "0 US$M";
+    var main_title = '';
+    var sub_total = 0;
+    var act_width = $( '#'+type).actual( 'outerWidth' ) - 40;
+    var gtitle = ''
+    
+    if (title) {
+        gtitle = "Expenditure By Segment";
+        main_title = title;
+    } else if(type == 'heat_byFunction'){
+        gtitle = "Expenditure By Function";
+    } else {
+        gtitle = "Expenditure By Channel";
+    }
+    
+    $('#'+type).html("");
+    $('#'+type).append('<h4>'+gtitle+'</h4>');
+    createSvg(type, '260px', act_width);
     for (i = 0; i < dataLen; i += 1) {
       if (data[i].y) {
           sub_total = sub_total + parseFloat(data[i].y);
@@ -2079,15 +1685,13 @@ nv.addGraph(function() {
   return chart;
 });
 
-
-
 }
 
 
 
 function orgChart(treeData, div_id){
 
-  console.log(treeData);
+  // console.log(treeData);
     $('.right_sec').show();
     var company_name = $('#search_bar').attr('data-com_name');
     var company_id = $('#search_bar').attr('data-com_id');
@@ -2565,7 +2169,7 @@ $('.right_sec').show();
 }
 
 function geograph(data){
-    console.log("datta",data);
+    // console.log("datta",data);
     //var data = [{code: "AF", z: 30},
     //            {code: "IN", z: 30},
     //            ];

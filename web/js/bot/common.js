@@ -101,7 +101,7 @@ function scrollToDiv(){
     $("#content").find(".scroll-div").removeClass("scroll-div");
   }
  else {
-   console.log("scroll", $("#content").prop("scrollHeight"));
+   // console.log("scroll", $("#content").prop("scrollHeight"));
 
     setTimeout(function(){ $('#content').scrollTop($("#content").prop("scrollHeight")); }, 360);
 
@@ -312,7 +312,7 @@ function setIct(outer_keys, inner_keys, tab_data, all_flag){
                 if (inner_keys.indexOf(k) != -1) {
 
                     if (checkObject(tab_data.bySegment[k].subSegment)){
-                        console.log("===>>", tab_data.bySegment[k].subSegment);
+                        // console.log("===>>", tab_data.bySegment[k].subSegment);
                         //var returned_data = converPercentageFormat(tab_data.bySegment[k].subSegment)
                         createICTchart('bySegment', tab_data.bySegment[k].subSegment, k);
                         chart_created = true;
@@ -355,7 +355,7 @@ function setIct(outer_keys, inner_keys, tab_data, all_flag){
 
 
 function createRecentDevelopmentTable(data){
-  console.log('recent_data', data);
+  // console.log('recent_data', data);
   var html = '';
     
      $('.right_sec').show();
@@ -411,10 +411,17 @@ function createRecentDevelopmentTable(data){
                         var recent_date = '<br/><span class="recent_date" style="margin: 5px 0; display: inline-block;font-size: 12px;">Date: '+data['data'][year][i].date+'</span>'
                       }
                       if(data['data'][year][i].link){
-                        // str1 = data['data'][year][i].link;
-                        var link = data['data'][year][i].link.split(/Source\s?:\s?/);
-                        str0 = '<br>Source: <a href="'+link+'" target="_blank">'+link+'</a>';
-                      }
+                      // str1 = data['data'][year][i].link;
+                      // var link = data['data'][year][i].link.split(/Source\s?:\s?/);
+                       var link = data['data'][year][i].link;
+                      
+                      if (!link.match(/^[a-zA-Z]+:\/\//))
+                        {
+                            link = 'http://' + link;
+                        }
+                      
+                      str0 = '<br>Source: <a href="'+link+'" target="_blank">'+link+'</a>';
+                    }
 
                       var newsId = data['data'][year][i].news_id;
                       // var str1 = '<div class="like-btn"><a href="" class="up-btn" data-value="recent_development" data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-up fa-lg" title="like"></i></a><a href="" class="down-btn" data-value="recent_development"  data-key="'+year+"_"+(i + 1)+'"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
@@ -451,7 +458,7 @@ function setContacts(outer_keys, inner_keys, data){
 			var html_div = '';
       $('.right_sec').show();
 
-      console.log('contacts+++', data);
+      // console.log('contacts+++', data);
 
     for(var row in data.contacts){
 
@@ -512,7 +519,7 @@ function create_inner_accordian3(data3 , k , vendername , category, c_key, v_key
 					if(checkObject(data3)){
 						html += "<div class='panel-group' id='product_list_"+vendername+category+k+"'>"
 						for (var key in data3){
-							console.log("----" , key);
+							// console.log("----" , key);
               var bn_key = c_key+'vendorList__'+v_key+'product_list__'+key;
               var btn = '<div class="like-btn"><a href="" class="up-btn" data-value="company_overview" data-key="subsidiary"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="vendor" data-key="'+bn_key+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>';
 							html += "<div class='panel panel-default'>"
@@ -529,7 +536,7 @@ function create_inner_accordian3(data3 , k , vendername , category, c_key, v_key
 					}
 
 function create_inner_accordian(data2 , j , category, c_key){
-  console.log("vendors++++" ,data2 );
+  // console.log("vendors++++" ,data2 );
 			var html ="";
 			if(checkObject(data2)){
           var k = 0;
@@ -562,7 +569,7 @@ var html = "";
 $('.right_sec').show();
 
 if(checkObject(data)){
-	console.log("cccc");
+	// console.log("cccc");
 
 	html += "<h5>Category List</h5>";
 	html += "<div class='panel-group' id='category_list'>"
@@ -677,14 +684,14 @@ function createDescription(table_json){
 
 
 function createProductResponse(keypeople){
-    console.log("++++product" , keypeople);
+    // console.log("++++product" , keypeople);
     $('.right_sec').show();
     $('.keyPeople_wrapper').show();
     $('.keyPeople_wrapper').html(keypeople);
 }
 
 function createKeyPeople(keypeople){
-    console.log("++++keyPeoplDate" , keypeople);
+    // console.log("++++keyPeoplDate" , keypeople);
     $('.right_sec').show();
     $('.keyPeople_wrapper').show();
     $('.keyPeople_wrapper').html(keypeople);
@@ -695,7 +702,7 @@ function getSelectedIct(name){
 
   if (data) {
       data = JSON.parse(data);
-      console.log("OOOOO",data);
+      // console.log("OOOOO",data);
       if (name == "all") {
           if (checkObject(data) && checkObject(data.data_json)) {
             var ict_data = {};
@@ -736,6 +743,7 @@ function setIctData(outer_keys, inner_keys, tab_data, all_flag){
 }
 
 function dataParser(data){
+  console.log("dataparser", data);
   switch (data.attributes.json_type) {
     case "finance":
           setFinannce(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json, data)
@@ -772,7 +780,7 @@ function dataParser(data){
         break;
       case "key_people":
           setKeyPeople(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
-          console.log("key_people_case");
+          // console.log("key_people_case");
       break;
 
       case "geography":
@@ -804,7 +812,7 @@ function setStrategy(outer_keys, inner_keys, data){
 function setGeograph(outer_keys, inner_keys, data){
     if (checkObject(data)) {
         createGeographData(data);
-        console.log("geographData" , data);
+        // console.log("geographData" , data);
     }
 }
 
@@ -813,7 +821,7 @@ function setGeograph(outer_keys, inner_keys, data){
   function createGeograph(data){
     $('.right_sec').show();
     $('.geo_table').show();
-    console.log("geoData" , data);
+    // console.log("geoData" , data);
   if (checkObject(data)) {
     //console.log("geoData" , data);
    var table_html = '';
@@ -843,7 +851,7 @@ function setGeograph(outer_keys, inner_keys, data){
 
 function createGeographData(data){
 
-console.log('geo_data++++++++++++++++', data);
+// console.log('geo_data++++++++++++++++', data);
 
    //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
    var graph = []
@@ -887,7 +895,7 @@ function setKeyPeople(outer_keys, inner_keys, data){
 function setProductResponse(outer_keys, inner_keys, data){
   //console.log("++++setProductResponse" , data);
     if (checkObject(data) && data.product_html_response){
-      console.log("product...");
+      // console.log("product...");
         createProductResponse(data.product_html_response);
     }
 }
@@ -918,7 +926,7 @@ function setOverview(outer_keys, inner_keys, data){
 
 function setSwot(outer_keys, inner_keys, data){
     if (checkObject(data)) {
-          console.log("swot" , data);
+          // console.log("swot" , data);
 
           if (inner_keys.indexOf("strengths") != -1) {
               swot(data, 'strengths');
@@ -938,7 +946,7 @@ function setSwot(outer_keys, inner_keys, data){
 
 function setHeatmapResponse(outer_keys, inner_keys, data){
     if (checkObject(data)) { 
-      console.log("heatmap_data", data);
+        console.log("heatmap_data", data);
     var temp_data = {data:data};     
 
           // heatMap_companyInfo(data);
@@ -957,15 +965,48 @@ function setHeatmapResponse(outer_keys, inner_keys, data){
           }
           if (inner_keys.indexOf("sfdc_snapshot") != -1) {          
               createSFDC_Snapshot(temp_data, '#SFDC_table')
-          }            
+          }    
+         
+
+          // if (inner_keys.indexOf("current_intent") != -1) {
+          // console.log('++++++++++++');          
+          //     current_intent(temp_data, '#currentaIntent');
+          // }
+        
 
           if (!checkObject(inner_keys)) {
             heatMap_companyInfo(data);
             createHeatMapList(temp_data, '#ICP');
             createRevenueList(temp_data, '.revenue_list');
-            // createSharedAssets(temp_data, '#sharedAssets');
-            // createSFDC_analysis(temp_data, '#SFDC_analysis');
-            // createSFDC_Snapshot(temp_data, '#SFDC_table');
+            createNewsList(temp_data, '.news_list');
+            createHeatKeyPeople(temp_data, '.keyPeple_heatMap_container');
+            current_intent(temp_data, '#currentaIntent');
+
+            if(data.ict && checkObject(data.ict) && data.ict.company_data && checkObject(data.ict.company_data) && data.ict.company_data.byFunction && checkObject(data.ict.company_data.byFunction) ){
+              $('.heat_byFunction').show();
+              $('.heat_byFunction .container_loader').hide();
+              createHeatmap_ICTchart('heat_byFunction', data.ict.company_data.byFunction, '');              
+            }
+            
+            if(data.ict && checkObject(data.ict) && data.ict.company_data && checkObject(data.ict.company_data) && data.ict.company_data.byChannel && checkObject(data.ict.company_data.byChannel) ){
+              $('.heat_byChannel').show();
+              $('.heat_byChannel .container_loader').hide();
+              createHeatmap_ICTchart('heat_byChannel', data.ict.company_data.byChannel, '');
+            }
+
+            if(temp_data.data.sfdc_analysis){
+              createSFDC_analysis(temp_data, '#SFDC_analysis');
+            }
+
+            if(temp_data.data.sfdc_snapshot){
+              createSFDC_Snapshot(temp_data, '#SFDC_table');
+            }
+
+            if(temp_data.data.shared_assets){
+              createSharedAssets(temp_data, '#sharedAssets');
+            }
+
+            
           }
     }
 }
@@ -1139,7 +1180,7 @@ function createTwitterchart(title, data, divId){
   var margin = {"top":10, "bottom":50, "left":80, "right":120};
   $('#intent_chart').show();
   var act_width = $( '#intent_chart').actual( 'outerWidth' ) -40;
-  console.log("================",data);
+  // console.log("================",data);
   var cnt = 0;
   for (var row in data) {
     //console.log("_____________",data[row]);
@@ -1167,7 +1208,7 @@ function createTwitterchart(title, data, divId){
     series_data.push(sub_series);
 
   }
-  console.log("data---------",series_data);
+  // console.log("data---------",series_data);
   $('#intent_chart').html("");
   $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
 
@@ -1209,10 +1250,11 @@ function createTwitterchart(title, data, divId){
          .transition().duration(500)
            .call(chart)
            .each("end", function() {
-              console.log("innnnnn---------------");
+              // console.log("innnnnn---------------");
 
                 d3.select('#intent_chart_svg .nv-y').selectAll('line').filter(function(d){
-                     console.log("ticksss",d); return d ==  50;
+                     // console.log("ticksss",d); 
+                     return d ==  50;
                  }).style('stroke','#2C6596').style('stroke-width',3).style("stroke-dasharray", ("3, 3"));
                 // var rotateTranslate = d3.svg.transform().rotate(-90).translate(103, -16);
                 d3.select('#intent_chart_svg .nv-y').selectAll('text').attr("transform", "translate(-16,-113)rotate(-90)")
@@ -1230,9 +1272,9 @@ function createTwitterchart(title, data, divId){
   });
 
     d3.select("#intent_chart_svg  .nv-legendWrap").selectAll(".nv-series")
-                    .filter(function(d) {  console.log("dispatched"); return d.visible == false; })
+                    .filter(function(d) {   return d.visible == false; })
                     .each(function(d) {
-                      console.log("innn dispatched");
+                      // console.log("innn dispatched");
                         this.dispatchEvent(new Event("click"));
     });
   };

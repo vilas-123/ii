@@ -418,9 +418,8 @@
           <div class= "source_links"></div>
 
 
-
-          <div class="heatmap_company_info" style="width: 100%; height:155px; display:none;">
-          <div class="first_row_box blue_border" style="margin-right: 10px; background: #F7FBFE; width: 100%;">
+<div class="heatmap_company_info" style="width: 100%; height:331px; display:none;">
+          <div class="first_row_box blue_border" style=" background: #F7FBFE; ">
                 <ul>
                   <li>
                     <span class="title_val" id="status">Tier 1 Company</span>
@@ -437,10 +436,11 @@
                     <span class="heatMaptitle"><img src="images/location.png" class="smallIcon"/>REGION</span>
                   </li>
                 </ul>
+                <div class="clear"></div>
               </div>
 
 
-              <div class="first_row_box blue_border" style="background: #F7FBFE; width: 100%;">
+              <div class="first_row_box blue_border" style="background: #F7FBFE;">
                 <ul>
                   <li>
                     <span class="title_val" id="rtm">Top X</span>
@@ -457,37 +457,43 @@
                     <span class="heatMaptitle">client site stats</span>
                   </li>
                 </ul>
+                <div class="clear"></div>
               </div><!-- first_row_box ends -->
             </div>
 
-
           <div class="heatMapBox heatMapBox_last ICP" style="display: none;">
                   <div class="container_loader"></div>
-                    <div class="title_heatMapBox">Potential to sell products based on ICP</div>
-                    <div id="ICP" class="scrollbox3" style="max-height:200px; overflow: auto;">
+                    <div class="title_heatMapBox">Products with potential to sell based on ICP</div>
+                    <div id="ICP" style=" overflow: auto;">
                    
                   </div>
+          </div>
+
+          <div class="heatMapBox heatMapBox_last currentaIntent" style="display: none;">
+                  <div class="container_loader"></div>
+                  <div class="title_heatMapBox">Conversation Points</div>
+                  <div id="currentaIntent" style="overflow: auto;"></div>
           </div>
 
           <div class="heatMapBox heatMapBox_last sharedAssets" style="display: none;">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">Shared Assets <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
-                    <div id="sharedAssets" class="scrollbox3" style="max-height:150px; overflow: auto;">
+                    <div id="sharedAssets" style="overflow: auto;">
                     
                   </div>
           </div>
 
 
 
-          <div class="heatMapBox heatMapBox_last revenueBox" style="height: 245px; display: none;">
+          <div class="heatMapBox heatMapBox_last revenueBox" style="display: none;">
                     <div class="container_loader"></div>
                     <div class="title_heatMapBox">
-                    <div style="float:left;">Revenue Analysis <br/><span style="font-size: 12px;">(in millions)</span></div>
+                    <div style="float:left;">Revenue Analysis <span style="font-size: 12px;">(in USD millions)</span></div>
                     <!-- <div style="float:right"><span id="totalRevenue"></span><br/><span style="font-size: 12px;">(Total revenue)</span></div> -->
                     <div class="clear"></div>
                     </div>
                     <!-- <img src="images/revenue.jpg" style="max-width:100%; margin:0px auto;"/> -->
-                    <div class="revenue_list scrollbox3" style="max-height:154px; overflow: auto;">
+                    <div class="revenue_list" style=" overflow: auto;">
                       
                     </div>
                   </div>
@@ -540,12 +546,12 @@
 
                     <div class="opportunities_div">
                       <ul>
-                        <li><span class="opportunity_count" id="count"></span><span class="opportunity_count_title">Count</span></li>
-                        <li><span class="opportunity_count" id="total_MRC"></span><span class="opportunity_count_title">MRC (USD 000)</span></li>
-                        <li style="float: right;"><span class="opportunity_count_title">Total MRC<br/>(USD 000)</span></li>
+                        <li style="width:100px;"><span class="opportunity_count" id="count"></span><span class="opportunity_count_title">Count</span></li>
+                        <li><span class="opportunity_count" id="total_MRC" ></span><span class="opportunity_count_title">MRC (USD 000)</span></li>
+                        <li style="float: right;"><span class="opportunity_count_title" style="display: block; width:83px; text-align: center;">Total MRC<br/>(USD 000)</span></li>
                       </ul>
                       <br/>
-                      <div id="revenue_SFDC_analysis" class="scrollbox3" style="width: 100%; height:210px; padding-top: 10px">
+                      <div id="revenue_SFDC_analysis" style="width: 100%;  padding-top: 10px">
 
                       <div class="container_loader"></div>
 
@@ -556,6 +562,39 @@
 
                     <div class="clear"></div>
                     </div>
+                  </div>
+
+
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_news" data-attr="news_box">Recent News</a>
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_keypeople" data-attr="keyPeople_heatmap">Keypeople</a>
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_ICT" data-attr="heatmap_ict">ICT</a>
+                  <div class="clear"></div>
+                  
+                  <div class="heatMapBox news_box heatmap_tabs_content">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">News</div>
+                    <div class="news_list " style="height: auto;"></div>
+                  </div><!-- newscol ends-->                  
+                                
+
+                  <div class="heatMapBox keyPeople_heatmap heatmap_tabs_content">
+                  <div class="container_loader"></div>
+                  <div class="title_heatMapBox">Key People</div>
+                  <div class="keyPeple_heatMap_container" style="height: auto;"></div>
+                  </div><!-- key people ends-->
+
+                  <div class="heatmap_ict heatmap_tabs_content">
+                    
+                    <div class="heatMapBox heat_byFunction" style="height: 241px; display: none;">
+                     <div class="container_loader"></div>
+                      <div id="heat_byFunction" style="width:350px; height: 240px;"></div>
+                    </div>
+
+                    <div class="heatMapBox heat_byChannel" style="height: 241px;display: none;">
+                      <div class="container_loader"></div>
+                      <div id="heat_byChannel"></div>
+                    </div>
+
                   </div>
 
 

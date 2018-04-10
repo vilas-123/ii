@@ -599,6 +599,15 @@ io.sockets.on("connection", function(socket) {
           io_redis.to(socket_id).emit("news_list",data);
       });
 
+      socket.on('send_heatmap_filterdata', function(data){
+	  //console.log("====================$$$$$$$$$$$$$$$$$$$$$$$$$$$$", data.data)
+	  if(data.data) {
+	    var socket_id = data.socket_id;
+          io_redis.to(socket_id).emit("get_heatmap_filterdata",data.data);		
+	  }	
+      });
+
+
 });
 // setInterval(function(){
 //   console.log("---------");

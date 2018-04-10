@@ -46,7 +46,7 @@ function fileReadyToDownload(url){
                  $('.swot-sec').show();
                  $('.swot-sec-overlay').hide();
 
-                 console.log("swot_section");
+                 // console.log("swot_section");
 
                 if (key.indexOf("summarize") === -1) {
                     org_data[key] = swot_json.swot[key];
@@ -381,13 +381,13 @@ $(document).on('click' , '#closeRightSection', function(){
 
 $(document).on('click','#development_table a.down-btn',function(e){
     e.preventDefault();
-    console.log('clickedDown',$(this).parents('td').attr('class'));
+    // console.log('clickedDown',$(this).parents('td').attr('class'));
 
       var row = $(this).parents('tr')
       var tdLength = row.children().length;
       var rowSpan = $(this).parents('tr').children().first().attr('rowspan');
-      console.log('tr childrens', tdLength);
-      console.log('rowSpan', rowSpan);
+      // console.log('tr childrens', tdLength);
+      // console.log('rowSpan', rowSpan);
 
       if(tdLength == 1){
         $(this).parents('td').hide();
@@ -515,12 +515,12 @@ $(document).on('click','.like-btn1 a',function(e){
     });
 
       $('#Overall_feedback_submit').on('click',function(){
-        console.log("hdssgfsdgf shdfgsdhfg ");
+        // console.log("hdssgfsdgf shdfgsdhfg ");
         $('#overallfeedback_form').find(':submit').click();
       });
 
       $('#overallfeedback_form').on('submit',function(e){
-        console.log("overallfeedback_formSubmited");
+        // console.log("overallfeedback_formSubmited");
         e.preventDefault();
         var overallFeedback_val="";
         overallFeedback_val = $('#overall_feedback_text').val();
@@ -534,7 +534,7 @@ $(document).on('click','.like-btn1 a',function(e){
                       $('.alert-success2').hide();
                       $('#overall_feedbackModal').modal('toggle');
                     }, 1500);
-                    console.log("++++____",data);
+                    // console.log("++++____",data);
                 }
       });
 
@@ -558,9 +558,9 @@ $(document).on('click','.like-btn1 a',function(e){
         var fdbk_type = $('.modal-title').attr('modal-type');
         $('#feedback_text').val("");
 
-        console.log("fdbk_type", fdbk_type);
+        // console.log("fdbk_type", fdbk_type);
         if (fdbk_type == "sharepoint_feedback") {
-            console.log('123');
+            // console.log('123');
             sharePointFeedback(feedback_val);
 
         }
@@ -568,7 +568,7 @@ $(document).on('click','.like-btn1 a',function(e){
             botFeedback(feedback_val);
         }
         else if (fdbk_type && fdbk_type == "tab_feedback") {
-            console.log("submitted for feddback", feedback_val)
+            // console.log("submitted for feddback", feedback_val)
             var sid = $('#search_bar').attr('data-com_id');
             //var tab_name = $('.modal-title').val()
             var tab_name = $('.modal-title').attr('modal-tab-name')
@@ -584,7 +584,7 @@ $(document).on('click','.like-btn1 a',function(e){
             if (tab_name == "geographical_presence") {
                 tab_name = "geographic";
             }
-            console.log("tab_name", tab_name)
+            // console.log("tab_name", tab_name)
 
 
             if (company_id) {
@@ -601,7 +601,7 @@ $(document).on('click','.like-btn1 a',function(e){
                 if (feedback_val) {
                     socket.emit('get_tab_feedback',data);
                     $('.alert-success').fadeIn("slow");
-                    console.log("FeedbackData", data);
+                    // console.log("FeedbackData", data);
                 }
 
                 $(this).prop("disabled",true);
@@ -636,7 +636,7 @@ $(document).on('click','.like-btn1 a',function(e){
 
 
                   if(sec_con == 'recent_development'){
-                        console.log("inside recent development");
+                        // console.log("inside recent development");
                         var newData = {};
                         newData["downvote"]= 0;
                         newData["id"]=key;
@@ -1269,7 +1269,7 @@ function createFinancialData(yearly, type, currency, format)
 
            }
         }
-        console.log("ydata, xdata", row, ydata, xdata, cnt, type, text)
+        // console.log("ydata, xdata", row, ydata, xdata, cnt, type, text)
         finacialChart(row, ydata, xdata, cnt, type, text, alldata, currency, format);
         cnt = cnt + 1;
     }
@@ -1334,148 +1334,6 @@ function createSvg(divId, height, width){
 function createICTchart(type, data, title)
 {
 
-//     var colors = Highcharts.getOptions().colors;
-//     var browserData = [];
-//     var dataLen = data.length;
-//     var total = "";
-//     var main_title = '';
-//     for (i = 0; i < dataLen; i += 1) {
-//     if(data[i].name && data[i].name == "Total ICT Expenditure"){
-//         total =  data[i].y;
-//         main_title = data[i].name;
-//         continue;
-//     }
-//     if(data[i].name == "Technology(product)vendors(direct)")
-//     {
-//         data[i].name = "Technology(product) vendors(direct)";
-//     }
-//     var gtitle = ''
-//     if(type == 'byFunction'){
-//         gtitle = "Expenditure By Function";
-//     } else if(type == 'byChannel'){
-//         gtitle = "Expenditure By Channel";
-//     }else if(type == 'bySegment'){
-//         gtitle = "Expenditure By Segment";
-//     }
-
-//     // add browser data
-//     if (type == "bySegment") {
-//         browserData.push({
-//             name: data[i].name,
-//             y: parseFloat(data[i].value),
-//             color: colors[i]
-//         });
-//     }else{
-//         browserData.push({
-//             name: data[i].name,
-//             y: parseFloat(data[i].y),
-//             color: colors[i]
-//         });
-//     }
-
-
-// }
-
-// // Create the chart
-// Highcharts.chart({
-
-
-//     chart: {
-//         renderTo:type,
-//         type: 'pie',
-//         height:500,
-//         spacing: [20,20,20,20],
-
-
-//     },
-
-//     legend:{
-//         enabled:false
-//     },
-
-//     title: {
-//         text:gtitle,
-//         margin: 1
-
-
-//     },
-
-//     yAxis: {
-//         title: {
-//             text: ''
-//         }
-//     },
-//     plotOptions: {
-//         pie: {
-//             allowPointSelect: true,
-//             shadow: false,
-//             center: ['50%', '50%']
-//         },
-//          point: {
-//                     events: {
-//                         mouseOver: function(event) {
-//                             this.slice(true);
-//                         },
-//                         mouseOut: function(event) {
-//                             this.slice(false);
-//                         }
-//                     }
-//          }
-//     },
-//     tooltip: {
-//     formatter: function() {
-//         return '</b><b>' + this.y + '%</b>';
-
-//     }
-// },
-//      credits: {
-//         enabled: false
-//     },
-//     series: [{
-
-//         name: '',
-//         data: browserData,
-//         size: '50%',
-//         innerSize: '50%',
-//         dataLabels: {
-//             enabled: true,
-//             style: {
-//                 width: '100px'
-//             },
-//         },
-//         showInLegend: true
-
-
-
-
-
-//     }]
-// },function(chart) { // on complete
-//         var textX = chart.plotLeft + (chart.plotWidth  * 0.5);
-//         var textY = chart.plotTop  + (chart.plotHeight * 0.5);
-
-
-
-//         var span = '<span id="pieChartInfoText_'+type+'" style="position:absolute; text-align:center; padding-left: 10px;">';
-//         span += '<span style="font-size: 13px;text-align:center;">'+total+'</span><br>';
-//         span += '<span style="font-size: 13px; text-align:centre;">'+main_title+'</span>';
-//         span += '</span>';
-//         $('.highcharts-legend').remove();
-//         $("#addText_"+type).html(span);
-//         span = $('#pieChartInfoText_'+type);
-//         //if(type == "byFunction"){
-//             span.css('left', textX + (span.width() * -0.65));
-//             span.css('top', textY + (span.height() * 2.3));
-//         //} else{
-//             //span.css('left', (textX + (span.width() ))*1.44);
-//             //span.css('top', textY + (span.height() * 0.1));
-//         //}
-
-
-
-//     });
-
-
     $('.right_sec').show();
     $('.popOverlay').show();
     var browserData = [];
@@ -1495,7 +1353,7 @@ function createICTchart(type, data, title)
     }
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '280px', act_width);
+    createSvg(type, '280px', act_width+"px");
     for (i = 0; i < dataLen; i += 1) {
       if (data[i].y) {
           sub_total = sub_total + data[i].y;
@@ -1565,10 +1423,102 @@ nv.addGraph(function() {
 }
 
 
+function createHeatmap_ICTchart(type, data, title)
+{
+
+    $('.right_sec').show();
+    $('#show_ICT').show();
+    $('.popOverlay').show();
+    
+
+    var browserData = [];
+    var dataLen = data.length;
+    var total = "0.0 US$M";
+    var main_title = '';
+    var sub_total = 0;
+    var act_width = $( '#'+type).actual( 'outerWidth' ) - 40;
+    var gtitle = ''
+    if (title) {
+        gtitle = "Expenditure By Segment";
+        main_title = title;
+    } else if(type == 'byFunction'){
+        gtitle = "Expenditure By Function";
+    } else {
+        gtitle = "Expenditure By Channel";
+    }
+    $('#'+type).html("");
+    $('#'+type).append('<h4>'+gtitle+'</h4>');
+    createSvg(type, '240px', act_width+'px');
+    for (i = 0; i < dataLen; i += 1) {
+      if (data[i].y) {
+          sub_total = sub_total + data[i].y;
+      } else if(data[i].value){
+          sub_total = sub_total + data[i].value;
+      }
+
+    if(data[i].name && data[i].name == "Total ICT Expenditure"){
+        total =  data[i].y + " US$M";
+        main_title = data[i].name;
+        continue;
+    }
+    if(data[i].name == "Technology(product)vendors(direct)")
+    {
+        data[i].name = "Technology(product) vendors(direct)";
+    }
+    var value = data[i].y ? data[i].y : data[i].value;
+    // add browser data
+    browserData.push({
+        name: data[i].name,
+        y: value,
+        // color: colors[i]
+    });
+
+  }
+  if (type == "bySegment") {
+      total = sub_total;
+  }
+
+// Create the chart
+
+nv.addGraph(function() {
+  var chart = nv.models.pieChart()
+      .x(function(d) { return d.name })
+      .y(function(d) { return d.y })
+      .showLabels(true)     //Display pie labels
+      .labelThreshold(.05)  //Configure the minimum slice size for labels to show up
+      .labelType("percent") //Configure what type of data to show in the label. Can be "key", "value" or "percent"
+      .donut(true)          //Turn on Donut mode. Makes pie chart look tasty!
+      .donutRatio(0.55)     //Configure how big you want the donut hole size to be.
+      ;
+
+      chart.showLegend(false);
+      chart.title("--");
+      chart.titleOffset(-20);
+
+
+    d3.select("#"+type+"_svg")
+        .datum(browserData)
+        .transition().duration(350)
+        .call(chart);
+
+    chart.pie.dispatch.on('renderEnd', function() {
+      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","10px").attr("fill","#333");
+      d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;
+    });
+
+
+
+     nv.utils.windowResize(function(){chart.update; d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
+     d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;});
+  return chart;
+});
+
+}
+
 
 function orgChart(treeData, div_id){
 
-  console.log(treeData);
+  // console.log(treeData);
     $('.right_sec').show();
     $('.popOverlay').show();
     var company_name = $('#search_bar').attr('data-com_name');
@@ -2046,115 +1996,6 @@ $('.popOverlay').show();
 });
 
 }
-
-// function createGeographData(data){
-
-
-//     //data = {'Europe': ['FR', 'IE', 'PL', 'ES'], 'Other': ['SE ASIA'], 'Asia': ['CN']};
-//     var graph = []
-//     for(key in data){
-//        var graph_data = {};
-
-//         if(key != "Other" & key.trim() != "source_link"){
-//             if (data[key] && data[key] !== "") {
-//               for(sub_key in data[key]){
-
-//                   graph.push({'code':data[key][sub_key],'z':30});
-//               }
-//             }
-
-
-//         } else {
-//             if(key == "source_link") {
-//                  if(data[key]){
-//                     console.log(data[key]);
-//                     setSource('sec8',data[key]);
-//                 }
-//             }
-//         }
-//     }
-//    geograph(graph);
-
-// }
-
-// function geograph(data){
-//     console.log("datta",data);
-//     //var data = [{code: "AF", z: 30},
-//     //            {code: "IN", z: 30},
-//     //            ];
-//     $('.right_sec').show();
-//     $('.popOverlay').show();
-//     Highcharts.mapChart('geographical_presence_graph', {
-//         chart: {
-//             borderWidth: 1,
-//             map: 'custom/world',
-//             height: 400
-//         },
-
-//         title: {
-//             text: ''
-//         },
-
-//         subtitle: {
-//             text: ''
-//         },
-
-//         legend: {
-//             // enabled: false
-//         },
-
-//         mapNavigation: {
-//             enabled: true,
-//             buttonOptions: {
-//                 verticalAlign: 'bottom'
-//             }
-//         },
-//         credits: {
-//         enabled: false
-//     },
-//         series: [{
-//             name: 'Countries',
-//             color: '#E0E0E0',
-//             enableMouseTracking: false
-//         }, {
-//             type: 'mapbubble',
-//             name: 'Presence',
-//             joinBy: ['iso-a2', 'code'],
-//             data: data,
-//             minSize: 3,
-//             maxSize: '8%',
-//             tooltip: {
-
-//                 pointFormat: '{point.name}'
-//             }
-//         }]
-//     },function(chart) {
-//       if (checkObject(chart.series[1].data)) {
-//         var table_html = '';
-//         var i = 1;
-//         // table_html += '<tr class="geo-row"><td class="geo-td"><strong>Presence</strong></td><td class="text-center geo-td">Feedback</td></tr>';
-//         for(var key in chart.series[1].data){
-//             if(i==1){
-
-//                table_html += '<tr class="geo-row">';
-//             }
-//             if (chart.series[1].data[key]){
-
-//                table_html += '<td class="geo-hd" >'+ chart.series[1].data[key].name +'</td><td class="text-center geo-td"><div class="like-btn"><a href="" class="up-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'"><i class="fa fa-thumbs-up fa-lg" title="like"><img style="" src="images/mobile/upvote.png" styel=""></i></a><a href="" class="down-btn" data-value="geographical_presence" data-key="'+chart.series[1].data[key].code+'" ><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style="" src="images/mobile/downvote.png"></i></a></div></td>';
-//             }
-//             i++;
-//             if (i==4) {
-//                 table_html+='</tr>';
-//                 i=1;
-//             }
-
-//         }
-//         var final_html = '<table><tbody>' + table_html + '</tbody></table>';
-//         $("#geo_table").html(final_html);
-//       }
-
-//     });
-// }
 
 function createDownloadLink(link){
     //link  = "images/bar-graph.png";

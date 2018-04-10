@@ -75,7 +75,7 @@ class KeyMapper(object):
                 data_keys = data["data"].keys()
             if req_key in self.req_keys and req_key in source[source_key] and source_key in source:
                 matched_keys = filter(lambda x: x.lower() in data_keys, source[source_key][req_key])
-                print "matched_keys--------->  ", matched_keys
+                # print "matched_keys--------->  ", matched_keys
                 # output_dict[req_key] = {}
                 for each in matched_keys:
                     output_dict[each] = req_data[each]
@@ -87,7 +87,7 @@ class KeyMapper(object):
         return output_dict
 
 
-    def run(self, data_dict, company_name, stripped_comp_name, url, crawler_source_name, link , download_flag):
+    def run(self, data_dict, company_name, stripped_comp_name, url, crawler_source_name, link , download_flag,download_path =""):
         try:
             print "Inside Key Mapper"
             data_to_send_dict = {"data" : {}, "source_link": ""}
@@ -95,10 +95,9 @@ class KeyMapper(object):
             # crawler_source_name = "ask_search"
             # extracted_data_dict = self.extract_data_calling_dict[crawler_source_name](url, data_dict)
             if crawler_source_name == "ask_search":
-                extracted_data_dict = self.extract_data_calling_dict[crawler_source_name](data_dict, link , download_flag)
+                extracted_data_dict = self.extract_data_calling_dict[crawler_source_name](data_dict, link , download_flag,download_path)
             elif crawler_source_name == "sec":
                 extracted_data_dict = self.extract_data_calling_dict[crawler_source_name](url, data_dict)
-                
             if "data" in extracted_data_dict and extracted_data_dict["data"]:
                 if crawler_source_name == "sec":
                     extracted_data_dict["data"] = self.sentenceMaker(extracted_data_dict["data"])
@@ -158,8 +157,8 @@ class KeyMapper(object):
                 if temp_list:
                     final_dict[key] = temp_list
 
-            print "----->>>>>===>>>>>>\n\n"
-            print json.dumps(final_dict, indent = 4)
+            # print "----->>>>>===>>>>>>\n\n"
+            # print json.dumps(final_dict, indent = 4)
         except Exception as e:
             print traceback.format_exc(), e
         return final_dict

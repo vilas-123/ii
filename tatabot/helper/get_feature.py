@@ -1778,7 +1778,7 @@ def heatmap_icp_products_function(data,query,all_icp_products):
         if empty_products:
             response = response + " You have lower probability of selling " + joinStrList(empty_products) + " to this company."
     else:
-        response = joinStrList(data.keys()) + " are the possible products that you can sell to this company based on the ICP."
+        response = joinStrList(data.keys()) + (" is " if len(data.keys())==1 else " are ") + "the possible product" + ("s" if len(data.keys())>1 else "")+ " that you can sell to this company based on the ICP."
     #
     #
     # if len(data) > 0:

@@ -292,6 +292,8 @@ class UrlValidator(object):
         summary = val_text.lower().encode('ascii','ignore')
         snip = title_text.lower().encode('ascii','ignore')
         check_url = self.cleaner(url.split("/")[0])
+        mod_company = self.cleaner(company)
+        stripped_name = re.sub(r'\s', '', mod_company)
         short_name_flag = self.short_form_obj.shortFormCheckerPressRelease(stripped_company, url,snip,summary)
         cleaned_summary = self.cleaner(summary)
         rule_1 = bool(any(map(lambda x: " " + x + " "  in " " + check_url + " ", self.key_list_all_check)))

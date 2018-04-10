@@ -320,6 +320,7 @@ function sendCallToHeatmap(query_obj){
   var dataToSend = JSON.stringify(query_obj);
 
   var job = gearman_client.submitJob('heatmap_sfdc', dataToSend, background = true);
+  console.log("gearman job submitted");
 
  job.on("error", function(error){
          console.log(error.message);
@@ -839,7 +840,7 @@ app.get('/mobile', function(req,res){
         req.session.user_id = 2;
           req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
       }
- 
+
 
       if (req.session.username  && req.session.type) {
           // console.log(ureAuthenticatedsession",req.session);
@@ -2955,9 +2956,13 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
  });
 
 socket.on('main_category_change', function(data){
-  console.log('get value', data);
-   if (data.help_flag  && data.selected_val && data.ID) { 
-   data['socket_id'] = socket.id; 
+
+   // if (data.help_flag  && data.selected_val && data.ID) { 
+
+  console.log("called here", data);
+   if (data.selected_val && data.ID) {
+   data['socket_id'] = socket.id;
+
     sendCallToHeatmap(data);
    }
 

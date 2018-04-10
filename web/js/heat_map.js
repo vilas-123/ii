@@ -371,6 +371,10 @@ function createSFDC_Snapshot(data, div){
     }
   }
   $(div).html(html);
+  setTimeout( function(){
+    $('.heatMap_scroll').niceScroll();
+    $(window).trigger('resize');
+  }, 500);
 }
 
 
@@ -428,11 +432,11 @@ function createSFDC_analysis(data, div){
        localStorage.removeItem('selected_sfdc');
       var data2 = data.data.sfdc_analysis;
       $('.SFDC_Analysis .container_loader').hide();
-
+      $("#filter_01").attr("data-attr",data2.id);
       var filter1_otions='';
       for(var row in data2){
 
-        filter1_otions += '<option val="'+row+'" data-attr="'+data.Id+'">'+row+'</option>';
+        filter1_otions += '<option val="'+row+'" data-attr="'+data2.id+'" data-comp="'+data.company_name+'">'+row+'</option>';
         var data3 = data2[row];
 
         if(checkObject(data3)){
@@ -568,7 +572,9 @@ $(document).on('change', '#filter_01',function(){
     var dataToSend = {};
         dataToSend['company_id']= current_company;
         dataToSend['selected_val']= $('#filter_01').val();
-        dataToSend['ID']= $('#filter_01').find(':selected').attr('data-attr');        
+        dataToSend['ID']= $('#filter_01').find(':selected').attr('data-attr');
+        dataToSend['company_name']= $('#filter_01').find(':selected').attr('data-comp');
+
 
      console.log('dataToSend', dataToSend);
      socket.emit('main_category_change', dataToSend);

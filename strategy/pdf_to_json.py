@@ -8,6 +8,7 @@ from tika import parser
 import many_stop_words
 import traceback
 import requests
+import time
 import json
 import pdb
 import os
@@ -188,17 +189,30 @@ class PdfToJson(object):
 
     def convert2txt(self, company_name,download_path=""):
         download_path_txt = ""
+        parsed = {}
         try:
             if os.path.exists(download_path):
-                try:
-                    parsed = parser.from_file(download_path)
-                except Exception:
-                    parsed = parser.from_file(download_path)
-                download_path_txt = "_".join(download_path.split("_")[:-1]) if download_path else ""
-                if download_path_txt:
-                    download_path_txt = download_path_txt + "_annualreport.txt"
-                    with open(download_path_txt, 'wb') as file1:
-                        file1.write(parsed['content'].encode('utf-8'))
+                for atmp in [1,2,3]:
+                    print "PARSE ATTEMPT : ", atmp
+                    try:
+                        parsed = parser.from_file(download_path)
+                        print "Got Results"
+                        break
+                    except Exception:
+                        print "ATTEMPT MISS"
+                        try:
+                            # from tika import parser
+                            time.sleep(2)
+                        except Exception:
+                            print traceback.format_exc()
+                if parsed:
+                    download_path_txt = "_".join(download_path.split("_")[:-1]) if download_path else ""
+                    try:
+                        download_path_txt = download_path_txt + "_annualreport.txt"
+                        with open(download_path_txt, 'wb') as file1:
+                            file1.write(parsed['content'].encode('utf-8'))
+                    except Exception:
+                        print traceback.format_exc()
         except Exception as e:
             print "Error in pdf to text converter\n", traceback.format_exc(), e
         return download_path_txt

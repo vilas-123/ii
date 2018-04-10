@@ -1256,20 +1256,23 @@ socket.on("test_connected", function(data) {
 socket.on("connected", function(data) {
   console.log('socket.io connect',"user_id"+socket.request.session.user_id);
 
-  if (socket.request.session.admin_name && socket.request.session.user_id) {
+  if (socket.request.session.user_id) {
     console.log("connected------------------", socket.request.session.admin_name);
-    // add all admin in one room
-    socket.join("user_id0");
-    var starttime = socket.request.session.time_for_login;
-    common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});
-  } else if(socket.request.session.type){
+    // add all admin in one roomi
+     var starttime = socket.request.session.time_for_login;
+    if(socket.request.session.admin_name)
+    {
+	socket.join("user_id0");
+	common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});	
+    }
+    if(socket.request.session.type){
     console.log("connected------------------","user_id"+socket.request.session.user_id);
     socket.join("user_id"+socket.request.session.user_id);
     var starttime = socket.request.session.time_for_login;
     common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, starttime ,0, redisclient, function(err,data){
 
     });
-
+    }
 
   }
 });
@@ -1316,7 +1319,7 @@ socket.on("connected", function(data) {
                 if (err) {
                     console.log("error in get notification", err);
                 } else{
-                  // console.log("here re not1111111111111", socket.request.session.user_id, andata);
+                   //console.log("here re not1111111111111", socket.request.session.user_id, andata);
                     if (!common.isEmpty(andata)) {
                       if (!common.isEmpty(andata.data)) {
 
@@ -1530,7 +1533,7 @@ socket.on("connected", function(data) {
          var input_timestamp = date.getTime();
       var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui", "remote_ip":data.remote_ip, "_id":data._id,"timestamp":input_timestamp,"url_id":data.url_id, "user_id":socket.request.session.user_id};
        dataToSend = JSON.stringify(query_obj);
-
+       console.log("refill call", dataToSend);
        var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
            job.on("error", function(error){
               console.log(error.message);
@@ -1846,7 +1849,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                 send_data['answer_text'] = data.mapping_value
             }
             if (send_data && send_data.answer_text && !data.flag) {
-                // console.log("------------->>>>>", send_data);
+                console.log("------------->>>>>", send_data);
                 emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
                 emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
             }
@@ -1937,7 +1940,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
               if (err) {
 
               } else{
-                //console.log("called here", sdata);
+                console.log("called here", sdata);
                 if (!sdata) { // user is offline so no need to send msgs
                   emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
                     //io.to(sid).emit('resp_message_bot', data);

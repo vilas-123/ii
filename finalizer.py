@@ -96,8 +96,10 @@ class Finalizer(object):
             json_data =  json.loads(gdata.data)
             socket_ID = json_data["uId"]
             channel = json_data.get("channel","")
+            # user_id = json_data.get("user_id",1)
             print "====="*4
             print json_data.get("query","COMPANY SELECTED")
+            # import pdb; pdb.set_trace()
             # ####TESTING#########
             # with open("changed_query_mapping.json","r") as fr:
             #     query_mapping = json.load(fr)
@@ -514,11 +516,12 @@ class Finalizer(object):
         #     generate_id_string = comp_data[0]["company_name"] + "_" + comp_data[0]["city"] + "_" + comp_data[0]["country"]
         #     company_id = base64.b64encode(generate_id_string)
         #     comp_data[0]["id"] = company_id
-        
+
         # if json_data.get("feedback_flag", False): found_flag, ppt_name, ppt_link = False,'',''
         # else : found_flag, ppt_name, ppt_link = self.checkPptInFolder(comp_data)
         found_flag = False
         data_to_send = {
+                        "user_id":json_data.get("user_id",1),
                         "company_data" : comp_data,
                         "req_obj_kable" : req_obj_kable,
                         "req_obj_iv" : req_obj_iv,
@@ -553,7 +556,7 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
             self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
-        
+
         # if found_flag and ppt_link:
         #     socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_link, sId = data_to_send["socket_id"]))
         #     print "ppt :: ", ppt_link

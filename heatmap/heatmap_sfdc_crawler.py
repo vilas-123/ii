@@ -36,7 +36,7 @@ class HeatmapSfdcCrawler():
         print "call received.."
         try:
             data_dict = json.loads(gdata.data)
-            user_id = data_dict.get('userId', 1)
+            user_id = data_dict.get('user_id', 1)
             company_data = data_dict.get('company_data',[])
             # import pdb; pdb.set_trace()
             data_dict.update({"sfdc_flag":False})
@@ -105,6 +105,7 @@ class HeatmapSfdcCrawler():
             company_id = data_dict.get("company_id","")
             AccountId = data_dict.get("ID", "")
             query = data_dict.get("selected_val", "")
+            channel = data_dict.get("channel","")
             # query = 'Closed Dropped'
 
             sfdc_deals_data= self.heatmap_mongo.companySfdcDealsDataByKey(AccountId)
@@ -117,7 +118,7 @@ class HeatmapSfdcCrawler():
                 print "data to send:: \n",sfdc_deals_data
                 sfdc_deals_doc = sfdc_deals_data['sfdc_analysis'].get(query, {})
                 # print "data for filter", {query:sfdc_deals_data}
-                data_dict.update({"data":sfdc_deals_data,"crawler_type" : "heatmap","crawler_name" : "heatmap_sfdc", "sfdc_flag":sfdc_flag, "company_id":company_id})
+                data_dict.update({"data":sfdc_deals_data,"crawler_type" : "heatmap","crawler_name" : "heatmap_sfdc", "sfdc_flag":sfdc_flag, "company_id":company_id, "channel":channel})
                 self.gm_client.submit_job(str(self.worker_names["heatmap_sender"]), json.dumps(data_dict), background= True)
 
         except Exception as e:

@@ -42,23 +42,20 @@ class Accumulator(object):
                 if channel in ["SFB","sfb_online"]:
                     self.bot_sources.append('key_people')
                     data_to_send = deepcopy(instant)
-                    delete_keys = ['crawler_type','sfdc_flag','crawler_name','data']
+                    delete_keys = ['crawler_type','sfdc_flag','crawler_name','data','ppt_flag']
                     for key in delete_keys:
                         if key in data_to_send:
                             del data_to_send[key]
                     data_to_send['classifier'] = "people"
-                    data_to_send["ppt_found"] = False
-                    data_to_send["feedback_flag"] = False
                     self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)
                     print "calling key people worker"
 
         if channel in ["SFB","sfb_online"]:
             if len(list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
-               print "\n\n---------- ALL --------",unique_id
-	           print json.dumps(instant,indent=4)
-               instant["endmost"] = True
-               self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
-               del self.all_calls_data[unique_id]
+                print "\n\n---------- ALL --------",unique_id
+                instant["endmost"] = True
+                self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
+                del self.all_calls_data[unique_id]
 
         elif channel not in ["SFB","sfb_online"]:
             if self.key_people_flag: self.total_sources.append('key_people')

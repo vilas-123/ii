@@ -1511,8 +1511,9 @@ socket.on("connected", function(data) {
       // console.log("data on company = ",data);
       var dataToSend = '';
       var date = new Date();
-      var input_timestamp = date.getTime();
-      var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui", "remote_ip":data.remote_ip, "_id":data._id,"timestamp":input_timestamp,"url_id":data.url_id};
+      if(socket.request.session.user_id){
+         var input_timestamp = date.getTime();
+      var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui", "remote_ip":data.remote_ip, "_id":data._id,"timestamp":input_timestamp,"url_id":data.url_id, "user_id":socket.request.session.user_id};
        dataToSend = JSON.stringify(query_obj);
 
        var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
@@ -1520,6 +1521,8 @@ socket.on("connected", function(data) {
               console.log(error.message);
            });
 
+      }
+     
   });
 
   //get get_feedback Event
@@ -2930,7 +2933,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                    user_list.push(data.user_list[i].emailid);
                  }
                   var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, id:data.id};
-                   getStore.newsletterDb.updateNewsletter(param, function(err, data){
+                   getStore.newsletterDb.updateNewsletter(param, function(err, udata){
                       if (err) {
                           console.log("error in set Newsletter", err);
                           io.to(socket.id).emit("status_msg", {"type": "update", "status": false});
@@ -2956,8 +2959,6 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
  });
 
 socket.on('main_category_change', function(data){
-
-   // if (data.help_flag  && data.selected_val && data.ID) { 
 
   console.log("called here", data);
    if (data.selected_val && data.ID) {

@@ -140,6 +140,7 @@ function clearHtml() {
     $('.sharedAssets').hide();
     $('#sharedAssets').html('');
     $('.SFDC_Snapshot').hide();
+    $('#SFDC_table').html('');
     $('#sharedAssets_products').html('');
     localStorage.removeItem('sharedObject');
     localStorage.removeItem('selected_sfdc');
@@ -166,6 +167,9 @@ function clearHtml() {
     $('#heat_byChannel').html('');
     $('.heat_byFunction').hide();
     $('.heat_byChannel').hide();
+    $('.SFDC_Analysis').hide();
+    $('#filter_01').html('');
+    $('#filter_02').html('');
 
 
     //added for research tab
@@ -430,6 +434,10 @@ socket.on('ur_id', function(data) { //connected event
 socket.on('disconnect', function(msg) { //disconnect event
     stats = {status: false};
     changeStats(stats);
+});
+socket.on('get_heatmap_filterdata', function(data) { //disconnect event
+    var temp_data = {data:data}; 
+    createSFDC_analysis(temp_data, '#SFDC_analysis');
 });
 
 

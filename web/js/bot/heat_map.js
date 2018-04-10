@@ -80,7 +80,7 @@ function createHeatMapList(data, div){
         }
 
         if(data2[row].highlight == 'True'){
-          html += '<li class="highlighted">'+row+'<img src="images/goldStar.png" style="margin-right:3px;" /><br/>'+link+'</li>';
+          html += '<li class="highlighted">'+row+'<img src="images/goldStar.png" style="margin-right:3px;" />'+link+'</li>';
         }else{
           html += '<li>'+row+'<br/>'+link+'</li>';
         }
@@ -208,6 +208,70 @@ function createRevenueList(data, div){
 
 
 
+// function createRevenueList(data, div){
+//   var html = '';
+//   var totalRevenue;
+//   var width;
+//   if(data){
+//     if(checkObject(data.data) && checkObject(data.data.revenue_dist)){
+//       var data2 = data.data.revenue_dist;
+//       $('.revenueBox .container_loader').hide();
+//       var revenue;
+
+//       var sortable = [];
+//       for (var vehicle in data2) {
+//          sortable.push([vehicle, data2[vehicle]]);
+//       }
+
+//       sortable.sort(function(a, b) {
+//          return b[1] - a[1];
+//       })
+
+//        console.log(sortable);
+
+//       for(var row in data2){
+//         //totalRevenue = data2.Total_Revenue;
+
+//         if(row == 'Total Revenue'){
+//           totalRevenue = data2[row];
+//           // console.log("totalRevenue", totalRevenue);
+//           $('#totalRevenue').html(totalRevenue);
+//         }
+//           width = data2[row] /totalRevenue * 100;
+//           // console.log("totalRevenue_width", width);
+//           revenue = data2[row];
+//           // console.log('revenue', revenue);
+//     }
+//           var i = 0;
+//           for(var sortRow in sortable){
+//              console.log('sortable[sortRow]',sortable[sortRow][0]);
+//              if(i !== 0){
+//               width = sortable[sortRow][1] /totalRevenue * 100;
+//               if(width !== 0){
+//                 html += '<div class="revenueBox" style="width:'+width+'%; background: red;">'+width+'%</div>';
+//               }
+              
+//              }             
+//              i++;          
+//           }
+
+
+
+//       }else{
+//         $('.revenueBox .container_loader').hide();
+//         html = '<div class="dataNotFound">No data Found</div>';
+//     }
+//   }
+//   $('.revenueChart').html(html);
+//   setTimeout( function(){
+//     $(div).niceScroll();
+//     $(window).trigger('resize');
+//   }, 500);
+// }
+
+
+
+
 
 
 
@@ -256,17 +320,17 @@ function createSFDC_Snapshot(data, div){
 
 function createRevenueList_SFDC_analysis(data, div, totalRevenue){
   var html = '';
-  var totalRevenue =totalRevenue;
   var width;
   if(data){
 
     
     if(checkObject(data)){      
       $('#revenue_SFDC_analysis .container_loader').hide();
-
+      // console.log("totalRevenue", totalRevenue);
 
       for(var row in data){
-        width = data[row].prod_count / totalRevenue * 100;  
+        // console.log('productcount', data[row].prod_count)
+        width = data[row].product_mrc / totalRevenue * 100;  
         // console.log('totalRevenue: ', totalRevenue, 'width_percentage: ', width);      
         html += '<div class="revenew_row">';
         html += '<div class="revenue_graph">';                          
@@ -277,11 +341,11 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
         if(data[row].prod_count){
           html += '<div class="revenue_value">'+data[row].prod_count+'</div>';
         }              
-        html += '<div class="revenue_bar_container"><div class="revenue_bar blue" style="width: '+width+';"></div></div>';
+        html += '<div class="revenue_bar_container"><div class="revenue_bar blue" style="width: '+width+'%;"></div></div>';
         html += '</div>';
         html += '</div>';
         if(data[row].product_mrc){
-          html += '<div class="MRC_value">'+data[row].product_mrc+'</div>';
+          html += '<div class="MRC_value" style="width: 83px;display: block;text-align: center;">'+data[row].product_mrc+'</div>';
         }        
         html += '</div>';
         html += '<div class="clear"></div>';        
@@ -310,9 +374,9 @@ function setSFDC_SelectedData(){
   if (data) {
       data = JSON.parse(data);
   // console.log("sfdc_storedData", JSON.parse(data));
-  var selectedFilterVal = $('#filter_02').val();  
+  var selectedFilterVal = $('#filter_02').val();
   if(checkObject(data) && checkObject(data[selectedFilterVal])) {
-      
+
       // console.log('filterVal: ', selectedFilterVal, 'row: ', selectedFilterVal);
       var data2 = data[selectedFilterVal];
 
@@ -320,7 +384,7 @@ function setSFDC_SelectedData(){
         if(checkObject(data2.sfdc_snapshot)){
           var i = 0;
 
-        
+
             if(data2.sfdc_snapshot[0]){
               $('#no_unique_products').html(data2.sfdc_snapshot[0]);
             }
@@ -331,42 +395,54 @@ function setSFDC_SelectedData(){
               $('#total_MRC').html(data2.sfdc_snapshot[2]);
               totalRevenue = data2.sfdc_snapshot[2];
             }
-          
-           
+
+
 
         }
         // call for drow rows
          if(checkObject(data2.products)){
-            createRevenueList_SFDC_analysis(data2.products, '#revenue_SFDC_analysis', totalRevenue);        
-         }   
-    
+            createRevenueList_SFDC_analysis(data2.products, '#revenue_SFDC_analysis', totalRevenue);
+         }
+
   }else{
 
   }
-  } 
-  
+  }
+
 }
+
 
 function createSFDC_analysis(data, div){
   var html = '';
   if(data){
-    
-    $('.SFDC_Analysis').show();
-    $('.right_sec').show();
+
+        $('.SFDC_Analysis').show();
+        $('.right_sec').show();
 
     if(checkObject(data.data) && checkObject(data.data.sfdc_analysis)){
        localStorage.removeItem('selected_sfdc');
       var data2 = data.data.sfdc_analysis;
       $('.SFDC_Analysis .container_loader').hide();
-
+      $("#filter_01").attr("data-attr",data2.id);
       var filter1_otions='';
-      for(var row in data2){
-       
-        filter1_otions += '<option val="'+row+'" data-attr="'+data.Id+'">'+row+'</option>';
-        var data3 = data2[row];
+      var first_selected = '';
+      for(var row in data2){        
+
+        if(checkObject(data2[row])){
+          first_selected = 'selected';
+        }else{
+          first_selected = '';
+        }
+
+        if(row !== 'id'){
+          filter1_otions += '<option val="'+row+'" '+first_selected+' data-attr="'+data2.id+'" data-comp="'+data.company_name+'">'+row+'</option>';
+        }
+
         
+        var data3 = data2[row];
+
         if(checkObject(data3)){
-          // console.log('selected_sfdc', data3);          
+           // console.log('selected_sfdc', data3);
           localStorage.setItem('selected_sfdc', JSON.stringify(data3));
           var filter2_otions = '';
           var i = 0;
@@ -378,13 +454,13 @@ function createSFDC_analysis(data, div){
               selected = '';
             }
             filter2_otions += '<option data-value="'+row+'" '+selected+' val="'+row2+'">'+row2+'</option>';
-            i++;                    
+            i++;
           }
           $('#filter_02').html(filter2_otions);
           setSFDC_SelectedData();
         }
- 
-        
+
+
     }
     $('#filter_01').html(filter1_otions);
 
@@ -392,13 +468,13 @@ function createSFDC_analysis(data, div){
      html = '<div class="dataNotFound">No data Found</div>';
     }
   }
-  //$(div).html(html);  
+  //$(div).html(html);
   return html;
 }
 
 
 function current_intent(data, div){
-  console.log("current intent innnnnnnnn");
+  // console.log("current intent innnnnnnnn");
   var html = '';
   var i;
   if(data){
@@ -574,13 +650,16 @@ $(document).on('change', '#filter_01',function(){
     $('.SFDC_Analysis .container_loader').show();
     $('#revenue_SFDC_analysis .container_loader').show();
 
-    var current_company = getCurrentCompany();
-    var dataToSend = [];
+    var current_company = company_id;
+    var dataToSend = {};
         dataToSend['company_id']= current_company;
         dataToSend['selected_val']= $('#filter_01').val();
-        dataToSend['ID']= $('#filter_01').attr('data-attr');        
+        dataToSend['ID']= $('#filter_01').find(':selected').attr('data-attr');
+        dataToSend['company_name']= $('#filter_01').find(':selected').attr('data-comp');
+        dataToSend['channel']= 'SFB';
 
-     console.log('dataToSend', dataToSend);
+
+     // console.log('dataToSend', dataToSend);
      socket.emit('main_category_change', dataToSend);
 });
 
@@ -589,7 +668,7 @@ $(document).on('click', '.heatmap_btn', function(e){
   var displayDiv = $(this).attr('data-attr');
   $('.heatmap_tabs_content').hide();
   $('.'+displayDiv).show();
-  $('.heatmap_btn').addClass('active');
+  $('.heatmap_btn').removeClass('active');
   $(this).addClass('active');
 
 });
@@ -665,6 +744,8 @@ $(document).on('click', '.heatmap_btn', function(e){
 //     ["Closed_lost", "80", "04", "19.88"]
 //   ],
 //   "sfdc_analysis": {
+//     "Closed_won": {},
+//     "Closed_lost": {},
 //     "opportunity_in_pipeline": {
 //       "new_opportunities": {
 //         "sfdc_snapshot": [
@@ -727,9 +808,8 @@ $(document).on('click', '.heatmap_btn', function(e){
 //           }
 //         ]
 //       }
-//     },
-//     "Closed_won": {},
-//     "Closed_lost": {}
+//     }
+    
 //   }
 //     }
   

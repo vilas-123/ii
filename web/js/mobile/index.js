@@ -157,6 +157,21 @@ function clearHtml() {
     $('#rtm').text('');
     $('#globalFootprint').text('');
     $('#clientSiteStats').text('');
+    $('.news_box').hide();
+    $('.currentaIntent').hide();
+    $('.keyPeople_heatmap').hide();
+    $('#currentaIntent').text('');
+    $('.news_list ').text('');
+    $('.keyPeple_heatMap_container').text('');
+    $('.heatmap_btn').hide();
+    $('.heatmap_tabs_content').hide();
+    $('#heat_byFunction').html('');
+    $('#heat_byChannel').html('');
+    $('.heat_byFunction').hide();
+    $('.heat_byChannel').hide();
+    $('.SFDC_Analysis').hide();
+    $('#filter_01').html('');
+    $('#filter_02').html('');
 
   }
   function urlify(text, channel) {
@@ -437,6 +452,11 @@ socket.on('disconnect', function(msg) { //disconnect event
     stats = {status: false};
     changeStats(stats);
 });
+socket.on('get_heatmap_filterdata', function(data) { //disconnect event
+    var temp_data = {data:data}; 
+    createSFDC_analysis(temp_data, '#SFDC_analysis');
+});
+
 
 
 socket.on('download_selected_ppt_bot', function(data) { //disconnect event

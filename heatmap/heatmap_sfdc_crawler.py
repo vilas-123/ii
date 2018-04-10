@@ -27,6 +27,7 @@ class HeatmapSfdcCrawler():
         return sfdc_data_dict
 
     def main(self, gjob, gdata):
+        print "call received.."
         try:
             data_dict = json.loads(gdata.data)
             company_data = data_dict.get('company_data',[])

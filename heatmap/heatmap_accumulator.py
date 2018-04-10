@@ -56,11 +56,7 @@ class Accumulator(object):
             if self.key_people_flag: self.total_sources.append('key_people')
             if self.geographic_flag: self.total_sources.append('geographic')
             if self.overview_flag: self.total_sources.append('overview')
-<<<<<<< HEAD
-            # if self.ict_flag: self.total_sources.append('ict')
 
-=======
->>>>>>> b486864ee4b3e3672a6da60cda0f853bbaccc82b
             if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
                 print "\n\n---------- ALL --------",unique_id
                 instant["endmost"] = True

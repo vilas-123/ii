@@ -26,45 +26,41 @@ class Accumulator(object):
         channel = instant["channel"]
         instant["endmost"] = False
         comp_name = instant["company_data"][0]["company_name"]
+        dependent_sources = instant.get("dependent_sources",[])
         print "-----CALL RECEIVED FOR -------",crawler_name
-        self.all_calls_data.setdefault(unique_id, self.getRedisData(unique_id))["data"].update({crawler_name : crawler_data})
+        self.all_calls_data.setdefault(unique_id, self.getRedisData(unique_id))["data"].update({crawler_name:crawler_data})
         instant[unique_id] = self.all_calls_data[unique_id]
 
         if crawler_name == 'heatmap_excel':
-            if not crawler_data or not crawler_data[0]['hq_region'] or not crawler_data[0]['industry']:
-                self.overview_flag = True
-            if not crawler_data or not crawler_data[0]['tier']:
-                self.ict_flag = True
-            if not crawler_data or not crawler_data[0]['global_footprint'] or not crawler_data[0]['client_sites']:
-                self.geographic_flag = True
+            self.all_calls_data[unique_id]['outer_main_keys'] = deepcopy(instant)
+            if "overview" in dependent_sources: self.overview_flag = True
+            if "geographic" in dependent_sources: self.geographic_flag = True
 
         if crawler_name == 'heatmap_sfdc':
-            if not crawler_data or not crawler_data[0].get("Contacts",{}):
-                self.key_people_flag = True
-                if channel in ["SFB","sfb_online"]:
-                    self.bot_sources.append('key_people')
-                    data_to_send = deepcopy(instant)
-                    delete_keys = ['crawler_type','sfdc_flag','crawler_name','data','ppt_flag']
-                    for key in delete_keys:
-                        if key in data_to_send:
-                            del data_to_send[key]
-                    data_to_send['classifier'] = "people"
-                    self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)
-                    print "calling key people worker"
+            if "key_people" in dependent_sources: self.key_people_flag = True
 
         if channel in ["SFB","sfb_online"]:
+            if self.key_people_flag: self.bot_sources.append('key_people')
+            if self.overview_flag: self.bot_sources.append('overview')
+            if self.geographic_flag: self.bot_sources.append('geographic')
+            print "\tRemaining: ", list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))
             if len(list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
                 print "\n\n---------- ALL --------",unique_id
-                instant["endmost"] = True
-                self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
+                data_to_send = self.getSenderData(unique_id,instant)
+                self.gm_client.submit_job("tata_heatmap_sender", json.dumps(data_to_send), background=True)
                 del self.all_calls_data[unique_id]
+                self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
+                self.bot_sources = ["heatmap_excel", "heatmap_sfdc"]
 
         elif channel not in ["SFB","sfb_online"]:
             if self.key_people_flag: self.total_sources.append('key_people')
             if self.geographic_flag: self.total_sources.append('geographic')
             if self.overview_flag: self.total_sources.append('overview')
+<<<<<<< HEAD
             # if self.ict_flag: self.total_sources.append('ict')
 
+=======
+>>>>>>> b486864ee4b3e3672a6da60cda0f853bbaccc82b
             if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
                 print "\n\n---------- ALL --------",unique_id
                 instant["endmost"] = True
@@ -100,6 +96,16 @@ class Accumulator(object):
             del redis_data_temp
         except Exception:
             print "Exception in setRedisData",traceback.format_exc()
+
+    def getSenderData(self,unique_id,current_data):
+        data_to_send = deepcopy(self.all_calls_data[unique_id]['outer_main_keys'])
+        data_to_send[unique_id] = deepcopy(current_data[unique_id])
+        data_to_send["endmost"] = True
+        delete_keys = ['req_obj_iv','req_obj_kable','req_obj_discover','req_obj_agent3','dependent_sources','data']
+        for key in delete_keys:
+            if key in data_to_send:
+                del data_to_send[key]
+        return data_to_send
 
 
 if __name__ == '__main__':

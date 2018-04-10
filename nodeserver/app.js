@@ -314,6 +314,20 @@ function sendCallToPlatform(query_obj){
 
 }
 
+
+//used for send call to heatmap worker
+function sendCallToHeatmap(query_obj){
+  var dataToSend = JSON.stringify(query_obj);
+
+  var job = gearman_client.submitJob('heatmap_sfdc', dataToSend, background = true);
+
+ job.on("error", function(error){
+         console.log(error.message);
+      });
+
+}
+
+
 //used for send call to sync access token
 function sendCallSyncAccessToken(accessToken, refreshToken, email, err){
 
@@ -2940,6 +2954,13 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
 
  });
 
+socket.on('main_category_change', function(data){
+   if (data.help_flag  && data.selected_val && data.ID) { 
+   data['socket_id'] = socket.id; 
+    sendCallToHeatmap(data);
+   }
+
+ });
 
 });
 });

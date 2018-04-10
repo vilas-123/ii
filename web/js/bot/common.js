@@ -743,6 +743,7 @@ function setIctData(outer_keys, inner_keys, tab_data, all_flag){
 }
 
 function dataParser(data){
+  console.log("dataparser", data);
   switch (data.attributes.json_type) {
     case "finance":
           setFinannce(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json, data)
@@ -964,12 +965,36 @@ function setHeatmapResponse(outer_keys, inner_keys, data){
           }
           if (inner_keys.indexOf("sfdc_snapshot") != -1) {          
               createSFDC_Snapshot(temp_data, '#SFDC_table')
-          }            
+          }          
+
+          // if (inner_keys.indexOf("current_intent") != -1) {
+          // console.log('++++++++++++');          
+          //     current_intent(temp_data, '#currentaIntent');
+          // }
+
+          
+         
+
+                      
 
           if (!checkObject(inner_keys)) {
             heatMap_companyInfo(data);
             createHeatMapList(temp_data, '#ICP');
             createRevenueList(temp_data, '.revenue_list');
+            createNewsList(temp_data, '.news_list');
+            createHeatKeyPeople(temp_data, '.keyPeple_heatMap_container');
+            current_intent(temp_data, '#currentaIntent');
+
+            if(data.byFunction ){
+              createICTchart('heat_byFunction', data.ict.company_data.byFunction, '');              
+            }
+            if(data.heat_bysegment ){
+              createICTchart('heat_bysegment', data.ict.company_data.bySegment, '');
+            }
+
+
+            
+
             // createSharedAssets(temp_data, '#sharedAssets');
             // createSFDC_analysis(temp_data, '#SFDC_analysis');
             // createSFDC_Snapshot(temp_data, '#SFDC_table');

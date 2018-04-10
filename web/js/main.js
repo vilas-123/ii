@@ -833,9 +833,9 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
         if(tata_heatmap.data && tata_heatmap.data.revenue_dist){
           createRevenueList(tata_heatmap, '.revenue_list');
         }
-        // if(data.company_name && data.data.tier && data.data.industry && data.data.hq_region && data.data.account_rtm && data.data.global_footprint && data.data.client_sites ){
+        if(tata_heatmap.company_name){
           heatMap_companyInfo(tata_heatmap);
-        // }
+        }
 
 
           if(tata_heatmap.data.sfdc_snapshot && checkObject(tata_heatmap.data.sfdc_snapshot)){

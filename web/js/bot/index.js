@@ -154,6 +154,16 @@ function clearHtml() {
     $('#rtm').text('');
     $('#globalFootprint').text('');
     $('#clientSiteStats').text('');
+    $('.news_box').hide();
+    $('.currentaIntent').hide();
+    $('.keyPeople_heatmap').hide();
+    $('#currentaIntent').text('');
+    $('.news_list ').text('');
+    $('.keyPeple_heatMap_container').text('');
+    $('.heatmap_btn').hide();
+    $('.heatmap_tabs_content').hide();
+    $('#heat_byFunction').html('');
+    $('#heat_bysegment').html('');
 
 
     //added for research tab

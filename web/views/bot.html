@@ -494,6 +494,12 @@
                   </div>
           </div>
 
+          <div class="heatMapBox heatMapBox_last currentaIntent" style="display: none;">
+                  <div class="container_loader"></div>
+                  <div class="title_heatMapBox">Conversation Points</div>
+                  <div id="currentaIntent" style="overflow: auto;"></div>
+          </div>
+
           <div class="heatMapBox heatMapBox_last sharedAssets" style="display: none;">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">Shared Assets <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
@@ -582,6 +588,45 @@
                     <div class="clear"></div>
                     </div>
                   </div>
+
+
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_news" data-attr="news_box">Recent News</a>
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_keypeople" data-attr="keyPeople_heatmap">Keypeople</a>
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_ICT" data-attr="heatmap_ict">ICT</a>
+                  <div class="clear"></div>
+                  
+                  <div class="heatMapBox news_box heatmap_tabs_content">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">News</div>
+                    <div class="news_list " style="height: auto;"></div>
+                  </div><!-- newscol ends-->                  
+                                
+
+                  <div class="heatMapBox keyPeople_heatmap heatmap_tabs_content">
+                  <div class="container_loader"></div>
+                  <div class="title_heatMapBox">Key People</div>
+                  <div class="keyPeple_heatMap_container" style="height: auto;"></div>
+                  </div><!-- key people ends-->
+
+                  <div class="heatmap_ict heatmap_tabs_content">
+                    <div class="heatMapBox heatMapBox_last heat_byFunction" style="height: 241px;">
+                    <div class="container_loader"></div>
+                    <div id="heat_byFunction"></div>
+                  </div>
+
+                  <div class="heatMapBox heatMapBox_last heat_bysegment" style="height: 241px;">
+                    <div class="container_loader"></div>
+                    <div id="heat_bysegment"></div>
+                  </div>
+
+                  </div>
+
+                  
+
+                  
+
+
+
 
 
 

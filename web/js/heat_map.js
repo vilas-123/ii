@@ -432,7 +432,7 @@ function createSFDC_analysis(data, div){
       var filter1_otions='';
       for(var row in data2){
 
-        filter1_otions += '<option val="'+row+'">'+row+'</option>';
+        filter1_otions += '<option val="'+row+'" data-attr="'+data.Id+'">'+row+'</option>';
         var data3 = data2[row];
 
         if(checkObject(data3)){
@@ -568,6 +568,7 @@ $(document).on('change', '#filter_01',function(){
     var dataToSend = [];
         dataToSend['company_id']= current_company;
         dataToSend['selected_val']= $('#filter_01').val();
+        dataToSend['ID']= $('#filter_01').attr('data-attr');        
 
      console.log('dataToSend', dataToSend);
      socket.emit('main_category_change', dataToSend);
@@ -578,6 +579,7 @@ $(document).on('change', '#filter_01',function(){
 //   "tab_name": "heatmap",
 //   "company_name": "3m india limited",
 //   "query": "oracle",
+//    "Id":'asdfasdf',
 //   "query_details": {},
 //   "timestamp": "1522050817250",
 //   "socket_id": "ptkZe3MgBvRY7Ll7AAAB",

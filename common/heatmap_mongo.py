@@ -54,4 +54,5 @@ class HeatmapMongo(object):
 
 
 if __name__ == '__main__':
-    print json.dumps(HeatmapMongo().companyDataByKey(sfdc_name = 'Tata Consultancy Services'),indent = 4)
+    #print json.dumps(HeatmapMongo().companyDataByKey(sfdc_name = 'Tata Consultancy Services'),indent = 4)
+    obj = HeatmapMongo()

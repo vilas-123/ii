@@ -814,7 +814,7 @@ app.get('/bot', ensureAuthenticated, function(req,res){
 /*
 * added for bot page
 */
-app.get('/mobile',  function(req,res){
+app.get('/mobile', ensureAuthenticated , function(req,res){
       // TODO: add auth code here
       if(!config.production_server) {
 

@@ -24,6 +24,7 @@ class Accumulator(object):
         crawler_data =  instant["data"]
         crawler_name = instant["crawler_name"]
         channel = instant["channel"]
+        instant["endmost"] = False
         comp_name = instant["company_data"][0]["company_name"]
         print "-----CALL RECEIVED FOR -------",crawler_name
         self.all_calls_data.setdefault(unique_id, self.getRedisData(unique_id))["data"].update({crawler_name : crawler_data})
@@ -46,40 +47,34 @@ class Accumulator(object):
                         if key in data_to_send:
                             del data_to_send[key]
                     data_to_send['classifier'] = "people"
-		    data_to_send["ppt_found"] = False
-	            data_to_send["feedback_flag"] = False
+                    data_to_send["ppt_found"] = False
+                    data_to_send["feedback_flag"] = False
                     self.gm_client.submit_job("tata_people", json.dumps(data_to_send), background = True)
                     print "calling key people worker"
 
         if channel in ["SFB","sfb_online"]:
             if len(list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
                print "\n\n---------- ALL --------",unique_id
-	       print json.dumps(instant,indent=4)
+	           print json.dumps(instant,indent=4)
                instant["endmost"] = True
                self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
                del self.all_calls_data[unique_id]
 
         elif channel not in ["SFB","sfb_online"]:
-            if not any([self.overview_flag, self.geographic_flag, self.key_people_flag]):
-                if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
-                    print "\n\n---------- ALL --------",unique_id
-                    instant["endmost"] = True
-                    self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
-                    del self.all_calls_data[unique_id]
-                    self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
+            if self.key_people_flag: self.total_sources.append('key_people')
+            if self.geographic_flag: self.total_sources.append('geographic')
+            if self.overview_flag: self.total_sources.append('overview')
 
-            if any([self.overview_flag, self.geographic_flag, self.key_people_flag]):
-                if self.key_people_flag: self.total_sources.append('key_people')
-                if self.geographic_flag: self.total_sources.append('geographic')
-                if self.overview_flag: self.total_sources.append('overview')
-
-                if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
-                    print "\n\n---------- ALL --------",unique_id
-                    instant["endmost"] = True
-                    self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
-                    del self.all_calls_data[unique_id]
-                    self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
-                    self.total_sources = self.config["heatmap_sources"]
+            if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
+                print "\n\n---------- ALL --------",unique_id
+                instant["endmost"] = True
+                self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
+                del self.all_calls_data[unique_id]
+                self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
+                self.total_sources = self.config["heatmap_sources"]
+            elif not instant["endmost"]:
+                self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background= True)
+                print ":::call sent--------------->>>"
 
         self.setRedisData(self.all_calls_data.get(unique_id,{"data":{}}),unique_id)
         return ""

@@ -155,6 +155,7 @@ class HeatmapSender(object):
                 bot_data_dict = {
                     "socket_id": data_dict["socket_id"],
                     "data": data_dict.get("data",{}),
+                    "company_id": data_dict.get("company_id",""),
                     # "company_id": company_id,
                     "tab_name": "heatmap"}
                 socketIO.emit('tata_heatmap', bot_data_dict)

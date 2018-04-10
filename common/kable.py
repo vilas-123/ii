@@ -68,7 +68,7 @@ class KableLogin(object):
             if not result:
                 for company_name in company_name_list:
                     intermediate_results = []
-                    response = s.get("https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name), proxies = self.proxy_dict)
+                    response = s.get("https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name), proxies = self.proxy_dict, timeout=10)
 
                     result_json = json.loads(response.content)
                     records_per_page = result_json["RecordsPerPage"]

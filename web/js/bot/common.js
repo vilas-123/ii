@@ -946,7 +946,7 @@ function setSwot(outer_keys, inner_keys, data){
 
 function setHeatmapResponse(outer_keys, inner_keys, data){
     if (checkObject(data)) { 
-      // console.log("heatmap_data", data);
+        console.log("heatmap_data", data);
     var temp_data = {data:data};     
 
           // heatMap_companyInfo(data);
@@ -965,17 +965,14 @@ function setHeatmapResponse(outer_keys, inner_keys, data){
           }
           if (inner_keys.indexOf("sfdc_snapshot") != -1) {          
               createSFDC_Snapshot(temp_data, '#SFDC_table')
-          }          
+          }    
+         
 
           // if (inner_keys.indexOf("current_intent") != -1) {
           // console.log('++++++++++++');          
           //     current_intent(temp_data, '#currentaIntent');
           // }
-
-          
-         
-
-                      
+        
 
           if (!checkObject(inner_keys)) {
             heatMap_companyInfo(data);
@@ -985,19 +982,31 @@ function setHeatmapResponse(outer_keys, inner_keys, data){
             createHeatKeyPeople(temp_data, '.keyPeple_heatMap_container');
             current_intent(temp_data, '#currentaIntent');
 
-            if(data.byFunction ){
-              createICTchart('heat_byFunction', data.ict.company_data.byFunction, '');              
+            if(data.ict && checkObject(data.ict) && data.ict.company_data && checkObject(data.ict.company_data) && data.ict.company_data.byFunction && checkObject(data.ict.company_data.byFunction) ){
+              $('.heat_byFunction').show();
+              $('.heat_byFunction .container_loader').hide();
+              createHeatmap_ICTchart('heat_byFunction', data.ict.company_data.byFunction, '');              
             }
-            if(data.heat_bysegment ){
-              createICTchart('heat_bysegment', data.ict.company_data.bySegment, '');
+            
+            if(data.ict && checkObject(data.ict) && data.ict.company_data && checkObject(data.ict.company_data) && data.ict.company_data.byChannel && checkObject(data.ict.company_data.byChannel) ){
+              $('.heat_byChannel').show();
+              $('.heat_byChannel .container_loader').hide();
+              createHeatmap_ICTchart('heat_byChannel', data.ict.company_data.byChannel, '');
             }
 
+            if(temp_data.data.sfdc_analysis){
+              createSFDC_analysis(temp_data, '#SFDC_analysis');
+            }
+
+            if(temp_data.data.sfdc_snapshot){
+              createSFDC_Snapshot(temp_data, '#SFDC_table');
+            }
+
+            if(temp_data.data.shared_assets){
+              createSharedAssets(temp_data, '#sharedAssets');
+            }
 
             
-
-            // createSharedAssets(temp_data, '#sharedAssets');
-            // createSFDC_analysis(temp_data, '#SFDC_analysis');
-            // createSFDC_Snapshot(temp_data, '#SFDC_table');
           }
     }
 }

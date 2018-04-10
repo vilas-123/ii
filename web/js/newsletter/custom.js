@@ -98,7 +98,7 @@ function readURL(input , id) {
  */
 function resetForm(){
   $("#news_form")[0].reset();
-  $('.news-submit').attr("data-id","")
+  $('.newsletter-submit').attr("data-id","")
   $("#time").val("");
   $("#title").val("");
   $('#autoComplete_Company').tagsinput('removeAll');

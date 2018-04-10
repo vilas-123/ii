@@ -24,7 +24,7 @@ class Accumulator(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["analyst_newsletter_accumulator"]), self.interface)
-        print "Waiting for requests........"
+        print "Waiting for requests ........"
     
     def interface(self,g_j,g_d):
         instant = json.loads(g_d.data)
@@ -53,7 +53,7 @@ class Accumulator(object):
         try:
             if self.redis_obj.exists("tata_analyst_newsletter_accumulator"):
                 redis_data_temp = json.loads(self.redis_obj.get("tata_analyst_newsletter_accumulator"))
-                redis_data =  redis_data_temp[key_in_redis] if key_in_redis in redis_data_temp else redis_data
+                redis_data =  redis_data_temp[key_in_redis] if key_in_redis in redis_data_temp and redis_data_temp[key_in_redis] else redis_data
                 del redis_data_temp
         except Exception:
             print "Exception in getRedisData"
@@ -84,15 +84,15 @@ class Accumulator(object):
             "recipient_id" : instant[accumulate_id]["recipient_id"],
             "newsletter_id" : instant[accumulate_id]["newsletter_id"],
             "company_news" : instant[accumulate_id]["news"],
-            "sent_news" : [],
-            "selected_news" : []#map(lambda d: d["news_id"],instant[instant["accumulate_id"]]["news"])
+            "sent_news" : [] ,
+            "selected_news" : [],
+            "newsletter_companys" : instant["newsletter_companys"]
         }
         self.mongo_obj.storeNewsletterPanel(mongo_data)
         instant["news_letter_status"] = "ready"
         socketIO.emit('news_letter_status', instant)
         print "Socket call Sent ..."
-        ###give socket call 
-        
+
 if __name__ == '__main__':
     Accumulator().gm_worker.work()
         

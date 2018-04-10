@@ -775,7 +775,7 @@ app.get('/loadhtml',  function(req,res){
 /*
 * added for redirect to platform page with auth
 */
-app.get('/platform', ensureAuthenticated, function(req,res){
+app.get('/platform',ensureAuthenticated, function(req,res){
 
       // TODO: add auth code here
       if(!config.production_server) {
@@ -799,7 +799,7 @@ app.get('/platform', ensureAuthenticated, function(req,res){
 /*
 * added for bot page
 */
-app.get('/bot',  function(req,res){
+app.get('/bot', ensureAuthenticated, function(req,res){
       // TODO: add auth code here
 
       if(!config.production_server) {
@@ -829,9 +829,10 @@ app.get('/bot',  function(req,res){
 /*
 * added for bot page
 */
-app.get('/mobile', function(req,res){
+app.get('/mobile',  function(req,res){
       // TODO: add auth code here
       if(!config.production_server) {
+
 
         var min = Math.ceil(1);
         var max = Math.floor(9999999);
@@ -867,7 +868,11 @@ app.post('/login', function(req, res) {
             req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
             // getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
             req.session.save(function(err) {
-              res.redirect("/admin");
+		if(req.session.prev_path) {
+		   res.redirect(req.session.prev_path);	
+		} else {
+		   res.redirect("/admin");	
+		}
             });
           } else {
               res.render('login', {message: '#error'});
@@ -880,8 +885,10 @@ app.post('/login', function(req, res) {
 // for admin user login
 app.get('/admin', function(req, res) {
     if (req.session.admin_name) {
+	req.session.prev_path = "";
         res.render('admin', {username:req.session.admin_name,  host: serverIp, port: serverPort});
     } else{
+	req.session.prev_path = "/admin";
       // console.log("lognnnn",req.session);
       res.render('login', {message: ''});
     }
@@ -898,9 +905,15 @@ app.get('/feedback', function(req, res) {
 
 // for feedback pagemitToAllSocketse
 app.get('/newsletter', function(req, res) {
-
-        res.render('newsletter', {host: serverIp, port: serverPort});
-
+    
+   if(req.session.admin_name){
+	req.session.prev_path = "";
+	res.render('newsletter', {username:req.session.admin_name,  host: serverIp, port: serverPort});
+   } else {
+	req.session.prev_path = "/newsletter";	
+	res.render("login", {message:""});
+   }
+    
 });
 
 
@@ -1231,6 +1244,8 @@ io.sockets.on("connection", function(socket) {
                             "company_domain": image_path
                           }];
                           saveNews(data_to_send);
+			  io.to(socket.id).emit("status_msg", {"type": "news_insert", "status": true});
+
                         }
 
                     });
@@ -1511,8 +1526,9 @@ socket.on("connected", function(data) {
       // console.log("data on company = ",data);
       var dataToSend = '';
       var date = new Date();
-      var input_timestamp = date.getTime();
-      var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui", "remote_ip":data.remote_ip, "_id":data._id,"timestamp":input_timestamp,"url_id":data.url_id};
+      if(socket.request.session.user_id){
+         var input_timestamp = date.getTime();
+      var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui", "remote_ip":data.remote_ip, "_id":data._id,"timestamp":input_timestamp,"url_id":data.url_id, "user_id":socket.request.session.user_id};
        dataToSend = JSON.stringify(query_obj);
 
        var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
@@ -1520,6 +1536,8 @@ socket.on("connected", function(data) {
               console.log(error.message);
            });
 
+      }
+     
   });
 
   //get get_feedback Event
@@ -2930,7 +2948,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                    user_list.push(data.user_list[i].emailid);
                  }
                   var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, id:data.id};
-                   getStore.newsletterDb.updateNewsletter(param, function(err, data){
+                   getStore.newsletterDb.updateNewsletter(param, function(err, udata){
                       if (err) {
                           console.log("error in set Newsletter", err);
                           io.to(socket.id).emit("status_msg", {"type": "update", "status": false});
@@ -2956,9 +2974,11 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
  });
 
 socket.on('main_category_change', function(data){
+
   console.log("called here", data);
    if (data.selected_val && data.ID) {
    data['socket_id'] = socket.id;
+
     sendCallToHeatmap(data);
    }
 

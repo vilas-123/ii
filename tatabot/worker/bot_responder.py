@@ -81,7 +81,7 @@ class BotResponder(object):
 		else:
 			try:
 				if tab_name in self.common_scripts.callFeatureFunc:
-					addition_needs = {"channel":channel}
+					addition_needs = {"channel":channel,"user_id":query_details["user_id"]}
 					if tab_name == "people":
 						if redis_data["company_dict"]:
 							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = personQueries(data, redis_data, user_query, socket_id,addition_needs)

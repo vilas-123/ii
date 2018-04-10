@@ -70,14 +70,20 @@ class HeatmapSfdcCrawler():
 
     def checkAcces(self, user_id):
         access_flag = False
-        fetch_query = "select emailId, id from userDb where id in (select id from queryDb where userId = "+str(user_id)+") and emailId IS NOT NULL ORDER by id"
-        self.cursor.execute(fetch_query)
-        sql_results = self.cursor.fetchall()
-        self.db.commit()
-        if sql_results:
-            sql_list = [each[0] for each in sql_results if each[0]]
-        if any(map(lambda x:x in sql_list, self.emails)):
-            access_flag = True
+        sql_list = []
+        try:
+            if user_id:
+                fetch_query = "select emailId, id from userDb where id in (select id from queryDb where userId = "+str(user_id)+") and emailId IS NOT NULL ORDER by id"
+                self.cursor.execute(fetch_query)
+                sql_results = self.cursor.fetchall()
+                self.db.commit()
+                if sql_results:
+                    sql_list = [each[0] for each in sql_results if each[0]]
+                if any(map(lambda x:x in sql_list, self.emails)):
+                    access_flag = True
+        except Exception as e:
+            print "Error in checkAcces:\n", traceback.format_exc(),e
+        #if user_id == 2: access_flag = True
         return access_flag
 
 

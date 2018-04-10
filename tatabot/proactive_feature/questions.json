@@ -46,7 +46,9 @@
         "q44" : {"key":"Would you like to know news of the week of the company?", "key_var": ["News of the week"]},
         "q45" : {"key":"Click here to see revenue analysis of the company?", "key_var": ["Revenue analysis"]},
         "q46" : {"key":"Show me all products that can I sell to this company", "key_var": ["ICP products"]},
-        "q47" : {"key":"Click here to see heatmap for this company", "key_var": ["Heatmap"]}
+        "q47" : {"key":"Click here to see heatmap for this company", "key_var": ["Heatmap"]},
+        "q48" : {"key":"Click here to see SFDC Analysis for this company", "key_var": ["SFDC Analysis"]},
+        "q49" : {"key":"Would you like to know Shared Assets of this company?", "key_var": ["Shared Assets"]}
         },
     "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology","heatmap"],
     "all_questions": {
@@ -65,6 +67,6 @@
                 "research_product": ["q35"],
                 "research_shareholding": ["q36"],
                 "research_technology": ["q38"],
-                "heatmap":["q45","q46","q47"]
+                "heatmap":["q45","q46","q47","q48","q49"]
     }
 }

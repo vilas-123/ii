@@ -16,7 +16,7 @@ class Accumulator(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_heatmap_accumulator", self.main)
         self.all_calls_data={}
-        self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
+        self.key_people_flag, self.geographic_flag, self.overview_flag, self.ict_flag = False, False, False, False
 
     def main(self,g_j,g_d):
         instant = json.loads(g_d.data)
@@ -33,6 +33,8 @@ class Accumulator(object):
         if crawler_name == 'heatmap_excel':
             if not crawler_data or not crawler_data[0]['hq_region'] or not crawler_data[0]['industry']:
                 self.overview_flag = True
+            if not crawler_data or not crawler_data[0]['tier']:
+                self.ict_flag = True
             if not crawler_data or not crawler_data[0]['global_footprint'] or not crawler_data[0]['client_sites']:
                 self.geographic_flag = True
 
@@ -61,6 +63,7 @@ class Accumulator(object):
             if self.key_people_flag: self.total_sources.append('key_people')
             if self.geographic_flag: self.total_sources.append('geographic')
             if self.overview_flag: self.total_sources.append('overview')
+            # if self.ict_flag: self.total_sources.append('ict')
 
             if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
                 print "\n\n---------- ALL --------",unique_id

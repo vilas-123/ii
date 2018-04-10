@@ -392,7 +392,7 @@ class RecentDevSender(Helper):
         # import pdb; pdb.set_trace()
         print "inside p2v module"
         try:
-            diary["recent_data"].sort(key=lambda x: parse(x['date']))
+            diary["recent_data"].sort(key=lambda x: datetime.datetime.strptime(x["date"], "%d/%m/%Y").date(), reverse=True)
             recent_ls_news = map(lambda d: d[self.headlineKey(d.keys())], diary["recent_data"])
             recent_news_batch = map(lambda i: recent_ls_news[i:i+self.content_limit], range(0, len(recent_ls_news), self.content_limit))
             categories_news, count = [], 0

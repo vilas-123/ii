@@ -169,6 +169,7 @@ class NewsletterPanel(Helper):
         print "Analyst has been requesting :\n", json.dumps(newsletter_for,indent = 4)
         num_comps = len(newsletter_for)
         i = 0.01
+        unq_timestamp = time.time() 
         for comp_id,comp_dict in company_details.items():
             i += 0.01
             timestamp = time.time() + i
@@ -180,7 +181,7 @@ class NewsletterPanel(Helper):
                 "query" : "","feedback_flag" : False,"ppt_flag": True,
                 "recipient_id" : instant["recipient_id"],
                 "newsletter_id" :instant["newsletter_id"],
-                "accumulate_id" : str(instant["socket_id"]) + str(instant["newsletter_id"]),
+                "accumulate_id" : str(instant["socket_id"]) +"_"+str(unq_timestamp)+"_"+ str(instant["newsletter_id"]),
                 "newsletter_companys" : newsletter_for
             }
             print "\nRequest sent for : ",comp_dict["company_name"]

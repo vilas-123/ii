@@ -147,7 +147,7 @@ class HeatmapSender(object):
                     else:
                         data = bot_data_dict.get('data', {})
                         self.heatmap_dict.update(data)
-                        bot_data_dict["data"] = self.heatmap_dict
+                        bot_data_dict["data"] = {k:v for k,v in self.heatmap_dict.items() if v}
                         socketIO.emit('tata_heatmap', bot_data_dict)
                     # self.gm_client.submit_job('main_category_change',json.dumps({"selected_val":"Closed Lost"}))
 
@@ -158,7 +158,10 @@ class HeatmapSender(object):
                     "company_id": data_dict.get("company_id",""),
                     # "company_id": company_id,
                     "tab_name": "heatmap"}
-                socketIO.emit('tata_heatmap', bot_data_dict)
+                if data_dict.get("channel","") not in ["SFB", "sfb_online"]:
+                    socketIO.emit('tata_heatmap', bot_data_dict)
+                else:
+                    socketIO.emit('send_heatmap_filterdata', bot_data_dict)
 
         except Exception as e:
             print "\n Error in heatmap main : ", traceback.format_exc()
@@ -187,7 +190,6 @@ class HeatmapSender(object):
                 heatmap_json[0]['client_sites'] = client_sites
             if not heatmap_json[0].get('global_footprint',0):
                 heatmap_json[0]['global_footprint'] = global_count
-
         return heatmap_json
 
     def grams(self,query):
@@ -304,8 +306,8 @@ class HeatmapSender(object):
             key_people_list = []
             records = []
             excel_path = ""
-            if sfdc_data:
-                if sfdc_data[0] and excel_data:
+            if sfdc_data and sfdc_data[0]:
+                if excel_data:
                     excel_data[0]["sfdc_analysis"] = sfdc_data[0].get("sfdc_analysis",{})
                     excel_data[0]["sfdc_snapshot"] = sfdc_data[0].get("sfdc_snapshot",[])
                 else:

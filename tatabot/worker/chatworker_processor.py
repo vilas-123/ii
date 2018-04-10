@@ -412,7 +412,6 @@ class TataChatProcessor(object):
                         "query" : user_query,
                         "ppt_flag": True,
                         "query_details": redis_data["query_details"]
-
                     }
         if self.checkWho(user_query):
             response_text, redis_data = self.handlePersonTypeQuery(data_to_send, redis_data, user_query, json_data["uId"])
@@ -446,7 +445,7 @@ class TataChatProcessor(object):
         response_text = ""
         comp_data = redis_data["company_dict"]
         company_id = ""
-        addition_needs = {"channel" : data_to_send["channel"]}
+        addition_needs = {"channel" : data_to_send["channel"],"user_id":data_to_send['query_details'].get('user_id',0)}
         redis_data["classifier_label"] = classifier_label
         if comp_data: company_id = comp_data[0]["id"]
         platform_cache = self.cache_obj.getTabData(classifier_label, company_id)
@@ -753,7 +752,7 @@ class TataChatProcessor(object):
     def handlePersonTypeQuery(self, data_to_send, redis_data, user_query, session_id):
         response_text = self.no_response
         company_id = ""
-        addition_needs = {"channel":data_to_send["channel"]}
+        addition_needs = {"channel":data_to_send["channel"],"user_id":data_to_send['query_details'].get('user_id',0)}
         if "company_dict" in redis_data and redis_data["company_dict"]:
             company_id = redis_data["company_dict"][0]["id"]
 

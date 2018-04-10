@@ -1439,45 +1439,45 @@ socket.on("connected", function(data) {
   socket.on("search_comment", function(data){
 
   });
-
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';
 
       var date = new Date();
       var input_timestamp = date.getTime();
-       if(!data.query){
-        var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip};
-        if (data.resolved_company) { // to save selected company in mongo after selected from list
-            query_obj['resolved_company_name'] = data.resolved_company;
-          }
-          if (data.company_suggestions && data.comp_id) {
-            query_obj['company_suggestions'] = true;
-              query_obj['company_id'] = data.comp_id;
-              // used for sending resolve company name after not this company
-              query_obj['resolved_company_name'] = data.resolved_company_name;
-          }
+      if (socket.request.session.user_id) {
+             if(!data.query){
+              var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, user_id:socket.request.session.user_id};
+              if (data.resolved_company) { // to save selected company in mongo after selected from list
+                  query_obj['resolved_company_name'] = data.resolved_company;
+                }
+                if (data.company_suggestions && data.comp_id) {
+                  query_obj['company_suggestions'] = true;
+                    query_obj['company_id'] = data.comp_id;
+                    // used for sending resolve company name after not this company
+                    query_obj['resolved_company_name'] = data.resolved_company_name;
+                }
 
-          sendCallToPlatform(query_obj);
-        }  else {
-            common.getQueryIdForPlatform(data.query, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
-            console.log("errr",err);
-            var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid};
-            // console.log("innnnn conditions",query_obj);
-                 if (data.resolved_company) { // to save selected company in mongo after selected from list
-            query_obj['resolved_company_name'] = data.resolved_company;
-          }
-          if (data.company_suggestions && data.comp_id) {
-            query_obj['company_suggestions'] = true;
-              query_obj['company_id'] = data.comp_id;
-              // used for sending resolve company name after not this company
-              query_obj['resolved_company_name'] = data.resolved_company_name;
-          }
-          //console.log("query_obj", query_obj)
-          sendCallToPlatform(query_obj);
-           });
-        }
-
+                sendCallToPlatform(query_obj);
+              }  else {
+                  common.getQueryIdForPlatform(data.query, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
+                  console.log("errr",err);
+                  var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, "qid":qid, user_id:socket.request.session.user_id};
+                  // console.log("innnnn conditions",query_obj);
+                       if (data.resolved_company) { // to save selected company in mongo after selected from list
+                  query_obj['resolved_company_name'] = data.resolved_company;
+                }
+                if (data.company_suggestions && data.comp_id) {
+                  query_obj['company_suggestions'] = true;
+                    query_obj['company_id'] = data.comp_id;
+                    // used for sending resolve company name after not this company
+                    query_obj['resolved_company_name'] = data.resolved_company_name;
+                }
+                //console.log("query_obj", query_obj)
+                sendCallToPlatform(query_obj);
+                 });
+              }
+           }
   });
 
   //get profile Event

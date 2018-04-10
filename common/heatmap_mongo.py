@@ -1,16 +1,20 @@
 from pymongo import MongoClient
 import traceback
 import json, time, re
-import traceback
+import urllib
+
 class HeatmapMongo(object):
     def __init__(self):
         with open("./web/config.json") as filename :
             self.config = json.load(filename)
         self.client = MongoClient()
         if self.config["mongo_security_flag"] :
-            self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
+            uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
+            self.client = MongoClient(uri)
         self.excel_collections = self.client.tata_company_data.tata_heatmap_excel_collection
         self.sfdc_database = self.client.tata_sfdc_data
+        # self.sfdc_database = self.client.predictive
         self.projection = {"_id" : 0}       # exclude "_id" from result
 
     def companyExcelDataByKey(self,**kwargs):
@@ -56,6 +60,7 @@ class HeatmapMongo(object):
         try:
             sfdc_analysis = {"id":AccountId}
             sfdc_snapshot = []
+            opportunity_pipeline = []
 
             for each_dict in mongo_data_list:
                 filter1 = re.sub(r'[^\x00-\x7F]','', each_dict.get('_id',{}).get('stage',''))

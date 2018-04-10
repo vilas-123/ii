@@ -5,6 +5,7 @@ from nltk.corpus import stopwords
 from nltk.stem import RegexpStemmer,WordNetLemmatizer
 from common.platform_redis import PlatfromCacheDb
 from heatmap.heatmap_tab_sender import HeatmapSender
+from heatmap.heatmap_sfdc_crawler import HeatmapSfdcCrawler
 from titlecase import titlecase
 import time
 from datetime import datetime
@@ -19,6 +20,7 @@ from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
 
 cache_obj = PlatfromCacheDb()
 heatmap_obj = HeatmapSender()
+heatmap_sfdc_obj = HeatmapSfdcCrawler()
 research_key_mapper = {
     "expansion": {"annualreport":"expansion_data"},
     "finance": {"moneycontrol":"financial_results_table","smc":"financial_results", "annualreport":"financial_results"},
@@ -1776,7 +1778,7 @@ def heatmap_icp_products_function(data,query,all_icp_products):
         if empty_products:
             response = response + " You have lower probability of selling " + joinStrList(empty_products) + " to this company."
     else:
-        response = joinStrList(data.keys()) + " are the possible products that you can sell to this company based on the ICP."
+        response = joinStrList(data.keys()) + (" is " if len(data.keys())==1 else " are ") + "the possible product" + ("s" if len(data.keys())>1 else "")+ " that you can sell to this company based on the ICP."
     #
     #
     # if len(data) > 0:
@@ -1817,6 +1819,12 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
     # print "inside heatmapFeature"
     # print json.dumps(data, indent=4)
     channel = addition_needs["channel"]
+    user_id = addition_needs["user_id"]
+    authorized_user = heatmap_sfdc_obj.checkAcces(user_id)
+    print "Authozied User: ", authorized_user
+    if not authorized_user:
+        if "sfdc_analysis" in data: del data["sfdc_analysis"]
+        if "sfdc_snapshot" in data: del data["sfdc_snapshot"]
     catched_keywords = []
     attributes = {
         "json_type": "heatmap",
@@ -1849,7 +1857,9 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
         "icp_products": ["icp","product","item","goods","thing","element","merchandise","sell"],
         "revenue_dist": ["gross","fund","revenue","earnings","gain","receipts","intrest","pay","return","yeild","net","reward","income","credit","earnings"],
         "global_footprint":["global footprint","countries","country","global footprints"],
-        "client_sites":["sites","client sites","office","offices"]
+        "client_sites":["sites","client sites","office","offices"],
+        "shared_assets":["assets","asset"],
+        "sfdc_analysis": ["sfdc"]
         }
 
     for key,value in mapping_data.items():
@@ -1867,8 +1877,8 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
         if query_stemmed_synonyms:
             for key,element_list in mapping_data.items():
                 if any(x in element_list for x in query_stemmed_synonyms):
-                    if key in data.keys():
-                        specific_query = True
+                    specific_query = True
+                    if key in data.keys() and data.get(key):
                         if key == 'industry':response = heatmap_industry_function(data.get(key))
                         if key == 'icp_products':
                             response = heatmap_icp_products_function(data.get(key),original_query,all_icp_products)
@@ -1876,11 +1886,18 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
                         if key == 'revenue_dist':
                             response = heatmap_revenue_dist_function(data.get(key),query,revenue_keys)
                             if response: attributes["attributes_data"]["inner_keys"].append("revenue_dist")
-                        if key == "global_footprint" and data.get(key):
+                        if key == "global_footprint":
                             response = "This company has presence in "+str(data.get(key))+(" country" if data.get(key)==1 else " countries")
-                        if key == "client_sites" and data.get(key):
+                        if key == "client_sites":
                             response = "This company has total " + str(data.get(key)) + " client sites."
+                        if key == "sfdc_analysis":
+                            response = "This is SFDC analysis about this company"
+                            attributes["attributes_data"]["inner_keys"].extend(["sfdc_analysis","sfdc_snapshot"])
+                        if key == "shared_assets":
+                            response = "These are the shared assets"
+                            attributes["attributes_data"]["inner_keys"].append("shared_assets")
                     break
+
         if not response and not specific_query:
             response = "This is the heatmap for this company"
             # response = "Heat map data for the company is as follows:"

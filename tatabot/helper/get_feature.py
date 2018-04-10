@@ -1877,7 +1877,7 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
         if query_stemmed_synonyms:
             for key,element_list in mapping_data.items():
                 if any(x in element_list for x in query_stemmed_synonyms):
-                    if key in data.keys(): specific_query = True
+                    specific_query = True
                     if key in data.keys() and data.get(key):
                         if key == 'industry':response = heatmap_industry_function(data.get(key))
                         if key == 'icp_products':

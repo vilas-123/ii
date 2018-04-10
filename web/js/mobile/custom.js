@@ -1353,7 +1353,7 @@ function createICTchart(type, data, title)
     }
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '280px', act_width);
+    createSvg(type, '280px', act_width+"px");
     for (i = 0; i < dataLen; i += 1) {
       if (data[i].y) {
           sub_total = sub_total + data[i].y;

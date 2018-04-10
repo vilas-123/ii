@@ -373,7 +373,7 @@ function setSFDC_SelectedData(){
   var data = localStorage.getItem('selected_sfdc');
   if (data) {
       data = JSON.parse(data);
-  // console.log("sfdc_storedData", JSON.parse(data));
+   console.log("sfdc_storedData", data);
   var selectedFilterVal = $('#filter_02').val();
   if(checkObject(data) && checkObject(data[selectedFilterVal])) {
 

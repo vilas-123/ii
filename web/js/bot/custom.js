@@ -1525,7 +1525,7 @@ function createICTchart(type, data, title)
     }
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '280px', act_width);
+    createSvg(type, '280px', act_width+"px");
     for (i = 0; i < dataLen; i += 1) {
       if (data[i].y) {
           sub_total = sub_total + parseFloat(data[i].y);
@@ -1592,93 +1592,6 @@ nv.addGraph(function() {
 }
 
 
-function createICTchart(type, data, title)
-{
-
-    $('.right_sec').show();
-    var browserData = [];
-    var dataLen = data.length;
-    var total = "0 US$M";
-    var main_title = '';
-    var sub_total = 0;
-    var act_width = $( '#'+type).actual( 'outerWidth' ) - 40;
-    var gtitle = ''
-    if (title) {
-        gtitle = "Expenditure By Segment";
-        main_title = title;
-    } else if(type == 'byFunction'){
-        gtitle = "Expenditure By Function";
-    } else {
-        gtitle = "Expenditure By Channel";
-    }
-    $('#'+type).html("");
-    $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '280px', act_width);
-    for (i = 0; i < dataLen; i += 1) {
-      if (data[i].y) {
-          sub_total = sub_total + parseFloat(data[i].y);
-      } else if(data[i].value){
-          sub_total = sub_total + parseFloat(data[i].value);
-      }
-
-    if(data[i].name && data[i].name == "Total ICT Expenditure"){
-        total =  data[i].y + " US$M";
-        main_title = data[i].name;
-        continue;
-    }
-    if(data[i].name == "Technology(product)vendors(direct)")
-    {
-        data[i].name = "Technology(product) vendors(direct)";
-    }
-    var value = data[i].y ? data[i].y : data[i].value;
-    // add browser data
-    browserData.push({
-        name: data[i].name,
-        y: value,
-        // color: colors[i]
-    });
-
-  }
-  if (type == "bySegment") {
-      total = sub_total.toFixed(2) + " US$M";
-  }
-
-// Create the chart
-
-nv.addGraph(function() {
-  var chart = nv.models.pieChart()
-      .x(function(d) { return d.name })
-      .y(function(d) { return d.y })
-      .showLabels(true)     //Display pie labels
-      .labelThreshold(.05)  //Configure the minimum slice size for labels to show up
-      .labelType("percent") //Configure what type of data to show in the label. Can be "key", "value" or "percent"
-      .donut(true)          //Turn on Donut mode. Makes pie chart look tasty!
-      .donutRatio(0.55)     //Configure how big you want the donut hole size to be.
-      ;
-
-      chart.showLegend(false);
-      chart.title("--");
-      chart.titleOffset(-20);
-
-
-    d3.select("#"+type+"_svg")
-        .datum(browserData)
-        .transition().duration(350)
-        .call(chart);
-
-    chart.pie.dispatch.on('renderEnd', function() {
-      d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","10px").attr("fill","#333");
-      d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;
-    });
-
-
-
-     nv.utils.windowResize(function(){chart.update; d3.select("#"+type+"_svg"+' .nv-pie-title').text("").append('tspan').text(main_title).attr("dy",15).attr("x",0).attr("font-size","12px").attr("fill","#333");
-     d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;});
-  return chart;
-});
-
-}
 
 
 function createHeatmap_ICTchart(type, data, title)

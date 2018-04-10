@@ -242,7 +242,7 @@ class Helper(object):
             update_flag = False
             ppt_found_flag = instant.get("ppt_found", False)
             feedback_flag = instant.get("feedback_flag", False)
-            acmlr_endmost_call = instant.get('endmost', True)
+            acmlr_endmost_call = instant.get('endmost', False)
             bypass_crawler = instant.get('bypass_crawler', False)
             skip_newsletter_call = instant.get('skip_newsletter_call', False)
 
@@ -329,7 +329,7 @@ class Helper(object):
     def newsletterMerchant(self, instant, diary):
         newsletter = self.getWeeklyNews(diary["recent_data"])
         channel = instant['channel']
-        acmlr_endmost_call = instant.get('endmost', True)
+        acmlr_endmost_call = instant.get('endmost', False)
         bypass_crawler = instant.get('bypass_crawler', False)
         skip_newsletter_call = instant.get('skip_newsletter_call', False)
         try:
@@ -351,6 +351,7 @@ class Helper(object):
                     "recent_development": newsletter,
                     "newsletter_id": instant["newsletter_id"],
                     "accumulate_id": instant["accumulate_id"],
+                    "newsletter_companys" : instant["newsletter_companys"]
                 }
                 self.gm_client.submit_job("tata_analyst_newsletter_accumulator", json.dumps(news_to_send), background=True)
             elif channel == "analyst_newsletter" and (bypass_crawler):

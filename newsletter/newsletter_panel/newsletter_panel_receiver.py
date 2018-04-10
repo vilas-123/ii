@@ -180,7 +180,8 @@ class NewsletterPanel(Helper):
                 "query" : "","feedback_flag" : False,"ppt_flag": True,
                 "recipient_id" : instant["recipient_id"],
                 "newsletter_id" :instant["newsletter_id"],
-                "accumulate_id" : str(instant["socket_id"]) +  str(instant["newsletter_id"])
+                "accumulate_id" : str(instant["socket_id"]) + str(instant["newsletter_id"]),
+                "newsletter_companys" : newsletter_for
             }
             print "\nRequest sent for : ",comp_dict["company_name"]
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
@@ -253,6 +254,7 @@ class NewsletterPanel(Helper):
     def nLInterface(self,g_j,g_d):
         print "call received ....."
         instant = json.loads(g_d.data)
+        # print json.dumps(instant,indent=4)
         instant["channel"] = "analyst_newsletter"
         self.task_mapper[instant["operation"]](instant)
         print instant["operation"], "operation is done."

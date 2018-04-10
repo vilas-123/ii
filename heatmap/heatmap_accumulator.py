@@ -49,6 +49,8 @@ class Accumulator(object):
                 data_to_send = self.getSenderData(unique_id,instant)
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(data_to_send), background=True)
                 del self.all_calls_data[unique_id]
+                self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
+                self.bot_sources = ["heatmap_excel", "heatmap_sfdc"]
 
         elif channel not in ["SFB","sfb_online"]:
             if self.key_people_flag: self.total_sources.append('key_people')

@@ -158,7 +158,10 @@ class HeatmapSender(object):
                     "company_id": data_dict.get("company_id",""),
                     # "company_id": company_id,
                     "tab_name": "heatmap"}
-                socketIO.emit('tata_heatmap', bot_data_dict)
+                if data_dict.get("channel","") not in ["SFB", "sfb_online"]:
+                    socketIO.emit('tata_heatmap', bot_data_dict)
+                else:
+                    socketIO.emit('send_heatmap_filterdata', bot_data_dict)
 
         except Exception as e:
             print "\n Error in heatmap main : ", traceback.format_exc()

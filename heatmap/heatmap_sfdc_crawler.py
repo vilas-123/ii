@@ -10,13 +10,13 @@ class HeatmapSfdcCrawler():
         print("HEATMAP SFDC Listining.............!!!")
         with open("./web/config.json", "r") as filename:
             self.config = json.load(filename)
-        # with open("./heatmap/user.json", "r") as emailidfile:
-        #     self.emails = json.load(emailidfile)
+        with open("./heatmap/user.json", "r") as emailidfile:
+            self.emails = json.load(emailidfile)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-        # self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
-        # self.db.ping(True)
-        # self.cursor = self.db.cursor()
+        self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
+        self.db.ping(True)
+        self.cursor = self.db.cursor()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_heatmap_sfdc",self.main)
@@ -49,27 +49,14 @@ class HeatmapSfdcCrawler():
             sfdc_data = []
             sql_list = []
             sfdc_deals_data = {}
-            # fetch_query = "select emailId, id from userDb where id in (select id from queryDb where userId = "+str(user_id)+") and emailId IS NOT NULL ORDER by id"
-            # self.cursor.execute(fetch_query)
-            # sql_results = self.cursor.fetchall()
-            # self.db.commit()
-            # if sql_results:
-            #     sql_list = [each[0] for each in sql_results if each[0]]
-            #
-            # if any(map(lambda x:x in sql_list, self.emails)):
-            #     access_flag = True
-            # else:
-            #     access_flag = False
-            #
-            # if access_flag:
 
-            sfdc_data= self.heatmap_mongo.companySfdcAccountDataByKey(sfdc_name = sfdc_name.title())
-            sfdc_data = self.findLatest(sfdc_data)
-            sfdc_deals_data = {}
-            if sfdc_data:
-                sfdc_deals_data= self.heatmap_mongo.companySfdcDealsDataByKey(sfdc_data["Id"])
-            sfdc_deals_data.update(sfdc_data)
-
+            access_flag = self.checkAcces(user_id)
+            if access_flag or channel in ["SFB", "sfb_online"]:
+                sfdc_data= self.heatmap_mongo.companySfdcAccountDataByKey(sfdc_name = sfdc_name.title())
+                sfdc_data = self.findLatest(sfdc_data)
+                if sfdc_data:
+                    sfdc_deals_data= self.heatmap_mongo.companySfdcDealsDataByKey(sfdc_data["Id"])
+                sfdc_deals_data.update(sfdc_data)
             data_dict.update({"data":[sfdc_deals_data],"crawler_type" : "heatmap","crawler_name" : "heatmap_sfdc"})
             if not data_dict["data"] or not data_dict["data"][0].get("Contacts",{}):
                 data_dict["dependent_sources"] = ["key_people"]
@@ -80,6 +67,19 @@ class HeatmapSfdcCrawler():
         except Exception as e:
             print "Errorn in main:\n",traceback.format_exc(),e
         return json.dumps({})
+
+    def checkAcces(self, user_id):
+        access_flag = False
+        fetch_query = "select emailId, id from userDb where id in (select id from queryDb where userId = "+str(user_id)+") and emailId IS NOT NULL ORDER by id"
+        self.cursor.execute(fetch_query)
+        sql_results = self.cursor.fetchall()
+        self.db.commit()
+        if sql_results:
+            sql_list = [each[0] for each in sql_results if each[0]]
+        if any(map(lambda x:x in sql_list, self.emails)):
+            access_flag = True
+        return access_flag
+
 
     def callDepedentWorker(self,tab_name,data_dict):
         data_to_send = deepcopy(data_dict)

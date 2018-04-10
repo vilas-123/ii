@@ -623,7 +623,8 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 18px; text-transform: capit
 .opportunities_div ul li {display: block; float:left; padding: 10px 10px;}
 .opportunities_div ul li .opportunity_count {display: block; clear: both; width: 100%; font-size: 18px;}
 .opportunities_div ul li .opportunity_count_title {color:#0074E5; }
-#heat_byFunction h4 , #heat_bysegment h4 {margin: 0px;}
+#heat_byFunction h4 , #heat_byChannel h4 {margin: 0px;}
+#heat_byFunction_svg, #heat_byChannel_svg {margin-top: -34px;}
 .revenue {width: 100%; padding: 0 0 13px 0;}
 .revenue_name {float:left;}
 .revenue_value {float: right;}

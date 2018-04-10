@@ -565,10 +565,10 @@ $(document).on('change', '#filter_01',function(){
     $('#revenue_SFDC_analysis .container_loader').show();
 
     var current_company = getCurrentCompany();
-    var dataToSend = [];
+    var dataToSend = {};
         dataToSend['company_id']= current_company;
         dataToSend['selected_val']= $('#filter_01').val();
-        dataToSend['ID']= $('#filter_01').attr('data-attr');        
+        dataToSend['ID']= $('#filter_01').find(':selected').attr('data-attr');        
 
      console.log('dataToSend', dataToSend);
      socket.emit('main_category_change', dataToSend);
@@ -733,7 +733,7 @@ $(document).on('change', '#filter_01',function(){
 
 
 // createSFDC_analysis(heat_data, '#SFDC_analysis');
-// createSFDC_Snapshot(heat_data, '#SFDC_table')
+// createSFDC_Snapshot(heat_data, '#SFDC_table');
 // createRevenueList(heat_data, '.revenue_list');
 // createNewsList(heat_data, '.news_list');
 // createHeatKeyPeople(heat_data, '.keyPeple_heatMap_container');

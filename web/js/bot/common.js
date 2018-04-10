@@ -985,12 +985,19 @@ function setHeatmapResponse(outer_keys, inner_keys, data){
             createHeatKeyPeople(temp_data, '.keyPeple_heatMap_container');
             current_intent(temp_data, '#currentaIntent');
 
-            if(data.byFunction ){
-              createICTchart('heat_byFunction', data.ict.company_data.byFunction, '');              
+            if(data.ict && checkObject(data.ict) && data.ict.company_data && checkObject(data.ict.company_data) && data.ict.company_data.byFunction && checkObject(data.ict.company_data.byFunction) ){
+              $('.heat_byFunction').show();
+              $('.heat_byFunction .container_loader').hide();
+              createHeatmap_ICTchart('heat_byFunction', data.ict.company_data.byFunction, '');              
             }
-            if(data.heat_bysegment ){
-              createICTchart('heat_bysegment', data.ict.company_data.bySegment, '');
+            
+            if(data.ict && checkObject(data.ict) && data.ict.company_data && checkObject(data.ict.company_data) && data.ict.company_data.byChannel && checkObject(data.ict.company_data.byChannel) ){
+              $('.heat_byChannel').show();
+              $('.heat_byChannel .container_loader').hide();
+              createHeatmap_ICTchart('heat_byChannel', data.ict.company_data.byChannel, '');
             }
+
+            
 
 
             

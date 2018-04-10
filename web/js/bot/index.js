@@ -163,7 +163,9 @@ function clearHtml() {
     $('.heatmap_btn').hide();
     $('.heatmap_tabs_content').hide();
     $('#heat_byFunction').html('');
-    $('#heat_bysegment').html('');
+    $('#heat_byChannel').html('');
+    $('.heat_byFunction').hide();
+    $('.heat_byChannel').hide();
 
 
     //added for research tab

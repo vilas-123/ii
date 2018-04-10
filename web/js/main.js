@@ -1202,13 +1202,13 @@ function setICT(ict_data) {
   }
   if(ict_data.ict_data.byChannel && !$.isEmptyObject(ict_data.ict_data.byChannel)){
       createICTchart('byChannel', ict_data.ict_data.byChannel, '');
-      $('.heat_bysegment .container_loader').hide();
-      createHeatmap_ICTchart('heat_bysegment', ict_data.ict_data.byChannel, '');
+      $('.heat_byChannel .container_loader').hide();
+      createHeatmap_ICTchart('heat_byChannel', ict_data.ict_data.byChannel, '');
 
   } else{
        $('#byChannel').html('<p class="bg-danger" style="margin-top: 25%;">No Data Found.</p>');
-       $('.heat_bysegment .container_loader').hide();
-       $('#heat_bysegment').html('<div class="dataNotFound">No data Found</div>');
+       $('.heat_byChannel .container_loader').hide();
+       $('#heat_byChannel').html('<div class="dataNotFound">No data Found</div>');
   }
   if(ict_data.ict_data.bySegment && !$.isEmptyObject(ict_data.ict_data.bySegment)){
       createICTtable(ict_data.ict_data.bySegment);

@@ -2955,6 +2955,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
  });
 
 socket.on('main_category_change', function(data){
+  console.log('get value', data);
    if (data.help_flag  && data.selected_val && data.ID) { 
    data['socket_id'] = socket.id; 
     sendCallToHeatmap(data);

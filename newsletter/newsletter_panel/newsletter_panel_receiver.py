@@ -132,15 +132,15 @@ class Helper(object):
             if "search_by" in instant and instant["search_by"]:
                 response["news_data"] = self.searchByOperation(instant["search_by"],response["news_data"])
             response["count"] = len(response["news_data"])
-            if response["news_data"]:
-                offset = instant.get('offset',0)
-                limit = instant.get('limit',10)
-                response['news_data'] = response['news_data'][offset:offset+limit]
         else:
             response["category_list"] = []
             map(lambda x : response["category_list"].append(x["category"]) if x["category"] not in response["category_list"] else [], mongo_data["company_news"])
             response["news_data"] = filter(lambda x: x["category"] == response["category_list"][0],mongo_data["company_news"]) if response["category_list"] else []
             response["count"] = len(response["news_data"])
+        if response["news_data"]:
+            offset = instant.get('offset',0)
+            limit = instant.get('limit',10)
+            response['news_data'] = response['news_data'][offset:offset+limit]
         socketIO.emit('send_newslist', response)    
         
 

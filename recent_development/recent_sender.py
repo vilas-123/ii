@@ -213,13 +213,13 @@ class Helper(object):
         return modified_news
 
     def getWeeklyNews(self,news_list):
-        # news_list is a list sorted on the date key
         today = datetime.date.today()
         weekly_news = []
-        for news in news_list:
-            if not parse(news['date']).date() - today <= datetime.timedelta(7):
-                break
-            weekly_news.append(news)
+        # for news in news_list:
+        #     if parse(news['date']).date() - today <= datetime.timedelta(7):
+        #         weekly_news.append(news)
+        # weekly_news = filter(lambda d: (parse(d['date']).date() - today) <= datetime.timedelta(7) , news_list )
+        weekly_news = filter(lambda d: datetime.timedelta(0) >= (datetime.datetime.strptime(d["date"], "%d/%m/%Y").date() - today) >= datetime.timedelta(-7), news_list )
         return weekly_news
 
     def get_replica_json(self, recent_data):

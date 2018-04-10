@@ -107,8 +107,7 @@ class HeatmapSfdcCrawler():
                 for each_key in sfdc_deals_data['sfdc_analysis'].keys():
                     if each_key in [query, "id"]: continue
                     else:
-                        for sub_key, val in  sfdc_deals_data['sfdc_analysis'][each_key].items():
-                            sfdc_deals_data['sfdc_analysis'][each_key][sub_key] = ""
+                        sfdc_deals_data['sfdc_analysis'][each_key] = {}
                 print "data to send:: \n",sfdc_deals_data
                 sfdc_deals_doc = sfdc_deals_data['sfdc_analysis'].get(query, {})
                 # print "data for filter", {query:sfdc_deals_data}

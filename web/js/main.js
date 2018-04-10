@@ -812,7 +812,7 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
       // console.log("heatMap_company_knock:", company_knock , "company_to_show:",company_to_show);
 
       if (!company_to_show || company_to_show == company_knock){
-      // console.log("*************-------IN HEAT MAP-------**********************");
+       console.log("*************-------IN HEAT MAP-------**********************");
 
         if(tata_heatmap.data && tata_heatmap.data.current_intent){
           current_intent(tata_heatmap, '#currentaIntent');
@@ -843,6 +843,14 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
             $('.middle-col').show();
             $('.bottom_row').show().css('display','flex');
             createSFDC_Snapshot(tata_heatmap, '#SFDC_table');
+
+          }
+
+          if(tata_heatmap.data.sfdc_analysis && checkObject(tata_heatmap.data.sfdc_analysis)){
+            console.log('Innnnnnnnnnnnnnnnnn');
+            $('.middle-col_2').hide();
+            $('.middle-col').show();
+            $('.bottom_row').show().css('display','flex');
             createSFDC_analysis(tata_heatmap, '#SFDC_analysis');
           }
 

@@ -178,14 +178,14 @@ class SWOTSender(object):
             for k, v in swot_json["swot"].items():
                 i+=1
                 del swot_json["swot"][k]
-                k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)+"_"+str(source)
+                k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+"_".join(str(timestamp).split("."))+"_"+str(i)+"_"+str(source)
                 swot_json["swot"][k] = v
 
         if "summary" in swot_json:
             i+=1
             summary_value = swot_json["summary"]
             del swot_json["summary"]
-            k = "summary"+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(i)+"_"+str(source)
+            k = "summary"+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+"_".join(str(timestamp).split("."))+"_"+str(i)+"_"+str(source)
             swot_json[k] = summary_value
         return swot_json
 

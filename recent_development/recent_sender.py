@@ -299,7 +299,7 @@ class Helper(object):
             if any(recent_development for recent_development in diary["recent_data"]) :
                 if channel in ["SFB","sfb_online"]:
                     if "ppt_flag" in instant:
-                        
+
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
                         print "\n\n\n---------SOCKET CALL----------","BOT"
                 else:
@@ -320,9 +320,9 @@ class Helper(object):
             elif update_flag:
                 if "ppt_flag" in instant:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
-
-            self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
-            print 'data sent to heatmap'
+            if (bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call:
+                self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
+                print 'data sent to heatmap'
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()
 
@@ -412,6 +412,9 @@ class RecentDevSender(Helper):
         channel = instant["channel"]
         unique_id = instant["unique_id"]
         company_dict = instant["company_data"]
+        acmlr_endmost_call = instant.get('endmost', True)
+        bypass_crawler = instant.get('bypass_crawler', False)
+        skip_newsletter_call = instant.get('skip_newsletter_call', False)
         if company_dict:
             diary["company_name"] = company_dict[0]["company_name"]
             diary["company_id"] = company_dict[0]["id"]

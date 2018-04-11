@@ -220,7 +220,7 @@ class HorizontalQueries():
                 # if more than one region is mentioned the mongo query by default uses a or
                 region_list = [_region[1] for _region in region_list]
                 region_filter = {"$regex":"|".join(region_list),"$options":"i"}
-                mongo_query_filters['region'] = region_filter
+                mongo_query_filters['hq_region'] = region_filter
 
 
             # =========================================================================

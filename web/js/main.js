@@ -2114,6 +2114,7 @@ function clearData(){
     $('#heat_byChannel').html('');
     $('#filter_01').html('');
     $('#filter_02').html('');
+    $('#totalRevenue').html('');
 
 
 

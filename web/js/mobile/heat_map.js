@@ -327,14 +327,20 @@ function setSFDC_SelectedData(){
 
 
             if(data2.sfdc_snapshot[0]){
-              $('#no_unique_products').html(data2.sfdc_snapshot[0]);
+              $('#count').html(data2.sfdc_snapshot[0]);
+            }else{
+              $('#count').html('--');
             }
             if(data2.sfdc_snapshot[1]){
-              $('#count').html(data2.sfdc_snapshot[1]);
+              $('#no_unique_products').html(data2.sfdc_snapshot[1]);
+            }else{
+              $('#no_unique_products').html('--');
             }
             if(data2.sfdc_snapshot[2]){
               $('#total_MRC').html(data2.sfdc_snapshot[2]);
               totalRevenue = data2.sfdc_snapshot[2];
+            }else{
+              $('#total_MRC').html('--');
             }
 
 

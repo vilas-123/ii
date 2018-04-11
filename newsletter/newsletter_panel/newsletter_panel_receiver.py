@@ -132,15 +132,15 @@ class Helper(object):
             if "search_by" in instant and instant["search_by"]:
                 response["news_data"] = self.searchByOperation(instant["search_by"],response["news_data"])
             response["count"] = len(response["news_data"])
-            if response["news_data"]:
-                offset = instant.get('offset',0)
-                limit = instant.get('limit',10)
-                response['news_data'] = response['news_data'][offset:offset+limit]
         else:
             response["category_list"] = []
             map(lambda x : response["category_list"].append(x["category"]) if x["category"] not in response["category_list"] else [], mongo_data["company_news"])
             response["news_data"] = filter(lambda x: x["category"] == response["category_list"][0],mongo_data["company_news"]) if response["category_list"] else []
             response["count"] = len(response["news_data"])
+        if response["news_data"]:
+            offset = instant.get('offset',0)
+            limit = instant.get('limit',10)
+            response['news_data'] = response['news_data'][offset:offset+limit]
         socketIO.emit('send_newslist', response)    
         
 
@@ -169,6 +169,7 @@ class NewsletterPanel(Helper):
         print "Analyst has been requesting :\n", json.dumps(newsletter_for,indent = 4)
         num_comps = len(newsletter_for)
         i = 0.01
+        unq_timestamp = time.time() 
         for comp_id,comp_dict in company_details.items():
             i += 0.01
             timestamp = time.time() + i
@@ -180,7 +181,8 @@ class NewsletterPanel(Helper):
                 "query" : "","feedback_flag" : False,"ppt_flag": True,
                 "recipient_id" : instant["recipient_id"],
                 "newsletter_id" :instant["newsletter_id"],
-                "accumulate_id" : str(instant["socket_id"]) +  str(instant["newsletter_id"])
+                "accumulate_id" : str(instant["socket_id"]) +"_"+str(unq_timestamp)+"_"+ str(instant["newsletter_id"]),
+                "newsletter_companys" : newsletter_for
             }
             print "\nRequest sent for : ",comp_dict["company_name"]
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
@@ -253,6 +255,7 @@ class NewsletterPanel(Helper):
     def nLInterface(self,g_j,g_d):
         print "call received ....."
         instant = json.loads(g_d.data)
+        # print json.dumps(instant,indent=4)
         instant["channel"] = "analyst_newsletter"
         self.task_mapper[instant["operation"]](instant)
         print instant["operation"], "operation is done."

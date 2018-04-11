@@ -242,7 +242,7 @@ class Helper(object):
             update_flag = False
             ppt_found_flag = instant.get("ppt_found", False)
             feedback_flag = instant.get("feedback_flag", False)
-            acmlr_endmost_call = instant.get('endmost', True)
+            acmlr_endmost_call = instant.get('endmost', False)
             bypass_crawler = instant.get('bypass_crawler', False)
             skip_newsletter_call = instant.get('skip_newsletter_call', False)
 
@@ -329,7 +329,7 @@ class Helper(object):
     def newsletterMerchant(self, instant, diary):
         newsletter = self.getWeeklyNews(diary["recent_data"])
         channel = instant['channel']
-        acmlr_endmost_call = instant.get('endmost', True)
+        acmlr_endmost_call = instant.get('endmost', False)
         bypass_crawler = instant.get('bypass_crawler', False)
         skip_newsletter_call = instant.get('skip_newsletter_call', False)
         try:
@@ -351,6 +351,7 @@ class Helper(object):
                     "recent_development": newsletter,
                     "newsletter_id": instant["newsletter_id"],
                     "accumulate_id": instant["accumulate_id"],
+                    "newsletter_companys" : instant["newsletter_companys"]
                 }
                 self.gm_client.submit_job("tata_analyst_newsletter_accumulator", json.dumps(news_to_send), background=True)
             elif channel == "analyst_newsletter" and (bypass_crawler):
@@ -391,7 +392,7 @@ class RecentDevSender(Helper):
         # import pdb; pdb.set_trace()
         print "inside p2v module"
         try:
-            diary["recent_data"].sort(key=lambda x: parse(x['date']))
+            diary["recent_data"].sort(key=lambda x: datetime.datetime.strptime(x["date"], "%d/%m/%Y").date(), reverse=True)
             recent_ls_news = map(lambda d: d[self.headlineKey(d.keys())], diary["recent_data"])
             recent_news_batch = map(lambda i: recent_ls_news[i:i+self.content_limit], range(0, len(recent_ls_news), self.content_limit))
             categories_news, count = [], 0

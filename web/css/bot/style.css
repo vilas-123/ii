@@ -588,7 +588,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 .middle-col_2 .news-col , .middle-col_2 .key_people_col {width: 100%;}
 .middle-col_2 {width: 42%; margin: 0px 10px 0px 0px;}
 .right-col {width: 34%; margin: 0px 10px 0px 0px;}
-.heatMapBox {border:1px solid #DBDEE7; padding: 15px; margin-bottom: 10px; position: relative; background: #fff; margin-top:0px;}
+.heatMapBox {border:1px solid #DBDEE7; padding: 15px; margin-bottom: 10px; position: relative; background: #fff; margin-top:0px; float: left; width: 100%;}
 .container_loader {
   background-color: #ffffff;
   background-image: url("../../images/bot/heatLoader.gif");
@@ -602,7 +602,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
   margin: -15px;
   /*display: none;*/
 }
-.dataNotFound {color: #ff8080; margin-top: 20px;}
+.dataNotFound {color: #ff8080; text-align: left;}
 .highlighted {color: #ff9900;}
 .heatMapBox_last {margin-right:0px!important;}
 .title_heatMapBox {font-size: 18px; font-weight: 400; padding-bottom: 20px;}
@@ -670,6 +670,17 @@ text-align: center; margin: 10px 10px 10px 0px; float:left; display: none; color
 .heatmap_btn.active {color: #fff; text-decoration: none; background: #4778BD;}
 .heatmap_tabs_content {display:none; width: 100%;}
 .smallIcon {margin-right: 5px;}
+
+/**** new revenue chart ****/
+.total_revenue {width: 100%; height: 25px; border: 1px solid #ccc; background: #fff;}
+.revenueBox {height: 100%; float: left; font-size: 12px; text-align: right; color:#000; line-height: 25px; overflow: hidden;}
+.revenue_legend {clear: both; width: 100%; padding: 30px 0 0 0;}
+.legend_row {float: left; width: 50%; padding-bottom: 10px;}
+.legend_box {width: 15px; height: 15px; border:1px solid #EEF1F6; margin-right: 10px;float: left;}
+.legendName {width: auto;float: left; line-height:15px; width: 150px; text-align: left; font-size: 14px;}
+.legendVal {float: left; margin: 0 0px 0 10px; line-height: 15px;}
+/**** new revenue chart ends ****/
+
 
 /********************HEATMAP STYLE ENDS****************************/
 

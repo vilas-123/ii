@@ -909,7 +909,7 @@ iframe {display: block; width: 100%; height: 100%; border: none;}
   margin: -15px;
   /*display: none;*/
 }
-.dataNotFound {color: #ff8080;}
+.dataNotFound {color: #ff8080; text-align: left;}
 .highlighted {color: #ff9900;}
 .heatMapBox_last {margin-right:0px!important;}
 .title_heatMapBox {font-size: 16px; font-weight: 500; padding-bottom: 20px;}

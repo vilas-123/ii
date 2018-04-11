@@ -276,7 +276,7 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
   var width;
   if(data){
 
-    
+    html += '<div class="revenue"><div class="revenue_name" style="font-weight:600;">Total MRC</div><div class="revenue_value" style="font-weight:600;">'+totalRevenue+'</div><div class="revenue_bar_container"><div class="revenue_bar blue" style="width: 100%; background:#3d5ac2;"></div></div></div>';
     if(checkObject(data)){      
       $('#revenue_SFDC_analysis .container_loader').hide();
 

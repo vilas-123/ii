@@ -381,7 +381,7 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
       $('#revenue_SFDC_analysis .container_loader').hide();
 
       for(var row in data){
-    
+
         width = data[row].product_mrc / totalRevenue * 100;
         // console.log('totalRevenue: ', totalRevenue, 'width_percentage: ', width);
         html += '<div class="revenew_row">';
@@ -430,7 +430,7 @@ function createSFDC_analysis(data, div){
       var filter1_otions='';
       var first_selected = '';
       for(var row in data2){
-        
+
         if(checkObject(data2[row])){
           first_selected = 'selected';
         }else{
@@ -440,7 +440,7 @@ function createSFDC_analysis(data, div){
         if(row !== 'id'){
           filter1_otions += '<option val="'+row+'" '+first_selected+' data-attr="'+data2.id+'" data-comp="'+data.company_name+'">'+row+'</option>';
         }
-                
+
         var data3 = data2[row];
 
         if(checkObject(data3)){
@@ -582,7 +582,7 @@ $(document).on('change', '#filter_01',function(){
 
 
      // console.log('dataToSend', dataToSend, socket);
-     socket.emit('main_category_change', dataToSend);     
+     socket.emit('main_category_change', dataToSend);
 });
 
 
@@ -745,7 +745,7 @@ var heat_data = {
 
 // createSFDC_analysis(heat_data, '#SFDC_analysis');
 // createSFDC_Snapshot(heat_data, '#SFDC_table');
-createRevenueList(heat_data, '.revenue_list');
+//createRevenueList(heat_data, '.revenue_list');
 // createNewsList(heat_data, '.news_list');
 // createHeatKeyPeople(heat_data, '.keyPeple_heatMap_container');
 // createSharedAssets(heat_data, '#sharedAssets');

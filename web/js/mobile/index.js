@@ -173,6 +173,7 @@ function clearHtml() {
     $('#filter_01').html('');
     $('#filter_02').html('');
     $('.heatmap_btn').removeClass('active');
+    $('#totalRevenue').html('');
 
   }
   function urlify(text, channel) {

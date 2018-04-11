@@ -572,6 +572,7 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 
 /********************HEATMAP STYLE START****************************/
+#count {min-width: 120px;}
 .heatmap_company_info {margin-bottom: 10px;}
 .first_row_box {border: 1px solid #9BBEDE;  width: 100%; float:left; margin-bottom: 10px;}
 .first_row_box ul {list-style-type: none; padding: 0px; margin: 0px; display: block;  width: 100%;}
@@ -614,9 +615,9 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 18px; text-transform: capit
 .sfdc_number {border:1px solid #A2C6E8; background: #EEF7FF; width: 100%; padding: 5px; font-size: 13px; font-weight: 400; text-align: center; width: 70px; text-overflow: ellipsis;}
 .SFDC_table {border:0px; margin-bottom: 0px;}
 .SFDC_table th {font-weight: 400; border:0px!important; padding: 3px!important; line-height: 14px!important; white-space: inherit !important;
-    word-break: break-all !important;}
+    word-break: break-all !important; vertical-align: middle!important;}
 .SFDC_table td {border:0px; border:0px!important; padding: 3px!important; line-height: 16px!important; width:80px; white-space: inherit !important;
-    word-break: break-all !important;}
+    word-break: break-all !important; vertical-align: middle!important;}
 .SFDC_table tr {border:0px; border:0px!important;}
 .heatMapBox .table-responsive {border:0px!important;}
 .opportunities_div ul {list-style: none; margin: 0px; padding: 0px;}
@@ -660,8 +661,8 @@ border: 1px solid #256FAC;
 width: 100%;
 padding: 10px;}
 .revenew_row { width: 100%; padding: 0px 10px 0 0;}
-.revenue_graph {width: 80%; float:left;}
-.MRC_value {width: 20%; float:right; padding-left: 5px; text-align: center; font-size: 14px; font-weight: 500;}
+.revenue_graph {width: 80%; float:left;  padding: 0 10px;}
+.MRC_value {width: 20%; float:right; padding-left: 5px; text-align: center; font-size: 14px; font-weight: 400;}
 .heatmap_btn {display: block; padding: 5px 10px; border: 1px solid #4778BD; transition: all 0.2s;width: 110px;
 text-align: center; margin: 10px 5px 10px 0px; float:left; display: none;}
 .heatmap_btn:hover {color: #fff; text-decoration: none; background: #337ab7;}

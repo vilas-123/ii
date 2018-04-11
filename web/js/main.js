@@ -2114,11 +2114,7 @@ function clearData(){
     $('#filter_01').html('');
     $('#filter_02').html('');
     $('.container_loader').show();
-
-
-
-
-
+    $('#totalRevenue').html('');
     var checkboxContainer = $(".tabs_checkbox");
 
     // checkboxContainer.css('visibility' , 'hidden');

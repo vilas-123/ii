@@ -883,7 +883,7 @@ iframe {display: block; width: 100%; height: 100%; border: none;}
 
 .filter_container {float: left; width: 47%; margin-right: 3%;}
 #heat_byFunction_svg , #heat_byChannel_svg {margin-top: -34px;}
-
+#count {min-width: 120px;}
 .first_row_box {border: 1px solid #9BBEDE;  width: calc(50% - 5px); float:left; margin-bottom: 10px;}
 .first_row_box ul {list-style-type: none; padding: 0px; margin: 0px; display: block; display: flex; justify-content:space-around; align-items: center; height: 70px;}
 .first_row_box ul li {display: block; padding: 0px 10px;}
@@ -891,10 +891,10 @@ iframe {display: block; width: 100%; height: 100%; border: none;}
 .first_row_box ul li span.title_val {font-size: 18px; font-weight: 500; color: #0074E1;}
 .first_row_box ul li span.heatMaptitle {font-size: 12px; text-transform: uppercase; color: #707477;}
 .left-col {width: 22%; margin: 0px 10px 0px 0px;}
-.middle-col {width: 42%; margin: 0px 10px 0px 0px;}
+.middle-col {width: 46%; margin: 0px 10px 0px 0px;}
 .middle-col_2 .news-col , .middle-col_2 .key_people_col {width: 100%;}
-.middle-col_2 {width: 42%; margin: 0px 10px 0px 0px;}
-.right-col {width: 34%; margin: 0px 10px 0px 0px;}
+.middle-col_2 {width: 46%; margin: 0px 10px 0px 0px;}
+.right-col {width: 30%; margin: 0px 10px 0px 0px;}
 .heatMapBox {border:1px solid #DBDEE7; padding: 15px; margin-bottom: 10px; position: relative; background: #fff;}
 .container_loader {
   background-color: #ffffff;
@@ -929,12 +929,12 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 14px; text-transform: capit
     font-size: 13px;
     font-weight: 400;
     text-align: center;
-    width: 65px;
+    width: 70px;
     text-overflow: ellipsis;}
-.SFDC_table_headings th{font-weight:400;}    
+.SFDC_table_headings th{font-weight:400; font-size: 14px; padding: 3px!important; border:0px!important;}    
 .SFDC_table {border:0px; margin-bottom: 0px;}
-.SFDC_table th {font-weight: 400; border:0px!important; padding: 3px!important; line-height: 14px!important; font-size:13px;}
-.SFDC_table td {border:0px; border:0px!important; line-height: 16px!important; width:80px;}
+.SFDC_table th {font-weight: 400; border:0px!important; padding: 3px!important; line-height: 14px!important; font-size:13px; vertical-align: middle!important;}
+.SFDC_table td {border:0px; border:0px!important; padding: 3px!important; line-height: 16px!important; width:80px; vertical-align: middle!important;}
 .SFDC_table tr {border:0px; border:0px!important;}
 .opportunities_div ul {list-style: none; margin: 0px; padding: 0px;}
 .opportunities_div ul li {display: block; float:left; padding: 10px 10px;}
@@ -979,8 +979,8 @@ border: 1px solid #256FAC;
 width: 100%;
 padding: 10px;}
 .revenew_row { width: 100%; padding: 0px 10px;}
-.revenue_graph {width: 80%; float:left;}
-.MRC_value {width: 20%; float:left; padding-left: 5px; text-align: center; font-size: 14px; font-weight: 500;}
+.revenue_graph {width: 80%; float:left; padding-right: 5px;}
+.MRC_value {width: 20%; float:left; padding-left: 5px; text-align: center; font-size: 14px; font-weight: 400;}
 
 /**** new revenue chart ****/
 .total_revenue {width: 100%; height: 25px; border: 1px solid #ccc; background: #fff;}

@@ -1620,7 +1620,7 @@ function createHeatmap_ICTchart(type, data, title)
     
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '260px', act_width);
+    createSvg(type, '280px', act_width);
     for (i = 0; i < dataLen; i += 1) {
       if (data[i].y) {
           sub_total = sub_total + parseFloat(data[i].y);

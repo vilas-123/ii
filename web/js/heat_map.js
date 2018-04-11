@@ -379,7 +379,7 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
     if(checkObject(data)){
       // console.log('RevenueList_SFDC', data);
       $('#revenue_SFDC_analysis .container_loader').hide();
-
+      // html += '';
       for(var row in data){
 
         width = data[row].product_mrc / totalRevenue * 100;
@@ -398,6 +398,8 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
         html += '</div>';
         if(data[row].product_mrc){
           html += '<div class="MRC_value">'+data[row].product_mrc+'</div>';
+        }else{
+          html += '<div class="MRC_value">--</div>';
         }
         html += '</div>';
         html += '<div class="clear"></div>';
@@ -494,14 +496,20 @@ function setSFDC_SelectedData(){
 
 
             if(data2.sfdc_snapshot[0]){
-              $('#no_unique_products').html(data2.sfdc_snapshot[0]);
+              $('#count').html(data2.sfdc_snapshot[0]);
+            }else{
+              $('#count').html('--');
             }
             if(data2.sfdc_snapshot[1]){
-              $('#count').html(data2.sfdc_snapshot[1]);
+              $('#no_unique_products').html(data2.sfdc_snapshot[1]);
+            }else{
+              $('#no_unique_products').html('--');
             }
             if(data2.sfdc_snapshot[2]){
               $('#total_MRC').html(data2.sfdc_snapshot[2]);
               totalRevenue = data2.sfdc_snapshot[2];
+            }else{
+              $('#total_MRC').html('--');
             }
 
 
@@ -586,146 +594,146 @@ $(document).on('change', '#filter_01',function(){
 });
 
 
-var heat_data = {
-  "tab_name": "heatmap",
-  "company_name": "3m india limited",
-  "query": "oracle",
-   "Id":'asdfasdf',
-  "query_details": {},
-  "timestamp": "1522050817250",
-  "socket_id": "ptkZe3MgBvRY7Ll7AAAB",
-  "company_id": "M20gaW5kaWEgbGltaXRlZF9iYW5nYWxvcmUgX2luZGlh",
-  "channel": "ui",
-  "data":
-    {
-      "icp_products": {
-        "ETHERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
-        "INTERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
-        "GSIP": {"link": "", "link_type":"Marekting Insight", "highlight": "True"}
-      },
-      "current_intent": ["product1", "product2", "product3", "product4"],
-      "shared_assets": {
-        "category1":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
-        "category2":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
-        "category3":{}
-      },
-      "client_sites": 243,
-      "revenue_dist": {
-        "Total Revenue": 25.286981348906306,
-        "Media": 0,
-        "Network Services": 19.976698055343984,
-        "MSS": 0,
-        "Data Center Services": 0.7259293935623212,
-        "UCC": 4.5843539,
-        "Mobility & IoT": 0
-      },
-      "quest_sfdc_names": "Microsoft Corporation",
-      "global_footprint": 211,
-      "industry": "Information Technology",
-      "customer_names": "Microsoft Corporation",
-      "account_rtm": "Top X",
-      "sales_group_name": "Microsoft Corporation",
-      "hq_region": "Americas",
-      "tier": "Tier 1",
-      "sfdc_name": "Microsoft Corporation",
-      "ict_spent": 939.4786,
-      "account_name": "Microsoft Corporation",
-      'key_people': {
-      'excel_path': 'localhost:7054/docs/key_people/b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E=.xlsx',
-      'key_records': [
-        {
-          'Description': 'Information Technology',
-          'Title': 'Senior VP & Chief Information Officer',
-          'Url': '',
-          'Id': '1505407335_discover_541',
-          'Email': 'mark.sunday@oracle.com',
-          'Name': 'Mark Sunday'
-        },
-        {
-          'Description': 'Information Technology',
-          'Title': 'Chief Security Officer',
-          'Url': '',
-          'Id': '1505407335_discover_594',
-          'Email': 'mary.ann.davidson@oracle.com',
-          'Name': 'Mary-Ann Davidson'
-        }]
-      },
-      "news":[{"headline":"1Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer" , "news_img": "https://codebeautify.org/jsonviewer"}, {"headline":"2Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer", "news_img": "https://codebeautify.org/jsonviewer"}],
-      "sfdc_snapshot": [
-    ["opportunity_in_pipeline", "21", "03", "36.14"],
-    ["Closed_won", "80", "04", "19.88"],
-    ["Closed_lost", "80", "04", "19.88"]
-  ],
-  "sfdc_analysis": {
-    "opportunity_in_pipeline": {
-      "new_opportunities": {
-        "sfdc_snapshot": [
-          "21",
-          "03",
-          "36.14"
-        ],
-        "products": [{
-            "name": "product1",
-            "prod_count": 18,
-            "product_mrc": 28.5
-          },
-          {
-            "name": "product2",
-            "prod_count": 18,
-            "product_mrc": 28.5
-          },
-          {
-            "name": "product3",
-            "prod_count": 18,
-            "product_mrc": 28.5
-          }
-        ]
-      },
-      "all": {
-        "sfdc_snapshot": [],
-        "products": [{
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          },
-          {
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          },
-          {
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          }
-        ]
-      },
-      "renewable": {
-        "sfdc_snapshot": [],
-        "products": [{
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          },
-          {
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          },
-          {
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          }
-        ]
-      }
-    },
-    "Closed_won": {},
-    "Closed_lost": {}
-  }
-    }
+// var heat_data = {
+//   "tab_name": "heatmap",
+//   "company_name": "3m india limited",
+//   "query": "oracle",
+//    "Id":'asdfasdf',
+//   "query_details": {},
+//   "timestamp": "1522050817250",
+//   "socket_id": "ptkZe3MgBvRY7Ll7AAAB",
+//   "company_id": "M20gaW5kaWEgbGltaXRlZF9iYW5nYWxvcmUgX2luZGlh",
+//   "channel": "ui",
+//   "data":
+//     {
+//       "icp_products": {
+//         "ETHERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
+//         "INTERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
+//         "GSIP": {"link": "", "link_type":"Marekting Insight", "highlight": "True"}
+//       },
+//       "current_intent": ["product1", "product2", "product3", "product4"],
+//       "shared_assets": {
+//         "category1":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
+//         "category2":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
+//         "category3":{}
+//       },
+//       "client_sites": 243,
+//       "revenue_dist": {
+//         "Total Revenue": 25.286981348906306,
+//         "Media": 0,
+//         "Network Services": 19.976698055343984,
+//         "MSS": 0,
+//         "Data Center Services": 0.7259293935623212,
+//         "UCC": 4.5843539,
+//         "Mobility & IoT": 0
+//       },
+//       "quest_sfdc_names": "Microsoft Corporation",
+//       "global_footprint": 211,
+//       "industry": "Information Technology",
+//       "customer_names": "Microsoft Corporation",
+//       "account_rtm": "Top X",
+//       "sales_group_name": "Microsoft Corporation",
+//       "hq_region": "Americas",
+//       "tier": "Tier 1",
+//       "sfdc_name": "Microsoft Corporation",
+//       "ict_spent": 939.4786,
+//       "account_name": "Microsoft Corporation",
+//       'key_people': {
+//       'excel_path': 'localhost:7054/docs/key_people/b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E=.xlsx',
+//       'key_records': [
+//         {
+//           'Description': 'Information Technology',
+//           'Title': 'Senior VP & Chief Information Officer',
+//           'Url': '',
+//           'Id': '1505407335_discover_541',
+//           'Email': 'mark.sunday@oracle.com',
+//           'Name': 'Mark Sunday'
+//         },
+//         {
+//           'Description': 'Information Technology',
+//           'Title': 'Chief Security Officer',
+//           'Url': '',
+//           'Id': '1505407335_discover_594',
+//           'Email': 'mary.ann.davidson@oracle.com',
+//           'Name': 'Mary-Ann Davidson'
+//         }]
+//       },
+//       "news":[{"headline":"1Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer" , "news_img": "https://codebeautify.org/jsonviewer"}, {"headline":"2Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer", "news_img": "https://codebeautify.org/jsonviewer"}],
+//       "sfdc_snapshot": [
+//     ["opportunity_in_pipeline", "21", "03", "36.14"],
+//     ["Closed_won", "80", "04", "19.88"],
+//     ["Closed_lost", "80", "04", "19.88"]
+//   ],
+//   "sfdc_analysis": {
+//     "opportunity_in_pipeline": {
+//       "new_opportunities": {
+//         "sfdc_snapshot": [
+//           "21",
+//           "03",
+//           "36.14"
+//         ],
+//         "products": [{
+//             "name": "product1",
+//             "prod_count": 18,
+//             "product_mrc": 28.5
+//           },
+//           {
+//             "name": "product2",
+//             "prod_count": 18,
+//             "product_mrc": 28.5
+//           },
+//           {
+//             "name": "product3",
+//             "prod_count": 18,
+//             "product_mrc": 28.5
+//           }
+//         ]
+//       },
+//       "all": {
+//         "sfdc_snapshot": [],
+//         "products": [{
+//             "name": "",
+//             "prod_count": null,
+//             "product_mrc": null
+//           },
+//           {
+//             "name": "",
+//             "prod_count": null,
+//             "product_mrc": null
+//           },
+//           {
+//             "name": "",
+//             "prod_count": null,
+//             "product_mrc": null
+//           }
+//         ]
+//       },
+//       "renewable": {
+//         "sfdc_snapshot": [],
+//         "products": [{
+//             "name": "",
+//             "prod_count": null,
+//             "product_mrc": null
+//           },
+//           {
+//             "name": "",
+//             "prod_count": null,
+//             "product_mrc": null
+//           },
+//           {
+//             "name": "",
+//             "prod_count": null,
+//             "product_mrc": null
+//           }
+//         ]
+//       }
+//     },
+//     "Closed_won": {},
+//     "Closed_lost": {}
+//   }
+//     }
 
-}
+// }
 
 
 
@@ -745,7 +753,7 @@ var heat_data = {
 
 // createSFDC_analysis(heat_data, '#SFDC_analysis');
 // createSFDC_Snapshot(heat_data, '#SFDC_table');
-//createRevenueList(heat_data, '.revenue_list');
+
 // createNewsList(heat_data, '.news_list');
 // createHeatKeyPeople(heat_data, '.keyPeple_heatMap_container');
 // createSharedAssets(heat_data, '#sharedAssets');

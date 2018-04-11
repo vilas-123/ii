@@ -1416,11 +1416,12 @@ var Common = function () {};
               Common.prototype.sendAndroidNotification = function(id, data){
                 if (!isEmpty(data)) {
                   var payload = {
-                     notification: {
+                     data: {
                        title: data.heading,
                        body: data.notification
+                       redirectionUrl:data.data.redirectionUrl
                      },
-                     data: data.data
+
                    };
 		 //console.log("payload",payload);
                   // Send a message to the device corresponding to the provided

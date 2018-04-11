@@ -20,7 +20,6 @@ $.ajax({
 // console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
-// serverUrl = "http://35.230.19.148:8054";
     // serverUrl = "http://35.230.19.148:8054";
 
 var socket = io.connect(serverUrl,{transports:['websocket']});
@@ -2079,7 +2078,7 @@ function clearData(){
 
     $('#sec12').removeClass('active');
     $('#sec13').removeClass('active');
-    
+
     // $('#sharedAssets_products').html('');
     // localStorage.removeItem('sharedObject');
     // localStorage.removeItem('selected_sfdc');
@@ -2090,7 +2089,7 @@ function clearData(){
     // $('#heat_byFunction').html('');
     // $('#heat_byChannel').html('');
 
-    $('#ICP').html('');    
+    $('#ICP').html('');
     $('#revenue_list').html('');
     $('#sharedAssets').html('');
     $('#SFDC_table').html('');
@@ -2109,17 +2108,13 @@ function clearData(){
     $('#clientSiteStats').text('');
     $('#currentaIntent').text('');
     $('.news_list ').text('');
-    $('.keyPeple_heatMap_container').text('');    
+    $('.keyPeple_heatMap_container').text('');
     $('#heat_byFunction').html('');
     $('#heat_byChannel').html('');
     $('#filter_01').html('');
     $('#filter_02').html('');
+    $('.container_loader').show();
     $('#totalRevenue').html('');
-
-
-
-
-
     var checkboxContainer = $(".tabs_checkbox");
 
     // checkboxContainer.css('visibility' , 'hidden');

@@ -171,6 +171,9 @@ function clearHtml() {
     $('#filter_01').html('');
     $('#filter_02').html('');
     $('.heatmap_btn').removeClass('active');
+    $('#totalRevenue').html('');
+    $('#revenueChart').html('');
+    $('#revenue_legend').html('');
 
 
     //added for research tab

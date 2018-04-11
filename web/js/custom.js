@@ -1743,7 +1743,7 @@ function createICTchart(type, data, title)
     // if(type == 'heat_bysegment' || type == 'heat_byFunction'){
     //    createSvg(type, '200px', act_width);
     // } else {
-        createSvg(type, '300px', act_width+"px");
+        createSvg(type, '300px', act_width);
     // }
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){

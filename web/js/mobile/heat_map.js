@@ -141,15 +141,22 @@ function createSharedAssets(data, div){
 }
 
 
+
+
+
 function createRevenueList(data, div){
   var html = '';
+  var legendHtml = '';
   var totalRevenue;
   var width;
+  var roundWidth;
+  var colorList = ['#99ffcc', '#ffcccc','#ffb3d9','#99ddff','#99bbff','#ffd480','#ffa366','#8cff66','#ff99ff','#a366ff','#99c2ff','#ff8c66','#79d2a6','#d699ff','#ff80b3','#cc99ff','#ff80bf','#66b3ff','#80bfff','#ffcc66','#ff8080','#d98cb3'];
+
   if(data){
 
-    $('.revenueBox').show();
     $('.right_sec').show();
     $('.popOverlay').show();
+    $('.revenueBox').show();
 
     if(checkObject(data.data) && checkObject(data.data.revenue_dist)){
       var data2 = data.data.revenue_dist;
@@ -165,10 +172,10 @@ function createRevenueList(data, div){
          return b[1] - a[1];
       })
 
-      // console.log(sortable);
+       console.log(sortable);
 
       for(var row in data2){
-        //totalRevenue = data2.Total_Revenue;              
+        //totalRevenue = data2.Total_Revenue;
 
         if(row == 'Total Revenue'){
           totalRevenue = data2[row];
@@ -178,40 +185,44 @@ function createRevenueList(data, div){
           width = data2[row] /totalRevenue * 100;
           // console.log("totalRevenue_width", width);
           revenue = data2[row];
-          // console.log('revenue', revenue);          
+          // console.log('revenue', revenue);
     }
+          var i = 0;
 
           for(var sortRow in sortable){
-            // console.log('sortable[sortRow]',sortable[sortRow][0]);
-            width = sortable[sortRow][1] /totalRevenue * 100;
+             // console.log('sortable[sortRow]',sortable[sortRow][0]);
+             if(i !== 0){
+              width = sortable[sortRow][1] /totalRevenue * 100;
+              roundWidth = Math.round(width);
+              console.log("width: ", sortable[sortRow][1], "width%: ", width, "roundWidth%: ", roundWidth, );
+              if(roundWidth !== 0){
+                
+                if(width > 5){
+                  html += '<div class="revenueBox" style="width:'+width+'%; background: '+colorList[i]+';">'+roundWidth+'%</div>';
+                }else{
+                  html += '<div class="revenueBox" style="width:'+width+'%; background: '+colorList[i]+';"></div>';
+                }
+              }
 
-          html += '<div class="revenue">';
-          html += '<div class="revenue_name">'+sortable[sortRow][0]+'</div>';
-          html += '<div class="revenue_value">'+sortable[sortRow][1]+'</div>';
-            html += '<div class="revenue_bar_container">';
-            html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
-            html += '</div>';
-          html += '</div>';
-
+              legendHtml += '<div class="legend_row">';
+              legendHtml += '<div class="legend_box" style="background: '+colorList[i]+';"></div>';
+              legendHtml += '<div class="legendName">'+sortable[sortRow][0]+': </div>';
+              legendHtml += '<div class="legendVal">'+sortable[sortRow][1]+'</div>';
+              legendHtml += '</div>';
+              
+             }             
+             i++;          
           }
-          
-
 
       }else{
         $('.revenueBox .container_loader').hide();
         html = '<div class="dataNotFound">No data Found</div>';
     }
   }
-  $(div).html(html);  
-  // setTimeout( function(){    
-  //   $(div).niceScroll();
-  //   $(window).trigger('resize');
-  // }, 500);
+  $('.revenueChart').html(html);
+  $('.revenue_legend').html(legendHtml);
+
 }
-
-
-
-
 
 
 
@@ -265,31 +276,40 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
   var width;
   if(data){
 
-    
+    html += '<div class="revenue"><div class="revenue_name" style="font-weight:600;">Total MRC</div><div class="revenue_value" style="font-weight:600;">'+totalRevenue+'</div><div class="revenue_bar_container"><div class="revenue_bar blue" style="width: 100%; background:#3d5ac2;"></div></div></div>';
     if(checkObject(data)){      
       $('#revenue_SFDC_analysis .container_loader').hide();
 
 
       for(var row in data){
-        width = data[row].product_mrc / totalRevenue * 100;  
-        // console.log('totalRevenue: ', totalRevenue, 'width_percentage: ', width);      
+
+        width = data[row].product_mrc / totalRevenue * 100;
+        // console.log('totalRevenue: ', totalRevenue, 'width_percentage: ', width);
         html += '<div class="revenew_row">';
-        html += '<div class="revenue_graph">';                          
+        html += '<div class="revenue_graph">';
         html += '<div class="revenue">';
         if(data[row].name){
-          html += '<div class="revenue_name">'+data[row].name+'</div>';
+          html += '<div class="revenue_name">'+data[row].name+' <span style="font-size:12px;">(Opportunities: '+data[row].prod_count+')</span></div>';
         }
-        if(data[row].prod_count){
-          html += '<div class="revenue_value">'+data[row].prod_count+'</div>';
-        }              
+        // if(data[row].prod_count){
+        //   html += '<div class="revenue_value">'+data[row].prod_count+'</div>';
+        // }
+        if(data[row].product_mrc){
+          html += '<div class="revenue_value">'+data[row].product_mrc+'</div>';
+        }else{
+          html += '<div class="revenue_value">--</div>';
+        }
+
         html += '<div class="revenue_bar_container"><div class="revenue_bar blue" style="width: '+width+'%;"></div></div>';
         html += '</div>';
         html += '</div>';
-        if(data[row].product_mrc){
-          html += '<div class="MRC_value" style="display: block;text-align: center;">'+data[row].product_mrc+'</div>';
-        }        
+        // if(data[row].product_mrc){
+        //   html += '<div class="MRC_value">'+data[row].product_mrc+'</div>';
+        // }else{
+        //   html += '<div class="MRC_value">--</div>';
+        // }
         html += '</div>';
-        html += '<div class="clear"></div>';        
+        html += '<div class="clear"></div>';
     }
 
     }else{
@@ -327,14 +347,20 @@ function setSFDC_SelectedData(){
 
 
             if(data2.sfdc_snapshot[0]){
-              $('#no_unique_products').html(data2.sfdc_snapshot[0]);
+              $('#count').html(data2.sfdc_snapshot[0]);
+            }else{
+              $('#count').html('--');
             }
             if(data2.sfdc_snapshot[1]){
-              $('#count').html(data2.sfdc_snapshot[1]);
+              $('#no_unique_products').html(data2.sfdc_snapshot[1]);
+            }else{
+              $('#no_unique_products').html('--');
             }
             if(data2.sfdc_snapshot[2]){
               $('#total_MRC').html(data2.sfdc_snapshot[2]);
               totalRevenue = data2.sfdc_snapshot[2];
+            }else{
+              $('#total_MRC').html('--');
             }
 
 

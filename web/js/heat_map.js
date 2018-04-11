@@ -377,7 +377,7 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
   var width;
   if(data){
     if(checkObject(data)){
-      // console.log('RevenueList_SFDC', data);
+       console.log('RevenueList_SFDC', data);
       $('#revenue_SFDC_analysis .container_loader').hide();
       // html += '';
       for(var row in data){
@@ -388,19 +388,25 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
         html += '<div class="revenue_graph">';
         html += '<div class="revenue">';
         if(data[row].name){
-          html += '<div class="revenue_name">'+data[row].name+'</div>';
+          html += '<div class="revenue_name">'+data[row].name+' <span style="font-size:12px;">(Opportunities: '+data[row].prod_count+')</span></div>';
         }
-        if(data[row].prod_count){
-          html += '<div class="revenue_value">'+data[row].prod_count+'</div>';
+        // if(data[row].prod_count){
+        //   html += '<div class="revenue_value">'+data[row].prod_count+'</div>';
+        // }
+        if(data[row].product_mrc){
+          html += '<div class="revenue_value">'+data[row].product_mrc+'</div>';
+        }else{
+          html += '<div class="revenue_value">--</div>';
         }
+
         html += '<div class="revenue_bar_container"><div class="revenue_bar blue" style="width: '+width+'%;"></div></div>';
         html += '</div>';
         html += '</div>';
-        if(data[row].product_mrc){
-          html += '<div class="MRC_value">'+data[row].product_mrc+'</div>';
-        }else{
-          html += '<div class="MRC_value">--</div>';
-        }
+        // if(data[row].product_mrc){
+        //   html += '<div class="MRC_value">'+data[row].product_mrc+'</div>';
+        // }else{
+        //   html += '<div class="MRC_value">--</div>';
+        // }
         html += '</div>';
         html += '<div class="clear"></div>';
     }

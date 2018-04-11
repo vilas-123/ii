@@ -994,15 +994,15 @@ function setHeatmapResponse(outer_keys, inner_keys, data){
               createHeatmap_ICTchart('heat_byChannel', data.ict.company_data.byChannel, '');
             }
 
-            if(temp_data.data.sfdc_analysis){
+            if(temp_data.data && checkObject(temp_data.data) && temp_data.data.sfdc_analysis && checkObject(temp_data.data.sfdc_analysis)){
               createSFDC_analysis(temp_data, '#SFDC_analysis');
             }
 
-            if(temp_data.data.sfdc_snapshot){
+            if(temp_data.data && checkObject(temp_data.data) && temp_data.data.sfdc_snapshot && checkObject(temp_data.data.sfdc_snapshot)){
               createSFDC_Snapshot(temp_data, '#SFDC_table');
             }
 
-            if(temp_data.data.shared_assets){
+            if(temp_data.data && checkObject(temp_data.data) && temp_data.data.shared_assets && checkObject(temp_data.data.shared_assets)){
               createSharedAssets(temp_data, '#sharedAssets');
             }
 

@@ -271,7 +271,7 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
 
 
       for(var row in data){
-        width = data[row].prod_count / totalRevenue * 100;  
+        width = data[row].product_mrc / totalRevenue * 100;  
         // console.log('totalRevenue: ', totalRevenue, 'width_percentage: ', width);      
         html += '<div class="revenew_row">';
         html += '<div class="revenue_graph">';                          
@@ -286,7 +286,7 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
         html += '</div>';
         html += '</div>';
         if(data[row].product_mrc){
-          html += '<div class="MRC_value" style="width: 83px;display: block;text-align: center;">'+data[row].product_mrc+'</div>';
+          html += '<div class="MRC_value" style="display: block;text-align: center;">'+data[row].product_mrc+'</div>';
         }        
         html += '</div>';
         html += '<div class="clear"></div>';        

@@ -172,6 +172,7 @@ function clearHtml() {
     $('.SFDC_Analysis').hide();
     $('#filter_01').html('');
     $('#filter_02').html('');
+    $('.heatmap_btn').removeClass('active');
 
   }
   function urlify(text, channel) {

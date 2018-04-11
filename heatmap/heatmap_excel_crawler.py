@@ -39,6 +39,11 @@ class HeatmapExcelCrawler():
                 if channel in ["SFB","sfb_online"]:
                     self.callDepedentWorker("geographic",data_dict)
 
+            if not crawler_data or not crawler_data[0]['tier']:
+                data_dict["dependent_sources"] = ["ict"]
+                if channel in ["SFB","sfb_online"]:
+                    self.callDepedentWorker("ict",data_dict)
+
             self.gm_client.submit_job("tata_heatmap_accumulator", json.dumps(data_dict), background= True)
             print("EXCEL Data sent to accumulator.............!!!")
         except Exception as e:

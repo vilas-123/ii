@@ -2118,6 +2118,8 @@ function clearData(){
     $('.middle-col_2').show();
     $('.middle-col').hide();
     $('.bottom_row').hide();
+    $('.keyPeople_doc').hide();
+    $('.keyPeople_doc').attr('href', '');
 
     var checkboxContainer = $(".tabs_checkbox");
 

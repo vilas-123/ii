@@ -268,8 +268,8 @@ class TataChatProcessor(object):
             redis_data["query_details"]["timestamp"] = json_data["timestamp"]
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
 
-            if not response["response_text"] and not sharepoint_query and not product_query and redis_data['company_dict']:
-                if company_name or channel == "sharepointbot" :
+            if not response["response_text"] and not sharepoint_query and not product_query and redis_data['company_dict'] and not self.common_scripts.allStopwordQuery(user_query):
+                if company_name or channel == "sharepointbot":
                     if self.checkReport(str(user_query)):
                         response["response_text"] = self.handleReport(json_data, redis_data)
                     else:

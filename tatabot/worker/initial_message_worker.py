@@ -174,7 +174,7 @@ class RandomMessage(object):
             for classifier_label in preference_list:
                 platform_cache = self.cache_obj.getTabData(classifier_label, comp_dict["id"])
                 if platform_cache:
-                    addition_needs = {"channel": initial_data["channel"]}
+                    addition_needs = {"channel": initial_data["channel"], "user_id":initial_data.get('user_id',0)}
                     data = platform_cache.get("company_data", {})
                     if classifier_label == "people":
                         data = data.get("people_data",{}).get("company_data",{})

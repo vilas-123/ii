@@ -88,5 +88,6 @@
 					  "yahoo_finance_data"
                       ],
 	"research_expansion_sources" : ["annualreport_expansion"],
-	"research_technology_sources" : ["annualreport_technology"]
+	"research_technology_sources" : ["annualreport_technology"],
+	"profile_sources" : ["profile_finder_LinkedIn","profile_finder_AskSearch","profile_finder_bloomberg"]
 }

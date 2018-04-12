@@ -102,7 +102,7 @@ class HeatmapSender(object):
                     print "received response from product_customer"
 
                     crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
-                    heatmap_json = self.addKeyPeople(excel_data, sfdc_data,key_people_data, company_id)
+                    heatmap_json = self.addKeyPeople(excel_data, sfdc_data,key_people_data, company_id, channel)
                     heatmap_json = self.addNews(heatmap_json, recent_data)
                     heatmap_json = self.checkGeneralKeys(heatmap_json, overview_data, geography_data)
 
@@ -275,12 +275,12 @@ class HeatmapSender(object):
                 crawled_timestamp_dict[temp_source] = source_val
         return crawled_timestamp_dict
 
-    def generateExcel(self, key_people_list, company_id):
+    def generateExcel(self, key_people_list, company_id, channel = ""):
         excel_path = ""
         serverpath = "localhost:7054/"
         df = pd.DataFrame.from_dict(key_people_list)
         if not os.path.exists("./web/docs/key_people/"): os.makedirs("./web/docs/key_people/")
-        df.to_excel("./web/docs/key_people/"+str(company_id)+'.xlsx')
+        df.to_excel("./web/docs/key_people/"+str(company_id)+channel+'.xlsx')
         excel_path = serverpath+"docs/key_people/"+str(company_id)+'.xlsx'
         return excel_path
 
@@ -301,9 +301,10 @@ class HeatmapSender(object):
 
         return heatmap_json
 
-    def addKeyPeople(self, excel_data, sfdc_data,key_people_data, company_id):
+    def addKeyPeople(self, excel_data, sfdc_data,key_people_data, company_id, channel):
         try:
-            key_people_list = []
+            sfdc_key_people_list = []
+            tab_key_people_list = []
             records = []
             excel_path = ""
             if sfdc_data and sfdc_data[0]:
@@ -325,9 +326,9 @@ class HeatmapSender(object):
                         key_people_json["Description"] =  each["Description"]
                         key_people_json["Url"] =  each["attributes"]["url"]
                         key_people_json["Type"] =  each["attributes"]["type"]
-                        key_people_list.append(key_people_json)
+                        sfdc_key_people_list.append(key_people_json)
 
-            elif key_people_data:
+            if key_people_data:
                 for each in key_people_data:
                     key_people_json = {}
                     key_people_json["Name"] = each["Name"]
@@ -337,20 +338,34 @@ class HeatmapSender(object):
                     key_people_json["Description"] =  each["Description"]
                     key_people_json["Url"] =  each["LinkedInUrl"]
                     #key_people_json["Type"] =  each["attributes"]["type"]
-                    key_people_list.append(key_people_json)
-            if key_people_list and excel_data:
-                excel_path = self.generateExcel(key_people_list, company_id)
-                excel_data[0]["key_people"] = {"key_records":key_people_list[:5], "excel_path":excel_path}
-            elif not excel_data and key_people_list:
-                excel_path = self.generateExcel(key_people_list, company_id)
-                excel_data = [{"key_people":{"key_records":key_people_list[:5], "excel_path":excel_path}}]
-            elif not excel_data and not key_people_list:
-                excel_data = [{"key_people":{"key_records":[], "excel_path":excel_path}}]
-            elif excel_data and not key_people_list:
-                excel_data[0]["key_people"] = {"key_records":[], "excel_path":excel_path}
+                    tab_key_people_list.append(key_people_json)
 
+            key_people_list = []
+            if channel in ["SFB","sfb_online"]:
+                excel_data[0]["sfdc_key_people"] = {"key_records":[], "excel_path":""}
+                excel_data[0]["tab_key_people"] = {"key_records":[], "excel_path":""}
+                if sfdc_key_people_list and excel_data:
+                    # excel_path = self.generateExcel(sfdc_key_people_list, company_id)
+                    excel_data[0]["sfdc_key_people"] = {"key_records":sfdc_key_people_list[:5], "excel_path":excel_path}
+                if tab_key_people_list and excel_data:
+                    # excel_path = self.generateExcel(tab_key_people_list, company_id)
+                    excel_data[0]["tab_key_people"] = {"key_records":tab_key_people_list[:5], "excel_path":excel_path}
+            else:
+                excel_data[0]["key_people"] = {"key_records":[], "excel_path":""}
+                key_people_list = sfdc_key_people_list if bool(sfdc_key_people_list) else tab_key_people_list
+                if key_people_list and excel_data:
+                    excel_path = self.generateExcel(key_people_list, company_id)
+                    excel_data[0]["key_people"] = {"key_records":key_people_list[:5], "excel_path":excel_path}
+
+            # elif not excel_data and key_people_list:
+            #     excel_path = self.generateExcel(key_people_list, company_id)
+            #     excel_data = [{"key_people":{"key_records":key_people_list[:5], "excel_path":excel_path}}]
+            # elif not excel_data and not key_people_list:
+            #     excel_data = [{"key_people":{"key_records":[], "excel_path":excel_path}}]
+            # elif excel_data and not key_people_list:
+            #     excel_data[0]["key_people"] = {"key_records":[], "excel_path":excel_path}
         except Exception as e:
-            print traceback.format_exc()
+            print "Error in addKeyPeople:\n",traceback.format_exc(),e
         return excel_data
 
 if __name__ == '__main__':

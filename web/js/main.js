@@ -823,7 +823,7 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
         if(tata_heatmap.data && tata_heatmap.data.shared_assets){
           createSharedAssets(tata_heatmap, '#sharedAssets');
         }
-        if(tata_heatmap.data && tata_heatmap.data.key_people){
+        if(tata_heatmap.data && tata_heatmap.data.key_people && tata_heatmap.data.key_people.key_records){
           createHeatKeyPeople(tata_heatmap, '.keyPeple_heatMap_container');
         }
         if(tata_heatmap.data && tata_heatmap.data.news){
@@ -2115,6 +2115,10 @@ function clearData(){
     $('#filter_02').html('');
     $('.container_loader').show();
     $('#totalRevenue').html('');
+    $('.middle-col_2').show();
+    $('.middle-col').hide();
+    $('.bottom_row').hide();
+
     var checkboxContainer = $(".tabs_checkbox");
 
     // checkboxContainer.css('visibility' , 'hidden');

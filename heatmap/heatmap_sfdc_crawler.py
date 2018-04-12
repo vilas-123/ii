@@ -67,7 +67,7 @@ class HeatmapSfdcCrawler():
                 if channel in ["SFB","sfb_online"]:
                     self.callDepedentWorker("people",data_dict)
             self.gm_client.submit_job("tata_heatmap_accumulator", json.dumps(data_dict), background= True)
-            print("SFDC Data sent to accumulator.............!!!")
+            print "SFDC Data sent to accumulator.............!!!"
         except Exception as e:
             print "Errorn in main:\n",traceback.format_exc(),e
         return json.dumps({})

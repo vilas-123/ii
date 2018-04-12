@@ -51,6 +51,7 @@ class HeatmapMongo(object):
     def companySfdcDealsDataByKey(self, AccountId):
         try :
             query = {};result= []
+
             query = [{"$match":{"AccountId":str(AccountId)}}, {"$group":{"_id":{"product":"$Product_Type", "stage":"$StageName", "opportunity":"$Opportunity_Type_Category__c"}, "Total_MRC":{"$sum":"$Total_MRC__c"}, "count":{"$sum":1}}}]
             if AccountId:
                 cursor = self.sfdc_database.Deals.aggregate(query)

@@ -181,7 +181,8 @@ class HeatmapSender(object):
             hq = hq.split(",")[-1:][0]
             for region,country  in self.region_map.items():
                 if hq.lower() in country:
-                    heatmap_json[0]['hq_region'] = region
+                    heatmap_json[0]['hq_region'] = region.title()
+                    break
                 else:
                     heatmap_json[0]['hq_region'] = hq
         if not heatmap_json[0].get('industry',"") and overview_data:
@@ -220,7 +221,7 @@ class HeatmapSender(object):
         return q_grams
 
     def addkeys(self, product, shared_assets):
-        link, link_type = "", ""
+        link, link_type = "https://tatacommunications.sharepoint.com/teams/marketing/pm/SitePages/Home.aspx", "Go to Product Marketing"
         if product in self.product_links:
             link = self.product_links[product]
             link_type = 'Go to Playbook'
@@ -300,10 +301,10 @@ class HeatmapSender(object):
         serverpath = "asmiuat.com:7054/"
         df = pd.DataFrame.from_dict(key_people_list)
         if os.path.exists("./web/docs/key_people") and not os.path.exists("./web/docs/key_people/contacts"):
-            os.makedir("./web/docs/key_people/contacts")
-        else:
-            os.makedir("./web/docs/key_people")
-            os.makedir("./web/docs/key_people/contacts")
+            os.makedirs("./web/docs/key_people/contacts")
+        elif not os.path.exists("./web/docs/key_people"):
+            os.makedirs("./web/docs/key_people")
+            os.makedirs("./web/docs/key_people/contacts")
 
         df.to_excel("./web/docs/key_people/contacts/"+str(company_id)+'.xlsx')
         excel_path = serverpath+"docs/key_people/contacts/"+str(company_id)+'.xlsx'

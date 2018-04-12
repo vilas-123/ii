@@ -43,7 +43,7 @@ function createHeatMapList(data, div){
       html += '<ol class="orderedList">';
       for(var row in data2){
 
-        if(data2[row].link && checkObject(data2[row].link) && data2[row].link_type  && checkObject(data2[row].link_type)){
+        if(data2[row].link && data2[row].link_type ){
           link = '<a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a>';
         }
 

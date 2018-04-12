@@ -22,7 +22,7 @@ var serverUrl = "http://" + serverIp + ":" + serverPort;
 
     // serverUrl = "http://35.230.19.148:8054";
 
-var socket = io.connect(serverUrl,{transports:['websocket']});
+var socket = io.connect("",{transports:['websocket']});
 
 // console.log("-----------------------",serverUrl);
 // serverUrl = "https://asmiuat.com";
@@ -1189,6 +1189,10 @@ socket.on("tata_ict_to_ui", function(ict_data){
             enableTabs('ict','sec5', true);
       }
     }else{
+        $('.heat_byFunction .container_loader').hide();
+        $('#heat_byFunction').html('<div class="dataNotFound">No data Found</div>');
+        $('.heat_byChannel .container_loader').hide();
+       $('#heat_byChannel').html('<div class="dataNotFound">No data Found</div>');
         enableTabs('ict','sec5', false);
         tabFeedbackBtn("ict", false)
     }

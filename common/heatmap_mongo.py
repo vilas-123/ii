@@ -31,17 +31,21 @@ class HeatmapMongo(object):
         print len(result)
         return result
 
-    def companySfdcAccountDataByKey(self,**kwargs):
+    def companySfdcAccountDataByKey(self,search_list):
         try :
             query = {};result= []
-            if kwargs is not None:
-                if kwargs.get('sfdc_name') : query = {"Name" : re.compile(kwargs.get('sfdc_name'), re.IGNORECASE)}
-            if query:
-                cursor = self.sfdc_database.SFAccounts.find(query,self.projection)
-                result = [document for document in cursor]
+            if search_list:
+                for each in search_list:
+                    query = {"Name" : {"$regex":"^"+each+"$","$options":"i"}}
+                    # query = {"Name" : each)}
+                    if each and not each == "-":
+                        cursor = self.sfdc_database.SFAccounts.find(query,self.projection)
+                        result = [document for document in cursor]
+                    if result:
+                        break
         except Exception as e:
             print "ERROR in SFDC Mongo : \n", traceback.format_exc()
-        print len(result)
+        # print result
         return result
 
     def companySfdcDealsDataByKey(self, AccountId):
@@ -121,6 +125,7 @@ class HeatmapMongo(object):
                 if each_dict["filter2"] in won_dict:
                     if 'products' in won_dict[each_dict["filter2"]]:
                         product_list = [e_dict['name'] for e_dict in won_dict[each_dict["filter2"]]['products']]
+                        # print product_list
                         if each_dict['product'] in product_list:
                             won_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["product_mrc"] = won_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["product_mrc"] + each_dict["mrc"]
                             won_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["prod_count"] = won_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["prod_count"] + each_dict["prod_count"]
@@ -134,9 +139,11 @@ class HeatmapMongo(object):
                     won_dict[each_dict["filter2"]] = {}
                     won_dict[each_dict["filter2"]]['products'] = []
                     won_dict[each_dict["filter2"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
+            # print won_dict
             sfdc_analysis["Opportunities In Pipeline"] = opportunity_dict
             sfdc_analysis["Closed Lost"] = lost_dict
             sfdc_analysis["Closed Won"] =  won_dict
+            # print sfdc_analysis
 
             for each_key in sfdc_analysis.keys():
                 if isinstance(sfdc_analysis[each_key], dict):
@@ -169,4 +176,4 @@ class HeatmapMongo(object):
 
 if __name__ == '__main__':
     # print json.dumps(HeatmapMongo().companyDataByKey(sfdc_name = 'Tata Consultancy Services'),indent = 4)
-    HeatmapMongo().companySfdcDealsDataByKey("0012000000BSqpCAAT")
+    HeatmapMongo().companySfdcAccountDataByKey(["-", "oracle", "oracle corporation","oracle corp"])

@@ -6,7 +6,7 @@ from nltk.stem import WordNetLemmatizer
 
 import gearman
 
-logging.basicConfig(format='%(asctime)s : %(levelname)s : %(message)s', level=logging.DEBUG)
+logging.basicConfig(format='%(asctime)s : %(levelname)s : %(message)s', level=logging.CRITICAL)
 
 
 class HobbyExtract(object):

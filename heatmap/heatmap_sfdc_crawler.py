@@ -36,9 +36,9 @@ class HeatmapSfdcCrawler():
         print "call received.."
         try:
             data_dict = json.loads(gdata.data)
+            print "user_id : ",  data_dict.get("user_id", "no")
             user_id = data_dict.get('user_id', 1)
             company_data = data_dict.get('company_data',[])
-            # import pdb; pdb.set_trace()
             data_dict.update({"sfdc_flag":False})
             if company_data:
                 company_data = company_data[0]
@@ -73,7 +73,7 @@ class HeatmapSfdcCrawler():
         sql_list = []
         try:
             if user_id:
-                fetch_query = "select emailId, id from userDb where id in (select id from queryDb where userId = "+str(user_id)+") and emailId IS NOT NULL ORDER by id"
+                fetch_query = "select emailId from userDb where id= "+str(user_id)
                 self.cursor.execute(fetch_query)
                 sql_results = self.cursor.fetchall()
                 self.db.commit()
@@ -83,7 +83,8 @@ class HeatmapSfdcCrawler():
                     access_flag = True
         except Exception as e:
             print "Error in checkAcces:\n", traceback.format_exc(),e
-        #if user_id == 2: access_flag = True
+        print str(user_id), access_flag
+        #if user_id in [1,2,3,4]: access_flag = True
         return access_flag
 
 
@@ -99,7 +100,6 @@ class HeatmapSfdcCrawler():
 
     def data_from_ui(self, gjob, gdata):
         try:
-            # import pdb; pdb.set_trace()
             sfdc_flag = False
             data_dict = json.loads(gdata.data)
             company_id = data_dict.get("company_id","")
@@ -112,7 +112,7 @@ class HeatmapSfdcCrawler():
             if 'sfdc_analysis' in sfdc_deals_data:
                 sfdc_flag = True
                 for each_key in sfdc_deals_data['sfdc_analysis'].keys():
-                    if each_key in [query, "id"]: continue
+                    if each_key.replace("\s+"," ") in [query, "id"]: continue
                     else:
                         sfdc_deals_data['sfdc_analysis'][each_key] = {}
                 print "data to send:: \n",sfdc_deals_data

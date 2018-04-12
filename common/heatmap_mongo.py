@@ -64,6 +64,8 @@ class HeatmapMongo(object):
 
             for each_dict in mongo_data_list:
                 filter1 = re.sub(r'[^\x00-\x7F]','', each_dict.get('_id',{}).get('stage',''))
+                filter1 = re.sub(' +',' ',filter1)
+
                 filter2 = re.sub(r'[^\x00-\x7F]','', each_dict.get('_id',{}).get('opportunity',''))
                 count = each_dict.get('count', 0)
                 product = each_dict.get('_id',{}).get('product', '')

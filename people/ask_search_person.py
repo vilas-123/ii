@@ -30,7 +30,7 @@ class GetAskData():
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.current_year = datetime.now().year
 
-    def getSearchData(self, name,company, user_info):
+    def getSearchData(self, name,company):
         link_dict = self.getLinks(name,company)
         try:
             if "news_blog" in link_dict and link_dict["news_blog"]:
@@ -49,6 +49,17 @@ class GetAskData():
         except Exception as e:
             print "Error in getSearchData:\n", traceback.format_exc()
         return user_info
+
+    def searchData(self,name,company):
+        link_dict = self.getLinks(name,company)
+        try:
+            if "news_blog" in link_dict and link_dict["news_blog"]:
+                link_dict["news_blog"] = self.getData(name, company, link_dict["news_blog"])
+                print "Fetching Data from ASK completed...!!"
+                
+        except:
+              print "Error in getSearchData:\n", traceback.format_exc()
+        return link_dict
 
     def extract_personal_sents(self,person_name, news_blog):
         cleaned_person_name = person_name.lower().strip().replace("\'s", " ")

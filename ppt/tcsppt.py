@@ -253,7 +253,7 @@ class GenPPT(object):
             if link:
                 self.common.deleteSlide(link, 0)
                 self.savePDF(self.path + mod_company_id + "/" + str(ppt_name) + ".pptx")
-                self.save_in_mongo(str(ppt_name),company_id)
+                # self.save_in_mongo(str(ppt_name),company_id)
             print "Final ppt :: ", link
             print "-----"*10
 

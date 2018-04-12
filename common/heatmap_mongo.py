@@ -60,11 +60,15 @@ class HeatmapMongo(object):
     def createSfdcJson(self, mongo_data_list, AccountId):
         try:
             sfdc_analysis = {"id":AccountId}
-            sfdc_snapshot = []
-            opportunity_pipeline = []
-
+            opportunity_dict, won_dict, lost_dict = {}, {}, {}
+            sfdc_snapshot, opportunity_list, lost_list, won_list = [], [], [], []
+            opportunity_pipeline = ["Qualified Opportunity", "Identified Opportunity", "Short listed", "Verbal Agreement", "Proposal Sent"]
+            closed_lost = ["Closed Dropped", "Closed Lost"]
+            closed_won = ["Closed Won Order Accepted"]
             for each_dict in mongo_data_list:
+
                 filter1 = re.sub(r'[^\x00-\x7F]','', each_dict.get('_id',{}).get('stage',''))
+                filter1 = re.sub(' +',' ',filter1)
                 filter2 = re.sub(r'[^\x00-\x7F]','', each_dict.get('_id',{}).get('opportunity',''))
                 count = each_dict.get('count', 0)
                 product = each_dict.get('_id',{}).get('product', '')
@@ -74,25 +78,66 @@ class HeatmapMongo(object):
                 if not product:
                     continue
 
-                if filter1 in sfdc_analysis:
-                    if filter2 in sfdc_analysis[filter1]:
-                        if 'products' in sfdc_analysis[filter1][filter2]:
-                            sfdc_analysis[filter1][filter2]['products'].append({'name':product, 'prod_count':count, 'product_mrc':mrc})
+                if filter1 in opportunity_pipeline:
+                    opportunity_list.append({"filter2":filter2, "product":product, "mrc":mrc, "prod_count":count})
+                if filter1 in closed_lost:
+                    lost_list.append({"filter2":filter2, "product":product, "mrc":mrc, "prod_count":count})
+                if filter1 in closed_won:
+                    won_list.append({"filter2":filter2, "product":product, "mrc":mrc, "prod_count":count})
 
+            for each_dict in opportunity_list:
+                if each_dict["filter2"] in opportunity_dict:
+                    if 'products' in opportunity_dict[each_dict["filter2"]]:
+                        product_list = [e_dict['name'] for e_dict in opportunity_dict[each_dict["filter2"]]['products']]
+                        if each_dict['product'] in product_list:
+                            opportunity_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["product_mrc"] = opportunity_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["product_mrc"] + each_dict["mrc"]
+                            opportunity_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["prod_count"] = opportunity_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["prod_count"] + each_dict["prod_count"]
                         else:
-                            sfdc_analysis[filter1][filter2]['products'] = []
-                            sfdc_analysis[filter1][filter2]['products'].append({'name':product, 'prod_count':count, 'product_mrc':mrc})
+                            opportunity_dict[each_dict["filter2"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
+                    else:
+                        opportunity_dict[each_dict["filter2"]]['products'] = []
+                        opportunity_dict[each_dict["filter2"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
+                else:
+                    opportunity_dict[each_dict["filter2"]] = {}
+                    opportunity_dict[each_dict["filter2"]]['products'] = []
+                    opportunity_dict[each_dict["filter2"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
+            for each_dict in lost_list:
+                if each_dict["filter2"] in lost_dict:
+                    if 'products' in lost_dict[each_dict["filter2"]]:
+                        product_list = [e_dict['name'] for e_dict in lost_dict[each_dict["filter2"]]['products']]
+                        if each_dict['product'] in product_list:
+                            lost_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["product_mrc"] = lost_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["product_mrc"] + each_dict["mrc"]
+                            lost_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["prod_count"] = lost_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["prod_count"] + each_dict["prod_count"]
+                        else:
+                            lost_dict[each_dict["filter2"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
+                    else:
+                        lost_dict[each_dict["filter2"]]['products'] = []
+                        lost_dict[each_dict["filter2"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
+                else:
+                    lost_dict[each_dict["filter2"]] = {}
+                    lost_dict[each_dict["filter2"]]['products'] = []
+                    lost_dict[each_dict["filter2"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
+
+            for each_dict in won_list:
+                if each_dict["filter2"] in won_dict:
+                    if 'products' in won_dict[each_dict["filter2"]]:
+                        product_list = [e_dict['name'] for e_dict in won_dict[each_dict["filter2"]]['products']]
+                        if each_dict['product'] in product_list:
+                            won_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["product_mrc"] = won_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["product_mrc"] + each_dict["mrc"]
+                            won_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["prod_count"] = won_dict[each_dict["filter2"]]['products'][product_list.index(each_dict['product'])]["prod_count"] + each_dict["prod_count"]
+                        else:
+                            won_dict[each_dict["filter2"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
 
                     else:
-                        sfdc_analysis[filter1][filter2] = {}
-                        sfdc_analysis[filter1][filter2]['products'] = []
-                        sfdc_analysis[filter1][filter2]['products'].append({'name':product, 'prod_count':count, 'product_mrc':mrc})
-
+                        won_dict[each_dict["filter2"]]['products'] = []
+                        won_dict[each_dict["filter2"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
                 else:
-                    sfdc_analysis[filter1] = {}
-                    sfdc_analysis[filter1][filter2] = {}
-                    sfdc_analysis[filter1][filter2]['products'] = []
-                    sfdc_analysis[filter1][filter2]['products'].append({'name':product, 'prod_count':count, 'product_mrc':mrc})
+                    won_dict[each_dict["filter2"]] = {}
+                    won_dict[each_dict["filter2"]]['products'] = []
+                    won_dict[each_dict["filter2"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
+            sfdc_analysis["Opportunities In Pipeline"] = opportunity_dict
+            sfdc_analysis["Closed Lost"] = lost_dict
+            sfdc_analysis["Closed Won"] =  won_dict
 
             for each_key in sfdc_analysis.keys():
                 if isinstance(sfdc_analysis[each_key], dict):
@@ -118,9 +163,11 @@ class HeatmapMongo(object):
                             total_mrc = round(float(total_mrc), 5)
 
                     sfdc_snapshot.append([each_key, total_count, product_number, total_mrc])
+            # print sfdc_snapshot
         except Exception as e:
             print "ERROR in SFDC JSON: \n", traceback.format_exc()
         return sfdc_analysis, sfdc_snapshot
 
 if __name__ == '__main__':
-    print json.dumps(HeatmapMongo().companyDataByKey(sfdc_name = 'Tata Consultancy Services'),indent = 4)
+    # print json.dumps(HeatmapMongo().companyDataByKey(sfdc_name = 'Tata Consultancy Services'),indent = 4)
+    HeatmapMongo().companySfdcDealsDataByKey("0012000000BSqpCAAT")

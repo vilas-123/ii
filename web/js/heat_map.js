@@ -341,18 +341,31 @@ function createRevenueList(data, div){
           revenue = data2[row];
           // console.log('revenue', revenue);
     }
-
+          var i=0;
           for(var sortRow in sortable){
-            // console.log('sortable[sortRow]',sortable[sortRow][0]);
+             // console.log('sortable[sortRow]',sortable[sortRow][0]);
             width = sortable[sortRow][1] /totalRevenue * 100;
-
-          html += '<div class="revenue">';
-          html += '<div class="revenue_name">'+sortable[sortRow][0]+'</div>';
-          html += '<div class="revenue_value">'+sortable[sortRow][1]+'</div>';
-            html += '<div class="revenue_bar_container">';
-            html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
-            html += '</div>';
-          html += '</div>';
+            
+            if(i == 0){
+              html += '<div class="revenue">';
+              html += '<div class="revenue_name" style="font-weight:500;">'+sortable[sortRow][0]+'</div>';
+              html += '<div class="revenue_value" style="font-weight:500;">'+sortable[sortRow][1]+'</div>';
+              html += '<div class="revenue_bar_container">';
+              html += '<div class="revenue_bar blue" style="width: '+width+'%; background:#3d5ac2;"></div>';
+              html += '</div>';
+              html += '</div>';
+            }else{
+              html += '<div class="revenue">';
+              html += '<div class="revenue_name">'+sortable[sortRow][0]+'</div>';
+              html += '<div class="revenue_value">'+sortable[sortRow][1]+'</div>';
+              html += '<div class="revenue_bar_container">';
+              html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
+              html += '</div>';
+              html += '</div>'; 
+            }
+           
+            i++;
+          
 
           }
 
@@ -377,9 +390,11 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
   var width;
   if(data){
     if(checkObject(data)){
-      // console.log('RevenueList_SFDC', data);
+       console.log('RevenueList_SFDC', data);
       $('#revenue_SFDC_analysis .container_loader').hide();
       // html += '';
+
+      html += '<div class="revenue"><div class="revenue_name" style="font-weight:600;">Total MRC</div><div class="revenue_value" style="font-weight:600;">'+totalRevenue+'</div><div class="revenue_bar_container"><div class="revenue_bar blue" style="width: 100%; background:#3d5ac2;"></div></div></div>';
       for(var row in data){
 
         width = data[row].product_mrc / totalRevenue * 100;
@@ -388,19 +403,16 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
         html += '<div class="revenue_graph">';
         html += '<div class="revenue">';
         if(data[row].name){
-          html += '<div class="revenue_name">'+data[row].name+'</div>';
-        }
-        if(data[row].prod_count){
-          html += '<div class="revenue_value">'+data[row].prod_count+'</div>';
+          html += '<div class="revenue_name">'+data[row].name+' <span style="font-size:12px;">(Opportunities: '+data[row].prod_count+')</span></div>';
+        }     
+        if(data[row].product_mrc){
+          html += '<div class="revenue_value">'+data[row].product_mrc+'</div>';
+        }else{
+          html += '<div class="revenue_value">--</div>';
         }
         html += '<div class="revenue_bar_container"><div class="revenue_bar blue" style="width: '+width+'%;"></div></div>';
         html += '</div>';
-        html += '</div>';
-        if(data[row].product_mrc){
-          html += '<div class="MRC_value">'+data[row].product_mrc+'</div>';
-        }else{
-          html += '<div class="MRC_value">--</div>';
-        }
+        html += '</div>';        
         html += '</div>';
         html += '<div class="clear"></div>';
     }

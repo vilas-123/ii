@@ -297,7 +297,7 @@ class HeatmapSender(object):
 
     def generateExcel(self, key_people_list, company_id, channel = ""):
         excel_path = ""
-        serverpath = "localhost:7054/"
+        serverpath = "asmiuat.com:7054/"
         df = pd.DataFrame.from_dict(key_people_list)
         if os.path.exists("./web/docs/key_people") and not os.path.exists("./web/docs/key_people/contacts"):
             os.makedir("./web/docs/key_people/contacts")

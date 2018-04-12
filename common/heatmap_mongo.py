@@ -176,5 +176,4 @@ class HeatmapMongo(object):
         return sfdc_analysis, sfdc_snapshot
 
 if __name__ == '__main__':
-    # print json.dumps(HeatmapMongo().companyDataByKey(sfdc_name = 'Tata Consultancy Services'),indent = 4)
-    HeatmapMongo().companySfdcAccountDataByKey(["-", "oracle", "oracle corporation","oracle corp"])
+    obj = HeatmapMongo()

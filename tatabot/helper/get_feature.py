@@ -1825,6 +1825,14 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
     if not authorized_user:
         if "sfdc_analysis" in data: del data["sfdc_analysis"]
         if "sfdc_snapshot" in data: del data["sfdc_snapshot"]
+
+    if "key_people" not in data:
+        data["key_people"] = deepcopy(data["sfdc_key_people"]) if authorized_user else deepcopy(data["tab_key_people"])
+        data["key_people"]["excel_path"] = heatmap_obj.generateExcel(data["key_people"]["key_records"],comp_data[0]["id"],"_bot")
+        print "excel generated.."
+        del data["sfdc_key_people"]
+        del data["tab_key_people"]
+
     catched_keywords = []
     attributes = {
         "json_type": "heatmap",

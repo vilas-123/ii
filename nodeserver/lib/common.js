@@ -3,6 +3,7 @@ var firebase = require("firebase-admin");
 var asyncLoop = require('node-async-loop');
 var serviceAccount = require("../serviceAccountKey.json");
 var req = require('request');
+const regex_newsletter_comp = /([^A-Za-z0-9&\-\.' ])/g;
 
 // Initialize the app with a service account, granting admin privileges
 firebase.initializeApp({
@@ -1418,7 +1419,7 @@ var Common = function () {};
                   var payload = {
                      data: {
                        title: data.heading,
-                       body: data.notification
+                       body: data.notification,
                        redirectionUrl:data.data.redirectionUrl
                      },
 
@@ -1512,6 +1513,7 @@ var Common = function () {};
             */
            Common.prototype.autocompletenewslettercompany =  function (query, cb){
              var suggestions = [];
+		query = query.replace(regex_newsletter_comp, "");
               req('http://localhost:8983/solr/newsletter_companies3/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=company_name_str+asc&wt=json', function (error, status,response ) {
                   if (error) {
                       cb(error, null);

@@ -115,7 +115,7 @@ class HeatmapSender(object):
                         icp_product_list = self.gm_client.submit_job("get_icp_product_list", json.dumps(data_to_icp))
                         icp_product_list = json.loads(icp_product_list.result)
                         heatmap_json[0]["icp_products"] = icp_product_list
-                    heatmap_json = self.changeStructure(heatmap_json, cust_ref_data,  recent_data)
+                    heatmap_json = self.changeStructure(heatmap_json, cust_ref_data, recent_data)
 
                 except Exception as e:
                     print traceback.format_exc()
@@ -146,12 +146,13 @@ class HeatmapSender(object):
                         bot_data_dict["data"] = self.heatmap_dict
                         socketIO.emit('tata_heatmap', bot_data_dict)
                         self.heatmap_dict = {}
-
+                        print "Final Data sent to ui"
                     else:
                         data = bot_data_dict.get('data', {})
                         self.heatmap_dict.update(data)
                         bot_data_dict["data"] = {k:v for k,v in self.heatmap_dict.items() if v}
                         socketIO.emit('tata_heatmap', bot_data_dict)
+                        print "Data sent to ui"
                     # self.gm_client.submit_job('main_category_change',json.dumps({"selected_val":"Closed Lost"}))
 
             elif "sfdc_flag" in data_dict and data_dict["sfdc_flag"]:
@@ -190,7 +191,7 @@ class HeatmapSender(object):
 
             ict_spent_list = ict_data.get('byFunction', [])
             for each in ict_spent_list:
-                total_ict = total_ict + float(each.get('y','0').replace(',',""))
+                total_ict = total_ict + float(str(each.get('y','0')).replace(',',""))
 
             if total_ict > 1900:
                 heatmap_json[0]['tier'] = "Tier 1"
@@ -327,12 +328,10 @@ class HeatmapSender(object):
             tab_key_people_list = []
             records = []
             excel_path = ""
+            if not excel_data: excel_data = [{}]
             if sfdc_data and sfdc_data[0]:
-                if excel_data:
-                    excel_data[0]["sfdc_analysis"] = sfdc_data[0].get("sfdc_analysis",{})
-                    excel_data[0]["sfdc_snapshot"] = sfdc_data[0].get("sfdc_snapshot",[])
-                else:
-                    excel_data = [{"sfdc_analysis":sfdc_data[0].get("sfdc_analysis",{}), "sfdc_snapshot":sfdc_data[0].get("sfdc_snapshot",[])}]
+                excel_data[0]["sfdc_analysis"] = sfdc_data[0].get("sfdc_analysis",{})
+                excel_data[0]["sfdc_snapshot"] = sfdc_data[0].get("sfdc_snapshot",[])
 
                 if sfdc_data[0].get("Contacts",{}):
                     records = sfdc_data[0].get("Contacts",{}).get("records",[])

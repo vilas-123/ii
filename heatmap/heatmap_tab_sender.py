@@ -188,7 +188,6 @@ class HeatmapSender(object):
             heatmap_json[0]['industry'] = overview_data['overview']['industry_type']
         if not heatmap_json[0].get('tier', "") and ict_data:
             total_ict = 0
-
             ict_spent_list = ict_data.get('byFunction', [])
             for each in ict_spent_list:
                 total_ict = total_ict + float(str(each.get('y','0')).replace(',',""))
@@ -300,9 +299,14 @@ class HeatmapSender(object):
         excel_path = ""
         serverpath = "localhost:7054/"
         df = pd.DataFrame.from_dict(key_people_list)
-        if not os.path.exists("./web/docs/key_people/"): os.makedirs("./web/docs/key_people/")
-        df.to_excel("./web/docs/key_people/"+str(company_id)+channel+'.xlsx')
-        excel_path = serverpath+"docs/key_people/"+str(company_id)+'.xlsx'
+        if os.path.exists("./web/docs/key_people") and not os.path.exists("./web/docs/key_people/contacts"):
+            os.makedir("./web/docs/key_people/contacts")
+        else:
+            os.makedir("./web/docs/key_people")
+            os.makedir("./web/docs/key_people/contacts")
+
+        df.to_excel("./web/docs/key_people/contacts/"+str(company_id)+'.xlsx')
+        excel_path = serverpath+"docs/key_people/contacts/"+str(company_id)+'.xlsx'
         return excel_path
 
     def addNews(self, heatmap_json, recent_data):

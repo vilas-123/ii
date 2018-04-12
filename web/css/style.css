@@ -985,7 +985,7 @@ padding: 10px;}
 
 /**** new revenue chart ****/
 .total_revenue {width: 100%; height: 25px; border: 1px solid #ccc; background: #fff;}
-.revenueBox {height: 100%; float: left; font-size: 12px; text-align: right; color:#000;}
+.revenueBox {height: 100%; float: left; font-size: 12px; text-align: right;}
 .revenue_legend {clear: both; width: 100%; padding: 20px 0;}
 .legend_row {float: left; width: 50%; padding-bottom: 5px;}
 .legend_box {width: 15px; height: 15px; border:1px solid #EEF1F6; margin-right: 10px;float: left;}

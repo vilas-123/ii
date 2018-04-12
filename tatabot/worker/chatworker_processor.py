@@ -259,7 +259,8 @@ class TataChatProcessor(object):
 
             redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query, resolved_comp_dict)
             tmp_query_list = redis_data["classifier_user_query"].split()
-            if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query:
+
+            if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
                 response["response_text"] = "Please specify, what do you want to know about this company?"
 
             #added this bcoz sometimes bot_responder receives call before we save redis_data
@@ -267,8 +268,8 @@ class TataChatProcessor(object):
             redis_data["query_details"]["timestamp"] = json_data["timestamp"]
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
 
-            if not response["response_text"] and not sharepoint_query and not product_query and redis_data['company_dict']:
-                if company_name or channel == "sharepointbot" :
+            if not response["response_text"] and not sharepoint_query and not product_query and redis_data['company_dict'] and not self.common_scripts.allStopwordQuery(user_query):
+                if company_name or channel == "sharepointbot":
                     if self.checkReport(str(user_query)):
                         response["response_text"] = self.handleReport(json_data, redis_data)
                     else:

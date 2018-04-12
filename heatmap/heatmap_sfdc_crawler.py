@@ -45,6 +45,10 @@ class HeatmapSfdcCrawler():
             site_link = company_data.get('site_link',{})
             sfdc = site_link.get('sfdc',{})
             sfdc_name = sfdc.get('sfdc_name','')
+            quest_name = sfdc.get("quest_sfdc_names","")
+            account_name = sfdc.get("account_name", "")
+            customer_name = sfdc.get("customer_names","")
+
             channel = data_dict["channel"]
             sfdc_data = []
             sql_list = []
@@ -52,7 +56,7 @@ class HeatmapSfdcCrawler():
 
             access_flag = self.checkAcces(user_id)
             if access_flag or channel in ["SFB", "sfb_online"]:
-                sfdc_data= self.heatmap_mongo.companySfdcAccountDataByKey(sfdc_name = sfdc_name.title())
+                sfdc_data= self.heatmap_mongo.companySfdcAccountDataByKey([sfdc_name ,quest_name, account_name, customer_name])
                 sfdc_data = self.findLatest(sfdc_data)
                 if sfdc_data:
                     sfdc_deals_data= self.heatmap_mongo.companySfdcDealsDataByKey(sfdc_data["Id"])
@@ -63,7 +67,7 @@ class HeatmapSfdcCrawler():
                 if channel in ["SFB","sfb_online"]:
                     self.callDepedentWorker("people",data_dict)
             self.gm_client.submit_job("tata_heatmap_accumulator", json.dumps(data_dict), background= True)
-            print("SFDC Data sent to accumulator.............!!!")
+            print "SFDC Data sent to accumulator.............!!!"
         except Exception as e:
             print "Errorn in main:\n",traceback.format_exc(),e
         return json.dumps({})

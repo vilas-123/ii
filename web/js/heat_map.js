@@ -43,7 +43,7 @@ function createHeatMapList(data, div){
       html += '<ol class="orderedList">';
       for(var row in data2){
 
-        if(data2[row].link && data2[row].link_type){
+        if(data2[row].link && checkObject(data2[row].link) && data2[row].link_type  && checkObject(data2[row].link_type)){
           link = '<a href="'+data2[row].link+'" target="_blank" class="heatLinksStyle">'+data2[row].link_type+'</a>';
         }
 
@@ -122,28 +122,72 @@ function heatMap_companyInfo(data){
 
 
 
+// function createSharedAssets(data, div){
+//   var html = '';
+//   if(data){
+//     if(checkObject(data.data) && checkObject(data.data.shared_assets)){
+//       var data2 = data.data.shared_assets;
+//       localStorage.setItem('sharedObject', JSON.stringify(data2));
+
+
+//       $('.sharedAssets .container_loader').hide();
+//       html += '<ol class="orderedList">';
+//       for(var row in data2){
+//           // console.log("data2[row]", data2[row]);
+//           if(checkObject(data2[row])){
+//             var plusBtn = '<a href="javascript:void(0)" class="plusAccordian" data-attr="'+row+'" data-toggle="modal" data-target="#sharedAssetsModal">+</a>';
+//           }
+//           html += '<li>'+row+plusBtn+'</li>';
+//         }
+//          html += '</ol>'
+
+//       }else{
+//       $('.sharedAssets .container_loader').hide();
+//      html = '<div class="dataNotFound">No data Found</div>';
+//     }
+//   }
+//   $(div).html(html);
+//   setTimeout( function(){
+//     $(div).niceScroll();
+//     $(window).trigger('resize');
+//   }, 500);
+// }
+
+
+
 function createSharedAssets(data, div){
-  var html = '';
+  var html = ''; 
   if(data){
     if(checkObject(data.data) && checkObject(data.data.shared_assets)){
       var data2 = data.data.shared_assets;
-      localStorage.setItem('sharedObject', JSON.stringify(data2));
+      //localStorage.setItem('sharedObject', JSON.stringify(data2));
 
 
       $('.sharedAssets .container_loader').hide();
       html += '<ol class="orderedList">';
+      var plusBtn='';          
+      
       for(var row in data2){
           // console.log("data2[row]", data2[row]);
-          if(checkObject(data2[row])){
-            var plusBtn = '<a href="javascript:void(0)" class="plusAccordian" data-attr="'+row+'" data-toggle="modal" data-target="#sharedAssetsModal">+</a>';
+          if(checkObject(data2[row])){            
+            var subProductList='';
+            var subProductList_no = 0;
+
+            for(var subrow in data2[row]){
+              subProductList += '<li><a href="'+data2[row][subrow]+'" target="_blank">'+subrow+'</a></li>';
+              subProductList_no++;
+            }
+
+            plusBtn = '<span class="no_shared_products">'+subProductList_no+'</span><a href="javascript:void(0)" class="openAccordion" data-attr="'+row+'"></a>';
+
           }
-          html += '<li>'+row+plusBtn+'</li>';
+          html += '<li>'+row+plusBtn+'<div class="product_links"><ul class="shared_products_list">'+subProductList+'</ul></div></li>';
         }
          html += '</ol>'
 
       }else{
-      $('.sharedAssets .container_loader').hide();
-     html = '<div class="dataNotFound">No data Found</div>';
+      $('.sharedAssets .container_loader').hide();      
+      html += '<div class="dataNotFound">No data Found</div>';
     }
   }
   $(div).html(html);
@@ -158,9 +202,16 @@ function createSharedAssets(data, div){
 function createHeatKeyPeople(data, div){
   var html = '';
   if(data){
-    if(checkObject(data.data) && checkObject(data.data.key_people)){
+
+    if(data.data.key_people.excel_path){      
+      $('.keyPeople_doc').show();
+      $('.keyPeople_doc').attr('href', data.data.key_people.excel_path);
+    }
+
+    if(checkObject(data.data) && checkObject(data.data.key_people) && checkObject(data.data.key_people.key_records)){
       var data2 = data.data.key_people.key_records;
       $('.key_people_col .container_loader').hide();
+      // $('.keyPeople_doc').attr('href', data.data.key_people.excel_path);
 
       // console.log("key_records_data2", data2);
 
@@ -193,8 +244,9 @@ function createHeatKeyPeople(data, div){
         $('.key_people_col .container_loader').hide();
         html = '<div class="dataNotFound">No data Found</div>';
     }
+    $(div).html(html);
   }
-  $(div).html(html);
+  
 
   setTimeout( function(){
     $(div).niceScroll();
@@ -326,7 +378,7 @@ function createRevenueList(data, div){
          return b[1] - a[1];
       });
 
-      // console.log(sortable);
+      console.log(sortable);
 
       for(var row in data2){
         //totalRevenue = data2.Total_Revenue;
@@ -341,18 +393,31 @@ function createRevenueList(data, div){
           revenue = data2[row];
           // console.log('revenue', revenue);
     }
-
+          var i=0;
           for(var sortRow in sortable){
-            // console.log('sortable[sortRow]',sortable[sortRow][0]);
+             // console.log('sortable[sortRow]',sortable[sortRow][0]);
             width = sortable[sortRow][1] /totalRevenue * 100;
-
-          html += '<div class="revenue">';
-          html += '<div class="revenue_name">'+sortable[sortRow][0]+'</div>';
-          html += '<div class="revenue_value">'+sortable[sortRow][1]+'</div>';
-            html += '<div class="revenue_bar_container">';
-            html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
-            html += '</div>';
-          html += '</div>';
+            
+            if(i == 0){
+              html += '<div class="revenue">';
+              html += '<div class="revenue_name" style="font-weight:500;">'+sortable[sortRow][0]+'</div>';
+              html += '<div class="revenue_value" style="font-weight:500;">'+sortable[sortRow][1]+'</div>';
+              html += '<div class="revenue_bar_container">';
+              html += '<div class="revenue_bar blue" style="width: '+width+'%; background:#3d5ac2;"></div>';
+              html += '</div>';
+              html += '</div>';
+            }else{
+              html += '<div class="revenue">';
+              html += '<div class="revenue_name">'+sortable[sortRow][0]+'</div>';
+              html += '<div class="revenue_value">'+sortable[sortRow][1]+'</div>';
+              html += '<div class="revenue_bar_container">';
+              html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
+              html += '</div>';
+              html += '</div>'; 
+            }
+           
+            i++;
+          
 
           }
 
@@ -370,35 +435,54 @@ function createRevenueList(data, div){
   }, 500);
 }
 
+function sortableData(dt){
+  var sortable = [];
+  for (var vehicle in dt) {
+    sortable.push([dt[vehicle].name, dt[vehicle].prod_count,dt[vehicle].product_mrc]);
+  }
+
+  sortable.sort(function(a, b) {
+    return b[2] - a[2];
+  });
+  var fn =[];
+  for(var i = 0;  i < sortable.length; i++){
+    fn.push({name:sortable[i][0],prod_count:sortable[i][1],product_mrc:sortable[i][2],})
+  }
+  return fn;
+  console.log(fn);
+}
+
 
 function createRevenueList_SFDC_analysis(data, div, totalRevenue){
   var html = '';
   var totalRevenue =totalRevenue;
   var width;
+  var data = sortableData(data);
   if(data){
     if(checkObject(data)){
-      // console.log('RevenueList_SFDC', data);
+       // console.log('RevenueList_SFDC', data);
       $('#revenue_SFDC_analysis .container_loader').hide();
+      // html += '';
 
+      html += '<div class="revenue"><div class="revenue_name" style="font-weight:600;">Total MRC</div><div class="revenue_value" style="font-weight:600;">'+totalRevenue+'</div><div class="revenue_bar_container"><div class="revenue_bar blue" style="width: 100%; background:#3d5ac2;"></div></div></div>';
       for(var row in data){
-    
+
         width = data[row].product_mrc / totalRevenue * 100;
         // console.log('totalRevenue: ', totalRevenue, 'width_percentage: ', width);
         html += '<div class="revenew_row">';
         html += '<div class="revenue_graph">';
         html += '<div class="revenue">';
         if(data[row].name){
-          html += '<div class="revenue_name">'+data[row].name+'</div>';
-        }
-        if(data[row].prod_count){
-          html += '<div class="revenue_value">'+data[row].prod_count+'</div>';
+          html += '<div class="revenue_name">'+data[row].name+' <span style="font-size:12px;">(Opportunities: '+data[row].prod_count+')</span></div>';
+        }     
+        if(data[row].product_mrc){
+          html += '<div class="revenue_value">'+data[row].product_mrc+'</div>';
+        }else{
+          html += '<div class="revenue_value">--</div>';
         }
         html += '<div class="revenue_bar_container"><div class="revenue_bar blue" style="width: '+width+'%;"></div></div>';
         html += '</div>';
-        html += '</div>';
-        if(data[row].product_mrc){
-          html += '<div class="MRC_value">'+data[row].product_mrc+'</div>';
-        }
+        html += '</div>';        
         html += '</div>';
         html += '<div class="clear"></div>';
     }
@@ -430,7 +514,7 @@ function createSFDC_analysis(data, div){
       var filter1_otions='';
       var first_selected = '';
       for(var row in data2){
-        
+
         if(checkObject(data2[row])){
           first_selected = 'selected';
         }else{
@@ -440,7 +524,7 @@ function createSFDC_analysis(data, div){
         if(row !== 'id'){
           filter1_otions += '<option val="'+row+'" '+first_selected+' data-attr="'+data2.id+'" data-comp="'+data.company_name+'">'+row+'</option>';
         }
-                
+
         var data3 = data2[row];
 
         if(checkObject(data3)){
@@ -467,7 +551,8 @@ function createSFDC_analysis(data, div){
     $('#filter_01').html(filter1_otions);
 
       }else{
-     html = '<div class="dataNotFound">No data Found</div>';
+      $('.SFDC_Analysis .container_loader').hide();        
+      html = '<div class="dataNotFound">No data Found</div>';
     }
   }
   //$(div).html(html);
@@ -494,14 +579,20 @@ function setSFDC_SelectedData(){
 
 
             if(data2.sfdc_snapshot[0]){
-              $('#no_unique_products').html(data2.sfdc_snapshot[0]);
+              $('#count').html(data2.sfdc_snapshot[0]);
+            }else{
+              $('#count').html('--');
             }
             if(data2.sfdc_snapshot[1]){
-              $('#count').html(data2.sfdc_snapshot[1]);
+              $('#no_unique_products').html(data2.sfdc_snapshot[1]);
+            }else{
+              $('#no_unique_products').html('--');
             }
             if(data2.sfdc_snapshot[2]){
               $('#total_MRC').html(data2.sfdc_snapshot[2]);
               totalRevenue = data2.sfdc_snapshot[2];
+            }else{
+              $('#total_MRC').html('--');
             }
 
 
@@ -550,6 +641,14 @@ $(document).on('click', '.plusAccordian', function(){
 });
 
 
+$(document).on('click', '.openAccordion', function(){
+ $('.product_links').hide();
+ $(this).siblings('.product_links').show();
+
+});
+
+
+
 // $(".keyPeple_heatMap_container").mouseover(function() {
 //         $(".keyPeple_heatMap_container").getNiceScroll().resize();
 // });
@@ -582,8 +681,11 @@ $(document).on('change', '#filter_01',function(){
 
 
      // console.log('dataToSend', dataToSend, socket);
-     socket.emit('main_category_change', dataToSend);     
+     socket.emit('main_category_change', dataToSend);
 });
+
+
+
 
 
 var heat_data = {
@@ -667,12 +769,12 @@ var heat_data = {
         "products": [{
             "name": "product1",
             "prod_count": 18,
-            "product_mrc": 28.5
+            "product_mrc": 21.5
           },
           {
             "name": "product2",
             "prod_count": 18,
-            "product_mrc": 28.5
+            "product_mrc": 15.5
           },
           {
             "name": "product3",
@@ -728,29 +830,7 @@ var heat_data = {
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// createSFDC_analysis(heat_data, '#SFDC_analysis');
-// createSFDC_Snapshot(heat_data, '#SFDC_table');
-createRevenueList(heat_data, '.revenue_list');
-// createNewsList(heat_data, '.news_list');
-// createHeatKeyPeople(heat_data, '.keyPeple_heatMap_container');
 // createSharedAssets(heat_data, '#sharedAssets');
-// createHeatMapList(heat_data, '#ICP');
-// current_intent(heat_data, '#currentaIntent')
-// heatMap_companyInfo(heat_data);
+
 
 });

@@ -83,10 +83,12 @@ class GetHandles(object):
 		return discover_session
 		
 	def discoverSearch(self, output, name, company=""):
+		# import pdb;pdb.set_trace()
 		name = name.encode('utf-8')
 		company = company.encode('utf-8')
 		output["source"] = "discoverorg"
 		discover_session = requests.Session()
+		result_dict={}
 		try:
 			name = name.lower().strip()
 			company = company.lower().strip()
@@ -94,7 +96,7 @@ class GetHandles(object):
 			query = name + " " + company
 			search_string = str("%2525 ".join(query.split())+"%2525").lower()
 			result = discover_session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string), proxies = self.proxy_dict)
-			result_dict = json.loads(result.text)
+			if isinstance(result.text, dict): result_dict = json.loads(result.text)
 			if "_embedded" in result_dict.keys():
 				result_dict = result_dict["_embedded"]["quickSearchResultList"]
 				output = self.discover(result_dict, name, company, output, discover_session)

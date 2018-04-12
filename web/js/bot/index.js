@@ -170,6 +170,10 @@ function clearHtml() {
     $('.SFDC_Analysis').hide();
     $('#filter_01').html('');
     $('#filter_02').html('');
+    $('.heatmap_btn').removeClass('active');
+    $('#totalRevenue').html('');
+    $('#revenueChart').html('');
+    $('#revenue_legend').html('');
 
 
     //added for research tab
@@ -181,6 +185,8 @@ function clearHtml() {
     $("#product_crisil").find(".panel-collapse").removeClass("in");
     $("#product_crisil").find("a").css("cursor", "default");
     $("#product_crisil").find(".like-btn").hide();
+    $('.keyPeople_doc').hide();
+    $('.keyPeople_doc').attr('href', '');
   }
 
 

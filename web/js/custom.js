@@ -1612,11 +1612,13 @@ if (checkObject(data.intent_data)) {
                       // str1 = data['data'][year][i].link;
                       // var link = data['data'][year][i].link.split(/Source\s?:\s?/);
                        var link = data['data'][year][i].link;
+                       // console.log("link1:", link);
                       
-                      if (!link.match(/^[a-zA-Z]+:\/\//))
-                        {
-                            link = 'http://' + link;
-                        }
+                      // if (!link.match(/^[a-zA-Z]+:\/\//))
+                      //   {
+                      //       link = 'http://' + link;
+                      //   }
+                        // console.log("link_modified:", link);
                       
                       str0 = '<br>Source: <a href="'+link+'" target="_blank">'+link+'</a>';
                     }
@@ -1743,7 +1745,7 @@ function createICTchart(type, data, title)
     // if(type == 'heat_bysegment' || type == 'heat_byFunction'){
     //    createSvg(type, '200px', act_width);
     // } else {
-        createSvg(type, '300px', act_width+"px");
+        createSvg(type, '300px', act_width);
     // }
     for (i = 0; i < dataLen; i += 1) {
     if(data[i].name && data[i].name == "Total ICT Expenditure"){

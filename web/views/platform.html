@@ -1163,7 +1163,7 @@
                   <div class="heatMapBox heatMapBox_last ICP">
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">Products with potential to sell based on ICP</div>
-                    <div id="ICP" class="heatMap_scroll" style="height:200px; overflow: auto;">
+                    <div id="ICP" class="heatMap_scroll" style="height:265px; overflow: auto;">
                     <!-- <ol class="orderedList">
                       <li>Ethernet<br/><a href="javascript:void(0)" class="heatLinksStyle">Go to Playbook</a></li>
                       <li>Move<br/><a href="javascript:void(0)" class="heatLinksStyle">Go to Marketing Insight</a></li>
@@ -1188,13 +1188,33 @@
 
                   <div class="heatMapBox heatMapBox_last sharedAssets">
                   <div class="container_loader"></div>
-                    <div class="title_heatMapBox">Shared Assets <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
-                    <div id="sharedAssets" class="heatMap_scroll" style="height:150px; overflow: auto;">
+                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Shared Assets <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+                    <a href="https://tatacommunications.sharepoint.com/teams/marketing/pm/SitePages" target="_blank" class="heatLinksStyle" style="margin-bottom: 10px;">Go to Marketing Insight</a>
+                    <div id="sharedAssets" class="heatMap_scroll" style="height:71px; overflow: auto;">
                     <!-- <ol class="orderedList">
-                      <li>Ethernet <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
-                      <li>Move <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
-                      <li>internet <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
-                      <li>Hosting <a href="javascript:void(0)" class="plusAccordian" data-toggle="modal" data-target="#sharedAssetsModal">+</a> </li>
+                      
+
+                      <li>
+                      Ethernet 
+                      <span class="no_shared_products">3</span> 
+                      <a href="javascript:void(0)" class="plusAccordian openAccordion">+</a>
+                      
+                      <div class="product_links">
+                        <ul class="shared_products_list">
+                          <li><a href="javascript:void(0)" target="_blank">Mhs</a></li>
+                          <li><a href="javascript:void(0)" target="_blank_">Mhs</a></li>
+                          <li><a href="javascript:void(0)" target="_blank">Mhs</a></li>
+                        </ul>
+                      </div>
+
+                      </li>
+
+
+                      <li>Move <a href="javascript:void(0)" class="plusAccordian">+</a>                       
+                      </li>
+                      <li>internet <a href="javascript:void(0)" class="plusAccordian">+</a>                       
+                      </li>
+                      <li>Hosting <a href="javascript:void(0)" class="plusAccordian">+</a> </li>
                     </ol> -->
                     </div>
                   </div>
@@ -1209,40 +1229,24 @@
                       <tbody>
                       <tr>
                         <th style="color:#0175E2; text-align: center;"></th>
-                        <th style="color:#0175E2; text-align: center; width:81px;">Total Opportunities</th>
-                        <th style="color:#0175E2; text-align: center; width:81px;">Unique Products</th>
-                        <th style="color:#0175E2; text-align: center; width:81px;">Total<br/> MRC</th>
+                        <th style="color:#0175E2; text-align: center; width:80px;">Total Opportunities</th>
+                        <th style="color:#0175E2; text-align: center; width:80px;">Unique Products</th>
+                        <th style="color:#0175E2; text-align: center; width:80px;">Total<br/> MRC</th>
                       </tr>
                     </tbody>
                     </table>
 
                     <div class="table-responsive heatMap_scroll" style="height:130px;">
                     <table class="table SFDC_table">
+                    
                       <tbody id="SFDC_table" style="border:0px;">
-                        <!-- <tr>
-                          <th>Opportunities<br/> in pipeline</th>
-                          <td><div class="sfdc_number">21</div></td>
-                          <td><div class="sfdc_number">03</div></td>
-                          <td><div class="sfdc_number">36.14</div></td>
-                        </tr>
-                        <tr>
-                          <th>Closed Won</th>
-                          <td><div class="sfdc_number">21</div></td>
-                          <td><div class="sfdc_number">03</div></td>
-                          <td><div class="sfdc_number">36.14</div></td>
-                        </tr>
-                        <tr>
-                          <th>Closed Lost</th>
-                          <td><div class="sfdc_number">21</div></td>
-                          <td><div class="sfdc_number">03</div></td>
-                          <td><div class="sfdc_number">36.14</div></td>
-                        </tr> -->
+                        
                       </tbody>
                     </table>
                     </div>
                   </div>
 
-                  <div class="heatMapBox heatMapBox_last SFDC_Analysis">
+                  <div class="heatMapBox heatMapBox_last SFDC_Analysis" style="height:513px;">
                   <div class="container_loader"></div>
                   <div class="title_heatMapBox">SFDC Analysis</div>
                   <div id="SFDC_analysis">
@@ -1263,37 +1267,24 @@
                     </div>
 
                     <div style="width: 100%; padding: 20px 0; border-bottom:1px solid #ccc; clear: both; margin-bottom: 20px;">
-                      <span style="color: #0074E5; margin-right:10px;"> No. of Unique product </span>
-                      <span style="color:#000; font-weight: 600; font-size: 16px;" id="no_unique_products"></span>
+                      <span style="color: #0074E5; margin-right:10px;"> No. of Unique products </span>
+                      <span style="color:#000; font-weight: 400; font-size: 16px;" id="no_unique_products"></span>
                     </div>
 
-                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities in Pipelines</div>
+                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities in the Pipeline <span style="font-size:12px;">(in US$M)</span></div>
 
                     <div class="opportunities_div">
                       <ul>
-                        <li><span class="opportunity_count" id="count"></span><span class="opportunity_count_title">Count</span></li>
-                        <li><span class="opportunity_count" id="total_MRC"></span><span class="opportunity_count_title">MRC (USD 000)</span></li>
-                        <li style="float: right;"><span class="opportunity_count_title">Total MRC<br/>(USD 000)</span></li>
+                        <li><span class="opportunity_count" id="count"></span><span class="opportunity_count_title">Total Count</span></li>
+                        <li><span class="opportunity_count" id="total_MRC"></span><span class="opportunity_count_title">Total MRC</span></li>                        
                       </ul>
                       <br/>
-                      <div id="revenue_SFDC_analysis" class="heatMap_scroll" style="width: 100%; height:195px; padding-top: 10px">
+                      <div class="clear"></div>
+                      <div style="width:100%; background:#F7FAFF;padding: 5px 0px; color:#0074E5; clear:both; margin-top:5px;"><div style="float:left;/*! padding-right: 5px; */">Product</div><div style="float:right; width:20%;text-align:right;padding-left: 5px;">MRC</div><div class="clear"></div></div>
+                      <div id="revenue_SFDC_analysis" class="heatMap_scroll" style="width: 100%; height:191px; padding-top: 10px">
 
                       <div class="container_loader"></div>
 
-                        <!-- <div class="revenew_row">
-                          <div class="revenue_graph">
-
-                            <div class="revenue">
-                              <div class="revenue_name">Network Services</div><div class="revenue_value">19.976698055343984</div>
-                              <div class="revenue_bar_container">
-                                <div class="revenue_bar blue" style="width: 78.9999319401088%;"></div>
-                              </div>
-                            </div>
-
-                          </div>
-                          <div class="MRC_value">24</div>
-                        </div>
-                        <div class="clear"></div> -->
                       </div>
 
                     </div>
@@ -1310,31 +1301,7 @@
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">News</div>
                     <div class="news_list heatMap_scroll">
-                    <!-- <div class="news">
-                      <div class="newsImg"><img src="images/news_dummy.jpg"/></div>
-                      <div class="news_short_description">
-                        <h5>Lorem Ipsum is simply dummy text</h5>
-                        <div class="news_date">20 September, 2018</div>
-                        <div class="news_details">
-                          Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, <br/>
-                          <a href="javascript:void(0)" style="font-weight:500;">View More</a>
-                        </div>
-                      </div>
-                      <div class="clear"></div>
-                    </div>
-
-                    <div class="news">
-                      <div class="newsImg"><img src="images/news_dummy.jpg"/></div>
-                      <div class="news_short_description">
-                        <h5>Lorem Ipsum is simply dummy text</h5>
-                        <div class="news_date">20 September, 2018</div>
-                        <div class="news_details">
-                          Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, <br/>
-                          <a href="javascript:void(0)" style="font-weight:500;">View More</a>
-                        </div>
-                      </div>
-                      <div class="clear"></div>
-                    </div> -->
+                    
                     </div>
 
                   </div>
@@ -1343,48 +1310,10 @@
                 <div class="key_people_col" style="margin-right:0px;">
                   <div class="heatMapBox heatMapBox_last">
                   <div class="container_loader"></div>
-                    <div class="title_heatMapBox">Key People <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+                    <div class="title_heatMapBox">Key People <a href="javascript:void(0)" class="heatLinksStyle pull-right keyPeople_doc" target="_blank">View All</a></div>
 
-                    <div class="keyPeple_heatMap_container heatMap_scroll" style="height: 228px;">
-                      <!-- <div class="people_heatMap">
-                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
-                        <div class="people_info">
-                          <h5>EdPeters</h5>
-                          Vice President, Technology<br/>
-                          (United global business unit)
-                        </div>
-                        <div class="clear"></div>
-                      </div>
-
-                      <div class="people_heatMap">
-                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
-                        <div class="people_info">
-                          <h5>EdPeters</h5>
-                          Vice President, Technology<br/>
-                          (United global business unit)
-                        </div>
-                         <div class="clear"></div>
-                      </div>
-
-                      <div class="people_heatMap">
-                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
-                        <div class="people_info">
-                          <h5>EdPeters</h5>
-                          Vice President, Technology<br/>
-                          (United global business unit)
-                        </div>
-                         <div class="clear"></div>
-                      </div>
-
-                      <div class="people_heatMap">
-                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
-                        <div class="people_info">
-                          <h5>EdPeters</h5>
-                          Vice President, Technology<br/>
-                          (United global business unit)
-                        </div>
-                         <div class="clear"></div>
-                      </div> -->
+                    <div class="keyPeple_heatMap_container heatMap_scroll" style="height: 234px;">
+                     
 
                     </div>
 
@@ -1408,46 +1337,20 @@
                   </div>
 
                   <div class="heatMapBox heatMapBox_last revenueBox" style="height: 252px; width:100%;">
-                    <!-- <div class="container_loader"></div> -->
+                    <div class="container_loader"></div>
                     <div class="title_heatMapBox">
-                    <div style="float:left;">Revenue Analysis <br/><span style="font-size: 12px; float: left;">(in USD millions)</span></div>
-                    <div style="float:right">Total revenue = <span id="totalRevenue"> 34.3434</span></div>
-                   <!--  <div style="float:right"><span id="totalRevenue" style="font-size: 12px;">Total revenue = 34.3434 USD millions</span></div> -->
+                    <div style="float:left;">Revenue Analysis <br/><span style="font-size: 12px; float: left;">(in US$M)</span></div>
+
+                    <div style="float:right;"><span id="totalRevenue">Revenue Analysis</span> <br/>
+                      <span style="font-size: 12px; float: right;">(Total revenue)</span>
+                    </div>
+
+                    
                     <div class="clear"></div>
                     </div>
                     <!-- <img src="images/revenue.jpg" style="max-width:100%; margin:0px auto;"/> -->
                     <div class="revenue_list heatMap_scroll" style="overflow: auto; height:155px;">
                       
-
-
-                      <!-- <div class="total_revenue revenueChart">
-                        <div class="revenueBox" style="width:30%; background: red;">22%</div>
-                        <div class="revenueBox" style="width:20%; background: blue;">10%</div>
-                        <div class="revenueBox" style="width:10%; background: gray;">3%</div>
-                        <div class="revenueBox" style="width:40%;background: pink;">5%</div>
-                      </div>
-
-                      <div class="revenue_legend">
-                        <div class="legend_row">
-                          <div class="legend_box" style="background: red;"></div>
-                          <div class="legendName">data center</div>
-                          <div class="legendVal">1.24</div>
-                        </div>
-
-                        <div class="legend_row">
-                          <div class="legend_box" style="background: blue;"></div>
-                          <div class="legendName">data center</div>
-                          <div class="legendVal">1.24</div>
-                        </div>
-
-                        <div class="legend_row">
-                          <div class="legend_box" style="background: gray;"></div>
-                          <div class="legendName">data center</div>
-                          <div class="legendVal">1.24</div>
-                        </div>
-
-                      </div> -->
-
 
 
                     </div>
@@ -1468,31 +1371,7 @@
                   <div class="container_loader"></div>
                     <div class="title_heatMapBox">News</div>
                     <div class="news_list heatMap_scroll">
-                    <!-- <div class="news">
-                      <div class="newsImg"><img src="images/news_dummy.jpg"/></div>
-                      <div class="news_short_description">
-                        <h5>Lorem Ipsum is simply dummy text</h5>
-                        <div class="news_date">20 September, 2018</div>
-                        <div class="news_details">
-                          Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, <br/>
-                          <a href="javascript:void(0)" style="font-weight:500;">View More</a>
-                        </div>
-                      </div>
-                      <div class="clear"></div>
-                    </div>
-
-                    <div class="news">
-                      <div class="newsImg"><img src="images/news_dummy.jpg"/></div>
-                      <div class="news_short_description">
-                        <h5>Lorem Ipsum is simply dummy text</h5>
-                        <div class="news_date">20 September, 2018</div>
-                        <div class="news_details">
-                          Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, <br/>
-                          <a href="javascript:void(0)" style="font-weight:500;">View More</a>
-                        </div>
-                      </div>
-                      <div class="clear"></div>
-                    </div> -->
+                    
                     </div>
 
                   <!-- </div> -->
@@ -1501,49 +1380,10 @@
                 <div class="key_people_col heatMapBox heatMapBox_last" style="margin-right:0px;">
                   <!-- <div class="heatMapBox heatMapBox_last"> -->
                   <div class="container_loader"></div>
-                    <div class="title_heatMapBox">Key People <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+                    <div class="title_heatMapBox">Key People <a href="javascript:void(0)" class="heatLinksStyle pull-right keyPeople_doc" download>View All</a></div>
 
                     <div class="keyPeple_heatMap_container heatMap_scroll">
-                      <!-- <div class="people_heatMap">
-                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
-                        <div class="people_info">
-                          <h5>EdPeters</h5>
-                          Vice President, Technology<br/>
-                          (United global business unit)
-                        </div>
-                        <div class="clear"></div>
-                      </div>
-
-                      <div class="people_heatMap">
-                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
-                        <div class="people_info">
-                          <h5>EdPeters</h5>
-                          Vice President, Technology<br/>
-                          (United global business unit)
-                        </div>
-                         <div class="clear"></div>
-                      </div>
-
-                      <div class="people_heatMap">
-                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
-                        <div class="people_info">
-                          <h5>EdPeters</h5>
-                          Vice President, Technology<br/>
-                          (United global business unit)
-                        </div>
-                         <div class="clear"></div>
-                      </div>
-
-                      <div class="people_heatMap">
-                        <div class="people_img"><img src="images/news_dummy.jpg"></div>
-                        <div class="people_info">
-                          <h5>EdPeters</h5>
-                          Vice President, Technology<br/>
-                          (United global business unit)
-                        </div>
-                         <div class="clear"></div>
-                      </div>
- -->
+                     
                     </div>
 
                   <!-- </div> -->

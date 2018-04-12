@@ -33,37 +33,41 @@ class Accumulator(object):
 
         if crawler_name == 'heatmap_excel':
             self.all_calls_data[unique_id]['outer_main_keys'] = deepcopy(instant)
-            if "overview" in dependent_sources: self.overview_flag = True
-            if "geographic" in dependent_sources: self.geographic_flag = True
-
-        if crawler_name == 'heatmap_sfdc':
-            if "key_people" in dependent_sources: self.key_people_flag = True
+        #     if "overview" in dependent_sources: self.overview_flag = True
+        #     if "geographic" in dependent_sources: self.geographic_flag = True
+        #     if "ict" in dependent_sources: self.ict_flag = True
+        #
+        # if crawler_name == 'heatmap_sfdc':
+        #     if "key_people" in dependent_sources: self.key_people_flag = True
 
         if channel in ["SFB","sfb_online"]:
-            if self.key_people_flag: self.bot_sources.append('key_people')
-            if self.overview_flag: self.bot_sources.append('overview')
-            if self.geographic_flag: self.bot_sources.append('geographic')
+            self.bot_sources.extend(dependent_sources)
+            # if self.key_people_flag: self.bot_sources.append('key_people')
+            # if self.overview_flag: self.bot_sources.append('overview')
+            # if self.geographic_flag: self.bot_sources.append('geographic')
+            # if self.ict_flag: self.bot_sources.append('ict')
             print "\tRemaining: ", list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))
             if len(list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
                 print "\n\n---------- ALL --------",unique_id
                 data_to_send = self.getSenderData(unique_id,instant)
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(data_to_send), background=True)
                 del self.all_calls_data[unique_id]
-                self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
+                # self.key_people_flag, self.geographic_flag, self.overview_flag, self.ict_flag = False, False, False, False
                 self.bot_sources = ["heatmap_excel", "heatmap_sfdc"]
 
         elif channel not in ["SFB","sfb_online"]:
-            if self.key_people_flag: self.total_sources.append('key_people')
-            if self.geographic_flag: self.total_sources.append('geographic')
-            if self.overview_flag: self.total_sources.append('overview')
+            # if self.key_people_flag: self.total_sources.append('key_people')
+            # if self.geographic_flag: self.total_sources.append('geographic')
+            # if self.overview_flag: self.total_sources.append('overview')
+            # if self.ict_flag: self.total_sources.append('ict')
 
             if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
                 print "\n\n---------- ALL --------",unique_id
                 instant["endmost"] = True
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
                 del self.all_calls_data[unique_id]
-                self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
-                self.total_sources = self.config["heatmap_sources"]
+                # self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
+                # self.total_sources = self.config["heatmap_sources"]
             elif not instant["endmost"]:
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background= True)
                 print ":::call sent--------------->>>"

@@ -1418,7 +1418,7 @@ var Common = function () {};
                   var payload = {
                      data: {
                        title: data.heading,
-                       body: data.notification
+                       body: data.notification,
                        redirectionUrl:data.data.redirectionUrl
                      },
 

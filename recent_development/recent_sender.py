@@ -4,7 +4,7 @@ import datetime
 import traceback, os
 import pandas as pd
 import gearman
-from dateutil.parser import parse
+# from dateutil.parser import parse
 from copy import deepcopy
 from common.mongo_get_store import MongoGetStore
 from common.data_analyzer import DataAnalyzer
@@ -55,6 +55,7 @@ class Helper(object):
             self.mongo_obj.setRecentBlacklist(diary['company_id'], diary["company_name"], black_listed)
             # del black_listed,permitted_urls,selected_data
             diary["recent_data"] = selected_data
+            diary["recent_data"].sort(key=lambda x: datetime.datetime.strptime(x["date"], "%d/%m/%Y").date(), reverse=True)
         except Exception as e:
             print "BLACK LIST MODULE : ", e
 
@@ -73,6 +74,7 @@ class Helper(object):
                 print e
                 continue
         print "RA-A>>>>>>>", len(recent_unique)
+        recent_unique.sort(key=lambda x: datetime.datetime.strptime(x["date"], "%d/%m/%Y").date(), reverse=True)
         return recent_unique
 
     def headlineKey(self, keys):
@@ -81,7 +83,6 @@ class Helper(object):
 
 
     def mergeMongoToRecent(self, recent_data, mongo_data):
-        recent_data.sort(key=lambda x: parse(x['date']))
         recent_comp = []
         if len(recent_data) < self.content_limit:
             for n_dict in recent_data:
@@ -167,10 +168,10 @@ class Helper(object):
             print "NEWSLETTER INTENT CHART RELATED : ",traceback.format_exc()
 
 
-    def saveRecentData(self, diary):
-        if diary["stored_data"]:
+    def saveRecentData(self, diary,instant):
+        if diary["stored_data"] and not (instant.get('bypass_crawler', False) or instant.get("feedback_flag", False)):
             diary["recent_data"] = self.mergeMongoToRecent(diary["recent_data"], diary["stored_data"]["company_data"]["data"])
-        diary["recent_data"] = sorted(diary["recent_data"], key= lambda news_dict:news_dict["score"],reverse= True)[:50]
+        # diary["recent_data"] = sorted(diary["recent_data"], key= lambda news_dict:news_dict["score"],reverse= True)[:50]
         self.blackListModule(diary)
         self.mongo_obj.storeRecentDev({
             "collection_name": self.config["recent_development_collection"],
@@ -215,10 +216,6 @@ class Helper(object):
     def getWeeklyNews(self,news_list):
         today = datetime.date.today()
         weekly_news = []
-        # for news in news_list:
-        #     if parse(news['date']).date() - today <= datetime.timedelta(7):
-        #         weekly_news.append(news)
-        # weekly_news = filter(lambda d: (parse(d['date']).date() - today) <= datetime.timedelta(7) , news_list )
         weekly_news = filter(lambda d: datetime.timedelta(0) >= (datetime.datetime.strptime(d["date"], "%d/%m/%Y").date() - today) >= datetime.timedelta(-7), news_list )
         return weekly_news
 
@@ -389,10 +386,8 @@ class RecentDevSender(Helper):
         return count
 
     def p2VModule(self, diary):
-        # import pdb; pdb.set_trace()
         print "inside p2v module"
         try:
-            diary["recent_data"].sort(key=lambda x: datetime.datetime.strptime(x["date"], "%d/%m/%Y").date(), reverse=True)
             recent_ls_news = map(lambda d: d[self.headlineKey(d.keys())], diary["recent_data"])
             recent_news_batch = map(lambda i: recent_ls_news[i:i+self.content_limit], range(0, len(recent_ls_news), self.content_limit))
             categories_news, count = [], 0
@@ -429,7 +424,7 @@ class RecentDevSender(Helper):
             diary["crawled_timestamp_dict"] = diary["recent_json"]["crawled_timestamp_dict"]
             if not (instant.get('bypass_crawler', False) or instant.get("feedback_flag", False)):
                 self.p2VModule(diary)
-            self.saveRecentData(diary)
+            self.saveRecentData(diary,instant)
             map(lambda each_news: diary["replica_json"].setdefault(each_news["category"],[]).append(each_news),self.get_replica_json(diary["recent_data"]))
             self.cache_obj.storeTabData(
                 "recent_development",
@@ -443,6 +438,7 @@ class RecentDevSender(Helper):
             diary["replica_json"] = diary["recent_json"]["data"]
             diary["recent_data"] =  sum(diary["replica_json"].values(),[])  if diary["replica_json"] else []
             diary["intent_data"] = diary["recent_json"]["intent_data"]
+            diary["stored_data"] = {}
 
 
         try:

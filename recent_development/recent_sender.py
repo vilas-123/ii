@@ -274,7 +274,7 @@ class Helper(object):
 
             # if ("bypass_crawler" in instant and instant["bypass_crawler"]):
             #     update_flag = True
-            if (not ppt_found_flag and not "ppt_flag" in instant) and acmlr_endmost_call:
+            if (not ppt_found_flag and not "ppt_flag" in instant) and (bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call:
                 intent_data_graph = diary.get('intent_data',{})
                 intent_data_graph = intent_data_graph.get('intent_data_graph',{})
                 data_for_ppt = {

@@ -35,7 +35,7 @@ class HeatmapMongo(object):
         try :
             query = {};result= []
             if kwargs is not None:
-                if kwargs.get('sfdc_name') : query = {"Name" : re.compile(kwargs.get('sfdc_name'), re.IGNORECASE)}
+                if kwargs.get('customer_names') : query = {"Name" : {"$regex":"^"+kwargs.get('customer_names')+"$","$options":"i"}}
             if query:
                 cursor = self.sfdc_database.SFAccounts.find(query,self.projection)
                 result = [document for document in cursor]
@@ -47,6 +47,7 @@ class HeatmapMongo(object):
     def companySfdcDealsDataByKey(self, AccountId):
         try :
             query = {};result= []
+            
             query = [{"$match":{"AccountId":str(AccountId)}}, {"$group":{"_id":{"product":"$Product_Type", "stage":"$StageName", "opportunity":"$Opportunity_Type_Category__c"}, "Total_MRC":{"$sum":"$Total_MRC__c"}, "count":{"$sum":1}}}]
             if AccountId:
                 cursor = self.sfdc_database.Deals.aggregate(query)

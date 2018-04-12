@@ -185,6 +185,8 @@ function clearHtml() {
     $("#product_crisil").find(".panel-collapse").removeClass("in");
     $("#product_crisil").find("a").css("cursor", "default");
     $("#product_crisil").find(".like-btn").hide();
+    $('.keyPeople_doc').hide();
+    $('.keyPeople_doc').attr('href', '');
   }
 
 

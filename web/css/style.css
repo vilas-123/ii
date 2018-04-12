@@ -880,7 +880,7 @@ iframe {display: block; width: 100%; height: 100%; border: none;}
 
 
 /********************HEATMAP STYLE START****************************/
-
+.keyPeople_doc {display: none;}
 .filter_container {float: left; width: 47%; margin-right: 3%;}
 #heat_byFunction_svg , #heat_byChannel_svg {margin-top: -34px;}
 #count {min-width: 120px;}
@@ -919,9 +919,9 @@ display: inline-block; text-decoration: none; font-weight:400;}
 .heatLinksStyle:active {background: #2a5b89;}
 ol.orderedList {margin: 0px; padding: 0px;}
 ol.orderedList li{padding-bottom: 12px; margin-left: 14px; text-transform: capitalize;}
-.plusAccordian {width: 20px; height: 20px; border-radius: 30px; text-align: center; color:#A5A5A5; border:1px solid #A5A5A5; float:right; display: flex; justify-content:center; font-weight:600; font-size: 14px; line-height: 19px; text-decoration: none;}
+/*.plusAccordian {width: 20px; height: 20px; border-radius: 30px; text-align: center; color:#A5A5A5; border:1px solid #A5A5A5; float:right; display: flex; justify-content:center; font-weight:600; font-size: 14px; line-height: 19px; text-decoration: none;}
 .plusAccordian:hover {background: #397DBC; border-color:#397DBC; color: #fff; text-decoration: none;}
-.plusAccordian:active {background: #2a5b89; border-color:#2a5b89;}
+.plusAccordian:active {background: #2a5b89; border-color:#2a5b89;}*/
 .sfdc_number {border: 1px solid #A2C6E8;
     background: #EEF7FF;
     width: 100%;
@@ -992,6 +992,17 @@ padding: 10px;}
 .legendName {width: auto;float: left;}
 .legendVal {float: left; margin: 0 0px 0 10px;}
 /**** new revenue chart ends ****/
+/****new shared assets product dropdown style start***/
+.product_links {padding: 0; margin-bottom: 5px;width: 100%;clear: both;float: left; display: none;}
+.shared_products_list {padding: 0px; margin: 0px; list-style-type: none;}
+.shared_products_list li {display: block; margin: 0px!important; padding: 2px 0px !important; border:0px!important;}
+.shared_products_list li a{display: block;}
+.no_shared_products {display: inline-block; float: right; padding: 2px 5px; font-size: 12px; color: #0074E1;}
+.openAccordion {}
+.openAccordion {width: 20px; height: 20px; border-radius: 30px; text-align: center; color:#A5A5A5;  float:right; display: flex; justify-content:center; font-weight:600; font-size: 14px; line-height: 19px; text-decoration: none; background: url(../images/document_sprite.png) -2px -1px no-repeat;}
+.openAccordion:hover {background: url(../images/document_sprite.png) -2px -23px no-repeat; color: #fff; text-decoration: none;}
+.openAccordion:active {background: url(../images/document_sprite.png) -2px -45px no-repeat;  }
+/****new shared assets product dropdown style ends ***/
 
 /********************HEATMAP STYLE ENDS****************************/
 

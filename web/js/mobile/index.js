@@ -174,6 +174,8 @@ function clearHtml() {
     $('#filter_02').html('');
     $('.heatmap_btn').removeClass('active');
     $('#totalRevenue').html('');
+    $('#revenueChart').html('');
+    $('#revenue_legend').html('');
 
   }
   function urlify(text, channel) {

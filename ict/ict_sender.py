@@ -311,6 +311,23 @@ class IctSender(object):
                     bot_data_dict["data"] = data_Visualize_dict
                     print "Response sent ......"
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
+            heatmap_dict = {
+                        "timestamp": json_data["timestamp"],
+                        "socket_id": json_data["socket_id"],
+                        "query": json_data["query"],
+                        "data": data_Visualize_dict,
+                        "company_id": comp_id,
+                        "unique_id":json_data["socket_id"]+"_"+str(json_data["timestamp"]),
+                        "tab_name": "ict",
+                        "crawler_name": "ict",
+                        "company_data": json_data["company_data"],
+                        "channel" :json_data["channel"],
+                        "query_details": json_data.get("query_details",{})
+
+            }
+            self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
+            print "Called Heatmap Accumulator........."
+
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()
             self.telegramAlert(e)

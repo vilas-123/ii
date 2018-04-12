@@ -27,6 +27,8 @@ class HeatmapSender(object):
             self.worker_names = json.load(worker_names)
         with open("./heatmap/playbook_link.json") as playbook_links:
             self.product_links = json.load(playbook_links)
+        with open("./geographic/tata_region_mapping.json") as region_file:
+            self.region_map = json.load(region_file)
         self.threshold = -1
         self.server_url = "localhost:7054/"
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
@@ -46,13 +48,13 @@ class HeatmapSender(object):
 
     def heatmapSender(self, gearman_job, gearman_data):
         try:
-            # import pdb; pdb.set_trace()
             overview_data = {}
             recent_data = {}
             key_people_data = []
             geography_data = {}
             excel_data = []
             sfdc_data = []
+            ict_data = []
             print "\n inside heatmapSender : "
             data_dict = json.loads(gearman_data.data)
             if not "sfdc_flag" in data_dict:
@@ -73,6 +75,8 @@ class HeatmapSender(object):
                     key_people_data = crawler_data.get('key_people', [])
                 if 'geographic' in crawler_data:
                     geography_data = crawler_data.get('geographic', {})
+                if 'ict' in crawler_data:
+                    ict_data = crawler_data.get('ict', {})
 
                 acmlr_endmost_call = data_dict.get("endmost", True)
                 data = data_dict[unique_id].get("data", [])
@@ -104,7 +108,7 @@ class HeatmapSender(object):
                     crawled_timestamp_dict = self.getCrawledTimestamp(data_dict[unique_id], crawled_timestamp_dict)
                     heatmap_json = self.addKeyPeople(excel_data, sfdc_data,key_people_data, company_id, channel)
                     heatmap_json = self.addNews(heatmap_json, recent_data)
-                    heatmap_json = self.checkGeneralKeys(heatmap_json, overview_data, geography_data)
+                    heatmap_json = self.checkGeneralKeys(heatmap_json, overview_data,ict_data, geography_data)
 
                     if heatmap_json and not "icp_products" in heatmap_json[0] or not heatmap_json[0]["icp_products"]:
                         data_to_icp = {"heatmap_data": heatmap_json[0], "region_wise_spread": geography_data}
@@ -128,7 +132,7 @@ class HeatmapSender(object):
                     "replica_data":heatmap_json[0],
                     "channel" : data_dict.get("channel",""),
                     "query_details": data_dict.get("query_details",{})}
-                print bot_data_dict
+                # print bot_data_dict
                 if data_dict["channel"] in ["SFB","sfb_online"]:
                     self.cache_obj.storeTabData("heatmap", company_id, heatmap_json[0], heatmap_json[0], crawled_timestamp_dict)
                     if "ppt_flag" in data_dict:
@@ -136,7 +140,6 @@ class HeatmapSender(object):
                         print "emmited to bot"
 
                 elif channel not in ["SFB","sfb_online"]:
-                    # import pdb; pdb.set_trace()
                     if data_dict.get("endmost", False):
                         data = bot_data_dict.get('data', {})
                         self.heatmap_dict.update(data)
@@ -169,14 +172,31 @@ class HeatmapSender(object):
             # print "Response send\n\n",bot_data_dict,"*"*50,"\n\n"
         return json.dumps({})
 
-    def checkGeneralKeys(self, heatmap_json, overview_data, geography_data):
+    def checkGeneralKeys(self, heatmap_json, overview_data,ict_data, geography_data):
         hq = ""
+
         if not heatmap_json[0].get('hq_region',"") and overview_data:
             hq = overview_data['overview']['headquarter']
             hq = hq.split(",")[-1:][0]
-            heatmap_json[0]['hq_region'] = hq
+            for region,country  in self.region_map.items():
+                if hq.lower() in country:
+                    heatmap_json[0]['hq_region'] = region
+                else:
+                    heatmap_json[0]['hq_region'] = hq
         if not heatmap_json[0].get('industry',"") and overview_data:
             heatmap_json[0]['industry'] = overview_data['overview']['industry_type']
+        if not heatmap_json[0].get('tier', "") and ict_data:
+            total_ict = 0
+
+            ict_spent_list = ict_data.get('byFunction', [])
+            for each in ict_spent_list:
+                total_ict = total_ict + float(each.get('y','0').replace(',',""))
+
+            if total_ict > 1900:
+                heatmap_json[0]['tier'] = "Tier 1"
+            else:
+                heatmap_json[0]['tier'] = "Tier 2/3"
+
         if geography_data:
             # client_sites = geography_data["total_count"]
             # del geography_data["total_count"]

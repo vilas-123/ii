@@ -35,6 +35,7 @@ class Accumulator(object):
             self.all_calls_data[unique_id]['outer_main_keys'] = deepcopy(instant)
             if "overview" in dependent_sources: self.overview_flag = True
             if "geographic" in dependent_sources: self.geographic_flag = True
+            if "ict" in dependent_sources:self.ict_flag = True
 
         if crawler_name == 'heatmap_sfdc':
             if "key_people" in dependent_sources: self.key_people_flag = True
@@ -53,17 +54,18 @@ class Accumulator(object):
                 self.bot_sources = ["heatmap_excel", "heatmap_sfdc"]
 
         elif channel not in ["SFB","sfb_online"]:
-            if self.key_people_flag: self.total_sources.append('key_people')
-            if self.geographic_flag: self.total_sources.append('geographic')
-            if self.overview_flag: self.total_sources.append('overview')
+            # if self.key_people_flag: self.total_sources.append('key_people')
+            # if self.geographic_flag: self.total_sources.append('geographic')
+            # if self.overview_flag: self.total_sources.append('overview')
+            # if self.ict_flag: self.total_sources.append('ict')
 
             if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
                 print "\n\n---------- ALL --------",unique_id
                 instant["endmost"] = True
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
                 del self.all_calls_data[unique_id]
-                self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
-                self.total_sources = self.config["heatmap_sources"]
+                # self.key_people_flag, self.geographic_flag, self.overview_flag = False, False, False
+                # self.total_sources = self.config["heatmap_sources"]
             elif not instant["endmost"]:
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background= True)
                 print ":::call sent--------------->>>"

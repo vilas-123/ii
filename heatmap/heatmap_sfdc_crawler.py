@@ -64,8 +64,9 @@ class HeatmapSfdcCrawler():
             data_dict.update({"data":[sfdc_deals_data],"crawler_type" : "heatmap","crawler_name" : "heatmap_sfdc"})
             if not data_dict["data"] or not data_dict["data"][0].get("Contacts",{}):
                 data_dict["dependent_sources"] = ["key_people"]
-                if channel in ["SFB","sfb_online"]:
-                    self.callDepedentWorker("people",data_dict)
+            if channel in ["SFB","sfb_online"]:
+                data_dict["dependent_sources"] = ["key_people"]
+                self.callDepedentWorker("people",data_dict)
             self.gm_client.submit_job("tata_heatmap_accumulator", json.dumps(data_dict), background= True)
             print "SFDC Data sent to accumulator.............!!!"
         except Exception as e:

@@ -298,7 +298,7 @@ class HeatmapSender(object):
 
     def generateExcel(self, key_people_list, company_id, channel = ""):
         excel_path = ""
-        serverpath = "asmiuat.com:7054/"
+        serverpath = str(self.config["serverip"]) + ":" + str(self.config["serverport"])
         df = pd.DataFrame.from_dict(key_people_list)
         if os.path.exists("./web/docs/key_people") and not os.path.exists("./web/docs/key_people/contacts"):
             os.makedirs("./web/docs/key_people/contacts")
@@ -306,8 +306,8 @@ class HeatmapSender(object):
             os.makedirs("./web/docs/key_people")
             os.makedirs("./web/docs/key_people/contacts")
 
-        df.to_excel("./web/docs/key_people/contacts/"+str(company_id)+'.xlsx')
-        excel_path = serverpath+"docs/key_people/contacts/"+str(company_id)+'.xlsx'
+        df.to_excel("./web/docs/key_people/contacts/"+str(company_id)+channel+'.xlsx')
+        excel_path = serverpath+"/docs/key_people/contacts/"+str(company_id)+channel+'.xlsx'
         return excel_path
 
     def addNews(self, heatmap_json, recent_data):

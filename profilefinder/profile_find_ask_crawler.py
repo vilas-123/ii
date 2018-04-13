@@ -28,17 +28,21 @@ class ProfileAskCrawler(object):
             data_to_send={}
             data_dict = json.loads(gdata.data)
             data_dict.update({"crawler_type":'profile',"crawler_name":'profile_finder_AskSearch',"fresh_data":False,"data":{}})
+            twitter_flag = data_dict.get('twitter_flag',False)          
             name = data_dict["name"]
             company = data_dict["company"]
-            data_to_send = self.ask_search_obj.searchData(name,company)
-            data_dict["data"] = data_to_send
-            data_dict["fresh_data"] = True
+            if not twitter_flag:
+                data_to_send = self.ask_search_obj.searchData(name,company)
+                data_dict["data"] = data_to_send
+                data_dict["fresh_data"] = True
+            
             del data_dict["default_output"]
-            print "call to accumulator"        
+            
             self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict), background= True)
+            print "call to accumulator"
         except:
             print traceback.format_exc()
-        return json.dumps(data_dict)
+        return ""
     
 if __name__ == '__main__':
     ProfileAskCrawler().gm_worker.work()

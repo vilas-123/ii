@@ -212,7 +212,7 @@ def swot_strat(gearman_worker, gearman_job):
             list_combilned = list(set(flatten_lll(lll)))
             test_para_z = [('', each_sentence) for each_sentence in list_combilned]
             print "Total Sents", len(test_para_z)
-        
+            test_para_z = test_para_z[:40000]
             sorted_results_overall = test(test_para_z, pvs_word_appeard, dataset)
             ans_list_overall = print_result(sorted_results_overall, test_para_z)
             

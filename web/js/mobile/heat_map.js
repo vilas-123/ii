@@ -114,17 +114,28 @@ function createSharedAssets(data, div){
 
     if(checkObject(data.data) && checkObject(data.data.shared_assets)){
       var data2 = data.data.shared_assets;
-      localStorage.setItem('sharedObject', JSON.stringify(data2));
+      //localStorage.setItem('sharedObject', JSON.stringify(data2));
 
-      
+
       $('.sharedAssets .container_loader').hide();
       html += '<ol class="orderedList">';
-      for(var row in data2){                         
+      var plusBtn='';          
+      
+      for(var row in data2){
           // console.log("data2[row]", data2[row]);
-          if(checkObject(data2[row])){
-            var plusBtn = '<a href="javascript:void(0)" class="plusAccordian" data-attr="'+row+'" data-toggle="modal" data-target="#sharedAssetsModal">+</a>';
-          }          
-          html += '<li>'+row+plusBtn+'</li>';
+          if(checkObject(data2[row])){            
+            var subProductList='';
+            var subProductList_no = 0;
+
+            for(var subrow in data2[row]){
+              subProductList += '<li><a href="'+data2[row][subrow]+'" target="_blank">'+subrow+'</a></li>';
+              subProductList_no++;
+            }
+            
+            plusBtn = '<span class="no_shared_products">'+subProductList_no+'</span><a href="javascript:void(0)" class="openAccordion" data-attr="'+row+'"></a>';
+
+          }
+          html += '<li>'+row+plusBtn+'<div class="product_links"><ul class="shared_products_list">'+subProductList+'</ul></div></li>';
         }
          html += '</ol>'
 
@@ -502,6 +513,12 @@ function current_intent(data, div){
     $('.right_sec').show();
     $('.popOverlay').show();
 
+
+    if(data.data.key_people.excel_path){   
+    $('.keyPeople_doc').show();   
+      $('.keyPeople_doc').attr('href', data.data.key_people.excel_path);
+    }
+
     if(checkObject(data.data) && checkObject(data.data.key_people) && checkObject(data.data.key_people.key_records)){
       var data2 = data.data.key_people.key_records;
       $('.keyPeople_heatmap .container_loader').hide();
@@ -622,6 +639,13 @@ $(document).on('click', '.plusAccordian', function(){
   }
 
   $('#sharedAssets_products_heatmap').html(html);
+
+});
+
+
+$(document).on('click', '.openAccordion', function(){
+ $('.product_links').hide();
+ $(this).siblings('.product_links').show();
 
 });
 

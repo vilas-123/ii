@@ -605,7 +605,7 @@ class LsiWmd(Helper, Model):
             traceback.format_exc()
 
         print "==================================================================================="
-        print data["response_text"]
+        print "DATA EXISTS : ", "True" if data["response_text"] else "False"
         print "==================================================================================="
 
         if channel in ["product"]:

@@ -12,6 +12,7 @@ import redis
 from socketIO_client import SocketIO
 from nltk.stem.porter import PorterStemmer
 from common.platform_redis import PlatfromCacheDb
+from heatmap.get_region import GetCountry
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -39,6 +40,7 @@ class HeatmapSender(object):
         self.porter_stemmer = PorterStemmer()
         self.telegram_alarm = TelegramAlarm()
         self.heatmap_dict = {}
+        self.get_contry_obj = GetCountry ()
         self.priority = ['product launches / infrastructure updates', 'geographic and infrastructure expansion', 'mergers and acquisitions / partnerships','financial highlights / strategic initiatives / investments', 'key executives update', 'news of the week', 'awards & recognition',  'organizational updates', 'other news']
         # self.icp_products_links = {"ETHERNET", "INTERNET", "GSIP", "MSS", "HOSTING", "UCAAS", "SD WAN", "MOVE", "MMX", "GVPN"}
 
@@ -185,15 +187,18 @@ class HeatmapSender(object):
         if not heatmap_json.get('hq_region',"") and overview_data:
             hq = overview_data['overview']['headquarter']
             hq = hq.split(",")[-1]                                       #changed [-1:][0] t0 [-1]
+            country_found = self.get_contry_obj.get_country(hq)                                #changed [-1:][0] t0 [-1]
             for region,country  in self.region_map.items():
                 if hq.lower() in country:
                     heatmap_json['hq_region'] = region
                     break
+                elif country_found.lower() in country:
+                    heatmap_json['hq_region'] = region
             else:
-                heatmap_json['hq_region'] = hq                         # testing required
-        if not heatmap_json.get('industry',"") and overview_data:
-            heatmap_json['industry'] = overview_data['overview']['industry_type']
-        if not heatmap_json.get('tier', "") and ict_data:
+                heatmap_json['hq_region'] = hq
+    if not heatmap_json[0].get('industry',"") and overview_data:
+            heatmap_json[0]['industry'] = overview_data['overview']['industry_type']
+        if not heatmap_json[0].get('tier', "") and ict_data:
             total_ict = 0
             ict_spent_list = ict_data.get('byFunction', [])
             for each in ict_spent_list:
@@ -227,7 +232,7 @@ class HeatmapSender(object):
         return q_grams
 
     def addkeys(self, product, shared_assets):
-        link, link_type = "", ""
+        link, link_type = "https://tatacommunications.sharepoint.com/teams/marketing/pm/SitePages/Home.aspx", "Go to Product Marketing"
         if product in self.product_links:
             link = self.product_links[product]
             link_type = 'Go to Playbook'
@@ -302,16 +307,16 @@ class HeatmapSender(object):
 
     def generateExcel(self, key_people_list, company_id, channel = ""):
         excel_path = ""
-        serverpath = "localhost:7054/"
+        serverpath = str(self.config["serverip"]) + ":" + str(self.config["serverport"])
         df = pd.DataFrame.from_dict(key_people_list)
         if os.path.exists("./web/docs/key_people") and not os.path.exists("./web/docs/key_people/contacts"):
-            os.makedir("./web/docs/key_people/contacts")
-        else:
-            os.makedir("./web/docs/key_people")
-            os.makedir("./web/docs/key_people/contacts")
+            os.makedirs("./web/docs/key_people/contacts")
+        elif not os.path.exists("./web/docs/key_people"):
+            os.makedirs("./web/docs/key_people")
+            os.makedirs("./web/docs/key_people/contacts")
 
-        df.to_excel("./web/docs/key_people/contacts/"+str(company_id)+'.xlsx')
-        excel_path = serverpath+"docs/key_people/contacts/"+str(company_id)+'.xlsx'
+        df.to_excel("./web/docs/key_people/contacts/"+str(company_id)+channel+'.xlsx')
+        excel_path = serverpath+"/docs/key_people/contacts/"+str(company_id)+channel+'.xlsx'
         return excel_path
 
     def addNews(self, heatmap_json, recent_data):

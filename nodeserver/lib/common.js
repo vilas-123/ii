@@ -708,7 +708,9 @@ var Common = function () {};
         }
         if (data.flag) {
           params['flag'] = 'Y';
-        }
+      } else {
+          params['flag'] = 'N';
+      }
         if (data.person_name) {
             params['person_name'] = data.person_name;
         }

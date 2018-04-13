@@ -1929,9 +1929,9 @@ def heatmapFeature(data, query, comp_data,addition_needs,proactive_flag=False):
                 if tab_name == "recent_development":
                     data['current_intent'] = platform_cache.get('company_data',{}).get('intent_data',{}).get('intent_data_graph',{}).keys()
                     cache_news_data = {"news":platform_cache.get('company_data',{}).get('data',{})}
-                    news_info = heatmap_obj.addNews([data],cache_news_data)
-                    if news_info and news_info[0].get('news'):
-                        data['news'] = news_info[0]['news']
+                    news_info = heatmap_obj.addNews(data,cache_news_data)
+                    if news_info and news_info.get('news'):
+                        data['news'] = news_info['news']
                 else:
                     data[tab_name] = deepcopy(platform_cache)
     return response, attributes, catched_keywords, data

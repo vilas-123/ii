@@ -20,12 +20,15 @@ class GetCountry(object):
     def get_country(self, found_hq):
         found_country = ""
         for country, city in self.city_db.items():
-            if found_hq.lower() in city:
+            if (found_hq.lower().strip() in city) or (found_hq.lower().strip()== country):
                 found_country = country
+                break
 
-        for country, country_code in self.country_db.items():
-            if found_hq.lower() in country_code:
-                found_country = country
+        if not found_country:
+            for country, country_code in self.country_db.items():
+                if found_hq.lower().strip() in country_code:
+                    found_country = country
+                    break
         print "found_hq", found_country
         return found_country
 

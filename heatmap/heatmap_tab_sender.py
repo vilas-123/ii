@@ -151,13 +151,17 @@ class HeatmapSender(object):
                     if data_dict.get("endmost", False):
                         data = bot_data_dict.get('data', {})
                         self.heatmap_dict.update(data)
+                        print self.heatmap_dict.keys(), "accumulated keys"
                         bot_data_dict["data"] = self.heatmap_dict
                         socketIO.emit('tata_heatmap', bot_data_dict)
                         self.heatmap_dict = {}
                         print "Final Data sent to ui"
+			print "____"*20
                     else:
                         data = bot_data_dict.get('data', {})
                         self.heatmap_dict.update(data)
+                        print self.heatmap_dict.keys(), "accumulated keys"
+
                         bot_data_dict["data"] = {k:v for k,v in self.heatmap_dict.items() if v}
                         socketIO.emit('tata_heatmap', bot_data_dict)
                         print "Data sent to ui"
@@ -186,19 +190,28 @@ class HeatmapSender(object):
 
         if not heatmap_json.get('hq_region',"") and overview_data:
             hq = overview_data['overview']['headquarter']
-            hq = hq.split(",")[-1]                                       #changed [-1:][0] t0 [-1]
-            country_found = self.get_contry_obj.get_country(hq)                                #changed [-1:][0] t0 [-1]
-            for region,country  in self.region_map.items():
-                if hq.lower() in country:
-                    heatmap_json['hq_region'] = region
-                    break
-                elif country_found.lower() in country:
-                    heatmap_json['hq_region'] = region
+            if hq: hq = hq.split(",")[-1].split()[-1]
+            elif overview_data['overview'].get("address",""):
+                hq = overview_data['overview']["address"].split(",")[-1].split()[-1]
+            country_found = self.get_contry_obj.get_country(hq)                              
+            if hq.lower().strip() in self.region_map.keys():
+                heatmap_json['hq_region'] = hq.title()
+
             else:
-                heatmap_json['hq_region'] = hq
-    if not heatmap_json[0].get('industry',"") and overview_data:
-            heatmap_json[0]['industry'] = overview_data['overview']['industry_type']
-        if not heatmap_json[0].get('tier', "") and ict_data:
+
+                for region,country  in self.region_map.items():
+                    if hq.lower().strip() in country:
+                        heatmap_json['hq_region'] = region.title()
+                        break
+                    elif country_found.lower() in country:
+                        heatmap_json['hq_region'] = region.title()
+                        break
+                else:
+                    heatmap_json['hq_region'] = country_found.title() if country_found else hq.title()
+            
+        if not heatmap_json.get('industry',"") and overview_data:
+            heatmap_json['industry'] = overview_data['overview']['industry_type']
+        if not heatmap_json.get('tier', "") and ict_data:
             total_ict = 0
             ict_spent_list = ict_data.get('byFunction', [])
             for each in ict_spent_list:
@@ -290,8 +303,9 @@ class HeatmapSender(object):
             if heatmap_json:
                 heatmap_json["icp_products"] = icp_list
                 heatmap_json["shared_assets"] = shared_assets
-            elif not heatmap_json:
-                heatmap_json = [{"icp_products":icp_list, "shared_assets": shared_assets}]
+            #elif not heatmap_json:
+            #    heatmap_json = [{"icp_products":icp_list, "shared_assets": shared_assets}]
+        if "shared_assets" not in heatmap_json: heatmap_json["shared_assets"] = shared_assets
         revenue_dist = heatmap_json.get("revenue_dist",{})
         for key, val in revenue_dist.items():
             revenue_dist[key] = round(float(val), 7)                   # need to look
@@ -307,7 +321,8 @@ class HeatmapSender(object):
 
     def generateExcel(self, key_people_list, company_id, channel = ""):
         excel_path = ""
-        serverpath = str(self.config["serverip"]) + ":" + str(self.config["serverport"])
+	prefix = "https://" if self.config["production_server"] else "http://"
+        serverpath = prefix + str(self.config["serverip"]) + ":" + str(self.config["serverport"])
         df = pd.DataFrame.from_dict(key_people_list)
         if os.path.exists("./web/docs/key_people") and not os.path.exists("./web/docs/key_people/contacts"):
             os.makedirs("./web/docs/key_people/contacts")
@@ -326,7 +341,6 @@ class HeatmapSender(object):
                 news_list.extend(recent_data["news"][each_category])
                 if len(news_list) > 3:
                     break
-
         if heatmap_json and news_list:
             heatmap_json["news"] = news_list[:3]
         elif not news_list:

@@ -901,7 +901,7 @@ console.log(sql);
         },
         getNotificationforUser: function(params_data, cb){
           if (params_data.limit && !params_data.redirect_url) {
-              var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag    FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\') AND notificationDB.type = \'notification\' ORDER BY notificationDB.createdOn DESC  LIMIT ?  OFFSET ?';
+              var sql = 'SELECT notification,notificationDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag    FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\') AND notificationDB.type = \'notification\' ORDER BY notificationDB.createdOn DESC  LIMIT ?  OFFSET ?';
 
               var params = [
                 params_data.user_id,
@@ -911,14 +911,14 @@ console.log(sql);
               console.log("here in condition in notification22222",params_data);
           } else if(!params_data.tz_flag){
 	    console.log("============ in tz condition")
-            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\' ';
+            var sql = 'SELECT notification,notificationDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  notification_userDB.send_flag = \'N\' ';
 
             var params = [
                   params_data.user_id,
             ];
           } else {
             console.log("here in condition in notification",params_data);
-            var sql = 'SELECT notification,notification_userDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\') AND notificationDB.type = \'msg\'';
+            var sql = 'SELECT notification,notificationDB.id as nid, notification_userDB.userId, notificationDB.createdOn, notificationDB.heading, notificationDB.companyId, notificationDB.image, notificationDB.tabName,  notification_userDB.send_flag  FROM `notificationDB`,`notification_userDB` WHERE notificationDB.id = notification_userDB.notificationId AND  notification_userDB.userId = ? AND  (notification_userDB.send_flag = \'N\' OR notification_userDB.send_flag = \'D\') AND notificationDB.type = \'msg\'';
 
             var params = [
                   params_data.user_id,

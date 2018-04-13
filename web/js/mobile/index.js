@@ -176,6 +176,8 @@ function clearHtml() {
     $('#totalRevenue').html('');
     $('#revenueChart').html('');
     $('#revenue_legend').html('');
+    $('.keyPeople_doc').hide();
+    $('.keyPeople_doc').attr('href', '');
 
   }
   function urlify(text, channel) {

@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 
 # from people.web_scraper import scrap_query
 
-logging.basicConfig(format='%(asctime)s : %(lineno)d : %(levelname)s : %(message)s', level=logging.DEBUG)
+logging.basicConfig(format='%(asctime)s : %(lineno)d : %(levelname)s : %(message)s', level=logging.CRITICAL)
 
 
 class BioExtractor(object):

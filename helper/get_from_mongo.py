@@ -120,7 +120,8 @@ class GetMongoData(object):
                             "_id" : data_dict["_id"],
                             "uId" : data_dict["socket_id"],
                             "timestamp" : data_dict["timestamp"],
-                            "url_id" : data_dict["url_id"]
+                            "url_id" : data_dict["url_id"],
+                            "user_id": data_dict["user_id"]
                             }
             print "\n data to send : ", json.dumps(data_to_send)
             self.gm_client.submit_job(str(self.config["refresh_call"]), json.dumps(data_to_send), background = True)

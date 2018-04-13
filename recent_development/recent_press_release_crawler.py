@@ -102,10 +102,12 @@ class Extractor(object):
                 hostname,snippet,response = self.requestHandler(t2_link, snippet_call)   
             except Exception:
                 response = ""
-
-        if response:
-            response = response.text
-            response = re.sub(re.compile("\n|\t|\r"), "", response).lower()
+        try:
+            if response:
+                response = response.text
+                response = re.sub(re.compile("\n|\t|\r"), "", response).lower()
+        except Exception:
+            response = ""
                 
         if snippet_call:
             if response and not snippet:

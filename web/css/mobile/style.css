@@ -1363,7 +1363,7 @@ a.tataCommunicationLogo {
     display: block;
     width: 30px;
     text-align: center;
-    display: none;}
+    display: block;}
 .bottom .send img {margin-top: 2px;}
 .bottom .mic {
   position: absolute;
@@ -1374,6 +1374,7 @@ a.tataCommunicationLogo {
   z-index: 999;
   width: 30px;
   height: 30px;
+  display: none;
 }
 .modal-content .form-group {margin-bottom: 0px;}
 .right_sec {

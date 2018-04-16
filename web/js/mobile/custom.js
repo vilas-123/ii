@@ -130,6 +130,10 @@ $(document).ready(function() {
       $('#mic').remove();
     }
 
+    $('.input').focus();
+    $('.send').show();
+    $('.mic').hide();
+
     $(document).on('focus', '.input', function(){
       $('.send').show();
       $('.mic').hide();
@@ -137,7 +141,6 @@ $(document).ready(function() {
 
     $(document).mouseup(function(e){
       if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0 && !navigator.userAgent.match(/(iPod|iPhone|iPad)/)) {
-          // $('.input').focus();
           $('.mic').show();
           $('.send').hide();
       }

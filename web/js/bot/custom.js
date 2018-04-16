@@ -245,6 +245,10 @@ $(document).ready(function() {
       $('#mic').remove();
     }
 
+    $('.input').focus();
+    $('.send').show();
+    $('.mic').hide();
+
     $(document).on('focus', '.input', function(){
       $('.send').show();
       $('.mic').hide();

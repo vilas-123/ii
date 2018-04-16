@@ -839,14 +839,7 @@ var count_f = 0;
 $(document).ready(function () {
 
 
-  var iOS = false,
-  p = navigator.platform;
-  if( p === 'iPad' || p === 'iPhone' || p === 'iPod' ) {
-     iOS = true;
-  }
-  if (iOS === false) {
-     $("input[type=button]").hide();
-  }
+  
 
 
      $('.download_current_Pdf').on('click', function(e){
@@ -1362,7 +1355,7 @@ $(document).ready(function () {
   //  messenger.recieve('Or maybe just give it a like!');
   //}, 7500);
 
-  $input.focus();
+  // $input.focus();
 
   $send.on('click', function (e) {
     sendMessage();

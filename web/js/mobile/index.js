@@ -1276,9 +1276,7 @@ $(window).on('click', function(){
 
     }
 
-  $input.focus();
-  $('.send').show();
-  $('.mic').hide();
+  
 
   $send.on('click', function (e) {
     $input.focus();

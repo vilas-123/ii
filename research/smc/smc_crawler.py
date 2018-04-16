@@ -1,8 +1,9 @@
 from socketIO_client import SocketIO
 from bs4 import BeautifulSoup as bs
-from smc_product_details import SmcProductDetails
-from smc_shareholdings_worker import SmcShareHolding
-from smc_finance_crawler import SmcAnnualReportFinance
+from research.smc.smc_product_details import SmcProductDetails
+from common.get_proxy import GetProxyClass
+from research.smc.smc_shareholdings_worker import SmcShareHolding
+from research.smc.smc_finance_crawler import SmcAnnualReportFinance
 import traceback
 import gearman
 import requests
@@ -23,6 +24,7 @@ class SMCCrawler(object):
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("smc_crawler_worker", self.main)
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def getCompanySuggestions(self, company_name):
         data_to_send = {}
@@ -45,7 +47,7 @@ class SMCCrawler(object):
                         'cache-control': "no-cache",
                         'postman-token': "da29b90b-9e1d-3dda-c68b-7f6085f91c0d"
                         }
-            response = requests.request("POST", url, data=json.dumps(payload), headers=headers)
+            response = requests.request("POST", url, data=json.dumps(payload), headers=headers,proxies=self.proxy_dict, timeout= 7)
             if response.status_code == 200:
                 data_to_send = json.loads(response.text)
         except Exception as e:
@@ -59,7 +61,7 @@ class SMCCrawler(object):
             company_name = company_name.strip()
             company_name = company_name.replace(" ", "%20")
             url = "http://www.smctradeonline.com/Company-Information/BindCode.aspx?searchtxt={}&PageType=EQUITY".format(company_name)
-            response = requests.get(url)
+            response = requests.get(url,proxies=self.proxy_dict, timeout= 7)
             if response.status_code == 200:
                 response_url = response.url
                 match = re.findall(r"co_code=(\d+)", response_url)

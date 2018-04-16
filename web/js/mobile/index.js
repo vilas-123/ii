@@ -863,7 +863,7 @@ function sendMessage(text) {
       $input.val('');
 
       $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
-      //$input.focus();
+      // $input.focus();
       $("input.company_list").attr("disabled", true);
       //$("#msgbox").append(typingHtml);
     }
@@ -1190,7 +1190,7 @@ $(window).on('click', function(){
             socket.emit('message_bot', dataTosSend);
             //messenger.send(text);
             $input.val('');
-            $input.focus();
+            // $input.focus();
             $("input.company_list").attr("disabled", true);
             //$("#msgbox").append(typingHtml);
           }
@@ -1287,8 +1287,11 @@ $(window).on('click', function(){
   //}, 7500);
 
   $input.focus();
+  $('.send').show();
+  $('.mic').hide();
 
   $send.on('click', function (e) {
+    $input.focus();
     sendMessage();
   });
 
@@ -1307,6 +1310,7 @@ $(window).on('click', function(){
     if (key === 13) {
       // enter key
       e.preventDefault();
+      $input.focus();
       sendMessage();
     }
   });

@@ -121,30 +121,22 @@ $(document).ready(function() {
     var sendBtnBox = $('.send');
 
     //Remove mic on IOS
-    iOS = false, p = navigator.platform;
-    if( p === 'iPad' || p === 'iPhone' || p === 'iPod' ) {
-      iOS = true;
-    }
-    if (iOS === true) {
+    
+
+    
+
+    if (navigator.userAgent.match(/(iPod|iPhone|iPad)/)) {
+      console.log("IOS:True");
       $('#mic').remove();
     }
-
 
     $(document).on('focus', '.input', function(){
       $('.send').show();
       $('.mic').hide();
     });
 
-    
-  //   $(document).mouseup(function(e){
-  //     if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0) {
-  //         $('.mic').show();
-  //         $('.send').hide();
-  //     }
-  // });
-
     $(document).mouseup(function(e){
-      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0 && iOS === false) {
+      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0 && !navigator.userAgent.match(/(iPod|iPhone|iPad)/)) {
           // $('.input').focus();
           $('.mic').show();
           $('.send').hide();

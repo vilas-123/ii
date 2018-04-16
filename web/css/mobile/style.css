@@ -1489,9 +1489,10 @@ background-repeat: no-repeat!important;}
 .bubble {width: 2px;
     left: -20px;
     height: 2px;
-    background-color: #FEFEFE;
-    border-radius: 50px;
+    background-color: #FEFEFE;    
     -webkit-border-radius: 50px;
+    -moz-border-radius: 50px;
+    border-radius: 50px;
     margin-bottom: 10px;
     position: absolute;
   -webkit-backface-visibility: hidden;}

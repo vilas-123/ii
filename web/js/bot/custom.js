@@ -240,15 +240,26 @@ $(document).ready(function() {
     var sendBtnBox = $('.send');
 
 
+
+    //Remove mic on IOS
+    iOS = false, p = navigator.platform;
+    if( p === 'iPad' || p === 'iPhone' || p === 'iPod' ) {
+      iOS = true;
+    }
+    if (iOS === true) {
+      $('#mic').remove();
+    }
+
+
     $(document).on('focus', '.input', function(){
       $('.send').show();
       $('.mic').hide();
     });
 
     $(document).mouseup(function(e){
-      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0) {
+      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0 && iOS === false) {
           $('.mic').show();
-      $('.send').hide();
+          $('.send').hide();
       }
   });
 

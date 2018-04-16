@@ -1376,9 +1376,12 @@ background-repeat: no-repeat!important;}
     left: -20px;
     height: 2px;
     background-color: #FEFEFE;
-    -webkit-border-radius: 100%;
+    /*-webkit-border-radius: 100%;
     -moz-border-radius: 100%;
-    border-radius: 100%;
+    border-radius: 100%;*/
+    -webkit-border-radius: 50px;
+    -moz-border-radius: 50px;
+    border-radius: 50px;
     margin-bottom: 10px;
     -webkit-backface-visibility: hidden;
     position: absolute;}

@@ -838,6 +838,17 @@ var BuildHTML = function () {
 var count_f = 0;
 $(document).ready(function () {
 
+
+  var iOS = false,
+  p = navigator.platform;
+  if( p === 'iPad' || p === 'iPhone' || p === 'iPod' ) {
+     iOS = true;
+  }
+  if (iOS === false) {
+     $("input[type=button]").hide();
+  }
+
+
      $('.download_current_Pdf').on('click', function(e){
            e.stopPropagation();
            e.preventDefault();

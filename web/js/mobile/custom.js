@@ -112,10 +112,7 @@ $(document).ready(function() {
     var ellipsestext = "...";
     var moretext = "show more";
     var lesstext = "show less";
-    var flag = false;
-    
-
-
+    var flag = false;    
     var WindowHeight = $(window).innerHeight();
     var chatHeader = $(".chatHeader").height();
     var Height =  (WindowHeight - chatHeader);
@@ -123,16 +120,34 @@ $(document).ready(function() {
     var inputBox = $('.input');
     var sendBtnBox = $('.send');
 
+    //Remove mic on IOS
+    iOS = false, p = navigator.platform;
+    if( p === 'iPad' || p === 'iPhone' || p === 'iPod' ) {
+      iOS = true;
+    }
+    if (iOS === true) {
+      $('#mic').remove();
+    }
+
 
     $(document).on('focus', '.input', function(){
       $('.send').show();
       $('.mic').hide();
     });
 
+    
+  //   $(document).mouseup(function(e){
+  //     if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0) {
+  //         $('.mic').show();
+  //         $('.send').hide();
+  //     }
+  // });
+
     $(document).mouseup(function(e){
-      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0) {
+      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0 && iOS === false) {
+          // $('.input').focus();
           $('.mic').show();
-      $('.send').hide();
+          $('.send').hide();
       }
   });
 

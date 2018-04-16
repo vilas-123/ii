@@ -803,7 +803,7 @@ socket.on('tata_not_found_to_ui', function(data) { //connected event
 
 
 socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
-     console.log("ui-----------heatmap", tata_heatmap);
+     // console.log("ui-----------heatmap", tata_heatmap);
     if (checkObject(tata_heatmap)) {
       var company_to_show = getCurrentCompany()
       var company_knock = tata_heatmap.company_id;
@@ -811,7 +811,7 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
       // console.log("heatMap_company_knock:", company_knock , "company_to_show:",company_to_show);
 
       if (!company_to_show || company_to_show == company_knock){
-       console.log("*************-------IN HEAT MAP-------**********************");
+       // console.log("*************-------IN HEAT MAP-------**********************");
 
         if(tata_heatmap.data && tata_heatmap.data.current_intent){
           current_intent(tata_heatmap, '#currentaIntent');
@@ -1194,11 +1194,18 @@ socket.on("tata_ict_to_ui", function(ict_data){
         $('.heat_byChannel .container_loader').hide();
        $('#heat_byChannel').html('<div class="dataNotFound">No data Found</div>');
         enableTabs('ict','sec5', false);
-        tabFeedbackBtn("ict", false)
+        tabFeedbackBtn("ict", false);
+        $('.heat_byFunction .container_loader').hide();
+        $('#heat_byFunction').html('<div class="dataNotFound">No data Found</div>');
+        $('.heat_byChannel .container_loader').hide();
+       $('#heat_byChannel').html('<div class="dataNotFound">No data Found</div>');
+
     }
 });
 
 function setICT(ict_data) {
+
+
   if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
   {
       createICTchart('byFunction', ict_data.ict_data.byFunction, '');

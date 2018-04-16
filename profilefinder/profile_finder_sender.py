@@ -18,8 +18,6 @@ from people.mongodb_query import DBQuery
 from ppt.profile_ppt import PersonProfile
 from ppt.tcsppt import GenPPT
 import time
-from people.ask_search_person import GetAskData
-from people.hobbies_exraction.getHobbies import HobbiesExtraction
 import socket
 
 class ProfileFinderSender(object):
@@ -36,8 +34,6 @@ class ProfileFinderSender(object):
         self.threshold = -5
         self.mongo_obj = DBQuery()
         self.proxy_dict = GetProxyClass().getProxy()
-        self.ask_search_obj = GetAskData()
-        self.hobbies_obj = HobbiesExtraction()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -232,14 +228,7 @@ class ProfileFinderSender(object):
                 if bloomberg_data and not linkdin_data : data_to_send = bloomberg_data
                 if linkdin_data and not bloomberg_data : data_to_send = linkdin_data               
                 if ask_data and data_to_send:
-                    person_sents = self.ask_search_obj.extract_personal_sents(name, ask_data["news_blog"])
-                    data_to_send = self.ask_search_obj.extractAwards(person_sents, data_to_send)
-                    data_to_send["info"]["hobbies"] = self.hobbies_obj.getHobbies(person_sents)
-                    data_to_send["info"]["ask_search_data"] = deepcopy(ask_data)
-   
-                    if "wikipedia" in ask_data and ask_data["wikipedia"]:
-                        wikidata = self.ask_search_obj.getWikiData(ask_data["wikipedia"])
-                        if wikidata : data_to_send["info"]["wikidata"] = deepcopy(wikidata)
+                    data_to_send = self.mergeOldData(data_to_send, ask_data)
                       
                 if old_data and data_to_send.get('info',{}):
                     if data_to_send['info']['news'] and old_data['info']['news'] : old_data['info']['news'] = []

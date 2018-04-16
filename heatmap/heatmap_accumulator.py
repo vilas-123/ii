@@ -27,7 +27,7 @@ class Accumulator(object):
         instant["endmost"] = False
         comp_name = instant["company_data"][0]["company_name"]
         dependent_sources = instant.get("dependent_sources",[])
-        print "-----CALL RECEIVED FOR -------",crawler_name
+        print "-----CALL RECEIVED FOR -------",unique_id," :: ",crawler_name
         self.all_calls_data.setdefault(unique_id, self.getRedisData(unique_id))["data"].update({crawler_name:crawler_data})
         instant[unique_id] = self.all_calls_data[unique_id]
 

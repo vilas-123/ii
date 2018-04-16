@@ -227,102 +227,115 @@ class profileCrawlerLinkedin(object):
     
     def crawlLinkedIn(self,gjob,gdata):
         data_dict = json.loads(gdata.data)
-        # import pdb;pdb.set_trace()
         data_dict.update({"crawler_type":'profile',"crawler_name":'profile_finder_LinkedIn',"fresh_data":False,"data":{}})
         name = data_dict["name"]
         company = data_dict["company"]
         default_output = data_dict["default_output"]
+        twitter_flag = ''
         comp_strip_name = data_dict["comp_strip_name"]
-        linkedin_data={}
-        data_to_send = {}
+        twitter_flag = data_dict.get('twitter_flag',False)
+        data_to_send = {'info' :default_output,'twitter_flag': twitter_flag}
+        linkedin_data = {}
         company_id = data_dict.get("company_id", "")
         try:
-            if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
-                print "linked handle present in request data, hitting LinkedIn ..."
-                data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, data_dict, default_output)
-            elif name:
-                print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
-                self.profile_counter += 1
-                linkedin_data = self.getlinkedin_obj.searchPerson(name, self.session, self.csrf_token, self.user_agent, self.go_on_linkedin, company, comp_strip_name)
-                print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
-                if "linkedin" in linkedin_data:
-                    link = linkedin_data["linkedin"]
-                if "twitter" in linkedin_data:
-                    twitter_link = linkedin_data["twitter"]
-                # print "link:",link
-                if link.strip():
-                    data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, {
-                        "name" : name,
-                        "company" : company,
-                        "linkedIn_handle" : link
-                        }, default_output)
-                #--------added becoz linkedin handle recevied from discover is sometimes wrong start---
-                if not data_to_send and "source" in linkedin_data and linkedin_data["source"] != "linkedin":
-                    print "searching again on linkedIn for linkedin Handle ..."
+            if twitter_flag:
+                #   import pdb;pdb.set_trace()
+               if data_dict["old_data"]["info"]["contact"] and "twitter_id" in data_dict["old_data"]["info"]["contact"] and data_dict["old_data"]["info"]["contact"] ["twitter_id"]:
+                   print "Found twitter_link from Mongo"
+                   twitter_link =  data_dict["old_data"]["info"]["contact"]["twitter_id"][0]
+                   data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
+               
+               if "news" not in data_dict["old_data"]["info"] or ("news" in data_dict["old_data"]["info"] and not data_dict["old_data"]["info"]["news"]):
+                   data_to_send['info'].update({'news':self.news_obj.main(company, name)})
+                   data_to_send["news_crawled_timestamp"] = int(time.time())
+                   
+               data_dict["data"] = data_to_send
+               print "Twitter data to accumalator"
+               self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict) , background= True)
+   
+   
+            else:
+                if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
+                    print "linked handle present in request data, hitting LinkedIn ..."
+                    data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, data_dict, default_output)
+                elif name:
+                    print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
                     self.profile_counter += 1
-                    default_search = {
-                        "name": name.title(),
-                        "company": company.title(),
-                        "twitter": "",
-                        "linkedin": "",
-                        "source": ""
-                    }
-                    linkedin_data = self.getlinkedin_obj.linkedinSearch(default_search, name, company, self.session, self.csrf_token, self.user_agent)
+                    linkedin_data = self.getlinkedin_obj.searchPerson(name, self.session, self.csrf_token, self.user_agent, self.go_on_linkedin, company, comp_strip_name)
+                    print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
                     if "linkedin" in linkedin_data:
                         link = linkedin_data["linkedin"]
+                    if "twitter" in linkedin_data:
+                        twitter_link = linkedin_data["twitter"]
+                    # print "link:",link
                     if link.strip():
                         data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, {
                             "name" : name,
                             "company" : company,
                             "linkedIn_handle" : link
                             }, default_output)
-                #--------added becoz linkedin handle recevied from discover is sometimes wrong end---
-            # import pdb;pdb.set_trace()
-            if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"]:
-                    data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
-                    news_crawled_timestamp = data_to_send.get("news_crawled_timestamp",0)
-                    timestamp_diff = int(time.time()) - news_crawled_timestamp
-                    print "Crawled Time difference (in seconds) for News, Tweets: ", timestamp_diff
-                    if timestamp_diff > self.twitter_threshold:
-                        #--------------add tweets start----------------
-                        if data_to_send["info"]["contact"] and "twitter_id" in data_to_send["info"]["contact"] and data_to_send["info"]["contact"]["twitter_id"]:
-                            print "Found twitter_link from linkedin.py"
-                            twitter_link = data_to_send["info"]["contact"]["twitter_id"][0]
-                            data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
+                    #--------added becoz linkedin handle recevied from discover is sometimes wrong start---
+                    if not data_to_send and "source" in linkedin_data and linkedin_data["source"] != "linkedin":
+                        print "searching again on linkedIn for linkedin Handle ..."
+                        self.profile_counter += 1
+                        default_search = {
+                            "name": name.title(),
+                            "company": company.title(),
+                            "twitter": "",
+                            "linkedin": "",
+                            "source": ""
+                        }
+                        linkedin_data = self.getlinkedin_obj.linkedinSearch(default_search, name, company, self.session, self.csrf_token, self.user_agent)
+                        if "linkedin" in linkedin_data:
+                            link = linkedin_data["linkedin"]
+                        if link.strip():
+                            data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, {
+                                "name" : name,
+                                "company" : company,
+                                "linkedIn_handle" : link
+                                }, default_output)
+                    #--------added becoz linkedin handle recevied from discover is sometimes wrong end---
+                    if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"]:
+                        data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
+                    # news_crawled_timestamp = data_to_send.get("news_crawled_timestamp",0)
+                    # timestamp_diff = int(time.time()) - news_crawled_timestamp
+                    # print "Crawled Time difference (in seconds) for News, Tweets: ", timestamp_diff
+                    # if timestamp_diff > self.twitter_threshold:
 
-                        if not data_to_send["info"]['twitter_details']:
-                            # twitter_link = "billgates"
-                            if twitter_link:
-                                print "Found twitter_link from get_linkedin.py"
-                                data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
-                                data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
-                            else:
-                                twitter_link = self.obj_twitter_search.search_person(name, company)
-                                if twitter_link:
-                                    print "Found twitter_link from get_twitter.py"
-                                    data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
-                                    data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
-                                else:
-                                    twitter_link = data_to_send["info"].get("wikidata",{}).get("infobox",{}).get("twitter_username","")
-                                    if twitter_link:
-                                        print "Found twitter_link from wikipedia"
-                                        data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
-                                        data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
+                        # if not data_to_send["info"]['twitter_details']:
+                        #     # twitter_link = "billgates"
+                        #     if twitter_link:
+                        #         print "Found twitter_link from get_linkedin.py"
+                        #         data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
+                        #         data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
 
-                        print "twitter_link----------",twitter_link
-                        if "news" not in data_to_send["info"] or ("news" in data_to_send["info"] and not data_to_send["info"]["news"]):
-                            data_to_send["info"]["news"] = self.news_obj.main(company, name)
-                        data_to_send["news_crawled_timestamp"] = int(time.time())
+                twitter_link = self.obj_twitter_search.search_person(name, company)
+                if twitter_link:
+                    print "Found twitter_link from get_twitter.py"
+                    data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
+                    data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
+                    
+                else:
+                    twitter_link = data_to_send["info"].get("wikidata",{}).get("infobox",{}).get("twitter_username","")
+                    if twitter_link:
+                        print "Found twitter_link from wikipedia"
+                        data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
+                        data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
+
+                print "twitter_link----------",twitter_link
+                if "news" not in data_to_send["info"] or ("news" in data_to_send["info"] and not data_to_send["info"]["news"]):
+                    data_to_send['info'].update({'news':self.news_obj.main(company, name)})
+                    data_to_send["news_crawled_timestamp"] = int(time.time())
                         
-            data_dict["data"] = data_to_send
-            data_dict["fresh_data"] = True
-            del data_dict["default_output"]
-          
-            print "call to accumulator"        
-            self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict) , background= True)
+                data_dict["data"] = data_to_send
+                data_dict["fresh_data"] = True
+                del data_dict["default_output"]
+                    
+                print "call to accumulator"        
+                self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict) , background= True)
         except Exception as e:
-            print "Error in crawlLinkedin() function: ", traceback.format_exec()
-        return json.dumps(data_dict)
+                print "Error in crawlLinkedin() function: ", traceback.format_exec()
+        return ""
             
         
     

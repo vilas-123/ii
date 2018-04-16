@@ -36,15 +36,16 @@ class HeatmapSfdcCrawler():
         print "call received.."
         try:
             data_dict = json.loads(gdata.data)
+            print "user_id : ",  data_dict.get("user_id", "no")
             user_id = data_dict.get('user_id', 1)
             company_data = data_dict.get('company_data',[])
-            # import pdb; pdb.set_trace()
             data_dict.update({"sfdc_flag":False})
             if company_data:
                 company_data = company_data[0]
             site_link = company_data.get('site_link',{})
             sfdc = site_link.get('sfdc',{})
             sfdc_name = sfdc.get('sfdc_name','')
+            print sfdc_name
             quest_name = sfdc.get("quest_sfdc_names","")
             account_name = sfdc.get("account_name", "")
             customer_name = sfdc.get("customer_names","")
@@ -64,8 +65,9 @@ class HeatmapSfdcCrawler():
             data_dict.update({"data":[sfdc_deals_data],"crawler_type" : "heatmap","crawler_name" : "heatmap_sfdc"})
             if not data_dict["data"] or not data_dict["data"][0].get("Contacts",{}):
                 data_dict["dependent_sources"] = ["key_people"]
-                if channel in ["SFB","sfb_online"]:
-                    self.callDepedentWorker("people",data_dict)
+            if channel in ["SFB","sfb_online"]:
+                data_dict["dependent_sources"] = ["key_people"]
+                self.callDepedentWorker("people",data_dict)
             self.gm_client.submit_job("tata_heatmap_accumulator", json.dumps(data_dict), background= True)
             print "SFDC Data sent to accumulator.............!!!"
         except Exception as e:
@@ -77,17 +79,18 @@ class HeatmapSfdcCrawler():
         sql_list = []
         try:
             if user_id:
-                fetch_query = "select emailId, id from userDb where id in (select id from queryDb where userId = "+str(user_id)+") and emailId IS NOT NULL ORDER by id"
+                fetch_query = "select emailId from userDb where id= "+str(user_id)
                 self.cursor.execute(fetch_query)
                 sql_results = self.cursor.fetchall()
                 self.db.commit()
                 if sql_results:
-                    sql_list = [each[0] for each in sql_results if each[0]]
-                if any(map(lambda x:x in sql_list, self.emails)):
+                    sql_list = [each[0].lower() for each in sql_results if each[0]]
+                if any(map(lambda x:x.lower() in sql_list, self.emails)):
                     access_flag = True
         except Exception as e:
             print "Error in checkAcces:\n", traceback.format_exc(),e
-        #if user_id == 2: access_flag = True
+        print str(user_id), access_flag
+        #if user_id in [1,2,3,4]: access_flag = True
         return access_flag
 
 
@@ -103,7 +106,6 @@ class HeatmapSfdcCrawler():
 
     def data_from_ui(self, gjob, gdata):
         try:
-            # import pdb; pdb.set_trace()
             sfdc_flag = False
             data_dict = json.loads(gdata.data)
             company_id = data_dict.get("company_id","")
@@ -116,7 +118,7 @@ class HeatmapSfdcCrawler():
             if 'sfdc_analysis' in sfdc_deals_data:
                 sfdc_flag = True
                 for each_key in sfdc_deals_data['sfdc_analysis'].keys():
-                    if each_key in [query, "id"]: continue
+                    if each_key.replace("\s+"," ") in [query, "id"]: continue
                     else:
                         sfdc_deals_data['sfdc_analysis'][each_key] = {}
                 print "data to send:: \n",sfdc_deals_data

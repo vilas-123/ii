@@ -18,7 +18,7 @@ $.ajax({
 });
 console.log("serverIp", serverPort)
 var serverUrl = "http://" + serverIp + ":" + serverPort;
-serverUrl = "https://asmiuat.com";
+//serverUrl = "https://asmiuat.com";
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: false, nlpbot: 0, bot: 0};
@@ -67,7 +67,7 @@ function CreateProfileHtml(data){
         if(data.info.existing_customer){
             createExistingCustomerHtml(data.info.existing_customer);
         }
-        if(data.info.experience){
+        if(checkObject(data.info.experience)){
             createChartData(data.info.experience);
         }
         if(data.ppt_link){

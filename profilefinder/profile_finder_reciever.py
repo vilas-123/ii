@@ -108,6 +108,7 @@ class ProfileFinder(object):
                 "patents":[]
             }
         data_dict = json.loads(job.data)
+        # import pdb;pdb.set_trace()
         data_dict["default_output"] = default_output
         company = ""
         company_id = data_dict.get("company_id", "")
@@ -123,7 +124,7 @@ class ProfileFinder(object):
         call_from_tatabot = False
 
         if "channel" in data_dict and data_dict["channel"] and data_dict["channel"] in ["SFB","sfb_online"] : call_from_tatabot = True
-
+        data_dict['call_from_tatabot'] = call_from_tatabot
         company_overview =  {}
         if "company_overview" in data_dict and data_dict["company_overview"]:
             company_overview = data_dict["company_overview"]
@@ -151,16 +152,20 @@ class ProfileFinder(object):
                     news_crawled_timestamp = data_to_send.get("news_crawled_timestamp",0)
                     news_timestamp_diff = current_timestamp - news_crawled_timestamp
                     print "Crawled Time difference (in seconds) for News, Tweets: ", news_timestamp_diff
-                                       
+                    
+                    data_dict["bypass_crawler"] = True                    
                     if news_timestamp_diff > self.twitter_threshold:
-                        if not timestamp_diff > self.profile_crawl_threshold : data_dict['twitter_flag'] = True
-                        else : data_dict['twitter_flag'] = True                        
+                        data_dict["bypass_crawler"] = False   
+                        data_dict['twitter_flag'] = True
+                    if timestamp_diff > self.profile_crawl_threshold :
+                        data_dict["bypass_crawler"] = False   
+                        data_dict['twitter_flag'] = False
+                    if  not data_dict['bypass_crawler'] :                  
                         data_dict.update({"old_data":deepcopy(data_to_send)})       
                         if call_from_tatabot : data_dict["update_profile"] = True  
                     else:
                         print "sending to sender"
-                        data_to_send["update_profile"] = False
-                        data_dict["bypass_crawler"] = True                
+                        data_to_send["update_profile"] = False               
                         data_dict.update({"unique_id" : unique_id,unique_id:{"mongo_data":data_to_send}})
                         crawling_flag = False
 
@@ -176,6 +181,9 @@ class ProfileFinder(object):
                         if time_diff < self.blank_profile_threshold:
                             print "Not crawling"
                             crawling_flag = False
+                            data_to_send["update_profile"] = False
+                            data_dict["bypass_crawler"] = True                
+                            data_dict.update({"unique_id" : unique_id,unique_id:{"mongo_data":{}}})
                     else : print "Data not found in DB"                   
 
                 if crawling_flag:
@@ -183,14 +191,15 @@ class ProfileFinder(object):
                         self.gm_client.submit_job(str(worker),json.dumps(data_dict),background = True)
                 else :
                     self.gm_client.submit_job('tata_profile_finder_sender',json.dumps(data_dict),background = True)
-                        
+                
+                return_data = {}
+                if not data_to_send and crawling_flag :return_data.update({"start_crawling": True})
+                elif data_to_send and crawling_flag :return_data.update({"update_profile": True})
+                else : return_data.update({"found_in_db_and_updated": True})
         except Exception as e:
             print "ERROR : ",traceback.format_exc()    
         print ">>>>>>>>",name,company
-        # print data_to_send
-        # import pdb;pdb.set_trace()
-        # return json.dumps(data_dict)
-        return json.dumps({})
+        return json.dumps(return_data)
                 
                             
 if __name__ == '__main__':

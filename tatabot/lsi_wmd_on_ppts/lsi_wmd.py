@@ -379,11 +379,12 @@ class LsiWmd(Helper, Model):
                     if list(set(stm_grm)) == list(set(stm_tags)):
                         found_transaction.append(tag)
         found_transaction = set(found_transaction)
-        if found_transaction:
-            for data_flag, pptx, content_tag, link in matched_companies:
-                if set(found_transaction) & set(content_tag):
-                    final_res.append([100, "Information is available in the below ppt", pptx, link])
-                    newmatched_companies.append((data_flag, pptx, content_tag, link))
+        # if found_transaction:      removed bcz in new company set we dont have content_tag
+        for data_flag, pptx, content_tag, link in matched_companies:
+            if  (set(found_transaction) & set(content_tag)) or not content_tag:
+                final_res.append([100, "Information is available in the below ppt", pptx, link])
+                newmatched_companies.append((data_flag, pptx, content_tag, link))
+                
         return newmatched_companies
 
 
@@ -445,17 +446,17 @@ class LsiWmd(Helper, Model):
             ngrams = [g for g in ngrams if nltk.word_tokenize(g)[-1] not in self.stop_words and nltk.word_tokenize(g)[0] not in self.stop_words]
             # import pdb; pdb.set_trace()
             matched_comp_flg = 0
-            if comp_flag : matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in q_company]), enumerate(self.companies))
+            if comp_flag : matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx.lower() in q_company]), enumerate(self.companies))
             else: matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in q_company]), enumerate(self.products))
             if not matched_companies:
                 print "company not in Account"
-                if comp_flag: matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in ngrams]), enumerate(self.companies))
+                if comp_flag: matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx.lower() in ngrams]), enumerate(self.companies))
                 else: matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in ngrams]), enumerate(self.products))
                 if not matched_companies:
                     print "company not in query"
                     bigrams = self.gm.create_bigrams(query)
                     qr_bigrams = list(map(lambda x: " ".join(x).lower(), bigrams))
-                    if comp_flag: matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in qr_bigrams]), enumerate([comp_data["tokenz"] for comp_data in self.companies_list]))
+                    if comp_flag: matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx.lower() in qr_bigrams]), enumerate([comp_data["tokenz"] for comp_data in self.companies_list]))
                     else: matched_companies = filter(lambda x: any([(x[0], xx) for xx in x[1] if xx in qr_bigrams]), enumerate([comp_data["tokenz"] for comp_data in self.products_list]))
                     matched_comp_flg = 1
             if len(matched_companies) > 3:
@@ -605,7 +606,7 @@ class LsiWmd(Helper, Model):
             traceback.format_exc()
 
         print "==================================================================================="
-        print data["response_text"]
+        print "DATA EXISTS : ", "True" if data["response_text"] else "False"
         print "==================================================================================="
 
         if channel in ["product"]:

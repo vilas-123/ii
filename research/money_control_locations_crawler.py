@@ -1,4 +1,5 @@
 from bs4 import BeautifulSoup, NavigableString, Tag
+from common.get_proxy import GetProxyClass
 from socketIO_client import SocketIO
 from pymongo import MongoClient
 import traceback
@@ -30,6 +31,7 @@ class MoneyControlLocationsCrawler(object):
         else:
             self.mongo_data_yahoo_obj = MongoClient()
         self.db = "tata_company_data"
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def validateLocationTable(self, table_list):
         try:
@@ -46,7 +48,7 @@ class MoneyControlLocationsCrawler(object):
         data_to_send = {"plant_locations_list" : []}
         try:
             table_data = []
-            request_obj = requests.get(link)
+            request_obj = requests.get(link,proxies=self.proxy_dict, timeout= 7)
             html_page = request_obj.text
             location_soup = BeautifulSoup(html_page,"lxml")
             box_bg_list = location_soup.find("div",{ "class" : "boxBg" })

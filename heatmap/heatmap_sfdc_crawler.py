@@ -45,6 +45,7 @@ class HeatmapSfdcCrawler():
             site_link = company_data.get('site_link',{})
             sfdc = site_link.get('sfdc',{})
             sfdc_name = sfdc.get('sfdc_name','')
+            print sfdc_name
             quest_name = sfdc.get("quest_sfdc_names","")
             account_name = sfdc.get("account_name", "")
             customer_name = sfdc.get("customer_names","")
@@ -64,8 +65,9 @@ class HeatmapSfdcCrawler():
             data_dict.update({"data":[sfdc_deals_data],"crawler_type" : "heatmap","crawler_name" : "heatmap_sfdc"})
             if not data_dict["data"] or not data_dict["data"][0].get("Contacts",{}):
                 data_dict["dependent_sources"] = ["key_people"]
-                if channel in ["SFB","sfb_online"]:
-                    self.callDepedentWorker("people",data_dict)
+            if channel in ["SFB","sfb_online"]:
+                data_dict["dependent_sources"] = ["key_people"]
+                self.callDepedentWorker("people",data_dict)
             self.gm_client.submit_job("tata_heatmap_accumulator", json.dumps(data_dict), background= True)
             print "SFDC Data sent to accumulator.............!!!"
         except Exception as e:
@@ -82,8 +84,8 @@ class HeatmapSfdcCrawler():
                 sql_results = self.cursor.fetchall()
                 self.db.commit()
                 if sql_results:
-                    sql_list = [each[0] for each in sql_results if each[0]]
-                if any(map(lambda x:x in sql_list, self.emails)):
+                    sql_list = [each[0].lower() for each in sql_results if each[0]]
+                if any(map(lambda x:x.lower() in sql_list, self.emails)):
                     access_flag = True
         except Exception as e:
             print "Error in checkAcces:\n", traceback.format_exc(),e

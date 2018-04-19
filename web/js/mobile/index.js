@@ -863,7 +863,7 @@ function sendMessage(text) {
       $input.val('');
 
       $input.val($input.val().replace(/^\s*(\n)\s*$/, ''));
-      //$input.focus();
+      // $input.focus();
       $("input.company_list").attr("disabled", true);
       //$("#msgbox").append(typingHtml);
     }
@@ -1190,7 +1190,7 @@ $(window).on('click', function(){
             socket.emit('message_bot', dataTosSend);
             //messenger.send(text);
             $input.val('');
-            $input.focus();
+            // $input.focus();
             $("input.company_list").attr("disabled", true);
             //$("#msgbox").append(typingHtml);
           }
@@ -1276,19 +1276,10 @@ $(window).on('click', function(){
 
     }
 
-
- //  setTimeout(function () {
- //   ////messenger.recieve('Lorem Ipsum is simply dummy text of the printing and typesetting industry.');
- //   messenger.recieve(`Profile details :  ([(br)])Position: Senior Vice President/CIO at Oracle<br>Name: Mark Sunday<br>Executive Summary: Mark Sunday is chief information officer and senior vice president at Oracle. He is responsible for providing the global communications, computing, and security infrastructure that enables Oracle's internal business operations; as well as a variety of hosting and education services for Oracle customers.and education services for Oracle customers.and education services for Oracle customers.and education services for Oracle customers.<br>kjbhjkb kjbhjkhbkjgkjh kjkjhkjh kjh kjhjkh jkhkj hkjh kjhkjh kj hjkh jkh kjhjk hjk`);
- // }, 2000);
-
-  //setTimeout(function () {
-  //  messenger.recieve('Or maybe just give it a like!');
-  //}, 7500);
-
-  $input.focus();
+  
 
   $send.on('click', function (e) {
+    $input.focus();
     sendMessage();
   });
 
@@ -1307,6 +1298,7 @@ $(window).on('click', function(){
     if (key === 13) {
       // enter key
       e.preventDefault();
+      $input.focus();
       sendMessage();
     }
   });

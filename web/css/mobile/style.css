@@ -1363,7 +1363,7 @@ a.tataCommunicationLogo {
     display: block;
     width: 30px;
     text-align: center;
-    display: none;}
+    display: block;}
 .bottom .send img {margin-top: 2px;}
 .bottom .mic {
   position: absolute;
@@ -1374,6 +1374,7 @@ a.tataCommunicationLogo {
   z-index: 999;
   width: 30px;
   height: 30px;
+  display: none;
 }
 .modal-content .form-group {margin-bottom: 0px;}
 .right_sec {
@@ -1489,9 +1490,10 @@ background-repeat: no-repeat!important;}
 .bubble {width: 2px;
     left: -20px;
     height: 2px;
-    background-color: #FEFEFE;
-    border-radius: 50px;
+    background-color: #FEFEFE;    
     -webkit-border-radius: 50px;
+    -moz-border-radius: 50px;
+    border-radius: 50px;
     margin-bottom: 10px;
     position: absolute;
   -webkit-backface-visibility: hidden;}

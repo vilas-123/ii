@@ -238,17 +238,28 @@ $(document).ready(function() {
     var Height =  (WindowHeight - chatHeader);
     var inputBox = $('.input');
     var sendBtnBox = $('.send');
+    
 
+    if (navigator.userAgent.match(/(iPod|iPhone|iPad)/)) {
+      console.log("IOS:True");
+      $('#mic').remove();
+    }
+
+    $('.input').focus();
+    $('.send').show();
+    $('.mic').hide();
 
     $(document).on('focus', '.input', function(){
       $('.send').show();
       $('.mic').hide();
     });
 
+    
     $(document).mouseup(function(e){
-      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0) {
+      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0 && !navigator.userAgent.match(/(iPod|iPhone|iPad)/)) {
+          // $('.input').focus();
           $('.mic').show();
-      $('.send').hide();
+          $('.send').hide();
       }
   });
 

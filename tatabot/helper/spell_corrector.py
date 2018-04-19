@@ -54,13 +54,16 @@ class SpellCorrector():
     #     return suggested_word
 
     def swapper(self,misspelled,person_name,company_name):
+        misspelled_dict = {k.strip().lower():k for k in misspelled}
         company_name = str(company_name).translate(None, string.punctuation).lower().strip()
         comp_name_token = word_tokenize(company_name)
         person_name = str(person_name).translate(None, string.punctuation).lower().strip()
         person_name_token = word_tokenize(person_name)
         swap_misspelled = set(sum([comp_name_token,person_name_token],[]))
-        misspelled = (list(set(misspelled).difference(swap_misspelled)))
-        return misspelled
+        #misspelled = (list(set(misspelled).difference(swap_misspelled)))
+        for word in swap_misspelled:
+            if word in misspelled_dict: del misspelled_dict[word]
+        return misspelled_dict.values()
 
 
     def master(self,query,company_name,person_name):

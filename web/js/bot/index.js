@@ -838,6 +838,10 @@ var BuildHTML = function () {
 var count_f = 0;
 $(document).ready(function () {
 
+
+  
+
+
      $('.download_current_Pdf').on('click', function(e){
            e.stopPropagation();
            e.preventDefault();
@@ -1351,7 +1355,7 @@ $(document).ready(function () {
   //  messenger.recieve('Or maybe just give it a like!');
   //}, 7500);
 
-  $input.focus();
+  // $input.focus();
 
   $send.on('click', function (e) {
     sendMessage();

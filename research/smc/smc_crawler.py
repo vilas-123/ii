@@ -47,7 +47,7 @@ class SMCCrawler(object):
                         'cache-control': "no-cache",
                         'postman-token': "da29b90b-9e1d-3dda-c68b-7f6085f91c0d"
                         }
-            response = requests.request("POST", url, data=json.dumps(payload), headers=headers,proxies=self.proxy_dict, timeout= 7)
+            response = requests.request("POST", url, data=json.dumps(payload), headers=headers,proxies=self.proxy_dict, timeout= 20)
             if response.status_code == 200:
                 data_to_send = json.loads(response.text)
         except Exception as e:
@@ -61,7 +61,7 @@ class SMCCrawler(object):
             company_name = company_name.strip()
             company_name = company_name.replace(" ", "%20")
             url = "http://www.smctradeonline.com/Company-Information/BindCode.aspx?searchtxt={}&PageType=EQUITY".format(company_name)
-            response = requests.get(url,proxies=self.proxy_dict, timeout= 7)
+            response = requests.get(url,proxies=self.proxy_dict, timeout= 20)
             if response.status_code == 200:
                 response_url = response.url
                 match = re.findall(r"co_code=(\d+)", response_url)

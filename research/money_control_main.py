@@ -50,7 +50,7 @@ class MoneyControlCrawler(object):
             # import pdb; pdb.set_trace()
             for each in company_names:
                 link = "http://www.moneycontrol.com/mccode/common/autosuggesion.php?query={}&type=1&format=json&callback=suggest1".format(each)
-                link_response = requests.get(link,proxies=self.proxy_dict, timeout= 7)
+                link_response = requests.get(link,proxies=self.proxy_dict, timeout= 20)
                 if link_response.status_code:
                     link_content = link_response.content
                     match = re.search( r"^suggest1\((.*)\]\)", link_content)
@@ -81,7 +81,7 @@ class MoneyControlCrawler(object):
         data_to_send = {}
         try:
             all_a_tags = []
-            link_response = requests.get(link,proxies=self.proxy_dict, timeout= 7)
+            link_response = requests.get(link,proxies=self.proxy_dict, timeout= 20)
             if link_response.status_code == 200:
                 link_content = link_response.content
                 soup = BeautifulSoup(link_content, "lxml")

@@ -40,7 +40,7 @@ class MoneyControlProductsCrawler(object):
             all_tables = []
             columns = []
             row_values = []
-            products_response = requests.get(link,proxies=self.proxy_dict, timeout= 7)
+            products_response = requests.get(link,proxies=self.proxy_dict, timeout= 20)
             if products_response.status_code == 200:
                 soup = BeautifulSoup(products_response.text, "lxml")
                 all_tables = soup.find_all("table", {"class" : "table4"})

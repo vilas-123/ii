@@ -75,7 +75,7 @@ class UrlValidator(object):
                 else:
                     url = "http://www.ask.com/web?q=" + company +" "+ word
 
-                response_from_ask = requests.get(url, proxies = self.proxy_dict, timeout = 10)
+                response_from_ask = requests.get(url, proxies = self.proxy_dict, timeout = 20)
                 soup = BeautifulSoup(response_from_ask.content, 'lxml')
                 main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
                 req_div = main_div.find_all('div', {'class' : 'PartialSearchResults-item'})

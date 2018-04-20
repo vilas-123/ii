@@ -48,7 +48,7 @@ class MoneyControlLocationsCrawler(object):
         data_to_send = {"plant_locations_list" : []}
         try:
             table_data = []
-            request_obj = requests.get(link,proxies=self.proxy_dict, timeout= 7)
+            request_obj = requests.get(link,proxies=self.proxy_dict, timeout= 20)
             html_page = request_obj.text
             location_soup = BeautifulSoup(html_page,"lxml")
             box_bg_list = location_soup.find("div",{ "class" : "boxBg" })

@@ -36,7 +36,7 @@ class MoneyControlNewsCrawler(object):
             current_year = datetime.datetime.now().year
             news_list = []
             all_divs = []
-            news_response = requests.get(link,proxies=self.proxy_dict, timeout= 7)
+            news_response = requests.get(link,proxies=self.proxy_dict, timeout= 20)
             if news_response.status_code == 200:
                 soup = BeautifulSoup(news_response.content, "lxml")
                 all_divs = soup.find_all("div", {"class" : "MT15 PT10 PB10"})

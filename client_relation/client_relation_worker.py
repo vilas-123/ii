@@ -53,33 +53,33 @@ class ClientRelation(object):
 
         return companies_dict
 
-    def checkAcces(self, user_id):
-        access_flag = False
-        sql_list = []
-        try:
-            if user_id:
-                fetch_query = "select emailId from userDb where id= "+str(user_id)
-                self.cursor.execute(fetch_query)
-                sql_results = self.cursor.fetchall()
-                self.db.commit()
-                if sql_results:
-                    sql_list = [each[0].lower() for each in sql_results if each[0]]
-                if any(map(lambda x:x.lower() in sql_list, self.emails)):
-                    access_flag = True
-        except Exception as e:
-            print "Error in checkAcces:\n", traceback.format_exc(),e
-        print str(user_id), access_flag
-        #if user_id in [1,2,3,4]: access_flag = True
-        return access_flag
-
-    def findLatest(self, sfdc_list):
-        sfdc_data_dict = {}
-        if sfdc_list:
-            sfdc_data_dict = sfdc_list[0]
-        for each in sfdc_list:
-            if each['LastActivityDate'] > sfdc_data_dict['LastActivityDate']:
-                sfdc_data_dict = each
-        return sfdc_data_dict
+    # def checkAcces(self, user_id):
+    #     access_flag = False
+    #     sql_list = []
+    #     try:
+    #         if user_id:
+    #             fetch_query = "select emailId from userDb where id= "+str(user_id)
+    #             self.cursor.execute(fetch_query)
+    #             sql_results = self.cursor.fetchall()
+    #             self.db.commit()
+    #             if sql_results:
+    #                 sql_list = [each[0].lower() for each in sql_results if each[0]]
+    #             if any(map(lambda x:x.lower() in sql_list, self.emails)):
+    #                 access_flag = True
+    #     except Exception as e:
+    #         print "Error in checkAcces:\n", traceback.format_exc(),e
+    #     print str(user_id), access_flag
+    #     #if user_id in [1,2,3,4]: access_flag = True
+    #     return access_flag
+    #
+    # def findLatest(self, sfdc_list):
+    #     sfdc_data_dict = {}
+    #     if sfdc_list:
+    #         sfdc_data_dict = sfdc_list[0]
+    #     for each in sfdc_list:
+    #         if each['LastActivityDate'] > sfdc_data_dict['LastActivityDate']:
+    #             sfdc_data_dict = each
+    #     return sfdc_data_dict
 
 
     def getClientRelationData(self, gjob, gdata):
@@ -125,21 +125,21 @@ class ClientRelation(object):
                             company_account[key] = str(company_account[key]) + " USD"
                         client_relation_dict[key] = company_account[key]
                         # data_changed = [True]
-            if not client_relation_dict:
-                excel_data = self.heatmap_mongo.companyExcelDataByKey(customer_names = customer_name.title())
-                if excel_data:
-                    excel_data = excel_data[0]
-                    revenue_dist = excel_data.get("revenue_dist",{})
-                    for key, val in revenue_dist.items():
-                        revenue_dist[key] = round(float(val), 7)                   # need to look
-
-                access_flag = self.checkAcces(user_id)
-                if access_flag or channel in ["SFB", "sfb_online"]:
-                    sfdc_data= self.heatmap_mongo.companySfdcAccountDataByKey([sfdc_name ,quest_name, account_name, customer_name])
-                    sfdc_data = self.findLatest(sfdc_data)
-                    if sfdc_data:
-                        client_relation_dict = self.heatmap_mongo.companySfdcDealsDataByKey(sfdc_data["Id"])
-                        client_relation_dict["revenue_dist"] = revenue_dist
+            # if not client_relation_dict:
+            #     excel_data = self.heatmap_mongo.companyExcelDataByKey(customer_names = customer_name.title())
+            #     if excel_data:
+            #         excel_data = excel_data[0]
+            #         revenue_dist = excel_data.get("revenue_dist",{})
+            #         for key, val in revenue_dist.items():
+            #             revenue_dist[key] = round(float(val), 7)                   # need to look
+            #
+            #     access_flag = self.checkAcces(user_id)
+            #     if access_flag or channel in ["SFB", "sfb_online"]:
+            #         sfdc_data= self.heatmap_mongo.companySfdcAccountDataByKey([sfdc_name ,quest_name, account_name, customer_name])
+            #         sfdc_data = self.findLatest(sfdc_data)
+            #         if sfdc_data:
+            #             client_relation_dict = self.heatmap_mongo.companySfdcDealsDataByKey(sfdc_data["Id"])
+            #             client_relation_dict["revenue_dist"] = revenue_dist
 
             if any(data_changed) : update_flag  = True
             if not ppt_found_flag or any(data_changed):

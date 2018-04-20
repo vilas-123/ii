@@ -197,12 +197,14 @@ class HeatmapMongo(object):
 
                             for each_list in sfdc_analysis[each_key][sub_cat][year]['products']:
                                 total_count = total_count + each_list['prod_count']
-                                product_number = product_number + 1 if each_list['product_mrc'] else product_number+ 0
+                                product_number = product_number + 1 #if each_list['product_mrc'] else product_number+ 0
                                 total_mrc = total_mrc +  each_list['product_mrc']
                                 total_mrc = round(float(total_mrc), 5)
                             sfdc_analysis[each_key][sub_cat][year]['sfdc_snapshot'] = [total_count,product_number,total_mrc]
                             snap_total_count = snap_total_count + total_count
                             snap_total_mrc = snap_total_mrc + total_mrc
+                            snap_total_mrc = round(float(snap_total_mrc), 5)
+
                         sfdc_snapshot.append([each_key, snap_total_count, snap_product_number, snap_total_mrc])
 
             for  each_key in sfdc_analysis.keys():

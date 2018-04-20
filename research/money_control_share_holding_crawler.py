@@ -83,7 +83,7 @@ class MoneyControlShareHoldingsCrawler(object):
             # link = "http://www.moneycontrol.com/company-facts/tatasteel/shareholding-pattern/TIS"
             headers = []
             vals = {}
-            response = requests.get(link,proxies=self.proxy_dict, timeout= 7)
+            response = requests.get(link,proxies=self.proxy_dict, timeout= 20)
             if response.status_code == 200:
                 soup = BeautifulSoup(response.content, "lxml")
                 table_div1 = soup.find_all("div", {"class" : "bgrgt01 MT10"})

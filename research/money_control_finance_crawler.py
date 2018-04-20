@@ -59,7 +59,7 @@ class MoneyControlFinanceCrawler(object):
             'accept-encoding': "gzip, deflate, sdch",
             'connection': "keep-alive",
         }
-        response = requests.request("GET", finance_link, headers=headers,proxies=self.proxy_dict, timeout= 7)
+        response = requests.request("GET", finance_link, headers=headers,proxies=self.proxy_dict, timeout= 20)
         html_text = response.text
         return html_text
 

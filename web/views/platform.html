@@ -38,10 +38,6 @@
 <link rel="stylesheet" type="text/css" href="css/responsive.css">
 <link href="css/gfont.css" rel="stylesheet">
 
-
-
-
-
 </head>
 
 <body>
@@ -854,7 +850,8 @@
 
 
 					<div role="tabpanel" class="tab-pane" id="sec9">
-						<div class="class_sec9"></div>
+						<div class="class_sec9"></div>                      
+
 						<div class="tab-title">
 							<h4>Client Relations</h4>
 							<a id="client_relations_tab" style="float:right;"></a>
@@ -871,6 +868,114 @@
 							<table class="table table-bordered table-hover" id="client_table">
 							</table>
 						</div> <!--/table-responsive-->
+
+            <div style="width: 100%;">
+            <div class="client_sfdc" style="display: none; ">
+              
+              <div class="client_sfdc_content" style="display: none; clear:both; width: 100%; justify-content: space-between;">
+
+            <div style="width: 50%;  margin-right: 10px;">
+              <div class="heatMapBox heatMapBox_last revenueBox" style="height: 252px; width:100%; float: left;">
+                    <div class="container_loader"></div>
+                    <div class="title_heatMapBox">
+                    <div style="float:left;">Revenue Analysis <br/><span style="font-size: 12px; float: left;">(in US$M)</span></div>
+
+                    <div style="float:right;"><span class="totalRevenue">Revenue Analysis</span> <br/>
+                      <span style="font-size: 12px; float: right;">(Total revenue)</span>
+                    </div>
+
+                    
+                    <div class="clear"></div>
+                    </div>
+                    
+                    <div class="revenue_list heatMap_scroll" style="overflow: auto; height:155px;">
+                      
+
+
+                    </div>
+            </div>
+
+            <div class="heatMapBox heatMapBox_last SFDC_Snapshot" style="background: #F7FAFF; clear:both;">
+                  <div class="container_loader"></div>
+                    <div class="title_heatMapBox">SFDC Snapshot</div>
+                    <table class="table SFDC_table_headings" style="margin-bottom:0px;">
+                      <tbody>
+                      <tr>
+                        <th style="color:#0175E2; text-align: center;"></th>
+                        <th style="color:#0175E2; text-align: center; width:80px;">Total Opportunities</th>
+                        <th style="color:#0175E2; text-align: center; width:80px;">Unique Products</th>
+                        <th style="color:#0175E2; text-align: center; width:80px;">Total<br/> MRC</th>
+                      </tr>
+                    </tbody>
+                    </table>
+
+                    <div class="table-responsive heatMap_scroll" style="height:151px;">
+                    <table class="table SFDC_table">
+                    
+                      <tbody class="SFDC_table" style="border:0px;">
+                        
+                      </tbody>
+                    </table>
+                    </div>
+                  </div>
+
+            </div>
+
+              <div class="middle-col" style="display:block!important; width: 49%; margin-right: 0px;">                                
+
+                  <div class="heatMapBox heatMapBox_last SFDC_Analysis" style="height:513px;">
+                  <div class="container_loader"></div>
+                  <div class="title_heatMapBox">SFDC Analysis</div>
+                  <div id="SFDC_analysis">
+                    <div class="filter_container">
+                      <select class="filters filter_01">
+                        
+                      </select>
+                    </div>
+
+                    <div class="filter_container">
+                      <select class="filters filter_02">
+                      
+                    </select>
+                    </div>
+
+                    <div class="filter_container" style="margin-right:0px;">
+                      <select class="filters filter_year">
+                      
+                    </select>
+                    </div>
+
+                    <div style="width: 100%; padding: 20px 0; border-bottom:1px solid #ccc; clear: both; margin-bottom: 20px;">
+                      <span style="color: #0074E5; margin-right:10px;"> No. of Unique products </span>
+                      <span style="color:#000; font-weight: 400; font-size: 16px;" class="no_unique_products"></span>
+                    </div>
+
+                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities in the Pipeline <span style="font-size:12px;">(in US$M)</span></div>
+
+                    <div class="opportunities_div">
+                      <ul>
+                        <li><span class="opportunity_count count" id=""></span><span class="opportunity_count_title">Total Count</span></li>
+                        <li><span class="opportunity_count total_MRC" id=""></span><span class="opportunity_count_title">Total MRC</span></li>                        
+                      </ul>
+                      <br/>
+                      <div class="clear"></div>
+                      <div style="width:100%; background:#F7FAFF;padding: 5px 0px; color:#0074E5; clear:both; margin-top:5px;"><div style="float:left;/*! padding-right: 5px; */">Product</div><div style="float:right; width:20%;text-align:right;padding-left: 5px;">MRC</div><div class="clear"></div></div>
+                      <div id="" class="heatMap_scroll revenue_SFDC_analysis"  style="width: 100%; height:191px; padding-top: 10px">
+
+                      <!-- <div class="container_loader"></div> -->
+
+                      </div>
+
+                    </div>
+
+                    <div class="clear"></div>
+                    </div>
+                  </div>
+
+                </div><!-- middle col -->
+                </div>
+                </div>
+            </div><!-- client_sfdc ends -->
 					</div> <!--/tab9-->
 
 					<div role="tabpanel" class="tab-pane" id="sec10" >
@@ -1239,7 +1344,7 @@
                     <div class="table-responsive heatMap_scroll" style="height:130px;">
                     <table class="table SFDC_table">
                     
-                      <tbody id="SFDC_table" style="border:0px;">
+                      <tbody class="SFDC_table" style="border:0px;">
                         
                       </tbody>
                     </table>
@@ -1251,15 +1356,23 @@
                   <div class="title_heatMapBox">SFDC Analysis</div>
                   <div id="SFDC_analysis">
                     <div class="filter_container">
-                      <select class="filters" id="filter_01">
+                      <select class="filters filter_01">
                         <!-- <option val="">Opportunities in Pipeline</option>
                         <option val="">01</option>
                         <option val="">01</option> -->
                       </select>
                     </div>
 
+                    <div class="filter_container">
+                      <select class="filters filter_02">
+                      <!-- <option val="">New opportunities</option>
+                      <option val="">01</option>
+                      <option val="">01</option> -->
+                    </select>
+                    </div>
+
                     <div class="filter_container" style="margin-right:0px;">
-                      <select class="filters" id="filter_02">
+                      <select class="filters filter_year" >
                       <!-- <option val="">New opportunities</option>
                       <option val="">01</option>
                       <option val="">01</option> -->
@@ -1268,20 +1381,20 @@
 
                     <div style="width: 100%; padding: 20px 0; border-bottom:1px solid #ccc; clear: both; margin-bottom: 20px;">
                       <span style="color: #0074E5; margin-right:10px;"> No. of Unique products </span>
-                      <span style="color:#000; font-weight: 400; font-size: 16px;" id="no_unique_products"></span>
+                      <span style="color:#000; font-weight: 400; font-size: 16px;" class="no_unique_products"></span>
                     </div>
 
                     <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities in the Pipeline <span style="font-size:12px;">(in US$M)</span></div>
 
                     <div class="opportunities_div">
                       <ul>
-                        <li><span class="opportunity_count" id="count"></span><span class="opportunity_count_title">Total Count</span></li>
-                        <li><span class="opportunity_count" id="total_MRC"></span><span class="opportunity_count_title">Total MRC</span></li>                        
+                        <li><span class="opportunity_count count" id=""></span><span class="opportunity_count_title">Total Count</span></li>
+                        <li><span class="opportunity_count total_MRC" id=""></span><span class="opportunity_count_title">Total MRC</span></li>                        
                       </ul>
                       <br/>
                       <div class="clear"></div>
                       <div style="width:100%; background:#F7FAFF;padding: 5px 0px; color:#0074E5; clear:both; margin-top:5px;"><div style="float:left;/*! padding-right: 5px; */">Product</div><div style="float:right; width:20%;text-align:right;padding-left: 5px;">MRC</div><div class="clear"></div></div>
-                      <div id="revenue_SFDC_analysis" class="heatMap_scroll" style="width: 100%; height:191px; padding-top: 10px">
+                      <div id="" class="heatMap_scroll revenue_SFDC_analysis" style="width: 100%; height:191px; padding-top: 10px">
 
                       <div class="container_loader"></div>
 
@@ -1341,14 +1454,14 @@
                     <div class="title_heatMapBox">
                     <div style="float:left;">Revenue Analysis <br/><span style="font-size: 12px; float: left;">(in US$M)</span></div>
 
-                    <div style="float:right;"><span id="totalRevenue">Revenue Analysis</span> <br/>
+                    <div style="float:right;"><span class="totalRevenue">Revenue Analysis</span> <br/>
                       <span style="font-size: 12px; float: right;">(Total revenue)</span>
                     </div>
 
                     
                     <div class="clear"></div>
                     </div>
-                    <!-- <img src="images/revenue.jpg" style="max-width:100%; margin:0px auto;"/> -->
+                    
                     <div class="revenue_list heatMap_scroll" style="overflow: auto; height:155px;">
                       
 

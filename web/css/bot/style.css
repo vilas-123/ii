@@ -633,7 +633,7 @@ ol.orderedList li:nth-child(odd){border-right:1px solid #E1E1E1;}
 .revenue_name {float:left;}
 .revenue_value {float: right;}
 .revenue_bar_container {clear: both; width: 100%; background: #E7F3FF; height: 10px;}
-.revenue_bar {width: 30%; height: 10px; background: #6D82D1;}
+.revenue_bar {width: 0%; height: 10px; background: #6D82D1;}
 .news_list {height: 360px; overflow: auto;}
 
 .news-col {width: 77%; margin: 0px 10px 10px 0px;}
@@ -652,7 +652,7 @@ ol.orderedList li:nth-child(odd){border-right:1px solid #E1E1E1;}
 .people_img img {width: 100%;}
 .people_info {float:left; width: calc(100% - 80px); font-size: 13px; line-height: 15px; padding-top: 6px;}
 .people_info h5 {margin: 0 0 5px 0;}
-.filters {background: #F6F6F6;border: 1px solid #E1E1E1;width: 200px;height: 40px;margin-right: 10px;}
+.filters {background: #F6F6F6;border: 1px solid #E1E1E1;width: 150px;height: 40px;margin-right: 10px;}
 #sharedAssets_products_heatmap {height: 300px;}
 #sharedAssets_products_heatmap ol li {display: block;width: 200px;margin-right: 10px;float: left;}
 #sharedAssets_products_heatmap ol li a {font-size: 18px;

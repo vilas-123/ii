@@ -22,6 +22,7 @@ var limit = 10;
 var timestamp = 0;
 var scroll_flag = false;
 var productionServer = 1;
+var filterYearChange = false;
 $.ajax({
     type: 'GET',
     url: '../../ui_config_bot.json',
@@ -170,6 +171,8 @@ function clearHtml() {
     $('.SFDC_Analysis').hide();
     $('#filter_01').html('');
     $('#filter_02').html('');
+    $('#filter_year').html('');
+    filterYearChange = false;
     $('.heatmap_btn').removeClass('active');
     $('#totalRevenue').html('');
     $('#revenueChart').html('');

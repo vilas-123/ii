@@ -1121,7 +1121,12 @@ var Common = function () {};
 
                                           type = "analyst";
                                     }
-				      var uid = param.uid.split("@#@");	
+				     if(param.uid){
+					var uid = param.uid.split("@#@");
+				     }	else {
+					var uid = "";
+				     }
+				   	
                                     getStore.userDb.setUser(type, param.email, param.displayName, uid,function(err, udata){
 
                                         if (err) {

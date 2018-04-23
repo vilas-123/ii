@@ -193,10 +193,12 @@ module.exports = function(connection) {
               // check authentication
               setUser : function(type, email, name , uid, cb) {
                 // added for register device for user
-                if (uid) {
+                if (uid && uid.length) {
                   var sql = 'INSERT INTO userDb (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
                   if (type == "normal") {
-                    var params = [
+                   	if(uid[0] == 'mobile')
+			{
+			 var params = [
                           "firstName",
                           "emailId",
                           "type",
@@ -204,9 +206,36 @@ module.exports = function(connection) {
                           name,
                           email,
                           type,
-                          uid
+                          uid[1]
+
+                        ];
+                     } else if(uid[0] == 'mobileios') {
+			var params = [
+                          "firstName",
+                          "emailId",
+                          "type",
+                          "iosfcmId",
+                          name,
+                          email,
+                          type,
+                          uid[1]
+
+                        ];
+	
+		     } else if(uid[0] == "web"){
+				 var params = [
+                          "firstName",
+                          "emailId",
+                          "type",
+                          "deviceId",
+                          name,
+                          email,
+                          type,
+                          uid[1]
 
                     ];
+
+			}
                   } else {
                     var params = [
                           "firstName",
@@ -216,7 +245,7 @@ module.exports = function(connection) {
                           name,
                           email,
                           type,
-                          uid
+                          uid[1]
 
                     ];
                   }
@@ -273,7 +302,19 @@ module.exports = function(connection) {
                       data.id
 
                     ];
+                  } else if (data.uid[0] == "mobileios") {
+                    var params = [
+                      "userDb",
+                      "iosfcmId",
+                      data.uid[1],
+                      "id",
+                      data.id
+
+                    ];
                   } else {
+                     if(data.uid[0] == 'mapping') {
+		        data.uid[1] = '';
+		     }
                     var params = [
                       "userDb",
                       "deviceId",

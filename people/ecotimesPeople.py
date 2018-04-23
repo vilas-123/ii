@@ -63,7 +63,7 @@ class GetEcoTimesData(object):
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
         try:
-            html_data  = requests.get("https://economictimes.indiatimes.com/topic/"+company_name , proxies = self.proxy_dict, timeout = 5)
+            html_data  = requests.get("https://economictimes.indiatimes.com/topic/"+company_name , proxies = self.proxy_dict, timeout = 15)
             if html_data.status_code == 200:
                 html_page_data = html_data.content
             soup = BeautifulSoup(html_page_data, "lxml")
@@ -110,7 +110,7 @@ class GetEcoTimesData(object):
             }
         try:
             if key_people_link:
-                key_people  = requests.get(key_people_link , proxies = self.proxy_dict, timeout = 5)
+                key_people  = requests.get(key_people_link , proxies = self.proxy_dict, timeout = 15)
                 output["source_link"] = [key_people_link]
             if key_people and key_people.status_code == 200:
                 key_people_page = key_people.content

@@ -849,7 +849,7 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
           }
 
           if(tata_heatmap.data.sfdc_analysis && checkObject(tata_heatmap.data.sfdc_analysis)){
-            console.log('Innnnnnnnnnnnnnnnnn');
+            // console.log('Innnnnnnnnnnnnnnnnn');
             $('.middle-col_2').hide();
             $('.middle-col').show();
             $('.bottom_row').show().css('display','flex');

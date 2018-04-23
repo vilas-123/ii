@@ -344,7 +344,7 @@ function createRevenueList(data, div){
          return b[1] - a[1];
       });
 
-      console.log(sortable);
+      // console.log(sortable);
 
       for(var row in data2){
         //totalRevenue = data2.Total_Revenue;
@@ -415,7 +415,7 @@ function sortableData(dt){
     fn.push({name:sortable[i][0],prod_count:sortable[i][1],product_mrc:sortable[i][2],})
   }
   return fn;
-  console.log(fn);
+  // console.log(fn);
 }
 
 
@@ -566,11 +566,11 @@ function setSFDC_SelectedData(){
 
   if(checkObject(data) && checkObject(data[selectedFilterVal])) {
 
-       console.log('filterVal: ', selectedFilterVal, 'selectedYear: ', selectedFilterYear);
+       // console.log('filterVal: ', selectedFilterVal, 'selectedYear: ', selectedFilterYear);
 
         var filter_02_Data = data[selectedFilterVal];
-        console.log('FilterTWOData:', filter_02_Data);   
-        console.log('filterYearChange: ', filterYearChange);
+        // console.log('FilterTWOData:', filter_02_Data);   
+        // console.log('filterYearChange: ', filterYearChange);
         if(filterYearChange == false){
           setYearFilter(filter_02_Data);
           selectedFilterYear = $('.filter_year').val();
@@ -579,7 +579,7 @@ function setSFDC_SelectedData(){
       
 
         for(var row in filter_02_Data){
-          console.log("totalRevenue++++++++++", filter_02_Data)
+          // console.log("totalRevenue++++++++++", filter_02_Data)
           if(filter_02_Data[row].year == selectedFilterYear){
 
             if(checkObject(filter_02_Data[row].sfdc_snapshot)){
@@ -598,7 +598,7 @@ function setSFDC_SelectedData(){
                 if(filter_02_Data[row].sfdc_snapshot[2]){
                   $('.total_MRC').html(filter_02_Data[row].sfdc_snapshot[2]);
                   totalRevenue = filter_02_Data[row].sfdc_snapshot[2];
-                  console.log("totalRevenue__________", totalRevenue)
+                  // console.log("totalRevenue__________", totalRevenue)
                 }else{
                   $('.total_MRC').html('0');
                   totalRevenue = 0;
@@ -669,6 +669,10 @@ $(".heatMap_scroll").mouseover(function() {
 });
 
 $(document).on('change', '.filter_02',function(){
+
+  var filter_02_val = $(this).val();
+  $('.filter_02').val(filter_02_val);
+
     filterYearChange = false;
     setSFDC_SelectedData();
 });
@@ -683,6 +687,13 @@ $(document).on('change', '.filter_year',function(){
 
 
 $(document).on('change', '.filter_01',function(){
+  
+  var filter_01_val = $(this).val();
+  $('.filter_01').val(filter_01_val);
+
+
+
+  // console.log("selectedVal::::::::: ", $('.filter_01').val());
     localStorage.removeItem('selected_sfdc');
     $('.no_unique_products').html('');
     $('.count').html('');
@@ -700,7 +711,7 @@ $(document).on('change', '.filter_01',function(){
         dataToSend['channel']= 'ui';
 
 
-     // console.log('dataToSend', dataToSend, socket);
+     console.log('dataToSend', dataToSend, socket);
      socket.emit('main_category_change', dataToSend);
 });
 

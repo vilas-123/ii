@@ -134,7 +134,10 @@ io.sockets.on("connection", function(socket) {
                       } else {
                           if (!common.isEmpty(list)) {
                               if (list.fcmId) {
-                                  common.sendAndroidNotification(list.fcmId, {"heading":"New message","notificatio":data.response_text })
+                                  common.sendAndroidNotification(list.fcmId, {"heading":"New Message","notification":data.response_text, data:{}}, true)
+                              }
+			      if (list.iosfcmId) {
+                                  common.sendAndroidNotification(list.iosfcmId, {"heading":"New Message","notification":data.response_text, data:{}}, false)
                               }
                               if (list.deviceId) {
                                   var final_obj = {};
@@ -504,7 +507,18 @@ io.sockets.on("connection", function(socket) {
                                     							      redirect_url = "";
                                     						   }
 						console.log("====redirect", {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})});
-                                                common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":ndata.data[i].notification, data:{redirectionUrl:redirect_url}})
+                                                common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":ndata.data[i].notification, data:{redirectionUrl:redirect_url}},true)
+                                              }
+                                          }
+ 					  if (udata[row].iosfcmId) {
+                                              if (ndata.data[i].flag = "N") {
+                                                                            if(ndata.data[i].companyId) {
+                                                                                        redirect_url = ui_config.serverProtocol + ui_config.serverip + serverPort_redirect+"/device?iOSFcmId="+udata[row].fcmId+"&companyId="+encodeURIComponent(ndata.data[i].companyId) + "&tabName="+ encodeURIComponent(ndata.data[i].tabName);
+                                                                             } else{
+                                                                                              redirect_url = "";
+                                                                                   }
+                                                console.log("====redirect", {"heading":ndata.data[i].heading,"notification":JSON.stringify({msg:ndata.data[i].notification, redirectionUrl:redirect_url})});
+                                                common.sendAndroidNotification(udata[row].fcmId, {"heading":ndata.data[i].heading,"notification":ndata.data[i].notification, data:{redirectionUrl:redirect_url}}, false)
                                               }
                                           }
 					   if (ndata.data[i].flag == "N") {

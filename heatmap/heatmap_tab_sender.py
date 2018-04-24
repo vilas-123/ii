@@ -139,6 +139,7 @@ class HeatmapSender(object):
                     "tab_name": "heatmap",
                     "replica_data":heatmap_json,
                     "channel" : data_dict.get("channel",""),
+                    "final_flag": data_dict["endmost"],
                     "query_details": data_dict.get("query_details",{})}
                 # print bot_data_dict
                 if data_dict["channel"] in ["SFB","sfb_online"]:
@@ -210,7 +211,7 @@ class HeatmapSender(object):
                         break
                 else:
                     heatmap_json['hq_region'] = country_found.title() if country_found else hq.title()
-            
+
         if not heatmap_json.get('industry',"") and overview_data:
             heatmap_json['industry'] = overview_data['overview']['industry_type']
         if not heatmap_json.get('tier', "") and ict_data:

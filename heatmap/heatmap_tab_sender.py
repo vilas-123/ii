@@ -193,6 +193,8 @@ class HeatmapSender(object):
             if hq: hq = hq.split(",")[-1].split()[-1]
             elif overview_data['overview'].get("address",""):
                 hq = overview_data['overview']["address"].split(",")[-1].split()[-1]
+                if hq.isdigit():
+                    hq = overview_data['overview']["address"].split(",")[-2].strip()
             country_found = self.get_contry_obj.get_country(hq)                              
             if hq.lower().strip() in self.region_map.keys():
                 heatmap_json['hq_region'] = hq.title()

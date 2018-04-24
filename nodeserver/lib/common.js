@@ -1100,7 +1100,7 @@ var Common = function () {};
                               var user_id = data.id;
                               var type = data.type;
                               var name = data.firstName;
-                              if ((!data.deviceId || !data.fcmId) && param.uid) {
+                              if ((!data.deviceId || !data.fcmId || !data.iosfcmId) && param.uid) {
                                   var uid = param.uid.split("@#@");
 				  //console.log("-------",uid)
                                   getStore.userDb.updateUser({"type":data.type, "id":data.id, "uid":uid}, function(err){});
@@ -1121,7 +1121,13 @@ var Common = function () {};
 
                                           type = "analyst";
                                     }
-                                    getStore.userDb.setUser(type, param.email, param.displayName, param.uid,function(err, udata){
+				     if(param.uid){
+					var uid = param.uid.split("@#@");
+				     }	else {
+					var uid = "";
+				     }
+				   	
+                                    getStore.userDb.setUser(type, param.email, param.displayName, uid,function(err, udata){
 
                                         if (err) {
                                             return cb && cb(err, null);
@@ -1416,9 +1422,11 @@ var Common = function () {};
               * params userType
               * return array of ids matched with type
               */
-              Common.prototype.sendAndroidNotification = function(id, data){
+              Common.prototype.sendAndroidNotification = function(id, data, flag){
                 if (!isEmpty(data)) {
-                  var payload = {
+		flag = typeof flag  !== 'undefined' ? flag : true;
+	        if(flag){
+		     var payload = {
                      data: {
                        title: data.heading,
                        body: data.notification,
@@ -1426,6 +1434,16 @@ var Common = function () {};
                      },
 
                    };
+		} else {
+                  var payload = {
+                     notification: {
+                       title: data.heading,
+                       body: data.notification,
+                       redirectionUrl:data.data.redirectionUrl
+                     },
+
+                   };
+                }
 		 //console.log("payload",payload);
                   // Send a message to the device corresponding to the provided
                   // registration token.

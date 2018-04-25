@@ -287,7 +287,7 @@ class CommonScripts(object):
                 catched_keywords = [main_keyword]
                 break
 
-        feature_words = filter(None,map(lambda x: random.choice(self.feature_obj.response_obj.feature_words_mapping.get(tab_name,{}).get(x,[0])),catched_keywords))
+        feature_words = filter(None,map(lambda x: random.choice(self.feature_obj.response_obj.feature_words_mapping.get(tab_name,{}).get(x,[0])),list(set(catched_keywords))))
         prefix = random.choice(["Please help me with a company name","Please provide a company name"]) + random.choice([" to show you "," to give you ", " so that I can show you ", " so that I can give you "])
         if feature_words:
             response_text = prefix + self.feature_obj.joinStrList(feature_words)

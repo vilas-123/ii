@@ -868,7 +868,7 @@ class GetFeature(object):
             new_people_json, dept_wise_people_json = self.getFlattenDict(result_json)
             all_designations.extend(map(lambda x:x.get("title",""),new_people_json))
             all_designations = list(set(filter(None, map(lambda x:x.lower().strip(),all_designations))))
-            if redis_data: ["fetched_data"]["key_people_dict"] = dept_wise_people_json
+            if redis_data: redis_data["fetched_data"]["key_people_dict"] = dept_wise_people_json
             dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
             dept_wise_people_exists = any(map(lambda x: x, dept_wise_people_json.values()))
 

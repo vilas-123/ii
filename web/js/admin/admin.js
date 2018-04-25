@@ -84,11 +84,28 @@ function createListUser(data){
 
 
 function createTopUserList(data, key, divId){
+
+   // console.log("---------",data,",", key,",", divId);
   var html = "";
 
 
     $("#" + divId).siblings(".loaderOverlay").show();
     $("#" + divId).siblings(".errorOverlay").hide();
+
+
+    if (key == "unique_users") {
+  
+        noOfFiles2(data ,"unique_users", "newUniqueusers");
+
+      }else if (key == "active_users") {
+        
+        noOfFiles2(data ,"active_users", "active_percentage_users");
+
+      }else if (key == "failed_per") {
+
+        noOfFiles2(data ,"failed_per", "resolvedQueriedCompanies");
+
+      }
 
     if (checkObject(data[key])) {
 
@@ -108,7 +125,7 @@ function createTopUserList(data, key, divId){
               $("#" + divId).siblings(".loaderOverlay").hide();
               $("#" + divId).siblings(".errorOverlay").hide();
             }, 1000);
-            console.log("innnnnnnnnnnnnnnnnnn",html);
+            // console.log("innnnnnnnnnnnnnnnnnn",html);
 
           }else{
 
@@ -128,19 +145,6 @@ function createTopUserList(data, key, divId){
         noOfFiles(data ,"file_download", "no_of_files_downloaded");
 
       }
-      // else if (key == "new_unique_users") {
-
-      //   noOfFiles(data ,"new_unique_users", "newUniqueusers");
-
-      // }else if (key == "active_users_percentage") {
-
-      //   noOfFiles(data ,"active_users_percentage", "active_percentage_users");
-
-      // }else if (key == "resolved_queried_companies") {
-
-      //   noOfFiles(data ,"resolved_queried_companies", "resolvedQueriedCompanies");
-
-      // }
       else {
 
         var html = createList(data[key]);
@@ -172,7 +176,7 @@ function noOfFiles(data ,key, divId){
   if (checkObject(data)) {
 
     setTimeout(function(){
-        $("#" + divId).parents('.board').siblings(".loaderOverlay").hide();
+        $("#" + divId).parents('.bord').siblings(".loaderOverlay").hide();
     }, 1000);
 
     if(data[key]){
@@ -185,8 +189,8 @@ function noOfFiles(data ,key, divId){
 
 } else {
   setTimeout(function(){
-        $("#" + divId).parents('.board').siblings(".loaderOverlay").hide();
-        $("#" + divId).parents('.board').siblings(".errorOverlay").hide();
+        $("#" + divId).parents('.bord').siblings(".loaderOverlay").hide();
+        $("#" + divId).parents('.bord').siblings(".errorOverlay").hide();
       } , 1000);
 
   $('#'+ divId).text("--");
@@ -194,6 +198,45 @@ function noOfFiles(data ,key, divId){
 
     return text;
 }
+
+
+
+
+/*
+* this function no of downloaded files
+* params data {}
+* return string ()
+*/
+function noOfFiles2(data ,key, divId){
+  var text = "";
+
+  if (checkObject(data)) {
+    // console.log("Innnnnnnnnnn", $('#' + divId).parent().siblings('.loaderOverlay').hide());
+    setTimeout(function(){
+       $('#' + divId).parent('.bord').siblings('.loaderOverlay').hide();
+    }, 1000);
+
+    if(data[key]){
+      var text = data[key] ;
+    $('#'+ divId).text(text);
+  } else {
+    $('#'+ divId).text("0");
+  }
+
+
+} else {
+  setTimeout(function(){
+        $("#" + divId).parent('.bord').siblings('.loaderOverlay').hide();
+        $("#" + divId).parent('.bord').siblings('.loaderOverlay').hide();
+      } , 1000);
+
+  $('#'+ divId).text("0");
+}
+
+    return text;
+}
+
+
 
 /*
 * this function for send feedback request on page load
@@ -227,7 +270,7 @@ function sendInitRequest(type){
 }
 
 // used to map class names
-var mapping = {"top_users":"topUsersList","top_users_based_session":"topUsers_based_on_session","top_account_searches":"top_account_searches","online_users":"online_users", "failed_queries":"no_of_failed_queris","file_download":"no_of_files_downloaded"};
+var mapping = {"top_users":"topUsersList","top_users_based_session":"topUsers_based_on_session","top_account_searches":"top_account_searches","online_users":"online_users", "failed_queries":"no_of_failed_queris","file_download":"no_of_files_downloaded","unique_users":"newUniqueusers","active_users":"active_percentage_users","failed_per":"resolvedQueriedCompanies"};
 
 
 function active_chatUser_list(data){
@@ -306,7 +349,7 @@ $(document).ready(function(){
   socket.on("send_data_admin",function(data){
       if (checkObject(data)) {
 
-          console.log("------------",data);
+          // console.log("------------",data);
           for (var row in data) {
               createTopUserList(data , row , mapping[row]);
           }

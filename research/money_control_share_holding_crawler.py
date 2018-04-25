@@ -1,4 +1,5 @@
 from bs4 import BeautifulSoup, NavigableString, Tag
+from common.get_proxy import GetProxyClass
 from socketIO_client import SocketIO
 from pymongo import MongoClient
 import traceback
@@ -29,6 +30,7 @@ class MoneyControlShareHoldingsCrawler(object):
         else:
             self.mongo_data_yahoo_obj = MongoClient()
         self.db = "tata_company_data"
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def extractTable(self, table_div, div_type):
         try:
@@ -81,7 +83,7 @@ class MoneyControlShareHoldingsCrawler(object):
             # link = "http://www.moneycontrol.com/company-facts/tatasteel/shareholding-pattern/TIS"
             headers = []
             vals = {}
-            response = requests.get(link)
+            response = requests.get(link,proxies=self.proxy_dict, timeout= 20)
             if response.status_code == 200:
                 soup = BeautifulSoup(response.content, "lxml")
                 table_div1 = soup.find_all("div", {"class" : "bgrgt01 MT10"})

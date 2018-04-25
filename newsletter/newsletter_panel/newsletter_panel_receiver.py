@@ -120,6 +120,20 @@ class Helper(object):
             mod_time = user_time
         return mod_time
     
+    def removeAmbiguity(self, recent_data):
+        recent_comp = []
+        recent_unique = []
+        print "RA-B>>>>>>>" ,len(recent_data)
+        for n_dict in recent_data:
+            try:
+                if n_dict["headline"].lower() not in recent_comp and n_dict["link"].lower() not in recent_comp:
+                    recent_unique.append(n_dict)
+                recent_comp.extend([n_dict["headline"].lower(),n_dict["link"].lower()])
+            except Exception as e:
+                print e
+        print "RA-A>>>>>>>", len(recent_unique)
+        return recent_unique
+    
     def responseFetchNewsletter(self,instant,mongo_data):
         response = {
             "socket_id" : instant["socket_id"],
@@ -131,12 +145,12 @@ class Helper(object):
             response["news_data"] = mongo_data["company_news"]
             if "search_by" in instant and instant["search_by"]:
                 response["news_data"] = self.searchByOperation(instant["search_by"],response["news_data"])
-            response["count"] = len(response["news_data"])
         else:
             response["category_list"] = []
             map(lambda x : response["category_list"].append(x["category"]) if x["category"] not in response["category_list"] else [], mongo_data["company_news"])
             response["news_data"] = filter(lambda x: x["category"] == response["category_list"][0],mongo_data["company_news"]) if response["category_list"] else []
-            response["count"] = len(response["news_data"])
+        response["news_data"] = self.removeAmbiguity(response["news_data"])
+        response["count"] = len(response["news_data"])
         if response["news_data"]:
             offset = instant.get('offset',0)
             limit = instant.get('limit',10)
@@ -207,7 +221,6 @@ class NewsletterPanel(Helper):
             "operation" : instant["operation"]
         }
         instant.update(self.mongo_obj.getNewsletterPanel(search_by))
-
         self.gm_client.submit_job(str(self.worker_names["analyst_newsletter_html"]), json.dumps(instant), background = True)
      
      

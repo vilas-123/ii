@@ -1612,11 +1612,13 @@ if (checkObject(data.intent_data)) {
                       // str1 = data['data'][year][i].link;
                       // var link = data['data'][year][i].link.split(/Source\s?:\s?/);
                        var link = data['data'][year][i].link;
+                       // console.log("link1:", link);
                       
-                      if (!link.match(/^[a-zA-Z]+:\/\//))
-                        {
-                            link = 'http://' + link;
-                        }
+                      // if (!link.match(/^[a-zA-Z]+:\/\//))
+                      //   {
+                      //       link = 'http://' + link;
+                      //   }
+                        // console.log("link_modified:", link);
                       
                       str0 = '<br>Source: <a href="'+link+'" target="_blank">'+link+'</a>';
                     }

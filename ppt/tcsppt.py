@@ -223,9 +223,9 @@ class GenPPT(object):
             mod_company_id = self.cleanCompanyId(company_id)
             file_path = self.path.lstrip("/") + mod_company_id + "/" + str(ppt_name) + ".pdf"
             download_file_path = re.sub('pdf$','pptx',file_path)
-            download_ppt = '<br><a href="' + download_file_path + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + download_file_path + '">' + "Download PPT" + '</a></b>'
+            #download_ppt = '<br><a href="' + download_file_path + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + download_file_path + '">' + "Download PPT" + '</a></b>'
             response = dict(
-                response_text = "Please get the Report of <b>" + company_name + "</b> here: <a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a>" + download_ppt,
+                response_text = "<h3 class='documentHeading'>Please get the Report of " + company_name + " here:</h3><div class='document_msg'><a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a><div class='downloadDoc'><a href='" + download_file_path + "'></a></div><div class='clear'></div></div>",
                 socket_id = socket,
                 channel = channel,
                 return_flag = "0",
@@ -253,7 +253,7 @@ class GenPPT(object):
             if link:
                 self.common.deleteSlide(link, 0)
                 self.savePDF(self.path + mod_company_id + "/" + str(ppt_name) + ".pptx")
-                self.save_in_mongo(str(ppt_name),company_id)
+                # self.save_in_mongo(str(ppt_name),company_id)
             print "Final ppt :: ", link
             print "-----"*10
 
@@ -273,7 +273,7 @@ class GenPPT(object):
             if ppt_path.startswith("/doc"):
                 ppt_path = "web" + ppt_path
             if os.path.exists(ppt_path):
-                subprocess.check_output(shlex.split('unoconv ' + ppt_path))
+                subprocess.check_output(shlex.split('/usr/bin/unoconv ' + ppt_path))
                 print "ppt converted into pdf and saved successfully"
         except Exception, e:
             print "Error in savePDF:\n", traceback.format_exc()

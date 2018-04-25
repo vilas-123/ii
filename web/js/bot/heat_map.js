@@ -111,17 +111,28 @@ function createSharedAssets(data, div){
 
     if(checkObject(data.data) && checkObject(data.data.shared_assets)){
       var data2 = data.data.shared_assets;
-      localStorage.setItem('sharedObject', JSON.stringify(data2));
+      //localStorage.setItem('sharedObject', JSON.stringify(data2));
 
-      
+
       $('.sharedAssets .container_loader').hide();
       html += '<ol class="orderedList">';
-      for(var row in data2){                         
+      var plusBtn='';          
+      
+      for(var row in data2){
           // console.log("data2[row]", data2[row]);
-          if(checkObject(data2[row])){
-            var plusBtn = '<a href="javascript:void(0)" class="plusAccordian" data-attr="'+row+'" data-toggle="modal" data-target="#sharedAssetsModal">+</a>';
-          }          
-          html += '<li>'+row+plusBtn+'</li>';
+          if(checkObject(data2[row])){            
+            var subProductList='';
+            var subProductList_no = 0;
+
+            for(var subrow in data2[row]){
+              subProductList += '<li><a href="'+data2[row][subrow]+'" target="_blank">'+subrow+'</a></li>';
+              subProductList_no++;
+            }
+            
+            plusBtn = '<span class="no_shared_products">'+subProductList_no+'</span><a href="javascript:void(0)" class="openAccordion" data-attr="'+row+'"></a>';
+
+          }
+          html += '<li>'+row+plusBtn+'<div class="product_links"><ul class="shared_products_list">'+subProductList+'</ul></div></li>';
         }
          html += '</ol>'
 
@@ -136,70 +147,6 @@ function createSharedAssets(data, div){
   //   $(window).trigger('resize');
   // }, 500);
 }
-
-
-// function createRevenueList(data, div){
-//   var html = '';
-//   var totalRevenue;
-//   var width;
-//   if(data){
-
-//     $('.revenueBox').show();
-//     $('.right_sec').show();
-
-//     if(checkObject(data.data) && checkObject(data.data.revenue_dist)){
-//       var data2 = data.data.revenue_dist;
-//       $('.revenueBox .container_loader').hide();
-//       var revenue;
-
-//       var sortable = [];
-//       for (var vehicle in data2) {
-//          sortable.push([vehicle, data2[vehicle]]);
-//       }
-
-//       sortable.sort(function(a, b) {
-//          return b[1] - a[1];
-//       })
-
-//       // console.log(sortable);
-
-//       for(var row in data2){
-//         //totalRevenue = data2.Total_Revenue;              
-
-//         if(row == 'Total Revenue'){
-//           totalRevenue = data2[row];
-//           // console.log("totalRevenue", totalRevenue);
-//           $('#totalRevenue').html(totalRevenue);
-//         }
-//           width = data2[row] /totalRevenue * 100;
-//           // console.log("totalRevenue_width", width);
-//           revenue = data2[row];
-//           // console.log('revenue', revenue);          
-//     }
-
-//           for(var sortRow in sortable){
-//             // console.log('sortable[sortRow]',sortable[sortRow][0]);
-//             width = sortable[sortRow][1] /totalRevenue * 100;
-
-//           html += '<div class="revenue">';
-//           html += '<div class="revenue_name">'+sortable[sortRow][0]+'</div>';
-//           html += '<div class="revenue_value">'+sortable[sortRow][1]+'</div>';
-//             html += '<div class="revenue_bar_container">';
-//             html += '<div class="revenue_bar blue" style="width: '+width+'%;"></div>';
-//             html += '</div>';
-//           html += '</div>';
-
-//           }
-          
-
-
-//       }else{
-//         $('.revenueBox .container_loader').hide();
-//         html = '<div class="dataNotFound">No data Found</div>';
-//     }
-//   }
-//   $(div).html(html);  
-// }
 
 
 
@@ -331,10 +278,28 @@ function createSFDC_Snapshot(data, div){
   $(div).html(html);  
 }
 
+function sortableData(dt){
+  var sortable = [];
+  for (var vehicle in dt) {
+    sortable.push([dt[vehicle].name, dt[vehicle].prod_count,dt[vehicle].product_mrc]);
+  }
+
+  sortable.sort(function(a, b) {
+    return b[2] - a[2];
+  });
+  var fn =[];
+  for(var i = 0;  i < sortable.length; i++){
+    fn.push({name:sortable[i][0],prod_count:sortable[i][1],product_mrc:sortable[i][2],})
+  }
+  return fn;
+  console.log(fn);
+}
+
 
 function createRevenueList_SFDC_analysis(data, div, totalRevenue){
   var html = '';
   var width;
+  var data = sortableData(data);
   if(data){
 
     
@@ -358,7 +323,7 @@ function createRevenueList_SFDC_analysis(data, div, totalRevenue){
         if(data[row].product_mrc){
           html += '<div class="revenue_value">'+data[row].product_mrc+'</div>';
         }else{
-          html += '<div class="revenue_value">--</div>';
+          html += '<div class="revenue_value">0</div>';
         }
 
         html += '<div class="revenue_bar_container"><div class="revenue_bar blue" style="width: '+width+'%;"></div></div>';
@@ -395,66 +360,104 @@ function setSFDC_SelectedData(){
   var data = localStorage.getItem('selected_sfdc');
   if (data) {
       data = JSON.parse(data);
-   console.log("sfdc_storedData", data);
+  // console.log("sfdc_storedData", JSON.parse(data));
+
+  
+
   var selectedFilterVal = $('#filter_02').val();
+  var selectedFilterYear = $('#filter_year').val();
+
   if(checkObject(data) && checkObject(data[selectedFilterVal])) {
 
-      // console.log('filterVal: ', selectedFilterVal, 'row: ', selectedFilterVal);
-      var data2 = data[selectedFilterVal];
+       console.log('filterVal: ', selectedFilterVal, 'selectedYear: ', selectedFilterYear);
 
-        // check sfdc snapshot
-        if(checkObject(data2.sfdc_snapshot)){
-          var i = 0;
-
-
-            if(data2.sfdc_snapshot[0]){
-              $('#count').html(data2.sfdc_snapshot[0]);
-            }else{
-              $('#count').html('--');
-            }
-            if(data2.sfdc_snapshot[1]){
-              $('#no_unique_products').html(data2.sfdc_snapshot[1]);
-            }else{
-              $('#no_unique_products').html('--');
-            }
-            if(data2.sfdc_snapshot[2]){
-              $('#total_MRC').html(data2.sfdc_snapshot[2]);
-              totalRevenue = data2.sfdc_snapshot[2];
-            }else{
-              $('#total_MRC').html('--');
-            }
-
-
-
+        var filter_02_Data = data[selectedFilterVal];
+        console.log('FilterTWOData:', filter_02_Data);   
+        console.log('filterYearChange: ', filterYearChange);
+        if(filterYearChange == false){
+          setYearFilter(filter_02_Data);
+          selectedFilterYear = $('#filter_year').val();
         }
-        // call for drow rows
-         if(checkObject(data2.products)){
-            createRevenueList_SFDC_analysis(data2.products, '#revenue_SFDC_analysis', totalRevenue);
-         }
+        filterYearChange = false;
+      
+
+        for(var row in filter_02_Data){
+          if(filter_02_Data[row].year == selectedFilterYear){
+
+            if(checkObject(filter_02_Data[row].sfdc_snapshot)){
+              var i = 0;
+
+                if(filter_02_Data[row].sfdc_snapshot[0]){
+                  $('#count').html(filter_02_Data[row].sfdc_snapshot[0]);
+                }else{
+                  $('#count').html('0');
+                }
+                if(filter_02_Data[row].sfdc_snapshot[1]){
+                  $('#no_unique_products').html(filter_02_Data[row].sfdc_snapshot[1]);
+                }else{
+                  $('#no_unique_products').html('0');
+                }
+                if(filter_02_Data[row].sfdc_snapshot[2]){
+                  $('#total_MRC').html(filter_02_Data[row].sfdc_snapshot[2]);
+                  totalRevenue = filter_02_Data[row].sfdc_snapshot[2];
+                }else{
+                  totalRevenue =0;
+                  $('#total_MRC').html('0');
+                }
+
+            }
+            // call for drow rows
+             if(checkObject(filter_02_Data[row].products)){
+                createRevenueList_SFDC_analysis(filter_02_Data[row].products, '#revenue_SFDC_analysis', totalRevenue);
+             }
+
+          }
+        }
+        
 
   }else{
 
   }
   }
-
+  
 }
 
+function setYearFilter(yearData){
+
+  var yearFilterOptions = '';
+  var k = 0;
+         
+  for(var yearRow in yearData){
+    if(k==0){
+      selected = 'selected';
+    }else{
+      selected = '';
+    }
+    yearFilterOptions += '<option data-value="'+yearData[yearRow].year+'" '+selected+' val="'+yearData[yearRow].year+'">'+yearData[yearRow].year+'</option>';
+    k++;
+  }
+
+$('#filter_year').html(yearFilterOptions);
+}
 
 function createSFDC_analysis(data, div){
+
   var html = '';
   if(data){
 
-        $('.SFDC_Analysis').show();
-        $('.right_sec').show();
+
+    $('.SFDC_Analysis').show();
+    $('.right_sec').show();
 
     if(checkObject(data.data) && checkObject(data.data.sfdc_analysis)){
+      // console.log("in funtion");
        localStorage.removeItem('selected_sfdc');
       var data2 = data.data.sfdc_analysis;
       $('.SFDC_Analysis .container_loader').hide();
       $("#filter_01").attr("data-attr",data2.id);
       var filter1_otions='';
       var first_selected = '';
-      for(var row in data2){        
+      for(var row in data2){
 
         if(checkObject(data2[row])){
           first_selected = 'selected';
@@ -466,11 +469,10 @@ function createSFDC_analysis(data, div){
           filter1_otions += '<option val="'+row+'" '+first_selected+' data-attr="'+data2.id+'" data-comp="'+data.company_name+'">'+row+'</option>';
         }
 
-        
         var data3 = data2[row];
 
         if(checkObject(data3)){
-           // console.log('selected_sfdc', data3);
+          // console.log('selected_sfdc', data3);
           localStorage.setItem('selected_sfdc', JSON.stringify(data3));
           var filter2_otions = '';
           var i = 0;
@@ -478,11 +480,16 @@ function createSFDC_analysis(data, div){
           for(var row2 in data3){
             if(i==0){
               selected = 'selected';
+              var filterDataYear = data3[row2];
+              // console.log('filterDataYear: ', filterDataYear);
+              setYearFilter(filterDataYear);
             }else{
               selected = '';
             }
             filter2_otions += '<option data-value="'+row+'" '+selected+' val="'+row2+'">'+row2+'</option>';
             i++;
+                        
+
           }
           $('#filter_02').html(filter2_otions);
           setSFDC_SelectedData();
@@ -493,7 +500,8 @@ function createSFDC_analysis(data, div){
     $('#filter_01').html(filter1_otions);
 
       }else{
-     html = '<div class="dataNotFound">No data Found</div>';
+      $('.SFDC_Analysis .container_loader').hide();        
+      html = '<div class="dataNotFound">No data Found</div>';
     }
   }
   //$(div).html(html);
@@ -540,8 +548,14 @@ function current_intent(data, div){
     // $('.keyPeople_heatmap').show();
     $('#show_keypeople').show();
     $('.right_sec').show();
+    
 
-    if(checkObject(data.data) && checkObject(data.data.key_people)){
+     if(data.data.key_people.excel_path){ 
+     $('.keyPeople_doc').show();     
+      $('.keyPeople_doc').attr('href', data.data.key_people.excel_path);
+    }
+    
+      if(checkObject(data.data) && checkObject(data.data.key_people) && checkObject(data.data.key_people.key_records)){
       var data2 = data.data.key_people.key_records;
       $('.keyPeople_heatmap .container_loader').hide();
 
@@ -663,8 +677,20 @@ $(document).on('click', '.plusAccordian', function(){
 
 });
 
+$(document).on('click', '.openAccordion', function(){
+ $('.product_links').hide();
+ $(this).siblings('.product_links').show();
+
+});
+
 
 $(document).on('change', '#filter_02',function(){
+    filterYearChange = false;
+    setSFDC_SelectedData();
+});
+
+$(document).on('change', '#filter_year',function(){
+  filterYearChange = true;
     setSFDC_SelectedData();
 });
 
@@ -700,173 +726,6 @@ $(document).on('click', '.heatmap_btn', function(e){
   $(this).addClass('active');
 
 });
-
-
-var heat_data = {
-  "tab_name": "heatmap",
-  "company_name": "3m india limited",
-  "query": "oracle",
-  "query_details": {},
-  "timestamp": "1522050817250",
-  "socket_id": "ptkZe3MgBvRY7Ll7AAAB",
-  "company_id": "M20gaW5kaWEgbGltaXRlZF9iYW5nYWxvcmUgX2luZGlh",
-  "channel": "ui",
-  "data":
-    {
-      "icp_products": {
-        "ETHERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
-        "INTERNET":{"link": "", "link_type":"Marekting Insight", "highlight": "True"},
-        "GSIP": {"link": "", "link_type":"Marekting Insight", "highlight": "True"}
-      },
-      "current_intent": ["product1", "product2", "product3", "product4"],
-      "shared_assets": {
-        "category1":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
-        "category2":{"product1": "hyperlink1", "product2": "hyperlink2", "product2": "hyperlink2"},
-        "category3":{}
-      },
-      "client_sites": 243,
-      "revenue_dist": {
-        "Total Revenue": 25.286981348906306,
-        "Media": 0,
-        "Network Services": 19.976698055343984,
-        "MSS": 0,
-        "Data Center Services": 0.7259293935623212,
-        "UCC": 4.5843539,
-        "Mobility & IoT": 0
-      },
-      "quest_sfdc_names": "Microsoft Corporation",
-      "global_footprint": 211,
-      "industry": "Information Technology",
-      "customer_names": "Microsoft Corporation",
-      "account_rtm": "Top X",
-      "sales_group_name": "Microsoft Corporation",
-      "hq_region": "Americas",
-      "tier": "Tier 1",
-      "sfdc_name": "Microsoft Corporation",
-      "ict_spent": 939.4786,
-      "account_name": "Microsoft Corporation",
-      'key_people': {
-      'excel_path': 'localhost:7054/docs/key_people/b3JhY2xlIGNvcnBvcmF0aW9uX3JlZHdvb2QgY2l0eV91bml0ZWQgc3RhdGVzIG9mIGFtZXJpY2E=.xlsx',
-      'key_records': [
-        {
-          'Description': 'Information Technology',
-          'Title': 'Senior VP & Chief Information Officer',
-          'Url': '',
-          'Id': '1505407335_discover_541',
-          'Email': 'mark.sunday@oracle.com',
-          'Name': 'Mark Sunday'
-        },
-        {
-          'Description': 'Information Technology',
-          'Title': 'Chief Security Officer',
-          'Url': '',
-          'Id': '1505407335_discover_594',
-          'Email': 'mary.ann.davidson@oracle.com',
-          'Name': 'Mary-Ann Davidson'
-        }]
-      },
-      "news":[{"headline":"1Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer" , "news_img": "https://codebeautify.org/jsonviewer"}, {"headline":"2Lorem Ipsum is simply dummy text", "snippet":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, ", "date":"21 September, 2018", "link": "https://codebeautify.org/jsonviewer", "news_img": "https://codebeautify.org/jsonviewer"}],          
-      "sfdc_snapshot": [
-    ["opportunity_in_pipeline", "21", "03", "36.14"],
-    ["Closed_won", "80", "04", "19.88"],
-    ["Closed_lost", "80", "04", "19.88"]
-  ],
-  "sfdc_analysis": {
-    "Closed_won": {},
-    "Closed_lost": {},
-    "opportunity_in_pipeline": {
-      "new_opportunities": {
-        "sfdc_snapshot": [
-          "21",
-          "03",
-          "36.14"
-        ],
-        "products": [{
-            "name": "product1",
-            "prod_count": 18,
-            "product_mrc": 28.5
-          },
-          {
-            "name": "product2",
-            "prod_count": 24,
-            "product_mrc": 28.5
-          },
-          {
-            "name": "product3",
-            "prod_count": 18,
-            "product_mrc": 28.5
-          }
-        ]
-      },
-      "all": {
-        "sfdc_snapshot": [],
-        "products": [{
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          },
-          {
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          },
-          {
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          }
-        ]
-      },
-      "renewable": {
-        "sfdc_snapshot": [],
-        "products": [{
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          },
-          {
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          },
-          {
-            "name": "",
-            "prod_count": null,
-            "product_mrc": null
-          }
-        ]
-      }
-    }
-    
-  }
-    }
-  
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// heatMap_companyInfo(heat_data);
-// createSFDC_analysis(heat_data, '#SFDC_analysis');
-// createSFDC_Snapshot(heat_data, '#SFDC_table');
-// createRevenueList(heat_data, '.revenue_list');
-// createSharedAssets(heat_data, '#sharedAssets');
-// createHeatMapList(heat_data, '#ICP');
-
-
-// current_intent(heat_data, '#currentaIntent');
-// createNewsList(heat_data, '.news_list');
-// createHeatKeyPeople(heat_data, '.keyPeple_heatMap_container');
 
 
 });

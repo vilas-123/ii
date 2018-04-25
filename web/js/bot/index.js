@@ -22,6 +22,7 @@ var limit = 10;
 var timestamp = 0;
 var scroll_flag = false;
 var productionServer = 1;
+var filterYearChange = false;
 $.ajax({
     type: 'GET',
     url: '../../ui_config_bot.json',
@@ -170,6 +171,8 @@ function clearHtml() {
     $('.SFDC_Analysis').hide();
     $('#filter_01').html('');
     $('#filter_02').html('');
+    $('#filter_year').html('');
+    filterYearChange = false;
     $('.heatmap_btn').removeClass('active');
     $('#totalRevenue').html('');
     $('#revenueChart').html('');
@@ -185,6 +188,8 @@ function clearHtml() {
     $("#product_crisil").find(".panel-collapse").removeClass("in");
     $("#product_crisil").find("a").css("cursor", "default");
     $("#product_crisil").find(".like-btn").hide();
+    $('.keyPeople_doc').hide();
+    $('.keyPeople_doc').attr('href', '');
   }
 
 
@@ -836,6 +841,10 @@ var BuildHTML = function () {
 var count_f = 0;
 $(document).ready(function () {
 
+
+  
+
+
      $('.download_current_Pdf').on('click', function(e){
            e.stopPropagation();
            e.preventDefault();
@@ -1349,7 +1358,7 @@ $(document).ready(function () {
   //  messenger.recieve('Or maybe just give it a like!');
   //}, 7500);
 
-  $input.focus();
+  // $input.focus();
 
   $send.on('click', function (e) {
     sendMessage();

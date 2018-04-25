@@ -217,7 +217,7 @@ class CommonScripts(object):
         else:
             print "All Stopwords query, calling RandomBot"
             data_for_decider["response_text"] = self.callRandomBot(user_query)
-            data_for_decider["channel"] = "SFB"
+            data_for_decider["channel"] = "random_bot"
             self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(data_for_decider), background = True)
         redis_data["query_details"] = data_for_decider
         redis_data["query_details"]["channel"] = "SFB"

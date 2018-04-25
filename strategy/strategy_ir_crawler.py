@@ -229,12 +229,12 @@ class ScrapOverview(object):
                 try:
                     url = "http://" + url
 
-                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 10) #<---change #<---change
+                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 20) #<---change #<---change
                 except Exception as e:
                     url = "https://" + url
-                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 10) #<---change #<---change
+                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 20) #<---change #<---change
             else:
-                response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 10) #<---change #<---change
+                response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 20) #<---change #<---change
             print "crawling for ----->   ", url
 
             if response_from_url.status_code == 200:

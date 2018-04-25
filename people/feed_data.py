@@ -10,7 +10,7 @@ from pymongo import MongoClient
 from people.mongodb_query import DBQuery
 
 
-logging.basicConfig(format='%(pathname)s : %(levelname)s : %(lineno)s : %(message)s', level=logging.DEBUG)
+logging.basicConfig(format='%(pathname)s : %(levelname)s : %(lineno)s : %(message)s', level=logging.CRITICAL)
 
 gm_client = gearman.GearmanClient(['localhost:4730'])
 gm_worker = gearman.GearmanWorker(['localhost:4730'])

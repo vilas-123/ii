@@ -1,11 +1,9 @@
-body {font-size: 14px; font-family: 'Roboto', sans-serif; font-weight: 400; color: #08314a;}
+body {font-size: 13px; font-family: 'Roboto', sans-serif; font-weight: 400; color: #08314a;}
 .header {background: #307cbe; padding: 15px 15px;}
 .header h1 {color: #fff; font-size: 24px; float: left; margin: 0px;}
-.addNewsletter {display: block; float: right; color: #fff; font-size: 24px; }
-.addNewsletter:hover {color: #c2daf0;}
-.newsletterList {background: #f2f2f2; padding: 15px; font-size: 15px;}
+.newsletterList {padding: 13px; font-size: 15px;}
 .table > thead > tr > th, .table > tbody > tr > th, .table > tfoot > tr > th, .table > thead > tr > td, .table > tbody > tr > td, .table > tfoot > tr > td {padding: 15px;}
-.table tr:hover {background-color: #fff; cursor: pointer;}
+/*.table tr:hover {background-color: #fff; cursor: pointer;}*/
 .survey_action_col {width: 300px;}
 .survey_action {list-style-type: none;
     margin: 0px auto;
@@ -211,14 +209,42 @@ background: #fff;}
   padding: 2px 5px;
 }
 
-.news_controls ul li a:hover {
-  background: #307cbe;
-  color: #fff;}
 
-@media only screen and (max-width: 992px) {
+/**********new branding changes********/
+.table > thead > tr > th, .table > tbody > tr > th, .table > tfoot > tr > th, .table > thead > tr > td, .table > tbody > tr > td, .table > tfoot > tr > td{font-size: 13px; font-weight:500; vertical-align: middle;}
+.table > thead > tr > th, .table > tbody > tr > th, .table > tfoot > tr > th, .table > thead > tr > td, .table > tbody > tr > td, .table > tfoot > tr > td {border-top:0px; border-bottom: 1px solid #ddd;}
+.table > thead > tr > th, .table > tbody > tr > th, .table > tfoot > tr > th, .table > thead > tr > td, .table > tbody > tr > td, .table > tfoot > tr > td {padding: 7px 5px;}
+.table > thead > tr {background: none!important;}
+.table > thead > tr > th {border-bottom: 0px;}
+.news_controls ul li a:hover { background: #307cbe; color: #fff;}
+.btn {font-size: 13px; border-radius: 0px;}
+.pagination {float: right;}
+.logo {
+  width: 90px;
+  display: block;
+  padding: 15px 0 0 0;
+  float: left;
+  margin-bottom: 20px;}
+.logo img {
+    width: 100%;
+}  
+.dataTables_filter {float: right; margin-right: 10px; position: relative;}
+thead {background: #000; color: #fff;}
+a.addNewsletter {display: block; float: right; color: #fff; font-size: 12px; padding: 5px 10px; background-color:#36AF46 ;display: inline-block;
+padding: 6px 12px; margin-right: 10px;}
+a.addNewsletter:hover {color: #fff;}
+.pagination > li > a{font-size: 18px; padding: 1px 10px; border-radius: 0px!important; color: #ccc;}
+.pagination > li:first-child > a {margin-right: 10px;}
+.pagination > li > a:hover {background: #307cbe; color: #fff;}
+#search_chat {position: absolute; right: 0px; background: none!important; color:#ccc; top: 3px;}
+.edit, .delete ,#search_chat {background: none!important; font-size: 18px; padding: 0px 7px; color: #B2B6BF!important;}
+.edit:hover , .delete:hover , #search_chat:hover {color: #307cbe!important;}
+.edit:active, .delete:active, #search_chat:active {color: #85b6e0!important; box-shadow: none!important;}
+.dropdown_select {padding: 8px 12px;
+width: 100%;
+background-color: #fff;
+border: 1px solid #ccc;
+border-radius: 4px;}
 
-}
-
-@media only screen and (max-width: 767px) {
-
-}
+@media only screen and (max-width: 992px) {}
+@media only screen and (max-width: 767px) {}

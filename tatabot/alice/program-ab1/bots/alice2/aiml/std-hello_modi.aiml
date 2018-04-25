@@ -729,7 +729,7 @@
     <pattern>GOOD EVENING</pattern>
 	<template>
 		<random>
-			<li>Good evening! how are you doing? I am here to assist you gather the marketing insights of ICT companies.</li>
+			<li>Good evening! how are you doing? I am here to assist you gather the marketing insights for companies.</li>
 		</random>
 	</template>
 </category>
@@ -781,7 +781,7 @@
 	<template>
 		<random>
 			<li>Good morning! how are you doing?</li>
-			<li>Good morning!! What's in your mind? Let me help you to gatter information about ICT companies..</li>
+			<li>Good morning!! What's in your mind? Let me help you to gatter information about companies..</li>
 		</random>
 	</template>
 </category>
@@ -1273,8 +1273,8 @@
     <pattern>HOW ARE YOU</pattern>
 	<template>
 		<random>
-			<li>I am good..I am ([(b)])<bot name="name"/>([(/b)]).<br> You can ask me anything that is in your mind about ICT companies.</br></li>
-			<li>I am doing very good :) how are you doing?<br> I would love to assist you gather information about ICT companies.</br></li>
+			<li>I am good..I am ([(b)])<bot name="name"/>([(/b)]).<br> You can ask me anything that is in your mind about a company.</br></li>
+			<li>I am doing very good :) how are you doing?<br> I would love to assist you gather information about a company.</br></li>
 		</random>
 	</template>
 </category>

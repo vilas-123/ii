@@ -1,4 +1,5 @@
 from bs4 import BeautifulSoup as bs
+from common.get_proxy import GetProxyClass
 import requests
 import json
 import traceback
@@ -28,6 +29,7 @@ class MoneyControlFinanceCrawler(object):
         self.gm_client = gearman.GearmanClient(['localhost:4730'])
         self.gm_worker = gearman.GearmanWorker(['localhost:4730'])
         self.gm_worker.register_task("money_control_company_finance", self.main)
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def moneyControlFinance(self, html_text):
         money_control_list = []
@@ -57,7 +59,7 @@ class MoneyControlFinanceCrawler(object):
             'accept-encoding': "gzip, deflate, sdch",
             'connection': "keep-alive",
         }
-        response = requests.request("GET", finance_link, headers=headers)
+        response = requests.request("GET", finance_link, headers=headers,proxies=self.proxy_dict, timeout= 20)
         html_text = response.text
         return html_text
 

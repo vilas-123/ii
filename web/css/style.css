@@ -880,8 +880,8 @@ iframe {display: block; width: 100%; height: 100%; border: none;}
 
 
 /********************HEATMAP STYLE START****************************/
-
-.filter_container {float: left; width: 47%; margin-right: 3%;}
+.keyPeople_doc {display: none;}
+.filter_container {float: left; width: 31.2%; margin-right: 3%;}
 #heat_byFunction_svg , #heat_byChannel_svg {margin-top: -34px;}
 #count {min-width: 120px;}
 .first_row_box {border: 1px solid #9BBEDE;  width: calc(50% - 5px); float:left; margin-bottom: 10px;}
@@ -919,9 +919,9 @@ display: inline-block; text-decoration: none; font-weight:400;}
 .heatLinksStyle:active {background: #2a5b89;}
 ol.orderedList {margin: 0px; padding: 0px;}
 ol.orderedList li{padding-bottom: 12px; margin-left: 14px; text-transform: capitalize;}
-.plusAccordian {width: 20px; height: 20px; border-radius: 30px; text-align: center; color:#A5A5A5; border:1px solid #A5A5A5; float:right; display: flex; justify-content:center; font-weight:600; font-size: 14px; line-height: 19px; text-decoration: none;}
+/*.plusAccordian {width: 20px; height: 20px; border-radius: 30px; text-align: center; color:#A5A5A5; border:1px solid #A5A5A5; float:right; display: flex; justify-content:center; font-weight:600; font-size: 14px; line-height: 19px; text-decoration: none;}
 .plusAccordian:hover {background: #397DBC; border-color:#397DBC; color: #fff; text-decoration: none;}
-.plusAccordian:active {background: #2a5b89; border-color:#2a5b89;}
+.plusAccordian:active {background: #2a5b89; border-color:#2a5b89;}*/
 .sfdc_number {border: 1px solid #A2C6E8;
     background: #EEF7FF;
     width: 100%;
@@ -946,7 +946,7 @@ ol.orderedList li{padding-bottom: 12px; margin-left: 14px; text-transform: capit
 .revenue_name {float:left;}
 .revenue_value {float: right;}
 .revenue_bar_container {clear: both; width: 100%; background: #E7F3FF; height: 10px;}
-.revenue_bar {width: 30%; height: 10px; background: #6D82D1;}
+.revenue_bar {width: 0%; height: 10px; background: #6D82D1;}
 .news_list {height: 360px; overflow: auto;}
 
 .news-col {width: 77%; margin: 0px 10px 10px 0px;}
@@ -985,13 +985,24 @@ padding: 10px;}
 
 /**** new revenue chart ****/
 .total_revenue {width: 100%; height: 25px; border: 1px solid #ccc; background: #fff;}
-.revenueBox {height: 100%; float: left; font-size: 12px; text-align: right; color:#000;}
+.revenueBox {height: 100%; float: left; font-size: 12px; text-align: right;}
 .revenue_legend {clear: both; width: 100%; padding: 20px 0;}
 .legend_row {float: left; width: 50%; padding-bottom: 5px;}
 .legend_box {width: 15px; height: 15px; border:1px solid #EEF1F6; margin-right: 10px;float: left;}
 .legendName {width: auto;float: left;}
 .legendVal {float: left; margin: 0 0px 0 10px;}
 /**** new revenue chart ends ****/
+/****new shared assets product dropdown style start***/
+.product_links {padding: 0; margin-bottom: 5px;width: 100%;clear: both;float: left; display: none;}
+.shared_products_list {padding: 0px; margin: 0px; list-style-type: none;}
+.shared_products_list li {display: block; margin: 0px!important; padding: 2px 0px !important; border:0px!important;}
+.shared_products_list li a{display: block;}
+.no_shared_products {display: inline-block; float: right; padding: 2px 5px; font-size: 12px; color: #0074E1;}
+.openAccordion {}
+.openAccordion {width: 20px; height: 20px; border-radius: 30px; text-align: center; color:#A5A5A5;  float:right; display: flex; justify-content:center; font-weight:600; font-size: 14px; line-height: 19px; text-decoration: none; background: url(../images/document_sprite.png) -2px -1px no-repeat;}
+.openAccordion:hover {background: url(../images/document_sprite.png) -2px -23px no-repeat; color: #fff; text-decoration: none;}
+.openAccordion:active {background: url(../images/document_sprite.png) -2px -45px no-repeat;  }
+/****new shared assets product dropdown style ends ***/
 
 /********************HEATMAP STYLE ENDS****************************/
 

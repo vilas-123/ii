@@ -575,7 +575,8 @@ h3{padding: 0;margin: 0;font-size: 16px;color: #343434;}
 
 
 /********************HEATMAP STYLE START****************************/
-.revenue_list {width: 90%; margin: 0 auto;}
+.keyPeople_doc {display: none;}
+.revenue_list {width: 100%; margin: 0 auto;}
 #count {min-width: 120px;}
 .heatmap_company_info {margin-bottom: 10px;}
 .first_row_box {border: 1px solid #9BBEDE;  width: calc(50% - 5px); float:left; margin-bottom: 10px;}
@@ -632,7 +633,7 @@ ol.orderedList li:nth-child(odd){border-right:1px solid #E1E1E1;}
 .revenue_name {float:left;}
 .revenue_value {float: right;}
 .revenue_bar_container {clear: both; width: 100%; background: #E7F3FF; height: 10px;}
-.revenue_bar {width: 30%; height: 10px; background: #6D82D1;}
+.revenue_bar {width: 0%; height: 10px; background: #6D82D1;}
 .news_list {height: 360px; overflow: auto;}
 
 .news-col {width: 77%; margin: 0px 10px 10px 0px;}
@@ -651,7 +652,7 @@ ol.orderedList li:nth-child(odd){border-right:1px solid #E1E1E1;}
 .people_img img {width: 100%;}
 .people_info {float:left; width: calc(100% - 80px); font-size: 13px; line-height: 15px; padding-top: 6px;}
 .people_info h5 {margin: 0 0 5px 0;}
-.filters {background: #F6F6F6;border: 1px solid #E1E1E1;width: 200px;height: 40px;margin-right: 10px;}
+.filters {background: #F6F6F6;border: 1px solid #E1E1E1;width: 150px;height: 40px;margin-right: 10px;}
 #sharedAssets_products_heatmap {height: 300px;}
 #sharedAssets_products_heatmap ol li {display: block;width: 200px;margin-right: 10px;float: left;}
 #sharedAssets_products_heatmap ol li a {font-size: 18px;
@@ -674,13 +675,24 @@ text-align: center; margin: 10px 10px 10px 0px; float:left; display: none; color
 
 /**** new revenue chart ****/
 .total_revenue {width: 100%; height: 25px; border: 1px solid #ccc; background: #fff;}
-.revenueBox {height: 100%; float: left; font-size: 12px; text-align: right; color:#000; line-height: 25px; overflow: hidden;}
+.revenueBox {height: 100%; float: left; font-size: 12px;  line-height: 25px; overflow: hidden; text-indent: 2px !important; direction: rtl;}
 .revenue_legend {clear: both; width: 100%; padding: 30px 0 0 0;}
 .legend_row {float: left; width: 50%; padding-bottom: 10px;}
-.legend_box {width: 15px; height: 15px; border:1px solid #EEF1F6; margin-right: 10px;float: left;}
+.legend_box {width: 15px; height: 15px; border:1px solid #EEF1F6; margin-right: 10px;float: left; }
 .legendName {width: auto;float: left; line-height:15px; width: 150px; text-align: left; font-size: 14px;}
 .legendVal {float: left; margin: 0 0px 0 10px; line-height: 15px;}
 /**** new revenue chart ends ****/
+/****new shared assets product dropdown style start***/
+.product_links {padding: 0; margin-bottom: 5px;width: 100%;clear: both;float: left; display: none;}
+.shared_products_list {padding: 0px; margin: 0px; list-style-type: none;}
+.shared_products_list li {display: block; margin: 0px!important; padding: 2px 0px !important;  border:0px!important;}
+.shared_products_list li a{display: block;}
+.no_shared_products {display: inline-block; float: right; padding: 2px 5px; font-size: 12px; color: #0074E1;}
+.openAccordion {}
+.openAccordion {width: 20px; height: 20px; border-radius: 30px; text-align: center; color:#A5A5A5;  float:right; display: flex; justify-content:center; font-weight:600; font-size: 14px; line-height: 19px; text-decoration: none; background: url(../../images/bot/document_sprite.png) -2px -1px no-repeat;}
+.openAccordion:hover {background: url(../../images/bot/document_sprite.png) -2px -23px no-repeat; color: #fff; text-decoration: none;}
+.openAccordion:active {background: url(../../images/bot/document_sprite.png) -2px -45px no-repeat;  }
+/****new shared assets product dropdown style ends ***/
 
 
 /********************HEATMAP STYLE ENDS****************************/
@@ -1232,7 +1244,7 @@ a.tataCommunicationLogo {
     display: block;
     width: 30px;
     text-align: center;
-    display: none;}
+    display: block;}
 .bottom .send img {margin-top: 2px;}
 .bottom .mic {
   position: absolute;
@@ -1243,6 +1255,7 @@ a.tataCommunicationLogo {
   z-index: 999;
   width: 30px;
   height: 30px;
+  display: none;
 }
 .modal-content .form-group {margin: 0px;}
 .right_sec {
@@ -1364,9 +1377,12 @@ background-repeat: no-repeat!important;}
     left: -20px;
     height: 2px;
     background-color: #FEFEFE;
-    -webkit-border-radius: 100%;
+    /*-webkit-border-radius: 100%;
     -moz-border-radius: 100%;
-    border-radius: 100%;
+    border-radius: 100%;*/
+    -webkit-border-radius: 50px;
+    -moz-border-radius: 50px;
+    border-radius: 50px;
     margin-bottom: 10px;
     -webkit-backface-visibility: hidden;
     position: absolute;}

@@ -478,7 +478,7 @@ app.get('/device',function(req, res){
 
   var status_value = '';
   var url_param = '';
-  console.log("==========",req.query.fcmId);
+  console.log("==========",req.query);
   // req.session.did = req.params.id;
   if (req.query.companyId && req.query.tabName) {
       req.session.companyId = req.query.companyId;
@@ -489,13 +489,18 @@ app.get('/device',function(req, res){
      url_param = "?companyId="+encodeURIComponent(req.session.companyId)+"&tabName="+encodeURIComponent(req.session.tabName);
   }
 
-  if (req.query.mappingId && !req.query.fcmId) {
+  if (req.query.mappingId && !req.query.fcmId && !req.query.iOSFcmId) {
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
       req.session.deviceType = "mobile";
       req.session.status_value = status_value;
       res.redirect("/mobile"+url_param);
 
+  } else if (req.query.iOSFcmId) {
+      status_value = "mobileios@#@"+req.query.iOSFcmId;
+      req.session.deviceType = "mobile";
+      req.session.status_value = status_value;
+      res.redirect("/mobile"+url_param);
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
       req.session.deviceType = "mobile";
@@ -601,6 +606,8 @@ app.post('/auth/openid/return',
                             req.session.fcmId = uid[1];
                         } else if(data.uid && uid[0] == "web"){
                             req.session.deviceId = uid[1];
+                        } else if(data.uid && uid[0] == "mobileios"){
+                            req.session.iosfcmId = uid[1];
                         }
 
 
@@ -707,6 +714,8 @@ app.post('/auth/openid/return',
                             req.session.fcmId = uid[1];
                         } else if(data.uid && uid[0] == "web"){
                             req.session.deviceId = uid[1];
+                        } else if(data.uid && uid[0] == "mobileios"){
+                            req.session.iosfcmId = uid[1];
                         }
 
 
@@ -829,7 +838,9 @@ app.get('/bot', ensureAuthenticated, function(req,res){
 /*
 * added for bot page
 */
+
 app.get('/mobile',ensureAuthenticated,  function(req,res){
+
       // TODO: add auth code here
       if(!config.production_server) {
 
@@ -1256,20 +1267,23 @@ socket.on("test_connected", function(data) {
 socket.on("connected", function(data) {
   console.log('socket.io connect',"user_id"+socket.request.session.user_id);
 
-  if (socket.request.session.admin_name && socket.request.session.user_id) {
+  if (socket.request.session.user_id) {
     console.log("connected------------------", socket.request.session.admin_name);
-    // add all admin in one room
-    socket.join("user_id0");
-    var starttime = socket.request.session.time_for_login;
-    common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});
-  } else if(socket.request.session.type){
+    // add all admin in one roomi
+     var starttime = socket.request.session.time_for_login;
+    if(socket.request.session.admin_name)
+    {
+	socket.join("user_id0");
+	common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});
+    }
+    if(socket.request.session.type){
     console.log("connected------------------","user_id"+socket.request.session.user_id);
     socket.join("user_id"+socket.request.session.user_id);
     var starttime = socket.request.session.time_for_login;
     common.setOnlineUsers(socket.request.session.type,socket.request.session.user_id,socket.id, starttime ,0, redisclient, function(err,data){
 
     });
-
+    }
 
   }
 });
@@ -1316,7 +1330,7 @@ socket.on("connected", function(data) {
                 if (err) {
                     console.log("error in get notification", err);
                 } else{
-                  // console.log("here re not1111111111111", socket.request.session.user_id, andata);
+                   //console.log("here re not1111111111111", socket.request.session.user_id, andata);
                     if (!common.isEmpty(andata)) {
                       if (!common.isEmpty(andata.data)) {
 
@@ -1530,7 +1544,7 @@ socket.on("connected", function(data) {
          var input_timestamp = date.getTime();
       var query_obj = {'company':data.company,"socket_id": socket.id, "channel": "ui", "remote_ip":data.remote_ip, "_id":data._id,"timestamp":input_timestamp,"url_id":data.url_id, "user_id":socket.request.session.user_id};
        dataToSend = JSON.stringify(query_obj);
-
+       console.log("refill call", dataToSend);
        var job = gearman_client.submitJob('refill_tabs', dataToSend, background = true);
            job.on("error", function(error){
               console.log(error.message);
@@ -1814,11 +1828,11 @@ socket.on("connected", function(data) {
           var dataToSend = '';
           if(socket.request.session.user_id && socket.request.session.user_id == 4 && data.query == "mahesh")
 	  {
-		var fcm = 'dT0oLtLYM4I:APA91bFSzPI6jF7C50PfXlzN4VOAsI_s43aeirRJf3Juh-RpaD2BTNBAFFCF3Vmsr1yln-RBTC_z9PxdScWA70Nl-HNwPyId7I5n96GfTKJixhSFaTLkfyFqK3t1Gyk3vUSM-sIwTWW3';
+		var fcm = 'e7fnjcftr-I:APA91bHbnvHQ0Kx_1xJ9m_Qzmcx_RPY-8UGt6Ah-mJ0J1kmUBmx4PTtm4PWHyHNnaq9sW1h-xceVOLpTVjp98MOaLJbSgBOq4H548BNYtj_mUhl1JL8LpcKkpkP7mLZ2mMYSn-6YuEzl';
 		var dt = { heading: 'Light Information Systems',
   notification: "Hi! I see that you have a meeting coming up at 09:30 PM (UTC) on 12-March with Light Information Systems. You can try searching for Light Information Systems to get more details.",
-data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1KrDzYK9VSK83e0jHB655TW9qA2y3f9IioP5cPOA2q9Sbk5eYAHAsbTNwL5WWr_1RjhMnCA-NXjhiqJP1EhhX3rRV3ceeBOcv1rBLZK0qeELFgq5gGfy_eXWOHoAi_RLgET&companyId=bGlnaHQgaW5mb3JtYXRpb24gc3lzdGVtcyBwcml2YXRlIGxpbWl0ZWRfXw%3D%3D&tabName=overview"}};
-		common.sendAndroidNotification(fcm, dt)
+data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bFHM1KrDzYK9VSK83e0jHB655TW9qA2y3f9IioP5cPOA2q9Sbk5eYAHAsbTNwL5WWr_1RjhMnCA-NXjhiqJP1EhhX3rRV3ceeBOcv1rBLZK0qeELFgq5gGfy_eXWOHoAi_RLgET&companyId=bGlnaHQgaW5mb3JtYXRpb24gc3lzdGVtcyBwcml2YXRlIGxpbWl0ZWRfXw%3D%3D&tabName=overview"}};
+		common.sendAndroidNotification(fcm, dt, false)
 		return;
 	  }
           var date = new Date();
@@ -1846,7 +1860,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                 send_data['answer_text'] = data.mapping_value
             }
             if (send_data && send_data.answer_text && !data.flag) {
-                // console.log("------------->>>>>", send_data);
+                console.log("------------->>>>>", send_data);
                 emitToAllSockets(socket.id, socket.request.session.user_id, socket.request.session.type, send_data, "resp_message_bot");
                 emitToAllSockets(null, 0, 'admin', send_data, "resp_message_bot_to_admin");
             }
@@ -1937,7 +1951,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
               if (err) {
 
               } else{
-                //console.log("called here", sdata);
+                console.log("called here", sdata);
                 if (!sdata) { // user is offline so no need to send msgs
                   emitToAllSockets(sid, data.user_id, 'normal', data, "resp_message_bot");
                     //io.to(sid).emit('resp_message_bot', data);
@@ -1951,7 +1965,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                             if (!common.isEmpty(list)) {
                                 if (list.fcmId) {
                                     var notification = JSON.stringify({'msg' : data.response_text , 'redirectUrl' : ""});
-                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notification":notification })
+                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notification":notification }, false)
                                 }
                                 if (list.deviceId) {
                                     var final_obj = {};
@@ -2181,7 +2195,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
           }
 
       });
-    
+
       getStore.queryDbs.getTotalFailedQuery(type,'Y', function(err,data){
           if (err) {
               console.log("error",err);

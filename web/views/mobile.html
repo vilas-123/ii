@@ -269,7 +269,7 @@
           </div>
           <div class="bottom" id="bottom">
                   <div class="filter-wrap"></div>
-                  <textarea class="input" id="input" rows='2' cols="1" placeholder="Type in any company name and I will fetch awesome information for you!"></textarea>
+                  <textarea class="input" id="input" rows='2' cols="1" placeholder="Type in any company name and I will fetch awesome information for you!" autofocus></textarea>
                   <!-- <a class="starFeedback" data-toggle="modal" data-target="#overall_feedbackModal" style="color:#000; word-wrap: normal;">
                       <span data-toggle="tooltip" data-placement="top" title="Help us to improve ourself.">
                         <img src="images/bot/reviews-over.png">
@@ -477,7 +477,8 @@
 
           <div class="heatMapBox heatMapBox_last sharedAssets" style="display: none;">
                   <div class="container_loader"></div>
-                    <div class="title_heatMapBox">Shared Assets <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Shared Assets <!-- <a href="javascript:void(0)" class="heatLinksStyle pull-right">View All</a> --></div>
+                    <a href="https://tatacommunications.sharepoint.com/teams/InsightsMarketing/Shared%20Documents/Forms/AllItems.aspx?viewpath=%2Fteams%2FInsightsMarketing%2FShared%20Documents%2FForms%2FAllItems.aspx" target="_blank" class="heatLinksStyle" style="margin-bottom: 10px;">Go to Marketing Insight</a>
                     <div id="sharedAssets" style="overflow: auto;">
                     
                   </div>
@@ -566,12 +567,18 @@
                     </select>
                     </div>
 
+                    <div class="selectWrapper" style="float:left">
+                      <select class="filters" id="filter_year">
+                      
+                    </select>
+                    </div>
+
                     <div style="width: 100%; padding: 20px 0; border-bottom:1px solid #ccc; clear: both; margin-bottom: 20px;">
                       <span style="color: #0074E5; margin-right:10px;"> No. of Unique products </span>
                       <span style="color:#000; font-weight: 600; font-size: 16px;" id="no_unique_products"></span>
                     </div>
 
-                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities in the Pipeline <span style="font-size:12px;">(in US$M)</span></div>
+                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities<span style="font-size:12px;">(in US$M)</span></div>
 
                     <div class="opportunities_div">
                       <ul>
@@ -608,7 +615,7 @@
 
                   <div class="heatMapBox keyPeople_heatmap heatmap_tabs_content">
                   <div class="container_loader"></div>
-                  <div class="title_heatMapBox">Key People</div>
+                  <div class="title_heatMapBox">Key People <a href="javascript:void(0)" class="heatLinksStyle pull-right keyPeople_doc" download>View All</a></div>
                   <div class="keyPeple_heatMap_container" style="height: auto;"></div>
                   </div><!-- key people ends-->
 

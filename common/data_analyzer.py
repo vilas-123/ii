@@ -45,7 +45,6 @@ class DataAnalyzer(object):
             for new_data_dict in current_data_list:
                 if new_data_dict["link"] not in stored_data_links:
                     data_changed.append(True)
-                print "need to compare"
         if not stored_data_list:
             data_changed.append(True)
         if any(data_changed):

@@ -1,28 +1,15 @@
-import os
 import re
 import json
-import pickle
 import redis
-import copy
 import traceback
-import time
-import codecs
-import random
-import threading
-import pickle
 from copy import deepcopy
-from unidecode import unidecode
 from tatabot.helper.fetch_name_org import Organisation
 from gearman import GearmanClient, GearmanWorker
 from tatabot.extract_person_name.get_person import PersonFinder
 from tatabot.extractor.company_identifier import CompanyIdentifier
-from tatabot.helper.get_feature import personQueries
-from tatabot.helper.contact_lists_reader import write_contacts
 from tatabot.worker.common_scripts import CommonScripts
-from nltk import word_tokenize, pos_tag
-from nltk.corpus import stopwords
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
-from nltk.stem import WordNetLemmatizer
+# from nltk.stem import WordNetLemmatizer
 from pymongo import MongoClient
 import itertools
 from tatabot.worker.set_default_company import SetDefaultCompany
@@ -43,12 +30,8 @@ class TataChatClass(object):
             self.config = json.load(config_file)
         with open("tatabot/worker_name.config","r") as config_file:
             self.worker_name_config = json.load(config_file)
-        with open("tatabot/helper/pre_classifier_keys.json", "r") as fr1:
-            self.pre_classifier_keys = json.load(fr1)
-        with open("tatabot/helper/syn2.json", "r") as fr2:
-            self.designation_keys = json.load(fr2)
         self.comp_identifier = CompanyIdentifier()
-        self.lemmatizer = WordNetLemmatizer()
+        # self.lemmatizer = WordNetLemmatizer()
         self.debug = 0
         self.default_company_obj = SetDefaultCompany()
         self.city_comp_obj = CityCompResolution()
@@ -178,7 +161,7 @@ class TataChatClass(object):
                     redis_data["query_details"]["data_json"] = redis_data["proactive_questions"][user_query]["json_data"]
                     redis_data["query_details"]["replica_data"] = redis_data["proactive_questions"][user_query]["replica_data"]
                     if redis_data["company_dict"]:
-                        redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], [], "", redis_data,{"channel":channel,"user_id":json_data.get("user_id",0)})
+                        redis_data = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], [], "", redis_data,{"channel":channel,"user_id":json_data.get("user_id",0)})
                         redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
                     redis_data["classifier_label"] = redis_data["query_details"]["attributes"].get("json_type","")
             elif redis_data["show_not_this_company"]:
@@ -415,26 +398,8 @@ class TataChatClass(object):
         return redis_data, response, user_query, get_comp_search_flag
 
     def orgPersonIdentifier(self, query, redis_data):
-        redis_data["classifier_label"] = ""
         user_query = re.sub('@sharepoint','',query, flags=re.IGNORECASE)
-        # user_query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-' ]", " ", user_query))
-        # person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query, redis_data)
-        to_check_query = " ".join([ self.lemmatizer.lemmatize(word) for word in user_query.lower().split() ])
-        matched_keyword = ""
-        # if self.common_scripts.checkPersonTypeQuery( user_query, redis_data["person_name"]):
-        #     redis_data["classifier_label"] = "people"
-        to_check_desgn = [ each.strip().lower() for key in self.designation_keys.keys() for each in self.designation_keys[key] if key.strip().lower() != "president"]
-        if re.findall(r'\b(' + '|'.join(to_check_desgn) + r')\b', to_check_query):
-            redis_data["classifier_label"] = "people"
-        if not redis_data["classifier_label"]:
-            for topic, keywords in self.pre_classifier_keys.items():
-                if keywords:
-                    matched_keyword = re.search(r'(\b'+'|'.join(keywords)+r'\b)', to_check_query)
-                    if matched_keyword:
-                        matched_keyword = matched_keyword.groups()[0]
-                        redis_data["classifier_label"] = topic
-                        break
-
+        redis_data["classifier_label"], matched_keyword = self.common_scripts.preClassification(user_query)
         if redis_data["classifier_label"] != "people":
             person_name_list, company_name_dict = self.org_obj.findOrgPrsn(user_query, redis_data)
         elif redis_data["classifier_label"] == "people":

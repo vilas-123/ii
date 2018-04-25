@@ -117,7 +117,7 @@ function sharePointFeedback(feedback_val){
  // swapnilg overview
 function tabFeedbackBtn(tab_name, not_empty_data) {
 
-
+    console.log('tab_name: ', tab_name, 'not_empty_data: ', not_empty_data);
 
     var sec_name = map_dct_tab_sec[tab_name];
     var tab_orig_name = map_dct_tab[tab_name]
@@ -132,9 +132,24 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 
       if(!not_empty_data){
 
-        $(class_sec).siblings().hide();
-        var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><!--<a href="" download  class=" btn btn-info dwnld-btn">dwnld-btn</a>-->';
-        $(class_sec).append(er_html);
+        if(tab_name == 'client_relations'){
+        
+          $(class_sec).siblings().hide();
+          var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><div style="clear:both; width:100%; margin-bottom:20px;"></div>';
+          $(class_sec).html('<div style="float:right;">'+fdbkbtn_html+'</div><a href="" download  class=" btn btn-info dwnld-btn">Download</a>'+er_html);
+          
+          console.log('client_else++++++++++++');
+          
+          $('.client_sfdc').parent().show();
+          $('.client_sfdc').show();
+
+        }else{
+          $(class_sec).siblings().hide();
+          var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><!--<a href="" download  class=" btn btn-info dwnld-btn">dwnld-btn</a>-->';
+          $(class_sec).append(er_html);
+        }        
+          
+                
       } else {
         $(class_sec).siblings().show();
       }
@@ -807,7 +822,10 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
      console.log("ui-----------heatmap", tata_heatmap);
     if (checkObject(tata_heatmap)) {
 
-      $('.client_sfdc_content').show().css('display','flex');;
+      $('.client_sfdc_content').show().css('display','flex');
+      if($('.class_sec9').find('.alert').length){
+        $('.class_sec9 .alert').remove();
+      }
       var company_to_show = getCurrentCompany()
       var company_knock = tata_heatmap.company_id;
 
@@ -868,6 +886,10 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
     } else{
         enableTabs('heatMap','sec13', false);
         tabFeedbackBtn("heatMap", false);
+        if($('#client_table').children().length == 0 && !$('.class_sec9').find('.alert').length){
+          $('.class_sec9').find('.dwnld-btn').after('<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div>');
+        };
+        
     }
 });
 
@@ -1415,9 +1437,7 @@ socket.on("tata_client_relation_socket_to_ui", function(client_relation){
 
     }else{
         enableTabs('client_relations','sec9', false);
-        tabFeedbackBtn("client_relations", false);
-        $('.client_sfdc').parent().show();
-        $('.client_sfdc').show().css('display','flex');
+        tabFeedbackBtn("client_relations", false);        
     }
 });
 

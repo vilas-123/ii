@@ -287,12 +287,16 @@ function createSFDC_Snapshot(data, div){
   $('.middle-col').show();
   $('.bottom_row').show().css('display','flex');
 
+  
+
   var html = '';
   if(data){
+    
+
     if(checkObject(data.data) && checkObject(data.data.sfdc_snapshot)){
+      
       var data2 = data.data.sfdc_snapshot;
       $('.SFDC_Snapshot .container_loader').hide();
-
 
       for(var row in data2){
         // console.log('SFDC_Snapshot', data2[row]);
@@ -330,7 +334,11 @@ function createRevenueList(data, div){
   var totalRevenue;
   var width;
   if(data){
-    if(checkObject(data.data) && checkObject(data.data.revenue_dist)){
+
+    
+
+    if(checkObject(data.data) && checkObject(data.data.revenue_dist)){      
+      
       var data2 = data.data.revenue_dist;
       $('.revenueBox .container_loader').hide();
       var revenue;
@@ -490,9 +498,19 @@ $('.filter_year').html(yearFilterOptions);
 function createSFDC_analysis(data, div){
 
   var html = '';
+
   if(data){
+
+    // if($('#client_table').children().length == 0 && !$('.class_sec9').find('.alert').length){
+    //   $('.class_sec9').find('.dwnld-btn').after('<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div>');
+    // };
+
     if(checkObject(data.data) && checkObject(data.data.sfdc_analysis)){
-      // console.log("in funtion");
+
+      // if($('.class_sec9').find('.alert').length){
+      //   $('.class_sec9 .alert').remove();
+      // }
+      
        localStorage.removeItem('selected_sfdc');
       var data2 = data.data.sfdc_analysis;
       $('.SFDC_Analysis .container_loader').hide();

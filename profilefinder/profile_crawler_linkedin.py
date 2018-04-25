@@ -1,10 +1,8 @@
 import time
-import json,gearman
+import json
+import gearman
 import traceback
-import pickle
-import redis
-import subprocess
-import os, requests, random, re, base64
+import requests,random, re
 from people.mongodb_query import DBQuery
 from people.get_linkedin import GetHandles
 # from people.linkedin import Linkedin
@@ -17,7 +15,7 @@ from common.get_proxy import GetProxyClass
 from bs4 import BeautifulSoup
 
 class profileCrawlerLinkedin(object):
-    
+
     def __init__(self):
         self.proxy_dict = GetProxyClass().getProxy()
         with open("./web/config.json") as filename:
@@ -26,12 +24,12 @@ class profileCrawlerLinkedin(object):
             self.worker_names = json.load(worker_names)
         with open("./people/linkedin_twitter_login.json") as filename:
             self.linkedin_config = json.load(filename)
-        
+
         self.mongo_obj = MongoGetStore()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("profile_finder_LinkedIn", self.crawlLinkedIn)
-        
+
         self.session = requests.session()
         self.aws_server_ip = self.config["person_linkedin_ip"]
         # self.linkedin_obj = Linkedin()
@@ -43,7 +41,7 @@ class profileCrawlerLinkedin(object):
         self.obj_twitter_search = TwitterSearch()
         self.go_on_linkedin = True
         print "Now ready ..."
-        
+
         print "wait logging in LinkedIn"
         self.loggedin_flag = False
         # self.seleniumLogin()
@@ -52,7 +50,7 @@ class profileCrawlerLinkedin(object):
         self.twitter_threshold = 172800   #total seconds in 2 days
         self.blank_profile_threshold = 1036800   #total seconds in 6 days
         self.profile_crawl_threshold = 1296000   #total seconds in 15 days
-  
+
     def linkedinLogin(self):
         try:
             self.profile_counter = 0
@@ -154,7 +152,7 @@ class profileCrawlerLinkedin(object):
             print "-----"*20
         except Exception:
             print "ERROR in linkedinLogout : ", traceback.format_exc()
-    
+
 
     def hitLinkedin(self,name, company, go_on_linkedin, data_dict, default_output):
         profile = {}
@@ -172,14 +170,14 @@ class profileCrawlerLinkedin(object):
                 print "found linkedIn handle going on linkedIn ..."
                 self.profile_counter += 1
                 # profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
-                
+
                 profile = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name, company)
                 # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         except Exception:
             print traceback.format_exc()
         return profile
-    
-    
+
+
     def updateAgent3Data(self, data_to_send, agent3data):
         try:
             if "source" in agent3data and agent3data["source"] == "agent3":
@@ -202,7 +200,7 @@ class profileCrawlerLinkedin(object):
         except Exception, e:
             print "Error in updateAgent3Data:\n", traceback.format_exc()
         return data_to_send
-    
+
     def logoutCheck(self):
         try:
             print "Number of profiles crawled: ", self.profile_counter
@@ -213,7 +211,7 @@ class profileCrawlerLinkedin(object):
                 self.linkedinLogin()
         except Exception:
             print " ERROR in logoutCheck : ",traceback.format_exc()
-            
+
     def randomWait(self):
             wait_time = random.uniform(1,2)
             print "wait time : ",wait_time
@@ -224,7 +222,7 @@ class profileCrawlerLinkedin(object):
             if self.loggedin_flag:
                 self.linkedinLogout()
             self.linkedinLogin()
-    
+
     def crawlLinkedIn(self,gjob,gdata):
         data_dict = json.loads(gdata.data)
         data_dict.update({"crawler_type":'profile',"crawler_name":'profile_finder_LinkedIn',"fresh_data":False,"data":{}})
@@ -244,16 +242,16 @@ class profileCrawlerLinkedin(object):
                    print "Found twitter_link from Mongo"
                    twitter_link =  data_dict["old_data"]["info"]["contact"]["twitter_id"][0]
                    data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
-               
+
                if "news" not in data_dict["old_data"]["info"] or ("news" in data_dict["old_data"]["info"] and not data_dict["old_data"]["info"]["news"]):
                    data_to_send['info'].update({'news':self.news_obj.main(company, name)})
                    data_to_send["news_crawled_timestamp"] = int(time.time())
-                   
+
                data_dict["data"] = data_to_send
                print "Twitter data to accumalator"
                self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict) , background= True)
-   
-   
+
+
             else:
                 if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
                     print "linked handle present in request data, hitting LinkedIn ..."
@@ -314,7 +312,7 @@ class profileCrawlerLinkedin(object):
                     print "Found twitter_link from get_twitter.py"
                     data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
                     data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
-                    
+
                 else:
                     twitter_link = data_to_send["info"].get("wikidata",{}).get("infobox",{}).get("twitter_username","")
                     if twitter_link:
@@ -326,18 +324,18 @@ class profileCrawlerLinkedin(object):
                 if "news" not in data_to_send["info"] or ("news" in data_to_send["info"] and not data_to_send["info"]["news"]):
                     data_to_send['info'].update({'news':self.news_obj.main(company, name)})
                     data_to_send["news_crawled_timestamp"] = int(time.time())
-                        
+
                 data_dict["data"] = data_to_send
                 data_dict["fresh_data"] = True
                 del data_dict["default_output"]
-                    
-                print "call to accumulator"        
+
+                print "call to accumulator"
                 self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict) , background= True)
         except Exception as e:
                 print "Error in crawlLinkedin() function: ", traceback.format_exec()
         return ""
-            
-        
-    
+
+
+
 if __name__ == '__main__':
     profileCrawlerLinkedin().gm_worker.work()

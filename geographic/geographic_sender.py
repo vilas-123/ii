@@ -54,6 +54,7 @@ class GeographicSender(object):
         data_dict = cleanData(data_dict, unique_id)
         timestamp = data_dict["timestamp"]
         socket_id = data_dict["socket_id"]
+        skip_call = data_dict.get("skip_call", False)
         channel = data_dict["channel"]
         update_flag = False
         bot_data_dict ={}
@@ -215,7 +216,7 @@ class GeographicSender(object):
 
             if "ppt_flag" in data_dict:
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
-        if acmlr_endmost_call:
+        if acmlr_endmost_call and not skip_call:
             self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
             print 'data sent to heatmap'
         return json.dumps({})

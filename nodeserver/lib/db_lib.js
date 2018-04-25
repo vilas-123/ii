@@ -221,7 +221,7 @@ module.exports = function(connection) {
                           uid[1]
 
                         ];
-	
+
 		     } else if(uid[0] == "web"){
 				 var params = [
                           "firstName",
@@ -349,7 +349,7 @@ module.exports = function(connection) {
 
                 getActiveUserCount : function(type, cb) {
 
-                    var sql = 'select COUNT(id) from (select COUNT(id) FROM user_session WHERE start_time >= ? AND start_time <= ?  GROUP BY user_id HAVING COUNT(user_id)>1) ';
+                    var sql = 'select COUNT(*) as cnt from (select COUNT(id) FROM user_session WHERE start_time >= ? AND start_time <= ?  GROUP BY user_id HAVING COUNT(user_id)>1) AS X ';
                       var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
                     //get the timestamp till the day
                     var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
@@ -362,7 +362,7 @@ module.exports = function(connection) {
                 },
                 getTotalUserCount : function(type, cb) {
 
-                    var sql = 'SELECT COUNT(DISTINCT(user_id)) FROM user_session where start_time >= ? and start_time <= ?';
+                    var sql = 'SELECT COUNT(DISTINCT(user_id)) as cnt FROM user_session where start_time >= ? and start_time <= ?';
                       var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
                     //get the timestamp till the day
                     var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
@@ -376,7 +376,7 @@ module.exports = function(connection) {
 
                   getUniqueUserCount : function(type, cb) {
 
-                      var sql = ' SELECT COUNT(id) FROM `userDb` WHERE insert_time >= ? AND insert_time <= ?';
+                      var sql = ' SELECT COUNT(id) as cnt FROM `userDb` WHERE insert_time >= ? AND insert_time <= ?';
                         var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
                       //get the timestamp till the day
                       var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
@@ -719,7 +719,7 @@ console.log(sql);
 
            getTotalFailedQuery : function(type, flag, cb) {
               if (flag == 'Y') {
-                   var sql = 'SELECT COUNT(*) FROM `queryDb` WHERE flag = ?  and insert_time >= ? AND insert_time <= ?';
+                   var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE flag = ?  and insert_time >= ? AND insert_time <= ?';
                    var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
                  //get the timestamp till the day
                  var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
@@ -729,7 +729,7 @@ console.log(sql);
                        flag
                  ];
               } else {
-                    var sql = 'SELECT COUNT(*) FROM `queryDb` WHERE insert_time >= ? AND insert_time <= ?';
+                    var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE insert_time >= ? AND insert_time <= ?';
                     var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
                   //get the timestamp till the day
                   var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();

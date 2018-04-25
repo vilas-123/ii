@@ -40,7 +40,6 @@ class companySearchResultsZauba():
 
 
     def dataCrawler(self, gjob, gdata):
-
         '''Extracting list of companies and their site links for the given company name'''
         data = json.loads(gdata.data)
         search_list = deepcopy(data["results"])
@@ -51,7 +50,7 @@ class companySearchResultsZauba():
             if not search_list:
                 for user_company in company_name_list:
                     url = 'https://www.zaubacorp.com/companysearchresults/'+user_company
-                    request = requests.get(url, proxies = self.proxy_dict)
+                    request = requests.get(url, proxies = self.proxy_dict,timeout = 5)
                     soup = BeautifulSoup(request.content,'lxml')
                     table_data = soup.find("table",{"id":"results"})
                     link_list = []

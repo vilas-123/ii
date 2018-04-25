@@ -284,6 +284,8 @@ class ScrapEdgarNew(object):
                         out_text.append(text)
                         # out_text = out_text + text
                     tag = tag.next_element
+                elif not tag:
+                    break
                 else:
                      tag = tag.next_element
         except Exception as e:

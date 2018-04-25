@@ -203,7 +203,7 @@
           <div class="form-group">
             <label for="inputEmail3" class="col-sm-2 control-label">Feedback</label>
             <div class="col-sm-10 textareaContainer">
-              <textarea class="form-control"  id="overall_feedback_text" rows="5" required></textarea>
+              <textarea class="form-control"  id="overall_feedback_text" rows="5" required autofocus></textarea>
             </div>
           </div>
 
@@ -594,12 +594,18 @@
                     </select>
                     </div>
 
+                    <div style="float:left">
+                      <select class="filters" id="filter_year">
+                      
+                    </select>
+                    </div>
+
                     <div style="width: 100%; padding: 20px 0; border-bottom:1px solid #ccc; clear: both; margin-bottom: 20px;">
                       <span style="color: #0074E5; margin-right:10px;"> No. of Unique products </span>
                       <span style="color:#000; font-weight: 600; font-size: 16px;" id="no_unique_products"></span>
                     </div>
 
-                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities in the Pipeline <span style="font-size:12px;">(in US$M)</span></div>
+                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities<span style="font-size:12px;">(in US$M)</span></div>
 
                     <div class="opportunities_div">
                       <ul>

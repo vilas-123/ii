@@ -1,1388 +1,1391 @@
 {
     "country": {
-        "Canada": [
-            "CA", 
-            "CAN", 
-            "Canada"
-        ], 
-        "Republic of Honduras": [
-            "HN", 
-            "HND", 
-            "Honduras", 
-            "Republic of Honduras"
-        ], 
-        "Turkmenistan": [
-            "TM", 
-            "TKM", 
-            "Turkmenistan"
-        ], 
-        "The Former Yugoslav Republic of Macedonia": [
-            "MK", 
-            "MKD", 
-            "The Former Yugoslav Republic of Macedonia"
-        ], 
-        "United States of America": [
-            "US", 
-            "USA", 
-            "United States", 
-            "United States of America"
-        ], 
-        "Republic of Trinidad and Tobago": [
-            "TT", 
-            "TTO", 
-            "Trinidad and Tobago", 
-            "Republic of Trinidad and Tobago"
-        ], 
-        "Republic of Croatia": [
-            "HR", 
-            "HRV", 
-            "Croatia", 
-            "Republic of Croatia"
-        ], 
-        "Republic of Chile": [
-            "CL", 
-            "CHL", 
-            "Chile", 
-            "Republic of Chile"
-        ], 
-        "Saint Pierre and Miquelon": [
-            "PM", 
-            "SPM", 
-            "Saint Pierre and Miquelon"
-        ], 
-        "Union of the Comoros": [
-            "KM", 
-            "COM", 
-            "Comoros", 
-            "Union of the Comoros"
-        ], 
-        "Republic of Slovenia": [
-            "SI", 
-            "SVN", 
-            "Slovenia", 
-            "Republic of Slovenia"
-        ], 
-        "Republic of Haiti": [
-            "HT", 
-            "HTI", 
-            "Haiti", 
-            "Republic of Haiti"
-        ], 
-        "Kingdom of Lesotho": [
-            "LS", 
-            "LSO", 
-            "Lesotho", 
-            "Kingdom of Lesotho"
-        ], 
-        "Aruba": [
-            "AW", 
-            "ABW", 
-            "Aruba"
-        ], 
-        "CCK": [
-            "CC", 
-            "CCK"
-        ], 
-        "Bolivarian Republic of Venezuela": [
-            "VE", 
-            "VEN", 
-            "Venezuela", 
-            "Bolivarian Republic of Venezuela"
-        ], 
-        "Republic of Bosnia and Herzegovina": [
-            "BA", 
-            "BIH", 
-            "Bosnia and Herzegovina", 
-            "Republic of Bosnia and Herzegovina"
-        ], 
-        "Burkina Faso": [
-            "BF", 
-            "BFA", 
-            "Burkina Faso"
-        ], 
-        "Federal Republic of Germany": [
-            "DE", 
-            "DEU", 
-            "Germany", 
-            "Federal Republic of Germany"
-        ], 
-        "Rwandese Republic": [
-            "RW", 
-            "RWA", 
-            "Rwanda", 
-            "Rwandese Republic"
-        ], 
-        "Lebanese Republic": [
-            "LB", 
-            "LBN", 
-            "Lebanon", 
-            "Lebanese Republic"
-        ], 
-        "Federal Republic of Somalia": [
-            "SO", 
-            "SOM", 
-            "Somalia", 
-            "Federal Republic of Somalia"
-        ], 
-        "Principality of Liechtenstein": [
-            "LI", 
-            "LIE", 
-            "Liechtenstein", 
-            "Principality of Liechtenstein"
-        ], 
-        "Japan": [
-            "JP", 
-            "JPN", 
-            "Japan"
-        ], 
-        "American Samoa": [
-            "AS", 
-            "ASM", 
-            "American Samoa"
-        ], 
-        "Islamic Republic of Pakistan": [
-            "PK", 
-            "PAK", 
-            "Pakistan", 
-            "Islamic Republic of Pakistan"
-        ], 
-        "Republic of Namibia": [
-            "NA", 
-            "NAM", 
-            "Namibia", 
-            "Republic of Namibia"
-        ], 
-        "Pitcairn": [
-            "PN", 
-            "PCN", 
-            "Pitcairn"
-        ], 
-        "Republic of Madagascar": [
-            "MG", 
-            "MDG", 
-            "Madagascar", 
-            "Republic of Madagascar"
-        ], 
-        "VAT": [
-            "VA", 
-            "VAT"
-        ], 
-        "Republic of Nicaragua": [
-            "NI", 
-            "NIC", 
-            "Nicaragua", 
-            "Republic of Nicaragua"
-        ], 
-        "Russian Federation": [
-            "RU", 
-            "RUS", 
-            "Russian Federation"
-        ], 
-        "State of Israel": [
-            "IL", 
-            "ISR", 
-            "Israel", 
-            "State of Israel"
-        ], 
-        "Portuguese Republic": [
-            "PT", 
-            "PRT", 
-            "Portugal", 
-            "Portuguese Republic"
-        ], 
-        "Republic of the Niger": [
-            "NE", 
-            "NER", 
-            "Niger", 
-            "Republic of the Niger"
-        ], 
-        "Togolese Republic": [
-            "TG", 
-            "TGO", 
-            "Togo", 
-            "Togolese Republic"
-        ], 
-        "Republic of Turkey": [
-            "TR", 
-            "TUR", 
-            "Turkey", 
-            "Republic of Turkey"
-        ], 
-        "Kingdom of Sweden": [
-            "SE", 
-            "SWE", 
-            "Sweden", 
-            "Kingdom of Sweden"
-        ], 
-        "Republic of Guyana": [
-            "GY", 
-            "GUY", 
-            "Guyana", 
-            "Republic of Guyana"
-        ], 
-        "Kingdom of Swaziland": [
-            "SZ", 
-            "SWZ", 
-            "Swaziland", 
-            "Kingdom of Swaziland"
-        ], 
-        "Islamic Republic of Afghanistan": [
-            "AF", 
-            "AFG", 
-            "Afghanistan", 
-            "Islamic Republic of Afghanistan"
-        ], 
-        "Kingdom of Thailand": [
-            "TH", 
-            "THA", 
-            "Thailand", 
-            "Kingdom of Thailand"
-        ], 
-        "Republic of Palau": [
-            "PW", 
-            "PLW", 
-            "Palau", 
-            "Republic of Palau"
-        ], 
-        "Republic of Ecuador": [
-            "EC", 
-            "ECU", 
-            "Ecuador", 
-            "Republic of Ecuador"
-        ], 
-        "Republic of Tajikistan": [
-            "TJ", 
-            "TJK", 
-            "Tajikistan", 
-            "Republic of Tajikistan"
-        ], 
-        "Republic of Yemen": [
-            "YE", 
-            "YEM", 
-            "Yemen", 
-            "Republic of Yemen"
-        ], 
-        "Republic of Armenia": [
-            "AM", 
-            "ARM", 
-            "Armenia", 
-            "Republic of Armenia"
-        ], 
-        "Christmas Island": [
-            "CX", 
-            "CXR", 
-            "Christmas Island"
-        ], 
-        "French Guiana": [
-            "GF", 
-            "GUF", 
-            "French Guiana"
-        ], 
-        "Niue": [
-            "NU", 
-            "NIU", 
-            "Niue", 
-            "Niue"
-        ], 
-        "Republic of Mauritius": [
-            "MU", 
-            "MUS", 
-            "Mauritius", 
-            "Republic of Mauritius"
-        ], 
-        "Wallis and Futuna": [
-            "WF", 
-            "WLF", 
-            "Wallis and Futuna"
-        ], 
-        "New Zealand": [
-            "NZ", 
-            "NZL", 
-            "New Zealand"
-        ], 
-        "REU": [
-            "RE", 
-            "REU"
-        ], 
-        "Jersey": [
-            "JE", 
-            "JEY", 
-            "Jersey"
-        ], 
-        "Republic of Guinea": [
-            "GN", 
-            "GIN", 
-            "Guinea", 
-            "Republic of Guinea"
-        ], 
-        "Jamaica": [
-            "JM", 
-            "JAM", 
-            "Jamaica"
-        ], 
-        "Commonwealth of Dominica": [
-            "DM", 
-            "DMA", 
-            "Dominica", 
-            "Commonwealth of Dominica"
-        ], 
-        "Republic of the Sudan": [
-            "SD", 
-            "SDN", 
-            "Sudan", 
-            "Republic of the Sudan"
-        ], 
-        "Slovak Republic": [
-            "SK", 
-            "SVK", 
-            "Slovakia", 
-            "Slovak Republic"
-        ], 
-        "Norfolk Island": [
-            "NF", 
-            "NFK", 
-            "Norfolk Island"
-        ], 
-        "United Arab Emirates": [
-            "AE", 
-            "ARE", 
-            "United Arab Emirates"
-        ], 
-        "Guam": [
-            "GU", 
-            "GUM", 
-            "Guam"
-        ], 
-        "Republic of Kazakhstan": [
-            "KZ", 
-            "KAZ", 
-            "Kazakhstan", 
-            "Republic of Kazakhstan"
-        ], 
-        "LAO": [
-            "LA", 
-            "LAO"
-        ], 
-        "United Mexican States": [
-            "MX", 
-            "MEX", 
-            "Mexico", 
-            "United Mexican States"
-        ], 
-        "Republic of South Sudan": [
-            "SS", 
-            "SSD", 
-            "South Sudan", 
-            "Republic of South Sudan"
-        ], 
-        "Saint Vincent and the Grenadines": [
-            "VC", 
-            "VCT", 
-            "Saint Vincent and the Grenadines"
-        ], 
-        "Republic of Serbia": [
-            "RS", 
-            "SRB", 
-            "Serbia", 
-            "Republic of Serbia"
-        ], 
-        "MAF": [
-            "MF", 
-            "MAF"
-        ], 
-        "Plurinational State of Bolivia": [
-            "BO", 
-            "BOL", 
-            "Bolivia", 
-            "Plurinational State of Bolivia"
-        ], 
-        "Republic of Cameroon": [
-            "CM", 
-            "CMR", 
-            "Cameroon", 
-            "Republic of Cameroon"
-        ], 
-        "Federal Republic of Nigeria": [
-            "NG", 
-            "NGA", 
-            "Nigeria", 
-            "Federal Republic of Nigeria"
-        ], 
-        "COD": [
-            "CD", 
-            "COD"
-        ], 
-        "Republic of Vanuatu": [
-            "VU", 
-            "VUT", 
-            "Vanuatu", 
-            "Republic of Vanuatu"
-        ], 
-        "Bangladesh": [
-            "BD", 
-            "BGD", 
-            "Bangladesh"
-        ], 
-        "Federative Republic of Brazil": [
-            "BR", 
-            "BRA", 
-            "Brazil", 
-            "Federative Republic of Brazil"
-        ], 
-        "Solomon Islands": [
-            "SB", 
-            "SLB", 
-            "Solomon Islands"
-        ], 
-        "Republic of Angola": [
-            "AO", 
-            "AGO", 
-            "Angola", 
-            "Republic of Angola"
-        ], 
-        "Saint Lucia": [
-            "LC", 
-            "LCA", 
-            "Saint Lucia"
-        ], 
-        "Independent State of Papua New Guinea": [
-            "PG", 
-            "PNG", 
-            "Papua New Guinea", 
-            "Independent State of Papua New Guinea"
-        ], 
-        "Kingdom of Saudi Arabia": [
-            "SA", 
-            "SAU", 
-            "Saudi Arabia", 
-            "Kingdom of Saudi Arabia"
-        ], 
-        "Mongolia": [
-            "MN", 
-            "MNG", 
-            "Mongolia"
-        ], 
-        "Kingdom of Norway": [
-            "NO", 
-            "NOR", 
-            "Norway", 
-            "Kingdom of Norway"
-        ], 
-        "Svalbard and Jan Mayen": [
-            "SJ", 
-            "SJM", 
-            "Svalbard and Jan Mayen"
-        ], 
-        "FLK": [
-            "FK", 
-            "FLK"
-        ], 
-        "Bermuda": [
-            "BM", 
-            "BMU", 
-            "Bermuda"
-        ], 
-        "Republic of Finland": [
-            "FI", 
-            "FIN", 
-            "Finland", 
-            "Republic of Finland"
-        ], 
-        "Republic of Fiji": [
-            "FJ", 
-            "FJI", 
-            "Fiji", 
-            "Republic of Fiji"
-        ], 
-        "Republic of Colombia": [
-            "CO", 
-            "COL", 
-            "Colombia", 
-            "Republic of Colombia"
-        ], 
-        "BES": [
-            "BQ", 
-            "BES"
-        ], 
-        "Sultanate of Oman": [
-            "OM", 
-            "OMN", 
-            "Oman", 
-            "Sultanate of Oman"
-        ], 
-        "French Republic": [
-            "FR", 
-            "FRA", 
-            "France", 
-            "French Republic"
-        ], 
-        "Federal Democratic Republic of Nepal": [
-            "NP", 
-            "NPL", 
-            "Nepal", 
-            "Federal Democratic Republic of Nepal"
-        ], 
-        "Cook Islands": [
-            "CK", 
-            "COK", 
-            "Cook Islands"
-        ], 
-        "Republic of Latvia": [
-            "LV", 
-            "LVA", 
-            "Latvia", 
-            "Republic of Latvia"
-        ], 
-        "Federated States of Micronesia": [
-            "FM", 
-            "FSM", 
-            "Federated States of Micronesia"
-        ], 
-        "Republic of Suriname": [
-            "SR", 
-            "SUR", 
-            "Suriname", 
-            "Republic of Suriname"
-        ], 
-        "Republic of Costa Rica": [
-            "CR", 
-            "CRI", 
-            "Costa Rica", 
-            "Republic of Costa Rica"
-        ], 
-        "Libya": [
-            "LY", 
-            "LBY", 
-            "Libya", 
-            "Libya"
-        ], 
-        "Commonwealth of the Bahamas": [
-            "BS", 
-            "BHS", 
-            "Bahamas", 
-            "Commonwealth of the Bahamas"
-        ], 
-        "Kingdom of Cambodia": [
-            "KH", 
-            "KHM", 
-            "Cambodia", 
-            "Kingdom of Cambodia"
-        ], 
-        "Republic of Malawi": [
-            "MW", 
-            "MWI", 
-            "Malawi", 
-            "Republic of Malawi"
-        ], 
-        "Montenegro": [
-            "ME", 
-            "MNE", 
-            "Montenegro", 
-            "Montenegro"
-        ], 
-        "Republic of the Congo": [
-            "CG", 
-            "COG", 
-            "Congo", 
-            "Republic of the Congo"
-        ], 
-        "Mayotte": [
-            "YT", 
-            "MYT", 
-            "Mayotte"
-        ], 
-        "Federal Democratic Republic of Ethiopia": [
-            "ET", 
-            "ETH", 
-            "Ethiopia", 
-            "Federal Democratic Republic of Ethiopia"
-        ], 
-        "China": [
-            "CN", 
-            "CHN", 
-            "China"
-        ], 
-        "Tokelau": [
-            "TK", 
-            "TKL", 
-            "Tokelau"
-        ], 
-        "Dominican Republic": [
-            "DO", 
-            "DOM", 
-            "Dominican Republic"
-        ], 
-        "Heard Island and McDonald Islands": [
-            "HM", 
-            "HMD", 
-            "Heard Island and McDonald Islands"
-        ], 
-        "SXM": [
-            "SX", 
-            "SXM"
-        ], 
-        "Ukraine": [
-            "UA", 
-            "UKR", 
-            "Ukraine"
-        ], 
-        "Republic of Belarus": [
-            "BY", 
-            "BLR", 
-            "Belarus", 
-            "Republic of Belarus"
-        ], 
-        "Montserrat": [
-            "MS", 
-            "MSR", 
-            "Montserrat"
-        ], 
-        "Western Sahara": [
-            "EH", 
-            "ESH", 
-            "Western Sahara"
-        ], 
-        "Argentine Republic": [
-            "AR", 
-            "ARG", 
-            "Argentina", 
-            "Argentine Republic"
-        ], 
-        "Kingdom of Tonga": [
-            "TO", 
-            "TON", 
-            "Tonga", 
-            "Kingdom of Tonga"
-        ], 
-        "Cayman Islands": [
-            "KY", 
-            "CYM", 
-            "Cayman Islands"
-        ], 
-        "Republic of Equatorial Guinea": [
-            "GQ", 
-            "GNQ", 
-            "Equatorial Guinea", 
-            "Republic of Equatorial Guinea"
-        ], 
-        "Central African Republic": [
-            "CF", 
-            "CAF", 
-            "Central African Republic"
-        ], 
-        "BLM": [
-            "BL", 
-            "BLM"
-        ], 
-        "British Virgin Islands": [
-            "VG", 
-            "VGB", 
-            "British Virgin Islands"
-        ], 
-        "Republic of Peru": [
-            "PE", 
-            "PER", 
-            "Peru", 
-            "Republic of Peru"
-        ], 
-        "Republic of Djibouti": [
-            "DJ", 
-            "DJI", 
-            "Djibouti", 
-            "Republic of Djibouti"
-        ], 
-        "SHN": [
-            "SH", 
-            "SHN"
-        ], 
-        "Romania": [
-            "RO", 
-            "ROU", 
-            "Romania"
-        ], 
-        "French Southern Territories": [
-            "TF", 
-            "ATF", 
-            "French Southern Territories"
-        ], 
-        "Republic of Kiribati": [
-            "KI", 
-            "KIR", 
-            "Kiribati", 
-            "Republic of Kiribati"
-        ], 
-        "Republic of Cyprus": [
-            "CY", 
-            "CYP", 
-            "Cyprus", 
-            "Republic of Cyprus"
-        ], 
-        "Republic of Poland": [
-            "PL", 
-            "POL", 
-            "Poland", 
-            "Republic of Poland"
-        ], 
-        "Brunei Darussalam": [
-            "BN", 
-            "BRN", 
-            "Brunei Darussalam"
-        ], 
-        "Malaysia": [
-            "MY", 
-            "MYS", 
-            "Malaysia"
-        ], 
-        "Kyrgyz Republic": [
-            "KG", 
-            "KGZ", 
-            "Kyrgyzstan", 
-            "Kyrgyz Republic"
-        ], 
-        "Kingdom of Spain": [
-            "ES", 
-            "ESP", 
-            "Spain", 
-            "Kingdom of Spain"
-        ], 
-        "Republic of Bulgaria": [
-            "BG", 
-            "BGR", 
-            "Bulgaria", 
-            "Republic of Bulgaria"
-        ], 
-        "Independent State of Samoa": [
-            "WS", 
-            "WSM", 
-            "Samoa", 
-            "Independent State of Samoa"
-        ], 
-        "Swiss Confederation": [
-            "CH", 
-            "CHE", 
-            "Switzerland", 
-            "Swiss Confederation"
-        ], 
-        "the State of Palestine": [
-            "PS", 
-            "PSE", 
-            "the State of Palestine"
-        ], 
-        "Republic of the Marshall Islands": [
-            "MH", 
-            "MHL", 
-            "Marshall Islands", 
-            "Republic of the Marshall Islands"
-        ], 
-        "Republic of Burundi": [
-            "BI", 
-            "BDI", 
-            "Burundi", 
-            "Republic of Burundi"
-        ], 
-        "Republic of Uzbekistan": [
-            "UZ", 
-            "UZB", 
-            "Uzbekistan", 
-            "Republic of Uzbekistan"
-        ], 
-        "State of Kuwait": [
-            "KW", 
-            "KWT", 
-            "Kuwait", 
-            "State of Kuwait"
-        ], 
-        "Faroe Islands": [
-            "FO", 
-            "FRO", 
-            "Faroe Islands"
-        ], 
-        "Republic of Mozambique": [
-            "MZ", 
-            "MOZ", 
-            "Mozambique", 
-            "Republic of Mozambique"
-        ], 
-        "Republic of El Salvador": [
-            "SV", 
-            "SLV", 
-            "El Salvador", 
-            "Republic of El Salvador"
-        ], 
-        "Republic of Moldova": [
-            "MD", 
-            "MDA", 
-            "Moldova", 
-            "Republic of Moldova"
-        ], 
-        "Republic of Ghana": [
-            "GH", 
-            "GHA", 
-            "Ghana", 
-            "Republic of Ghana"
-        ], 
-        "Republic of Singapore": [
-            "SG", 
-            "SGP", 
-            "Singapore", 
-            "Republic of Singapore"
-        ], 
-        "Gibraltar": [
-            "GI", 
-            "GIB", 
-            "Gibraltar"
-        ], 
-        "Ireland": [
-            "IE", 
-            "IRL", 
-            "Ireland"
-        ], 
-        "United States Minor Outlying Islands": [
-            "UM", 
-            "UMI", 
-            "United States Minor Outlying Islands"
-        ], 
-        "Republic of Kenya": [
-            "KE", 
-            "KEN", 
-            "Kenya", 
-            "Republic of Kenya"
-        ], 
-        "Czech Republic": [
-            "CZ", 
-            "CZE", 
-            "Czechia", 
-            "Czech Republic"
-        ], 
-        "Republic of Albania": [
-            "AL", 
-            "ALB", 
-            "Albania", 
-            "Republic of Albania"
-        ], 
-        "Republic of Myanmar": [
-            "MM", 
-            "MMR", 
-            "Myanmar", 
-            "Republic of Myanmar"
-        ], 
-        "Kingdom of Denmark": [
-            "DK", 
-            "DNK", 
-            "Denmark", 
-            "Kingdom of Denmark"
-        ], 
-        "Australia": [
-            "AU", 
-            "AUS", 
-            "Australia"
-        ], 
-        "Eastern Republic of Uruguay": [
-            "UY", 
-            "URY", 
-            "Uruguay", 
-            "Eastern Republic of Uruguay"
-        ], 
-        "Republic of Iraq": [
-            "IQ", 
-            "IRQ", 
-            "Iraq", 
-            "Republic of Iraq"
-        ], 
-        "Algeria": [
-            "DZ", 
-            "DZA", 
-            "Algeria"
-        ], 
-        "Republic of Lithuania": [
-            "LT", 
-            "LTU", 
-            "Lithuania", 
-            "Republic of Lithuania"
-        ], 
-        "Tuvalu": [
-            "TV", 
-            "TUV", 
-            "Tuvalu"
-        ], 
-        "Hellenic Republic": [
-            "GR", 
-            "GRC", 
-            "Greece", 
-            "Hellenic Republic"
-        ], 
-        "Republic of India": [
-            "IN", 
-            "IND", 
-            "India",
-            "I",
-            "Republic of India"
-        ], 
-        "Socialist Republic of Viet Nam": [
-            "VN", 
-            "VNM", 
-            "Viet Nam", 
-            "Socialist Republic of Viet Nam"
-        ], 
-        "KOR": [
-            "KR", 
-            "KOR"
-        ], 
-        "Belize": [
-            "BZ", 
-            "BLZ", 
-            "Belize"
-        ], 
-        "Republic of the Philippines": [
-            "PH", 
-            "PHL", 
-            "Philippines", 
-            "Republic of the Philippines"
-        ], 
-        "Republic of Seychelles": [
-            "SC", 
-            "SYC", 
-            "Seychelles", 
-            "Republic of Seychelles"
-        ], 
-        "CUW": [
-            "CW", 
-            "CUW"
-        ], 
-        "United Republic of Tanzania": [
-            "TZ", 
-            "TZA", 
-            "Tanzania", 
-            "United Republic of Tanzania"
-        ], 
-        "Georgia": [
-            "GE", 
-            "GEO", 
-            "Georgia"
-        ], 
-        "Islamic Republic of Mauritania": [
-            "MR", 
-            "MRT", 
-            "Mauritania", 
-            "Islamic Republic of Mauritania"
-        ], 
-        "Republic of Guatemala": [
-            "GT", 
-            "GTM", 
-            "Guatemala", 
-            "Republic of Guatemala"
-        ], 
-        "Puerto Rico": [
-            "PR", 
-            "PRI", 
-            "Puerto Rico"
-        ], 
-        "Republic of Chad": [
-            "TD", 
-            "TCD", 
-            "Chad", 
-            "Republic of Chad"
-        ], 
-        "Republic of Liberia": [
-            "LR", 
-            "LBR", 
-            "Liberia", 
-            "Republic of Liberia"
-        ], 
-        "Italian Republic": [
-            "IT", 
-            "ITA", 
-            "Italy", 
-            "Italian Republic"
-        ], 
-        "French Polynesia": [
-            "PF", 
-            "PYF", 
-            "French Polynesia"
-        ], 
-        "Guernsey": [
-            "GG", 
-            "GGY", 
-            "Guernsey"
-        ], 
-        "State of Qatar": [
-            "QA", 
-            "QAT", 
-            "Qatar", 
-            "State of Qatar"
-        ], 
-        "Grenada": [
-            "GD", 
-            "GRD", 
-            "Grenada"
-        ], 
-        "Republic of Mali": [
-            "ML", 
-            "MLI", 
-            "Mali", 
-            "Republic of Mali"
-        ], 
-        "Republic of Nauru": [
-            "NR", 
-            "NRU", 
-            "Nauru", 
-            "Republic of Nauru"
-        ], 
-        "Principality of Monaco": [
-            "MC", 
-            "MCO", 
-            "Monaco", 
-            "Principality of Monaco"
-        ], 
-        "GNB": [
-            "GW", 
-            "GNB"
-        ], 
-        "Isle of Man": [
-            "IM", 
-            "IMN", 
-            "Isle of Man"
-        ], 
-        "Republic of Uganda": [
-            "UG", 
-            "UGA", 
-            "Uganda", 
-            "Republic of Uganda"
-        ], 
-        "Commonwealth of the Northern Mariana Islands": [
-            "MP", 
-            "MNP", 
-            "Northern Mariana Islands", 
-            "Commonwealth of the Northern Mariana Islands"
-        ], 
-        "Kingdom of Bahrain": [
-            "BH", 
-            "BHR", 
-            "Bahrain", 
-            "Kingdom of Bahrain"
-        ], 
-        "Republic of Iceland": [
-            "IS", 
-            "ISL", 
-            "Iceland", 
-            "Republic of Iceland"
-        ], 
-        "ALA": [
-            "AX", 
-            "ALA"
-        ], 
-        "Republic of Paraguay": [
-            "PY", 
-            "PRY", 
-            "Paraguay", 
-            "Republic of Paraguay"
-        ], 
-        "Greenland": [
-            "GL", 
-            "GRL", 
-            "Greenland"
-        ], 
-        "Antigua and Barbuda": [
-            "AG", 
-            "ATG", 
-            "Antigua and Barbuda"
-        ], 
-        "Republic of Austria": [
-            "AT", 
-            "AUT", 
-            "Austria", 
-            "Republic of Austria"
-        ], 
-        "Taiwan": [
-            "TW", 
-            "TWN", 
-            "Taiwan"
-        ], 
-        "PRK": [
-            "KP", 
-            "PRK"
-        ], 
-        "Hong Kong Special Administrative Region of China": [
-            "HK", 
-            "HKG", 
-            "Hong Kong", 
-            "Hong Kong Special Administrative Region of China"
-        ], 
-        "Barbados": [
-            "BB", 
-            "BRB", 
-            "Barbados"
-        ], 
-        "TLS": [
-            "TL", 
-            "TLS"
-        ], 
-        "Republic of Panama": [
-            "PA", 
-            "PAN", 
-            "Panama", 
-            "Republic of Panama"
-        ], 
-        "Arab Republic of Egypt": [
-            "EG", 
-            "EGY", 
-            "Egypt", 
-            "Arab Republic of Egypt"
-        ], 
-        "South Georgia and the South Sandwich Islands": [
-            "GS", 
-            "SGS", 
-            "South Georgia and the South Sandwich Islands"
-        ], 
-        "Kingdom of Belgium": [
-            "BE", 
-            "BEL", 
-            "Belgium", 
-            "Kingdom of Belgium"
-        ], 
-        "Republic of Maldives": [
-            "MV", 
-            "MDV", 
-            "Maldives", 
-            "Republic of Maldives"
-        ], 
-        "Republic of Cabo Verde": [
-            "CV", 
-            "CPV", 
-            "Cabo Verde", 
-            "Republic of Cabo Verde"
-        ], 
-        "CIV": [
-            "CI", 
-            "CIV"
-        ], 
-        "United Kingdom of Great Britain and Northern Ireland": [
-            "GB", 
-            "GBR", 
-            "United Kingdom", 
-            "United Kingdom of Great Britain and Northern Ireland"
-        ], 
-        "Kingdom of the Netherlands": [
-            "NL", 
-            "NLD", 
-            "Netherlands", 
-            "Kingdom of the Netherlands"
-        ], 
-        "Anguilla": [
-            "AI", 
-            "AIA", 
-            "Anguilla"
-        ], 
-        "Turks and Caicos Islands": [
-            "TC", 
-            "TCA", 
-            "Turks and Caicos Islands"
-        ], 
-        "Republic of Indonesia": [
-            "ID", 
-            "IDN", 
-            "Indonesia", 
-            "Republic of Indonesia"
-        ], 
-        "Republic of Benin": [
-            "BJ", 
-            "BEN", 
-            "Benin", 
-            "Republic of Benin"
-        ], 
-        "Republic of Zimbabwe": [
-            "ZW", 
-            "ZWE", 
-            "Zimbabwe", 
-            "Republic of Zimbabwe"
-        ], 
-        "Republic of Senegal": [
-            "SN", 
-            "SEN", 
-            "Senegal", 
-            "Republic of Senegal"
-        ], 
-        "Islamic Republic of the Gambia": [
-            "GM", 
-            "GMB", 
-            "Gambia", 
-            "Islamic Republic of the Gambia"
-        ], 
-        "Republic of Estonia": [
-            "EE", 
-            "EST", 
-            "Estonia", 
-            "Republic of Estonia"
-        ], 
-        "Macao Special Administrative Region of China": [
-            "MO", 
-            "MAC", 
-            "Macao", 
-            "Macao Special Administrative Region of China"
-        ], 
-        "Republic of Malta": [
-            "MT", 
-            "MLT", 
-            "Malta", 
-            "Republic of Malta"
-        ], 
-        "Martinique": [
-            "MQ", 
-            "MTQ", 
-            "Martinique"
-        ], 
-        "Republic of Azerbaijan": [
-            "AZ", 
-            "AZE", 
-            "Azerbaijan", 
-            "Republic of Azerbaijan"
-        ], 
-        "the State of Eritrea": [
-            "ER", 
-            "ERI", 
-            "Eritrea", 
-            "the State of Eritrea"
-        ], 
-        "Saint Kitts and Nevis": [
-            "KN", 
-            "KNA", 
-            "Saint Kitts and Nevis"
-        ], 
-        "Republic of Tunisia": [
-            "TN", 
-            "TUN", 
-            "Tunisia", 
-            "Republic of Tunisia"
-        ], 
-        "British Indian Ocean Territory": [
-            "IO", 
-            "IOT", 
-            "British Indian Ocean Territory"
-        ], 
-        "Kingdom of Bhutan": [
-            "BT", 
-            "BTN", 
-            "Bhutan", 
-            "Kingdom of Bhutan"
-        ], 
-        "Republic of Botswana": [
-            "BW", 
-            "BWA", 
-            "Botswana", 
-            "Republic of Botswana"
-        ], 
-        "New Caledonia": [
-            "NC", 
-            "NCL", 
-            "New Caledonia"
-        ], 
-        "Democratic Republic of Sao Tome and Principe": [
-            "ST", 
-            "STP", 
-            "Sao Tome and Principe", 
-            "Democratic Republic of Sao Tome and Principe"
-        ], 
-        "Syrian Arab Republic": [
-            "SY", 
-            "SYR", 
-            "Syrian Arab Republic"
-        ], 
-        "Hungary": [
-            "HU", 
-            "HUN", 
-            "Hungary", 
-            "Hungary"
-        ], 
-        "Hashemite Kingdom of Jordan": [
-            "JO", 
-            "JOR", 
-            "Jordan", 
-            "Hashemite Kingdom of Jordan"
-        ], 
-        "Republic of Cuba": [
-            "CU", 
-            "CUB", 
-            "Cuba", 
-            "Republic of Cuba"
-        ], 
-        "Guadeloupe": [
-            "GP", 
-            "GLP", 
-            "Guadeloupe"
-        ], 
-        "Gabonese Republic": [
-            "GA", 
-            "GAB", 
-            "Gabon", 
-            "Gabonese Republic"
-        ], 
-        "Bouvet Island": [
-            "BV", 
-            "BVT", 
-            "Bouvet Island"
-        ], 
-        "Republic of South Africa": [
-            "ZA", 
-            "ZAF", 
-            "South Africa", 
-            "Republic of South Africa"
-        ], 
-        "Grand Duchy of Luxembourg": [
-            "LU", 
-            "LUX", 
-            "Luxembourg", 
-            "Grand Duchy of Luxembourg"
-        ], 
-        "Democratic Socialist Republic of Sri Lanka": [
-            "LK", 
-            "LKA", 
-            "Sri Lanka", 
-            "Democratic Socialist Republic of Sri Lanka"
-        ], 
-        "Principality of Andorra": [
-            "AD", 
-            "AND", 
-            "Andorra", 
-            "Principality of Andorra"
-        ], 
-        "Antarctica": [
-            "AQ", 
-            "ATA", 
-            "Antarctica"
-        ], 
-        "Islamic Republic of Iran": [
-            "IR", 
-            "IRN", 
-            "Islamic Republic of Iran"
-        ], 
-        "Virgin Islands of the United States": [
-            "VI", 
-            "VIR", 
-            "Virgin Islands of the United States"
-        ], 
-        "Republic of Sierra Leone": [
-            "SL", 
-            "SLE", 
-            "Sierra Leone", 
-            "Republic of Sierra Leone"
-        ], 
-        "Republic of Zambia": [
-            "ZM", 
-            "ZMB", 
-            "Zambia", 
-            "Republic of Zambia"
-        ], 
-        "Kingdom of Morocco": [
-            "MA", 
-            "MAR", 
-            "Morocco", 
-            "Kingdom of Morocco"
-        ], 
-        "Republic of San Marino": [
-            "SM", 
-            "SMR", 
-            "San Marino", 
-            "Republic of San Marino"
+        "canada": [
+            "ca",
+            "can",
+            "canada"
+        ],
+        "republic of honduras": [
+            "hn",
+            "hnd",
+            "honduras",
+            "republic of honduras"
+        ],
+        "turkmenistan": [
+            "tm",
+            "tkm",
+            "turkmenistan"
+        ],
+        "the former yugoslav republic of macedonia": [
+            "mk",
+            "mkd",
+            "the former yugoslav republic of macedonia"
+        ],
+        "united states of america": [
+            "us",
+            "u.s.",
+            "u.s",
+            "u.s.a",
+            "usa",
+            "united states",
+            "united states of america"
+        ],
+        "republic of trinidad and tobago": [
+            "tt",
+            "tto",
+            "trinidad and tobago",
+            "republic of trinidad and tobago"
+        ],
+        "republic of croatia": [
+            "hr",
+            "hrv",
+            "croatia",
+            "republic of croatia"
+        ],
+        "republic of chile": [
+            "cl",
+            "chl",
+            "chile",
+            "republic of chile"
+        ],
+        "saint pierre and miquelon": [
+            "pm",
+            "spm",
+            "saint pierre and miquelon"
+        ],
+        "union of the comoros": [
+            "km",
+            "com",
+            "comoros",
+            "union of the comoros"
+        ],
+        "republic of slovenia": [
+            "si",
+            "svn",
+            "slovenia",
+            "republic of slovenia"
+        ],
+        "republic of haiti": [
+            "ht",
+            "hti",
+            "haiti",
+            "republic of haiti"
+        ],
+        "kingdom of lesotho": [
+            "ls",
+            "lso",
+            "lesotho",
+            "kingdom of lesotho"
+        ],
+        "aruba": [
+            "aw",
+            "abw",
+            "aruba"
+        ],
+        "cck": [
+            "cc",
+            "cck"
+        ],
+        "bolivarian republic of venezuela": [
+            "ve",
+            "ven",
+            "venezuela",
+            "bolivarian republic of venezuela"
+        ],
+        "republic of bosnia and herzegovina": [
+            "ba",
+            "bih",
+            "bosnia and herzegovina",
+            "republic of bosnia and herzegovina"
+        ],
+        "burkina faso": [
+            "bf",
+            "bfa",
+            "burkina faso"
+        ],
+        "federal republic of germany": [
+            "de",
+            "deu",
+            "germany",
+            "federal republic of germany"
+        ],
+        "rwandese republic": [
+            "rw",
+            "rwa",
+            "rwanda",
+            "rwandese republic"
+        ],
+        "lebanese republic": [
+            "lb",
+            "lbn",
+            "lebanon",
+            "lebanese republic"
+        ],
+        "federal republic of somalia": [
+            "so",
+            "som",
+            "somalia",
+            "federal republic of somalia"
+        ],
+        "principality of liechtenstein": [
+            "li",
+            "lie",
+            "liechtenstein",
+            "principality of liechtenstein"
+        ],
+        "japan": [
+            "jp",
+            "jpn",
+            "japan"
+        ],
+        "american samoa": [
+            "as",
+            "asm",
+            "american samoa"
+        ],
+        "islamic republic of pakistan": [
+            "pk",
+            "pak",
+            "pakistan",
+            "islamic republic of pakistan"
+        ],
+        "republic of namibia": [
+            "na",
+            "nam",
+            "namibia",
+            "republic of namibia"
+        ],
+        "pitcairn": [
+            "pn",
+            "pcn",
+            "pitcairn"
+        ],
+        "republic of madagascar": [
+            "mg",
+            "mdg",
+            "madagascar",
+            "republic of madagascar"
+        ],
+        "vat": [
+            "va",
+            "vat"
+        ],
+        "republic of nicaragua": [
+            "ni",
+            "nic",
+            "nicaragua",
+            "republic of nicaragua"
+        ],
+        "russian federation": [
+            "ru",
+            "rus",
+            "russian federation"
+        ],
+        "state of israel": [
+            "il",
+            "isr",
+            "israel",
+            "state of israel"
+        ],
+        "portuguese republic": [
+            "pt",
+            "prt",
+            "portugal",
+            "portuguese republic"
+        ],
+        "republic of the niger": [
+            "ne",
+            "ner",
+            "niger",
+            "republic of the niger"
+        ],
+        "togolese republic": [
+            "tg",
+            "tgo",
+            "togo",
+            "togolese republic"
+        ],
+        "republic of turkey": [
+            "tr",
+            "tur",
+            "turkey",
+            "republic of turkey"
+        ],
+        "kingdom of sweden": [
+            "se",
+            "swe",
+            "sweden",
+            "kingdom of sweden"
+        ],
+        "republic of guyana": [
+            "gy",
+            "guy",
+            "guyana",
+            "republic of guyana"
+        ],
+        "kingdom of swaziland": [
+            "sz",
+            "swz",
+            "swaziland",
+            "kingdom of swaziland"
+        ],
+        "islamic republic of afghanistan": [
+            "af",
+            "afg",
+            "afghanistan",
+            "islamic republic of afghanistan"
+        ],
+        "kingdom of thailand": [
+            "th",
+            "tha",
+            "thailand",
+            "kingdom of thailand"
+        ],
+        "republic of palau": [
+            "pw",
+            "plw",
+            "palau",
+            "republic of palau"
+        ],
+        "republic of ecuador": [
+            "ec",
+            "ecu",
+            "ecuador",
+            "republic of ecuador"
+        ],
+        "republic of tajikistan": [
+            "tj",
+            "tjk",
+            "tajikistan",
+            "republic of tajikistan"
+        ],
+        "republic of yemen": [
+            "ye",
+            "yem",
+            "yemen",
+            "republic of yemen"
+        ],
+        "republic of armenia": [
+            "am",
+            "arm",
+            "armenia",
+            "republic of armenia"
+        ],
+        "christmas island": [
+            "cx",
+            "cxr",
+            "christmas island"
+        ],
+        "french guiana": [
+            "gf",
+            "guf",
+            "french guiana"
+        ],
+        "niue": [
+            "nu",
+            "niu",
+            "niue",
+            "niue"
+        ],
+        "republic of mauritius": [
+            "mu",
+            "mus",
+            "mauritius",
+            "republic of mauritius"
+        ],
+        "wallis and futuna": [
+            "wf",
+            "wlf",
+            "wallis and futuna"
+        ],
+        "new zealand": [
+            "nz",
+            "nzl",
+            "new zealand"
+        ],
+        "reu": [
+            "re",
+            "reu"
+        ],
+        "jersey": [
+            "je",
+            "jey",
+            "jersey"
+        ],
+        "republic of guinea": [
+            "gn",
+            "gin",
+            "guinea",
+            "republic of guinea"
+        ],
+        "jamaica": [
+            "jm",
+            "jam",
+            "jamaica"
+        ],
+        "commonwealth of dominica": [
+            "dm",
+            "dma",
+            "dominica",
+            "commonwealth of dominica"
+        ],
+        "republic of the sudan": [
+            "sd",
+            "sdn",
+            "sudan",
+            "republic of the sudan"
+        ],
+        "slovak republic": [
+            "sk",
+            "svk",
+            "slovakia",
+            "slovak republic"
+        ],
+        "norfolk island": [
+            "nf",
+            "nfk",
+            "norfolk island"
+        ],
+        "united arab emirates": [
+            "ae",
+            "are",
+            "united arab emirates"
+        ],
+        "guam": [
+            "gu",
+            "gum",
+            "guam"
+        ],
+        "republic of kazakhstan": [
+            "kz",
+            "kaz",
+            "kazakhstan",
+            "republic of kazakhstan"
+        ],
+        "lao": [
+            "la",
+            "lao"
+        ],
+        "united mexican states": [
+            "mx",
+            "mex",
+            "mexico",
+            "united mexican states"
+        ],
+        "republic of south sudan": [
+            "ss",
+            "ssd",
+            "south sudan",
+            "republic of south sudan"
+        ],
+        "saint vincent and the grenadines": [
+            "vc",
+            "vct",
+            "saint vincent and the grenadines"
+        ],
+        "republic of serbia": [
+            "rs",
+            "srb",
+            "serbia",
+            "republic of serbia"
+        ],
+        "maf": [
+            "mf",
+            "maf"
+        ],
+        "plurinational state of bolivia": [
+            "bo",
+            "bol",
+            "bolivia",
+            "plurinational state of bolivia"
+        ],
+        "republic of cameroon": [
+            "cm",
+            "cmr",
+            "cameroon",
+            "republic of cameroon"
+        ],
+        "federal republic of nigeria": [
+            "ng",
+            "nga",
+            "nigeria",
+            "federal republic of nigeria"
+        ],
+        "cod": [
+            "cd",
+            "cod"
+        ],
+        "republic of vanuatu": [
+            "vu",
+            "vut",
+            "vanuatu",
+            "republic of vanuatu"
+        ],
+        "bangladesh": [
+            "bd",
+            "bgd",
+            "bangladesh"
+        ],
+        "federative republic of brazil": [
+            "br",
+            "bra",
+            "brazil",
+            "federative republic of brazil"
+        ],
+        "solomon islands": [
+            "sb",
+            "slb",
+            "solomon islands"
+        ],
+        "republic of angola": [
+            "ao",
+            "ago",
+            "angola",
+            "republic of angola"
+        ],
+        "saint lucia": [
+            "lc",
+            "lca",
+            "saint lucia"
+        ],
+        "independent state of papua new guinea": [
+            "pg",
+            "png",
+            "papua new guinea",
+            "independent state of papua new guinea"
+        ],
+        "kingdom of saudi arabia": [
+            "sa",
+            "sau",
+            "saudi arabia",
+            "kingdom of saudi arabia"
+        ],
+        "mongolia": [
+            "mn",
+            "mng",
+            "mongolia"
+        ],
+        "kingdom of norway": [
+            "no",
+            "nor",
+            "norway",
+            "kingdom of norway"
+        ],
+        "svalbard and jan mayen": [
+            "sj",
+            "sjm",
+            "svalbard and jan mayen"
+        ],
+        "flk": [
+            "fk",
+            "flk"
+        ],
+        "bermuda": [
+            "bm",
+            "bmu",
+            "bermuda"
+        ],
+        "republic of finland": [
+            "fi",
+            "fin",
+            "finland",
+            "republic of finland"
+        ],
+        "republic of fiji": [
+            "fj",
+            "fji",
+            "fiji",
+            "republic of fiji"
+        ],
+        "republic of colombia": [
+            "co",
+            "col",
+            "colombia",
+            "republic of colombia"
+        ],
+        "bes": [
+            "bq",
+            "bes"
+        ],
+        "sultanate of oman": [
+            "om",
+            "omn",
+            "oman",
+            "sultanate of oman"
+        ],
+        "french republic": [
+            "fr",
+            "fra",
+            "france",
+            "french republic"
+        ],
+        "federal democratic republic of nepal": [
+            "np",
+            "npl",
+            "nepal",
+            "federal democratic republic of nepal"
+        ],
+        "cook islands": [
+            "ck",
+            "cok",
+            "cook islands"
+        ],
+        "republic of latvia": [
+            "lv",
+            "lva",
+            "latvia",
+            "republic of latvia"
+        ],
+        "federated states of micronesia": [
+            "fm",
+            "fsm",
+            "federated states of micronesia"
+        ],
+        "republic of suriname": [
+            "sr",
+            "sur",
+            "suriname",
+            "republic of suriname"
+        ],
+        "republic of costa rica": [
+            "cr",
+            "cri",
+            "costa rica",
+            "republic of costa rica"
+        ],
+        "libya": [
+            "ly",
+            "lby",
+            "libya",
+            "libya"
+        ],
+        "commonwealth of the bahamas": [
+            "bs",
+            "bhs",
+            "bahamas",
+            "commonwealth of the bahamas"
+        ],
+        "kingdom of cambodia": [
+            "kh",
+            "khm",
+            "cambodia",
+            "kingdom of cambodia"
+        ],
+        "republic of malawi": [
+            "mw",
+            "mwi",
+            "malawi",
+            "republic of malawi"
+        ],
+        "montenegro": [
+            "me",
+            "mne",
+            "montenegro",
+            "montenegro"
+        ],
+        "republic of the congo": [
+            "cg",
+            "cog",
+            "congo",
+            "republic of the congo"
+        ],
+        "mayotte": [
+            "yt",
+            "myt",
+            "mayotte"
+        ],
+        "federal democratic republic of ethiopia": [
+            "et",
+            "eth",
+            "ethiopia",
+            "federal democratic republic of ethiopia"
+        ],
+        "china": [
+            "cn",
+            "chn",
+            "china"
+        ],
+        "tokelau": [
+            "tk",
+            "tkl",
+            "tokelau"
+        ],
+        "dominican republic": [
+            "do",
+            "dom",
+            "dominican republic"
+        ],
+        "heard island and mcdonald islands": [
+            "hm",
+            "hmd",
+            "heard island and mcdonald islands"
+        ],
+        "sxm": [
+            "sx",
+            "sxm"
+        ],
+        "ukraine": [
+            "ua",
+            "ukr",
+            "ukraine"
+        ],
+        "republic of belarus": [
+            "by",
+            "blr",
+            "belarus",
+            "republic of belarus"
+        ],
+        "montserrat": [
+            "ms",
+            "msr",
+            "montserrat"
+        ],
+        "western sahara": [
+            "eh",
+            "esh",
+            "western sahara"
+        ],
+        "argentine republic": [
+            "ar",
+            "arg",
+            "argentina",
+            "argentine republic"
+        ],
+        "kingdom of tonga": [
+            "to",
+            "ton",
+            "tonga",
+            "kingdom of tonga"
+        ],
+        "cayman islands": [
+            "ky",
+            "cym",
+            "cayman islands"
+        ],
+        "republic of equatorial guinea": [
+            "gq",
+            "gnq",
+            "equatorial guinea",
+            "republic of equatorial guinea"
+        ],
+        "central african republic": [
+            "cf",
+            "caf",
+            "central african republic"
+        ],
+        "blm": [
+            "bl",
+            "blm"
+        ],
+        "british virgin islands": [
+            "vg",
+            "vgb",
+            "british virgin islands"
+        ],
+        "republic of peru": [
+            "pe",
+            "per",
+            "peru",
+            "republic of peru"
+        ],
+        "republic of djibouti": [
+            "dj",
+            "dji",
+            "djibouti",
+            "republic of djibouti"
+        ],
+        "shn": [
+            "sh",
+            "shn"
+        ],
+        "romania": [
+            "ro",
+            "rou",
+            "romania"
+        ],
+        "french southern territories": [
+            "tf",
+            "atf",
+            "french southern territories"
+        ],
+        "republic of kiribati": [
+            "ki",
+            "kir",
+            "kiribati",
+            "republic of kiribati"
+        ],
+        "republic of cyprus": [
+            "cy",
+            "cyp",
+            "cyprus",
+            "republic of cyprus"
+        ],
+        "republic of poland": [
+            "pl",
+            "pol",
+            "poland",
+            "republic of poland"
+        ],
+        "brunei darussalam": [
+            "bn",
+            "brn",
+            "brunei darussalam"
+        ],
+        "malaysia": [
+            "my",
+            "mys",
+            "malaysia"
+        ],
+        "kyrgyz republic": [
+            "kg",
+            "kgz",
+            "kyrgyzstan",
+            "kyrgyz republic"
+        ],
+        "kingdom of spain": [
+            "es",
+            "esp",
+            "spain",
+            "kingdom of spain"
+        ],
+        "republic of bulgaria": [
+            "bg",
+            "bgr",
+            "bulgaria",
+            "republic of bulgaria"
+        ],
+        "independent state of samoa": [
+            "ws",
+            "wsm",
+            "samoa",
+            "independent state of samoa"
+        ],
+        "swiss confederation": [
+            "ch",
+            "che",
+            "switzerland",
+            "swiss confederation"
+        ],
+        "the state of palestine": [
+            "ps",
+            "pse",
+            "the state of palestine"
+        ],
+        "republic of the marshall islands": [
+            "mh",
+            "mhl",
+            "marshall islands",
+            "republic of the marshall islands"
+        ],
+        "republic of burundi": [
+            "bi",
+            "bdi",
+            "burundi",
+            "republic of burundi"
+        ],
+        "republic of uzbekistan": [
+            "uz",
+            "uzb",
+            "uzbekistan",
+            "republic of uzbekistan"
+        ],
+        "state of kuwait": [
+            "kw",
+            "kwt",
+            "kuwait",
+            "state of kuwait"
+        ],
+        "faroe islands": [
+            "fo",
+            "fro",
+            "faroe islands"
+        ],
+        "republic of mozambique": [
+            "mz",
+            "moz",
+            "mozambique",
+            "republic of mozambique"
+        ],
+        "republic of el salvador": [
+            "sv",
+            "slv",
+            "el salvador",
+            "republic of el salvador"
+        ],
+        "republic of moldova": [
+            "md",
+            "mda",
+            "moldova",
+            "republic of moldova"
+        ],
+        "republic of ghana": [
+            "gh",
+            "gha",
+            "ghana",
+            "republic of ghana"
+        ],
+        "republic of singapore": [
+            "sg",
+            "sgp",
+            "singapore",
+            "republic of singapore"
+        ],
+        "gibraltar": [
+            "gi",
+            "gib",
+            "gibraltar"
+        ],
+        "ireland": [
+            "ie",
+            "irl",
+            "ireland"
+        ],
+        "united states minor outlying islands": [
+            "um",
+            "umi",
+            "united states minor outlying islands"
+        ],
+        "republic of kenya": [
+            "ke",
+            "ken",
+            "kenya",
+            "republic of kenya"
+        ],
+        "czech republic": [
+            "cz",
+            "cze",
+            "czechia",
+            "czech republic"
+        ],
+        "republic of albania": [
+            "al",
+            "alb",
+            "albania",
+            "republic of albania"
+        ],
+        "republic of myanmar": [
+            "mm",
+            "mmr",
+            "myanmar",
+            "republic of myanmar"
+        ],
+        "kingdom of denmark": [
+            "dk",
+            "dnk",
+            "denmark",
+            "kingdom of denmark"
+        ],
+        "australia": [
+            "au",
+            "aus",
+            "australia"
+        ],
+        "eastern republic of uruguay": [
+            "uy",
+            "ury",
+            "uruguay",
+            "eastern republic of uruguay"
+        ],
+        "republic of iraq": [
+            "iq",
+            "irq",
+            "iraq",
+            "republic of iraq"
+        ],
+        "algeria": [
+            "dz",
+            "dza",
+            "algeria"
+        ],
+        "republic of lithuania": [
+            "lt",
+            "ltu",
+            "lithuania",
+            "republic of lithuania"
+        ],
+        "tuvalu": [
+            "tv",
+            "tuv",
+            "tuvalu"
+        ],
+        "hellenic republic": [
+            "gr",
+            "grc",
+            "greece",
+            "hellenic republic"
+        ],
+        "republic of india": [
+            "in",
+            "ind",
+            "india",
+            "i",
+            "republic of india"
+        ],
+        "socialist republic of viet nam": [
+            "vn",
+            "vnm",
+            "viet nam",
+            "socialist republic of viet nam"
+        ],
+        "kor": [
+            "kr",
+            "kor"
+        ],
+        "belize": [
+            "bz",
+            "blz",
+            "belize"
+        ],
+        "republic of the philippines": [
+            "ph",
+            "phl",
+            "philippines",
+            "republic of the philippines"
+        ],
+        "republic of seychelles": [
+            "sc",
+            "syc",
+            "seychelles",
+            "republic of seychelles"
+        ],
+        "cuw": [
+            "cw",
+            "cuw"
+        ],
+        "united republic of tanzania": [
+            "tz",
+            "tza",
+            "tanzania",
+            "united republic of tanzania"
+        ],
+        "georgia": [
+            "ge",
+            "geo",
+            "georgia"
+        ],
+        "islamic republic of mauritania": [
+            "mr",
+            "mrt",
+            "mauritania",
+            "islamic republic of mauritania"
+        ],
+        "republic of guatemala": [
+            "gt",
+            "gtm",
+            "guatemala",
+            "republic of guatemala"
+        ],
+        "puerto rico": [
+            "pr",
+            "pri",
+            "puerto rico"
+        ],
+        "republic of chad": [
+            "td",
+            "tcd",
+            "chad",
+            "republic of chad"
+        ],
+        "republic of liberia": [
+            "lr",
+            "lbr",
+            "liberia",
+            "republic of liberia"
+        ],
+        "italian republic": [
+            "it",
+            "ita",
+            "italy",
+            "italian republic"
+        ],
+        "french polynesia": [
+            "pf",
+            "pyf",
+            "french polynesia"
+        ],
+        "guernsey": [
+            "gg",
+            "ggy",
+            "guernsey"
+        ],
+        "state of qatar": [
+            "qa",
+            "qat",
+            "qatar",
+            "state of qatar"
+        ],
+        "grenada": [
+            "gd",
+            "grd",
+            "grenada"
+        ],
+        "republic of mali": [
+            "ml",
+            "mli",
+            "mali",
+            "republic of mali"
+        ],
+        "republic of nauru": [
+            "nr",
+            "nru",
+            "nauru",
+            "republic of nauru"
+        ],
+        "principality of monaco": [
+            "mc",
+            "mco",
+            "monaco",
+            "principality of monaco"
+        ],
+        "gnb": [
+            "gw",
+            "gnb"
+        ],
+        "isle of man": [
+            "im",
+            "imn",
+            "isle of man"
+        ],
+        "republic of uganda": [
+            "ug",
+            "uga",
+            "uganda",
+            "republic of uganda"
+        ],
+        "commonwealth of the northern mariana islands": [
+            "mp",
+            "mnp",
+            "northern mariana islands",
+            "commonwealth of the northern mariana islands"
+        ],
+        "kingdom of bahrain": [
+            "bh",
+            "bhr",
+            "bahrain",
+            "kingdom of bahrain"
+        ],
+        "republic of iceland": [
+            "is",
+            "isl",
+            "iceland",
+            "republic of iceland"
+        ],
+        "ala": [
+            "ax",
+            "ala"
+        ],
+        "republic of paraguay": [
+            "py",
+            "pry",
+            "paraguay",
+            "republic of paraguay"
+        ],
+        "greenland": [
+            "gl",
+            "grl",
+            "greenland"
+        ],
+        "antigua and barbuda": [
+            "ag",
+            "atg",
+            "antigua and barbuda"
+        ],
+        "republic of austria": [
+            "at",
+            "aut",
+            "austria",
+            "republic of austria"
+        ],
+        "taiwan": [
+            "tw",
+            "twn",
+            "taiwan"
+        ],
+        "prk": [
+            "kp",
+            "prk"
+        ],
+        "hong kong special administrative region of china": [
+            "hk",
+            "hkg",
+            "hong kong",
+            "hong kong special administrative region of china"
+        ],
+        "barbados": [
+            "bb",
+            "brb",
+            "barbados"
+        ],
+        "tls": [
+            "tl",
+            "tls"
+        ],
+        "republic of panama": [
+            "pa",
+            "pan",
+            "panama",
+            "republic of panama"
+        ],
+        "arab republic of egypt": [
+            "eg",
+            "egy",
+            "egypt",
+            "arab republic of egypt"
+        ],
+        "south georgia and the south sandwich islands": [
+            "gs",
+            "sgs",
+            "south georgia and the south sandwich islands"
+        ],
+        "kingdom of belgium": [
+            "be",
+            "bel",
+            "belgium",
+            "kingdom of belgium"
+        ],
+        "republic of maldives": [
+            "mv",
+            "mdv",
+            "maldives",
+            "republic of maldives"
+        ],
+        "republic of cabo verde": [
+            "cv",
+            "cpv",
+            "cabo verde",
+            "republic of cabo verde"
+        ],
+        "civ": [
+            "ci",
+            "civ"
+        ],
+        "united kingdom of great britain and northern ireland": [
+            "gb",
+            "gbr",
+            "united kingdom",
+            "united kingdom of great britain and northern ireland"
+        ],
+        "kingdom of the netherlands": [
+            "nl",
+            "nld",
+            "netherlands",
+            "kingdom of the netherlands"
+        ],
+        "anguilla": [
+            "ai",
+            "aia",
+            "anguilla"
+        ],
+        "turks and caicos islands": [
+            "tc",
+            "tca",
+            "turks and caicos islands"
+        ],
+        "republic of indonesia": [
+            "id",
+            "idn",
+            "indonesia",
+            "republic of indonesia"
+        ],
+        "republic of benin": [
+            "bj",
+            "ben",
+            "benin",
+            "republic of benin"
+        ],
+        "republic of zimbabwe": [
+            "zw",
+            "zwe",
+            "zimbabwe",
+            "republic of zimbabwe"
+        ],
+        "republic of senegal": [
+            "sn",
+            "sen",
+            "senegal",
+            "republic of senegal"
+        ],
+        "islamic republic of the gambia": [
+            "gm",
+            "gmb",
+            "gambia",
+            "islamic republic of the gambia"
+        ],
+        "republic of estonia": [
+            "ee",
+            "est",
+            "estonia",
+            "republic of estonia"
+        ],
+        "macao special administrative region of china": [
+            "mo",
+            "mac",
+            "macao",
+            "macao special administrative region of china"
+        ],
+        "republic of malta": [
+            "mt",
+            "mlt",
+            "malta",
+            "republic of malta"
+        ],
+        "martinique": [
+            "mq",
+            "mtq",
+            "martinique"
+        ],
+        "republic of azerbaijan": [
+            "az",
+            "aze",
+            "azerbaijan",
+            "republic of azerbaijan"
+        ],
+        "the state of eritrea": [
+            "er",
+            "eri",
+            "eritrea",
+            "the state of eritrea"
+        ],
+        "saint kitts and nevis": [
+            "kn",
+            "kna",
+            "saint kitts and nevis"
+        ],
+        "republic of tunisia": [
+            "tn",
+            "tun",
+            "tunisia",
+            "republic of tunisia"
+        ],
+        "british indian ocean territory": [
+            "io",
+            "iot",
+            "british indian ocean territory"
+        ],
+        "kingdom of bhutan": [
+            "bt",
+            "btn",
+            "bhutan",
+            "kingdom of bhutan"
+        ],
+        "republic of botswana": [
+            "bw",
+            "bwa",
+            "botswana",
+            "republic of botswana"
+        ],
+        "new caledonia": [
+            "nc",
+            "ncl",
+            "new caledonia"
+        ],
+        "democratic republic of sao tome and principe": [
+            "st",
+            "stp",
+            "sao tome and principe",
+            "democratic republic of sao tome and principe"
+        ],
+        "syrian arab republic": [
+            "sy",
+            "syr",
+            "syrian arab republic"
+        ],
+        "hungary": [
+            "hu",
+            "hun",
+            "hungary",
+            "hungary"
+        ],
+        "hashemite kingdom of jordan": [
+            "jo",
+            "jor",
+            "jordan",
+            "hashemite kingdom of jordan"
+        ],
+        "republic of cuba": [
+            "cu",
+            "cub",
+            "cuba",
+            "republic of cuba"
+        ],
+        "guadeloupe": [
+            "gp",
+            "glp",
+            "guadeloupe"
+        ],
+        "gabonese republic": [
+            "ga",
+            "gab",
+            "gabon",
+            "gabonese republic"
+        ],
+        "bouvet island": [
+            "bv",
+            "bvt",
+            "bouvet island"
+        ],
+        "republic of south africa": [
+            "za",
+            "zaf",
+            "south africa",
+            "republic of south africa"
+        ],
+        "grand duchy of luxembourg": [
+            "lu",
+            "lux",
+            "luxembourg",
+            "grand duchy of luxembourg"
+        ],
+        "democratic socialist republic of sri lanka": [
+            "lk",
+            "lka",
+            "sri lanka",
+            "democratic socialist republic of sri lanka"
+        ],
+        "principality of andorra": [
+            "ad",
+            "and",
+            "andorra",
+            "principality of andorra"
+        ],
+        "antarctica": [
+            "aq",
+            "ata",
+            "antarctica"
+        ],
+        "islamic republic of iran": [
+            "ir",
+            "irn",
+            "islamic republic of iran"
+        ],
+        "virgin islands of the united states": [
+            "vi",
+            "vir",
+            "virgin islands of the united states"
+        ],
+        "republic of sierra leone": [
+            "sl",
+            "sle",
+            "sierra leone",
+            "republic of sierra leone"
+        ],
+        "republic of zambia": [
+            "zm",
+            "zmb",
+            "zambia",
+            "republic of zambia"
+        ],
+        "kingdom of morocco": [
+            "ma",
+            "mar",
+            "morocco",
+            "kingdom of morocco"
+        ],
+        "republic of san marino": [
+            "sm",
+            "smr",
+            "san marino",
+            "republic of san marino"
         ]
     }
 }

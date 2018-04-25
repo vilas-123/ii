@@ -45,6 +45,7 @@ class HeatmapSfdcCrawler():
             site_link = company_data.get('site_link',{})
             sfdc = site_link.get('sfdc',{})
             sfdc_name = sfdc.get('sfdc_name','')
+            print sfdc_name
             quest_name = sfdc.get("quest_sfdc_names","")
             account_name = sfdc.get("account_name", "")
             customer_name = sfdc.get("customer_names","")
@@ -83,8 +84,8 @@ class HeatmapSfdcCrawler():
                 sql_results = self.cursor.fetchall()
                 self.db.commit()
                 if sql_results:
-                    sql_list = [each[0] for each in sql_results if each[0]]
-                if any(map(lambda x:x in sql_list, self.emails)):
+                    sql_list = [each[0].lower() for each in sql_results if each[0]]
+                if any(map(lambda x:x.lower() in sql_list, self.emails)):
                     access_flag = True
         except Exception as e:
             print "Error in checkAcces:\n", traceback.format_exc(),e

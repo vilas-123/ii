@@ -229,6 +229,9 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
                 print "Direct match Tata_all_companies: ", direct_match_query
             if not matched_company_dict and self.decider_obj.main(query):
                 matched_company_dict = self.run(query)
+            if not matched_company_dict and channel == "ui":
+                var_match = self.main(query)
+                matched_company_dict = dict([var_match]) if var_match else {}
 
         matched_company_dict = self.modifyMatchedDict(matched_company_dict, query)
         print "Resolved Company ==>", matched_company_dict

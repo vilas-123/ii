@@ -1,13 +1,11 @@
 import json
-import pdb
-import sys
 import redis
 import gearman
 from copy import deepcopy
 import traceback
 
 class ProfileFinderAccumulator(object):
-    
+
     def __init__(self):
         print("Profile Finder Accumulator Running ....!")
         with open("./web/config.json") as filename : self.config = json.load(filename)
@@ -19,7 +17,7 @@ class ProfileFinderAccumulator(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_profile_finder_accumulator", self.main )
-                
+
     def main(self, gjob, gdata):
         data_dict = json.loads(gdata.data)
         data = data_dict["data"]
@@ -48,18 +46,15 @@ class ProfileFinderAccumulator(object):
                 # import pdb;pdb.set_trace()
                 del self.all_calls_data[unique_id]
         except Exception as e:
-            print traceback.format_exc()                        
-        
+            print traceback.format_exc()
         self.redis_obj.setex("tata_profile_finder", self.ttl, json.dumps(redis_data))
         return json.dumps({})
-    
+
     def getRedisData(self, key_in_redis):
         redis_data = {}
         if self.redis_obj.exists("tata_profile_finder"):
             redis_data = json.loads(self.redis_obj.get("tata_profile_finder"))
         return redis_data
-    
+
 if __name__ == '__main__':
     ProfileFinderAccumulator().gm_worker.work()
-
-    

@@ -1,8 +1,0 @@
-{
-"founded" : ["founded", "created", "opened", "arrived", "foundation"],
-"headquarter" : ["headquarter", "headoffice", "office", "branch","located", "location"],
-"description" : ["description", "specification", "overview", "specs", "statement", "information", "info", "summary","tell me about","brief","about"],
-"address" : ["address", "location", "physical address", "located", "situated"],
-"website" : ["portal", "site", "address", "url", "website", "internet"],
-"employees" : ["employees", "employee", "worker", "professionals"]
-}

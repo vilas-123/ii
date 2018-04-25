@@ -166,6 +166,7 @@ class TataChatProcessor(object):
                     user_query = redis_data["query_context"]
                     query_id = redis_data["query_context_id"]
                     redis_data["classifier_label"],_ = self.common_scripts.preClassification(user_query)
+                    if not redis_data["classifier_label"]: redis_data["classifier_label"] = self.classifier_obj.test(user_query)[0]
                     redis_data["classifier_user_query"] = user_query
 
             if not json_data["selection_type"] == "proactive_question":

@@ -1,15 +1,12 @@
 import json
-import pdb
-import sys
 import gearman
-from copy import deepcopy
 from common.get_proxy import GetProxyClass
 from common.mongo_get_store import MongoGetStore
 import traceback
 from people.bloomberg import Bloomberg
 
 class ProfileBloombergCrawler(object):
-    
+
     def __init__(self ):
         self.proxy_dict = GetProxyClass().getProxy()
         with open("./web/config.json") as filename:
@@ -21,7 +18,7 @@ class ProfileBloombergCrawler(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("profile_finder_bloomberg",self.profileBloombergCrawler)
         self.bloomberg_obj = Bloomberg()
-    
+
     def profileBloombergCrawler(self,gjob,gdata):
         print "call received"
         try:
@@ -35,11 +32,11 @@ class ProfileBloombergCrawler(object):
             data_dict["data"] = data_to_send
             data_dict["fresh_data"] = True
             del data_dict["default_output"]
-            print "call to accumulator"        
+            print "call to accumulator"
             self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict), background= True)
         except:
             print traceback.format_exc()
         return ""
-    
+
 if __name__ == '__main__':
     ProfileBloombergCrawler().gm_worker.work()

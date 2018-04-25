@@ -1,6 +1,4 @@
 import json
-import pdb
-import sys
 import gearman
 from common.get_proxy import GetProxyClass
 from common.mongo_get_store import MongoGetStore
@@ -9,7 +7,7 @@ import traceback
 from people.ask_search_person import GetAskData
 
 class ProfileAskCrawler(object):
-    
+
     def __init__(self ):
         self.proxy_dict = GetProxyClass().getProxy()
         with open("./web/config.json") as filename:
@@ -21,7 +19,7 @@ class ProfileAskCrawler(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("profile_finder_AskSearch", self.profileAskCrawler)
         self.ask_search_obj = GetAskData()
-    
+
     def profileAskCrawler(self,gjob,gdata):
         print "call received"
         try:
@@ -34,11 +32,11 @@ class ProfileAskCrawler(object):
             data_dict["data"] = data_to_send
             data_dict["fresh_data"] = True
             del data_dict["default_output"]
-            print "call to accumulator"        
+            print "call to accumulator"
             self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict), background= True)
         except:
             print traceback.format_exc()
         return json.dumps(data_dict)
-    
+
 if __name__ == '__main__':
     ProfileAskCrawler().gm_worker.work()

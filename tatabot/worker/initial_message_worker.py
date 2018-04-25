@@ -5,7 +5,6 @@ import json
 from datetime import datetime
 from common.mongo_get_store import MongoGetStore
 from common.platform_redis import PlatfromCacheDb
-from tatabot.helper.get_feature import personQueries
 from tatabot.worker.common_scripts import CommonScripts
 from pytz import timezone
 import traceback
@@ -179,7 +178,7 @@ class RandomMessage(object):
                     if classifier_label == "people":
                         data = data.get("people_data",{}).get("company_data",{})
                         people_needed_redis_data = {"fetched_data":{},"person_name":"","company_name":"","company_dict":[comp_dict]}
-                        response_text, _, _, _, _ = personQueries(data, people_needed_redis_data, tab_query_mapping[classifier_label], "intial_msg_dummy_socketid",addition_needs)
+                        response_text, _, _, _, _ = self.common_scripts.callFeatureFunc[classifier_label](data, people_needed_redis_data, tab_query_mapping[classifier_label], "intial_msg_dummy_socketid",addition_needs)
 
                     elif classifier_label in ["geographic","recent_development","heatmap"]:
                         response_text, _, _,_ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)

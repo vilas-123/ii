@@ -1,19 +1,12 @@
 import json
-import pdb
-import sys
-import pickle
 import re
-import  gearman
+import gearman
 import redis
 from copy import deepcopy
 from common.get_proxy import GetProxyClass
 from common.crawl_status_provider import cleanData
 import traceback
-from socketIO_client import SocketIO
-from common.platform_redis import PlatfromCacheDb
-from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 from people.mongodb_query import DBQuery
 from ppt.profile_ppt import PersonProfile
 from ppt.tcsppt import GenPPT
@@ -21,6 +14,8 @@ import time
 from people.ask_search_person import GetAskData
 from people.hobbies_exraction.getHobbies import HobbiesExtraction
 import socket
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class ProfileFinderSender(object):
 
@@ -43,7 +38,7 @@ class ProfileFinderSender(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_profile_finder_sender", self.main )
         self.telegram_alarm = TelegramAlarm()
-        
+
     def botPPTgen(self, ppl_data, data_dict):
         link = ""
         resp = ""
@@ -98,7 +93,7 @@ class ProfileFinderSender(object):
         except Exception as e:
             print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
         return flag, ppt_link
-        
+
     def mergeOldData(self, data_to_send, old_data):
         final_data = {}
         ignore_keys_list = ["link","period","description","institute_logo","location","company_industry","company_logo","relationship","authority_logo","contributors","inventors","image_link","linkedin_link","num_likes","num_comments","num_shares"]
@@ -192,7 +187,7 @@ class ProfileFinderSender(object):
             name = data_dict.get("name",'')
             socket_id = data_dict["socket_id"]
             call_from_tatabot = data_dict.get("call_from_tatabot",True)
-            crawled_data = data_dict.get(unique_id, {})           
+            crawled_data = data_dict.get(unique_id, {})
             data_to_send = {"name":name,"company":company}
             data_to_send["info"] = {
                         "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
@@ -222,16 +217,16 @@ class ProfileFinderSender(object):
             }
             if bypass_crawler:
                 data_to_send = crawled_data.get('mongo_data', {})
-                
+
             elif not bypass_crawler and acmlr_endmost_call:
                 bloomberg_data = crawled_data.get('profile_finder_bloomberg', {})
                 linkdin_data = crawled_data.get('profile_finder_LinkedIn', {})
-                ask_data = crawled_data.get('profile_finder_AskSearch', {})                
+                ask_data = crawled_data.get('profile_finder_AskSearch', {})
                 old_data = data_dict.get('old_data', {})
                 if linkdin_data and "info" in linkdin_data and bloomberg_data and "info" in bloomberg_data:
-                    data_to_send = self.mergeOldData(linkdin_data, bloomberg_data)                   
+                    data_to_send = self.mergeOldData(linkdin_data, bloomberg_data)
                 if bloomberg_data and not linkdin_data : data_to_send = bloomberg_data
-                if linkdin_data and not bloomberg_data : data_to_send = linkdin_data               
+                if linkdin_data and not bloomberg_data : data_to_send = linkdin_data
                 if ask_data and data_to_send:
                     person_sents = self.ask_search_obj.extract_personal_sents(name, ask_data["news_blog"])
                     data_to_send = self.ask_search_obj.extractAwards(person_sents, data_to_send)
@@ -240,11 +235,11 @@ class ProfileFinderSender(object):
                     if "wikipedia" in ask_data and ask_data["wikipedia"]:
                         wikidata = self.ask_search_obj.getWikiData(ask_data["wikipedia"])
                         if wikidata : data_to_send["info"]["wikidata"] = deepcopy(wikidata)
-         
+
                 if old_data and data_to_send.get('info',{}):
                     if data_to_send['info']['news'] and old_data['info']['news'] : old_data['info']['news'] = []
                     data_to_send = self.mergeOldData(data_to_send, old_data)
-                    
+
                 if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"] :
                     self.mongo_obj.insert(data_to_send)
                 else :
@@ -254,8 +249,8 @@ class ProfileFinderSender(object):
                     self.mongo_obj.insertBlankProfile(data_to_send)
         except Exception as e:
                 print "Exception in tata_profile_finder sender", e
-                self.telegramAlert(e)                   
-        
+                self.telegramAlert(e)
+
         if "_id" in data_to_send.keys():del data_to_send['_id']
         try:
             if "background" not in data_dict and data_to_send:
@@ -298,11 +293,11 @@ class ProfileFinderSender(object):
             print "submitting to tata_person_features"
             # import pdb;pdb.set_trace()
             self.gm_client.submit_job( "tatabot_person_features",json.dumps( feature_data ), background = True)
-        
-        
+
+
         print ">>>>>>>>",name,company
         return json.dumps(data_to_send)
 
-            
+
 if __name__ == '__main__':
     ProfileFinderSender().gm_worker.work()

@@ -829,7 +829,7 @@ app.get('/bot', ensureAuthenticated, function(req,res){
 /*
 * added for bot page
 */
-app.get('/mobile',  function(req,res){
+app.get('/mobile',ensureAuthenticated,  function(req,res){
       // TODO: add auth code here
       if(!config.production_server) {
 
@@ -869,9 +869,9 @@ app.post('/login', function(req, res) {
             // getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
             req.session.save(function(err) {
 		if(req.session.prev_path) {
-		   res.redirect(req.session.prev_path);	
+		   res.redirect(req.session.prev_path);
 		} else {
-		   res.redirect("/admin");	
+		   res.redirect("/admin");
 		}
             });
           } else {
@@ -905,15 +905,15 @@ app.get('/feedback', function(req, res) {
 
 // for feedback pagemitToAllSocketse
 app.get('/newsletter', function(req, res) {
-    
+
    if(req.session.admin_name){
 	req.session.prev_path = "";
 	res.render('newsletter', {username:req.session.admin_name,  host: serverIp, port: serverPort});
    } else {
-	req.session.prev_path = "/newsletter";	
+	req.session.prev_path = "/newsletter";
 	res.render("login", {message:""});
    }
-    
+
 });
 
 
@@ -1537,7 +1537,7 @@ socket.on("connected", function(data) {
            });
 
       }
-     
+
   });
 
   //get get_feedback Event
@@ -2153,6 +2153,49 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
       var t_zone = data.t_zone;
       //limit offset for start page
       console.log("===============",data);
+      getStore.queryDb.getActiveUserCount(type, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              final_data['active_users'] = 0;
+              if (data) {
+                getStore.queryDb.getTotalUserCount(type, function(err,data1){
+                  final_data['active_users'] = (parseInt(data1)/parseInt(data)) * 100;
+                  io.to(socket.id).emit("send_data_admin", final_data);
+                })
+
+              }
+
+          }
+
+      });
+      getStore.queryDbs.getUniqueUserCount(type, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              final_data['unique_users'] = 0;
+              if (!common.isEmpty(data)) {
+                final_data['unique_users'] = data;
+              }
+              io.to(socket.id).emit("send_data_admin", final_data);
+          }
+
+      });
+    
+      getStore.queryDbs.getTotalFailedQuery(type,'Y', function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              final_data['failed_per'] = 0;
+              if (data) {
+                getStore.queryDb.getTotalFailedQuery(type,'N', function(err,data1){
+                  final_data['failed_per'] = (parseInt(data) / parseInt(data1)) * 100;
+                });
+              }
+              io.to(socket.id).emit("send_data_admin", final_data);
+          }
+
+      });
       common.getTopUsers(type, getStore,6,0, function(err,data){
           if (err) {
               console.log("error",err);

@@ -2167,14 +2167,16 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
       var t_zone = data.t_zone;
       //limit offset for start page
       console.log("===============",data);
-      getStore.queryDb.getActiveUserCount(type, function(err,data){
+      getStore.userDb.getActiveUserCount(type, function(err,data){
           if (err) {
               console.log("error",err);
           } else{
               final_data['active_users'] = 0;
               if (data) {
-                getStore.queryDb.getTotalUserCount(type, function(err,data1){
-                  final_data['active_users'] = (parseInt(data1)/parseInt(data)) * 100;
+                getStore.userDb.getTotalUserCount(type, function(err,data1){
+                  if (data.cnt && data1.cnt) {
+                    final_data['active_users'] = (parseInt(data1.cnt)/parseInt(data.cnt)) * 100;
+                  }
                   io.to(socket.id).emit("send_data_admin", final_data);
                 })
 
@@ -2183,30 +2185,34 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
           }
 
       });
-      getStore.queryDbs.getUniqueUserCount(type, function(err,data){
+      getStore.userDb.getUniqueUserCount(type, function(err,data){
           if (err) {
               console.log("error",err);
           } else{
               final_data['unique_users'] = 0;
-              if (!common.isEmpty(data)) {
-                final_data['unique_users'] = data;
+              if (data && data.cnt) {
+                final_data['unique_users'] = data.cnt;
+
               }
               io.to(socket.id).emit("send_data_admin", final_data);
           }
 
       });
 
-      getStore.queryDbs.getTotalFailedQuery(type,'Y', function(err,data){
+      getStore.queryDb.getTotalFailedQuery(type,'Y', function(err,data){
           if (err) {
               console.log("error",err);
           } else{
               final_data['failed_per'] = 0;
               if (data) {
                 getStore.queryDb.getTotalFailedQuery(type,'N', function(err,data1){
-                  final_data['failed_per'] = (parseInt(data) / parseInt(data1)) * 100;
+                  if (data.cnt && data1.cnt) {
+                    final_data['failed_per'] =  100 - ((parseInt(data.cnt) / parseInt(data1.cnt)) * 100) ;
+                  }
+                  io.to(socket.id).emit("send_data_admin", final_data);
                 });
               }
-              io.to(socket.id).emit("send_data_admin", final_data);
+
           }
 
       });
@@ -2214,7 +2220,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
           if (err) {
               console.log("error",err);
           } else{
-              final_data['top_users'] = {}
+              final_data['top_users'] = {};
               if (!common.isEmpty(data)) {
                 final_data['top_users'] = data;
               }

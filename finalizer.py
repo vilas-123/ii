@@ -503,11 +503,15 @@ class Finalizer(object):
         print "*****"*10
         # print json_data
         print "*****===="*10
-        if "url_id" in json_data:
+        if json_data.get("url_id") in self.redis_obj.keys():
             redis_data = json.loads(self.redis_obj.get(json_data["url_id"]))
-        else:
+            comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
+        elif json_data.get("uId") in self.redis_obj.keys():
             redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
-        comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
+            comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
+        elif json_data.get("_id"):
+            comp_data = [self.mongo_obj.getCompanyDict(json_data["_id"])]
+        print json.dumps(comp_data, indent = 4)
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
         req_obj_discover = pickle.dumps(self.req_obj_discover)
@@ -556,13 +560,10 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
             self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
-
+            print "<<====== Background call to all tab workers...!! ======>>"
         # if found_flag and ppt_link:
         #     socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_link, sId = data_to_send["socket_id"]))
         #     print "ppt :: ", ppt_link
-
-        print json.dumps(comp_data, indent = 4)
-
 
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)

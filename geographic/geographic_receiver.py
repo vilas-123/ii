@@ -38,6 +38,7 @@ class GeographicReceiver():
         data_dict[unique_id] = {}
         data_dict["stored_data"] = []
         crawl_status_list = []
+        skip_call = False
 
         if company_dict:
             company_id = company_dict[0]["id"]
@@ -67,7 +68,7 @@ class GeographicReceiver():
                     else:
                         crawl_status_list.append(True)
         except Exception as e:
-            print "Exception in Geo receiver", e 
+            print "Exception in Geo receiver", e
         # print "Calling Craft"
         data_dict_crawler =  deepcopy(data_dict)
         data_dict_crawler["platform_redis_data"] = {}
@@ -75,6 +76,7 @@ class GeographicReceiver():
         #     self.gm_client.submit_job(str(self.worker_names["geographic_craft"]), json.dumps(data_dict_crawler), background= True)
         if (any(crawl_status_list) or not crawl_status_list) and not data_dict.get("feedback_flag", False):
         # if True: #For testing purposes
+            skip_call = True
             self.gm_client.submit_job(str(self.worker_names["geographic_kable"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["geographic_excel"]), json.dumps(data_dict_crawler), background= True)
             self.gm_client.submit_job(str(self.worker_names["geographic_ask"]), json.dumps(data_dict_crawler), background= True)
@@ -83,6 +85,7 @@ class GeographicReceiver():
 
         if data_dict[unique_id] or data_dict["platform_redis_data"]:
             data_dict_sender = deepcopy(data_dict)
+            data_dict_sender["skip_call"] = skip_call
             data_dict_sender[unique_id]["fresh_data_keys"] = []
             data_dict_sender["bypass_crawler"] = True
             self.gm_client.submit_job(str(self.worker_names["geographic_sender"]), json.dumps(data_dict_sender), background= True)

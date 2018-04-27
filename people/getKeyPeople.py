@@ -112,6 +112,8 @@ class KeyPeople(object):
         iv_session = ""
         kable_session = ""
         ecotimes_session = ""
+        skip_call = False
+
         print "in getKeyPeople worker run"
         data_dict = json.loads(job.data)
         print "*"*30
@@ -192,11 +194,14 @@ class KeyPeople(object):
                     db_data = redis_data
                     db_data_source = "redis"
                     data_to_sender = deepcopy(data_to_send)
+                    if redis_recrawl_flag:
+                        skip_call = True
                     data_to_sender.update({
                         "unique_id" : unique_id,
                         unique_id : db_data,
                         "from_db" : True,
                         "call_from": "receiver",
+                        "skip_call": skip_call,
                         "db_data_source" : db_data_source
                     })
                     print "call sent to ",str(self.worker_config["people_sender"])," got data from redis","\n"
@@ -218,12 +223,15 @@ class KeyPeople(object):
                             self.mongo_obj.storeCompanyDataWithSource(i)
                     sourcewise_dict = self.createSourceWiseData(db_data)
                     mongo_recrawl_flag = self.getRecrawlFlagMongo(db_data, source_active_dict)
+                    if mongo_recrawl_flag:
+                        skip_call = True
                     data_to_sender = deepcopy(data_to_send)
                     data_to_sender.update({
                         "unique_id" : unique_id,
                         unique_id : sourcewise_dict,
                         "from_db" : True,
                         "call_from": "receiver",
+                        "skip_call": skip_call,
                         "db_data_source" : db_data_source
                     })
                     data_to_send.update({"db_data" : sourcewise_dict})
@@ -240,6 +248,7 @@ class KeyPeople(object):
                 # mongo_recrawl_flag = self.checkRecrawlSourceActive(mongo_recrawl_flag_dict, source_active_dict)
                 # redis_recrawl_flag = self.checkRecrawlSourceActive(redis_recrawl_flag_dict, source_active_dict)
                 if redis_recrawl_flag or mongo_recrawl_flag or not db_data or (len(source_list) < total_calls):
+                    data_to_send["skip_call"] = False
                     print "submitting request to insideview"
                     self.gm_client.submit_job(str(self.worker_config["people_insideview"]), json.dumps(data_to_send), background = True)
                     if country_code == "IN":

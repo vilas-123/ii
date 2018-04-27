@@ -287,17 +287,18 @@ class CommonScripts(object):
                 catched_keywords = [main_keyword]
                 break
 
-        feature_words = filter(None,map(lambda x: random.choice(self.feature_obj.response_obj.feature_words_mapping.get(tab_name,{}).get(x,[0])),catched_keywords))
+        feature_words = filter(None,map(lambda x: random.choice(self.feature_obj.response_obj.feature_words_mapping.get(tab_name,{}).get(x,[0])),list(set(catched_keywords))))
         prefix = random.choice(["Please help me with a company name","Please provide a company name"]) + random.choice([" to show you "," to give you ", " so that I can show you ", " so that I can give you "])
         if feature_words:
             response_text = prefix + self.feature_obj.joinStrList(feature_words)
         else:
-            feature_words = tab_name
-            if tab_name == "people": feature_words = random.choice(["key people","key executives"])
-            if tab_name == "recent_development": feature_words = random.choice(["recent developments","recent news"])
-            if tab_name == "geographic": feature_words = "geographical presence"
-            response_text = prefix + feature_words + (random.choice([" information."," details."]) if tab_name not in ["people","recent_development","geographic"] else ".")
-        return response_text
+            feature_keyword = tab_name
+            if tab_name == "people": feature_keyword = random.choice(["key people","key executives"])
+            if tab_name == "recent_development": feature_keyword = random.choice(["recent developments","recent news"])
+            if tab_name == "geographic": feature_keyword = "geographical presence"
+            response_text = prefix + feature_keyword + (random.choice([" information."," details."]) if tab_name not in ["people","recent_development","geographic"] else ".")
+            feature_words.append(feature_keyword)
+        return response_text, self.feature_obj.joinStrList(feature_words)
 
 if __name__ == '__main__':
     obj = CommonScripts()

@@ -44,7 +44,6 @@ $.ajax({
     }
 
 
-
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 //serverUrl = "wss://asmiuat.com"
 // serverUrl = "http://35.230.19.148:8054";
@@ -177,6 +176,8 @@ function clearHtml() {
     $('#totalRevenue').html('');
     $('#revenueChart').html('');
     $('#revenue_legend').html('');
+    $('#avrg_win_ratio').html('');
+    $('.sfdc_ratio').hide();
 
 
     //added for research tab

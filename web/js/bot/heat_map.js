@@ -446,8 +446,17 @@ function createSFDC_analysis(data, div){
   if(data){
 
 
-    $('.SFDC_Analysis').show();
+    // $('.SFDC_Analysis').show();
+    $('#show_SFDC_Analysis').show();
     $('.right_sec').show();
+
+    if(data.data.ratio){
+      $('.sfdc_ratio').show();
+      $('#avrg_win_ratio').text(data.data.ratio);
+    }else{
+      $('.sfdc_ratio').show();
+      $('#avrg_win_ratio').text('0');
+    }
 
     if(checkObject(data.data) && checkObject(data.data.sfdc_analysis)){
       // console.log("in funtion");
@@ -726,6 +735,5 @@ $(document).on('click', '.heatmap_btn', function(e){
   $(this).addClass('active');
 
 });
-
 
 });

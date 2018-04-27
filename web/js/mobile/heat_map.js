@@ -449,7 +449,16 @@ function createSFDC_analysis(data, div){
 
     $('.right_sec').show();
     $('.popOverlay').show();
-    $('.SFDC_Analysis').show();
+    // $('.SFDC_Analysis').show();
+    $('#show_SFDC_Analysis').show();
+
+    if(data.data.ratio){
+      $('.sfdc_ratio').show();
+      $('#avrg_win_ratio').text(data.data.ratio);
+    }else{
+      $('.sfdc_ratio').show();
+      $('#avrg_win_ratio').text('0');
+    }
 
     if(checkObject(data.data) && checkObject(data.data.sfdc_analysis)){
       // console.log("in funtion");

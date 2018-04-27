@@ -998,6 +998,7 @@ class GetFeature(object):
     def callProfileFinderActive(self, redis_data, user_query, session_id,channel):
         print "inside callProfileFinderActive"
         response_text = ""
+        new_profilefinder_flow = True
         try:
             update_msg = ""
             person_name = redis_data["person_name"]
@@ -1013,35 +1014,56 @@ class GetFeature(object):
                 "channel": channel
             }
             person_info = redis_data["fetched_data"]["person_profile"]
-            if not person_info:
-                print "\tsearching in db..."
-                person_info = self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
-                person_info = json.loads(person_info.result)
-                if "update_profile" in person_info:
-                    update_msg = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
-                    # update_msg = "Updating profile of " + person_name.title() + " with latest information. <br>Please wait for sometime."
-                    person_info = {}
-            # print json.dumps(person_info, indent=4)
-            if not person_info:
-                print "\tstarts crawling..."
-                data_to_send["start_crawling"] = True
-                self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = True)
-                response_text = "Search ongoing for " + person_name.title() + " of " + company_name.title() + ". <br>Please wait for sometime."
-                if update_msg:
-                    response_text = update_msg
-            elif person_info:
-                redis_data["fetched_data"]["person_profile"] = person_info
-                data_to_send = {
-                    "query": user_query,
-                    "person_info": person_info,
-                    "session_id": session_id,
-                    "redis_data" : redis_data
-                }
-                print "calling get_peopledata.py"
-                self.gm_client.submit_job( str(self.worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
-                response_text = "DONT_SEND_TO_DECIDER"
-            # else:
-            #     response_text= "Sorry couldnt find the information you were looking for"
+            if new_profilefinder_flow:
+                if not person_info:
+                    person_info_job = self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
+                    person_info_res = json.loads(person_info_job.result)
+                    if person_info_res.get("start_crawling", False):
+                        response_text = "Search ongoing for " + person_name.title() + " of " + company_name.title() + ". <br>Please wait for sometime."
+                    elif person_info_res.get("update_profile",False):
+                        response_text = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
+                    else:
+                        response_text = "DONT_SEND_TO_DECIDER"
+                else:
+                    data_to_send = {
+                        "query": user_query,
+                        "person_info": person_info,
+                        "session_id": session_id,
+                        "redis_data" : redis_data
+                    }
+                    print "calling get_peopledata.py"
+                    self.gm_client.submit_job( str(self.worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
+                    response_text = "DONT_SEND_TO_DECIDER"
+            else:
+                if not person_info:
+                    print "\tsearching in db..."
+                    person_info = self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
+                    person_info = json.loads(person_info.result)
+                    if "update_profile" in person_info:
+                        update_msg = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
+                        # update_msg = "Updating profile of " + person_name.title() + " with latest information. <br>Please wait for sometime."
+                        person_info = {}
+                # print json.dumps(person_info, indent=4)
+                if not person_info:
+                    print "\tstarts crawling..."
+                    data_to_send["start_crawling"] = True
+                    self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = True)
+                    response_text = "Search ongoing for " + person_name.title() + " of " + company_name.title() + ". <br>Please wait for sometime."
+                    if update_msg:
+                        response_text = update_msg
+                elif person_info:
+                    redis_data["fetched_data"]["person_profile"] = person_info
+                    data_to_send = {
+                        "query": user_query,
+                        "person_info": person_info,
+                        "session_id": session_id,
+                        "redis_data" : redis_data
+                    }
+                    print "calling get_peopledata.py"
+                    self.gm_client.submit_job( str(self.worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
+                    response_text = "DONT_SEND_TO_DECIDER"
+                # else:
+                #     response_text= "Sorry couldnt find the information you were looking for"
         except Exception as e:
             print "Error in callProfileFinderActive:\n", traceback.format_exc()
         return response_text

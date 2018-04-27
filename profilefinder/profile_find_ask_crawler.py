@@ -15,6 +15,8 @@ class ProfileAskCrawler(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
+
+
         self.mongo_obj = MongoGetStore()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -27,34 +29,8 @@ class ProfileAskCrawler(object):
         ask_data={}
         try:
             data_dict = json.loads(gdata.data)
-            data_to_send ={"info" : {
-                        "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-                        "contact":{"website" : [],"address_dict" : {"building":"","street" : "","locality":"","city" : "","state" : "","zip" : "","country" : ""},"mobile" : [],"twitter_id" : [],"linkedin" : "","phone" : [],"address" : "","email" : [],"fax": []},
-                        "education":[],
-                        "experience":[],
-                        "volunteer_experience":[],
-                        "certifications":[],
-                        "skills" : [],
-                        "twitter_details": {},
-                        "membership":[],
-                        "publications": [],
-                        "honors":[],
-                        "projects":[],
-                        "languages":[],
-                        "comments": {"received":[],"given":[]},
-                        "interests":{"influencers":[],"companies":[],"groups":[],"schools":[]},
-                        "company_overview": {},
-                        "news":[],
-                        "existing_customer": False,
-                        "excel_info":{},
-                        "linkedin_activity":[],
-                        "personal_attributes":[],
-                        "triplets":[],
-                        "wikidata":{},
-                        "patents":[]
-            }}
-
             data_dict.update({"crawler_type":'profile',"crawler_name":'profile_finder_AskSearch',"fresh_data":False,"data":{}})
+            data_to_send = {'info': data_dict["default_output"]}
             twitter_flag = data_dict.get('twitter_flag',False)
             name = data_dict["name"]
             company = data_dict["company"]
@@ -67,7 +43,7 @@ class ProfileAskCrawler(object):
 
                 if "wikipedia" in ask_data and ask_data["wikipedia"]:
                     wikidata = self.ask_search_obj.getWikiData(ask_data["wikipedia"])
-                    if wikidata : data_to_send["info"]["wikidata"] = deepcopy(wikidata)
+                    if wikidata: data_to_send["info"]["wikidata"] = deepcopy(wikidata)
 
                 data_dict["data"] = data_to_send
                 data_dict["fresh_data"] = True

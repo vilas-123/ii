@@ -333,8 +333,17 @@ $(document).ready(function() {
 
 
     $(document).on('click', '.help', function(){
+      clearHtml()
       $('.right_sec').show();
       $('#helping_content').show();
+    });
+
+    $(document).on('click', '.helpTabs', function(e){
+      var displayDiv = $(this).attr('id');
+      $('.help_tab_content').hide();
+      $('.'+displayDiv).show();
+      $('.helpTabs').removeClass('active');
+      $(this).addClass('active');
 
     });
 

@@ -183,6 +183,10 @@ function clearHtml() {
     $('.keyPeople_doc').attr('href', '');
     $('#avrg_win_ratio').html('');
     $('.sfdc_ratio').hide();
+    $('.help_tab_content').hide();
+    $('.frequent').show();
+    $('.helpTabs').removeClass('active');
+    $('#frequent').addClass('active');
 
   }
   function urlify(text, channel) {

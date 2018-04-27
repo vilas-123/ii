@@ -181,6 +181,8 @@ function clearHtml() {
     $('#revenue_legend').html('');
     $('.keyPeople_doc').hide();
     $('.keyPeople_doc').attr('href', '');
+    $('#avrg_win_ratio').html('');
+    $('.sfdc_ratio').hide();
 
   }
   function urlify(text, channel) {

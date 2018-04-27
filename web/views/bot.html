@@ -575,16 +575,26 @@
                     </div>
                   </div>
 
+                  <div class="sfdc_ratio" style="display: none;">
+                    <h4>Average Win Ratio: <span id="avrg_win_ratio"></span></h4>        
+                    </div>
+                    <br class="clear">
+                  
 
-          <div class="heatMapBox heatMapBox_last SFDC_Analysis" style="display:none;">
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_SFDC_Analysis" data-attr="SFDC_Analysis">SFDC Analysis</a>
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_news" data-attr="news_box">Recent News</a>
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_keypeople" data-attr="keyPeople_heatmap">Keypeople</a>
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_ICT" data-attr="heatmap_ict">ICT</a>
+                  <div class="clear"></div>
+
+
+               
+            <div class="heatMapBox SFDC_Analysis heatmap_tabs_content">
                   <div class="container_loader"></div>
                   <div class="title_heatMapBox">SFDC Analysis</div>
                   <div id="SFDC_analysis">                                      
                     <div style="float:left">
-                      <select class="filters" id="filter_01">
-                        <!-- <option val="">Opportunities in Pipeline</option>
-                        <option val="">01</option>
-                        <option val="">01</option> -->
+                      <select class="filters" id="filter_01">                        
                       </select>
                     </div>
 
@@ -626,12 +636,7 @@
                     <div class="clear"></div>
                     </div>
                   </div>
-
-
-                  <a href="javascript:void(0);" class="heatmap_btn" id="show_news" data-attr="news_box">Recent News</a>
-                  <a href="javascript:void(0);" class="heatmap_btn" id="show_keypeople" data-attr="keyPeople_heatmap">Keypeople</a>
-                  <a href="javascript:void(0);" class="heatmap_btn" id="show_ICT" data-attr="heatmap_ict">ICT</a>
-                  <div class="clear"></div>
+                  
                   
                   <div class="heatMapBox news_box heatmap_tabs_content">
                   <div class="container_loader"></div>
@@ -923,7 +928,8 @@
 
           <div class="keyPeople_new" style="display:none; width: 100%;">
 
-                  <div class="panel-group" id="accordion1">
+
+                  <!-- <div class="panel-group" id="accordion1">
                     <div class="panel panel-default">
                       <div class="panel-heading">
 
@@ -1108,7 +1114,7 @@
                       </div>
                   </div>
 
-                </div>
+                </div> -->
 
 
 

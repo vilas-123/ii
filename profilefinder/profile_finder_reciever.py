@@ -100,7 +100,6 @@ class ProfileFinder(object):
                 "patents":[]
             }
         data_dict = json.loads(job.data)
-        # import pdb;pdb.set_trace()
         data_dict["default_output"] = default_output
         company = ""
         company_id = data_dict.get("company_id", "")
@@ -152,7 +151,7 @@ class ProfileFinder(object):
                     if timestamp_diff > self.profile_crawl_threshold:
                         data_dict["bypass_crawler"] = False
                         data_dict['twitter_flag'] = False
-                    if  not data_dict['bypass_crawler']:
+                    if not data_dict['bypass_crawler']:
                         data_dict.update({"old_data":deepcopy(data_to_send)})
                         if call_from_tatabot: data_dict["update_profile"] = True
                     else:

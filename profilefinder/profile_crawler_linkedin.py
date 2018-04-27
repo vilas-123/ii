@@ -232,24 +232,23 @@ class profileCrawlerLinkedin(object):
         twitter_flag = ''
         comp_strip_name = data_dict["comp_strip_name"]
         twitter_flag = data_dict.get('twitter_flag',False)
-        data_to_send = {'info' :default_output,'twitter_flag': twitter_flag}
+        data_to_send = {'info': default_output,'twitter_flag': twitter_flag}
         linkedin_data = {}
         company_id = data_dict.get("company_id", "")
         try:
             if twitter_flag:
-                #   import pdb;pdb.set_trace()
-               if data_dict["old_data"]["info"]["contact"] and "twitter_id" in data_dict["old_data"]["info"]["contact"] and data_dict["old_data"]["info"]["contact"] ["twitter_id"]:
-                   print "Found twitter_link from Mongo"
-                   twitter_link =  data_dict["old_data"]["info"]["contact"]["twitter_id"][0]
-                   data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
+                if data_dict["old_data"]["info"]["contact"] and "twitter_id" in data_dict["old_data"]["info"]["contact"] and data_dict["old_data"]["info"]["contact"] ["twitter_id"]:
+                    print "Found twitter_link from Mongo"
+                    twitter_link = data_dict["old_data"]["info"]["contact"]["twitter_id"][0]
+                    data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
 
-               if "news" not in data_dict["old_data"]["info"] or ("news" in data_dict["old_data"]["info"] and not data_dict["old_data"]["info"]["news"]):
-                   data_to_send['info'].update({'news':self.news_obj.main(company, name)})
-                   data_to_send["news_crawled_timestamp"] = int(time.time())
+                if "news" not in data_dict["old_data"]["info"] or ("news" in data_dict["old_data"]["info"] and not data_dict["old_data"]["info"]["news"]):
+                    data_to_send['info'].update({'news':self.news_obj.main(company, name)})
+                    data_to_send["news_crawled_timestamp"] = int(time.time())
 
-               data_dict["data"] = data_to_send
-               print "Twitter data to accumalator"
-               self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict) , background= True)
+                data_dict["data"] = data_to_send
+                print "Twitter data to accumalator"
+                self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict) , background= True)
 
 
             else:
@@ -295,17 +294,6 @@ class profileCrawlerLinkedin(object):
                     #--------added becoz linkedin handle recevied from discover is sometimes wrong end---
                     if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"]:
                         data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
-                    # news_crawled_timestamp = data_to_send.get("news_crawled_timestamp",0)
-                    # timestamp_diff = int(time.time()) - news_crawled_timestamp
-                    # print "Crawled Time difference (in seconds) for News, Tweets: ", timestamp_diff
-                    # if timestamp_diff > self.twitter_threshold:
-
-                        # if not data_to_send["info"]['twitter_details']:
-                        #     # twitter_link = "billgates"
-                        #     if twitter_link:
-                        #         print "Found twitter_link from get_linkedin.py"
-                        #         data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
-                        #         data_to_send["info"]['twitter_details'] = self.obj_twitter.get_all_tweets(twitter_link, name, company_id)
 
                 twitter_link = self.obj_twitter_search.search_person(name, company)
                 if twitter_link:

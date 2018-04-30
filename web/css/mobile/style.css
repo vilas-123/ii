@@ -707,7 +707,16 @@ text-align: center; margin: 5px 5px 5px 0px; float:left; display: none;}
 .openAccordion:active {background: url(../../images/mobile/document_sprite.png) -2px -45px no-repeat;  }
 /****new shared assets product dropdown style ends ***/
 /********************HEATMAP STYLE ENDS****************************/
-
+.help_content {height: 100%; position: relative;}
+.helpTabs {padding: 5px 10px; border: 1px solid #4778BD; border-bottom: 0px; transition: all 0.2s; /*width: 150px;*/
+text-align: center; margin: 10px 10px 0px 0px; float:left; color:#000;}
+.helpTabs:hover {color: #fff; text-decoration: none; background: #4778BD;}
+.helpTabs:active {background: #224f77}
+.helpTabs.active {color: #fff; text-decoration: none; background: #4778BD;}
+.help_tab_content {display: none; padding-top: 20px; border-top: 1px solid #4778BD; margin-top: -1px; height: calc(100% - 60px); overflow: auto; width: 100%;}
+.help_img_container {width: 90%; border:1px solid #ccc; margin-bottom: 10px; margin-top: 10px;}
+.help_tab_content ol {padding-left: 20px;}
+.help_img_container img {width: 100%;}
 
 
 .message-wrapper.them .circle-wrapper, .message-wrapper.them .text-wrapper {

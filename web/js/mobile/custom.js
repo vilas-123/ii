@@ -249,6 +249,15 @@ $(document).ready(function() {
 
     });
 
+    $(document).on('click', '.helpTabs', function(e){
+      var displayDiv = $(this).attr('id');
+      $('.help_tab_content').hide();
+      $('.'+displayDiv).show();
+      $('.helpTabs').removeClass('active');
+      $(this).addClass('active');
+
+    });    
+
 
     //$.getJSON("../config.json", function(data){
       // productionServer = data.production_server;

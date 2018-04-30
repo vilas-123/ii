@@ -178,7 +178,10 @@ function clearHtml() {
     $('#revenue_legend').html('');
     $('#avrg_win_ratio').html('');
     $('.sfdc_ratio').hide();
-
+    $('.help_tab_content').hide();
+    $('.frequent').show();
+    $('.helpTabs').removeClass('active');
+    $('#frequent').addClass('active');
 
     //added for research tab
     flag_source = false;

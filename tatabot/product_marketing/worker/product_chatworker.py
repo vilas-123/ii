@@ -112,7 +112,6 @@ class ProductChatWorker(Helper):
 
 #####################################################################
     def interface(self,g_j,g_d):
-        import pdb; pdb.set_trace()
         instant, diary, replica = json.loads(g_d.data), deepcopy(self.diary), {}
         self.initialize(instant,replica,diary)
         operate = self.receptionist(instant,replica,diary) #handling chatworker direct call need to responder

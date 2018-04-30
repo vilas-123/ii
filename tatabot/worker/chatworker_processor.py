@@ -131,7 +131,6 @@ class TataChatProcessor(object):
             print "SHAREPOINT ===>", sharepoint_query
             print "PRODUCT ======>", product_query
             self.checkLoginObj()
-            # import pdb; pdb.set_trace()
             if comp_search_flag:
                 # all_options = json.loads(self.redis_obj_comp_list.get(json_data["uId"]))
                 all_options = json_data.get("searched_results",[])
@@ -825,18 +824,39 @@ class TataChatProcessor(object):
         mongo_query, resp = self.horizontal_obj.getMongoQuery(query)
         if mongo_query:
             response_text = "This is what I extracted from your query:" + resp
-            results = self.heatmap_excel_collection.find(mongo_query)
-            if results.count():
+            results = self.getMatchedCompanies(mongo_query)
+            if results:
                 excel_name = write_horizontal_results(results)
                 if excel_name:
                     excel_path = "docs/horizontal_results/" + excel_name
                     header = "<br><br>These are the results for your requirement"
                     excel_resp = "<div class='document_msg'><span class='docName' data_file=" + excel_path + ">" + str(excel_name) + '</span><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
-                    response_text += header + "<br><b>No. of companies found: </b>" + str(results.count()) + "<br>" + excel_resp
+                    response_text += header + "<br><b>No. of companies found: </b>" + str(len(results)) + "<br>" + excel_resp
             else:
                 response_text += "<br><br>We don't find any results matching your criteria"
         response["response_text"] = response_text
         return response
+
+    def getMatchedCompanies(self,mongo_query):
+        results = []
+        revenue_results = []
+        operator_map = {"$gte":">=","$gt":">","$lte":"<=","$lt":"<","$eq":"=="}
+        try:
+            revenue_condition = mongo_query.get("company_revenue","")
+            if "company_revenue" in mongo_query: del mongo_query["company_revenue"]
+            results = list(self.heatmap_excel_collection.find(mongo_query))
+            for each_dict in results:
+                recent_revenue = 0
+                if "company_revenue" in each_dict:
+                    recent_revenue = each_dict["company_revenue"][max(each_dict["company_revenue"].keys())]
+                each_dict["company_revenue"] = recent_revenue
+                if revenue_condition and recent_revenue and all(map(lambda x: eval(str(int(recent_revenue)) + operator_map[x[0]] + str(x[1])),revenue_condition.items())):
+                    revenue_results.append(each_dict)
+            if revenue_condition:
+                results = deepcopy(revenue_results)
+        except Exception as e:
+            print "Error in getHorizontalCompanies:\n", traceback.format_exc(), e
+        return results
 
     def checkCompanyContactQuery(self, company_name, query):
         flag = False

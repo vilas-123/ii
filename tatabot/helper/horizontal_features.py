@@ -247,10 +247,10 @@ class HorizontalQueries():
             has_ict = True if ict_rx else False
 
             # Check for revenue
-            # revenue_rx = regex.search(r'(\brevenue\b)', query)
-            # if revenue_rx:
-            #     geo_spans.append(('revenue_dist.Total Revenue', revenue_rx.span()))
-            # has_revenue = True if revenue_rx else False
+            revenue_rx = regex.search(r'(\brevenue\b)', query)
+            if revenue_rx:
+                geo_spans.append(('company_revenue', revenue_rx.span()))
+            has_revenue = True if revenue_rx else False
 
             geo_spans.sort(key=lambda x: x[1][0])
 
@@ -260,14 +260,14 @@ class HorizontalQueries():
                 if region_list: resp = resp + "<br><b>Region" + ("s" if len(region_list)>1 else "") + ":</b> " + ", ".join(region_list)
                 if product_list: resp = resp + "<br><b>Product" + ("s" if len(product_list)>1 else "") + ":</b> " + ", ".join(product_list)
                 if industry_list: resp = resp + "<br><b>Industr" + ("ies" if len(industry_list)>1 else "y") + ":</b> " + ", ".join(industry_list)
-                for section in ["client_sites","global_footprint","ict_spent"]:
+                for section in ["client_sites","global_footprint","ict_spent", "company_revenue"]:
                     if mongo_query_filters.get(section):
+                        section_display = "<b>" + section.replace("_"," ").title() + "</b>" + (" <small>(million)</small>" if section in ["ict_spent", "company_revenue"] else "")
                         if len(mongo_query_filters[section])==1:
                             key = mongo_query_filters[section].keys()[0]
-                            resp = resp + "<br><b>" + section.replace("_"," ").title() + "</b>" + (" > " if key == "$gte" else " < " if key == "$lte" else ": ") + str(mongo_query_filters[section][key])
-                            if section in ["ict_spent"]: resp += " million"
+                            resp = resp + "<br>" + section_display + (" > " if key == "$gte" else " < " if key == "$lte" else ": ") + str(mongo_query_filters[section][key])
                         else:
-                            resp = resp + "<br>" + str(mongo_query_filters[section]["$gte"]) + " < <b>" + section.replace("_"," ").title() + "</b> < " + str(mongo_query_filters[section]["$lte"])
+                            resp = resp + "<br>" + str(mongo_query_filters[section]["$gte"]) + " < " + section_display + " < " + str(mongo_query_filters[section]["$lte"])
         except Exception as e:
             print "Exception in horizontal section:\n",traceback.format_exc(),e
         return mongo_query_filters, resp

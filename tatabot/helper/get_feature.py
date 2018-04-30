@@ -1138,7 +1138,9 @@ class GetFeature(object):
                 sequence = "These are the vendors and products"
         if not sequence and not proactive_flag and self.testing_no_data_flag:
             sequence = random.choice(self.response_obj.no_data_prefix).format("vendor and product details" + random.choice([""," of this company"," of " + company_name]))
-        return sequence, attributes, [asked_attributes]
+        catched_keywords = [asked_attributes]
+        if "all" in catched_keywords: catched_keywords.extend(["product_list", "vendors_name_list"])
+        return sequence, attributes, catched_keywords
 
     def researchExpansion(self, data, user_query, comp_data, addition_needs,proactive_flag=False):
         # print "inside researchExpansion"

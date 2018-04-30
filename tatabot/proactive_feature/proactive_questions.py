@@ -84,6 +84,7 @@ class SuggestQuest(object):
         # to remove selected question and current query with same catched_keywords from proactive questions
         repeated_ques = dict(filter(lambda x: not set(x[1].get("catched_keywords",[])) - set(catched_keywords1),proactive_questions.items())).keys()
         repeated_ques.extend(list(set(proactive_questions.keys()).intersection(proactive_selected)))
+        repeated_ques = list(set(repeated_ques))
         for question in repeated_ques:
             print "DELETED: ", question
             del proactive_questions[question]

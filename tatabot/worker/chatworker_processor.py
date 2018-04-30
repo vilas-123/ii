@@ -126,6 +126,7 @@ class TataChatProcessor(object):
             sharepoint_query = json_data["processor_data"].get("sharepoint_query",False)
             product_query = json_data["processor_data"].get("product_query",False)
             user_type = json_data.get("user_type", "analyst")  ########Adding user type for analyst and normal
+            redis_data["sfdc_authentication"] = json_data["processor_data"]["sfdc_authentication"]
             called_alice_flag = False
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
             print "SHAREPOINT ===>", sharepoint_query
@@ -259,7 +260,7 @@ class TataChatProcessor(object):
                 response["response_text"] = "Please specify, what do you want to know about this company?"
 
             if not response["response_text"] and not redis_data['company_dict'] and re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', user_query, flags=re.I):
-                addition_needs = {"channel":channel,"user_id":user_id}
+                addition_needs = {"channel":channel,"sfdc_authentication":redis_data["sfdc_authentication"]}
                 classifier_label,_ = self.common_scripts.preClassification(user_query)
                 if not classifier_label: classifier_label = self.classifier_obj.test(user_query)[0]
                 response["response_text"], user_query = self.common_scripts.createFeatureResp(user_query,classifier_label, addition_needs)
@@ -448,7 +449,7 @@ class TataChatProcessor(object):
         response_text = ""
         comp_data = redis_data["company_dict"]
         company_id = ""
-        addition_needs = {"channel" : data_to_send["channel"],"user_id":data_to_send['query_details'].get('user_id',0)}
+        addition_needs = {"channel": data_to_send["channel"],"sfdc_authentication":redis_data["sfdc_authentication"]}
         redis_data["classifier_label"] = classifier_label
         if comp_data: company_id = comp_data[0]["id"]
         platform_cache = self.cache_obj.getTabData(classifier_label, company_id)
@@ -745,7 +746,7 @@ class TataChatProcessor(object):
     def handlePersonTypeQuery(self, data_to_send, redis_data, user_query, session_id):
         response_text = self.no_response
         company_id = ""
-        addition_needs = {"channel":data_to_send["channel"],"user_id":data_to_send['query_details'].get('user_id',0)}
+        addition_needs = {"channel":data_to_send["channel"],"sfdc_authentication":redis_data["sfdc_authentication"]}
         if "company_dict" in redis_data and redis_data["company_dict"]:
             company_id = redis_data["company_dict"][0]["id"]
 

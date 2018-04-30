@@ -5,7 +5,6 @@ from nltk.corpus import stopwords
 from nltk.stem import RegexpStemmer,WordNetLemmatizer
 from common.platform_redis import PlatfromCacheDb
 from heatmap.heatmap_tab_sender import HeatmapSender
-from heatmap.heatmap_sfdc_crawler import HeatmapSfdcCrawler
 from tatabot.helper.feature_response import FeatureResponse
 from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
 from titlecase import titlecase
@@ -26,7 +25,6 @@ class GetFeature(object):
         self.cache_obj = PlatfromCacheDb()
         self.strategy_obj = StrategyFeatureExtractor()
         self.heatmap_obj = HeatmapSender()
-        self.heatmap_sfdc_obj = HeatmapSfdcCrawler()
         self.response_obj = FeatureResponse()
         self.wn_lemmatizer = WordNetLemmatizer()
         self.research_key_mapper = {
@@ -1312,9 +1310,8 @@ class GetFeature(object):
 
     def heatmapFeature(self, data, query, comp_data,addition_needs,proactive_flag=False):
         channel = addition_needs["channel"]
-        user_id = addition_needs["user_id"]
         company_name = comp_data[0]["company_name"] if comp_data else ""
-        authorized_user = self.heatmap_sfdc_obj.checkAcces(user_id)
+        authorized_user = addition_needs["sfdc_authentication"]
         print "Authozied User: ", authorized_user
         if not authorized_user:
             if "sfdc_analysis" in data: del data["sfdc_analysis"]

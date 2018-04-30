@@ -76,6 +76,7 @@ class BotResponder(object):
 		else:
 			try:
 				if tab_name in self.common_scripts.callFeatureFunc:
+					if "user_id" not in query_details: "******IMPORTANT****** Not getting user_id, handled error but need to make changes in " + tab_name + " sender"
 					addition_needs = {"channel":channel,"user_id":query_details.get("user_id",0)}
 					if tab_name == "people":
 						if redis_data["company_dict"]:

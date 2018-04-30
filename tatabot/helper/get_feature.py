@@ -1156,6 +1156,7 @@ class GetFeature(object):
             }
         }
         if data:
+            catched_keywords.append("research_expansion")
             resp = "These are the expansion details of company."
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1178,6 +1179,7 @@ class GetFeature(object):
             }
         }
         if data:
+            catched_keywords.append("research_finance")
             resp = "These are the finance details of company"
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1200,6 +1202,7 @@ class GetFeature(object):
             }
         }
         if data:
+            catched_keywords.append("research_locations")
             resp = "These are the plant locations of company"
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1222,6 +1225,7 @@ class GetFeature(object):
             }
         }
         if data and isinstance(data,dict) and data.get("table_list",[]):
+            catched_keywords.append("research_product")
             resp = "These are the product details of company"
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1244,6 +1248,7 @@ class GetFeature(object):
             }
         }
         if data:
+            catched_keywords.append("research_shareholding")
             resp = "These are the shareholding details of company"
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1266,6 +1271,7 @@ class GetFeature(object):
             }
         }
         if data:
+            catched_keywords.append("research_technology")
             resp = "These are the technologies in which company is working on"
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""

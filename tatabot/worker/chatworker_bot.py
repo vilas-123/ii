@@ -163,7 +163,9 @@ class TataChatClass(object):
                     redis_data["query_details"]["data_json"] = redis_data["proactive_questions"][user_query]["json_data"]
                     redis_data["query_details"]["replica_data"] = redis_data["proactive_questions"][user_query]["replica_data"]
                     if redis_data["company_dict"]:
-                        redis_data = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], [], "", redis_data,{"channel":channel,"sfdc_authentication":sfdc_authentication})
+                        catched_keywords = redis_data["proactive_questions"][user_query].get("catched_keywords",[])
+                        addition_needs = {"channel":channel,"sfdc_authentication":sfdc_authentication}
+                        redis_data = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], catched_keywords, "", redis_data, addition_needs)
                         redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
                     redis_data["classifier_label"] = redis_data["query_details"]["attributes"].get("json_type","")
             elif redis_data["show_not_this_company"]:

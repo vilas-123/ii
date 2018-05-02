@@ -156,8 +156,7 @@ class HeatmapSender(object):
                         bot_data_dict["data"] = self.heatmap_dict
                         socketIO.emit('tata_heatmap', bot_data_dict)
                         self.heatmap_dict = {}
-                        print "Final Data sent to ui"
-			print "____"*20
+                        print "Final Data sent to ui","\n","*"*20
                     else:
                         data = bot_data_dict.get('data', {})
                         self.heatmap_dict.update(data)
@@ -363,6 +362,7 @@ class HeatmapSender(object):
             if sfdc_data and sfdc_data[0]:
                 excel_data["sfdc_analysis"] = sfdc_data[0].get("sfdc_analysis",{})
                 excel_data["sfdc_snapshot"] = sfdc_data[0].get("sfdc_snapshot",[])
+                excel_data["ratio"] = sfdc_data[0].get("ratio",0.0)
 
                 if sfdc_data[0].get("Contacts",{}):
                     records = sfdc_data[0].get("Contacts",{}).get("records",[])

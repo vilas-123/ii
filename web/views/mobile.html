@@ -269,7 +269,7 @@
           </div>
           <div class="bottom" id="bottom">
                   <div class="filter-wrap"></div>
-                  <textarea class="input" id="input" rows='2' cols="1" placeholder="Type in any company name and I will fetch awesome information for you!"></textarea>
+                  <textarea class="input" id="input" rows='2' cols="1" placeholder="Type in any company name and I will fetch awesome information for you!" autofocus></textarea>
                   <!-- <a class="starFeedback" data-toggle="modal" data-target="#overall_feedbackModal" style="color:#000; word-wrap: normal;">
                       <span data-toggle="tooltip" data-placement="top" title="Help us to improve ourself.">
                         <img src="images/bot/reviews-over.png">
@@ -347,70 +347,96 @@
 
 
         <div class="help_content" id="helping_content" style="display:none; clear:both;">
-        <h3 style="font-size: 23px; font-weight: 400;">Frequently asked questions</h3>
-        <div class="help_row">
-          <div class="query">Please tell me something about Starbucks</div>
-          <div class="query_description">To get basic Overview of the company</div>
-        </div>
 
-        <div class="help_row">
-          <div class="query">Can you tell me the countries where it has a presence in</div>
-          <div class="query_description">To see the geographic spread of the company’s offices</div>
-        </div>
+          <a href="javascript:void(0)" class="helpTabs active" id="frequent">FAQ's</a>
+          <a href="javascript:void(0)" class="helpTabs" id="features">Features</a>
+          <br class="clear">
 
-        <div class="help_row">
-          <div class="query">Give me some financial insights about the company</div>
-          <div class="query_description">To get Details and insights about key financial metrics</div>
-     </div>
+          <div class="help_tab_content frequent" style="display:block;">
+            
+            <h3 style="font-size: 23px; font-weight: 400;">Frequently asked questions</h3>
+            <div class="help_row">
+              <div class="query">Please tell me something about Starbucks</div>
+              <div class="query_description">To get basic Overview of the company</div>
+            </div>
 
-      <div class="help_row">
-        <div class="query">Do you have some ICT spend information</div>
-        <div class="query_description">To get a view of the IT budget of a company (by function and channel), This information helps  gauge the Target addressable market within the company</div>
-      </div>
+            <div class="help_row">
+              <div class="query">Can you tell me the countries where it has a presence in</div>
+              <div class="query_description">To see the geographic spread of the company’s offices</div>
+            </div>
 
-      <div class="help_row">
-        <div class="query">Show me the focus areas that are trending</div>
-        <div class="query_description">Only for a selected few companies to understand what Intent Topics are trending in the company</div>
-     </div>
+            <div class="help_row">
+              <div class="query">Give me some financial insights about the company</div>
+              <div class="query_description">To get Details and insights about key financial metrics</div>
+         </div>
 
-     <div class="help_row">
-      <div class="query">What are the recent developments</div>
-        <div class="query_description">To see recent news on the company</div>
-     </div>
+          <div class="help_row">
+            <div class="query">Do you have some ICT spend information</div>
+            <div class="query_description">To get a view of the IT budget of a company (by function and channel), This information helps  gauge the Target addressable market within the company</div>
+          </div>
 
-      <div class="help_row">
-        <div class="query">Tell me about the strategy of Starbucks</div>
-        <div class="query_description">To get the strategic focus areas of the company</div>
-     </div>
+          <div class="help_row">
+            <div class="query">Show me the focus areas that are trending</div>
+            <div class="query_description">Only for a selected few companies to understand what Intent Topics are trending in the company</div>
+         </div>
 
-     <div class="help_row">
-      <div class="query">Can you show me the SWOT analysis</div>
-        <div class="query_description">To understand the Strengths, Weaknesses, Opportunities and Threats of a company (only selected companies)</div>
-     </div>
+         <div class="help_row">
+          <div class="query">What are the recent developments</div>
+            <div class="query_description">To see recent news on the company</div>
+         </div>
 
-     <div class="help_row">
-      <div class="query">Who are the key executives</div>
-        <div class="query_description">To get a list of key decision makers within a company</div>
-     </div>
+          <div class="help_row">
+            <div class="query">Tell me about the strategy of Starbucks</div>
+            <div class="query_description">To get the strategic focus areas of the company</div>
+         </div>
 
-     <div class="help_row">
-      <div class="query">Give me the contact details of Airtel</div>
-        <div class="query_description">To get the list of contacts that we have from the company</div>
-     </div>
+         <div class="help_row">
+          <div class="query">Can you show me the SWOT analysis</div>
+            <div class="query_description">To understand the Strengths, Weaknesses, Opportunities and Threats of a company (only selected companies)</div>
+         </div>
 
-     <div class="help_row">
-      <div class="query">Give me a report on Julie Woods-Moss from Tata Communications</div>
-        <div class="query_description">To get an executive profile of any top executive within a company
-        </div>
-     </div>
+         <div class="help_row">
+          <div class="query">Who are the key executives</div>
+            <div class="query_description">To get a list of key decision makers within a company</div>
+         </div>
 
-     <div class="help_row">
-      <div class="query">Give me a report on starbucks</div>
-        <div class="query_description">To get a downloadable ppt of the insights about a company</div>
-     </div>
+         <div class="help_row">
+          <div class="query">Give me the contact details of Airtel</div>
+            <div class="query_description">To get the list of contacts that we have from the company</div>
+         </div>
 
-     <br/>
-       For sharepoint search to access the existing knowledge base of Insights – use ‘@Sharepoint’ followed by the query
+         <div class="help_row">
+          <div class="query">Give me a report on Julie Woods-Moss from Tata Communications</div>
+            <div class="query_description">To get an executive profile of any top executive within a company
+            </div>
+         </div>
+
+         <div class="help_row">
+          <div class="query">Give me a report on starbucks</div>
+            <div class="query_description">To get a downloadable ppt of the insights about a company</div>
+         </div>
+
+         <br/>
+           For sharepoint search to access the existing knowledge base of Insights – use ‘@Sharepoint’ followed by the query
+          </div><!-- help_tab-->
+
+
+          <div class="help_tab_content features">
+            <h3 style="font-size: 23px; font-weight: 400;">Did you know</h3>
+            <ol>
+              <li class="help_row">Use <b>@sharepoint</b> followed by your query to view the knowledge base of insights. Eg. @sharepoint Oracle </li>
+              <li class="help_row">Use <b>@product</b> followed by the product name to get information regarding that product. Eg. @product Cisco Spark</li>
+              <li class="help_row">You can select different pages across PowerPoint presentations and download them as one file. 
+              <br/>
+              <div class="help_img_container">
+                <img src="../images/artboard2.png" alt="artboard"/>
+              </div>
+              <div class="help_img_container">
+                <img src="../images/artboard1.png" alt="artboard"/>
+              </div>
+              </li>
+            </ol>
+          </div><!-- feature_tab-->
 
           </div>
 
@@ -548,8 +574,21 @@
                     </div>
                   </div>
 
+                  <div class="sfdc_ratio" style="display: none;">
+                    <h4>Average Win Ratio: <span id="avrg_win_ratio"></span></h4>            
+                    </div>
+                    <br class="clear">
 
-          <div class="heatMapBox heatMapBox_last SFDC_Analysis" style="display:none;">
+
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_SFDC_Analysis" data-attr="SFDC_Analysis">SFDC Analysis</a>
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_news" data-attr="news_box">Recent News</a>
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_keypeople" data-attr="keyPeople_heatmap">Keypeople</a>
+                  <a href="javascript:void(0);" class="heatmap_btn" id="show_ICT" data-attr="heatmap_ict">ICT</a>
+                  <div class="clear"></div>
+
+
+
+                  <div class="heatMapBox SFDC_Analysis heatmap_tabs_content">
                   <div class="container_loader"></div>
                   <div class="title_heatMapBox">SFDC Analysis</div>
                   <div id="SFDC_analysis">                                      
@@ -567,12 +606,18 @@
                     </select>
                     </div>
 
+                    <div class="selectWrapper" style="float:left">
+                      <select class="filters" id="filter_year">
+                      
+                    </select>
+                    </div>
+
                     <div style="width: 100%; padding: 20px 0; border-bottom:1px solid #ccc; clear: both; margin-bottom: 20px;">
                       <span style="color: #0074E5; margin-right:10px;"> No. of Unique products </span>
                       <span style="color:#000; font-weight: 600; font-size: 16px;" id="no_unique_products"></span>
                     </div>
 
-                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities in the Pipeline <span style="font-size:12px;">(in US$M)</span></div>
+                    <div class="title_heatMapBox" style="padding-bottom: 0px;">Total opportunities<span style="font-size:12px;">(in US$M)</span></div>
 
                     <div class="opportunities_div">
                       <ul>
@@ -593,12 +638,6 @@
                     <div class="clear"></div>
                     </div>
                   </div>
-
-
-                  <a href="javascript:void(0);" class="heatmap_btn" id="show_news" data-attr="news_box">Recent News</a>
-                  <a href="javascript:void(0);" class="heatmap_btn" id="show_keypeople" data-attr="keyPeople_heatmap">Keypeople</a>
-                  <a href="javascript:void(0);" class="heatmap_btn" id="show_ICT" data-attr="heatmap_ict">ICT</a>
-                  <div class="clear"></div>
                   
                   <div class="heatMapBox news_box heatmap_tabs_content">
                   <div class="container_loader"></div>

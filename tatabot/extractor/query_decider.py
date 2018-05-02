@@ -2,14 +2,12 @@ import json
 import traceback
 import nltk
 import gearman
-# from pattern.en import tag
-import textacy
-import spacy
 import itertools
 import re
 import sklearn.feature_extraction.text
 from nltk.stem import PorterStemmer
 from pymongo import MongoClient
+from tatabot.helper.feature_keywords import getBlacklist
 
 class Decider(object):
 
@@ -39,34 +37,12 @@ class Decider(object):
     def loadAttrKeywords(self):
         try:
             max_phrase_len = 1
-            attr_list = []
-            swot_keys =  self.readJson("tatabot/helper/swot_spell_keys.json")
-            finance_keys = self.readJson("tatabot/helper/finance_spell_keys.json")
-            ict_keys = self.readJson("tatabot/helper/ict_spell_keys.json")
-            people_keys =  self.readJson("tatabot/helper/person_spell_keys.json")
-            overview_keys = self.readJson("tatabot/helper/overview_spell_keys.json")
-            recnt_dev_keys = self.readJson('tatabot/helper/recent_dev_spell_keys.json')
-            key_people_values = self.readJson('tatabot/helper/key_people_requirements.json').get('key_people_queries',[])
-            person_keys = self.readJson('tatabot/helper/syn2.json')
-            blacklist_keywords = self.readJson("tatabot/helper/blacklist_keywords.json")
-            research_keys = self.readJson('tatabot/helper/research_spell_keys.json')
-            pre_classifier_keys = self.readJson('tatabot/helper/pre_classifier_keys.json')
-            heatmap_keys = {"heatmap":["sfdc","ucc","iot","gsip","izo","wan","ucaas","ghcc","hosting","mss","move","mmx","ethernet","gvpn","internet"]}
-
-            for attr_var in [swot_keys, finance_keys, ict_keys, people_keys, overview_keys, recnt_dev_keys, person_keys, blacklist_keywords,research_keys, pre_classifier_keys, heatmap_keys]:
-                attr_list.extend(list(itertools.chain.from_iterable(attr_var.values())))
-
+            attr_list = getBlacklist(only_features=True)
             mannual_blacklist = ["about","report","budget","interest area"]
-            attr_list.extend(key_people_values)
             attr_list.extend(mannual_blacklist)
-            # mannual_blacklist_vals = self.readJson('tatabot/helper/mannual_blacklist.json')
             attr_list = list(set(attr_list))
             stemmed_attribute_keywords = list(set([" ".join([self.stemmer.stem(word) for word in query.split()]) for query in attr_list]))
             max_phrase_len = max(map(lambda phrase: len(phrase.split()), stemmed_attribute_keywords))
-            # with open('geographic/countries.json') as f:
-                # countries_list = json.load(f)
-            # with codecs.open('geographic/country_city.json', "r",encoding='utf-8', errors='ignore') as f:
-                # cities = json.load(f)
         except Exception as e:
             print "\n Error in loadAttrKeywords : ", traceback.format_exc(), e
         return stemmed_attribute_keywords, max_phrase_len

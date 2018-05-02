@@ -1,4 +1,5 @@
-from money_control_finance import MoneyControlFinance
+from research.money_control_finance import MoneyControlFinance
+from common.get_proxy import GetProxyClass
 from bs4 import BeautifulSoup, NavigableString, Tag
 from socketIO_client import SocketIO
 from pymongo import MongoClient
@@ -45,6 +46,7 @@ class MoneyControlCrawler(object):
                                     "FINANCIALS" : ["accenture_money_control_finance_data"],
                                     "Location" : ["accenture_money_control_location_data"]
                                  }
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def getCompanySuggestions(self, company_name):
         reqd_data = []
@@ -58,7 +60,7 @@ class MoneyControlCrawler(object):
             # import pdb; pdb.set_trace()
             for each in company_names:
                 link = "http://www.moneycontrol.com/mccode/common/autosuggesion.php?query={}&type=1&format=json&callback=suggest1".format(each)
-                link_response = requests.get(link)
+                link_response = requests.get(link,proxies=self.proxy_dict, timeout= 7)
                 if link_response.status_code:
                     link_content = link_response.content
                     match = re.search( r"^suggest1\((.*)\]\)", link_content)
@@ -89,7 +91,7 @@ class MoneyControlCrawler(object):
         data_to_send = {}
         try:
             all_a_tags = []
-            link_response = requests.get(link)
+            link_response = requests.get(link,proxies=self.proxy_dict, timeout= 7)
             if link_response.status_code == 200:
                 link_content = link_response.content
                 soup = BeautifulSoup(link_content, "lxml")
@@ -120,7 +122,7 @@ class MoneyControlCrawler(object):
                 current_year = datetime.datetime.now().year
                 news_list = []
                 all_divs = []
-                news_response = requests.get(link)
+                news_response = requests.get(link,proxies=self.proxy_dict, timeout= 7)
                 if news_response.status_code == 200:
                     soup = BeautifulSoup(news_response.content, "lxml")
                     all_divs = soup.find_all("div", {"class" : "MT15 PT10 PB10"})
@@ -160,7 +162,7 @@ class MoneyControlCrawler(object):
                 all_tables = []
                 columns = []
                 row_values = []
-                products_response = requests.get(link)
+                products_response = requests.get(link,proxies=self.proxy_dict, timeout= 7)
                 if products_response.status_code == 200:
                     soup = BeautifulSoup(products_response.text, "lxml")
                     all_tables = soup.find_all("table", {"class" : "table4"})
@@ -250,7 +252,7 @@ class MoneyControlCrawler(object):
                 # link = "http://www.moneycontrol.com/company-facts/tatasteel/shareholding-pattern/TIS"
                 headers = []
                 vals = {}
-                response = requests.get(link)
+                response = requests.get(link,proxies=self.proxy_dict, timeout= 7)
                 if response.status_code == 200:
                     soup = BeautifulSoup(response.content, "lxml")
                     table_div1 = soup.find_all("div", {"class" : "bgrgt01 MT10"})
@@ -294,7 +296,7 @@ class MoneyControlCrawler(object):
             data_to_send = {}
             if not mongo_flag:
                 table_data = []
-                request_obj = requests.get(link)
+                request_obj = requests.get(link,proxies=self.proxy_dict, timeout= 7)
                 html_page = request_obj.text
                 location_soup = BeautifulSoup(html_page,"lxml")
                 # import pdb; pdb.set_trace()

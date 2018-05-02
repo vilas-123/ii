@@ -47,7 +47,8 @@
         "q45" : {"key":"Click here to see revenue analysis of the company?", "key_var": ["Revenue analysis"]},
         "q46" : {"key":"Show me all the products that can I sell to this company", "key_var": ["ICP products"]},
         "q47" : {"key":"Click here to see the heatmap for this company", "key_var": ["Heatmap"]},
-        "q48" : {"key":"Would you like to know Shared Assets applicable for this company?", "key_var": ["Shared Assets"]}
+        "q48" : {"key":"Would you like to know Shared Assets applicable for this company?", "key_var": ["Shared Assets"]},
+        "q49" : {"key":"Would you like to know SWOT information about this company?", "key_var": ["SWOT information"]}
         },
     "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology","heatmap"],
     "all_questions": {
@@ -56,7 +57,7 @@
                 "recent_development":["q7","q9","q30","q23","q10","q39","q40","q41","q42","q43"],
                 "people" : ["q21","q24","q25"],
                 "ict": ["q17","q22"],
-                "swot":["q13","q14","q15","q16"],
+                "swot":["q13","q14","q15","q16","q49"],
                 "strategy" : ["q12"],
                 "vendor" : ["q33"],
                 "finance" : ["q8","q11", "q26", "q19","q32"],

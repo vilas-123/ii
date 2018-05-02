@@ -1,3 +1,4 @@
+from tatabot.helper.feature_keywords import getBlacklist
 from nltk.tokenize import word_tokenize
 from enchant.tokenize import EmailFilter, URLFilter
 from enchant.checker import SpellChecker
@@ -18,20 +19,7 @@ class SpellCorrector():
         self.getFeatureKeywords()
 
     def getFeatureKeywords(self):
-        swot_keys = json.load(open("tatabot/helper/swot_spell_keys.json",'r'))
-        finance_keys = json.load(open("tatabot/helper/finance_spell_keys.json",'r'))
-        ict_keys = json.load(open("tatabot/helper/ict_spell_keys.json",'r'))
-        people_keys = json.load(open("tatabot/helper/person_spell_keys.json", "r"))
-        overview_keys = json.load(open("tatabot/helper/overview_spell_keys.json", "r"))
-        recnt_dev_keys = json.load(open('tatabot/helper/recent_dev_spell_keys.json','r'))
-        abb_keys = json.load(open('tatabot/helper/abb_spell_keys.json','r'))
-        research_keys = json.load(open('tatabot/helper/research_spell_keys.json','r'))
-        region_mapping_keys = json.load(open('geographic/tata_region_mapping.json','r'))
-        country_names_values = json.load(open('geographic/country_db.json','r'))["country"].keys()
-        heatmap_keys = {"heatmap":["sfdc","ucc","iot","gsip","izo","wan","ucaas","ghcc","hosting","mss","move","mmx","ethernet","gvpn","internet"]}
-        all_tab_keys = [swot_keys,finance_keys,ict_keys,people_keys,overview_keys,recnt_dev_keys,abb_keys,research_keys,region_mapping_keys,heatmap_keys]
-        feature_keys = list(set(itertools.chain.from_iterable([ [section]+vals if isinstance(vals,list) else [section] + [vals] for tab_name in all_tab_keys for section,vals in tab_name.items() ])))
-        feature_keys.extend(country_names_values)
+        feature_keys = getBlacklist()
         feature_keys = filter(None,list(set(itertools.chain.from_iterable(map(lambda x:str(x).translate(None, string.punctuation).strip().lower().split(),feature_keys)))))
         self.feature_keywords = sorted(feature_keys, key=lambda x:(len(x.split()),len(x)),reverse=True)
 
@@ -54,13 +42,16 @@ class SpellCorrector():
     #     return suggested_word
 
     def swapper(self,misspelled,person_name,company_name):
+        misspelled_dict = {k.strip().lower():k for k in misspelled}
         company_name = str(company_name).translate(None, string.punctuation).lower().strip()
         comp_name_token = word_tokenize(company_name)
         person_name = str(person_name).translate(None, string.punctuation).lower().strip()
         person_name_token = word_tokenize(person_name)
         swap_misspelled = set(sum([comp_name_token,person_name_token],[]))
-        misspelled = (list(set(misspelled).difference(swap_misspelled)))
-        return misspelled
+        #misspelled = (list(set(misspelled).difference(swap_misspelled)))
+        for word in swap_misspelled:
+            if word in misspelled_dict: del misspelled_dict[word]
+        return misspelled_dict.values()
 
 
     def master(self,query,company_name,person_name):

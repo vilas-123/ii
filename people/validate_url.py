@@ -43,7 +43,7 @@ class PeopleAskReport(object):
                     url = "http://www.ask.com/web?q=" + company_url +" company " +word
                 else:
                     url = "http://www.ask.com/web?q=" + company +" company "+ word
-                response_from_ask = requests.get(url, proxies = self.proxy_dict, timeout = 5)
+                response_from_ask = requests.get(url, proxies = self.proxy_dict, timeout = 15)
                 soup = BeautifulSoup(response_from_ask.content, 'lxml')
                 
                 main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})

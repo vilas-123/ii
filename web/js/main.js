@@ -6,6 +6,7 @@ var offset = 0;
 var limit = 10;
 var comapny_name  = '';
 var people_tab="";
+var filterYearChange = false;
 $.ajax({
     type: 'GET',
     url: '../ui_config.json',
@@ -22,11 +23,12 @@ var serverUrl = "http://" + serverIp + ":" + serverPort;
 
     // serverUrl = "http://35.230.19.148:8054";
 
+
 var socket = io.connect(serverUrl,{transports:['websocket']});
 
 // console.log("-----------------------",serverUrl);
 // serverUrl = "https://asmiuat.com";
-// var socket = io.connect(serverUrl,{transports:['websocket']});
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: true, nlpbot: 0, bot: 0};
 var myId = '';
@@ -116,7 +118,7 @@ function sharePointFeedback(feedback_val){
  // swapnilg overview
 function tabFeedbackBtn(tab_name, not_empty_data) {
 
-
+    console.log('tab_name: ', tab_name, 'not_empty_data: ', not_empty_data);
 
     var sec_name = map_dct_tab_sec[tab_name];
     var tab_orig_name = map_dct_tab[tab_name]
@@ -131,9 +133,24 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 
       if(!not_empty_data){
 
-        $(class_sec).siblings().hide();
-        var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><!--<a href="" download  class=" btn btn-info dwnld-btn">dwnld-btn</a>-->';
-        $(class_sec).append(er_html);
+        if(tab_name == 'client_relations'){
+        
+          $(class_sec).siblings().hide();
+          var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><div style="clear:both; width:100%; margin-bottom:20px;"></div>';
+          $(class_sec).html('<div style="float:right;">'+fdbkbtn_html+'</div><a href="" download  class=" btn btn-info dwnld-btn">Download</a>'+er_html);
+          
+          console.log('client_else++++++++++++');
+          
+          $('.client_sfdc').parent().show();
+          $('.client_sfdc').show();
+
+        }else{
+          $(class_sec).siblings().hide();
+          var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><!--<a href="" download  class=" btn btn-info dwnld-btn">dwnld-btn</a>-->';
+          $(class_sec).append(er_html);
+        }        
+          
+                
       } else {
         $(class_sec).siblings().show();
       }
@@ -805,13 +822,18 @@ socket.on('tata_not_found_to_ui', function(data) { //connected event
 socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
      console.log("ui-----------heatmap", tata_heatmap);
     if (checkObject(tata_heatmap)) {
+
+      $('.client_sfdc_content').show().css('display','flex');
+      if($('.class_sec9').find('.alert').length){
+        $('.class_sec9 .alert').remove();
+      }
       var company_to_show = getCurrentCompany()
       var company_knock = tata_heatmap.company_id;
 
       // console.log("heatMap_company_knock:", company_knock , "company_to_show:",company_to_show);
 
       if (!company_to_show || company_to_show == company_knock){
-       console.log("*************-------IN HEAT MAP-------**********************");
+       // console.log("*************-------IN HEAT MAP-------**********************");
 
         if(tata_heatmap.data && tata_heatmap.data.current_intent){
           current_intent(tata_heatmap, '#currentaIntent');
@@ -841,12 +863,12 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
             $('.middle-col_2').hide();
             $('.middle-col').show();
             $('.bottom_row').show().css('display','flex');
-            createSFDC_Snapshot(tata_heatmap, '#SFDC_table');
+            createSFDC_Snapshot(tata_heatmap, '.SFDC_table');
 
           }
 
           if(tata_heatmap.data.sfdc_analysis && checkObject(tata_heatmap.data.sfdc_analysis)){
-            console.log('Innnnnnnnnnnnnnnnnn');
+            // console.log('Innnnnnnnnnnnnnnnnn');
             $('.middle-col_2').hide();
             $('.middle-col').show();
             $('.bottom_row').show().css('display','flex');
@@ -865,6 +887,10 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
     } else{
         enableTabs('heatMap','sec13', false);
         tabFeedbackBtn("heatMap", false);
+        if($('#client_table').children().length == 0 && !$('.class_sec9').find('.alert').length){
+          $('.class_sec9').find('.dwnld-btn').after('<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div>');
+        };
+        
     }
 });
 
@@ -1194,11 +1220,18 @@ socket.on("tata_ict_to_ui", function(ict_data){
         $('.heat_byChannel .container_loader').hide();
        $('#heat_byChannel').html('<div class="dataNotFound">No data Found</div>');
         enableTabs('ict','sec5', false);
-        tabFeedbackBtn("ict", false)
+        tabFeedbackBtn("ict", false);
+        $('.heat_byFunction .container_loader').hide();
+        $('#heat_byFunction').html('<div class="dataNotFound">No data Found</div>');
+        $('.heat_byChannel .container_loader').hide();
+       $('#heat_byChannel').html('<div class="dataNotFound">No data Found</div>');
+
     }
 });
 
 function setICT(ict_data) {
+
+
   if(ict_data.ict_data.byFunction && !$.isEmptyObject(ict_data.ict_data.byFunction))
   {
       createICTchart('byFunction', ict_data.ict_data.byFunction, '');
@@ -1405,7 +1438,7 @@ socket.on("tata_client_relation_socket_to_ui", function(client_relation){
 
     }else{
         enableTabs('client_relations','sec9', false);
-        tabFeedbackBtn("client_relations", false)
+        tabFeedbackBtn("client_relations", false);        
     }
 });
 
@@ -2093,16 +2126,16 @@ function clearData(){
     // $('#heat_byChannel').html('');
 
     $('#ICP').html('');
-    $('#revenue_list').html('');
+    $('.revenue_list').html('');
     $('#sharedAssets').html('');
-    $('#SFDC_table').html('');
+    $('.SFDC_table').html('');
     $('#sharedAssets_products').html('');
     localStorage.removeItem('sharedObject');
     localStorage.removeItem('selected_sfdc');
-    $('#no_unique_products').html('');
-    $('#count').html('');
-    $('#total_MRC').html('');
-    $('#revenue_SFDC_analysis').html('');
+    $('.no_unique_products').html('');
+    $('.count').html('');
+    $('.total_MRC').html('');
+    $('.revenue_SFDC_analysis').html('');
     $('#heat_company').text('');
     $('#comp_type').text('');
     $('#region').text('');
@@ -2114,10 +2147,14 @@ function clearData(){
     $('.keyPeple_heatMap_container').text('');
     $('#heat_byFunction').html('');
     $('#heat_byChannel').html('');
-    $('#filter_01').html('');
-    $('#filter_02').html('');
+    $('.filter_01').html('');
+    $('.filter_02').html('');
+    $('.filter_year').html('');
+    filterYearChange = false;
+    $('.client_sfdc').hide();
+    $('.client_sfdc_content').hide();
     $('.container_loader').show();
-    $('#totalRevenue').html('');
+    $('.totalRevenue').html('');
     $('.middle-col_2').show();
     $('.middle-col').hide();
     $('.bottom_row').hide();

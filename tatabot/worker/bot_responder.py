@@ -1,14 +1,11 @@
 import json
 import traceback
 import redis
-from copy import deepcopy
 from gearman import GearmanClient, GearmanWorker
 from tatabot.worker.common_scripts import CommonScripts
 from common.platform_redis import PlatfromCacheDb
+from heatmap.sfdc_authentication import checkAccess
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
-from tatabot.helper.get_feature import personQueries
-from helper.getCountryLatLong import addCountryLatLong
-# from geographic.geographic_sender import GeographicSender
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class BotResponder(object):
@@ -23,7 +20,6 @@ class BotResponder(object):
 		self.proactive_obj = SuggestQuest()
 		self.common_scripts = CommonScripts()
 		self.cache_obj = PlatfromCacheDb()
-		# self.geographic_sender_obj = GeographicSender()
 		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
 		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -81,27 +77,22 @@ class BotResponder(object):
 		else:
 			try:
 				if tab_name in self.common_scripts.callFeatureFunc:
-					addition_needs = {"channel":channel,"user_id":query_details["user_id"]}
+					if "user_id" not in query_details: "******IMPORTANT****** Not getting user_id, handled error but need to make changes in " + tab_name + " sender"
+					addition_needs = {"channel":channel,"sfdc_authentication":checkAccess(query_details.get('user_id',0))}
 					if tab_name == "people":
 						if redis_data["company_dict"]:
-							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = personQueries(data, redis_data, user_query, socket_id,addition_needs)
-							redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
+							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = self.common_scripts.callFeatureFunc[tab_name](data, redis_data, user_query, socket_id,addition_needs)
+							redis_data = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
 
 					elif tab_name in ["geographic","recent_development","heatmap"]:
 						# redis_data["fetched_data"][tab_name] = data
 						response_text, query_details["attributes"], catched_keywords, query_details["data_json"] = self.common_scripts.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
-						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
+						redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 
 					else:
 						# redis_data["fetched_data"][tab_name] = data
 						response_text, query_details["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
-						redis_data["proactive_questions"] = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
-
-				# if tab_name == "geographic":
-				# 	query_details["data_json"] = data #addCountryLatLong(data)
-					# Count_data = self.cache_obj.getTabData("geographic_craft", company_id)
-					# if Count_data:
-					# 	query_details["data_json"], _ = self.geographic_sender_obj.GetCountryCount(deepcopy(query_details["data_json"]), Count_data)
+						redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 
 				query_details["proactive_questions"] = redis_data["proactive_questions"]
 				query_details["person_name"] = redis_data["person_name"]

@@ -1,4 +1,5 @@
 from bs4 import BeautifulSoup, NavigableString, Tag
+from common.get_proxy import GetProxyClass
 from socketIO_client import SocketIO
 from pymongo import MongoClient
 import traceback
@@ -27,6 +28,7 @@ class MoneyControlNewsCrawler(object):
             self.mongo_data_yahoo_obj = MongoClient()
         # self.mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.db = "tata_company_data"
+        self.proxy_dict = GetProxyClass().getProxy()
 
     def getCompanyNews(self, link):
         data_to_send = {"recent_news" : {}}
@@ -34,7 +36,7 @@ class MoneyControlNewsCrawler(object):
             current_year = datetime.datetime.now().year
             news_list = []
             all_divs = []
-            news_response = requests.get(link)
+            news_response = requests.get(link,proxies=self.proxy_dict, timeout= 20)
             if news_response.status_code == 200:
                 soup = BeautifulSoup(news_response.content, "lxml")
                 all_divs = soup.find_all("div", {"class" : "MT15 PT10 PB10"})

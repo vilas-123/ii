@@ -20,15 +20,15 @@ function heading_processor(key){
 
 
 var rec_html ='';
+var rec_html2 ='';
 var parentIndex = 0;
 var childIndex = 0;
+var newData = '';
 
 function createKeyPeople_new(data){
     $('.right_sec').show();
     $('.keyPeople_new').show();
-   
-    
-    
+
     if(checkObject(data)){
       // console.log("In Keypeople");      
         // childIndex = 0;
@@ -40,8 +40,52 @@ function createKeyPeople_new(data){
 
     } 
 
-    $('.keyPeople_new').html(rec_html);
+    // $('.keyPeople_new').html(rec_html);
+    
 }
+
+// function recursive2(data){
+
+//   console.log(data);
+
+//   rec_html += '<ol>'
+//   for(var row in data){
+//     console.log(data[row]);
+//     if(checkObject(data[row].children) && data[row].children.length > 0){
+      
+
+//       rec_html += '<li>'+data[row].fullName+'</li>';
+//     }else{
+//       rec_html += '<li>'+data[row].fullName+'</li>'
+//     }
+//   }
+//   rec_html += '</ol>';
+//   return rec_html;
+  
+// }
+
+
+// function recursive(data){
+
+//   rec_html += '<ol>'
+//   for(var row in data){
+    
+//     if(checkObject(data[row].children) && data[row].children.length > 0){
+//       newData = data[row].children;
+//       console.log(data[row].children);
+
+//       rec_html += '<li>'+data[row].fullName+recursive2(newData)+'</li>';
+//     }else{
+//       rec_html += '<li>'+data[row].fullName+'</li>'
+//     }
+//   }
+//   rec_html += '</ol>';
+//   $('.keyPeople_new').html(rec_html);
+  
+// }
+
+
+
 
 
 function recursive(data){
@@ -117,7 +161,7 @@ function recursive(data){
 
         if(data2[row2].children && data2[row2].children.length > 0){
 
-          rec_html += '<div href="#collapse'+collpasibleNo+'" class="panel-collapse collapse in">';
+          rec_html += '<div id="collapse'+collpasibleNo+'" class="panel-collapse collapse">';
           rec_html += '<div class="panel-body">';
           recursive(data2);
           rec_html += '</div></div>';//panel-collapse ends
@@ -238,17 +282,30 @@ $(document).ready(function() {
     var Height =  (WindowHeight - chatHeader);
     var inputBox = $('.input');
     var sendBtnBox = $('.send');
+    
 
+    if (navigator.userAgent.match(/(iPod|iPhone|iPad)/)) {
+      console.log("IOS:True");
+      $('#mic').remove();
+    }
+
+    $('.input').focus();
+    $('.send').show();
+    $('.mic').hide();
 
     $(document).on('focus', '.input', function(){
       $('.send').show();
       $('.mic').hide();
     });
 
+
+// createKeyPeople_new(keyData);
+    
     $(document).mouseup(function(e){
-      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0) {
+      if (!inputBox.is(e.target) && inputBox.has(e.target).length === 0 && !sendBtnBox.is(e.target) && sendBtnBox.has(e.target).length === 0 && !navigator.userAgent.match(/(iPod|iPhone|iPad)/)) {
+          // $('.input').focus();
           $('.mic').show();
-      $('.send').hide();
+          $('.send').hide();
       }
   });
 
@@ -276,8 +333,17 @@ $(document).ready(function() {
 
 
     $(document).on('click', '.help', function(){
+      clearHtml()
       $('.right_sec').show();
       $('#helping_content').show();
+    });
+
+    $(document).on('click', '.helpTabs', function(e){
+      var displayDiv = $(this).attr('id');
+      $('.help_tab_content').hide();
+      $('.'+displayDiv).show();
+      $('.helpTabs').removeClass('active');
+      $(this).addClass('active');
 
     });
 

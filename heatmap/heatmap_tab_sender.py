@@ -139,6 +139,7 @@ class HeatmapSender(object):
                     "tab_name": "heatmap",
                     "replica_data":heatmap_json,
                     "channel" : data_dict.get("channel",""),
+                    "final_flag": data_dict["endmost"],
                     "query_details": data_dict.get("query_details",{})}
                 # print bot_data_dict
                 if data_dict["channel"] in ["SFB","sfb_online"]:
@@ -155,8 +156,7 @@ class HeatmapSender(object):
                         bot_data_dict["data"] = self.heatmap_dict
                         socketIO.emit('tata_heatmap', bot_data_dict)
                         self.heatmap_dict = {}
-                        print "Final Data sent to ui"
-			print "____"*20
+                        print "Final Data sent to ui","\n","*"*20
                     else:
                         data = bot_data_dict.get('data', {})
                         self.heatmap_dict.update(data)
@@ -193,6 +193,8 @@ class HeatmapSender(object):
             if hq: hq = hq.split(",")[-1].split()[-1]
             elif overview_data['overview'].get("address",""):
                 hq = overview_data['overview']["address"].split(",")[-1].split()[-1]
+                if hq.isdigit():
+                    hq = overview_data['overview']["address"].split(",")[-2].strip()
             country_found = self.get_contry_obj.get_country(hq)                              
             if hq.lower().strip() in self.region_map.keys():
                 heatmap_json['hq_region'] = hq.title()
@@ -208,7 +210,7 @@ class HeatmapSender(object):
                         break
                 else:
                     heatmap_json['hq_region'] = country_found.title() if country_found else hq.title()
-            
+
         if not heatmap_json.get('industry',"") and overview_data:
             heatmap_json['industry'] = overview_data['overview']['industry_type']
         if not heatmap_json.get('tier', "") and ict_data:
@@ -360,6 +362,7 @@ class HeatmapSender(object):
             if sfdc_data and sfdc_data[0]:
                 excel_data["sfdc_analysis"] = sfdc_data[0].get("sfdc_analysis",{})
                 excel_data["sfdc_snapshot"] = sfdc_data[0].get("sfdc_snapshot",[])
+                excel_data["ratio"] = sfdc_data[0].get("ratio",0.0)
 
                 if sfdc_data[0].get("Contacts",{}):
                     records = sfdc_data[0].get("Contacts",{}).get("records",[])
@@ -398,7 +401,7 @@ class HeatmapSender(object):
                     # excel_path = self.generateExcel(tab_key_people_list, company_id)
                     excel_data["tab_key_people"] = {"key_records":tab_key_people_list[:5], "excel_path":excel_path}
             else:
-                excel_data["key_people"] = {"key_records":[], "excel_path":""}
+                excel_data["key_people"] = {}
                 key_people_list = sfdc_key_people_list if bool(sfdc_key_people_list) else tab_key_people_list
                 if key_people_list and excel_data:
                     excel_path = self.generateExcel(key_people_list, company_id)

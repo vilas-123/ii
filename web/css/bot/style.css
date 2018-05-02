@@ -30,6 +30,8 @@ body {
   text-align: center;
   font-weight: 100;
 }
+/*ol {margin-bottom: 40px!important;}
+ol li {border:1px solid pink;}*/
 
 input.company_list {
     cursor: pointer;
@@ -633,7 +635,7 @@ ol.orderedList li:nth-child(odd){border-right:1px solid #E1E1E1;}
 .revenue_name {float:left;}
 .revenue_value {float: right;}
 .revenue_bar_container {clear: both; width: 100%; background: #E7F3FF; height: 10px;}
-.revenue_bar {width: 30%; height: 10px; background: #6D82D1;}
+.revenue_bar {width: 0%; height: 10px; background: #6D82D1;}
 .news_list {height: 360px; overflow: auto;}
 
 .news-col {width: 77%; margin: 0px 10px 10px 0px;}
@@ -652,7 +654,7 @@ ol.orderedList li:nth-child(odd){border-right:1px solid #E1E1E1;}
 .people_img img {width: 100%;}
 .people_info {float:left; width: calc(100% - 80px); font-size: 13px; line-height: 15px; padding-top: 6px;}
 .people_info h5 {margin: 0 0 5px 0;}
-.filters {background: #F6F6F6;border: 1px solid #E1E1E1;width: 200px;height: 40px;margin-right: 10px;}
+.filters {background: #F6F6F6;border: 1px solid #E1E1E1;width: 150px;height: 40px;margin-right: 10px;}
 #sharedAssets_products_heatmap {height: 300px;}
 #sharedAssets_products_heatmap ol li {display: block;width: 200px;margin-right: 10px;float: left;}
 #sharedAssets_products_heatmap ol li a {font-size: 18px;
@@ -665,14 +667,27 @@ padding: 10px;}
 .revenew_row { width: 100%;}
 .revenue_graph {width: 100%; float:left;}
 .MRC_value {width: 20%; float:right; padding-left: 5px; text-align: center; font-size: 14px; font-weight: 400;}
-.heatmap_btn {display: block; padding: 5px 10px; border: 1px solid #4778BD; transition: all 0.2s;width: 150px;
+.heatmap_btn {display: block; padding: 5px 10px; border: 1px solid #4778BD; transition: all 0.2s; /*width: 150px;*/
 text-align: center; margin: 10px 10px 10px 0px; float:left; display: none; color:#000;}
 .heatmap_btn:hover {color: #fff; text-decoration: none; background: #4778BD;}
 .heatmap_btn:active {background: #224f77}
 .heatmap_btn.active {color: #fff; text-decoration: none; background: #4778BD;}
 .heatmap_tabs_content {display:none; width: 100%;}
 .smallIcon {margin-right: 5px;}
-
+.detailedAnalysis {
+    display: block;
+    padding: 5px 10px;
+    border: 1px solid #4778BD;
+    transition: all 0.2s;
+    text-align: center;
+    margin: 10px 10px 10px 0px;
+    float: left;
+    color: #000;
+}
+.detailedAnalysis:hover {color: #fff; text-decoration: none; background: #4778BD;}
+.detailedAnalysis:active,.detailedAnalysis.active {background: #224f77}
+#avrg_win_ratio {color: #0074E5}
+.sfdc_ratio {float: left; clear: both;}
 /**** new revenue chart ****/
 .total_revenue {width: 100%; height: 25px; border: 1px solid #ccc; background: #fff;}
 .revenueBox {height: 100%; float: left; font-size: 12px;  line-height: 25px; overflow: hidden; text-indent: 2px !important; direction: rtl;}
@@ -693,9 +708,17 @@ text-align: center; margin: 10px 10px 10px 0px; float:left; display: none; color
 .openAccordion:hover {background: url(../../images/bot/document_sprite.png) -2px -23px no-repeat; color: #fff; text-decoration: none;}
 .openAccordion:active {background: url(../../images/bot/document_sprite.png) -2px -45px no-repeat;  }
 /****new shared assets product dropdown style ends ***/
-
-
 /********************HEATMAP STYLE ENDS****************************/
+.help_content {height: calc(100% - 66px); position: relative;}
+.helpTabs {padding: 5px 10px; border: 1px solid #4778BD; border-bottom: 0px; transition: all 0.2s; /*width: 150px;*/
+text-align: center; margin: 10px 10px 0px 0px; float:left; color:#000;}
+.helpTabs:hover {color: #fff; text-decoration: none; background: #4778BD;}
+.helpTabs:active {background: #224f77}
+.helpTabs.active {color: #fff; text-decoration: none; background: #4778BD;}
+.help_tab_content {display: none; padding-top: 20px; border-top: 1px solid #4778BD; margin-top: -1px; height: calc(100% - 60px); overflow: auto; width: 100%;}
+.help_img_container {width: 90%; border:1px solid #ccc; margin-bottom: 10px; margin-top: 10px;}
+.help_tab_content ol {padding-left: 20px;}
+.help_img_container img {width: 100%;}
 
 .btn-flat2{    background: #CBD6DF;
     color: #08314A;
@@ -1244,7 +1267,7 @@ a.tataCommunicationLogo {
     display: block;
     width: 30px;
     text-align: center;
-    display: none;}
+    display: block;}
 .bottom .send img {margin-top: 2px;}
 .bottom .mic {
   position: absolute;
@@ -1255,6 +1278,7 @@ a.tataCommunicationLogo {
   z-index: 999;
   width: 30px;
   height: 30px;
+  display: none;
 }
 .modal-content .form-group {margin: 0px;}
 .right_sec {
@@ -1376,9 +1400,12 @@ background-repeat: no-repeat!important;}
     left: -20px;
     height: 2px;
     background-color: #FEFEFE;
-    -webkit-border-radius: 100%;
+    /*-webkit-border-radius: 100%;
     -moz-border-radius: 100%;
-    border-radius: 100%;
+    border-radius: 100%;*/
+    -webkit-border-radius: 50px;
+    -moz-border-radius: 50px;
+    border-radius: 50px;
     margin-bottom: 10px;
     -webkit-backface-visibility: hidden;
     position: absolute;}

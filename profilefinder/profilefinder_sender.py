@@ -1,24 +1,19 @@
 import json
-import pdb
-import sys
-import pickle
 import re
-import  gearman
+import gearman
 import redis
 from copy import deepcopy
 from common.get_proxy import GetProxyClass
 from common.crawl_status_provider import cleanData
 import traceback
-from socketIO_client import SocketIO
-from common.platform_redis import PlatfromCacheDb
-from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 from people.mongodb_query import DBQuery
 from ppt.profile_ppt import PersonProfile
 from ppt.tcsppt import GenPPT
 import time
 import socket
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class ProfileFinderSender(object):
 
@@ -39,7 +34,7 @@ class ProfileFinderSender(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_profile_finder_sender", self.main )
         self.telegram_alarm = TelegramAlarm()
-        
+
     def botPPTgen(self, ppl_data, data_dict):
         link = ""
         resp = ""
@@ -94,7 +89,7 @@ class ProfileFinderSender(object):
         except Exception as e:
             print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
         return flag, ppt_link
-        
+
     def mergeOldData(self, data_to_send, old_data):
         final_data = {}
         ignore_keys_list = ["link","period","description","institute_logo","location","company_industry","company_logo","relationship","authority_logo","contributors","inventors","image_link","linkedin_link","num_likes","num_comments","num_shares"]
@@ -189,53 +184,31 @@ class ProfileFinderSender(object):
             socket_id = data_dict["socket_id"]
             call_from_tatabot = data_dict.get("call_from_tatabot",False)
             crawled_data = data_dict.get(unique_id, {})
-            data_to_send ={"info" : {
-                        "profile":{"name":"", "company":"","exec_summary":"", "influencer":0, "position":"", "img_url":""},
-                        "contact":{"website" : [],"address_dict" : {"building":"","street" : "","locality":"","city" : "","state" : "","zip" : "","country" : ""},"mobile" : [],"twitter_id" : [],"linkedin" : "","phone" : [],"address" : "","email" : [],"fax": []},
-                        "education":[],
-                        "experience":[],
-                        "volunteer_experience":[],
-                        "certifications":[],
-                        "skills" : [],
-                        "twitter_details": {},
-                        "membership":[],
-                        "publications": [],
-                        "honors":[],
-                        "projects":[],
-                        "languages":[],
-                        "comments": {"received":[],"given":[]},
-                        "interests":{"influencers":[],"companies":[],"groups":[],"schools":[]},
-                        "company_overview": {},
-                        "news":[],
-                        "existing_customer": False,
-                        "excel_info":{},
-                        "linkedin_activity":[],
-                        "personal_attributes":[],
-                        "triplets":[],
-                        "wikidata":{},
-                        "patents":[]
-            }}
+
             if bypass_crawler:
                 data_to_send = crawled_data.get('mongo_data', {})
                 emit_result = data_to_send
             elif not bypass_crawler and acmlr_endmost_call:
                 bloomberg_data = crawled_data.get('profile_finder_bloomberg', {})
                 linkdin_data = crawled_data.get('profile_finder_LinkedIn', {})
-                ask_data = crawled_data.get('profile_finder_AskSearch', {})                
+                ask_data = crawled_data.get('profile_finder_AskSearch', {})
                 old_data = data_dict.get('old_data', {})
-                if linkdin_data and "info" in linkdin_data and bloomberg_data and "info" in bloomberg_data:
-                    data_to_send = self.mergeOldData(linkdin_data, bloomberg_data)                   
-                if bloomberg_data and not linkdin_data : data_to_send = bloomberg_data
-                if linkdin_data and not bloomberg_data : data_to_send = linkdin_data               
+
+                if linkdin_data.get("info",{}) and self.resultExists(linkdin_data["info"]):
+                    data_to_send = deepcopy(linkdin_data)
+                else:
+                    data_to_send = deepcopy(bloomberg_data)
+
                 if ask_data and data_to_send:
                     data_to_send = self.mergeOldData(data_to_send, ask_data)
-                      
+
                 if old_data and data_to_send.get('info',{}):
                     if data_to_send['info']['news'] and old_data['info']['news'] : old_data['info']['news'] = []
                     data_to_send = self.mergeOldData(data_to_send, old_data)
 
-                if not data_dict.get('twitter_flag',False) :data_to_send.update({"crawled_timestamp":int(time.time()),"news_crawled_timestamp":int(time.time())})
-                else  :
+                if not data_dict.get('twitter_flag',False):
+                    data_to_send.update({"crawled_timestamp":int(time.time()),"news_crawled_timestamp":int(time.time())})
+                else:
                     if old_data:c_timestamp = old_data['crawled_timestamp']
                     else:c_timestamp = int(time.time())
                     data_to_send.update({"crawled_timestamp":c_timestamp,"news_crawled_timestamp":int(time.time())})
@@ -243,12 +216,11 @@ class ProfileFinderSender(object):
                 profile_name = data_to_send.get('info',{})
                 profile_name = profile_name.get('profile',{})
                 profile_name = profile_name.get('name','')
-                                
                 data_to_send.update({"name":name,"company":company})
                 if data_to_send and "info" in data_to_send and profile_name :
                     self.mongo_obj.insert(data_to_send)
                     emit_result = data_to_send
-                else :                   
+                else :
                     print "no data found for :",name,",",company
                     print "\nEntering data to blank collection in mongo"
                     data_to_send["crawled_timestamp"] = int(time.time())
@@ -256,8 +228,8 @@ class ProfileFinderSender(object):
                     emit_result = {}
         except Exception as e:
                 print "Exception in tata_profile_finder sender", e
-                self.telegramAlert(e)                   
-        
+                self.telegramAlert(e)
+
         if "_id" in data_to_send.keys():del data_to_send['_id']
         try:
             if "background" not in data_dict and profile_name:
@@ -267,7 +239,7 @@ class ProfileFinderSender(object):
                     data_to_send["ppt_link"] = ppt_link
         except Exception, e:
             print traceback.format_exc()
-        
+
         if "channel" in data_dict and data_dict["channel"] == "ui_p":
             ip = ""
             try:
@@ -300,10 +272,32 @@ class ProfileFinderSender(object):
             print "submitting to tata_person_features"
             # import pdb;pdb.set_trace()
             self.gm_client.submit_job( "tatabot_person_features",json.dumps( feature_data ), background = True)
-        # import pdb;pdb.set_trace()
         print ">>>>>>>>",name,company
         return json.dumps({})
 
-            
+    def resultExists(self, final_result):
+        result = deepcopy(final_result)
+        flag = False
+        try:
+            result["profile"] = {key: result["profile"][key] for key in result["profile"] if key in ["exec_summary"]}
+            result["contact"] = {key: result["contact"][key] for key in result["contact"] if key in ["twitter_id"]}
+            del result["interests"]
+            del result["skills"]
+            for topic in result:
+                if isinstance(result[topic], dict):
+                    for each in result[topic]:
+                        if result[topic][each]:
+                            flag = True
+                            break
+                    if flag:
+                        break
+                else:
+                    if result[topic]:
+                        flag = True
+                        break
+        except Exception as e:
+            print "Error in resultExists:\n", traceback.format_exc(),e
+        return flag
+
 if __name__ == '__main__':
     ProfileFinderSender().gm_worker.work()

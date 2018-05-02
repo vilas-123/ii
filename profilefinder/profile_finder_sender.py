@@ -243,12 +243,12 @@ class ProfileFinderSender(object):
                 profile_name = data_to_send.get('info',{})
                 profile_name = profile_name.get('profile',{})
                 profile_name = profile_name.get('name','')
-
+                                
+                data_to_send.update({"name":name,"company":company})
                 if data_to_send and "info" in data_to_send and profile_name :
                     self.mongo_obj.insert(data_to_send)
                     emit_result = data_to_send
                 else :                   
-                    data_to_send.update({"name":name,"company":company})
                     print "no data found for :",name,",",company
                     print "\nEntering data to blank collection in mongo"
                     data_to_send["crawled_timestamp"] = int(time.time())

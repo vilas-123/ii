@@ -2,7 +2,7 @@
 from common.mongo_get_store import MongoGetStore
 from incf.countryutils import transformations
 from common.get_proxy import GetProxyClass
-from difflib import SequenceMatcher
+# from difflib import SequenceMatcher
 from unidecode import unidecode
 from bs4 import BeautifulSoup
 from fuzzywuzzy import fuzz
@@ -17,13 +17,12 @@ import codecs
 import time
 import json
 import re
-import pdb
+# from memory_profiler import profile
 # from geographic.GEODATASOURCE.corpus_creater import citiesOfCountriesJson
 from common.shortform_url import ShortFormChecker
 
 class AskReport(object):
 	def __init__(self):
-		self.link_list = []
 		self.short_form_obj = ShortFormChecker()
 		self.proxy_dict = GetProxyClass().getProxy()
 		with codecs.open("./geographic/country_city.json", "r",encoding='utf-8', errors='ignore') as fdata:
@@ -59,9 +58,6 @@ class AskReport(object):
 		return to_send
 
 	def getData(self, company, url):
-		return_link = ""
-		self.link_list = []
-
 		try:
 			temp_data = {}
 			response_from_ask = requests.get(url, proxies = self.proxy_dict, timeout = 15)
@@ -73,31 +69,26 @@ class AskReport(object):
 				other = each.find('div', { 'class' : 'PartialSearchResults-item-title'})
 				key =  each.find('p', {'class' : 'PartialSearchResults-item-url'})
 				val = each.find('p', {'class' : 'PartialSearchResults-item-abstract'})
-				if key and val:
+				# if key.text not in temp_data : temp_data.update({key.text:{}})			
+				if key and val and key.text not in temp_data:
 					temp_data[key.text] = {}
 					temp_data[key.text]["summary"] = val.text.strip().lower()
-					if other:
-						temp_data[key.text]["snip"] = other.text.strip().lower()
-					if key.text not in self.link_list:
-						self.link_list.append(key.text)
+					if other: temp_data[key.text]["snip"] = other.text.strip().lower()
+
 			# print json.dumps(temp_data, indent = 4)
 			# print "\n\n"
 		except Exception as e:
 			print "Error: ", e
 			print traceback.format_exc()
+		# print json.dumps(temp_data,indent=4)
 		return temp_data
-
+	
 	def getCountries(self, gjob, gdata):
 		print "call received"
 		sources = []
 		data_dic = json.loads(gdata.data)
-		data_dic["data"] = { "source_link" : [], "country_list": []}
-		data_dic["crawler_type"] = "geographic"
-		data_dic["crawler_name"] = "ask"
-		data_dic["fresh_data"] = False
-		data_dic["source_link"] = []
+		data_dic.update({"data": { "source_link" : [], "country_list": []},"crawler_type":"geographic","crawler_name":"ask","fresh_data":False,"source_link": []})
 		company_dict = data_dic["company_data"]
-		data_from_mongo = {}
 		temp_data = {}
 		to_check = []
 		output = []
@@ -126,29 +117,25 @@ class AskReport(object):
 				data_dic["fresh_data"] = True
 				country_keywords = [ "global locations", "locations worldwide"] #all office locations,  "contact us"
 				for each in country_keywords:
-					if check_url:
-						url = "http://www.ask.com/web?q=" + check_url + " " + each
-					else:
-						url = "http://www.ask.com/web?q=" + company_name  + " " + each
+					if check_url : url = "http://www.ask.com/web?q=" + check_url + " " + each
+					else : url = "http://www.ask.com/web?q=" + company_name  + " " + each
 					temp_data[each] = self.getData(company_name, url)
-				# print "\n\n\nafter verifier"
-				# import pdb; pdb.set_trace()
-				company_dict = self.countryVerifier(company_name, temp_data, data_dic, stripped_check_url)
-				# print json.dumps(company_dict , indent = 4)
-				location_synm = ["locations worldwide","contact us" , "locations", "location" ,"global offices", "contactus","contact","about",
-								 "corporate offices", "about offices" ,"offices", "offices around world","global", "office locations", "work locations", "locations", "offices around the world", "global presence", "worldwide", "regions", "field locations", "career locations", "sitemap", "location careers", "careers locations","cities", "about overview", "network"]
+				company_dict = self.countryVerifier(company_name, temp_data, data_dic, stripped_check_url)								
+				print "getting URL :: ",time.time() - st
+				st = time.time()
+				location_synm = ["locations worldwide","contact us" , "locations", "location" ,"global offices", "contactus","contact","about","corporate offices", "about offices" ,"offices", "offices around world","global", "office locations", "work locations", "locations", "offices around the world", "global presence", "worldwide", "regions", "field locations", "career locations", "sitemap", "location careers", "careers locations","cities", "about overview", "network"]
 				general_list = []
 				city_wise_counts = []
 				CountryWiseCount = {}
 				second_rule_output = []
 				a_tag_output = []
 				state_city_output = []
+				api_time = 0.0
 				for key in company_dict:
-					# if key in company_dict.keys():
 					temp_output, temp_aa_tag_output, temp_second_rule_output = [],[],[]
 					temp_state_city_output = []
+					response = ""
 					try:
-						response = ""
 						to_check = re.findall(r'\/(.*)', key)
 						if to_check:
 							to_check = [each for each in to_check if each][0]
@@ -156,96 +143,75 @@ class AskReport(object):
 							to_check = re.sub(r'\s+', ' ', to_check)
 							to_check = to_check.strip()
 							if re.search(r''+'|'.join(location_synm), to_check.lower()):
+								start_api_time  = time.time()
 								if key.startswith("https://"):
 									response = requests.get(key, proxies = self.proxy_dict, timeout = 15)
 									new_key = key
 								else:
+									response = requests.get("http://" + key, proxies = self.proxy_dict, timeout = 5)
+									if not response : response = requests.get("https://" + key, proxies = self.proxy_dict, timeout = 5)
 
-									response = requests.get("http://" + key, proxies = self.proxy_dict, timeout = 15)
-									if not response:
-										response = requests.get("https://" + key, proxies = self.proxy_dict, timeout = 15)
-									# print "link crawling  " + key + "  ------------>", response
 									new_key =   "http://" + key
-								# import pdb; pdb.set_trace()
-
+								api_time = api_time + (time.time() - start_api_time)
 								if response.content:
-									# print "crawling for -------->  ", key
-
 									response = self.removeSelect(response)
-									resp = response.get_text()
-									c_id = GeoText(resp).country_mentions
-									if c_id:
-										temp_output = self.newLocationFinder(response, general_list, c_id)
-									cities_id = GeoText(resp).cities
+									c_id = GeoText(response.get_text()).country_mentions
+									cities_id = GeoText(response.get_text()).cities
+									if c_id: temp_output = self.newLocationFinder(response.get_text(separator="\n"), general_list, c_id)																		
 									if cities_id:
 										city_wise_counts.extend(cities_id)
 										city_set = list(set(city_wise_counts))
-									# if (not c_id and cities_id) or (c_id and not temp_output and len(c_id)<10 and  cities_id):
-									# if cities_id:
-										# print "in this condition, will call location function"
-										#import pdb; pdb.set_trace()
-										temp_output_, CountryWiseCount = self.cityChecker(response, deepcopy(CountryWiseCount), city_set)
-										# temp_output = self.getLocations(response, general_list, c_id)
+										temp_output_, CountryWiseCount = self.cityChecker(response.get_text(separator="\n"), deepcopy(CountryWiseCount), city_set)
 										map(lambda c_code:  temp_output.append(c_code) if c_code not in temp_output else {}, temp_output_)
+								
 								if temp_output:
 									general_list.extend(temp_output)
-									# print json.dumps(general_list, indent = 4)
-									sources.append(key)
+									sources.append(self.source_formatter(key))
+																						
 						if response :
-							temp_second_rule_output = self.secondRule(response)
+							temp_second_rule_output = self.secondRule(response.get_text())
 							if temp_second_rule_output:
-								sources.append(key)
+								sources.append(self.source_formatter(key))
 								second_rule_output.extend(temp_second_rule_output)
 							temp_aa_tag_output = self.getFromATag(response, new_key)
 							if temp_aa_tag_output:
-								sources.append(key)
-								a_tag_output.extend(temp_aa_tag_output)
-							# temp_state_city_output = self.checkForState(response)
-							# if temp_state_city_output:
-							# 	sources.append(key)
-							# 	state_city_output.extend(state_city_output)
+								sources.append(self.source_formatter(key))
+								a_tag_output.extend(temp_aa_tag_output)					
 					except Exception:
 						print "failed for:   ", key
 						print traceback.format_exc()
 						continue
-				result = []
-				result = self.dataMerger(general_list, a_tag_output, second_rule_output, state_city_output)
-				# print json.dumps(result, indent = 4)
-				if sources:
-					temp_sources = []
-					sources = list(set(sources))
-					for each in sources:
-						if each.startswith('https'):
-							temp_sources.append(each.replace('https','http'))
-						elif not each.startswith('http'):
-							temp_sources.append('http://'+each)
-					data_dic["data"]["source_link"] = temp_sources
-				elif not sources:
-					data_dic["data"]["source_link"] = []
-				# data_dic["data"] = result
-				data_dic["data"]["country_list"] = result
+					
+				result = self.dataMerger(general_list, a_tag_output, second_rule_output, state_city_output)			
 				CountryCodeWiseCount, countryWiseCityCount = self.get_country_wise_count(CountryWiseCount)
-				data_dic["data"]["location_info"] = {"CountryCodeWiseCount": CountryCodeWiseCount,
-														 "countryWiseCityCount" : countryWiseCityCount}
-				stime = time.time() - st
-				# print "countryWiseCityCount :",json.dumps(data_dic["data"]["location_info"]["countryWiseCityCount"],indent =4 )
-				# print stime
+										
+				data_dic["data"]["source_link"] = list(set(sources))
+				data_dic["data"]["country_list"] = result	
+				data_dic["data"]["location_info"] = {"CountryCodeWiseCount": CountryCodeWiseCount,"countryWiseCityCount" : countryWiseCityCount}
+
 			except Exception as e:
 				print traceback.format_exc()
 		else:
 		   data_dic["data"] = data_from_mongo
+		print len(company_dict),"Api hitting time :: ", api_time
+		print 'Process execution time:: ',(time.time() - st) - api_time
+		print 'Total execution time :: ',time.time() - st  
 		# import pdb; pdb.set_trace()
 		self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
 		print "send to---------------------> accumulator"
 		return json.dumps({})
 
+	def source_formatter(self,source):
+		if source.startswith('https') : source = source.replace('https','http')
+		elif not source.startswith('http'): source = 'http://'+source
+		return source
+	
 	def cityChecker(self, response, CountryWiseCount, city_set):
 		print "----------check for city-------------"
 		# import pdb; pdb.set_trace()
 		return_data = []
 		try:
 			st = time.time()
-			response = response.get_text(separator="\n")
 			cities = GeoText(response).cities
 			response = re.sub(r'\n+', '\n', response)
 			response = response.splitlines()
@@ -308,6 +274,7 @@ class AskReport(object):
 			# print "time----->", time.time() - st
 		except Exception as e:
 			print "Error in cityChecker", e, traceback.format_exc()
+
 		return return_data, CountryWiseCount
 
 	def checkCountryName(self, phrase):
@@ -337,6 +304,17 @@ class AskReport(object):
 		return to_send
 
 	def removeSelect(self, response):
+		try:
+			response = BeautifulSoup(response.text, 'html.parser')
+			# print(response.prettify())
+			# print len(response.find_all(['select', 'option']))
+			for i in response.find_all("option"): i.replace_with("")		
+			for i in response.find_all("select"):i.replace_with("")
+		except Exception as e:
+			print e, traceback.format_exc()
+		return response
+	
+	def removeSelect_old(self, response):
 		response = BeautifulSoup(response.text, 'lxml')
 		html_data = response.text
 		encoded_html_data = html_data.strip().encode('utf8')
@@ -418,8 +396,6 @@ class AskReport(object):
 		try:
 			check_keywords = ["locations","contacts","contact", "location"]
 			cont_output = []
-			# soup = BeautifulSoup(response.content, 'lxml')
-			# soup = BeautifulSoup(response, 'lxml')
 			soup = response
 			a_tags = soup.find_all('a')
 			# match = re.findall("(.*?)\/.*", key)
@@ -449,8 +425,7 @@ class AskReport(object):
 								if a_mentioned_country: a_mentioned_country = GeoText(a_mentioned_country[0]).country_mentions
 							if match[0] in each['href'] or re.search(r'\b'+ '|'.join(check_keywords) + r'\b', each['href']):
 								if list(set(a_mentioned_country)) and list(set(a_mentioned_country))[0] not in output and filter(lambda x: " " + x.lower() + " " in " " + each.text.strip().lower() + " ", self.getCountryNames(list(set(a_mentioned_country))[0])):
-									output.append(list(set(a_mentioned_country))[0])
-			# cont_output = [transformations.cca_to_ctn(val) for val in output if transformations.cca_to_ctn(val)]
+									output.append(list(set(a_mentioned_country))[0])		
 		except Exception as e:
 			print traceback.format_exc()
 		# print json.dumps(output, indent = 4)
@@ -473,64 +448,44 @@ class AskReport(object):
 			new_dict = {}
 			to_remove_words = [ 'faq', 'wikipedia', 'linkedin', 'overview', 'profileinside', 'profile', 'services', 'help business', 'business help', 'company info', 'newsroom', 'reviews', 'review']
 			merged_dict = self.dictMerger(country_link_dict)
-			# print json.dumps(merged_dict, indent =4),"\n\n\n\n"
-			abbr_dict = {}
-			stripped_name_dict = {}
 			final_dict = {}
-			abbr_name = []
 			if not company_url:
 				abbr_name = [each_key for each_key in self.abbrev_data if self.abbrev_data[each_key] == company_name]
 				if not abbr_name:
-					# ratios = { each : SequenceMatcher(lambda x: x == " ", self.abbrev_data[each], company_name).ratio() for each in self.abbrev_data.keys() }
 					ratios = { each : fuzz.partial_ratio(" " + self.abbrev_data[each] + " "," " + company_name + " ") for each in self.abbrev_data.keys() }
-					if max(ratios.values()) >= 90:
-						abbr_name = [max(ratios, key = ratios.get)]
+					if max(ratios.values()) >= 90: abbr_name = [max(ratios, key = ratios.get)]
 				if abbr_name:
-					for key in merged_dict:
-						to_check = re.findall(r'(?:https?:\/\/|www.|\.|worldwide.|)(.*?)(?:.com|)\/.*', key)
-						if to_check:
-							if re.search(r'\b' + str(abbr_name[0] + r'\b'), to_check[0]):
-								abbr_dict[key] = merged_dict[key]
-				if abbr_dict:
-					final_dict = abbr_dict
-			if not final_dict and company_url:
-				for each in country_link_dict:
-					for key in country_link_dict[each]:
-						if self.checkLink(key, to_remove_words):
-							if company_url in key:
-								to_check = re.findall(r'(?:https?:\/\/|www.|\.|worldwide.|)(.*?)(?:.com|)\/.*', key)
-								temp_key = company_url.split('.')[0]
-								if to_check:
-									to_check = to_check[0].split('.')[0:1]
-								if to_check and to_check[0] == temp_key:
-									new_dict[key] = country_link_dict[each][key]
-				if new_dict:
-					final_dict = new_dict
-					stripped_name = re.sub(r'\s', '', company_name)
-					for key in final_dict:
-						to_check = re.findall(r'(?:https?:\/\/|www.|\.|worldwide.|)(.*?)(?:\.com|\.\w+)\/.*', key)
-						if to_check:
-							if to_check[0] == stripped_name:
-								stripped_name_dict[key] = new_dict[key]
-					if stripped_name_dict:
-						final_dict = stripped_name_dict
-			if not final_dict and not company_url:
-				for each in country_link_dict:
-					for key, vall in country_link_dict[each].items():
-						new_key = key.split("/")[0]
-						if new_key:
-							new_key = " " + new_key + " "
-							# new_key = new_key.groups()[0]
-							new_company_name = " " + self.cleaner(company_name) + " "
-							short_name_flag = self.short_form_obj.shortFormChecker(new_company_name, key, vall)
-							if short_name_flag or (len(company_name.split()) == 1 and company_name in new_key) or (re.search(r''+'|'.join(new_company_name.split()), new_key) and len(company_name.split()) > 1) and key not in new_dict and not key.endswith('.pdf'):
-								new_dict[key] = country_link_dict[each][key]
-							# elif self.snipVerifier(country_link_dict[each][key], company_name) and key not in new_dict and not key.endswith('.pdf'):
-							# 	new_dict[key] = country_link_dict[each][key]
-				if new_dict:
-					final_dict = new_dict
-			# print json.dumps(final_dict, indent =4), "\n\n\n"
+					for each , val in merged_dict.items():
+						to_check = re.findall(r'(?:https?:\/\/|www.|\.|worldwide.|)(.*?)(?:.com|)\/.*', each)
+						if to_check : to_check = to_check[0].split('.')[0:1]
+						if to_check :
+							for abbr in abbr_name :
+								if re.search(r'\b' + str(abbr) + r'\b', to_check[0]): new_dict[each] = val
+				if new_dict : final_dict = new_dict
 			
+			if not final_dict and company_url:
+				temp_key = company_url.split('.')[0]
+				stripped_name = re.sub(r'\s', '', company_name)
+				if stripped_name.lower()==temp_key.lower(): search_term = [temp_key]
+				else : search_term = [temp_key,stripped_name]
+				for each , val in merged_dict.items():
+					if self.checkLink(each, to_remove_words) and company_url in each:
+						to_check = re.findall(r'(?:https?:\/\/|www.|\.|worldwide.|)(.*?)(?:.com|)\/.*', each)
+						if to_check : to_check = to_check[0].split('.')[0:1]
+						for search in search_term:
+							if to_check and to_check[0] == search: new_dict[each] = val
+				if new_dict: final_dict = new_dict
+			
+			if not final_dict and not company_url:
+				for each , val in merged_dict.items():
+					new_key = each.split("/")[0]
+					if new_key:
+						new_key = " " + new_key + " "
+						new_company_name = " " + self.cleaner(company_name) + " "
+						short_name_flag = self.short_form_obj.shortFormChecker(new_company_name, each, val)
+						if short_name_flag or (len(company_name.split()) == 1 and company_name in new_key) or (re.search(r''+'|'.join(new_company_name.split()), new_key) and len(company_name.split()) > 1) and each not in new_dict and not each.endswith('.pdf') : new_dict[each] = val
+				if new_dict : final_dict = new_dict
+			# print json.dumps(final_dict, indent =4), "\n\n\n"			
 		except Exception as e:
 			print traceback.format_exc()
 		return final_dict
@@ -542,7 +497,7 @@ class AskReport(object):
 				if val not in return_data:
 					return_data[val] = each[val]
 		return return_data
-
+	
 	def newLocationFinder(self, response, general_list, c_id):
 		print "----------newLocationFinder---------------"
 		return_data = []
@@ -562,7 +517,7 @@ class AskReport(object):
 					city_country[country[0]] = self.city_syn[country[0]]
 					if country[0] in self.state_country_syn and self.state_country_syn[country[0]]:
 						city_country[country[0]].extend(self.state_country_syn[country[0]])
-			response = response.get_text(separator="\n")
+									
 			response = re.sub(r'\n+', '\n', response)
 			response = response.splitlines()
 			response = [each.strip() for each in response if each.strip()]
@@ -573,13 +528,10 @@ class AskReport(object):
 			for index, each in enumerate(response):
 				new_each = self.cleaner(each)
 				for country in city_country:
-					temp = []
 					index_dict[country] = index_dict.get(country, [])
-					if ' ' + country.lower() + ' ' in ' ' + new_each + ' ':
-						index_dict[country].append(index)
-
+					if ' ' + country.lower() + ' ' in ' ' + new_each + ' ': index_dict[country].append(index)
 			index_dict = {k:v for k,v in index_dict.items() if v}
-			# print index_dict
+			
 			for each in index_dict:
 				if index_dict[each]:
 					for each_index in index_dict[each]:
@@ -587,29 +539,20 @@ class AskReport(object):
 						if each_index - 4 < 0 : l_limit = 0
 						else: l_limit = each_index - 4
 						
-						if each_index + 4 >= len(response):
-							u_limit = len(response)
-						else:
-							u_limit = each_index + 8
-						# for c in city_country[each]:
-						# 	if " " + c + " " in " " + " ".join(response[l_limit:u_limit]) + " ":
-						# 		temp.append(each)
-						# 		break
+						if each_index + 4 >= len(response) : u_limit = len(response)
+						else : u_limit = each_index + 8
+
 						to_check_lines = " ".join(response[l_limit:u_limit])
 						to_check_lines = " " + self.cleaner(to_check_lines) + " "
 						
 						for i in range(0, len(city_country[each]), 500):
 							if re.search(r'\b('+'|'.join(city_country[each][i:i+500])+r')\b', to_check_lines):
-								# print to_check_lines
-								# print re.search(r'\b('+'|'.join(city_country[each][i:i+500])+r')\b', to_check_lines).groups()
 								temp.append(each)
-								# output.extend(temp)
 								break
 						if temp:
 							output.extend(temp)
 							break
-			if output:
-				return_data = self.getCountryCodes(output)
+			if output : return_data = self.getCountryCodes(output)
 		except Exception as e:
 			print "Error in newLocationFinder", e
 			print traceback.format_exc()
@@ -672,35 +615,29 @@ class AskReport(object):
 	def secondRule(self, response):
 		print "<---secondRule--->"
 		secondRule_output = []
-		try:
-			# response = requests.get( "http://" + "www.genpact.com/about-us/regions", timeout = 15)
-			# response = BeautifulSoup(response.content, 'lxml')
-			# response = self.removeSelect(response)
-			response = response.get_text()
+		try:			
 			response = re.sub(r'\n+', '\n', response)
 			response = response.splitlines()
 			response = [each for each in response if each.strip()]
 			response = [each_key.strip() for each_key in response if each_key.strip() != ""]
+			
 			for index,each in enumerate(response):
 				temp_output = []
-				new_each = self.cleaner(each)
-				new_each = " " + new_each + " "
+				new_each = " " + self.cleaner(each) + " "
 				check_keys = [ "South America", "North America", "Latin America", "India", "Europe", "Asia", "Pacific", "Africa", "Australia & New Zealand", "Australia", "Oceania", "Americas", "Asia Pacific",
 							  "Middle East", "Pacific","Latin America" ]
-				if re.search(r'(' + '|'.join(check_keys) + ')', new_each):
-					verified_key = re.search(r'(' + '|'.join(check_keys) + ')', new_each).groups()[0]
-					if verified_key == "India":
-						secondRule_output.append("IN")
-					elif verified_key != "India":
-						temp_output = self.secondRuleCountryCheck(new_each, index, response, verified_key)
-					if temp_output:
-						for val in temp_output:
-							if val not in secondRule_output:
-								secondRule_output.append(val)
+				search_result = re.search(r'(' + '|'.join(check_keys) + ')', new_each)
+				if search_result:
+					verified_key = search_result.groups()[0]
+					if verified_key == "India": secondRule_output.append("IN")
+					else :
+						temp_output = self.secondRuleCountryCheck(new_each, index, response, verified_key)					
+					for val in temp_output:
+						if val not in secondRule_output: secondRule_output.append(val)
+						
 		except Exception as e:
 			print traceback.format_exc()
-		# print json.dumps(secondRule_output, indent = 4)
-		# print "exiting secondRule"
+		
 		return secondRule_output
 
 	def secondRuleCountryCheck(self, line, index, response, verified_key):
@@ -723,19 +660,14 @@ class AskReport(object):
 					if mentioned_country:
 						mentioned_country = list(set(mentioned_country))
 						for each in mentioned_country:
-							if each == "UK":
-								each = "GB"
+							if each == "UK" : each = "GB"
 							try:
 								v = transformations.cca_to_ctn(each)
 							except:
 								continue
-							if v in verified_key:
-								if each not in return_data:
-									return_data.append(each)
-							else:
-								break
-					else:
-						break
+							if v in verified_key and each not in return_data : return_data.append(each)
+							else : break
+					else: break
 		except Exception as e:
 			print traceback.format_exc()
 		return return_data
@@ -817,23 +749,16 @@ class AskReport(object):
 	def get_country_wise_count(self, CountryWiseCount):
 		return_dict = {}
 		countryWiseCityCount = {}
-		# import pdb; pdb.set_trace()
 		for each_country, city_list in CountryWiseCount.iteritems():
-		# for i, (key, value) in enumerate(complete_results.iteritems()):
 			try:
-				formatted_country_name = each_country
-				formatted_country_name = formatted_country_name.replace("(", "")
-				formatted_country_name = formatted_country_name.replace(")", "")
-				formatted_country_name = " ".join([x.title() if x not in ["and", "of", "the", "d"] else x for x in formatted_country_name.split()])
+				formatted_country_name = " ".join([x.title() if x not in ["and", "of", "the", "d"] else x for x in  each_country.replace("(", "").replace(")", "").split()])
 				temp_country_obj = Country(pycountry.countries.get(name=formatted_country_name).alpha_2)
 				country_code = temp_country_obj.alpha2
-
 			except Exception as e:
 				print "Error in getting continent", e, "going for second pass"
 				continent_name, country_code = self.getCountryCount(formatted_country_name)
 			return_dict[country_code] = len(set(city_list))
 			countryWiseCityCount[country_code] = list(set(city_list))
-			# print "Country Code + Count dict>>", return_dict
 		return return_dict,countryWiseCityCount
 
 	def getCountryCount(self, formatted_country_name):

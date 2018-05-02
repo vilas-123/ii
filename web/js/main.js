@@ -23,7 +23,8 @@ var serverUrl = "http://" + serverIp + ":" + serverPort;
 
     // serverUrl = "http://35.230.19.148:8054";
 
-// var socket = io.connect("",{transports:['websocket']});
+
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 // console.log("-----------------------",serverUrl);
 // serverUrl = "https://asmiuat.com";
@@ -363,12 +364,12 @@ function tableForFinanceAnalysis(data)
    var html = "";
   if (checkObject(data)) {
     html += '<div class="table-responsive">';
-    html += '<table class="table table-striped" id="finance_results_table">';
+    html += '<table class="table table-striped" id="finance_analyst_table">';
     html += '</table>';
     html+= '</div>';
     $('#financial_analysis_list').append(html)
-    var html = createTable(data, "financial_analysis" , 0);
-    $('#finance_results_table').append(html);
+    var html1 = createTable(data, "financial_analysis" , 0);
+    $('#finance_analyst_table').append(html1);
   }
 }
 
@@ -1735,7 +1736,6 @@ function enableCollapse(tab)
 var flag_source = false;
 var source_type = {"shareholding_pattern":"", "plant_locations":""};
 socket.on('tata_company_overview_crisil', function(data) {
-    // console.log("data==>  ", data)
     var html = "";
     //if (data){
     //    data = JSON.parse(data);
@@ -1760,14 +1760,13 @@ socket.on('tata_company_overview_crisil', function(data) {
                   createRecentNews(data.recent_news);
         }
         if (checkObject(data.product) && checkObject(data.product.table_list)) {
-                  activateAcordian("product_crisil");
+                  activateAcordian("product_crisil");               
                   localStorage.setItem('product_crisil',JSON.stringify(data));
                   tableForGivenData(data.product.table_list, "excelTable");
         }
         if (checkObject(data.plant_locations_list)) {
                 source_type["plant_locations"] = "moneycontrol";
                   activateAcordian("plant_locations");
-
                   localStorage.setItem('plant_locations',JSON.stringify(data));
                   $("#plant_locations_list").html("");
                   tableForPlantLocations(data.plant_locations_list)
@@ -1789,6 +1788,7 @@ socket.on('tata_company_overview_crisil', function(data) {
         if (data.shareholding_pattern) {
             if(source_type["shareholding_pattern"] !== "moneycontrol") {
                 activateAcordian("shareholding_pattern");
+                    
 
                 localStorage.setItem('shareholding_pattern',JSON.stringify(data));
 

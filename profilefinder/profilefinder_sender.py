@@ -13,6 +13,8 @@ from ppt.tcsppt import GenPPT
 import time
 import random
 import socket
+import os
+from pymongo import MongoClient
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -47,8 +49,8 @@ class ProfileFinderSender(object):
         else:
             ppt_data = ppl_data
 
-        if "company_id" not in ppt_data or not ppt_data["company_id"]:
-            ppt_data["company_id"] = data_dict.get("company_id", "")
+        # if "company_id" not in ppt_data or not ppt_data["company_id"]:
+        ppt_data["company_id"] = data_dict.get("company_id", "")
 
         ppt_flag, link = self.personPptExistenceVerifier(ppl_name, ppt_data["company_id"])
         if ppl_data and not ppt_flag:
@@ -254,7 +256,7 @@ class ProfileFinderSender(object):
                 socketIO.emit('tata_profile', {'profile_data': emit_result, "sId" : data_dict["socket_id"]})
                 socketIO.disconnect()
                 del socketIO
-
+        if not profile_name: profile_name = data_dict.get("name","")
         if "background" in data_dict and profile_name:
             output = { "data_info" : data_to_send, "company": company, "name" : name}
             self.botPPTgen(json.dumps(output), data_dict)

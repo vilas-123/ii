@@ -1022,10 +1022,8 @@ $(window).on('click', function(){
 
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
-          ppt = [{}];
-          localStorage.setItem("ppt_data",JSON.stringify(ppt));      
           console.log("downloaded PPT: ", ppt)         
-          // localStorage.removeItem("ppt_data");
+          localStorage.removeItem("ppt_data");
       }
 
       // $('#pdfIcon').hide();
@@ -1158,6 +1156,7 @@ $(window).on('click', function(){
         ppt_data = [];
         ppt_data[0] = {};
         ppt_data[0][selected_file] = [selected_page];
+        $('.sel-ppt-btn').text('Deselect');
     }
 
   } catch (e) {

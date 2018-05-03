@@ -705,13 +705,14 @@ function viewPdf(url, file_name, type){
       // console.log("pageNumber: ", pageNum);
       queueRenderPage(pageNum);
       }
+      document.getElementById('prev').removeEventListener('click', onPrevPage);
       document.getElementById('prev').addEventListener('click', onPrevPage);
 
       /**
       * Displays next page.
       */
       function onNextPage() {
-      if (pageNum >= pdfDoc.numPages) {
+      if (!pdfDoc || pageNum >= pdfDoc.numPages) {
         return;
       }
       pageNum++;
@@ -719,6 +720,7 @@ function viewPdf(url, file_name, type){
       queueRenderPage(pageNum);
 
       }
+      document.getElementById('next').removeEventListener('click', onNextPage);
       document.getElementById('next').addEventListener('click', onNextPage);
 
       /**

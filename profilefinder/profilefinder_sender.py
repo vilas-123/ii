@@ -11,6 +11,7 @@ from people.mongodb_query import DBQuery
 from ppt.profile_ppt import PersonProfile
 from ppt.tcsppt import GenPPT
 import time
+import random
 import socket
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
@@ -58,11 +59,11 @@ class ProfileFinderSender(object):
         if link and not ppt_flag:
             url_link = "docs/" + "".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
             ppt_name_show = url_link.split("/")[-1]
-            heading = '<h3 class="documentHeading">Please get the Report here :</h3>'
+            heading = '<h3 class="documentHeading">' + random.choice(["Please get the Report here:","Your report is ready. Get it here: ", "Your wait is over. Here is the report: "]) + '</h3>'
             msg = "<div class='document_msg'><a href='javascript:void(0)' class='docName iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + '</a><div class="downloadDoc"><a href="' + url_link + '"></a></div><div class="clear"></div></div>'
             resp = heading + msg
         if not link and not resp:
-            resp = "Sorry, I couldn't find information for " + ppl_name
+            resp = random.choice(["Sorry, I couldn't find information for " + ppl_name,"Sorry. I dont have the information of the person your are looking for."])
         data_to_decider = data_dict["query"]
         data_to_decider["response_text"] = resp
         data_to_decider["send_to_ui"] = True

@@ -4,10 +4,9 @@ import json
 import traceback
 import requests
 from pptx import Presentation
-# from pptx.util import Inches, Pt, Mm
-# from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
-# from pptx.dml.color import ColorFormat, RGBColor
-# from pptx.enum.text import PP_ALIGN
+from pptx.util import Pt, Mm
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.dml.color import RGBColor
 from get_proxy import GetProxyClass
 from pymongo import MongoClient
 import re

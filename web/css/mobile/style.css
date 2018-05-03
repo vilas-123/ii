@@ -707,6 +707,13 @@ text-align: center; margin: 5px 5px 5px 0px; float:left; display: none;}
 .openAccordion:active {background: url(../../images/mobile/document_sprite.png) -2px -45px no-repeat;  }
 /****new shared assets product dropdown style ends ***/
 /********************HEATMAP STYLE ENDS****************************/
+
+/******************** FLASH MESSAGES STYLE STARTS *******************************/
+.flashMsges {position: fixed; width: 100%; top: 56px; background-color: #fff; z-index: 2; padding: 15px;}
+.close_flashMsg {position: absolute; display: block; width: 30px; height: 30px; color: #999999; font-size: 8px; font-weight: 300; right: -10px; top: 5px;}
+.flashMsges h1 {font-size: 18px; margin: 0px 0 10px 0;}
+/******************** FLASH MESSAGES STYLE ENDS ********************************/
+
 .help_content {height: 100%; position: relative;}
 .helpTabs {padding: 5px 10px; border: 1px solid #4778BD; border-bottom: 0px; transition: all 0.2s; /*width: 150px;*/
 text-align: center; margin: 10px 10px 0px 0px; float:left; color:#000;}

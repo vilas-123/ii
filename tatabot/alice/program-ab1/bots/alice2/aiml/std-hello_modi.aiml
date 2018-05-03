@@ -713,7 +713,7 @@
 		<random>
 			<li>Good afternoon! how are you doing?</li>
 			<li>Good afternoon! Do you want to know about Any company or person in it<br> Type in a question to know more.</br></li>
-			<li>Good afternoon!! Do you have queries about Any Company? ask me.</li>
+			<li>Good afternoon!! Do you have queries about Any Company? You can ask me.</li>
 		</random>
 	</template>
 </category>
@@ -729,7 +729,7 @@
     <pattern>GOOD EVENING</pattern>
 	<template>
 		<random>
-			<li>Good evening! how are you doing? I am here to assist you gather the marketing insights for companies.</li>
+			<li>Good evening! how are you doing? I am here to assist you gather marketing insights on any company.</li>
 		</random>
 	</template>
 </category>
@@ -781,7 +781,7 @@
 	<template>
 		<random>
 			<li>Good morning! how are you doing?</li>
-			<li>Good morning!! What's in your mind? Let me help you to gatter information about companies..</li>
+			<li>Good morning!! What's on your mind? Let me help you gather useful information about companies.</li>
 		</random>
 	</template>
 </category>
@@ -893,6 +893,7 @@
 			<li>Good night! It was nice interacting with you.<br> I hope you found what you were looking for.</br></li>
 			<li>Good night! I hope you found what you were looking for.</li>
 			<li>Good night! See you in the morning.<br> I hope you found what you were looking for.</br></li>
+			<li>Have a good one! And remember, if you dream of a company, I can probably fetch you relevant information on it.</li>
 		</random>
 	</template>
 </category>
@@ -1273,8 +1274,8 @@
     <pattern>HOW ARE YOU</pattern>
 	<template>
 		<random>
-			<li>I am good..I am ([(b)])<bot name="name"/>([(/b)]).<br> You can ask me anything that is in your mind about a company.</br></li>
-			<li>I am doing very good :) how are you doing?<br> I would love to assist you gather information about a company.</br></li>
+			<li>I am good..I am ([(b)])<bot name="name"/>([(/b)]).<br> You can ask me anything that is on your mind about a company.</br></li>
+			<li>I am doing very good :) how are you doing?<br> I would love to assist you gather information about any company.</br></li>
 		</random>
 	</template>
 </category>
@@ -1372,7 +1373,7 @@
     <pattern>GREAT APP</pattern>
 	<template>
 		<random>
-			<li>Thank you buddy.. Always ready to answer.<br> Thanks for your feedback.</br></li>
+			<li>Thank you buddy.. Always ready to get you an answer.<br> Thanks for your feedback.</br></li>
 			<li>Thanks.<br> I appreciate that.</br></li>
 		</random>
 	</template>

@@ -6,6 +6,7 @@ from datetime import datetime
 from common.mongo_get_store import MongoGetStore
 from common.platform_redis import PlatfromCacheDb
 from tatabot.worker.common_scripts import CommonScripts
+from heatmap.sfdc_authentication import checkAccess
 from pytz import timezone
 import traceback
 
@@ -169,11 +170,11 @@ class RandomMessage(object):
             "heatmap":"heatmap"
             }
         tab_name = initial_data.get("tab_name","")
+        addition_needs = {"channel": initial_data["channel"], "sfdc_authentication":checkAccess(initial_data.get('user_id',0))}
         if not tab_name:
             for classifier_label in preference_list:
                 platform_cache = self.cache_obj.getTabData(classifier_label, comp_dict["id"])
                 if platform_cache:
-                    addition_needs = {"channel": initial_data["channel"], "user_id":initial_data.get('user_id',0)}
                     data = platform_cache.get("company_data", {})
                     if classifier_label == "people":
                         data = data.get("people_data",{}).get("company_data",{})

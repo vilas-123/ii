@@ -69,7 +69,7 @@ class SuggestQuest(object):
                                 answer_text, attributes, catched_keywords2 = self.domain_mapper[domain_name](domain_json_data, variation, comp_data,addition_needs, proactive_flag=True)
 
                             if answer_text:
-                                diff_keywords = list(set(catched_keywords1) - set(catched_keywords2))
+                                diff_keywords = list(set(catched_keywords2) - set(catched_keywords1))
                                 if diff_keywords or not catched_keywords1:
                                     proactive_questions[original_quest] = {}
                                     proactive_questions[original_quest]["answer_text"] = answer_text
@@ -82,8 +82,9 @@ class SuggestQuest(object):
                                     print "ADDED: ", original_quest
                                     proactive_selected.append(original_quest)
         # to remove selected question and current query with same catched_keywords from proactive questions
-        repeated_ques = dict(filter(lambda x: set(catched_keywords1).intersection(x[1].get("catched_keywords",[])),proactive_questions.items())).keys()
+        repeated_ques = dict(filter(lambda x: not set(x[1].get("catched_keywords",[])) - set(catched_keywords1),proactive_questions.items())).keys()
         repeated_ques.extend(list(set(proactive_questions.keys()).intersection(proactive_selected)))
+        repeated_ques = list(set(repeated_ques))
         for question in repeated_ques:
             print "DELETED: ", question
             del proactive_questions[question]

@@ -82,7 +82,7 @@ class ShareHolderExtractor(object):
                 # input_path = "companyPdfs/jsw steel ltd_annualreport.pdf"
                 input_path, link =  self.getAnnualReportPath(data)
                 if input_path and link:
-                    html_path = self.output_path+input_path.split("/")[-2:-1][0]
+                    html_path = self.output_path+input_path.split("/")[-2:-1][0]+"/"
                     if not os.path.exists(html_path):
                         os.mkdir(html_path)
 

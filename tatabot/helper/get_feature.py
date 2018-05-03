@@ -5,7 +5,6 @@ from nltk.corpus import stopwords
 from nltk.stem import RegexpStemmer,WordNetLemmatizer
 from common.platform_redis import PlatfromCacheDb
 from heatmap.heatmap_tab_sender import HeatmapSender
-from heatmap.heatmap_sfdc_crawler import HeatmapSfdcCrawler
 from tatabot.helper.feature_response import FeatureResponse
 from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
 from titlecase import titlecase
@@ -26,7 +25,6 @@ class GetFeature(object):
         self.cache_obj = PlatfromCacheDb()
         self.strategy_obj = StrategyFeatureExtractor()
         self.heatmap_obj = HeatmapSender()
-        self.heatmap_sfdc_obj = HeatmapSfdcCrawler()
         self.response_obj = FeatureResponse()
         self.wn_lemmatizer = WordNetLemmatizer()
         self.research_key_mapper = {
@@ -1138,7 +1136,9 @@ class GetFeature(object):
                 sequence = "These are the vendors and products"
         if not sequence and not proactive_flag and self.testing_no_data_flag:
             sequence = random.choice(self.response_obj.no_data_prefix).format("vendor and product details" + random.choice([""," of this company"," of " + company_name]))
-        return sequence, attributes, [asked_attributes]
+        catched_keywords = [asked_attributes]
+        if "all" in catched_keywords: catched_keywords.extend(["product_list", "vendors_name_list"])
+        return sequence, attributes, catched_keywords
 
     def researchExpansion(self, data, user_query, comp_data, addition_needs,proactive_flag=False):
         # print "inside researchExpansion"
@@ -1156,6 +1156,7 @@ class GetFeature(object):
             }
         }
         if data:
+            catched_keywords.append("research_expansion")
             resp = "These are the expansion details of company."
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1178,6 +1179,7 @@ class GetFeature(object):
             }
         }
         if data:
+            catched_keywords.append("research_finance")
             resp = "These are the finance details of company"
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1200,6 +1202,7 @@ class GetFeature(object):
             }
         }
         if data:
+            catched_keywords.append("research_locations")
             resp = "These are the plant locations of company"
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1222,6 +1225,7 @@ class GetFeature(object):
             }
         }
         if data and isinstance(data,dict) and data.get("table_list",[]):
+            catched_keywords.append("research_product")
             resp = "These are the product details of company"
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1244,6 +1248,7 @@ class GetFeature(object):
             }
         }
         if data:
+            catched_keywords.append("research_shareholding")
             resp = "These are the shareholding details of company"
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1266,6 +1271,7 @@ class GetFeature(object):
             }
         }
         if data:
+            catched_keywords.append("research_technology")
             resp = "These are the technologies in which company is working on"
         elif not proactive_flag and self.testing_no_data_flag:
             attributes["json_type"] = ""
@@ -1310,9 +1316,8 @@ class GetFeature(object):
 
     def heatmapFeature(self, data, query, comp_data,addition_needs,proactive_flag=False):
         channel = addition_needs["channel"]
-        user_id = addition_needs["user_id"]
         company_name = comp_data[0]["company_name"] if comp_data else ""
-        authorized_user = self.heatmap_sfdc_obj.checkAcces(user_id)
+        authorized_user = addition_needs["sfdc_authentication"]
         print "Authozied User: ", authorized_user
         if not authorized_user:
             if "sfdc_analysis" in data: del data["sfdc_analysis"]

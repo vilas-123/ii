@@ -13,7 +13,7 @@ def write_horizontal_results(results=[]):
     worksheet = workbook.add_worksheet()
     try:
         if results:
-            ordered_keys = ["customer_names","sales_group_name","industry","hq_region","account_rtm","icp_products","global_footprint","client_sites","ict_spent","revenue_dist"]
+            ordered_keys = ["customer_names","sales_group_name","industry","hq_region","account_rtm","icp_products","global_footprint","client_sites","ict_spent","company_revenue","revenue_dist"]
             subordered_keys = ["Media","Network Services","MSS","Data Center Services","UCC","Mobility & IoT","Total Revenue"]
             heading_format = workbook.add_format({
                 'bold': 1,

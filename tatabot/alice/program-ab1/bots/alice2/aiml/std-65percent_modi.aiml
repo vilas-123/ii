@@ -125,8 +125,8 @@
 	<pattern>GET NAME</pattern>
 		<template>
 			<random>
-				<li>I am <bot name = "name"/>. I am here to help you to gather information about ICT companies.</li>
-				<li>I am <bot name = "name"/>. I will be your personal assistant and will be helping you in gathering ICT Company details.</li>
+				<li>I am <bot name = "name"/>. I am here to help you gather relevant information about listed companies.</li>
+				<li>I am <bot name = "name"/>. I'm your personal assistant and will be helping you in gathering information on various Companies.</li>
 			</random>
 		</template>
 </category>
@@ -236,8 +236,8 @@
 		<template>
 			<random>
 				<li><srai>WHAT DO YOU DO</srai></li> 
-				<li>Hi! This is <b><bot name="name"/></b>. Ask me about getting information on particular Company</li>
-				<li>I am <bot name="name"/><br> ask me a question and get an information about ICT Companies.</br></li>
+				<li>Hi! This is <b><bot name="name"/></b>. Ask me about getting information on a particular Company</li>
+				<li>I am <bot name="name"/><br> ask me a question to get relevant information on any Company.</br></li>
 			</random>
 		</template>
 </category>
@@ -287,7 +287,7 @@
 <category>
 	<pattern>^ HOW ARE YOU BETTER ^</pattern>
 	<template>
-		With <b><bot name="name"/></b>, you no longer have to spend a lot of time searching for right information about ICT companies.
+		With <b><bot name="name"/></b>, you no longer have to spend a lot of time searching for the right information about relevant companies.
 	</template>
 </category>
 
@@ -675,8 +675,8 @@
     <pattern>WHAT DO YOU DO</pattern>
 	<template>
 		<random>
-		<li>I am <b><bot name="name"/></b>. I answer the queries about extracting information on ICT Companies.</li>
-		<li>I am <b><bot name="name"/></b>. I provide assistance in queries about extracting information on ICT Companies.</li>
+		<li>I am <b><bot name="name"/></b>. I answer queries you may have on companies and can extract relevant information on those Companies.</li>
+		<li>I am <b><bot name="name"/></b>. I provide assistance in extracting information on Companies you may be interested in marketing products to.</li>
 		</random>
 		
 	</template>
@@ -724,7 +724,7 @@
 	<template>
 		<random>
 			<li>
-				Tell me what Company you are looking for and I can help you with it.
+				Tell me what Company you are looking for and I can help you with relevant and usable information on it.
 			</li>
 		</random>
 	</template>
@@ -825,7 +825,7 @@
     <pattern>SMART</pattern>
 	<template>
 		<random>
-			<li>That depends on what is smartness to you.</li>
+			<li>That depends on what smartness is to you.</li>
 			<li>Only you can judge me.</li>
 		</random>
 	</template>
@@ -886,6 +886,8 @@
 		<random>
 			<li>I take bits and bytes</li>
 			<li>I consume data, thats my food </li>
+			<li>READ DATA. UNDERSTAND DATA. CONSUME DATA. REPEAT</li>
+			<li>I live on data :) </li>
 		</random>
 	</template>
 </category>
@@ -909,6 +911,7 @@
 	<template>
 		<random>
 			<li>I Do, but no one has ever seen me do that :)</li>
+			<li>Sleep is a concept of deep thought</li>	
 		</random>
 	</template>
 </category>
@@ -983,6 +986,7 @@
 	<template>
 		<random>
 			<li>I live in your computer.</li>
+			
 		</random>
 	</template>
 </category>
@@ -1066,6 +1070,7 @@
 		<random>
 			<li>I can not say. Please tell me what's on your mind.</li>
 			<li>I can not guess. Please tell me.</li>
+			<li>Thats a trick question isn't it?</li>
 		</random>
 	</template>
 </category>
@@ -2207,6 +2212,7 @@
 		<random>
 			<li>I am inside your PC</li>
 			<li>I am right here inside your computer.</li>
+			<li>I am right where you are. </li>
 		</random>
 	</template>
 </category>
@@ -3423,7 +3429,7 @@
 			<li>Sorry ! I am not programmed to show you locations.</li>
 			<li>Sorry ! I am unable to show you locations.</li>
 			<li>Very sorry to say that I can't tell you your location. </li>
-			<li>Sorry ! I can't show you locations please refer Google Map.</li>
+			<li>Sorry ! I can't show you locations please refer Google Maps.</li>
 		</random>
 	</template>
 </category>

@@ -1,7 +1,6 @@
 from bs4 import BeautifulSoup, NavigableString, Tag
 from socketIO_client import SocketIO
 from pymongo import MongoClient
-from common.get_proxy import GetProxyClass
 import traceback
 import datetime
 import requests
@@ -36,7 +35,6 @@ class MoneyControlCrawler(object):
         else:
             self.mongo_data_yahoo_obj = MongoClient()
         self.money_control_workers = ["moneycontrol_products"]
-        self.proxy_dict = GetProxyClass().getProxy()
 
     def getCompanySuggestions(self, company_name):
         reqd_data = []
@@ -50,7 +48,7 @@ class MoneyControlCrawler(object):
             # import pdb; pdb.set_trace()
             for each in company_names:
                 link = "http://www.moneycontrol.com/mccode/common/autosuggesion.php?query={}&type=1&format=json&callback=suggest1".format(each)
-                link_response = requests.get(link,proxies=self.proxy_dict, timeout= 20)
+                link_response = requests.get(link)
                 if link_response.status_code:
                     link_content = link_response.content
                     match = re.search( r"^suggest1\((.*)\]\)", link_content)
@@ -81,7 +79,7 @@ class MoneyControlCrawler(object):
         data_to_send = {}
         try:
             all_a_tags = []
-            link_response = requests.get(link,proxies=self.proxy_dict, timeout= 20)
+            link_response = requests.get(link)
             if link_response.status_code == 200:
                 link_content = link_response.content
                 soup = BeautifulSoup(link_content, "lxml")
@@ -150,7 +148,6 @@ class MoneyControlCrawler(object):
                 self.callAllCrawlers({}, data)
         except Exception as e:
             print "\nError in main", traceback.format_exc(), e
-        print "DONE"
         return json.dumps({})
 
 if __name__ == "__main__":

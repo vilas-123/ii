@@ -126,12 +126,12 @@ class TataChatProcessor(object):
             sharepoint_query = json_data["processor_data"].get("sharepoint_query",False)
             product_query = json_data["processor_data"].get("product_query",False)
             user_type = json_data.get("user_type", "analyst")  ########Adding user type for analyst and normal
+            redis_data["sfdc_authentication"] = json_data["processor_data"]["sfdc_authentication"]
             called_alice_flag = False
             if sharepoint_query: json_data["selection_type"] = "sharepoint"
             print "SHAREPOINT ===>", sharepoint_query
             print "PRODUCT ======>", product_query
             self.checkLoginObj()
-            # import pdb; pdb.set_trace()
             if comp_search_flag:
                 # all_options = json.loads(self.redis_obj_comp_list.get(json_data["uId"]))
                 all_options = json_data.get("searched_results",[])
@@ -260,7 +260,7 @@ class TataChatProcessor(object):
                 response["response_text"] = "Please specify, what do you want to know about this company?"
 
             if not response["response_text"] and not redis_data['company_dict'] and re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', user_query, flags=re.I):
-                addition_needs = {"channel":channel,"user_id":user_id}
+                addition_needs = {"channel":channel,"sfdc_authentication":redis_data["sfdc_authentication"]}
                 classifier_label,_ = self.common_scripts.preClassification(user_query)
                 if not classifier_label: classifier_label = self.classifier_obj.test(user_query)[0]
                 response["response_text"], user_query = self.common_scripts.createFeatureResp(user_query,classifier_label, addition_needs)
@@ -449,7 +449,7 @@ class TataChatProcessor(object):
         response_text = ""
         comp_data = redis_data["company_dict"]
         company_id = ""
-        addition_needs = {"channel" : data_to_send["channel"],"user_id":data_to_send['query_details'].get('user_id',0)}
+        addition_needs = {"channel": data_to_send["channel"],"sfdc_authentication":redis_data["sfdc_authentication"]}
         redis_data["classifier_label"] = classifier_label
         if comp_data: company_id = comp_data[0]["id"]
         platform_cache = self.cache_obj.getTabData(classifier_label, company_id)
@@ -576,11 +576,10 @@ class TataChatProcessor(object):
             # else:
             print "Calling all workers to generate PPT"
             self.callAllWorkers(data_to_send)
-            response_text = "We are generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company"
+            response_text = random.choice(["I am generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company", "I am generating your report. Let me know if there are queries regarding details of finance, key people, overview or the strategy of the company."])
         else:
-            ppt_flag, person_ppt_name = self.personPptExistenceVerifier(person_name, company_id)
-            print "Person PPT found: ", ppt_flag, person_ppt_name
-            if ppt_flag:
+            person_ppt_name = self.tcsppt_obj.personPptExistenceVerifier(person_name, company_id)
+            if person_ppt_name:
                 url_link = "docs/" + "".join(str(person_ppt_name).partition("profile_ppts")[1:]).replace(" ","%20")
                 ppt_name_show = url_link.split("/")[-1]
                 # download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
@@ -597,7 +596,8 @@ class TataChatProcessor(object):
                 print "Calling overview worker for person ppt"
                 worker_name = str(self.worker_name_config["overview"])
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
-                response_text = "Data extraction has been started for <b>" + str(person_name) + "</b>"
+                person_ppt_resp = random.choice(["Data extraction has been started for {}","Please wait while I extract data for {}","Sit back and relax while I extract data of {}"])
+                response_text = person_ppt_resp.format("<b>" + str(person_name) + "</b>.")
         return response_text
 
     def askClasifierLabel(self, label_options):
@@ -683,32 +683,6 @@ class TataChatProcessor(object):
                 os.rmdir(ppt_path)
         return found_ppt, ppt_name
 
-    def personPptExistenceVerifier(self, name, company_id):
-        flag = False
-        ppt_link = ""
-        try:
-            name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
-            return_value = self.person_ppt_collection.find_one(dict(name = name, company_id = company_id))
-            if return_value and "link" in return_value and os.path.exists(return_value["link"]):
-                flag = True
-                ppt_link = return_value["link"]
-                if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
-                    self.tcsppt_obj.savePDF(ppt_link)
-        except Exception as e:
-            print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
-        return flag, ppt_link
-
-    # def savePDF(self, ppt_path):
-    #     try:
-    #         if ppt_path.startswith("/doc"):
-    #             ppt_path = "web" + ppt_path
-    #         if os.path.exists(ppt_path):
-    #             #subprocess.call(['unoconv ' + ppt_path])
-    #             os.system('unoconv ' + ppt_path)
-    #             print "ppt converted into pdf and saved successfully"
-    #     except Exception, e:
-    #         print "Error in savePDF:\n", traceback.format_exc()
-
     def getpptName(self,company_name):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
         pptName = pptName.strip("_").replace(" ", "_") + "_BGR"
@@ -746,7 +720,7 @@ class TataChatProcessor(object):
     def handlePersonTypeQuery(self, data_to_send, redis_data, user_query, session_id):
         response_text = self.no_response
         company_id = ""
-        addition_needs = {"channel":data_to_send["channel"],"user_id":data_to_send['query_details'].get('user_id',0)}
+        addition_needs = {"channel":data_to_send["channel"],"sfdc_authentication":redis_data["sfdc_authentication"]}
         if "company_dict" in redis_data and redis_data["company_dict"]:
             company_id = redis_data["company_dict"][0]["id"]
 
@@ -825,18 +799,39 @@ class TataChatProcessor(object):
         mongo_query, resp = self.horizontal_obj.getMongoQuery(query)
         if mongo_query:
             response_text = "This is what I extracted from your query:" + resp
-            results = self.heatmap_excel_collection.find(mongo_query)
-            if results.count():
+            results = self.getMatchedCompanies(mongo_query)
+            if results:
                 excel_name = write_horizontal_results(results)
                 if excel_name:
                     excel_path = "docs/horizontal_results/" + excel_name
                     header = "<br><br>These are the results for your requirement"
                     excel_resp = "<div class='document_msg'><span class='docName' data_file=" + excel_path + ">" + str(excel_name) + '</span><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
-                    response_text += header + "<br><b>No. of companies found: </b>" + str(results.count()) + "<br>" + excel_resp
+                    response_text += header + "<br><b>No. of companies found: </b>" + str(len(results)) + "<br>" + excel_resp
             else:
                 response_text += "<br><br>We don't find any results matching your criteria"
         response["response_text"] = response_text
         return response
+
+    def getMatchedCompanies(self,mongo_query):
+        results = []
+        revenue_results = []
+        operator_map = {"$gte":">=","$gt":">","$lte":"<=","$lt":"<","$eq":"=="}
+        try:
+            revenue_condition = mongo_query.get("company_revenue","")
+            if "company_revenue" in mongo_query: del mongo_query["company_revenue"]
+            results = list(self.heatmap_excel_collection.find(mongo_query))
+            for each_dict in results:
+                recent_revenue = 0
+                if "company_revenue" in each_dict:
+                    recent_revenue = each_dict["company_revenue"][max(each_dict["company_revenue"].keys())]
+                each_dict["company_revenue"] = recent_revenue
+                if revenue_condition and recent_revenue and all(map(lambda x: eval(str(int(recent_revenue)) + operator_map[x[0]] + str(x[1])),revenue_condition.items())):
+                    revenue_results.append(each_dict)
+            if revenue_condition:
+                results = deepcopy(revenue_results)
+        except Exception as e:
+            print "Error in getHorizontalCompanies:\n", traceback.format_exc(), e
+        return results
 
     def checkCompanyContactQuery(self, company_name, query):
         flag = False

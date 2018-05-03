@@ -200,7 +200,7 @@ function createRevenueList(data, div){
              if(i !== 0){
               width = sortable[sortRow][1] /totalRevenue * 100;
               roundWidth = Math.round(width);
-              console.log("width: ", sortable[sortRow][1], "width%: ", width, "roundWidth%: ", roundWidth, );
+              // console.log("width: ", sortable[sortRow][1], "width%: ", width, "roundWidth%: ", roundWidth, );
               if(roundWidth !== 0){
                 
                 if(width > 5){
@@ -369,11 +369,11 @@ function setSFDC_SelectedData(){
 
   if(checkObject(data) && checkObject(data[selectedFilterVal])) {
 
-       console.log('filterVal: ', selectedFilterVal, 'selectedYear: ', selectedFilterYear);
+       // console.log('filterVal: ', selectedFilterVal, 'selectedYear: ', selectedFilterYear);
 
         var filter_02_Data = data[selectedFilterVal];
-        console.log('FilterTWOData:', filter_02_Data);   
-        console.log('filterYearChange: ', filterYearChange);
+        // console.log('FilterTWOData:', filter_02_Data);   
+        // console.log('filterYearChange: ', filterYearChange);
         if(filterYearChange == false){
           setYearFilter(filter_02_Data);
           selectedFilterYear = $('#filter_year').val();

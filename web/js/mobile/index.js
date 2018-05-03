@@ -606,6 +606,9 @@ function viewPdf(url, file_name, type){
       $('.sel-ppt-btn').attr('data-page',file_name);
       $('.sel-ppt-btn').attr('data-path',url);
 
+      $('#next').attr('data-path',url);
+      $('#prev').attr('data-path',url);
+
       if (type == "normal") {
           $('.sel-ppt-btn').hide();
       }
@@ -676,6 +679,10 @@ function viewPdf(url, file_name, type){
       document.getElementById('page_num').textContent = pageNum;
       // set pageNum to select button
       $('.sel-ppt-btn').attr('data-page-no',pageNum);
+      $('#next').attr('data-page-no',pageNum);
+      $('#prev').attr('data-page-no',pageNum);
+
+      selectDeselectPage(url, pageNum);
       }
 
       /**
@@ -812,24 +819,46 @@ clearHtml();
     // }, 1000);
   });
 
-    function create_PDF_cart(data){
+function create_PDF_cart(data){
+    console.log("CartPPPTdata", data);
    var html = '';
-  if (checkObject(data)) {
-    $('#pdfIcon').show();
+   // data = JSON.parse(data);
+  if(checkObject(data)) {
+    console.log("PPTdata exist..............");
+    
     html += '<div class="pdfContaier">';
     var key;
     for(var row in data){
+      if(checkObject(data[row])){
         key = Object.keys(data[row]);
+        //html += '<ul>';
         for(var sub_row in key) {
-             var file_name = key[sub_row].split("/");
+          console.log("data[row][key[sub_row]] :", data[row][key[sub_row]]);
+
+          if(checkObject(data[row][key[sub_row]])){  
+            $('#pdfIcon').show();          
+            var file_name = key[sub_row].split("/");
             html +=  '<ul><li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
-            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join(', ')+'</li></ul>';
+            html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join(', ')+'</li><li class="pdfPagesActions" data-path="'+key[sub_row]+'"><a href="javascript:void(0)" class="clearPages">Clear</a></li></ul>';
+          }else{
+            console.log("PPTdata key  does notexist..............");
+            $('#pdfIcon').hide();
+          }          
         }
-
-
+      }else{
+        console.log("PPTdata ROW does notexist..............");
+        $('#pdfIcon').hide();
+        $('.pdfCartContainer').hide();
+      }
+        
     }
 
-    html +=  '</div><a class="download_pdf">Download</a><div class="trngle_01"></div><div class="trngle_02"></div>';
+    html +=  '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
+      
+  }else{
+    console.log("PPTdata does notexist..............");
+    $('#pdfIcon').hide();
+    $('.pdfCartContainer').hide();
   }
 
   $('#PDF_container').html(html);
@@ -886,6 +915,66 @@ function sendMessage(text) {
     //Materialize.toast('Communication status is offline!!!', 3000, 'rounded red');
   }
 }
+
+
+/*
+*this function created 
+*to check select or Deselct page 
+*of rendered pdf/ppt
+*/
+function selectDeselectPage(dataPath, pageNumber){
+  var selected_file = dataPath;
+  var selected_page = pageNumber;
+  var ppt_data = localStorage.getItem("ppt_data");
+  ppt_data = JSON.parse(ppt_data);
+
+  // console.log("selected_file++++++++++++ ", selected_file);
+  // console.log("selected_page++++++++++++", selected_page);
+  // console.log("ppt_data++++++++++++", ppt_data);
+
+  try {
+
+    if (ppt_data) {            
+            if(checkObject(ppt_data)) {
+                
+                create_PDF_cart(ppt_data);
+
+                for (var i = 0; i < ppt_data.length; i++) {
+                  // console.log("ppt_data[i][selected_file]: ",ppt_data[i][selected_file]);
+
+                  if (checkObject(ppt_data[i][selected_file])) {
+                      // add only if not present in list
+                      // console.log("Isfdkasdkfj");  
+                      if (ppt_data[i][selected_file].indexOf(selected_page) === -1) { 
+                      // console.log("NotExist");                         
+                          $('.sel-ppt-btn').html('Select');
+                      }else{
+                          // console.log("Exist");                         
+                          $('.sel-ppt-btn').html('Deselect');
+                      }
+
+                  } else {
+                    console.log("Elseeeeeeeeeeeeee");
+                      $('.sel-ppt-btn').html('Select');
+                  }
+                }
+
+            } else {
+                $('.sel-ppt-btn').html('Select');
+            }
+
+    } else {
+      console.log("Out");
+        $('.sel-ppt-btn').html('Select');
+    }
+
+  } catch (e) {
+      // console.log("error in parse ppt",e);
+  }
+
+}
+
+
 
 var count_f = 0;
 $(document).ready(function () {
@@ -953,12 +1042,63 @@ $(window).on('click', function(){
       });
 
 
-    // event for select ppt slide
+
+/******
+*this function is for 
+*clearing selected
+*number of pages
+*in pdf cart contain er
+*******/
+  
+  $('#pdfContainer').on("click", ".clearPages", function(){
+    // alert('asdf');
+    var selected_file = $(this).parent('li').attr('data-path');    
+    var ppt_data = localStorage.getItem("ppt_data");
+    // $(this).parent('li').siblings('li.selectedPageNo').html('-');
+    // $(this).parents('ul').remove();
+    console.log("selected_file: ", selected_file);
+    try {
+    if (ppt_data) {
+
+            ppt_data = JSON.parse(ppt_data);            
+            if (checkObject(ppt_data)) {
+              console.log('pptData Exist: ', ppt_data);
+                for (var i = 0; i < ppt_data.length; i++) {
+                  console.log('For loop', ppt_data[i][selected_file]);
+
+                  if (checkObject(ppt_data[i][selected_file])) {                      
+                    console.log('__________', ppt_data[i][selected_file]);
+                    // ppt_data[i][selected_file] = [];
+                    // console.log("cleared: ", ppt_data[i][selected_file]);
+                    delete ppt_data[i][selected_file]; 
+                    
+                  } 
+                }
+
+            }             
+            localStorage.setItem("ppt_data",JSON.stringify(ppt_data));            
+            create_PDF_cart(ppt_data);
+            
+    } 
+  } catch (e) {
+      // console.log("error in parse ppt",e);
+  }
+
+  create_PDF_cart(ppt_data);
+  var currentPdf_path = $('.sel-ppt-btn').attr('data-path');
+  var currentPdf_selected_page = parseInt($('.sel-ppt-btn').attr("data-page-no"));
+  selectDeselectPage(currentPdf_path, currentPdf_selected_page);
+
+  });    
+
+
+  // event for select ppt slide
   $(document).on("click", ".sel-ppt-btn", function(){
 
     var selected_file = $(this).attr("data-path");
     var selected_page = parseInt($(this).attr("data-page-no"));
     var ppt_data = localStorage.getItem("ppt_data");
+    // console.log('ppt_data', ppt_data);
     try {
     if (ppt_data) {
 
@@ -969,12 +1109,28 @@ $(window).on('click', function(){
 
                   if (checkObject(ppt_data[i][selected_file])) {
                       // add only if not present in list
+                      // console.log("Original_Array: ", ppt_data[i][selected_file]);
+                      
                       if (ppt_data[i][selected_file].indexOf(selected_page) === -1) {
                           ppt_data[i][selected_file].push(selected_page);
+                          $('.sel-ppt-btn').text('Deselect');
+                          // console.log("Array_Added: ", ppt_data[i][selected_file]);
+                      }else{
+                        
+                        var y = ppt_data[i][selected_file];
+                        var removeItem = selected_page;
+                          y = jQuery.grep(y, function(value) {
+                            return value != removeItem;
+                          });
+                          ppt_data[i][selected_file] = y;
+
+                          $('.sel-ppt-btn').text('Select');
+                          // console.log("extracted_Array: ", ppt_data[i][selected_file]);
                       }
 
                   } else {
                       ppt_data[i][selected_file] = [selected_page];
+                      $('.sel-ppt-btn').text('Deselect');
                   }
                 }
 
@@ -991,6 +1147,7 @@ $(window).on('click', function(){
   } catch (e) {
       // console.log("error in parse ppt",e);
   }
+
   if (checkObject(ppt_data)) {
     // TODO: add to menu
     // console.log("data of ppt",ppt_data);

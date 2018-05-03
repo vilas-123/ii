@@ -60,7 +60,8 @@ class HobbiesExtraction(Hobbies):
         for sents in data_list:
             pos_sent = nltk.pos_tag(sents.split())
             syns_list = [word for word, tag in pos_sent if tag.startswith("NN") or tag == "VBG"]
-            job_request = self.gm_client.submit_job("centroid_cos", json.dumps({"syns_list" : syns_list}), poll_timeout = 5)
+            #job_request = self.gm_client.submit_job("centroid_cos", json.dumps({"syns_list" : syns_list}), poll_timeout = 5)
+            job_request = False
             if job_request and job_request.complete:
                 result = json.loads(job_request.result)
                 sent_centroid = np.array(result['centroid'])
@@ -80,7 +81,8 @@ class HobbiesExtraction(Hobbies):
         if not hobbies:
             all_cent_interest = {}
             for sents in data_list:
-                job_request = self.gm_client.submit_job("centroid_cos", json.dumps({"query" : sents}), poll_timeout = 5)
+                #job_request = self.gm_client.submit_job("centroid_cos", json.dumps({"query" : sents}), poll_timeout = 5)
+                job_request = False
                 if job_request and job_request.complete:
                     result = json.loads(job_request.result)
                     if result and not math.isnan(result[0][1]):

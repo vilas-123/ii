@@ -11,6 +11,8 @@ from common.platform_redis import PlatfromCacheDb
 from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 import threading
+from pymongo import MongoClient
+
 
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -34,6 +36,11 @@ class PriorityCallandCheck(object):
         self.clean_data_obj = cleanDataOfKableInsideYahoo()
         self.mongo_obj = MongoGetStore()
         self.finance_analyser_obj = FinancialAnalyser()
+        if self.config["mongo_security_flag"]:
+            mongodb_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongodb_obj = MongoClient()
+        self.heatmap_excel = mongodb_obj["tata_company_data"]["tata_heatmap_excel_collection"]
         self.cache_obj = PlatfromCacheDb()
         self.original_keys = { "kable": {}, "insideview" : {}, "yahoo" : {}, "pivotal": {}, "craft": {}}
         self.attribute_list = ["Net Income", "Income After Tax", "Total Revenue","Cost of Revenue",
@@ -162,13 +169,13 @@ class PriorityCallandCheck(object):
         update_flag = False
         crawled_data = []
         mongo_data = []
+        data_found = {}
         data_dict =  json.loads(gearman_data.data)
         final_crawler_call = data_dict.get("endmost", True)
         if final_crawler_call or ("redis_flag" in data_dict and data_dict["redis_flag"]):
             data_dict["finance_analyser_flag"] = True
             # print "call to research tab receiver from finance sender"
             # self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_dict), background= True)
-
         if "redis_flag" in data_dict and data_dict["redis_flag"]:
             print "redis data received"
             company_name = ""
@@ -177,7 +184,8 @@ class PriorityCallandCheck(object):
             redis_data = {"company_data": data_dict["redis_data"]["company_data"], "replica": data_dict["redis_data"]["replica"],
                           "company_id" : data_dict["redis_data"]["company_id"], "company_name": company_name}
             socketIO.emit('tata_finance', {'finance': redis_data , 'sId': data_dict["socket_id"] })
-            print "Socket Emitted"
+            print "Socket Emitted redis"
+            data_found = data_dict["redis_data"]['company_data']
             data_for_ppt = {
                             "data" : data_dict["redis_data"]['company_data'],
                             "company_data": data_dict["worker_data"].get("company_data",[]),
@@ -187,12 +195,10 @@ class PriorityCallandCheck(object):
                             "socket_id" : data_dict["socket_id"],
                             "feedback_flag": False,
                             "update_flag": False
-                            # "req_obj_kable" : data_dict["req_obj_kable"],
-                            # "req_obj_iv" : data_dict["req_obj_iv"],
-                            # "req_obj_discover" : data_dict["req_obj_discover"]
                         }
+
+            self.update_excel_collection(data_for_ppt["data"], data_for_ppt["company_data"])
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-            print "PPT Call"
             return json.dumps(data_dict["redis_data"]["replica"])
         else:
             dataToSend_ppt = {}
@@ -206,7 +212,9 @@ class PriorityCallandCheck(object):
                         "company_id": "",
                         "company_dict": data_dict["company_data"],
                         "channel" : data_dict["channel"],
-                        "query_details": data_dict.get("query_details",{})}
+                        "query_details": data_dict["query_details"] if data_dict["channel"] in ["SFB", "sfb_online"] else {},
+                        "final_flag": data_dict.get("endmost", False)
+                        }
 
 
             # data_dict = data_dict[data_dict["unique_id"]]
@@ -240,6 +248,7 @@ class PriorityCallandCheck(object):
                 # 				}
                 # 			]
                 mongo_data = data_dict["mongo_data"]
+                data_found = mongo_data
                 #if company data not present in mongo, we have to crawl
                 if not mongo_data or data_dict["recrawling"]:
                     print "step 1"
@@ -313,6 +322,7 @@ class PriorityCallandCheck(object):
                                 # print "+-+-+"*50
                             if value["source_name"]:
                                 crawled_timestamp_dict[value["source_name"][0]] = value["crawled_timestamp"]
+                            data_found = value
                             self.mongo_obj.storeCompanyData({
                                 "collection_name" : self.config["finance_collection"],
                                 "company_id" : company_id,
@@ -368,6 +378,7 @@ class PriorityCallandCheck(object):
                         # print "mergedData\n",mergedData
                         merged_with_changed_keys_text = deepcopy(mergedData)
                         merged_data_clean_text = self.cleanKeys(mergedData)
+                        data_found = mergedData
                         # print "merged data with text : : ", merged_data_clean_text
                         # print "merged_data_with_changed_keys",merged_with_changed_keys_text
 
@@ -384,6 +395,7 @@ class PriorityCallandCheck(object):
                                 dataToSend_ppt = deepcopy(value)
                     # if send_data_flag:
                         # update_flag = send_data_flag
+                        data_found = dataToSend_ppt
                     if dataToSend_ppt:
                         # if 'insights' in dataToSend_ppt:
                         #     del dataToSend_ppt['insights']
@@ -417,6 +429,7 @@ class PriorityCallandCheck(object):
                     # print "dataToSend  ::  ", dataToSend_ppt
                     if (not "ppt_flag" in data_dict or send_data_flag) and final_crawler_call:
                         self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+                        print "socket emiited 1"
 
                 if merged_with_changed_keys_text and send_data_flag:
                     print "if merged_with_changed_keys_text data"
@@ -438,7 +451,7 @@ class PriorityCallandCheck(object):
                             bot_data_dict["replica_data"] = dataToSend["replica"]
                             bot_data_dict["company_id"] = company_id
                             socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                            print "Socket Emitted"
+                            print "Socket Emitted 2"
                     else:
                         # print "replica :: mongo\n",json.dumps(dataToSend, indent=2)
                         if dataToSend.get('company_data',{}):
@@ -447,7 +460,7 @@ class PriorityCallandCheck(object):
                             if source_link_list : dataToSend['company_data']['source_link'] = [SourceLink(link) for link in source_link_list]
 
                         socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
-                        print "Socket Emitted"
+                        print "Socket Emitted 3"
 
                 elif final_data_changed_keys and send_data_flag:
                     print "if crawled data"
@@ -490,7 +503,7 @@ class PriorityCallandCheck(object):
                                 bot_data_dict["replica_data"] = dataToSend["replica"]
                                 bot_data_dict["company_id"] = company_id
                                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                                print "Socket Emitted"
+                                print "Socket Emitted 4"
                         else:
                             # print "replica :: crawled\n",json.dumps(dataToSend, indent=2)
 
@@ -500,7 +513,7 @@ class PriorityCallandCheck(object):
                                 if source_link_list : dataToSend['company_data']['source_link'] = [SourceLink(link) for link in source_link_list]
 
                             socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': data_dict["socket_id"] })
-                            print "Socket Emitted"
+                            print "Socket Emitted 5"
                 elif not data_dict["recrawling"]:
                     print "if nothing"
                     if data_dict["channel"] in ["SFB","sfb_online"]:
@@ -510,18 +523,22 @@ class PriorityCallandCheck(object):
                             bot_data_dict["replica_data"] = ""
                             bot_data_dict["company_id"] = company_id
                             socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                            print "Socket Emitted"
+                            print "Socket Emitted :: "
                     else:
                         # print "replica :: ",json.dumps(dataToSend, indent=2)
                         socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
-                        print "Socket Emitted"
+                        print "Socket Emitted 7"
                     print "no data found!!"
+                if final_crawler_call:
+                    self.update_excel_collection(data_found, data_dict.get("company_data",[]))
+
             except Exception as e:
                 print "Exception in financial worker run : ", e
                 print traceback.format_exc()
                 self.telegramAlert(e)
                 socketIO.emit('tata_finance', {'finance': {} , 'sId': data_dict["socket_id"] })
                 print "Socket Emitted"
+
             # To save in redis
             replica_json = {}
             old_overview_json = {}
@@ -529,12 +546,8 @@ class PriorityCallandCheck(object):
                 replica_json = dataToSend["replica"]
             if "company_data" in dataToSend and dataToSend["company_data"]:
                 old_overview_json = dataToSend["company_data"]
-            # print "\n\n\ncrawled_timestamp_dict"  , crawled_timestamp_dict
             self.cache_obj.storeTabData("finance", company_id, old_overview_json, replica_json, crawled_timestamp_dict)
-
             return json.dumps({})
-
-
 
     def getDataFromFile(self,source_name, mongo_company_name):
         data = {}
@@ -777,6 +790,27 @@ class PriorityCallandCheck(object):
             print "exception in insightsreplica ", e
         return new_dict
 
+    def update_excel_collection(self, data_found, company_data):
+        try:
+            site_link = company_data[0].get('site_link',{})
+            sfdc = site_link.get('sfdc',{})
+            customer_names = sfdc.get('customer_names','')
+            revenue_dict = {}
+            print "INSIDE EXCEL UPDATE====>>>>"
+            if isinstance(data_found, list):
+                data_found = data_found[0]
+            if 'Total Revenue' in data_found.get('yearly', {}):
+                revenue_dict = dict([(year,float(d[year])) for d in data_found['yearly']['Total Revenue'] for year in d if year.isdigit()])
+                if data_found['format'] == "BILLION":
+                    revenue_dict = {year:revenue*1000 for year,revenue in revenue_dict.items()}
+                if data_found['format'] == "THOUSANDS":
+                    revenue_dict = {year:revenue/1000 for year,revenue in revenue_dict.items()}
+            print revenue_dict
+            if customer_names and revenue_dict:
+                val = self.heatmap_excel.update({"customer_names" : customer_names},{"$set":{"company_revenue":revenue_dict}}, upsert=False, multi=False)
+                print val,">"*25
+        except Exception as e:
+            print "Error in update_excel_collection:\n", traceback.format_exc(),e
 
 if __name__=='__main__':
     print "waiting for request:\n"

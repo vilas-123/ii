@@ -117,7 +117,7 @@ class ProfileFinder(object):
             # download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
             # resp = "Please get the Report here : <a href='javascript:void(0)' class='iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + "</a>"
             # resp = resp + download_ppt
-            heading = '<h3 class="documentHeading">Please get the Report here :</h3>'
+            heading = '<h3 class="documentHeading">' + random.choice(["Please get the Report here:","Your report is ready. Get it here: ", "Your wait is over. Here is the report: "]) + '</h3>'
             msg = "<div class='document_msg'><a href='javascript:void(0)' class='docName iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + '</a><div class="downloadDoc"><a href="' + url_link + '"></a></div><div class="clear"></div></div>'
             resp = heading + msg
         if not link and not resp:

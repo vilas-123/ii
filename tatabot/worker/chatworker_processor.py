@@ -576,7 +576,7 @@ class TataChatProcessor(object):
             # else:
             print "Calling all workers to generate PPT"
             self.callAllWorkers(data_to_send)
-            response_text = "We are generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company"
+            response_text = random.choice(["I am generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company", "I am generating your report. Let me know if there are queries regarding details of finance, key people, overview or the strategy of the company."])
         else:
             ppt_flag, person_ppt_name = self.personPptExistenceVerifier(person_name, company_id)
             print "Person PPT found: ", ppt_flag, person_ppt_name
@@ -597,7 +597,8 @@ class TataChatProcessor(object):
                 print "Calling overview worker for person ppt"
                 worker_name = str(self.worker_name_config["overview"])
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
-                response_text = "Data extraction has been started for <b>" + str(person_name) + "</b>"
+                person_ppt_resp = random.choice(["Data extraction has been started for {}","Please wait while I extract data for {}","Sit back and relax while I extract data of {}"])
+                response_text = person_ppt_resp.format("<b>" + str(person_name) + "</b>.")
         return response_text
 
     def askClasifierLabel(self, label_options):

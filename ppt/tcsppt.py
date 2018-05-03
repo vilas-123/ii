@@ -26,6 +26,7 @@ from pptx import Presentation
 from pymongo import MongoClient
 from dateutil.relativedelta import relativedelta
 import time
+import random
 class GenPPT(object):
 
     def __init__(self):
@@ -160,8 +161,9 @@ class GenPPT(object):
                             download_file_path = re.sub('pdf$','pptx',file_path)
                             # download_ppt = '<br><a href="' + download_file_path + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + download_file_path + '">' + "Download PPT" + '</a></b>'
                             # response_text = "Please get the Report of <b>" + company_name + "</b> here: <a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a>" + download_ppt
+                            comp_ppt_resp = random.choice(["Please get the Report of " + company_name + " here:","Your wait is over. Here is the Report of " + company_name])
                             response = dict(
-                                                response_text = "<h3 class='documentHeading'>Please get the Report of " + company_name + " here:</h3><div class='document_msg'><a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a><div class='downloadDoc'><a href='" + download_file_path + "'></a></div><div class='clear'></div></div>",
+                                                response_text = "<h3 class='documentHeading'>" + comp_ppt_resp + "</h3><div class='document_msg'><a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a><div class='downloadDoc'><a href='" + download_file_path + "'></a></div><div class='clear'></div></div>",
                                                 socket_id = socket_id,
                                                 channel = channel,
                                                 return_flag = "0",
@@ -180,7 +182,7 @@ class GenPPT(object):
                                 print "emitting", response
                                 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
                                 if not os.path.exists("web" + ppt_path):
-                                    response['response_text'] = "Unable to generate powerpoint because no data found for the company"
+                                    response['response_text'] = random.choice(["Unable to generate powerpoint because no data found for the company","Sorry. I won't be able to generate report as I am unable to find data for this company."])
                                 socketIO.emit("ppt_created",json.dumps(response))
                                 socketIO.disconnect()
                                 del socketIO
@@ -224,8 +226,9 @@ class GenPPT(object):
             file_path = self.path.lstrip("/") + mod_company_id + "/" + str(ppt_name) + ".pdf"
             download_file_path = re.sub('pdf$','pptx',file_path)
             #download_ppt = '<br><a href="' + download_file_path + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + download_file_path + '">' + "Download PPT" + '</a></b>'
+            comp_ppt_resp = random.choice(["Please get the Report of " + company_name + " here:","Your wait is over. Here is the Report of " + company_name])
             response = dict(
-                response_text = "<h3 class='documentHeading'>Please get the Report of " + company_name + " here:</h3><div class='document_msg'><a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a><div class='downloadDoc'><a href='" + download_file_path + "'></a></div><div class='clear'></div></div>",
+                response_text = "<h3 class='documentHeading'>" + comp_ppt_resp + "</h3><div class='document_msg'><a href='javascript:void(0)' class='iframe_open' data_file=" + file_path + ">" + str(ppt_name) + ".pptx" + "</a><div class='downloadDoc'><a href='" + download_file_path + "'></a></div><div class='clear'></div></div>",
                 socket_id = socket,
                 channel = channel,
                 return_flag = "0",
@@ -308,14 +311,14 @@ class GenPPT(object):
         except Exception,e:
             print "Error in getPathWithID"
         return path
-    
+
     def save_in_mongo(self,ppt_name,company_id):
         try:
             client = MongoClient()
             if self.config["mongo_security_flag"] :
                 client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            source_collection = client.tata_company_data.ppt_company_list           
-            source_collection.update({'company_id': company_id},{'$set':{'ppt_name': ppt_name,'timestamp': time.time()}},upsert=True)   
+            source_collection = client.tata_company_data.ppt_company_list
+            source_collection.update({'company_id': company_id},{'$set':{'ppt_name': ppt_name,'timestamp': time.time()}},upsert=True)
             client.close()
         except Exception as e:
             print "ERROR in save ppt details in mongo : \n", traceback.format_exc()

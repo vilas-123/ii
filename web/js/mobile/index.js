@@ -477,6 +477,7 @@ socket.on('get_heatmap_filterdata', function(data) { //disconnect event
 socket.on('download_selected_ppt_bot', function(data) { //disconnect event
         // if(data && data.link)
         // window.open(data.link, '_blank');
+        $('.sel-ppt-btn').text('Select');
   if(data && data.link) {
       // var popup = window.open(data.link, '_blank');
       // setTimeout(function(){ popup.close()},1000);
@@ -1008,8 +1009,6 @@ $(window).on('click', function(){
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
           localStorage.removeItem("ppt_data");
-
-
       }
 
       // $('#pdfIcon').hide();

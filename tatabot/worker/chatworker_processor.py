@@ -827,10 +827,10 @@ class TataChatProcessor(object):
                 each_dict["company_revenue"] = recent_revenue
                 if revenue_condition and recent_revenue and all(map(lambda x: eval(str(int(recent_revenue)) + operator_map[x[0]] + str(x[1])),revenue_condition.items())):
                     revenue_results.append(each_dict)
-            if revenue_condition:
-                results = deepcopy(revenue_results)
         except Exception as e:
             print "Error in getHorizontalCompanies:\n", traceback.format_exc(), e
+        if revenue_condition:
+            results = deepcopy(revenue_results)
         return results
 
     def checkCompanyContactQuery(self, company_name, query):

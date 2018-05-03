@@ -1530,7 +1530,7 @@ z-index: 9999; display: none;}
 .pdfContaier  ul {width: 100%; margin: 0px; padding: 0px; list-style-type: none; display: flex;}
 .pdfContaier  ul li {padding: 8px 10px; float: left; border-bottom: 1px solid #E5E9EC; font-size: 15px;
 color: #08314A;
-font-weight: 400;}
+font-weight: 400;word-break: break-all;}
 .pdfContaier  ul:hover {background-color: #DAE3EB;}
 .pdfName {width: 60%; text-align: left; font-weight: 400; font-size: 18px;}
 .selectedPageNo {text-align: left; width: 40%;}

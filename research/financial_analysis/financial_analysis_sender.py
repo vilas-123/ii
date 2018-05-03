@@ -12,7 +12,7 @@ from common.mongo_get_store import MongoGetStore
 from socketIO_client import SocketIO
 from common.platform_redis import PlatfromCacheDb
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-from research.research_common import getCrawledTimestamp, makeFinalJson, getFinalData
+from research.research_common import getCrawledTimestamp,makeFinalJson,getCounts,getPrioritizer,makeResultJsons
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 """
@@ -367,16 +367,18 @@ class FinancialAnalysisSender(object):
     def jsonToList(self, data_to_send):
         print "inside jsonToList"
         final_list, key_list = [], []
-        for key, val in data_to_send.get("formula_dct",{}).items():
-            val_list = []
-            if key.startswith('Q'):
-                if "Quarter" not in key_list:key_list.append('Quarter')
-                val_list.append(key)
-            for kv, vv in val.items():
-                if kv not in key_list:key_list.append(kv)
-                val_list.append(vv)
-            final_list.append(val_list)
-        final_list.insert(0,key_list)
+        data = data_to_send.get("formula_dct",{})
+        if data:
+            for key, val in data.items():
+                val_list = []
+                if key.startswith('Q'):
+                    if "Quarter" not in key_list:key_list.append('Quarter')
+                    val_list.append(key)
+                for kv, vv in val.items():
+                    if kv not in key_list:key_list.append(kv)
+                    val_list.append(vv)
+                final_list.append(val_list)
+            if key_list and final_list:final_list.insert(0,key_list)
         data_to_send["financial_analysis_table"] = final_list
         return data_to_send
 
@@ -429,7 +431,8 @@ class FinancialAnalysisSender(object):
                     #     for fresh_ikey, fresh_ival in fin_json.items():
                     #         data_to_calculate = fresh_ival
                     #         fin_json = self.data_op(data_to_calculate, fin_json, fresh_ikey)
-                    # 
+                    #
+                           
                     fin_json, final_json, replica_json = self.getFinalData(fin_json,self.threshold)                   
                     if fresh_data_keys:
                         for nk, nv in fin_json.items():
@@ -483,7 +486,7 @@ class FinancialAnalysisSender(object):
                         "tab_name": "research_tab",
                         "company_dict": company_dict,
                         "channel": channel}
-                        
+            
             if any(len(val)>0  for k, val in final_json.iteritems()) and any(data_changed):
                 if channel in ["SFB","sfb_online"]:
                     # return json.dumps(recent_development)
@@ -491,13 +494,11 @@ class FinancialAnalysisSender(object):
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
                 else:
                     data_to_send = makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
-                    if 'replica' in data_to_send and data_to_send['replica'].get('company_data',{}): data_to_send.update({'formula_dct': data_to_send['replica'].get('company_data',{})})
                     data_to_send = self.jsonToList(data_to_send)
                     socketIO.emit('company_details_accenture', json.dumps(data_to_send))
 
             elif channel not in ["SFB","sfb_online"] and any(data_changed):
                 data_to_send = makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
-                if 'replica' in data_to_send and data_to_send['replica'].get('company_data',{}): data_to_send['formula_dct'] = data_to_send['replica'].get('company_data',{})
                 data_to_send = self.jsonToList(data_to_send)
                 socketIO.emit('company_details_accenture', json.dumps(data_to_send))
             elif any(data_changed):

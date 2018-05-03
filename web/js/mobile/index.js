@@ -26,6 +26,8 @@ var scroll_flag = false;
 var offset = 0;
 var productionServer = 1;
 var filterYearChange = false;
+// var timeCounter;
+
 $.ajax({
     type: 'GET',
     url: '../../ui_config_bot.json',
@@ -47,7 +49,7 @@ $.ajax({
       var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot typingInsights"><!--<img src="images/bot/icon1.png">--></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
     }
 
-
+// console.log("timeCounter", timeCounter);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 // serverUrl = "wss://asmiuat.com"
 // serverUrl = "http://35.230.19.148:8054";
@@ -976,9 +978,21 @@ function selectDeselectPage(dataPath, pageNumber){
 }
 
 
+/*
+ * get current time for
+ * flash message
+ * display
+ */
+function getCurrentTimeInMilliseconds(){
+  var date = new Date();
+   var timestamp = date.getTime();
+   return timestamp;
+}
 
 var count_f = 0;
 $(document).ready(function () {
+  // timeCounter = getCurrentTimeInMilliseconds();
+  // console.log('timeCounter', timeCounter);
 
 $(window).on('click', function(){
            $('#pdfContainer').hide();
@@ -1008,7 +1022,10 @@ $(window).on('click', function(){
 
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
-          localStorage.removeItem("ppt_data");
+          ppt = [{}];
+          localStorage.setItem("ppt_data",JSON.stringify(ppt));      
+          console.log("downloaded PPT: ", ppt)         
+          // localStorage.removeItem("ppt_data");
       }
 
       // $('#pdfIcon').hide();
@@ -1300,6 +1317,9 @@ $(window).on('click', function(){
   messenger.onRecieve = buildRecieved;
 
   function receiveMessage(received_obj) {
+    // timeCounter = getCurrentTimeInMilliseconds();
+    // console.log("currentTime: ", timeCounter);
+
     if (checkObject(received_obj)) {
       if (received_obj.notification_data) {
           HandleNotification(received_obj);

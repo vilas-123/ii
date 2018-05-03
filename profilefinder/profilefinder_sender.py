@@ -52,46 +52,22 @@ class ProfileFinderSender(object):
         # if "company_id" not in ppt_data or not ppt_data["company_id"]:
         ppt_data["company_id"] = data_dict.get("company_id", "")
 
-        ppt_flag, link = self.personPptExistenceVerifier(ppl_name, ppt_data["company_id"])
-        if ppl_data and not ppt_flag:
-            if "company" in ppl_data and not ppl_data["company"]:
-                ppl_data["company"] = "direct_person"
-            link = self.ppt_obj.run(ppt_data)
+        if "company" in ppl_data and not ppl_data["company"]:
+            ppl_data["company"] = "direct_person"
+        link = self.ppt_obj.run(ppt_data)
 
-        if link and not ppt_flag:
+        if link:
             url_link = "docs/" + "".join(str(link).partition("profile_ppts")[1:]).replace(" ","%20")
             ppt_name_show = url_link.split("/")[-1]
             heading = '<h3 class="documentHeading">' + random.choice(["Please get the Report here:","Your report is ready. Get it here: ", "Your wait is over. Here is the report: "]) + '</h3>'
             msg = "<div class='document_msg'><a href='javascript:void(0)' class='docName iframe_open' data_file=" + re.sub("pptx?$","pdf", url_link) + ">" + str(ppt_name_show) + '</a><div class="downloadDoc"><a href="' + url_link + '"></a></div><div class="clear"></div></div>'
             resp = heading + msg
-        if not link and not resp:
+        else:
             resp = random.choice(["Sorry, I couldn't find information for " + ppl_name,"Sorry. I dont have the information of the person your are looking for."])
         data_to_decider = data_dict["query"]
         data_to_decider["response_text"] = resp
         data_to_decider["send_to_ui"] = True
         self.gm_client.submit_job("tatabot_response_decider", json.dumps(data_to_decider), background = True)
-
-    def personPptExistenceVerifier(self, name, company_id):
-        flag = False
-        ppt_link = ""
-        try:
-            if self.config["mongo_security_flag"]:
-                mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            else:
-               mongo_obj = MongoClient()
-            # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
-            name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
-            return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
-            mongo_obj.close()
-            if return_value and "link" in return_value and os.path.exists(return_value["link"]):
-                flag = True
-                ppt_link = return_value["link"]
-                if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
-                    self.tcsppt_obj.savePDF(ppt_link)
-        except Exception as e:
-            print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
-        return flag, ppt_link
 
     def mergeOldData(self, data_to_send, old_data):
         final_data = {}

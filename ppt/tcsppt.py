@@ -323,6 +323,25 @@ class GenPPT(object):
         except Exception as e:
             print "ERROR in save ppt details in mongo : \n", traceback.format_exc()
         return ""
+
+    def personPptExistenceVerifier(self, name, company_id):
+        ppt_generation_threshold = 172800 #2 days
+        ppt_link = ""
+        if self.config["mongo_security_flag"]:
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_obj = MongoClient()
+        coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
+        name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
+        return_value = coll_obj.find_one(dict(name=name, company_id=company_id))
+        mongo_obj.close()
+        current_timestamp = int(time.time())
+        if return_value and "link" in return_value and os.path.exists(return_value["link"]) and (current_timestamp - return_value.get("timestamp",0) < ppt_generation_threshold):
+            ppt_link = return_value["link"]
+            if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
+                self.savePDF(ppt_link)
+        return ppt_link
+
 if __name__ == '__main__':
     run_obj = GenPPT()
     run_obj.gm_worker.work()

@@ -1,24 +1,26 @@
 import requests, json
 import time
 from gearman import GearmanWorker, GearmanClient
-import datetime
+from datetime import datetime
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 from people.bloomberg import Bloomberg
 import traceback
+import time,datetime
 
 class GetBloomberg(object):
     def __init__(self):
         self.source_name = "bloomberg"
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
         self.proxy_dict = GetProxyClass().getProxy()
         self.bloomberg_people_info = Bloomberg()
         self.mongo_obj = MongoGetStore()
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task("tata_people_bloomberg", self.keyPeopleExecutives)
+        self.gm_worker.register_task(str(self.worker_names["people_bloomberg"]),self.keyPeopleExecutives)
 
     def replaceIdByPersonId(self, flatten_data):
         try:
@@ -86,10 +88,11 @@ class GetBloomberg(object):
             output.insert(0, root_dict)
         return output
 
+    # def keyPeopleExecutives(self,ticker, country_code, company_name):
     def keyPeopleExecutives(self, gearman_job, job):
-        import pdb; pdb.set_trace()
         print "call received in key people executives"
         gearman_data = json.loads(job.data)
+        ppt_found_flag = gearman_data.get("ppt_found", False)
         ppt_flag = gearman_data.get("ppt_flag", False)
         try:
             crawl_flag = True
@@ -174,6 +177,7 @@ class GetBloomberg(object):
                 "data": output,
                 "total_calls": gearman_data["total_calls"],
                 "channel" : channel,
+                "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
                 "company_dict" : company_dict
@@ -196,12 +200,13 @@ class GetBloomberg(object):
                 "data": output,
                 "total_calls": total_calls,
                 "channel" : channel,
+                "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
                 "company_dict" : company_dict
             }
         print "call sent to people_accumulator ...\n"
-        self.gm_client.submit_job("tata_people_accumulator", json.dumps(data_to_send), background = True)
+        self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})
 
 

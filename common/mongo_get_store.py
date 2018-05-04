@@ -262,7 +262,7 @@ class MongoGetStore(object):
     def getFinData(self, company_id):
         all_data = {}
         try:
-            for source in ["yahoo_finance_data", "kable_finance_data", "craft_finance_data"]:
+            for source in ["yahoo_finance_data", "kable_finance_data"]:
                 source_collection = self.source_db[source]
                 docs = source_collection.find({"company_id": company_id})
                 all_data[source] = {}
@@ -291,6 +291,8 @@ class MongoGetStore(object):
             remote_bind_address=('127.0.0.1', 27017)
         )
         # ------ server's mongo -----
+
+
         result = {}
         company_id = req_obj["company_id"]
         collection_name = req_obj["collection_name"]
@@ -491,7 +493,7 @@ class MongoGetStore(object):
         try:
             resp = list(source_collection.aggregate([
                         {"$match" : { "newsletter_id" : mongo_data["newsletter_id"]}},
-                        { "$project": { "news_exists":
+                        { "$project": { "news_exists": 
                                         {"$setIntersection": [{ "$map": {
                                             "input": "$company_news",
                                             "as": "cnews",
@@ -499,7 +501,7 @@ class MongoGetStore(object):
                                         }} ,map(lambda d: d["news_id"],mongo_data["company_news"])]}, "_id":0, "sent_news": 1}
 
                         }]))
-
+        
             if resp :
                 print "before crawled_news : ", len(mongo_data["company_news"])
                 mongo_data["sent_news"] = resp[0]["sent_news"]

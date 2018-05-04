@@ -3,6 +3,7 @@ import traceback
 import redis
 import gearman
 from copy import deepcopy
+import time
 
 class Accumulator(object):
     def __init__(self):
@@ -19,6 +20,7 @@ class Accumulator(object):
         self.key_people_flag, self.geographic_flag, self.overview_flag, self.ict_flag = False, False, False, False
 
     def main(self,g_j,g_d):
+        start_time = time.time()
         instant = json.loads(g_d.data)
         unique_id = instant["unique_id"]
         crawler_data =  instant["data"]
@@ -33,12 +35,6 @@ class Accumulator(object):
 
         if crawler_name == 'heatmap_excel':
             self.all_calls_data[unique_id]['outer_main_keys'] = deepcopy(instant)
-        #     if "overview" in dependent_sources: self.overview_flag = True
-        #     if "geographic" in dependent_sources: self.geographic_flag = True
-        #     if "ict" in dependent_sources: self.ict_flag = True
-        #
-        # if crawler_name == 'heatmap_sfdc':
-        #     if "key_people" in dependent_sources: self.key_people_flag = True
 
         if channel in ["SFB","sfb_online"]:
             self.bot_sources.extend(dependent_sources)
@@ -57,6 +53,7 @@ class Accumulator(object):
                 instant["endmost"] = True
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
                 del self.all_calls_data[unique_id]
+                print "ALL sent within :: ", start_time - time.time(), "for :: ", unique_id
             elif not instant["endmost"]:
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background= True)
                 print ":::call sent--------------->>>"

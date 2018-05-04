@@ -1,5 +1,4 @@
 import json
-import sys
 from copy import deepcopy
 import traceback
 import gearman
@@ -9,15 +8,14 @@ class FinancialAnalysisAccumulator(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
+
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
         self.all_calls_data = {}
         self.total_sources = self.config["research_financial_analysis_sources"]
         self.ttl = 800000
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["research_financial_analysis_accumulator"]), self.financialAnalysisAccumulator )
+        self.gm_worker.register_task("tata_research_financial_analysis_accumulator", self.financialAnalysisAccumulator )
 
     def financialAnalysisAccumulator(self, gjob, gdata):
         data_dict = json.loads(gdata.data)
@@ -45,20 +43,17 @@ class FinancialAnalysisAccumulator(object):
         redis_data[unique_id][crawler_name] = data
         self.all_calls_data[unique_id][crawler_name] = data
 
-        # if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
-        # if len(list(set(self.all_calls_data[unique_id].keys())-set(["fresh_data_keys"]))) == self.total_sources:
         data_dict[unique_id] = deepcopy(self.all_calls_data[unique_id])
         data_dict["unique_id"] = unique_id
-        #call to worker
 
         if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]))) == 0:
             print ":::--------ALL------->>>"
             data_dict["endmost"] = True
-            self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_sender"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job("tata_research_financial_analysis_sender", json.dumps(data_dict), background= True)
             del self.all_calls_data[unique_id]
         else:
             data_dict["endmost"] = False
-            self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_sender"]), json.dumps(data_dict), background= True)
+            self.gm_client.submit_job("tata_research_financial_analysis_sender", json.dumps(data_dict), background= True)
             print ":::------------------>>>"
 
         self.redis_obj.setex("research_financial_analysis", self.ttl, json.dumps(redis_data))

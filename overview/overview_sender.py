@@ -1,21 +1,18 @@
 import json
-import pdb
-import sys
-import pickle
 import re
 import  gearman
 import redis
+import traceback
 from copy import deepcopy
 from bs4 import BeautifulSoup as bs
 from common.mongo_get_store import MongoGetStore
 from common.get_proxy import GetProxyClass
 from common.crawl_status_provider import cleanData
-import traceback
-from socketIO_client import SocketIO
 from common.data_analyzer import DataAnalyzer
 from common.platform_redis import PlatfromCacheDb
 from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
+from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class OverviewSender(object):
@@ -24,8 +21,6 @@ class OverviewSender(object):
         self.proxy_dict = GetProxyClass().getProxy()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
 
         self.threshold = -5
         self.cache_obj = PlatfromCacheDb()
@@ -35,15 +30,20 @@ class OverviewSender(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["overview_sender"]), self.overviewSender )
+        self.gm_worker.register_task("tata_overview_sender", self.overviewSender )
         self.telegram_alarm = TelegramAlarm()
 
     def telegramAlert(self,error):
-        error_dict = {"worker_name" : str(self.worker_names["overview_sender"]), "error_desc" : str(error)}
+        error_dict = {"worker_name" : "tata_overview_sender", "error_desc" : str(error)}
         if self.config["production_server"] :  self.telegram_alarm.telegramAlert(error_dict)
 
     def overviewSender(self, gjob, gdata):
         print "call received ..."
+        company_name , company_id = "" , ""
+        update_flag = False
+        data_changed = []
+        crawled_timestamp_dict = {}
+
         data_dict = json.loads(gdata.data)
         unique_id = data_dict["unique_id"]
         timestamp = data_dict["timestamp"]
@@ -55,17 +55,18 @@ class OverviewSender(object):
         data_dict = cleanData(data_dict, unique_id)
         ppt_found_flag = data_dict.get("ppt_found", False)
         acmlr_endmost_call = data_dict.get("endmost", True)
-        company_dict = data_dict["company_data"]
         socket_id = data_dict["socket_id"]
-        company_name , company_id = "" , ""
         feedback_flag = data_dict.get("feedback_flag", False)
-        update_flag = False
-        data_changed = []
-        if feedback_flag: ppt_found_flag = False
-        crawled_timestamp_dict = {}
+
+        company_data_list = data_dict["company_data"]
+        if company_data_list:
+            company_dict = company_data_list[0]
+
         if company_dict:
-            company_name = company_dict[0]["company_name"]
-            company_id = company_dict[0]["id"]
+            company_name = company_dict["company_name"]
+            company_id = company_dict["id"]
+
+        if feedback_flag: ppt_found_flag = False
 
         try:
             if not data_dict["platform_redis_data"]:
@@ -101,12 +102,10 @@ class OverviewSender(object):
             print "Exception in overview sender", e
             self.telegramAlert(e)
 
-        # print json.dumps(old_overview_json)
         source_link_list = old_overview_json.get('source_link',[])
         if source_link_list : old_overview_json['source_link'] = [SourceLink(link) for link in source_link_list]
 
         #print old_overview_json["overview"]["summarized_description"]
-
         try:
             modifing_old_overview_json = old_overview_json
             if "overview" in modifing_old_overview_json and "description" in modifing_old_overview_json["overview"] and modifing_old_overview_json["overview"]["description"]:
@@ -146,7 +145,7 @@ class OverviewSender(object):
                         "feedback_flag" : feedback_flag,
                         "update_flag": update_flag
                         }
-            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
 
         bot_data_dict = {"timestamp": data_dict["timestamp"],
                     "socket_id": data_dict["socket_id"],
@@ -225,21 +224,16 @@ class OverviewSender(object):
         return crawled_timestamp_dict, overview_dict
 
     def dataConversionOverview(self, total_data, mongo_company_name, timestamp, fresh_data_keys ):
-        # total_data = {}
-        # total_data["kable"] = data["kable"]
-        # total_data["iv"] = data["iv"]
-        # total_data["wikipedia"] = data["wiki"]
-        # total_data["bloomberg"] = data["bloomberg"]
+
         i = 0
         for data_key, old_data in total_data.items():
             if "overview" in total_data[data_key] and data_key in fresh_data_keys:
                 for k, v in total_data[data_key]["overview"].items():
-                    i+=1
+                    i +=1
                     del total_data[data_key]["overview"][k]
                     k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(data_key)+"_"+str(i)
                     total_data[data_key]["overview"][k] = v
         return total_data
-
 
     def mergeOverview(self, total_data):
         overview_json_format = json.load(open("./overview/overview.json", "r"))
@@ -249,9 +243,7 @@ class OverviewSender(object):
         old_overview_json = deepcopy(overview_json_format)
         replica_json = deepcopy(overview_json_format)
 
-
         for k, v in overview_json_format["overview"].items():
-
             if k in ["summarized_description"]:
                 continue
 
@@ -265,13 +257,8 @@ class OverviewSender(object):
                             sort_dict[data_key][inner_k] = inner_v
                             break
 
-            # print "before", sort_dict
-
             best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortOverview(sort_dict)
-
-
             source_link = ""
-            # print "\nbest_score_key: ", best_score_key, "source_name", source_name
             element_dict = {  "id" : id_val,
                             "downvote": down_vote,
                             "net_result" : net_result,
@@ -311,13 +298,18 @@ class OverviewSender(object):
 
     def sortOverview(self, sort_dict):
 
+        id_val = ""
+        down_vote = ""
+        net_result = ""
+        upvote = ""
         all_keys = []
         source_name = ""
-        for key_name in sort_dict :
-            all_keys.extend(sort_dict[key_name].keys())
 
         tmp_dct = {}
         return_key = ""
+
+        for key_name in sort_dict :
+            all_keys.extend(sort_dict[key_name].keys())
 
 
         for k in all_keys:
@@ -338,10 +330,6 @@ class OverviewSender(object):
                     if return_key in key_val:
                         source_name = key_name
                         break
-        id_val = ""
-        down_vote = ""
-        net_result = ""
-        upvote = ""
 
         if return_key:
             id_val, down_vote, net_result, upvote = self.getParameter(return_key)

@@ -7,29 +7,29 @@ import traceback
 from common.get_proxy import GetProxyClass
 
 class InsideViewEmployees(object):
-    
+
     def __init__(self):
         self.proxy_dict = GetProxyClass().getProxy()
-    
+
     def extractAddress(self, address):
         address = ""
         keys = ["streetAddress1", "city", "countryName"]
         if all(map(lambda x: x in address and address[x], keys)):
             address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
         return address
-    
+
     def addRootCompany(self, emp_list):
         final_output = [
             {
-              "reportsToId":  None, 
-              "contact": "", 
-              "image_url": "images/company1.jpg", 
-              "title": "", 
-              "department": "", 
-              "fullName": "", 
-              "address": "", 
+              "reportsToId":  None,
+              "contact": "",
+              "image_url": "images/company1.jpg",
+              "title": "",
+              "department": "",
+              "fullName": "",
+              "address": "",
               "children": [],
-              # "id": 1, 
+              # "id": 1,
               "email": ""
             } ]
         for each in emp_list:
@@ -61,7 +61,7 @@ class InsideViewEmployees(object):
         if output:
             output = self.addRootCompany(output)
         return output
-    
+
     def fetchData(self, session, company_url):
         company_data = session.get(company_url, proxies = self.proxy_dict)
         company_data = json.loads(company_data.text)
@@ -78,7 +78,7 @@ class InsideViewEmployees(object):
         # print "list len of employees : ",len(company_data["executiveInfos"])
         employee_data = self.processData(company_data["executiveInfos"])
         return employee_data
-    
+
     def start(self, session, company_url):
         employee_data = []
         try:
@@ -104,14 +104,14 @@ class InsideViewEmployees(object):
         if result:
             result = [item for item in result if item["type"] == "company"]
         return result
-        
+
 if __name__ == '__main__':
     iv_obj = InsideViewEmployees()
-    
+
     # login_data = dict(userId = "Pritesh.saparia@tatacommunications.com",password ="$Insightsdb17")
     # session = requests.Session()
     # session.post("https://my.insideview.com/iv/login.do", login_data, headers={'Connection':'close'})
-    # 
+    #
     # company_name = "genpact"
     # search_result = iv_obj.searchInsideView(session, company_name)
     # # print json.dumps(search_result, indent = 4)
@@ -120,11 +120,9 @@ if __name__ == '__main__':
     # company_url = "https://my.insideview.com/iv/companyinfo.do?methodToCall=overview&id=" + company_id
     # #url with all departments(C-level, senior executives and VP only)
     # # company_url = "https://my.insideview.com/iv/getCurrentCompanyPeopleInfo.iv?filter=%7B%22clevel%22%3Atrue%2C%22personalFirstDegree%22%3Atrue%2C%22personalSecondDegree%22%3Atrue%2C%22personalTeam%22%3Atrue%2C%22coWorkers%22%3Atrue%2C%22prevCoWorkers%22%3Atrue%2C%22previousTeamCoWorker%22%3Atrue%2C%22refAccounts%22%3Atrue%2C%22education%22%3Atrue%2C%22sort%22%3A2%2C%22unConnected%22%3Atrue%2C%22seniorExec%22%3Atrue%2C%22vp%22%3Atrue%2C%22sales%22%3Atrue%2C%22marketing%22%3Atrue%2C%22finance%22%3Atrue%2C%22hr%22%3Atrue%2C%22research%22%3Atrue%2C%22operations%22%3Atrue%2C%22it%22%3Atrue%2C%22otherFunction%22%3Atrue%7D&start=0&end=4&ppcStart=0&esStart=0&targetCompanyId=" + company_id
-    # 
-    # 
-    # 
+    #
+    #
+    #
     # result = iv_obj.start(session, company_url)
     # print json.dumps(result, indent = 4)
     # session.close()
-    
-    

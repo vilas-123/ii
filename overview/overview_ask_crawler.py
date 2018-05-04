@@ -1,32 +1,31 @@
-import requests
 import gearman
-from bs4 import BeautifulSoup
 import json
 import re
-from copy import deepcopy
+import os
 import traceback
-from stemming.porter2 import stem
 import nltk
+from bs4 import BeautifulSoup
+from copy import deepcopy
+from nltk.tokenize import sent_tokenize
+from stemming.porter2 import stem
+# imports done from scripts
 from overview.validate_url import AskReport
 from common.mongo_get_store import MongoGetStore
 from preprocess.summarization_gensim import Summarize
-# import pdb
+from common.network_IO_requests import Helper
 from common.get_proxy import GetProxyClass
-import os
-from nltk.tokenize import sent_tokenize
 
-class ScrapOverview(object):
+class ScrapOverview(Helper):
     def __init__(self):
+        super(ScrapOverview, self).__init__()
         with open("./web/config.json", "r") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config", "r") as worker_names:
-            self.worker_names = json.load(worker_names)
         self.proxy_dict = GetProxyClass().getProxy()
         self.mongo_obj = MongoGetStore()
         self.summarize_obj = Summarize()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["overview_ask_search"]),self.main)
+        self.gm_worker.register_task("tata_overview_ask_search",self.main)
         self.cleaning_phrase = ["read more", "see more", "show more", "click here", "for more details click here", "click here for more details",
                                "visit this", "see this"]
         self.change = {"&nbsp;":" ",
@@ -54,65 +53,56 @@ class ScrapOverview(object):
     def main(self, gjob, gdata):
 
         print "--------inside main------"
+        company_id = ""
+        company_name = ""
+        search_term = ""
+        ask_search_data = {}
+        company_url = ""
+        company_stripped_url = ""
+
         data_dict = json.loads(gdata.data)
         data_dict["data"] = {}
         data_dict["crawler_type"] = "overview"
         data_dict["crawler_name"] = "ask_search"
         data_dict["fresh_data"] = False
-        company_name = ""
-        company_id = ""
         unique_id = data_dict["unique_id"]
         data_from_mongo = data_dict[unique_id].get("ask_search", {})
         crawl_status = data_dict[unique_id].get("ask_search_crawl_status", True)
 
-        company_dict = data_dict["company_data"]
-        company_url = ""
-        search_term = ""
-        ask_search_data = {}
-        # data_from_mongo = {}
-        company_stripped_url = ""
+        company_data_list = data_dict["company_data"]
+        if company_data_list:
+            company_dict = company_data_list[0]
 
         if company_dict:
-            # print company_dict
-            company_name = company_dict[0]["company_name"]
-            company_id = company_dict[0]["id"]
-            company_stripped_url = company_dict[0]["stripped_url"]
-            search_term = company_dict[0]["search_term"]
-            company_url = company_dict[0]["company_url"]
+            company_name = company_dict["company_name"]
+            company_id = company_dict["id"]
+            company_stripped_url = company_dict["stripped_url"]
+            search_term = company_dict["search_term"]
+            company_url = company_dict["company_url"]
             print company_stripped_url , "================="
 
-        req_obj = { "collection_name": self.config["overview_collection"],  "company_id": company_id }
-
-        # for record in self.mongo_obj.getCompanyData(req_obj):
-        #
-        #     if "ask_search" in record.get("source_name", ""):
-        #         data_from_mongo = record["company_data"]
-        #         data_dict["data"] = data_from_mongo
-        #         break
         if crawl_status:
             list_extracted_overview = []
             data_dict["fresh_data"] = True
             try:
                 dict_url = self.getValidUrl.validate(company_name, company_url, company_stripped_url)
                 for url in dict_url:
+                    count = 0
                     print "\n url : ", url
-
                     text_data_list = self.extractTextData(url)
                     text_data_list = self.removeUnwantedPara(text_data_list)
-                    for text_data in text_data_list:
-                        if text_data:
-                            stemmed_text_data = " ".join(map(lambda word : stem(word), nltk.word_tokenize(text_data)))
-                            count = 0
-                            for stemmed_phrase in self.stemmed_phrase_list:
-                                if " " + stemmed_phrase + " " in  " " + stemmed_text_data + " " :
-                                    # print stemmed_phrase
-                                    count+= 1
+                    stemmed_text_data = [" ".join([stem(word) for word in nltk.word_tokenize(text_data)]) for text_data in text_data_list]
 
-                            if count and len(text_data.split()) > 5: #change
+                    for ind, text_data in enumerate(text_data_list):
+                        count = 0
+                        if stemmed_text_data[ind] in self.stemmed_phrase_list:
+                            count+= 1
+                        if count and len(text_data.split()) > 5: #change
+                            list_extracted_overview.append((text_data , url , count))
 
-                                list_extracted_overview.append((text_data , url , count))
             except Exception as e:
                 print "\n Error in ScrapOverview main : ", traceback.format_exc()
+
             if list_extracted_overview:
                 try:
                     sorted_length_overview = []
@@ -126,31 +116,21 @@ class ScrapOverview(object):
                 except Exception as e:
                     print "\n Error in ScrapOverview main : ", traceback.format_exc()
                 data_dict["data"] = self.dataFormater(sorted_length_overview)
-                
-                # Para to Vec
                 send_to_para2vec = { "overview_flag": True , "p2v_data" : { "news_overview_data" : { "overview": []}}}
                 send_to_para2vec["p2v_data"]["news_overview_data"]["overview"] = [data_dict["data"]["overview"]["description"].split("<br>")]
-                # print "#@#"*50
-                # print "sent :: "
-                # print json.dumps(send_to_para2vec["p2v_data"]["swot_strategy_data"]["overview"], indent =4 )
-                # print "#@#"*50
-                
+
                 job = self.gm_client.submit_job("news_overview", json.dumps(send_to_para2vec))
                 disc_p2v = ""
                 for i in json.loads(job.result)["overview"]:
                     if len(i) ==2:
                         disc_p2v += i[0] + "<br>"
-                # print "#@#"*50
-                # print "reveived :: "
-                # print json.dumps(json.loads(job.result)["overview"], indent = 4)
-                # print "#@#"*50
+
                 data_dict["data"]["overview"]["description"] = disc_p2v
-                # print "\n overview : ", json.dumps(data_dict["data"], indent = 4)
             else:
                 data_dict["data"] = {}
         else:
             data_dict["data"] = data_from_mongo
-        self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
+        self.gm_client.submit_job("tata_overview_accumulator", json.dumps(data_dict), background= True)
         return json.dumps({})
 
     def removeUnwantedText(self, cleaned_summary_text):
@@ -167,9 +147,8 @@ class ScrapOverview(object):
         try:
             phrase_list = []
             stemmed_phrase_list = []
-            word_list= {
-                            "we":["company"],
-                            "company":["we"],
+            word_list= {"we":["company"],
+                        "company":["we"]
                         }
             with open('overview/overview_phrases.json') as dct:
                 phrase_list = json.load(dct)
@@ -188,17 +167,11 @@ class ScrapOverview(object):
                             phrase_list.append(data)
 
             phrase_list = list(set(phrase_list))
-            # with open('overview/orignal.json' , "w") as files:
-            #     json.dump(phrase_list , files)
 
             for phrase in phrase_list:
                 stemmed_phrase = " ".join(map(lambda word : stem(word), nltk.word_tokenize(phrase)))
                 stemmed_phrase_list.append(stemmed_phrase)
 
-            # with open('overview/stemmed_phrase_file.json', 'w') as fw:
-            #     json.dump(stemmed_phrase_list , fw , indent = 4)
-            # with open('stemmed_phrase_file.json') as dct:
-            #     stemmed_phrase_list = json.load(dct)
         except Exception as e:
             print "\n Error in ScrapOverview phrase : ", traceback.format_exc()
         return stemmed_phrase_list
@@ -206,36 +179,20 @@ class ScrapOverview(object):
     def extractTextData(self, url):
         print "----------------Entered extractTextData----------------"
         text_data_list =[]
-        # import pdb; pdb.set_trace()
         try:
-            if not url.startswith('http'):
-                try:
-                    url = "http://" + url
-                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 15)
-                except Exception as e:
-                    url = "https://" + url
-                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 15)
-            else:
-                response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 15)
-            print "crawling for ----->   ", url
-            # response_from_url = requests.get(url)
-            if response_from_url.status_code == 200:
-                html_data = response_from_url.text
-                encoded_html_data = html_data.strip().encode('utf8')
+            _,request_status, html_data = self.requestHandler("ask", url)
+            if request_status == 200:
+                encoded_html_data = html_data.strip().decode('utf-8')
                 for k,v in self.change.items():          #<---change
                     encoded_html_data = encoded_html_data.replace(k, v)
                 soup = BeautifulSoup(encoded_html_data, "lxml")
-                for script in soup(["script", "style", "footer", "DOCTYPE", "head", "!--...--", "em", "img", "map", "area", "canvas", "figcaption", "figure", "picture", "audio", "source", "track", "video", "meta" , "base" , "basefont" , "noscript" , "applet" , "embed" ,"object" ,"param" ,"menu", "menuitem" , "nav"]): #"tr" , "td" , "table"   #>> Change
+                for script in soup(["script", "style", "footer", "DOCTYPE", \
+                "head", "!--...--", "em", "img", "map", "area", "canvas", \
+                "figcaption", "figure", "picture", "audio", "source", "track", \
+                "video", "meta" , "base" , "basefont" , "noscript" , "applet" ,\
+                "embed" ,"object" ,"param" ,"menu", "menuitem" , "nav"]): #"tr" , "td" , "table"   #>> Change
                     script.extract()
-                # for script in soup(["script", "style"]):
-                    # script.extract()
-                # text_data_list = soup.get_text(separator = "\n")
-                # text_data_list = text_data_list.split('\n')
-                # print json.dumps(text_data_list, indent = 4)
-                # raw_input('===')
-                # text_data_list = [each for each in text_data_list if each]
-                # text_data_list = filter(lambda x: x not in ["\n", " ", "."], text_data_list)
-                # text_data_list = filter(lambda x: x not in ["\n", " ", "."], text_data_list)
+
                 text_data_list = soup.find_all(text=True)
                 # print text_data_list , "--------------"
                 d1 = dict((k,v) for v,k in enumerate(reversed(text_data_list)))
@@ -260,8 +217,6 @@ class ScrapOverview(object):
                 extracted_overview = re.sub("\s\s+", " ", extracted_overview)
                 extracted_overview = re.sub("\n+", "\n", extracted_overview)
                 extracted_overview = extracted_overview.encode('ascii','ignore')
-                # extracted_ovearview = extracted_overview.encode('utf-8')
-                # extracted_overview = extracted_overview.decode('unicode_escape').encode('ascii','ignore')
                 each_extracted_len = len(extracted_overview.split())
                 cnt = each_extracted_len
                 if cnt >= 50:
@@ -302,10 +257,6 @@ class ScrapOverview(object):
             if not final_overview_text.endswith("."):
                 final_overview_text_list = nltk.sent_tokenize(final_overview_text)
                 final_overview_text = " ".join(final_overview_text_list[:-1])
-
-            # for sentenece in sent_tokenize(final_overview_text):
-            #     formatted_text_list.append(sentenece.capitalize())
-            # final_overview_text = "<br>".join(formatted_text_list)
             final_overview_text = "<br>".join(list(map(lambda x : x.capitalize(), sent_tokenize(final_overview_text))))
         except Exception as e:
             print "\n Error in final cleaner :", traceback.format_exc()
@@ -320,8 +271,6 @@ class ScrapOverview(object):
             get_url = ""
             if sorted_length_overview:
                 get_description = self.finalCleaner(sorted_length_overview[0][0])
-                # sentences = (sent_tokenize(get_description))
-                # get_description = " ".join([sent.capitalize() for sent in sentences])   #<==--change
                 get_url = sorted_length_overview[0][1]
 
 

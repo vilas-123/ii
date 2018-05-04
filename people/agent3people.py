@@ -3,9 +3,13 @@ import gearman, datetime
 import traceback, time
 from common.agent3_script import Agent3Functions
 from common.get_proxy import GetProxyClass
+from common.network_IO_requests import Helper
+
 
 class KeyPeopleAgent3(object):
     def __init__(self):
+        super(KeyPeopleAgent3,self).__init__()
+
         self.source_name = "agent3"
         self.agent3_obj = Agent3Functions()
         self.proxy_dict = GetProxyClass().getProxy()
@@ -16,8 +20,8 @@ class KeyPeopleAgent3(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["people_agent3"]),self.start)
-    
-    
+
+
     def hitPeopleApi(self, session, agent3id):
         # "https://tata.agent3.net/api/executives/Y_byEKHHW0CNWs-c3BIPcQ"
         people_data = []
@@ -29,8 +33,8 @@ class KeyPeopleAgent3(object):
         except Exception:
             print "\nError in hitPeopleApi\n",traceback.format_exc()
         return people_data
-    
-    
+
+
     def replaceIdBysId(self, flatten_data):
         try:
             for emp in flatten_data:
@@ -39,7 +43,7 @@ class KeyPeopleAgent3(object):
         except Exception:
             print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
         return flatten_data
-    
+
     def addRootCompany(self, data, company_name):
         company_root = {
             # "id": 1,
@@ -64,28 +68,28 @@ class KeyPeopleAgent3(object):
             }
         data.insert(0,company_root)
         return data
-    
+
     def formatData(self, employee_list, company_name):
         output = []
         counter = 0
         for each in employee_list:
             counter += 1
             temp = {
-                "city": "", 
-                "reportsToId": None, 
-                "title": each["jobTitle"], 
-                "country": "", 
+                "city": "",
+                "reportsToId": None,
+                "title": each["jobTitle"],
+                "country": "",
                 "id": 0,
                 "web_id" : each["id"],
-                "twitterHandle": "", 
-                "email": "", 
-                "linkedInUrl": "", 
-                "contact": "", 
-                "image_url": "images/icon-person1.png", 
-                "country_code": "", 
-                "address": "", 
-                "department": "People", 
-                "fullName": each["firstName"] + " " + each["lastName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter), 
+                "twitterHandle": "",
+                "email": "",
+                "linkedInUrl": "",
+                "contact": "",
+                "image_url": "images/icon-person1.png",
+                "country_code": "",
+                "address": "",
+                "department": "People",
+                "fullName": each["firstName"] + " " + each["lastName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter),
                 "cxo" : False,
                 "children": [],
                 "no_of_children" : 0,
@@ -96,33 +100,33 @@ class KeyPeopleAgent3(object):
             # cxo_list = ["ceo","cfo", "cto", "coo", "cro", "cio", "cmo", "chief", "chairman"]
             # if any(i in item["title"].lower() for i in cxo_list) :
             item["cxo"] = False
-                    
+
         if output:
             # output = self.replaceIdByPersonId(output)
             root_dict = {
-                            "city": "", 
-                            "reportsToId": None, 
-                            "title": "", 
-                            "country": "", 
+                            "city": "",
+                            "reportsToId": None,
+                            "title": "",
+                            "country": "",
                             # "id": 1,
-                            "twitterHandle": "", 
-                            "email": "", 
-                            "linkedInUrl": "", 
-                            "contact": "", 
-                            "image_url": "images/company1.jpg", 
-                            "country_code": "", 
-                            "address": "", 
-                            "department": "", 
-                            "fullName": company_name, 
+                            "twitterHandle": "",
+                            "email": "",
+                            "linkedInUrl": "",
+                            "contact": "",
+                            "image_url": "images/company1.jpg",
+                            "country_code": "",
+                            "address": "",
+                            "department": "",
+                            "fullName": company_name,
                             "root": True,
                             "source": self.source_name,
                             "cxo" : False,
-                            "children": [], 
+                            "children": [],
                             "geography": ""
                         }
             output.insert(0, root_dict)
         return output
-    
+
     def start(self, gearman_job, gearman_data):
         print "call received"
         gearman_data = json.loads(gearman_data.data)
@@ -132,24 +136,25 @@ class KeyPeopleAgent3(object):
         company_name = ""
         agent3_comp_id = ""
         agent3_comp_name = ""
-        
+        company_dict = {}
         try:
-            company_dict = gearman_data.get("company_dict", [])
+            company_data_list = gearman_data.get("company_dict", [])
             session = pickle.loads(gearman_data["session"])
+            if company_data_list:
+                company_dict = company_data_list[0]
             if company_dict:
-                stripped_comp_name = company_dict[0].get("stripped_name", "")
-                company_name = company_dict[0].get("company_name", "")
-                company_id = company_dict[0].get("id", "")
-            
-            
-            ppt_found_flag = gearman_data.get("ppt_found", False)
+                stripped_comp_name = company_dict.get("stripped_name", "")
+                company_name = company_dict.get("company_name", "")
+                company_id = company_dict.get("id", "")
+
+
             ppt_flag = gearman_data.get("ppt_flag", False)
-        
+
             crawl_flag = True
             socket_id = gearman_data["socket_id"]
             channel = gearman_data.get("channel","")
             output = {
-                "company_id": company_dict[0]["id"],
+                "company_id": company_dict["id"],
                 "source_name" : self.source_name,
                 "company_name" : company_name,
                 "source_link" : [],
@@ -157,8 +162,8 @@ class KeyPeopleAgent3(object):
                 "crawled_timestamp" : int(datetime.datetime.utcnow().strftime("%s")),
                 "worker_data" : gearman_data.get("worker_data", {})
             }
-            
-            
+
+
             db_data = []
             if "db_data" in gearman_data and self.source_name in gearman_data["db_data"]:
                 db_data = gearman_data["db_data"][self.source_name]
@@ -184,9 +189,9 @@ class KeyPeopleAgent3(object):
                         print "company match found on agent 3 : ", agent3_comp_name
                     else:
                         print "company match not found on agent 3"
-                
+
                 if agent3_comp_id:
-                    company_data = self.agent3_obj.getPeopleList(agent3_comp_id)   
+                    company_data = self.agent3_obj.getPeopleList(agent3_comp_id)
                 if company_data:
                     for i in company_data:
                         if "_id" in i:
@@ -205,7 +210,6 @@ class KeyPeopleAgent3(object):
                 "data": output,
                 "total_calls": gearman_data["total_calls"],
                 "channel" : channel,
-                "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
                 "company_dict" : company_dict
@@ -228,7 +232,6 @@ class KeyPeopleAgent3(object):
                 "data": output,
                 "total_calls": total_calls,
                 "channel" : channel,
-                "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
                 "company_dict" : company_dict
@@ -236,7 +239,7 @@ class KeyPeopleAgent3(object):
         print "call sent to people_accumulator ...\n"
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})
-            
+
         return json.dumps({})
 
 

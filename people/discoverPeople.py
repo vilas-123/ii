@@ -16,7 +16,7 @@ import time,datetime
 from gearman import GearmanWorker, GearmanClient
 
 class KeyPeopleDiscover(object):
-    
+
     def __init__(self):
         self.source_name = "discover"
         self.mongo_obj = MongoGetStore()
@@ -32,7 +32,7 @@ class KeyPeopleDiscover(object):
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["people_discover"]),self.start)
-    
+
     def getJson(self, org_chart_data, department, address_data):
         if department.endswith('OrgChart'):
             department = department.replace('OrgChart', '')
@@ -93,10 +93,10 @@ class KeyPeopleDiscover(object):
             each["person"]["no_of_children"] = 0
             if each["reporters"]:
                 each["person"]["no_of_children"] = len(each["reporters"])
-                self.getJson( each["reporters"], department, address_data)	
-    
+                self.getJson( each["reporters"], department, address_data)
+
     # def getJsonNew(self, session, org_chart_data, department):
-    
+
     def extractAddress(self, location):
         address = ""
         key_fields = ["streetAddress1", "streetAddress2", "city", "countryName"]
@@ -159,7 +159,7 @@ class KeyPeopleDiscover(object):
                 tree[0]["table"] = True
             if not tree[0]["table"]:
                 children = tree[0]["children"]
-                
+
                 increase_data = False
                 for child in children:
                     if not child["children"]:
@@ -168,8 +168,8 @@ class KeyPeopleDiscover(object):
                     no_of_children = 6
                     tree = self.tree_obj.start(flatten_data, no_of_children)
         return tree
-    
-    
+
+
     def checkAllSingle(self, tree):
         all_single = True
         children = tree[0]["children"]
@@ -178,7 +178,7 @@ class KeyPeopleDiscover(object):
                 all_single = False
                 break
         return all_single
-        
+
     def addUpvoteKeys(self, company_data):
         counter = 0
         for person_dict in company_data:
@@ -190,7 +190,7 @@ class KeyPeopleDiscover(object):
         output = deepcopy(flatten_data)
         for emp in flatten_data:
             curr_id = emp["id"]
-            
+
 
     def replaceIdByPersonId(self, flatten_data):
         try:
@@ -200,21 +200,20 @@ class KeyPeopleDiscover(object):
         except Exception:
             print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
         return flatten_data
-        
+
     def removeLockedContent(self, flatten_data):
         try:
             flatten_data = [i for i in flatten_data if i["fullName"].lower().strip() != "locked content"]
         except Exception:
             print traceback.format_exc()
         return flatten_data
-    
+
     # def crawlData(self):
-        
-    
+
+
     def start(self, gearman_job, job):
         print "call received"
         gearman_data = json.loads(job.data)
-        ppt_found_flag = gearman_data.get("ppt_found", False)
         ppt_flag = gearman_data.get("ppt_flag", False)
         try:
             crawl_flag = True
@@ -227,12 +226,12 @@ class KeyPeopleDiscover(object):
             company_id = company_url.split('/')
             company_id = company_id[-1]
             data_source = "https://go.discoverydb.com/eui/#/company/" + str(company_id)
-            
+
             output = {
                 "company_id": company_dict[0]["id"],
                 "source_name" : self.source_name,
                 "company_name" : company_dict[0]["company_name"],
-                "source_link" : [ 
+                "source_link" : [
                     data_source
                 ],
                 "company_data" : [],
@@ -245,7 +244,7 @@ class KeyPeopleDiscover(object):
             if db_data:
                 output = db_data
                 print "Got data from ", self.config["people_collection"]
-                
+
                 last_crawl_time = output["crawled_timestamp"]
                 # last_crawl_time = 1501686234 #epoch time of 2nd August, 2017
                 time_now = int(time.time())
@@ -300,13 +299,13 @@ class KeyPeopleDiscover(object):
                         flatten_data = list(itertools.chain.from_iterable(self.flatten_data.values()))
                         flatten_data = self.removeLockedContent(flatten_data)
                         flatten_data = self.replaceIdByPersonId(flatten_data)
-                         
+
                         # flatten_data = self.removeIndependentDict(flatten_data)
-                        flatten_data = self.addUpvoteKeys(flatten_data)                
+                        flatten_data = self.addUpvoteKeys(flatten_data)
                         flatten_data = self.addCompanyRoot(company_data, flatten_data)
                         output["company_data"] = flatten_data
                         output["crawled_timestamp"] = int(datetime.datetime.utcnow().strftime("%s"))
-                        
+
                         # no_of_children = 3
                         # tree = self.tree_obj.start(self.flatten_data, no_of_children)
                         # tree = self.processTree(tree)
@@ -325,7 +324,6 @@ class KeyPeopleDiscover(object):
                 "data": output,
                 "total_calls": gearman_data["total_calls"],
                 "channel": channel,
-                "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
                 "company_dict" : company_dict
@@ -350,7 +348,6 @@ class KeyPeopleDiscover(object):
                 "data": output,
                 "total_calls": total_calls,
                 "channel" : channel,
-                "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
                 "company_dict" : company_dict
@@ -358,7 +355,7 @@ class KeyPeopleDiscover(object):
         print "call sent to people_accumulator ...\n"
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})
-    
+
     def getCxo(self, company_id):
         cxo = []
         url = "https://go.discoverydb.com/eui/api/rest/companies/" + str(company_id) + "/employees"
@@ -372,15 +369,12 @@ class KeyPeopleDiscover(object):
                 if "chief" in title:
                     cxo.append(emp)
         return cxo
-    
+
     def getCxoTest(self, session):
         url = "BlahBlah/5424"
         self.start(session, url)
-        
+
 if __name__ == '__main__':
     obj = KeyPeopleDiscover()
     print "waiting for call..."
     KeyPeopleDiscover().gm_worker.work()
-
-    
-    

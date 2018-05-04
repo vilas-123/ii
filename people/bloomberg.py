@@ -7,25 +7,14 @@ from common.get_proxy import GetProxyClass
 from copy import deepcopy
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
-# from selenium import webdriver
-# from selenium.webdriver.common.keys import Keys
-# from selenium.webdriver.common.by import By
-# from selenium.webdriver.support.ui import WebDriverWait
-# from selenium.webdriver.support import expected_conditions as EC
-# from selenium.common.exceptions import NoSuchElementException
-# from selenium.webdriver.chrome.options import Options
-# from selenium.webdriver import Chrome
 
 class Bloomberg(object):
-	
+
 	def __init__(self):
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.cleaner_obj = Cleaner()
 		self.month_dict = {"1":"Jan","2":"Feb","3":"Mar","4":"Apr","5":"May","6":"Jun","7":"Jul","8":"Aug","9":"Sep","10":"Oct","11":"Nov","12":"Dec"}
-		# self.url = "https://www.bloomberg.com/asia"
-		# self.chrome_options = Options()
-		# self.chrome_options.add_argument('--dns-prefetch-disable')
-		# self.driver = Chrome()
+
 
 	def getInfoByID(self, id):
 		output = {}
@@ -111,7 +100,7 @@ class Bloomberg(object):
 	# 	query = name
 	# 	# self.driver = driver
 	# 	main_window = self.driver.current_window_handle
-	# 	
+	#
 	# 	# self.driver.maximize_window()
 	# 	# self.driver.get(self.url)
 	# 	try:
@@ -125,7 +114,7 @@ class Bloomberg(object):
 	# 				self.driver.find_element_by_id('closeChromeTout').click()
 	# 		except Exception:
 	# 			print "pop-up is absent"
-	# 
+	#
 	# 		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/span')))
 	# 		search = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/span')
 	# 		search.click()
@@ -140,7 +129,7 @@ class Bloomberg(object):
 	# 		searchbox.send_keys(name[-1])
 	# 		time.sleep(2)
 	# 		# suggestion = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section')
-	# 		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')))		
+	# 		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')))
 	# 		if self.check_exists_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]'):
 	# 			people_section = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')
 	# 			if people_section.find_element_by_tag_name("ul"):
@@ -149,7 +138,7 @@ class Bloomberg(object):
 	# 					# if each.text.strip().lower().strip() == name.lower().strip():
 	# 					link = each.find_element_by_tag_name("a").get_attribute("href")
 	# 					user_info = self.get_info(link, user_info)
-	# 		
+	#
 	# 		if self.resultExists(user_info):
 	# 			output['name'] = name
 	# 			output['company'] = company
@@ -198,9 +187,9 @@ class Bloomberg(object):
 		person = user_info["profile"]
 		if profile.find("h1") and profile.find("h1").text.strip():
 			person["name"] =  profile.find("h1").text.strip()
-		if profile.find("h2") and profile.find("h2").text.strip():	
+		if profile.find("h2") and profile.find("h2").text.strip():
 			person["position"] = profile.find("h2").text.strip()
-		if profile.find("a") and profile.find("a").text.strip():	
+		if profile.find("a") and profile.find("a").text.strip():
 			person["company"] = profile.find("a").text.strip()
 		user_info["profile"] = person
 		return user_info
@@ -360,7 +349,7 @@ class Bloomberg(object):
 		except NoSuchElementException:
 			return False
 		return True
-	
+
 	def check_exists_by_xpath(self, xpath):
 		try:
 			self.driver.find_element_by_xpath(xpath)
@@ -374,7 +363,7 @@ class Bloomberg(object):
 		except NoSuchElementException:
 			return False
 		return True
-	
+
 	def resultExists(self, final_result):
 		result = deepcopy(final_result)
 		result["profile"] = {key: result["profile"][key] for key in result["profile"] if key in ["exec_summary"]}

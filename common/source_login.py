@@ -4,6 +4,7 @@ import json
 from common.get_proxy import GetProxyClass
 import requests
 import pickle
+import time
 import re, os
 import pickle, traceback, random
 from bs4 import BeautifulSoup
@@ -154,7 +155,7 @@ class SourceLogins():
             req_obj = login_map[req_type]()
         return req_obj
     
-    def saveLogin(self):
+    def saveLogin(self,source_name=""):
         data = {
                 "iv": pickle.dumps(self.req_obj_iv),
                 "kable": pickle.dumps(self.req_obj_kable),
@@ -162,6 +163,14 @@ class SourceLogins():
                 "agent3": pickle.dumps(self.redis_obj_agent3)
             }
         self.redis_obj.setex("LOGIN_REQ_OBJECTS", self.ttl, json.dumps(data))
+        source_session =""
+        if source_name:
+            print "source_name_found : ",source_name,  type(source_name)
+            source_session = {"session":data[source_name],"timestamp":int(round(time.time() * 1000))}
+        
+        for each in data:
+            self.redis_obj.setex("LOGIN_REQ_OBJECTS_"+each.upper(), self.ttl, json.dumps({"session":data[each],"timestamp":int(round(time.time() * 1000))}))
+        
         with open('common/session_files/agent3session.pickle', 'w') as f:
             pickle.dump(self.redis_obj_agent3, f)
         with open('common/session_files/discoversession.pickle', 'w') as f:
@@ -170,20 +179,23 @@ class SourceLogins():
             pickle.dump(self.req_obj_iv, f)
         with open('common/session_files/kablesession.pickle', 'w') as f:
             pickle.dump(self.redis_obj_agent3, f)
+        return source_session
             
     def request_accepter(self, gjob, gdata):
         try:
             print "login verifier called"
+            source_session = ""
+            source_name = json.loads(gdata.data)
             self.req_obj_kable = self.reqObjVerifier(self.req_obj_kable, "kable")
             self.req_obj_iv = ""
-            self.req_obj_discover = self.reqObjVerifier(self.req_obj_discover, "discover")
-            #self.redis_obj_agent3 = self.agent3Login()
-            self.redis_obj_agent3 = self.reqObjVerifier(self.redis_obj_agent3, "agent3")
-            self.saveLogin()
+            # self.req_obj_discover = self.reqObjVerifier(self.req_obj_discover, "discover")
+            # #self.redis_obj_agent3 = self.agent3Login()
+            # self.redis_obj_agent3 = self.reqObjVerifier(self.redis_obj_agent3, "agent3")
+            source_session =self.saveLogin(source_name)
         except Exception as e:
             print "Exception in login"
             self.telegramAlert(e)
-        return json.dumps({})
+        return json.dumps(source_session)
     
     def agent3Login(self):
         session = requests.Session()

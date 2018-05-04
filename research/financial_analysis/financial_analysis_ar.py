@@ -1,13 +1,11 @@
 from bs4 import BeautifulSoup
 import re
-import pdb
 import json
 import tabula
 import pandas as pd
 import numpy as np
 import pyPdf
 import uuid
-import os,sys
 import traceback
 import subprocess
 import shutil
@@ -29,12 +27,11 @@ class FinInfoFromAnnualReport(object):
         }
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
+
         self.mongo_obj = MongoGetStore()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["research_financial_analysis_ar_crawler"]), self.annual_crawler)
+        self.gm_worker.register_task("tata_research_financial_analysis_ar_crawler", self.annual_crawler)
 
     def quarter_formatter(self, string):
 
@@ -76,7 +73,7 @@ class FinInfoFromAnnualReport(object):
             else:
                 data_dict["data"] = data_from_mongo
 
-            self.gm_client.submit_job(str(self.worker_names["research_financial_analysis_accumulator"]), data=json.dumps(data_dict), background = True)
+            self.gm_client.submit_job("tata_research_financial_analysis_accumulator", json.dumps(data_dict), background = True)
 
         except Exception as e:
             print "\nError in main", traceback.format_exc(), e

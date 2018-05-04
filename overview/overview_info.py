@@ -1,19 +1,18 @@
 import json
+import pdb
 import sys
 import pickle
 import re
-import traceback
 from copy import deepcopy
 from bs4 import BeautifulSoup as bs
 from common.get_proxy import GetProxyClass
-from common.network_IO_requests import Helper
+import traceback
 reload(sys)
 sys.setdefaultencoding('utf-8')
 
-class OverviewScrapper(Helper):
+class OverviewScrapper(object):
 
     def __init__(self ):
-        super(OverviewScrapper, self).__init__()
         self.proxy_dict = GetProxyClass().getProxy()
 
     def nestedSet(self, dic, keys, value):
@@ -34,6 +33,7 @@ class OverviewScrapper(Helper):
         overview_json = json.load(open("./overview/overview.json", "r"))
         try:
             overview_mapper = {   "CompanyWebsiteUrl" : [ "overview", "website" ],
+                                    # "KeyEmployees" : ["key_people"], "Products" : ["products"],
                                     "Overview" : ["overview", "description"],
                                     "Revenue" : ["key_financials", "revenue"],
                                     "FiscalYearEnd" : ["key_financials", "fiscal_year_end"],
@@ -90,6 +90,7 @@ class OverviewScrapper(Helper):
             iv_mapper = {
                         "companyUrl" : ["overview", "website"],
                         "companyType" : ["overview", "class"],
+                        # "address" : ["overview", "address"],
                         "primaryIndustry" : ["overview", "industry_type"],
                         "f" : ["overview", "employees"],
                         "revenue" : ["key_financials", "revenue"]

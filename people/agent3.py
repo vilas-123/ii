@@ -8,7 +8,6 @@ from pymongo import MongoClient
 from common.agent3_script import Agent3Functions
 from common.get_proxy import GetProxyClass
 
-
 class Agent3(object):
 
 	def __init__(self):
@@ -16,6 +15,7 @@ class Agent3(object):
 			self.config = json.load(filename)
 		self.agent3_obj = Agent3Functions()
 		self.proxy_dict = GetProxyClass().getProxy()
+		# self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 		if self.config["mongo_security_flag"]:
 			self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 		else:

@@ -2,53 +2,49 @@
 from bs4 import BeautifulSoup
 import requests
 import re, traceback
-import json
-import datetime
+import json, time
 from gearman import GearmanWorker, GearmanClient
 from preprocess.summarization_gensim import Summarize
+import time,datetime
 from copy import deepcopy
 from common.mongo_get_store import MongoGetStore
 from people.name_checker import GetCompany
 from common.get_proxy import GetProxyClass
 from helper.cleaner import Cleaner
-from common.network_IO_requests import Helper
 
 
-class OverViewZaubacorp(Helper):
+class OverViewZaubacorp(object):
     def __init__(self):
-        super(OverViewZaubacorp, self).__init__()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
         self.details = ['company details','share capital & number of employees','listing and annual compliance details','contact details','director details']
         self.proxy_dict = GetProxyClass().getProxy()
         self.cleaner_obj = Cleaner()
         self.summarize_obj = Summarize()
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task("tata_overview_zaubacorp" , self.extractInfoZ)
+        self.gm_worker.register_task(str(self.worker_names["overview_zaubacorp"]) , self.extractInfoZ)
 
     def extractInfoZ(self , gearman_job, job):
-        company_name = ""
-        company_cnn = ""
-        site_link = ""
-
         data_dict = json.loads(job.data)
         data_dict["data"] = {}
         data_dict["crawler_type"] = "overview"
         data_dict["crawler_name"] = "zaubacorp"
+        company_name = ""
+        company_cnn = ""
         unique_id = data_dict["unique_id"]
         data_from_mongo = data_dict[unique_id].get("zaubacorp", {})
         crawl_status = data_dict[unique_id].get("zaubacorp_crawl_status", True)
         data_dict["fresh_data"] = True if crawl_status else False
-        company_data_list = data_dict["company_data"]
-        if company_data_list:
-            company_dict = company_data_list[0]
+        company_dict = data_dict["company_data"]
+        site_link = ""
 
         if company_dict:
-            company_name = company_dict["company_name"]
-            company_id = company_dict["id"]
-            site_link = company_dict["site_link"].get("zauba", "")
+            company_name = company_dict[0]["company_name"]
+            company_id = company_dict[0]["id"]
+            site_link = company_dict[0]["site_link"].get("zauba", "")
 
         if crawl_status:
             try:
@@ -56,12 +52,13 @@ class OverViewZaubacorp(Helper):
                 result = {}
                 overview_json = json.load(open("./overview/overview.json", "r"))
                 if site_link:
-                    _, status_code, response = self.requestHandler("zaubacorp", site_link)
+                    response = requests.get(site_link , proxies = self.proxy_dict)
                     overview_data = self.getOverviewData(response)
                     result["overview_data"] = overview_data
-                    soup = BeautifulSoup(response, "lxml")
-                    container = soup.find("div", {"class":"contaier"}).find_next("div")
-                    tag = soup.find("div", {"class":"contaier"}).find_next("div")
+                    soup = BeautifulSoup(response.content,"lxml")
+                    container = soup.find("div",{"class":"contaier"}).find_next("div")
+                    #getting the description first
+                    tag = soup.find("div",{"class":"contaier"}).find_next("div")
 
                     while(True):
                         if tag.next_element.name == 'div':
@@ -130,11 +127,12 @@ class OverViewZaubacorp(Helper):
         else:
             data_dict["data"] = data_from_mongo
         print "Data sent"
-        self.gm_client.submit_job("tata_overview_accumulator", json.dumps(data_dict), background= True)
+        self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
+
         return json.dumps({})
 
 
-    def cleaner(self, json_obj):
+    def cleaner(self,json_obj):
         clean = re.compile(r'^-$|login.*|click here.*')
         for key in json_obj:
             if key != "director details" and isinstance(json_obj[key],dict):
@@ -146,8 +144,8 @@ class OverViewZaubacorp(Helper):
                         val[keyz] = re.sub(r'^-$|login.*|click here.*', '',val[keyz])
         return json_obj
 
-    def getOverviewData(self, response):
-        soup = BeautifulSoup(response,"lxml")
+    def getOverviewData(self , response):
+        soup = BeautifulSoup(response.content,"lxml")
         tagg = soup.find('div',{'class':'container information'})
         for child in tagg.find_all("div"):
                    child.decompose()

@@ -6,6 +6,7 @@ import pprint
 import traceback
 from common.get_proxy import GetProxyClass
 
+
 class InsideViewEmployees(object):
 
     def __init__(self):

@@ -15,6 +15,7 @@ from common.mongo_get_store import MongoGetStore
 import time,datetime
 from gearman import GearmanWorker, GearmanClient
 
+
 class KeyPeopleDiscover(object):
 
     def __init__(self):
@@ -214,6 +215,7 @@ class KeyPeopleDiscover(object):
     def start(self, gearman_job, job):
         print "call received"
         gearman_data = json.loads(job.data)
+        ppt_found_flag = gearman_data.get("ppt_found", False)
         ppt_flag = gearman_data.get("ppt_flag", False)
         try:
             crawl_flag = True
@@ -324,6 +326,7 @@ class KeyPeopleDiscover(object):
                 "data": output,
                 "total_calls": gearman_data["total_calls"],
                 "channel": channel,
+                "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
                 "company_dict" : company_dict
@@ -348,6 +351,7 @@ class KeyPeopleDiscover(object):
                 "data": output,
                 "total_calls": total_calls,
                 "channel" : channel,
+                "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
                 "company_dict" : company_dict

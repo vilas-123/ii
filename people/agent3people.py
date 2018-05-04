@@ -3,13 +3,9 @@ import gearman, datetime
 import traceback, time
 from common.agent3_script import Agent3Functions
 from common.get_proxy import GetProxyClass
-from common.network_IO_requests import Helper
-
 
 class KeyPeopleAgent3(object):
     def __init__(self):
-        super(KeyPeopleAgent3,self).__init__()
-
         self.source_name = "agent3"
         self.agent3_obj = Agent3Functions()
         self.proxy_dict = GetProxyClass().getProxy()
@@ -20,8 +16,7 @@ class KeyPeopleAgent3(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["people_agent3"]),self.start)
-
-
+    
     def hitPeopleApi(self, session, agent3id):
         # "https://tata.agent3.net/api/executives/Y_byEKHHW0CNWs-c3BIPcQ"
         people_data = []
@@ -136,25 +131,24 @@ class KeyPeopleAgent3(object):
         company_name = ""
         agent3_comp_id = ""
         agent3_comp_name = ""
-        company_dict = {}
+
         try:
-            company_data_list = gearman_data.get("company_dict", [])
+            company_dict = gearman_data.get("company_dict", [])
             session = pickle.loads(gearman_data["session"])
-            if company_data_list:
-                company_dict = company_data_list[0]
             if company_dict:
-                stripped_comp_name = company_dict.get("stripped_name", "")
-                company_name = company_dict.get("company_name", "")
-                company_id = company_dict.get("id", "")
+                stripped_comp_name = company_dict[0].get("stripped_name", "")
+                company_name = company_dict[0].get("company_name", "")
+                company_id = company_dict[0].get("id", "")
 
 
+            ppt_found_flag = gearman_data.get("ppt_found", False)
             ppt_flag = gearman_data.get("ppt_flag", False)
 
             crawl_flag = True
             socket_id = gearman_data["socket_id"]
             channel = gearman_data.get("channel","")
             output = {
-                "company_id": company_dict["id"],
+                "company_id": company_dict[0]["id"],
                 "source_name" : self.source_name,
                 "company_name" : company_name,
                 "source_link" : [],
@@ -210,6 +204,7 @@ class KeyPeopleAgent3(object):
                 "data": output,
                 "total_calls": gearman_data["total_calls"],
                 "channel" : channel,
+                "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
                 "company_dict" : company_dict
@@ -232,6 +227,7 @@ class KeyPeopleAgent3(object):
                 "data": output,
                 "total_calls": total_calls,
                 "channel" : channel,
+                "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
                 "company_dict" : company_dict

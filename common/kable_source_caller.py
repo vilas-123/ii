@@ -3,17 +3,15 @@ import re
 import redis
 import gearman
 import pickle
-import traceback
 from common.get_proxy import GetProxyClass
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
+import traceback
 from common.mongo_get_store import MongoGetStore
 from common.network_IO_requests import Helper
-
 
 class SourceCaller(Helper):
 
     def __init__(self):
-        super(SourceCaller, self).__init__()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
 
@@ -23,7 +21,6 @@ class SourceCaller(Helper):
         self.gm_worker.register_task("tata_kable_source_caller", self.sourceCaller )
         self.telegram_alarm = TelegramAlarm()
         self.ttl = 86400
-
 
     def telegramAlert(self,error):
         error_dict = {"worker_name" : "tata_source_caller", "error_desc" : str(error)}
@@ -47,23 +44,21 @@ class SourceCaller(Helper):
     def sourceCaller(self, gjob, gdata):
         data_dict =  json.loads(gdata.data)
         req_obj_kable = pickle.loads(data_dict["req_obj_kable"])
-        company_data_list = data_dict["company_data"]
-        company_dict = company_data_list[0] if company_data_list else {}
+        company_dict = data_dict["company_data"]
         company_id = data_dict["company_data"][0]["id"]
         unique_id = data_dict["unique_id"]
         summary_link, kable_source, summary_dict = "", "", {}
         redis_aquire = self.redisTrustee(unique_id)
         print company_id, "Fresh : ",data_dict["company_data"] and not redis_aquire
         if data_dict["company_data"] and not redis_aquire and company_id:
-            node_name = company_dict["site_link"].get("kable", "")
+            node_name = company_dict[0]["site_link"].get("kable", "")
             if node_name:
                 summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
-                kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict["company_name"])+"&n="+str(company_dict["pid"])
+                kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])
                 try:
-                    _, status_code, resp = self.requestHandler('kable', summary_link, type_json=True,session_obj_needed=True)
-                    # resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
-                    # if resp:
-                    #     summary_dict = resp.json()
+                    resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
+                    if resp:
+                        summary_dict = resp.json()
                 except Exception as e:
                     print "Exception during extraction : : ", e
                     self.telegramAlert(e)

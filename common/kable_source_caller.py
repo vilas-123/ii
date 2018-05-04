@@ -7,9 +7,8 @@ from common.get_proxy import GetProxyClass
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 import traceback
 from common.mongo_get_store import MongoGetStore
-from common.network_IO_requests import Helper
 
-class SourceCaller(Helper):
+class SourceCaller():
 
     def __init__(self):
         with open("./web/config.json") as filename:

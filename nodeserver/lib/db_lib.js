@@ -724,9 +724,9 @@ console.log(sql);
                  //get the timestamp till the day
                  var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
                  var params = [
+		       flag,	
                        from_ts,
-                       to_ts,
-                       flag
+                       to_ts
                  ];
               } else {
                     var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE insert_time >= ? AND insert_time <= ?';

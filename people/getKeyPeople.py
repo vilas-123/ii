@@ -223,8 +223,7 @@ class KeyPeople(object):
                             self.mongo_obj.storeCompanyDataWithSource(i)
                     sourcewise_dict = self.createSourceWiseData(db_data)
                     mongo_recrawl_flag = self.getRecrawlFlagMongo(db_data, source_active_dict)
-                    if mongo_recrawl_flag:
-                        skip_call = True
+                    skip_call = True if mongo_recrawl_flag else False
                     data_to_sender = deepcopy(data_to_send)
                     data_to_sender.update({
                         "unique_id" : unique_id,

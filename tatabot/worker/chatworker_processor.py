@@ -576,11 +576,10 @@ class TataChatProcessor(object):
             # else:
             print "Calling all workers to generate PPT"
             self.callAllWorkers(data_to_send)
-            response_text = "We are generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company"
+            response_text = random.choice(["I am generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company", "I am generating your report. Let me know if there are queries regarding details of finance, key people, overview or the strategy of the company."])
         else:
-            ppt_flag, person_ppt_name = self.personPptExistenceVerifier(person_name, company_id)
-            print "Person PPT found: ", ppt_flag, person_ppt_name
-            if ppt_flag:
+            person_ppt_name = self.tcsppt_obj.personPptExistenceVerifier(person_name, company_id)
+            if person_ppt_name:
                 url_link = "docs/" + "".join(str(person_ppt_name).partition("profile_ppts")[1:]).replace(" ","%20")
                 ppt_name_show = url_link.split("/")[-1]
                 # download_ppt = '<br><a href="' + url_link + '"><img src="images/bot/ppt.png" alt="Download PPT" /></a><br><b><a href="' + url_link + '">' + "Download PPT" + '</a></b>'
@@ -597,7 +596,8 @@ class TataChatProcessor(object):
                 print "Calling overview worker for person ppt"
                 worker_name = str(self.worker_name_config["overview"])
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
-                response_text = "Data extraction has been started for <b>" + str(person_name) + "</b>"
+                person_ppt_resp = random.choice(["Data extraction has been started for {}","Please wait while I extract data for {}","Sit back and relax while I extract data of {}"])
+                response_text = person_ppt_resp.format("<b>" + str(person_name) + "</b>.")
         return response_text
 
     def askClasifierLabel(self, label_options):
@@ -682,32 +682,6 @@ class TataChatProcessor(object):
             if not os.listdir(ppt_path+"/"):
                 os.rmdir(ppt_path)
         return found_ppt, ppt_name
-
-    def personPptExistenceVerifier(self, name, company_id):
-        flag = False
-        ppt_link = ""
-        try:
-            name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
-            return_value = self.person_ppt_collection.find_one(dict(name = name, company_id = company_id))
-            if return_value and "link" in return_value and os.path.exists(return_value["link"]):
-                flag = True
-                ppt_link = return_value["link"]
-                if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
-                    self.tcsppt_obj.savePDF(ppt_link)
-        except Exception as e:
-            print "Error in personPptExistenceVerifier:\n", traceback.format_exc()
-        return flag, ppt_link
-
-    # def savePDF(self, ppt_path):
-    #     try:
-    #         if ppt_path.startswith("/doc"):
-    #             ppt_path = "web" + ppt_path
-    #         if os.path.exists(ppt_path):
-    #             #subprocess.call(['unoconv ' + ppt_path])
-    #             os.system('unoconv ' + ppt_path)
-    #             print "ppt converted into pdf and saved successfully"
-    #     except Exception, e:
-    #         print "Error in savePDF:\n", traceback.format_exc()
 
     def getpptName(self,company_name):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',company_name)
@@ -853,10 +827,10 @@ class TataChatProcessor(object):
                 each_dict["company_revenue"] = recent_revenue
                 if revenue_condition and recent_revenue and all(map(lambda x: eval(str(int(recent_revenue)) + operator_map[x[0]] + str(x[1])),revenue_condition.items())):
                     revenue_results.append(each_dict)
-            if revenue_condition:
-                results = deepcopy(revenue_results)
         except Exception as e:
             print "Error in getHorizontalCompanies:\n", traceback.format_exc(), e
+        if revenue_condition:
+            results = deepcopy(revenue_results)
         return results
 
     def checkCompanyContactQuery(self, company_name, query):

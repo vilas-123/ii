@@ -155,7 +155,7 @@ class HeatmapSender(object):
                         bot_data_dict["data"] = self.heatmap_dict
                         socketIO.emit('tata_heatmap', bot_data_dict)
                         self.heatmap_dict = {}
-                        print "Final Data sent to ui"
+                        print "Final Data sent to ui","\n","*"*20
                     else:
                         data = bot_data_dict.get('data', {})
                         self.heatmap_dict.update(data)

@@ -1489,7 +1489,7 @@ background-repeat: no-repeat!important;}
 }
 .fixed_cartIcon:hover , .fixed_cartIcon:active , .fixed_cartIcon:visited {color: #fff; text-decoration: none;}
 .fixed_cartIcon:hover {/*background-color: #224f77;*/}
-.pdfCartContainer {width: 400px; padding: 10px 0 10px 10px; border-radius: 4px;
+.pdfCartContainer {width: 500px; padding: 10px 0 10px 10px; border-radius: 4px;
 position: fixed;top: 45px; right: 84px; z-index: 999; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.8);
 z-index: 9999; display: none;}
 .pdfCartContainerInner {height: 100%; overflow: auto;}
@@ -1530,10 +1530,14 @@ z-index: 9999; display: none;}
 .pdfContaier  ul {width: 100%; margin: 0px; padding: 0px; list-style-type: none; display: flex;}
 .pdfContaier  ul li {padding: 8px 10px; float: left; border-bottom: 1px solid #E5E9EC; font-size: 15px;
 color: #08314A;
-font-weight: 400;}
+font-weight: 400;word-break: break-all;}
 .pdfContaier  ul:hover {background-color: #DAE3EB;}
 .pdfName {width: 60%; text-align: left; font-weight: 400; font-size: 18px;}
-.selectedPageNo {text-align: right; width: 40%;}
+.selectedPageNo {text-align: left; width: 40%;}
+.pdfPagesActions {width: 80px;}
+.pdfPagesActions a , a.sel-ppt-btn{display: block; padding: 5px; background-color: #307cbe; border-radius: 4px;color: #fff; font-size: 12px; font-weight: 500; text-align: center;}
+.pdfPagesActions a:hover , a.sel-ppt-btn:hover{background-color: #70a9db;}
+a.sel-ppt-btn{display: block; padding: 5px 10px; background-color: #307cbe; border-radius: 4px;color: #fff; font-weight: 500; text-align: center; text-decoration: none;}
 #closePdfContainer {margin-right: 10px;}
 .pdfCartContainerInner {max-height: 200px; overflow: auto;}
 .download_pdf{

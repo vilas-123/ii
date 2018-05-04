@@ -57,12 +57,12 @@ class HeatmapMongo(object):
             if AccountId:
                 cursor = self.sfdc_database.Deals.aggregate(query)
                 result = [document for document in cursor]
-            sfdc_analysis, sfdc_snapshot = self.createSfdcJson(result, AccountId)
+            sfdc_analysis, sfdc_snapshot, win_to_lost_ratio = self.createSfdcJson(result, AccountId)
         except Exception as e:
             print "ERROR in SFDC Mongo : \n", traceback.format_exc()
 
-        # print {"sfdc_analysis":sfdc_analysis, "sfdc_snapshot":sfdc_snapshot}
-        return {"sfdc_analysis":sfdc_analysis, "sfdc_snapshot":sfdc_snapshot}
+        print {"sfdc_analysis":sfdc_analysis, "sfdc_snapshot":sfdc_snapshot, "ratio": win_to_lost_ratio}
+        return {"sfdc_analysis":sfdc_analysis, "sfdc_snapshot":sfdc_snapshot, "ratio": win_to_lost_ratio}
 
     def createSfdcJson(self, mongo_data_list, AccountId):
         try:
@@ -75,6 +75,8 @@ class HeatmapMongo(object):
             opportunity_pipeline = ["Qualified Opportunity", "Identified Opportunity", "Short listed", "Verbal Agreement", "Proposal Sent"]
             closed_lost = ["Closed Dropped", "Closed Lost"]
             closed_won = ["Closed Won Order Accepted"]
+            total_win, total_lost, win_to_lost_ratio = 0.0, 0.0, 0.0
+
             for each_dict in mongo_data_list:
 
                 filter1 = re.sub(r'[^\x00-\x7F]','', each_dict.get('_id',{}).get('stage',''))
@@ -178,81 +180,92 @@ class HeatmapMongo(object):
                     won_dict[each_dict["filter2"]][each_dict["filter3"]]['products'] = []
                     won_dict[each_dict["filter2"]][each_dict["filter3"]]['products'].append({"name":each_dict['product'],"prod_count":each_dict["prod_count"], "product_mrc":each_dict["mrc"]})
             # print won_dict
-            sfdc_analysis["Total Opportunities"] = opportunity_dict
-            sfdc_analysis["Closed Lost"] = lost_dict
-            sfdc_analysis["Closed Won"] =  won_dict
-            # print sfdc_analysis
-            new_sfdc_analysis["Total Opportunities"] = {}
-            new_sfdc_analysis["Closed Won"] = {}
-            new_sfdc_analysis["Closed Lost"] = {}
+            if opportunity_dict:
+                sfdc_analysis["Total Opportunities"] = opportunity_dict
+                new_sfdc_analysis["Total Opportunities"] = {}
 
-            for sub_cat in sfdc_analysis["Total Opportunities"]:
-                new_sfdc_analysis["Total Opportunities"][sub_cat] = []
-                tmp = []
-                snap_total_count, snap_product_number, snap_total_mrc = 0, 0, 0
-                snap_product_number = len(set(opp_prod_count))
-                year_list = sorted(sfdc_analysis["Total Opportunities"][sub_cat].keys(),reverse=True)
-                for year in year_list:
-                    total_count, product_number, total_mrc = 0, 0, 0
-                    sfdc_analysis["Total Opportunities"][sub_cat][year]["year"] = year
-                    new_sfdc_analysis["Total Opportunities"][sub_cat].append(sfdc_analysis["Total Opportunities"][sub_cat][year])
-                    for each_list in sfdc_analysis["Total Opportunities"][sub_cat][year]['products']:
-                        total_count = total_count + each_list['prod_count']
-                        product_number = product_number + 1 #if each_list['product_mrc'] else product_number+ 0
-                        total_mrc = total_mrc +  each_list['product_mrc']
-                        total_mrc = round(float(total_mrc), 5)
-                    sfdc_analysis["Total Opportunities"][sub_cat][year]['sfdc_snapshot'] = [total_count,product_number,total_mrc]
-                    snap_total_count = snap_total_count + total_count
-                    snap_total_mrc = snap_total_mrc + total_mrc
-                    snap_total_mrc = round(float(snap_total_mrc), 5)
-                sfdc_snapshot.append(["Total Opportunities", snap_total_count, snap_product_number, snap_total_mrc])
+                for sub_cat in sfdc_analysis["Total Opportunities"]:
+                    new_sfdc_analysis["Total Opportunities"][sub_cat] = []
+                    tmp = []
+                    snap_total_count, snap_product_number, snap_total_mrc = 0, 0, 0
+                    snap_product_number = len(set(opp_prod_count))
+                    year_list = sorted(sfdc_analysis["Total Opportunities"][sub_cat].keys(),reverse=True)
+                    for year in year_list:
+                        total_count, product_number, total_mrc = 0, 0, 0
+                        sfdc_analysis["Total Opportunities"][sub_cat][year]["year"] = year
+                        if sfdc_analysis["Total Opportunities"][sub_cat][year]:
+                            new_sfdc_analysis["Total Opportunities"][sub_cat].append(sfdc_analysis["Total Opportunities"][sub_cat][year])
+                        for each_list in sfdc_analysis["Total Opportunities"][sub_cat][year]['products']:
+                            total_count = total_count + each_list['prod_count']
+                            product_number = product_number + 1 #if each_list['product_mrc'] else product_number+ 0
+                            total_mrc = total_mrc +  each_list['product_mrc']
+                            total_mrc = round(float(total_mrc), 5)
+                        sfdc_analysis["Total Opportunities"][sub_cat][year]['sfdc_snapshot'] = [total_count,product_number,total_mrc]
+                        snap_total_count = snap_total_count + total_count
+                        snap_total_mrc = snap_total_mrc + total_mrc
+                        snap_total_mrc = round(float(snap_total_mrc), 5)
+                    sfdc_snapshot.append(["Total Opportunities", snap_total_count, snap_product_number, snap_total_mrc])
 
-            for sub_cat in sfdc_analysis["Closed Lost"]:
-                new_sfdc_analysis["Closed Lost"][sub_cat] = []
-                tmp = []
-                snap_total_count, snap_product_number, snap_total_mrc = 0, 0, 0
-                snap_product_number = len(set(lost_prod_count))
-                year_list = sorted(sfdc_analysis["Closed Lost"][sub_cat].keys(),reverse=True)
-                for year in year_list:
-                    total_count, product_number, total_mrc = 0, 0, 0
-                    sfdc_analysis["Closed Lost"][sub_cat][year]["year"] = year
-                    new_sfdc_analysis["Closed Lost"][sub_cat].append(sfdc_analysis["Closed Lost"][sub_cat][year])
-                    for each_list in sfdc_analysis["Closed Lost"][sub_cat][year]['products']:
-                        total_count = total_count + each_list['prod_count']
-                        product_number = product_number + 1 #if each_list['product_mrc'] else product_number+ 0
-                        total_mrc = total_mrc +  each_list['product_mrc']
-                        total_mrc = round(float(total_mrc), 5)
-                    sfdc_analysis["Closed Lost"][sub_cat][year]['sfdc_snapshot'] = [total_count,product_number,total_mrc]
-                    snap_total_count = snap_total_count + total_count
-                    snap_total_mrc = snap_total_mrc + total_mrc
-                    snap_total_mrc = round(float(snap_total_mrc), 5)
-                sfdc_snapshot.append(["Closed Lost", snap_total_count, snap_product_number, snap_total_mrc])
+            if lost_dict:
+                sfdc_analysis["Closed Lost"] = lost_dict
+                new_sfdc_analysis["Closed Lost"] = {}
+                for sub_cat in sfdc_analysis["Closed Lost"]:
+                    new_sfdc_analysis["Closed Lost"][sub_cat] = []
+                    tmp = []
+                    snap_total_count, snap_product_number, snap_total_mrc = 0, 0, 0
+                    snap_product_number = len(set(lost_prod_count))
+                    year_list = sorted(sfdc_analysis["Closed Lost"][sub_cat].keys(),reverse=True)
+                    for year in year_list:
+                        total_count, product_number, total_mrc = 0, 0, 0
+                        sfdc_analysis["Closed Lost"][sub_cat][year]["year"] = year
+                        if sfdc_analysis["Closed Lost"][sub_cat][year]:
+                            new_sfdc_analysis["Closed Lost"][sub_cat].append(sfdc_analysis["Closed Lost"][sub_cat][year])
+                        for each_list in sfdc_analysis["Closed Lost"][sub_cat][year]['products']:
+                            total_count = total_count + each_list['prod_count']
+                            product_number = product_number + 1 #if each_list['product_mrc'] else product_number+ 0
+                            total_mrc = total_mrc +  each_list['product_mrc']
+                            total_mrc = round(float(total_mrc), 5)
+                        sfdc_analysis["Closed Lost"][sub_cat][year]['sfdc_snapshot'] = [total_count,product_number,total_mrc]
+                        snap_total_count = snap_total_count + total_count
+                        snap_total_mrc = snap_total_mrc + total_mrc
+                        snap_total_mrc = round(float(snap_total_mrc), 5)
+                    total_lost = snap_total_count
 
-            for sub_cat in sfdc_analysis["Closed Won"]:
-                new_sfdc_analysis["Closed Won"][sub_cat] = []
-                tmp = []
-                snap_total_count, snap_product_number, snap_total_mrc = 0, 0, 0
-                snap_product_number = len(set(won_prod_count))
-                year_list = sorted(sfdc_analysis["Closed Won"][sub_cat].keys(),reverse=True)
-                for year in year_list:
-                    total_count, product_number, total_mrc = 0, 0, 0
-                    sfdc_analysis["Closed Won"][sub_cat][year]["year"] = year
-                    new_sfdc_analysis["Closed Won"][sub_cat].append(sfdc_analysis["Closed Won"][sub_cat][year])
-                    for each_list in sfdc_analysis["Closed Won"][sub_cat][year]['products']:
-                        total_count = total_count + each_list['prod_count']
-                        product_number = product_number + 1 #if each_list['product_mrc'] else product_number+ 0
-                        total_mrc = total_mrc +  each_list['product_mrc']
-                        total_mrc = round(float(total_mrc), 5)
-                    sfdc_analysis["Closed Won"][sub_cat][year]['sfdc_snapshot'] = [total_count, product_number,total_mrc]
-                    snap_total_count = snap_total_count + total_count
-                    snap_total_mrc = snap_total_mrc + total_mrc
-                    snap_total_mrc = round(float(snap_total_mrc), 5)
-                sfdc_snapshot.append(["Closed Won", snap_total_count, snap_product_number, snap_total_mrc])
+                    sfdc_snapshot.append(["Closed Lost", snap_total_count, snap_product_number, snap_total_mrc])
+
+            if won_dict:
+                sfdc_analysis["Closed Won"] =  won_dict
+                new_sfdc_analysis["Closed Won"] = {}
+                for sub_cat in sfdc_analysis["Closed Won"]:
+                    new_sfdc_analysis["Closed Won"][sub_cat] = []
+                    tmp = []
+                    snap_total_count, snap_product_number, snap_total_mrc = 0, 0, 0
+                    snap_product_number = len(set(won_prod_count))
+                    year_list = sorted(sfdc_analysis["Closed Won"][sub_cat].keys(),reverse=True)
+                    for year in year_list:
+                        total_count, product_number, total_mrc = 0, 0, 0
+                        sfdc_analysis["Closed Won"][sub_cat][year]["year"] = year
+                        if sfdc_analysis["Closed Won"][sub_cat][year]:
+                            new_sfdc_analysis["Closed Won"][sub_cat].append(sfdc_analysis["Closed Won"][sub_cat][year])
+                        for each_list in sfdc_analysis["Closed Won"][sub_cat][year]['products']:
+                            total_count = total_count + each_list['prod_count']
+                            product_number = product_number + 1 #if each_list['product_mrc'] else product_number+ 0
+                            total_mrc = total_mrc +  each_list['product_mrc']
+                            total_mrc = round(float(total_mrc), 5)
+                        sfdc_analysis["Closed Won"][sub_cat][year]['sfdc_snapshot'] = [total_count, product_number,total_mrc]
+                        snap_total_count = snap_total_count + total_count
+                        snap_total_mrc = snap_total_mrc + total_mrc
+                        snap_total_mrc = round(float(snap_total_mrc), 5)
+                    total_win = snap_total_count
+
+                    sfdc_snapshot.append(["Closed Won", snap_total_count, snap_product_number, snap_total_mrc])
+            if total_lost:
+                win_to_lost_ratio = float(total_win)/float(total_lost)
 
         except Exception as e:
             print "ERROR in SFDC JSON: \n", traceback.format_exc()
         print time.time() - start
-        return new_sfdc_analysis, sfdc_snapshot
+        return new_sfdc_analysis, sfdc_snapshot, win_to_lost_ratio
 
 if __name__ == '__main__':
     obj = HeatmapMongo()

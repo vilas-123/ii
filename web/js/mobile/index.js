@@ -994,7 +994,7 @@ var items = Array("<h1>Did you know</h1><p>You can select different pages across
 
 function showingFlashMsgs(){
   setInterval(function(){
-    console.log("timeCounter: ", timeCounter , "flashMsgDisplayed: ", flashMsgDisplayed, "________________________");
+    // console.log("timeCounter: ", timeCounter , "flashMsgDisplayed: ", flashMsgDisplayed, "________________________");
 
     var currentTime = getCurrentTimeInMilliseconds();
     if(currentTime - timeCounter > 60000 && flashMsgDisplayed == false){
@@ -1004,7 +1004,7 @@ function showingFlashMsgs(){
       $('.flash_content').html(item);
 
       setTimeout(function(){
-        console.log("setTimeOut called..............................");
+        // console.log("setTimeOut called..............................");
         $('.flashMsges').hide();
         flashMsgDisplayed = false;
         timeCounter = getCurrentTimeInMilliseconds();

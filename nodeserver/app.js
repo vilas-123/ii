@@ -2174,7 +2174,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
               final_data['active_users'] = 0;
               if (data) {
                 getStore.userDb.getTotalUserCount(type, function(err,data1){
-		console.log("usersssssss", data2, data1);
+
                   if (data2.cnt && data1.cnt) {
 		    var d = (parseInt(data2.cnt)/parseInt(data1.cnt)) * 100;
                     final_data['active_users'] = Math.round(d);
@@ -2193,7 +2193,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
           } else{
               final_data['unique_users'] = 0;
               if (data1 && data1.cnt) {
-		console.log("usersssssssubnique", data1);
+
                 final_data['unique_users'] = data1.cnt;
 
               }
@@ -2209,9 +2209,9 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
               final_data['failed_per'] = 0;
               if (data2) {
                 getStore.queryDb.getTotalFailedQuery(type,'N', function(err,data1){
-			console.log("usersssssssfail", data2, data1);
+			
                   if (data2.cnt && data1.cnt) {
-		    var d = 100 - ((parseInt(data2.cnt) / parseInt(data1.cnt)) * 100);	
+		    var d = 100 - ((parseInt(data2.cnt) / parseInt(data1.cnt)) * 100);
                     final_data['failed_per'] =  Math.round(d);
                   }
                   io.to(socket.id).emit("send_data_admin", final_data);

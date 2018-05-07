@@ -25,6 +25,7 @@ class OverviewReceiver():
         self.gm_worker.register_task(str(self.worker_names["overview"]), self.overviewReceiver )
         self.source_names = self.config["overview_sources"]
 
+
     def overviewReceiver(self, gjob, gdata):
 
         data_dict = json.loads(gdata.data)

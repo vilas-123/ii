@@ -11,8 +11,9 @@ from common.mongo_get_store import MongoGetStore
 import traceback
 from preprocess.summarization_gensim import Summarize
 
+
 class OverviewKableCrawler(object):
-    
+
     def __init__(self ):
         self.proxy_dict = GetProxyClass().getProxy()
         with open("./web/config.json") as filename:
@@ -51,13 +52,13 @@ class OverviewKableCrawler(object):
                 summary_link = sc_resp["summary_link"]
         except Exception:
             print "EXCEPTION DURING VARIABLE INITIALISATION : ",traceback.format_exc()
-        
+
         company_dict = data_dict["company_data"]
-        
+
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-        
+
         if crawl_status:
             data_dict["fresh_data"] = True
             overview_json = json.load(open("./overview/overview.json", "r"))
@@ -74,37 +75,37 @@ class OverviewKableCrawler(object):
                 for k, v in overview_mapper.items():
                     if k in summary_response:
                         self.nestedSet(overview_json, v, summary_response[k])
-        
+
                 address_keys = ["AddressLine1", "AddressLine2", "AddressLine3", "City", "Country", "ZipCode"]
                 address_list = []
                 for a_key in address_keys:
                     if a_key in summary_response and summary_response[a_key]:
                         address_list.append(summary_response[a_key])
-    
+
                 overview_json["overview"]["address"] = ", ".join(address_list)
                 if isinstance(overview_json["overview"]["founder"], list):
                     overview_json["overview"]["founder"] = ", ".join(overview_json["overview"]["founder"])
                 overview_json["source_link"].append(kable_source)
             except:
                 print traceback.format_exc()
-                
+
             try:
                 country_list = sorted(list(set([location["Country"] for location in overview_json["overview"]["geographic_presence"]])))
-                
+
                 address_keys = ["City", "Country"]
                 address_list = []
                 string = ""
-        
+
                 for loc in overview_json["overview"]["geographic_presence"]:
                     if "IsHeadOffice" in loc and loc["IsHeadOffice"]:
                         for a_key in address_keys:
                             if a_key in loc and loc[a_key]: address_list.append(loc[a_key])
                         break
-               
+
                 if address_list: overview_json["overview"]["headquarter"] = ", ".join(address_list)
-                if country_list : string = "Located in " + ", ".join(country_list) 
+                if country_list : string = "Located in " + ", ".join(country_list)
                 overview_json["overview"]["geographic_presence"] = string
-        
+
                 for overview_k, overview_val in overview_json["overview"].iteritems():
                     if isinstance(overview_val, str) or isinstance(overview_val, unicode) and overview_k in ["headquarter", "address"]:
                         if isinstance(overview_val, unicode):
@@ -116,12 +117,12 @@ class OverviewKableCrawler(object):
             except:
                 print traceback.format_exc()
             data_dict["data"] = overview_json
-            #print json.dumps(data_dict["data"], indent = 3) 
+            #print json.dumps(data_dict["data"], indent = 3)
         else:
             data_dict["data"] = data_from_mongo
-        print "call to accumulator"        
+        print "call to accumulator"
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
-        
+
         return json.dumps({})
 
     def nestedSet(self, dic, keys, value):
@@ -136,7 +137,7 @@ class OverviewKableCrawler(object):
                 dic[keys[-1]] = value
         except:
             print traceback.format_exc()
-            
+
     def addData(self, kable_json, iv_json):
         for iv_key, iv_val in iv_json.iteritems():
             if isinstance(iv_val, dict):

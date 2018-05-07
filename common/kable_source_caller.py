@@ -6,26 +6,25 @@ import pickle
 from common.get_proxy import GetProxyClass
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 import traceback
+from common.mongo_get_store import MongoGetStore
 
 class SourceCaller():
-    
+
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
+
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=14)
         self.proxy_dict = GetProxyClass().getProxy()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["kable_source_caller"]), self.sourceCaller )
+        self.gm_worker.register_task("tata_kable_source_caller", self.sourceCaller )
         self.telegram_alarm = TelegramAlarm()
         self.ttl = 86400
 
-        
     def telegramAlert(self,error):
-        error_dict = {"worker_name" : str(self.worker_names["source_caller"]), "error_desc" : str(error)}
+        error_dict = {"worker_name" : "tata_source_caller", "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-        
+
     def redisAccmtor(self,redis_key,redis_data):
         try:
             if redis_key:self.redis_obj.setex(redis_key, self.ttl, json.dumps(redis_data))
@@ -40,7 +39,7 @@ class SourceCaller():
         except Exception as e:
             print "Exception in redisTrustee: ", e
         return redis_data
-    
+
     def sourceCaller(self, gjob, gdata):
         data_dict =  json.loads(gdata.data)
         req_obj_kable = pickle.loads(data_dict["req_obj_kable"])
@@ -64,7 +63,7 @@ class SourceCaller():
                     self.telegramAlert(e)
                 redis_aquire = {"summary_link":summary_link,"kable_source":kable_source,"kable_json":summary_dict}
                 self.redisAccmtor(unique_id,redis_aquire)
-                
+
                 # data_dict["summary_link"] = summary_link
                 # data_dict["kable_source"] = kable_source
                 # data_dict["kable_json"] = summary_dict

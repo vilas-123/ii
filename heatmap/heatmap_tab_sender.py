@@ -59,7 +59,7 @@ class HeatmapSender(object):
             ict_data = []
             print "\n inside heatmapSender : "
             data_dict = json.loads(gearman_data.data)
-            if not "sfdc_flag" in data_dict:
+            if not data_dict.get("sfdc_flag", False):
                 company_name = ""
                 data_changed = []
                 channel = data_dict["channel"]
@@ -80,7 +80,6 @@ class HeatmapSender(object):
                 if 'ict' in crawler_data:
                     ict_data = crawler_data.get('ict', {})
 
-                acmlr_endmost_call = data_dict.get("endmost", True)
                 data = data_dict[unique_id].get("data", [])
                 # excel_data = data.get("excel_data",[])
                 bot_data_dict = {}
@@ -152,7 +151,7 @@ class HeatmapSender(object):
                     if data_dict.get("endmost", False):
                         data = bot_data_dict.get('data', {})
                         self.heatmap_dict.update(data)
-                        print self.heatmap_dict.keys(), "accumulated keys"
+                        print self.heatmap_dict
                         bot_data_dict["data"] = self.heatmap_dict
                         socketIO.emit('tata_heatmap', bot_data_dict)
                         self.heatmap_dict = {}
@@ -190,12 +189,12 @@ class HeatmapSender(object):
 
         if not heatmap_json.get('hq_region',"") and overview_data:
             hq = overview_data['overview']['headquarter']
-            if hq: hq = hq.split(",")[-1].split()[-1]
+            if hq: hq = hq.split(",")[-1]
             elif overview_data['overview'].get("address",""):
                 hq = overview_data['overview']["address"].split(",")[-1].split()[-1]
                 if hq.isdigit():
                     hq = overview_data['overview']["address"].split(",")[-2].strip()
-            country_found = self.get_contry_obj.get_country(hq)                              
+            country_found = self.get_contry_obj.get_country(hq)
             if hq.lower().strip() in self.region_map.keys():
                 heatmap_json['hq_region'] = hq.title()
 
@@ -209,7 +208,7 @@ class HeatmapSender(object):
                         heatmap_json['hq_region'] = region.title()
                         break
                 else:
-                    heatmap_json['hq_region'] = country_found.title() if country_found else hq.title()
+                    heatmap_json['hq_region'] = country_found.title() if country_found# else hq.title()
 
         if not heatmap_json.get('industry',"") and overview_data:
             heatmap_json['industry'] = overview_data['overview']['industry_type']

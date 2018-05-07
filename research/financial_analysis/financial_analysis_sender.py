@@ -42,32 +42,65 @@ class FinancialAnalysisSender(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
+
         self.cache_obj = PlatfromCacheDb()
         self.mongo_obj = MongoGetStore()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["research_financial_analysis_sender"]), self.main_function )
+        self.gm_worker.register_task("tata_research_financial_analysis_sender", self.main_function )
         self.telegram_alarm = TelegramAlarm()
+        self.quarters={
+            "Jan":"Q1",
+            "Feb":"Q1",
+            "Mar":"Q1",
+            "Apr":"Q2",
+            "May":"Q2",
+            "Jun":"Q2",
+            "Jul":"Q3",
+            "Aug":"Q3",
+            "Sep":"Q3",
+            "Oct":"Q4",
+            "Nov":"Q4",
+            "Dec":"Q4"
+        }
         self.mapping_dct = {
-            "net_income":{"kable":"Net Income","yahoo":"Net income","nasdaq":"Net Income","quarter_data":{},"annual_data":{}},
-            "net_revenue":{"kable":"","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "total_revenue":{"kable":"Total Revenue","yahoo":"Total revenue","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "cost_of_service_product":{"kable":"","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "operating_income":{"kable":"Operating Income","yahoo":"Operating income or loss","nasdaq":"Operating Income","quarter_data":{},"annual_data":{}},
-            "selling_general_administrative_expenses":{"kable":"Selling/ General/ Admin Expenses, Total","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "d_a":{"kable":"Depreciation/ Amortization","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "fa_addition":{"kable":"","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "cash_and_cash_equivalent":{"kable":"Cash & Equivalents","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "current_liabilities":{"kable":"Total Current Liabilities","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "total_current_assets":{"kable":"Total Current Assets","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "trade_receivables":{"kable":"Total Receivables, Net","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "gross_revenues":{"kable":"Revenue","yahoo":"Total revenue","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "tse":{"kable":"","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "total_liabilities_and_stockholders_equity":{"kable":"Total Liabilities & Shareholders' Equity","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "current_portion_of_long_term_debt":{"kable":"Long Term Debt","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}},
-            "total_assets":{"kable":"Total Assets","yahoo":"","nasdaq":"","quarter_data":{},"annual_data":{}}
+
+                "net_income": { "kable": "Net Income", "yahoo": "Net income", "craft": "Net Income", "quarter_data":{}, "annual_data":{} },
+
+                "net_revenue": { "kable": "", "yahoo": "", "craft": "", "quarter_data": {},
+                                                                            "annual_data":{} },
+
+                "total_revenue": { "kable": "Total Revenue", "yahoo": "Total revenue", "craft": "", "quarter_data":{
+                                                                                        }, "annual_data":{}  },
+
+                "cost_of_service_product": { "kable": "", "yahoo": "", "craft": "", "quarter_data":{}, "annual_data":{}  },
+
+                "operating_income": { "kable": "Operating Income", "yahoo": "Operating income or loss", "craft": "Operating Income", "quarter_data":{}, "annual_data":{}  },
+
+                "selling_general_administrative_expenses": { "kable": "Selling/ General/ Admin Expenses, Total", "yahoo": "", "craft": "", "quarter_data":{}, "annual_data":{}  },
+
+                "d_a": { "kable": "Depreciation/ Amortization", "yahoo": "", "craft": "Depreciation and Amortization", "quarter_data":{}, "annual_data":{}  },
+
+                "fa_addition": { "kable": "", "yahoo": "", "craft": "", "quarter_data":{}, "annual_data":{}  },
+
+                "cash_and_cash_equivalent": { "kable": "Cash & Equivalents", "yahoo": "", "craft": "", "quarter_data":{}, "annual_data":{}  },
+
+                "current_liabilities": { "kable": "Total Current Liabilities", "yahoo": "", "craft": "Current Liabilities", "quarter_data":{}, "annual_data":{}  },
+
+                "total_current_assets": { "kable": "Total Current Assets", "yahoo": "", "craft": "Current Assets", "quarter_data":{}, "annual_data":{}  },
+
+                "trade_receivables": { "kable": "Total Receivables, Net", "yahoo": "", "craft": "", "quarter_data":{}, "annual_data":{}  },
+
+                "gross_revenues": { "kable": "Revenue", "yahoo": "Total revenue", "craft": "Revenue", "quarter_data":{}, "annual_data":{}  },
+
+                "tse": { "kable": "", "yahoo": "", "craft": "", "quarter_data":{}, "annual_data":{}  },
+
+                "total_liabilities_and_stockholders_equity": { "kable": "Total Liabilities & Shareholders' Equity", "yahoo": "", "craft": "", "quarter_data":{}, "annual_data":{}  },
+
+                "current_portion_of_long_term_debt": { "kable": "Long Term Debt", "yahoo": "", "craft": "Long term debt", "quarter_data":{}, "annual_data":{}  },
+
+                "total_assets": { "kable": "Total Assets", "yahoo": "", "craft": "Total Assets", "quarter_data":{}, "annual_data":{}  }
+
         }
         self.threshold = -4
 
@@ -94,6 +127,9 @@ class FinancialAnalysisSender(object):
             print "Exception in keys generation", e
 
         try:
+            net_annual_income = float(fdata["net_income"]["annual_data"].get(str(curr_year), 0))
+            total_annual_assets = float(fdata["total_assets"]["annual_data"].get(str(curr_year), 0))
+            tse_annual = float(fdata["tse"]["annual_data"].get(str(curr_year), 0))
             net_income = float(fdata["net_income"]["quarter_data"].get(curr_quarter_key, 0))
             net_revenue = float(fdata["net_revenue"]["quarter_data"].get(curr_quarter_key, 0))
             total_revenue = float(fdata["total_revenue"]["quarter_data"].get(curr_quarter_key, 0))
@@ -190,7 +226,7 @@ class FinancialAnalysisSender(object):
             """ROA = Net Income / Total Assets"""
             if net_income and total_assets:
                 formulas_dct["ROA"] = net_income / total_assets
-            
+
             """ROE = Net Income / TSE"""
             if net_income and tse:
                 formulas_dct["ROE"] = net_income / tse
@@ -201,74 +237,69 @@ class FinancialAnalysisSender(object):
         # print json.dumps(formulas_dct, indent = 4)
         return formulas_dct
 
-    def map_kable_data(self, kable_data, fdata, call_type):
-        print "inside map_kable_data"
-        # fdata = self.mapping_dct
-        # with open("./research/financial_analysis/kable.json", "r") as f:
-        #     kable_data = json.load(f)
-        # kable_data = data_dict.get(call_type, {})
-        kable_map = {
-            "quarterly" : ["FinanceDISL", "FinanceSISL"],
-            "yearly" : ["FinanceDSL", "FinanceARL"]
-        }
+    def map_finance_data(self, finance_data, fdata, call_type):
+        print "inside map_finance_data"
 
         try:
             for param, param_attr in fdata.items():
                 for tm, tm_map in { "yearly": "annual_data", "quarterly": "quarter_data"}.items():
-                    for kable_k in kable_map[tm]:
-                        if param_attr["kable"] in kable_data.get(kable_k, {}):
-                            tmp_dct = {}
-                            param_val = deepcopy(kable_data[kable_k][param_attr["kable"]])
+                    if finance_data and finance_data.get('source_name', "") == "kable":
+                        if param_attr["kable"] in finance_data.get(tm, {}):
+                            param_val = deepcopy(finance_data[tm][param_attr["kable"]])
+                            qtmp_dct = {}
                             try:
                                 for time_period, time_period_val in param_val.items():
-                                    key = time_period
+                                    splitted_time = time_period.split("-")
+                                    # if len(splitted_time) == 3:
                                     if tm == "quarterly":
-                                        time_period = re.sub(r"(\s+)?\(3 months\)(\s+)?", "", time_period.lower(), re.IGNORECASE).split("-")
-                                        if len(time_period) == 2:
-                                            key = "Q"+str(((datetime.datetime.strptime(time_period[0], '%b').month)-1)//3+1) + "_"+str(time_period[1])
-                                    tmp_dct[key] = time_period_val.replace(",", "")
-                            except Exception as e1:
-                                print "Exception in kable mapping process", e1
-                            fdata[param][tm_map] = tmp_dct
-        except Exception as e2:
-            print "Exception in kable data map", e2
-
-        # print json.dumps(fdata, indent = 4)
-        return fdata
-
-    def map_yahoo_data(self, yahoo_data, fdata, call_type):
-        print "inside map_yahoo_data"
-        # fdata = self.mapping_dct
-        # with open("./research/financial_analysis/yahoo.json", "r") as f:
-        #     yahoo_data = json.load(f)
-        # yahoo_data = data_dict.get(call_type, {})
-        try:
-            for param, param_attr in fdata.items():
-                for tm, tm_map in { "yearly": "annual_data", "quarterly": "quarter_data"}.items():
-
-                    if param_attr["yahoo"] in yahoo_data.get(tm, {}):
-                        param_val = deepcopy(yahoo_data[tm][param_attr["yahoo"]])
-                        qtmp_dct = {}
-                        try:
-                            for time_period, time_period_val in param_val.items():
-                                splitted_time = time_period.split("/")
-                                if len(splitted_time) == 3:
-                                    if tm == "quarterly":
-                                        key = "Q" + str((int(splitted_time[1])-1)//3+1) + "_" + str(splitted_time[2])
+                                        year = re.search(r"(\d{4})\s?(.*)", splitted_time[1]).groups()[0]
+                                        key = str(self.quarters[splitted_time[0]]) + "_" + str(year)
                                     elif tm == "yearly":
-                                        key = splitted_time[2]
+                                        key = splitted_time[0]
                                     qtmp_dct[key] = time_period_val.replace(",", "")
+                                fdata[param][tm_map] = qtmp_dct
+                            except Exception as e1:
+                                print "Exception in mapping kable process", e1
 
-                            fdata[param][tm_map] = qtmp_dct
-                        except Exception as e1:
-                            print "Exception in mapping yahoo nasdaq process", e1
+                    elif finance_data and finance_data.get('source_name', "") == "yahoo":
+                        if param_attr["yahoo"] in finance_data.get(tm, {}):
+                            param_val = deepcopy(finance_data[tm][param_attr["yahoo"]])
+                            qtmp_dct = {}
+                            try:
+                                for time_period, time_period_val in param_val.items():
+                                    splitted_time = time_period.split("-")
+                                    if len(splitted_time) == 3:
+                                        if tm == "quarterly":
+                                            key = "Q" + str((int(splitted_time[1])-1)//3+1) + "_" + str(splitted_time[0])
+                                        elif tm == "yearly":
+                                            key = splitted_time[0]
+                                        qtmp_dct[key] = time_period_val.replace(",", "")
+                                fdata[param][tm_map] = qtmp_dct
+                            except Exception as e1:
+                                print "Exception in mapping yahoo process", e1
+
+                    elif finance_data and finance_data.get('source_name', "") == "craft":
+                        if param_attr["craft"] in finance_data.get(tm, {}):
+                            param_val = deepcopy(finance_data[tm][param_attr["craft"]])
+                            qtmp_dct = {}
+                            try:
+                                for time_period, time_period_val in param_val.items():
+                                    splitted_time = time_period.split(",")
+                                    # if len(splitted_time) == 3:
+                                    if tm == "quarterly":
+                                        key = str(splitted_time[0].strip()) + "_" + str(splitted_time[1].strip())
+                                    elif tm == "yearly":
+                                        key = splitted_time[1].strip()
+                                    qtmp_dct[key] = time_period_val.replace(",", "")
+                                fdata[param][tm_map] = qtmp_dct
+                            except Exception as e1:
+                                print "Exception in mapping craft nasdaq process", e1
+
         except Exception as e2:
             print "Exception in yahoo data map", e2
-        # print json.dumps(fdata, indent = 4)
         return fdata
 
     def gather_quarter(self, data):
-        print "inside gather_quarter"
         gather_dct = {}
         all_quarter_period = []
 
@@ -291,31 +322,18 @@ class FinancialAnalysisSender(object):
 
     def main(self, data_dict, fresh_ikey):
         print "inside main", "\n\n\n"
-        print data_dict
+        formulas_dct = {}
 
-        # funmap_dct = {
-        #     "kable_finance_data": self.map_kable_data,
-        #     "yahoo_finance_data": self.map_yahoo_data,
-        #     "nasdaq_finance_data": self.map_yahoo_data,
-        #     "finance_ar_finance_data": self.map_yahoo_data,
-        # }
-        funmap_dct = {
-            "kable_finance_data": self.map_kable_data,
-            "yahoo_finance_data": self.map_yahoo_data,
-        }
-        print "inside main function"
-        if fresh_ikey in funmap_dct:
-            formulas_dct = {}
-            fdata = funmap_dct[fresh_ikey](data_dict, deepcopy(self.mapping_dct),fresh_ikey )
-            all_quarter_period = self.gather_quarter(fdata)
+        fdata = self.map_finance_data(data_dict, deepcopy(self.mapping_dct),fresh_ikey )
+        all_quarter_period = self.gather_quarter(fdata)
 
-            for q, y in all_quarter_period:
-                formulas_dct["Q"+str(q)+"_"+str(y)] = self.financial_anlaysis_sender(q, y, fdata)
-            for key in formulas_dct.keys():
-                for kv,vv in formulas_dct[key].items():
-                    formulas_dct[key][kv] = round(vv, 3)
-            data_dict["formula_dct"] = formulas_dct
-        print json.dumps(data_dict, indent = 4)
+        for q, y in all_quarter_period:
+            formulas_dct["Q"+str(q)+"_"+str(y)] = self.financial_anlaysis_sender(q, y, fdata)
+        for key in formulas_dct.keys():
+            for kv,vv in formulas_dct[key].items():
+                formulas_dct[key][kv] = round(vv, 3)
+        data_dict["formula_dct"] = formulas_dct
+
         return data_dict
 
     def add_feedback_parameters(self, data_dict, fresh_ikey):
@@ -331,7 +349,7 @@ class FinancialAnalysisSender(object):
         return data_dict
 
     def getFinalData(self, fin_json,threshold):
-        
+
         print "inside get_replica"
         priority = ["kable", "yahoo"]
         final_json , replica_json,temp_dict,count_dict = {}, {},{}, {}
@@ -351,7 +369,7 @@ class FinancialAnalysisSender(object):
                 key_to_send = getPrioritizer(temp_dict,priority,'finance_data')
                 if key_to_send:
                     final_json, replica_json  = makeResultJsons(key_to_send, fin_json[key_to_send], count_dict[key_to_send],'finance_data',"formula_dct")
-                            
+
         except Exception as e:
             print "Error", e
         return fin_json, final_json, replica_json
@@ -366,21 +384,26 @@ class FinancialAnalysisSender(object):
 
     def jsonToList(self, data_to_send):
         print "inside jsonToList"
-        final_list, key_list = [], []
-        data = data_to_send.get("formula_dct",{})
-        if data:
-            for key, val in data.items():
-                val_list = []
-                if key.startswith('Q'):
-                    if "Quarter" not in key_list:key_list.append('Quarter')
-                    val_list.append(key)
-                for kv, vv in val.items():
-                    if kv not in key_list:key_list.append(kv)
-                    val_list.append(vv)
-                final_list.append(val_list)
-            if key_list and final_list:final_list.insert(0,key_list)
-        data_to_send["financial_analysis_table"] = final_list
-        return data_to_send
+        try:
+            if "formula_dct" in data_to_send:
+                financial_results_table = data_to_send["formula_dct"]
+                final_list, key_list = [], []
+                for key, val in data_to_send["formula_dct"].items():
+                    val_list = []
+                    if key.startswith('Q'):
+                        if "Quarter" not in key_list:key_list.append('Quarter')
+                        val_list.append(key)
+                    for kv, vv in val.items():
+                        if kv not in key_list:key_list.append(kv)
+                        val_list.append(vv)
+                    final_list.append(val_list)
+                if key_list and final_list:final_list.insert(0,key_list)
+                data_to_send["financial_analysis_table"] = final_list
+                print final_list
+            return data_to_send
+        except Exception as e:
+            print "Key Not found", e
+
 
     def main_function(self, gjob, gdata):
         try:
@@ -400,7 +423,7 @@ class FinancialAnalysisSender(object):
             if feedback_flag: ppt_found_flag = False
             update_flag = False
             data_to_send = {}
-            
+
             fresh_data_keys = list(set(deepcopy(data_dict[unique_id]["fresh_data_keys"])))
             data_dict = cleanData(data_dict, unique_id)
             crawled_timestamp_dict = {}
@@ -409,9 +432,9 @@ class FinancialAnalysisSender(object):
             if company_dict:
                 company_name = company_dict[0]["company_name"]
                 company_id = company_dict[0]["id"]
-            
+
             print "fresh_data_keys", fresh_data_keys
-            try:               
+            try:
                 if not data_dict["platform_redis_data"]:
                     crawled_timestamp_dict, fin_json = getCrawledTimestamp(fin_json, crawled_timestamp_dict)
                     if fresh_data_keys:
@@ -432,8 +455,8 @@ class FinancialAnalysisSender(object):
                     #         data_to_calculate = fresh_ival
                     #         fin_json = self.data_op(data_to_calculate, fin_json, fresh_ikey)
                     #
-                           
-                    fin_json, final_json, replica_json = self.getFinalData(fin_json,self.threshold)                   
+
+                    fin_json, final_json, replica_json = self.getFinalData(fin_json,self.threshold)
                     if fresh_data_keys:
                         for nk, nv in fin_json.items():
                             if nk in fresh_data_keys:
@@ -453,29 +476,11 @@ class FinancialAnalysisSender(object):
             except Exception as e:
                 print "Exception in recent sender", e
                 self.telegramAlert(e)
-                
+
             if any(data_changed): update_flag = True
             if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
                 data_changed = [ True ]
 
-            if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
-                ## TODO call to ppt
-                pass
-
-                # data_for_ppt = {
-                #     "data" : recent_dev_ppt,
-                #     "company_data": company_dict,
-                #     "ppt_name" : data_dict["timestamp"],
-                #     "tab_label" : "recent_development",
-                #     "channel" : data_dict["channel"],
-                #     "socket_id" : data_dict["socket_id"],
-                #     "req_obj_kable" : data_dict["req_obj_kable"],
-                #     "req_obj_iv" : data_dict["req_obj_iv"],
-                #     "req_obj_discover" : data_dict["req_obj_discover"],
-                #     "feedback_flag": feedback_flag,
-                #     "update_flag": update_flag
-                #     }
-                # self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
                         "query": data_dict["query"],
@@ -486,7 +491,7 @@ class FinancialAnalysisSender(object):
                         "tab_name": "research_tab",
                         "company_dict": company_dict,
                         "channel": channel}
-            
+
             if any(len(val)>0  for k, val in final_json.iteritems()) and any(data_changed):
                 if channel in ["SFB","sfb_online"]:
                     # return json.dumps(recent_development)

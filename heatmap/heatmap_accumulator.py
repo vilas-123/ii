@@ -3,6 +3,7 @@ import traceback
 import redis
 import gearman
 from copy import deepcopy
+import time
 
 class Accumulator(object):
     def __init__(self):
@@ -18,6 +19,7 @@ class Accumulator(object):
         self.functionality_name = "tata_heatmap_accumulator"
 
     def main(self,g_j,g_d):
+        start_time = time.time()
         instant = json.loads(g_d.data)
         unique_id = instant["unique_id"]
         crawler_data =  instant["data"]

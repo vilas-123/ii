@@ -15,14 +15,13 @@ class GetBloomberg(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-            
         self.proxy_dict = GetProxyClass().getProxy()
         self.bloomberg_people_info = Bloomberg()
         self.mongo_obj = MongoGetStore()
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["people_bloomberg"]),self.keyPeopleExecutives)
-    
+
     def replaceIdByPersonId(self, flatten_data):
         try:
             for emp in flatten_data:
@@ -31,27 +30,27 @@ class GetBloomberg(object):
         except Exception:
             print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
         return flatten_data
-    
+
     def formatData(self, blommberg_res, company_name):
         output = []
         counter = 0
         for each in blommberg_res:
             counter += 1
             temp = {
-                "city": "", 
-                "reportsToId": None, 
-                "title": each["title"], 
-                "country": "", 
-                "id": 0, 
-                "twitterHandle": "", 
-                "email": "", 
-                "linkedInUrl": "", 
-                "contact": "", 
-                "image_url": "images/icon-person1.png", 
-                "country_code": "", 
-                "address": "", 
-                "department": "People", 
-                "fullName": each["name"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter), 
+                "city": "",
+                "reportsToId": None,
+                "title": each["title"],
+                "country": "",
+                "id": 0,
+                "twitterHandle": "",
+                "email": "",
+                "linkedInUrl": "",
+                "contact": "",
+                "image_url": "images/icon-person1.png",
+                "country_code": "",
+                "address": "",
+                "department": "People",
+                "fullName": each["name"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter),
                 "cxo" : False,
                 "children": [],
                 "no_of_children" : 0,
@@ -62,33 +61,33 @@ class GetBloomberg(object):
             # cxo_list = ["ceo","cfo", "cto", "coo", "cro", "cio", "cmo", "chief", "chairman"]
             # if any(i in item["title"].lower() for i in cxo_list) :
             item["cxo"] = True
-                    
+
         if output:
             output = self.replaceIdByPersonId(output)
             root_dict = {
-                            "city": "", 
-                            "reportsToId": None, 
-                            "title": "", 
-                            "country": "", 
+                            "city": "",
+                            "reportsToId": None,
+                            "title": "",
+                            "country": "",
                             # "id": 1,
-                            "twitterHandle": "", 
-                            "email": "", 
-                            "linkedInUrl": "", 
-                            "contact": "", 
-                            "image_url": "images/company1.jpg", 
-                            "country_code": "", 
-                            "address": "", 
-                            "department": "", 
-                            "fullName": company_name, 
+                            "twitterHandle": "",
+                            "email": "",
+                            "linkedInUrl": "",
+                            "contact": "",
+                            "image_url": "images/company1.jpg",
+                            "country_code": "",
+                            "address": "",
+                            "department": "",
+                            "fullName": company_name,
                             "root": True,
                             "source": self.source_name,
                             "cxo" : False,
-                            "children": [], 
+                            "children": [],
                             "geography": ""
                         }
             output.insert(0, root_dict)
         return output
-    
+
     # def keyPeopleExecutives(self,ticker, country_code, company_name):
     def keyPeopleExecutives(self, gearman_job, job):
         print "call received in key people executives"
@@ -109,13 +108,13 @@ class GetBloomberg(object):
                 "company_id": company_dict[0]["id"],
                 "source_name" : self.source_name,
                 "company_name" : company_name,
-                "source_link" : [ 
+                "source_link" : [
                     bloomberg_link
                 ],
                 "company_data" : [],
                 "crawled_timestamp" : int(datetime.datetime.utcnow().strftime("%s")),
                 "worker_data" : gearman_data.get("worker_data", {})
-                
+
             }
             db_data = []
             if "db_data" in gearman_data and self.source_name in gearman_data["db_data"]:
@@ -158,7 +157,7 @@ class GetBloomberg(object):
                                 people_dict['title'] = value['title']
                             if 'slug' in value and value['slug']:
                                 person_link = value['slug']
-                                people_dict["link"] = person_link 
+                                people_dict["link"] = person_link
                             if person_link:
                                 key_people_executives.append(people_dict)
                         company_data = self.formatData(key_people_executives, company_name)
@@ -209,8 +208,8 @@ class GetBloomberg(object):
         print "call sent to people_accumulator ...\n"
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})
-    
-    
+
+
 if __name__ == '__main__':
     obj = GetBloomberg()
     print "waiting for call..."

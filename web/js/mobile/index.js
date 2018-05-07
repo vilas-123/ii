@@ -26,7 +26,9 @@ var scroll_flag = false;
 var offset = 0;
 var productionServer = 1;
 var filterYearChange = false;
-// var timeCounter;
+var timeCounter;
+var currentTime;
+var flashMsgDisplayed = false;
 
 $.ajax({
     type: 'GET',
@@ -49,7 +51,6 @@ $.ajax({
       var typingHtml = '<div class="typing" style="float:left; clear:both; padding-right:20px;"><div class="typingBot typingInsights"><!--<img src="images/bot/icon1.png">--></div><div class="bubbles"><div class="bubble bubble1"></div><div class="bubble bubble2"></div><div class="bubble bubble3"></div><div class="bubble bubble4"></div></div><!--<img src="images/bot/typing.gif">--></div>';
     }
 
-// console.log("timeCounter", timeCounter);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 // serverUrl = "wss://asmiuat.com"
 // serverUrl = "http://35.230.19.148:8054";
@@ -989,10 +990,44 @@ function getCurrentTimeInMilliseconds(){
    return timestamp;
 }
 
+var items = Array("<h1>Did you know</h1><p>You can select different pages across PowerPoint presentations and download them as one file.</p>", "<h1>Did you know</h1><p>You can use @sharepoint followed by your query to view the knowledge base of insights. Eg. @sharepoint Oracle.</p>", "<h1>Did you know</h1><p>You can use @product followed by the product name to get information regarding that product. Eg. @product Cisco Spark</p>");
+
+function showingFlashMsgs(){
+  setInterval(function(){
+    // console.log("timeCounter: ", timeCounter , "flashMsgDisplayed: ", flashMsgDisplayed, "________________________");
+
+    var currentTime = getCurrentTimeInMilliseconds();
+    if(currentTime - timeCounter > 60000 && flashMsgDisplayed == false){
+      $('.flashMsges').show();
+      flashMsgDisplayed = true;
+      var item = items[Math.floor(Math.random()*items.length)];
+      $('.flash_content').html(item);
+
+      setTimeout(function(){
+        // console.log("setTimeOut called..............................");
+        $('.flashMsges').hide();
+        flashMsgDisplayed = false;
+        timeCounter = getCurrentTimeInMilliseconds();
+      }, 30000);
+
+    }
+
+  }, 1);
+
+}
+
 var count_f = 0;
 $(document).ready(function () {
-  // timeCounter = getCurrentTimeInMilliseconds();
-  // console.log('timeCounter', timeCounter);
+
+  timeCounter = getCurrentTimeInMilliseconds();
+  $(document).on('click', '.close_flashMsg',function(){
+    $('.flashMsges').hide();
+    flashMsgDisplayed = false;
+    timeCounter = getCurrentTimeInMilliseconds();
+  });
+
+  
+showingFlashMsgs();
 
 $(window).on('click', function(){
            $('#pdfContainer').hide();
@@ -1316,8 +1351,13 @@ $(window).on('click', function(){
   messenger.onRecieve = buildRecieved;
 
   function receiveMessage(received_obj) {
-    // timeCounter = getCurrentTimeInMilliseconds();
-    // console.log("currentTime: ", timeCounter);
+    
+    //Here flah messages hide on msg receive or send
+    $('.flashMsges').hide();
+    flashMsgDisplayed = false;
+    timeCounter = getCurrentTimeInMilliseconds();
+
+    console.log("timeCounter: ", timeCounter);
 
     if (checkObject(received_obj)) {
       if (received_obj.notification_data) {

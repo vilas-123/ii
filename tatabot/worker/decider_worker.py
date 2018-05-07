@@ -106,6 +106,7 @@ class Decider():
 
         if response_text == "Please go through help section.":
             response_text = random.choice(["Always here to help you buddy. Go through the help section to get a better idea about what all I can do for you.","Here's what I can help you with."])
+            data_to_send["response_text"] = response_text
             data_to_send.update({"help_flag":True})
 
         if self.deciderToEmit(data_to_send,data_dict,redis_data) in ["sfb_online"]:

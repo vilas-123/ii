@@ -257,7 +257,7 @@ class TataChatProcessor(object):
             redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query, resolved_comp_dict)
             tmp_query_list = redis_data["classifier_user_query"].split()
             if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
-                response["response_text"] = "Please specify, what do you want to know about this company?"
+                response["response_text"] = random.choice(["Please specify, what do you want to know about this company?","What would you like to know about " + company_name + "?", "What information regarding " + company_name + " are you looking for?"])
 
             if not response["response_text"] and not redis_data['company_dict'] and re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', user_query, flags=re.I):
                 addition_needs = {"channel":channel,"sfdc_authentication":redis_data["sfdc_authentication"]}
@@ -608,7 +608,7 @@ class TataChatProcessor(object):
             buttons += '''<input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' selection-type= 'classifier'  comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' /> '''
 
             # buttons += '''<br><input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' comp-name= ' ''' +str(show_btn_name) + ''' ' type="button" value = ' ''' +show_btn_name+ ''' ' /><br>'''
-        response_text = "Can you please specify the section you are looking for?<br>" + buttons
+        response_text = random.choice(["Can you please specify the section you are looking for?","Hey, I got confused. Do you mind specifying the section you are looking for.","That was very confusing for me. Could you please specify the section you are looking for."]) + "<br>" + buttons
         return response_text
 
     def validateCompanyOptions(self, company_list, company):
@@ -884,7 +884,7 @@ class TataChatProcessor(object):
                 data_json = {
                     "contacts": valid_profiles
                 }
-                header = "These are some contacts of <b>"+str(company_name).title()+"</b>: "
+                header = random.choice(["These are some contacts of <b>"+str(company_name).title()+"</b>: ","Here are contacts of people from <b>"+str(company_name).title()+"</b>: ","I got you a list having contact details of people from <b>"+str(company_name).title()+"</b>: "])
                 contacts_resp = ""
                 excel_resp = ""
                 for person in valid_profiles[:3]:

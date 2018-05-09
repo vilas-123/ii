@@ -1017,7 +1017,7 @@ class GetFeature(object):
                     person_info_job = self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
                     person_info_res = json.loads(person_info_job.result)
                     if person_info_res.get("start_crawling", False):
-                        response_text = "Search ongoing for " + person_name.title() + " of " + company_name.title() + ". <br>Please wait for sometime."
+                        response_text = random.choice(["Search ongoing for {} of {}. <br>Please wait for sometime.","Sit back and relax while I search for {} of {}."]).format(person_name.title(),company_name.title())
                     elif person_info_res.get("update_profile",False):
                         response_text = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
                     else:

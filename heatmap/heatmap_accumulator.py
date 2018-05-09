@@ -16,8 +16,7 @@ class Accumulator(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_heatmap_accumulator", self.main)
-        self.all_calls_data={}
-        self.key_people_flag, self.geographic_flag, self.overview_flag, self.ict_flag = False, False, False, False
+        self.functionality_name = "tata_heatmap_accumulator"
 
     def main(self,g_j,g_d):
         start_time = time.time()
@@ -29,62 +28,59 @@ class Accumulator(object):
         instant["endmost"] = False
         comp_name = instant["company_data"][0]["company_name"]
         dependent_sources = instant.get("dependent_sources",[])
+        redis_key = self.functionality_name + "_" + unique_id
         print "-----CALL RECEIVED FOR -------",unique_id," :: ",crawler_name
-        self.all_calls_data.setdefault(unique_id, self.getRedisData(unique_id))["data"].update({crawler_name:crawler_data})
-        instant[unique_id] = self.all_calls_data[unique_id]
+        redis_data = self.getRedisData(redis_key)
+        redis_data["data"].update({crawler_name:crawler_data})
+        instant[unique_id] = deepcopy(redis_data)
 
         if crawler_name == 'heatmap_excel':
-            self.all_calls_data[unique_id]['outer_main_keys'] = deepcopy(instant)
+            redis_data['outer_main_keys'] = deepcopy(instant)
 
         if channel in ["SFB","sfb_online"]:
             self.bot_sources.extend(dependent_sources)
-            print "\tRemaining: ", list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))
-            if len(list(set(self.bot_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
+            print "\tRemaining: ", list(set(self.bot_sources) - set(redis_data["data"].keys()))
+            if len(list(set(self.bot_sources) - set(redis_data["data"].keys()))) == 0:
                 print "\n\n---------- ALL --------",unique_id
-                data_to_send = self.getSenderData(unique_id,instant)
+                data_to_send = self.getSenderData(unique_id,instant, redis_data)
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(data_to_send), background=True)
-                del self.all_calls_data[unique_id]
-                # self.key_people_flag, self.geographic_flag, self.overview_flag, self.ict_flag = False, False, False, False
+                print "Deleting redis_data...", redis_key
+                self.redis_obj.delete(redis_key)
                 self.bot_sources = ["heatmap_excel", "heatmap_sfdc"]
+            else:
+                self.setRedisData(redis_data,redis_key)
 
         elif channel not in ["SFB","sfb_online"]:
-            if len(list(set(self.total_sources)-set(self.all_calls_data[unique_id]["data"].keys()))) == 0:
+            if len(list(set(self.total_sources)-set(redis_data["data"].keys()))) == 0:
                 print "\n\n---------- ALL --------",unique_id
                 instant["endmost"] = True
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background=True)
-                del self.all_calls_data[unique_id]
-                print "ALL sent within :: ", start_time - time.time(), "for :: ", unique_id
+                print "Deleting redis_data...", redis_key
+                self.redis_obj.delete(redis_key)
             elif not instant["endmost"]:
                 self.gm_client.submit_job("tata_heatmap_sender", json.dumps(instant), background= True)
                 print ":::call sent--------------->>>"
-
-        self.setRedisData(self.all_calls_data.get(unique_id,{"data":{}}),unique_id)
+                self.setRedisData(redis_data,redis_key)
         return ""
 
     def getRedisData(self, key_in_redis):
         redis_data = {"data":{}}
         try:
-            if self.redis_obj.exists("tata_heatmap_accumulator"):
-                redis_data_temp = json.loads(self.redis_obj.get("tata_heatmap_accumulator"))
-                redis_data =  redis_data_temp[key_in_redis] if key_in_redis in redis_data_temp else redis_data
-                del redis_data_temp
+            if self.redis_obj.exists(key_in_redis):
+                redis_data = json.loads(self.redis_obj.get(key_in_redis))
         except Exception:
             print "Exception in getRedisData",traceback.format_exc()
         return redis_data
 
     def setRedisData(self,redis_data,key_in_redis):
+        if "data" not in redis_data: redis_data = {"data":{}}
         try:
-            redis_data_temp = {}
-            if self.redis_obj.exists("tata_heatmap_accumulator"):
-                redis_data_temp = json.loads(self.redis_obj.get("tata_heatmap_accumulator"))
-            redis_data_temp[key_in_redis] = redis_data
-            self.redis_obj.setex("tata_heatmap_accumulator", self.ttl, json.dumps(redis_data_temp))
-            del redis_data_temp
+            self.redis_obj.setex(key_in_redis, self.ttl, json.dumps(redis_data))
         except Exception:
             print "Exception in setRedisData",traceback.format_exc()
 
-    def getSenderData(self,unique_id,current_data):
-        data_to_send = deepcopy(self.all_calls_data[unique_id]['outer_main_keys'])
+    def getSenderData(self,unique_id,current_data, redis_data):
+        data_to_send = deepcopy(redis_data['outer_main_keys'])
         data_to_send[unique_id] = deepcopy(current_data[unique_id])
         data_to_send["endmost"] = True
         delete_keys = ['req_obj_iv','req_obj_kable','req_obj_discover','req_obj_agent3','dependent_sources','data']

@@ -155,7 +155,7 @@ class TataChatClass(object):
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
                 if user_query in redis_data["proactive_questions"]:
-                    person_proactive_questions = map(lambda q_num: self.proactive_obj.domain_quest["questions"][q_num]["key"].format(person_name), self.proactive_obj.domain_quest["all_questions"]["person_profile"])
+                    person_proactive_questions = map(lambda q_num: self.proactive_obj.domain_quest["questions"][q_num]["key"].format(person_name.title()), self.proactive_obj.domain_quest["all_questions"]["person_profile"])
                     if user_query in person_proactive_questions and user_query not in redis_data["proactive_selected_person"]:
                         redis_data["proactive_selected_person"].append(user_query)
                     elif user_query not in redis_data["proactive_selected"]:

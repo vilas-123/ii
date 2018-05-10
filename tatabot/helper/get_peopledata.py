@@ -168,7 +168,7 @@ class getPersonFeatures():
 		if any(map(lambda x: x in twitter_analysis_keys,data_keys)): data_keys = list(set(data_keys) - set(twitter_analysis_keys)) + ["twitter_analysis"]
 		attributes["inner_keys"] = deepcopy(data_keys)
 		response_text = "<br>".join(alice_reply)
-		response_text = response_text.strip("<br>")
+		response_text = re.sub(r'^<br>|<br>$','',response_text)
 		if response_text and not response_text.startswith("Sorry") and not redis_data["show_not_this_company"]:
 			heading = "Showing you the information about "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
 			response_text = heading + "<br><br> " + response_text

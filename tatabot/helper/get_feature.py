@@ -253,7 +253,7 @@ class GetFeature(object):
                 resp = self.response_obj.swotNoDataResp(comp_data[0]["company_name"], no_data_keys) + "<br>But, This is what I found:<br><br>" + resp
             else:
                 resp = "<br>".join([resp,self.response_obj.swotNoDataResp(company_name, no_data_keys)])
-                resp = resp.strip("<br>")
+                resp = re.sub(r'^<br>|<br>$','',resp)
         if "swot" in catched_keywords: catched_keywords.extend(["strengths", "weaknesses", "opportunities", "threats"])
         return resp, attributes, catched_keywords
 
@@ -799,7 +799,7 @@ class GetFeature(object):
                         for news_dict in all_category_news[:2]:
                             news_info += "<br>".join(map(lambda x:"<b>"+x.title()+":</b> "+ news_dict[x],ordered_keys))
                             news_info += "<br><br>"
-                        response_text = response_text + topic_head + news_info.rstrip("<br>") + "<hr>"
+                        response_text = response_text + topic_head + re.sub(r'^<br>|<br>$','',news_info) + "<hr>"
         except Exception, e:
             print "Exception : : ", e
             print traceback.format_exc()
@@ -1360,7 +1360,7 @@ class GetFeature(object):
                     attributes["attributes_data"]["inner_keys"].append(key)
                     data_key.append(key)
                 # break
-        response = response.strip("<br>")
+        response = re.sub(r'^<br>|<br>$','',response)
         if not specific_query:
             catched_keywords.append("heatmap")
             if not response and filter(lambda x:x[0] not in ["key_people","news"] and x[1],data.items()):
@@ -1397,6 +1397,6 @@ class GetFeature(object):
         if no_data_keys and not proactive_flag and self.testing_no_data_flag:
             if not attributes["attributes_data"]["inner_keys"]: data = {}
             response = response + "<br>" + self.response_obj.heatmapNoDataResp(company_name, no_data_keys)
-            response = response.strip("<br>")
+            response = re.sub(r'^<br>|<br>$','',response)
         if "heatmap" in catched_keywords:catched_keywords.extend(mapping_data.keys())
         return response, attributes, catched_keywords, data

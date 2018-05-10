@@ -55,7 +55,7 @@ class Telecompaper(object):
             today = datetime.date.today()
             if company:
                 url = "https://www.telecompaper.com/search/index.aspx?search="+company
-                response_data = requests.get(url)
+                response_data = requests.get(url,proxies = self.proxy_dict,timeout = 5)
                 html_data = response_data.content
                 soup = BeautifulSoup(html_data, "lxml")
                 data = soup.find('div', attrs={"class": "index_group"})

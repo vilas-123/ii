@@ -49,7 +49,9 @@ class RectDevKableCrawler():
                 ind = news['Description'].find(',')
                 day = 1
                 month = news['Description'][:ind].split()[1].lower()
-                month = self.month_to_int[month]
+                if month in self.month_to_int:
+                    month = self.month_to_int[month]
+                else : continue
                 year = int(news['Year'])
                 news['date'] = datetime.date(year, month, day)
                 if from_date < news['date'] < to_date:

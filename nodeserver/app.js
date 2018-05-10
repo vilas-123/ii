@@ -2019,6 +2019,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
                   redis_obj.fetched_data.key_people_dict = {};
                   redis_obj.person_name = "";
                   redis_obj.proactive_selected = [];
+                  redis_obj.proactive_selected_person = [];
                   redis_obj.proactive_questions = {};
 
 				  //console.log("redis_obj.company_name", redis_obj.company_name)
@@ -2026,6 +2027,13 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
               if ( redis_obj.hasOwnProperty("person_name") && context_name == "person_name") {
                   redis_obj.fetched_data.person_profile = {};
                   redis_obj.person_name = "";
+                //   to delete person related proactive question
+                  Object.keys(redis_obj.proactive_questions).map(function(key){
+                      if (redis_obj.proactive_questions[key].attributes.json_type =="person_profile"){
+                          delete redis_obj.proactive_questions[key]
+                      }
+                  })
+                  redis_obj.proactive_selected_person = [];
               }
 
 			  //console.log("\n\n\n after:::::::", redis_obj)

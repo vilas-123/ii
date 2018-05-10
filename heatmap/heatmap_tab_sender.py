@@ -208,7 +208,7 @@ class HeatmapSender(object):
                         heatmap_json['hq_region'] = region.title()
                         break
                 else:
-                    heatmap_json['hq_region'] = country_found.title() if country_found# else hq.title()
+                    heatmap_json['hq_region'] = country_found.title() if country_found else ""# else hq.title()
 
         if not heatmap_json.get('industry',"") and overview_data:
             heatmap_json['industry'] = overview_data['overview']['industry_type']

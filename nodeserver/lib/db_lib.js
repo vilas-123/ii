@@ -11,7 +11,7 @@ module.exports = function(connection) {
       var getquery = function(sql, params, cbf, type){
         type = type || "";
         connection.query(sql, params, function(error, rows) {
-          // console.log("-----",sql,params);
+          // console.log("-----",this.sql);
           if (error) {
             // console.log('this.sql', this.sql); //command/query
             console.log("failed in db",error, this.sql);
@@ -1113,11 +1113,13 @@ console.log(sql);
         // added for execute queries in transaction rollback all if one fails
         inTransaction(connection, function(db, next) {
           var starttime = moment().utc().unix();
-          var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+          var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?)';
           var params = [
                 "newsLetterDb",
                 "name",
                 "time",
+                "timezone",
+                "frequency",
                 "createdOn",
                 "updatedOn",
                 params_data.name,

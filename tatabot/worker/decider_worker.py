@@ -5,11 +5,12 @@ import traceback
 import time
 import random
 import MySQLdb
-from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 import os
 from bs4 import BeautifulSoup
 from telegram_alarm.telegram_alarm import TelegramAlarm
+from copy import deepcopy
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Decider():
     def __init__(self):
@@ -411,6 +412,7 @@ class Decider():
         skype_prod_dict = {}
         skype_prod_count = 0
         main_channel = filter(lambda key: key in ["SFB","sfb_online"], redis_data.keys())
+        all_question_mapping = deepcopy(self.proactive_json['questions'])
         if main_channel: main_channel = main_channel[0]
 
         if main_channel and main_channel in redis_data and redis_data[main_channel] and "proactive_questions" in redis_data[main_channel] and redis_data[main_channel]["proactive_questions"]:
@@ -428,7 +430,7 @@ class Decider():
             for question, answer in proactive_data.items():
                 if answer:
                     mapping_text = ""
-                    for q_num, each_ques in self.proactive_json['questions'].items():
+                    for q_num, each_ques in all_question_mapping.items():
                         if q_num in self.proactive_json["all_questions"]["person_profile"]:
                             each_ques["key"] = each_ques["key"].format(person_name)
                             each_ques["key_var"] = map(lambda x:x.format(person_name), each_ques["key_var"])

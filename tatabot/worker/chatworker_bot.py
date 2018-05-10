@@ -355,8 +355,8 @@ class TataChatClass(object):
             if "name" in results[0] and results[0]["name"]:
                 found_from_keyppl = False
                 current_query_person = results[0]["name"]
+                redis_data = self.common_scripts.resetPersonContext(redis_data)
                 redis_data['person_name'] = results[0]["name"]
-                redis_data["fetched_data"]["person_profile"] = {}
                 # person_name = redis_data['person_name']
                 # redis_data["classification"] = False
                 if redis_data["fetched_data"]['key_people_dict'] and current_query_person:
@@ -364,13 +364,13 @@ class TataChatClass(object):
                     if match_name_list:
                         found_from_keyppl = True
                         company_name = redis_data["company_name"]
-                    else:
-                        redis_data = self.common_scripts.resetCompanyContext(redis_data)
-                        company_name = ""
-
-                elif person_name and redis_data["person_name"] and person_name != redis_data["person_name"] and company_name != redis_data["company_name"]:
-                    redis_data = self.common_scripts.resetCompanyContext(redis_data)
-                    company_name = ""
+                #     else:
+                #         redis_data = self.common_scripts.resetCompanyContext(redis_data)
+                #         company_name = ""
+                #
+                # elif person_name and redis_data["person_name"] and person_name != redis_data["person_name"] and company_name != redis_data["company_name"]:
+                #     redis_data = self.common_scripts.resetCompanyContext(redis_data)
+                #     company_name = ""
 
             res_comp_names = [i["company"].strip().lower() for i in results if "company" in i and i["company"]] if not found_from_keyppl else []
             res_comp_names = list(set(map(lambda x:self.cln_obj.synonymsMatch(x,True),res_comp_names)))

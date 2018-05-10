@@ -86,7 +86,7 @@ class Nojitter(object):
             print "\n get company related news based on company name : "
             if company:
                 url = "http://www.nojitter.com/sitesearch/sort?queryText="+company+"&siteId=167601003&sort=score+desc"
-                response_data = requests.get(url)
+                response_data = requests.get(url,proxies = self.proxy_dict,timeout = 5)
                 today = datetime.date.today()
                 if response_data.status_code == 200:
                     html_data = response_data.content

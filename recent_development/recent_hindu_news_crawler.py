@@ -60,7 +60,7 @@ class HinduNews(object):
         try:
             today = datetime.date.today()
             url = "http://www.firstpost.com/tag/"+company
-            response_data = requests.get(url)
+            response_data = requests.get(url,proxies = self.proxy_dict,timeout = 5)
             html_data = response_data.content
             soup = BeautifulSoup(html_data, "lxml")
             data = soup.find('ul', attrs={'class': "articles-list"})

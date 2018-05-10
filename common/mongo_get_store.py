@@ -178,7 +178,10 @@ class MongoGetStore(object):
     def storeFinanceData(self, data, collection_name):
         source_collection = self.source_db[str(collection_name)]
         try:
-            source_collection.insert_one(data)                               #need to do changes
+            if collection_name in ["tata_crawler_failed_status"]:
+                source_collection.insert_one(data)
+            else:
+                source_collection.update({"company_id" : data["company_id"], "source_name" : data["source_name"]}, data, upsert = True)
             print ":==>> data inserted in mongo!"
         except:
             print "\t\t Exception in storeFinanceData: ", traceback.format_exc()
@@ -640,3 +643,13 @@ class MongoGetStore(object):
                 'removed_news': self.removeActionNewsletter
         }
         query_dict[action](event_data)
+        
+        
+    def FinanceExcelUpdate(self,req):
+        try:
+            self.source_db['tata_heatmap_excel_collection'].update({
+                        "customer_names" : req["customer_names"]},
+                        {"$set":{"company_revenue":req["revenue_dict"]}},
+                        upsert = False)
+        except Exception:
+            print traceback.format_exc()

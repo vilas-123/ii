@@ -643,3 +643,13 @@ class MongoGetStore(object):
                 'removed_news': self.removeActionNewsletter
         }
         query_dict[action](event_data)
+        
+        
+    def FinanceExcelUpdate(self,req):
+        try:
+            self.source_db['tata_heatmap_excel_collection'].update({
+                        "customer_names" : req["customer_names"]},
+                        {"$set":{"company_revenue":req["revenue_dict"]}},
+                        upsert = False)
+        except Exception:
+            print traceback.format_exc()

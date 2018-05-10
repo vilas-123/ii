@@ -22,11 +22,10 @@ class GetEcoTimesData(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_economic_times"]),self.getOverview)
 
- 
+
     def getOverview(self, gjob, gdata):
         print "--------inside economics Times getOverview------"
         # toCheckCompList = ["tcs" , "wipro" , "Tata Motors" , "Phillips "]
-        # for comp in toCheckCompList:
         data_dict = json.loads(gdata.data)
         data_dict["data"] = {}
         data_dict["crawler_type"] = "overview"
@@ -53,8 +52,8 @@ class GetEcoTimesData(object):
             site_link = company_dict[0]["site_link"].get("economics_times", "")
             ticker =  company_dict[0].get("ticker","")
             ticker_list = filter(None, ticker.split(",")) #change
-            
-            
+
+
             if crawl_status:
                 print company_name
                 ecotimes_link = ""
@@ -73,7 +72,7 @@ class GetEcoTimesData(object):
                                 break
                     except Exception as error:
                         print error,traceback.format_exc()
-                        
+
                     overview_json = json.load(open("./overview/overview.json", "r"))
                     overview_json["overview"]["description"]  =  company_overview
                     if company_overview:
@@ -82,26 +81,20 @@ class GetEcoTimesData(object):
                         overview_json["overview"]["description"] = overview_json["overview"]["description"].replace('"', '&quot;')
                         overview_json["overview"]["summarized_description"] = self.summarize_obj.run(overview_json["overview"]["description"])
                 except Exception as error:
-                        print error,traceback.format_exc()     
+                        print error,traceback.format_exc()
                 data_dict["data"] = overview_json
             else:
                 data_dict["data"] = data_from_mongo
             print "Data sent"
             self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
             return json.dumps({})
- 
-            
 
-            
-            
-                           
+
+
+
+
+
 if __name__ == "__main__":
     ask_obj = GetEcoTimesData()
     print "waiting for call..."
-    ask_obj.gm_worker.work()                
-            
-
-
-
-
-
+    ask_obj.gm_worker.work()

@@ -18,6 +18,7 @@ from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
+
 class OverviewSender(object):
 
     def __init__(self ):
@@ -47,6 +48,7 @@ class OverviewSender(object):
         data_dict = json.loads(gdata.data)
         unique_id = data_dict["unique_id"]
         timestamp = data_dict["timestamp"]
+        skip_call = data_dict.get("skip_call", False)
         overview_dict = deepcopy(data_dict[unique_id])
         print "SOURCES : ",filter(lambda source : source in self.config["overview_sources"] ,overview_dict.keys())
         fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
@@ -205,7 +207,7 @@ class OverviewSender(object):
                 if "person_ppt_call" in data_dict:
                     bot_data_dict["person_ppt_call"] = True
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
-        if acmlr_endmost_call:
+        if acmlr_endmost_call and not skip_call:
             self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
             print 'data sent to heatmap'
         return json.dumps({})

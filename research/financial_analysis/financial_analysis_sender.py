@@ -67,11 +67,9 @@ class FinancialAnalysisSender(object):
 
                 "net_income": { "kable": "Net Income", "yahoo": "Net income", "craft": "Net Income", "quarter_data":{}, "annual_data":{} },
 
-                "net_revenue": { "kable": "", "yahoo": "", "craft": "", "quarter_data": {},
-                                                                            "annual_data":{} },
+                "net_revenue": { "kable": "", "yahoo": "", "craft": "", "quarter_data": {}, "annual_data":{} },
 
-                "total_revenue": { "kable": "Total Revenue", "yahoo": "Total revenue", "craft": "Revenue", "quarter_data":{
-                                                                                        }, "annual_data":{}  },
+                "total_revenue": { "kable": "Total Revenue", "yahoo": "Total revenue", "craft": "Revenue", "quarter_data":{}, "annual_data":{}  },
 
                 "cost_of_service_product": { "kable": "", "yahoo": "", "craft": "", "quarter_data":{}, "annual_data":{}  },
 

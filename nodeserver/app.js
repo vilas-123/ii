@@ -478,7 +478,7 @@ app.get('/device',function(req, res){
 
   var status_value = '';
   var url_param = '';
-  console.log("==========",req.query.fcmId);
+  console.log("==========",req.query);
   // req.session.did = req.params.id;
   if (req.query.companyId && req.query.tabName) {
       req.session.companyId = req.query.companyId;
@@ -489,13 +489,18 @@ app.get('/device',function(req, res){
      url_param = "?companyId="+encodeURIComponent(req.session.companyId)+"&tabName="+encodeURIComponent(req.session.tabName);
   }
 
-  if (req.query.mappingId && !req.query.fcmId) {
+  if (req.query.mappingId && !req.query.fcmId && !req.query.iOSFcmId) {
       // redisclient.set(req.query.mappingId, function(err, reply) {});
       status_value = "mapping@#@"+req.query.mappingId;
       req.session.deviceType = "mobile";
       req.session.status_value = status_value;
       res.redirect("/mobile"+url_param);
 
+  } else if (req.query.iOSFcmId) {
+      status_value = "mobileios@#@"+req.query.iOSFcmId;
+      req.session.deviceType = "mobile";
+      req.session.status_value = status_value;
+      res.redirect("/mobile"+url_param);
   } else if (req.query.fcmId) {
       status_value = "mobile@#@"+req.query.fcmId;
       req.session.deviceType = "mobile";
@@ -601,6 +606,8 @@ app.post('/auth/openid/return',
                             req.session.fcmId = uid[1];
                         } else if(data.uid && uid[0] == "web"){
                             req.session.deviceId = uid[1];
+                        } else if(data.uid && uid[0] == "mobileios"){
+                            req.session.iosfcmId = uid[1];
                         }
 
 
@@ -707,6 +714,8 @@ app.post('/auth/openid/return',
                             req.session.fcmId = uid[1];
                         } else if(data.uid && uid[0] == "web"){
                             req.session.deviceId = uid[1];
+                        } else if(data.uid && uid[0] == "mobileios"){
+                            req.session.iosfcmId = uid[1];
                         }
 
 
@@ -829,7 +838,9 @@ app.get('/bot', ensureAuthenticated, function(req,res){
 /*
 * added for bot page
 */
-app.get('/mobile', ensureAuthenticated , function(req,res){
+
+app.get('/mobile',ensureAuthenticated,  function(req,res){
+
       // TODO: add auth code here
       if(!config.production_server) {
 
@@ -869,9 +880,9 @@ app.post('/login', function(req, res) {
             // getStore.userDb.setSessionLog({user_id:user_id, session_id:req.session.id},function(err){});
             req.session.save(function(err) {
 		if(req.session.prev_path) {
-		   res.redirect(req.session.prev_path);	
+		   res.redirect(req.session.prev_path);
 		} else {
-		   res.redirect("/admin");	
+		   res.redirect("/admin");
 		}
             });
           } else {
@@ -905,15 +916,15 @@ app.get('/feedback', function(req, res) {
 
 // for feedback pagemitToAllSocketse
 app.get('/newsletter', function(req, res) {
-    
+
    if(req.session.admin_name){
 	req.session.prev_path = "";
 	res.render('newsletter', {username:req.session.admin_name,  host: serverIp, port: serverPort});
    } else {
-	req.session.prev_path = "/newsletter";	
+	req.session.prev_path = "/newsletter";
 	res.render("login", {message:""});
    }
-    
+
 });
 
 
@@ -1263,7 +1274,7 @@ socket.on("connected", function(data) {
     if(socket.request.session.admin_name)
     {
 	socket.join("user_id0");
-	common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});	
+	common.setOnlineUsers('admin',socket.request.session.user_id, socket.id, starttime, 0, redisclient, function(err,data){});
     }
     if(socket.request.session.type){
     console.log("connected------------------","user_id"+socket.request.session.user_id);
@@ -1540,7 +1551,7 @@ socket.on("connected", function(data) {
            });
 
       }
-     
+
   });
 
   //get get_feedback Event
@@ -1817,11 +1828,11 @@ socket.on("connected", function(data) {
           var dataToSend = '';
           if(socket.request.session.user_id && socket.request.session.user_id == 4 && data.query == "mahesh")
 	  {
-		var fcm = 'dT0oLtLYM4I:APA91bFSzPI6jF7C50PfXlzN4VOAsI_s43aeirRJf3Juh-RpaD2BTNBAFFCF3Vmsr1yln-RBTC_z9PxdScWA70Nl-HNwPyId7I5n96GfTKJixhSFaTLkfyFqK3t1Gyk3vUSM-sIwTWW3';
+		var fcm = 'e7fnjcftr-I:APA91bHbnvHQ0Kx_1xJ9m_Qzmcx_RPY-8UGt6Ah-mJ0J1kmUBmx4PTtm4PWHyHNnaq9sW1h-xceVOLpTVjp98MOaLJbSgBOq4H548BNYtj_mUhl1JL8LpcKkpkP7mLZ2mMYSn-6YuEzl';
 		var dt = { heading: 'Light Information Systems',
   notification: "Hi! I see that you have a meeting coming up at 09:30 PM (UTC) on 12-March with Light Information Systems. You can try searching for Light Information Systems to get more details.",
-data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1KrDzYK9VSK83e0jHB655TW9qA2y3f9IioP5cPOA2q9Sbk5eYAHAsbTNwL5WWr_1RjhMnCA-NXjhiqJP1EhhX3rRV3ceeBOcv1rBLZK0qeELFgq5gGfy_eXWOHoAi_RLgET&companyId=bGlnaHQgaW5mb3JtYXRpb24gc3lzdGVtcyBwcml2YXRlIGxpbWl0ZWRfXw%3D%3D&tabName=overview"}};
-		common.sendAndroidNotification(fcm, dt)
+data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bFHM1KrDzYK9VSK83e0jHB655TW9qA2y3f9IioP5cPOA2q9Sbk5eYAHAsbTNwL5WWr_1RjhMnCA-NXjhiqJP1EhhX3rRV3ceeBOcv1rBLZK0qeELFgq5gGfy_eXWOHoAi_RLgET&companyId=bGlnaHQgaW5mb3JtYXRpb24gc3lzdGVtcyBwcml2YXRlIGxpbWl0ZWRfXw%3D%3D&tabName=overview"}};
+		common.sendAndroidNotification(fcm, dt, false)
 		return;
 	  }
           var date = new Date();
@@ -1954,7 +1965,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                             if (!common.isEmpty(list)) {
                                 if (list.fcmId) {
                                     var notification = JSON.stringify({'msg' : data.response_text , 'redirectUrl' : ""});
-                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notification":notification })
+                                    common.sendAndroidNotification(list.fcmId, {"heading":"New message","notification":notification }, false)
                                 }
                                 if (list.deviceId) {
                                     var final_obj = {};
@@ -2008,6 +2019,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                   redis_obj.fetched_data.key_people_dict = {};
                   redis_obj.person_name = "";
                   redis_obj.proactive_selected = [];
+                  redis_obj.proactive_selected_person = [];
                   redis_obj.proactive_questions = {};
 
 				  //console.log("redis_obj.company_name", redis_obj.company_name)
@@ -2015,6 +2027,13 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
               if ( redis_obj.hasOwnProperty("person_name") && context_name == "person_name") {
                   redis_obj.fetched_data.person_profile = {};
                   redis_obj.person_name = "";
+                //   to delete person related proactive question
+                  Object.keys(redis_obj.proactive_questions).map(function(key){
+                      if (redis_obj.proactive_questions[key].attributes.json_type =="person_profile"){
+                          delete redis_obj.proactive_questions[key]
+                      }
+                  })
+                  redis_obj.proactive_selected_person = [];
               }
 
 			  //console.log("\n\n\n after:::::::", redis_obj)
@@ -2156,11 +2175,60 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
       var t_zone = data.t_zone;
       //limit offset for start page
       console.log("===============",data);
+      getStore.userDb.getActiveUserCount(type, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              final_data['active_users'] = 0;
+              if (data) {
+                getStore.userDb.getTotalUserCount(type, function(err,data1){
+                  if (data.cnt && data1.cnt) {
+                    final_data['active_users'] = (parseInt(data1.cnt)/parseInt(data.cnt)) * 100;
+                  }
+                  io.to(socket.id).emit("send_data_admin", final_data);
+                })
+
+              }
+
+          }
+
+      });
+      getStore.userDb.getUniqueUserCount(type, function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              final_data['unique_users'] = 0;
+              if (data && data.cnt) {
+                final_data['unique_users'] = data.cnt;
+
+              }
+              io.to(socket.id).emit("send_data_admin", final_data);
+          }
+
+      });
+
+      getStore.queryDb.getTotalFailedQuery(type,'Y', function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              final_data['failed_per'] = 0;
+              if (data) {
+                getStore.queryDb.getTotalFailedQuery(type,'N', function(err,data1){
+                  if (data.cnt && data1.cnt) {
+                    final_data['failed_per'] =  100 - ((parseInt(data.cnt) / parseInt(data1.cnt)) * 100) ;
+                  }
+                  io.to(socket.id).emit("send_data_admin", final_data);
+                });
+              }
+
+          }
+
+      });
       common.getTopUsers(type, getStore,6,0, function(err,data){
           if (err) {
               console.log("error",err);
           } else{
-              final_data['top_users'] = {}
+              final_data['top_users'] = {};
               if (!common.isEmpty(data)) {
                 final_data['top_users'] = data;
               }
@@ -2775,8 +2843,8 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
 
  });
  socket.on('get_newsletter', function(data){
-    var param = {name:data.name, limit:data.limit, offset:data.offset};
-    getStore.newsletterDb.getNewsletter(param, function(err, ndata){
+    var param = {name:data.name, limit:data.limit, offset:data.offset, timezone: data.timezone};
+    common.getnewsleterwithuser(param, getStore, function(err, ndata){
         if (err) {
             console.log("error in get newsletter", err);
         } else {
@@ -2786,13 +2854,8 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                 if (err) {
                     console.log("error in get newsletter", err);
                 } else {
-                  for (var i = 0; i < ndata.length; i++) {
-                      ndata[i].createdOn = moment.unix(ndata[i].createdOn).tz(data.timezone).format('DD-MM-YYYY hh:mm A');
-                      ndata[i].updatedOn = moment.unix(ndata[i].updatedOn).tz(data.timezone).format('DD-MM-YYYY hh:mm A');
-
-                  }
-                  var send_data = {data:ndata, count:count.count}
-                  io.to(socket.id).emit('newsletter_list', send_data);
+                    var send_data = {data:ndata, count:count.count}
+                    io.to(socket.id).emit('newsletter_list', send_data);
                }
             });
           } else {
@@ -2868,13 +2931,13 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
      for (var i = 0; i < data.user_list.length; i++) {
        user_list.push(data.user_list[i].emailid);
      }
-      var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list};
+      var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, timezone : data.timezone, frequency : data.frequency};
        getStore.newsletterDb.setNewsletter(param, function(err, ndata){
           if (err) {
               console.log("error in set Newsletter", err);
               io.to(socket.id).emit("status_msg", {"type": "insert", "status": false});
           } else {
-            var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":ndata, socket_id: socket.id};
+            var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":ndata,timezone: data.timezone, frequency: data.frequency, socket_id: socket.id};
             saveNews(data_to_send);
             io.to(socket.id).emit("status_msg", {"type": "insert", "status": true});
           }
@@ -2950,13 +3013,13 @@ data: {"redirectionUrl":"https://asmiuat.com/device?fcmId=cojf2h0L3hs:APA91bFHM1
                  for (var i = 0; i < data.user_list.length; i++) {
                    user_list.push(data.user_list[i].emailid);
                  }
-                  var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, id:data.id};
+                  var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, id:data.id, timezone : data.timezone, frequency: data.frequency};
                    getStore.newsletterDb.updateNewsletter(param, function(err, udata){
                       if (err) {
                           console.log("error in set Newsletter", err);
                           io.to(socket.id).emit("status_msg", {"type": "update", "status": false});
                       } else {
-                        var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":data.id, socket_id: socket.id};
+                        var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list, timezone : data.timezone, frequency: data.frequency ,"channel" : ["analyst_newsletter"], "newsletter_id":data.id, socket_id: socket.id};
                         saveNews(data_to_send);
                         io.to(socket.id).emit("status_msg", {"type": "update", "status": true});
                       }

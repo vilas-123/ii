@@ -28,6 +28,7 @@ reload(sys)
 sys.setdefaultencoding('utf-8')
 
 
+
 class OverviewWikiCrawler(object):
 
     def __init__(self):
@@ -53,9 +54,9 @@ class OverviewWikiCrawler(object):
                             "number_of_employees" : "employees"
                         }
         self.proxy_dict = GetProxyClass().getProxy()
-        
+
     def overviewWikiCrawler(self, gjob, gdata):
-        
+
         data_dict = json.loads(gdata.data)
         company_dict = data_dict["company_data"]
         comp_url = ""
@@ -71,14 +72,14 @@ class OverviewWikiCrawler(object):
         company_dict = data_dict["company_data"]
         data_from_mongo = data_dict[unique_id].get("wikipedia", {})
         crawl_status = data_dict[unique_id].get("wikipedia_crawl_status", True)
-        
+
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
             comp_url = company_dict[0]["stripped_url"]
             search_term = company_dict[0]["search_term"]
-            
-            
+
+
         if crawl_status:
             try:
                 try:
@@ -89,13 +90,13 @@ class OverviewWikiCrawler(object):
                         final_link = self.getFinalLink(company_name, search_term, comp_url)
                         print "final_link:  ", final_link
                         data = self.get_info(final_link)
-                        
+
                 except Exception as e:
                     print e.message
-                
+
                 overview_json = json.load(open("./overview/overview.json", "r"))
                 overview_json = self.wikiMerger(data, overview_json, comp_url, company_name, final_link)
-                
+
                 if "description" in overview_json["overview"] and overview_json["overview"]["description"]:
                     overview_json["overview"]["description"] = overview_json["overview"]["description"].replace('"', '&quot;')
                     overview_json["overview"]["summarized_description"] = self.summarize_obj.run(overview_json["overview"]["description"])
@@ -104,13 +105,13 @@ class OverviewWikiCrawler(object):
                 print e
         else:
             data_dict["data"] = data_from_mongo
-            
+
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
 
         return json.dumps(overview_json)
         # return data, overview, final_link
 
-            
+
     def parse_data(self, data, is_key):
         try:
             data = data.encode('ascii', 'replace')
@@ -129,18 +130,18 @@ class OverviewWikiCrawler(object):
 
         result = {}
         try:
-            
+
             req_obj = self.wikiLogin()
             page = req_obj.get(site , proxies = self.proxy_dict)
             soup = BeautifulSoup(page.content, 'lxml')
 
             try:
                 caption_div = soup.find('caption', class_='fn org')
-                if caption_div:                    
+                if caption_div:
                     result["wiki_company_name"] = re.sub("\s+", " ",  str(caption_div.text.lower()))
                     print 'result["wiki_company_name"]: ', result["wiki_company_name"]
                 div = soup.find('div', class_='mw-parser-output')
-                
+
                 if div:
                     para = div.find_all('p')
                     if para:
@@ -152,7 +153,7 @@ class OverviewWikiCrawler(object):
 
             except Exception as e:
                 pass
-            
+
             table = soup.find('table', class_='infobox vcard')
             if table:
                 for tr in table.find_all('tr'):
@@ -182,15 +183,15 @@ class OverviewWikiCrawler(object):
             print "Error:addData", e
 
         return overview_dict
-    
+
     def getFinalLink(self, original_comp_name, query, comp_url):
-        
+
         wikiId = ""
         link = ""
         try:
             # print "comp_url: ", comp_url
             resultant = check_company_name(query)
-            
+
             if isinstance(resultant, list):
                 if len(resultant) > 0:
                     try:
@@ -201,7 +202,7 @@ class OverviewWikiCrawler(object):
                                     wikiId =   res["wikiId"]
                         if not wikiId:
                             wikiId = resultant[0]["wikiId"]
-                        # print "wikiId :: ", wikiId 
+                        # print "wikiId :: ", wikiId
                     except Exception as e:
                         print "Error in link : ", e, traceback.format_exc()
             if wikiId:
@@ -209,15 +210,15 @@ class OverviewWikiCrawler(object):
         except:
             print traceback.format_exc()
         return link
-    
+
     def wikiMerger(self, data, overview, comp_url, orginal_com_name, wiki_link):
         website_flag = False
         if "website" in data:
             data["website"] = data["website"].replace("www.", "").replace("http://", "").strip()
             website_flag = comp_url and data["website"] and comp_url == data["website"]
 
-        name_flag = "wiki_company_name" in data and data["wiki_company_name"] and orginal_com_name and orginal_com_name == data["wiki_company_name"] 
-        
+        name_flag = "wiki_company_name" in data and data["wiki_company_name"] and orginal_com_name and orginal_com_name == data["wiki_company_name"]
+
         # if "website" in data and overview["overview"]["website"] and data["website"] and (k_comp_url in data["website"] or data["website"].strip() in overview["overview"]["website"]):
         if website_flag or name_flag:
             print "company in wiki found! "
@@ -237,12 +238,12 @@ class OverviewWikiCrawler(object):
                 overview["overview"]["description"] = data["overview"]
                 if "founder" in overview["overview"] and isinstance(overview["overview"]["founder"], list):
                     overview["overview"]["founder"] = ", ".join(overview["overview"]["founder"])
-                
+
             if overview.has_key("source_link"):
                 if wiki_link:
                     overview["source_link"].append(wiki_link)
-        
-        
+
+
         string = ""
         if "area_served" in data: string = "Located " + str(data["area_served"])
 
@@ -254,14 +255,14 @@ class OverviewWikiCrawler(object):
 
         return overview
 
-    
+
     # def create_json(self, file_name, json_data):
     #     try:
     #         with open(file_name, 'w') as f:
     #             json.dump(json_data, f)
     #     except Exception as e:
     #         print e
-    
+
     def wikiLogin(self):
         req_obj = requests.Session()
 
@@ -272,14 +273,10 @@ if __name__ == '__main__':
     OverviewWikiCrawler().gm_worker.work()
 
 # if __name__ == '__main__':
-#     
+#
     # obj = OverviewWikiCrawler()
     # print obj.get_info("https://en.wikipedia.org/?curid=7529378")
     # overview = json.load(open('overview.json', 'r'))
     # req_obj = obj.wikiLogin()
     # final_overview = obj.update_main_json(sys.argv[1], overview, req_obj)
     # print final_overview
-    
-    
-    
-    

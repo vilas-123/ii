@@ -8,7 +8,9 @@ from gearman import GearmanClient
 from nltk import word_tokenize, pos_tag
 from nltk.corpus import stopwords
 from tatabot.worker import newsletter_store
-from tatabot.helper.get_feature import strategyFeature, financeFeature, overviewFeature, peopleFeature, ictFeature, geographyFeature, swotFeature, recentDevFeatures, vendorFeature, researchExpansion, researchFinance, researchLocations, researchProduct, researchShareholding, researchTechnology, heatmapFeature
+from tatabot.helper.get_feature import GetFeature
+from tatabot.helper.get_peopledata import getPersonFeatures
+from nltk.stem import WordNetLemmatizer
 
 class CommonScripts(object):
 
@@ -18,26 +20,32 @@ class CommonScripts(object):
             self.config = json.load(config_file)
         with open("tatabot/worker_name.config","r") as config_file:
             self.worker_name_config = json.load(config_file)
+        with open("tatabot/helper/pre_classifier_keys.json", "r") as fr1:
+            self.pre_classifier_keys = json.load(fr1)
         self.debug = 0
+        self.feature_obj = GetFeature()
+        self.person_feature_obj = getPersonFeatures()
+        self.lemmatizer = WordNetLemmatizer()
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
         self.callFeatureFunc = {
-            "strategy": strategyFeature,
-            "finance": financeFeature,
-            "overview": overviewFeature,
-            "people": peopleFeature,
-            "ict": ictFeature,
-            "geographic": geographyFeature,
-            "swot": swotFeature,
-            "recent_development": recentDevFeatures,
-            "vendor": vendorFeature,
-            "research_expansion": researchExpansion,
-            "research_finance": researchFinance,
-            "research_locations": researchLocations,
-            "research_product": researchProduct,
-            "research_shareholding": researchShareholding,
-            "research_technology": researchTechnology,
-            "heatmap": heatmapFeature
+            "strategy": self.feature_obj.strategyFeature,
+            "finance": self.feature_obj.financeFeature,
+            "overview": self.feature_obj.overviewFeature,
+            "people": self.feature_obj.personQueries,
+            "ict": self.feature_obj.ictFeature,
+            "geographic": self.feature_obj.geographyFeature,
+            "swot": self.feature_obj.swotFeature,
+            "recent_development": self.feature_obj.recentDevFeatures,
+            "vendor": self.feature_obj.vendorFeature,
+            "research_expansion": self.feature_obj.researchExpansion,
+            "research_finance": self.feature_obj.researchFinance,
+            "research_locations": self.feature_obj.researchLocations,
+            "research_product": self.feature_obj.researchProduct,
+            "research_shareholding": self.feature_obj.researchShareholding,
+            "research_technology": self.feature_obj.researchTechnology,
+            "heatmap": self.feature_obj.heatmapFeature,
+            "person_profile": self.person_feature_obj.getResponse
             }
 
     def resetCompanyContext(self, redis_data):
@@ -55,12 +63,15 @@ class CommonScripts(object):
             "ict":{}
         }
         redis_data["proactive_selected"] = []
+        redis_data["proactive_selected_person"] = []
         redis_data["proactive_questions"] = {}
         return redis_data
 
     def resetPersonContext(self, redis_data):
         redis_data["person_name"] = ""
+        redis_data["proactive_selected_person"] = []
         redis_data["fetched_data"]["person_profile"] = {}
+        redis_data["proactive_questions"] = dict(filter(lambda x:x[1]["attributes"]["json_type"] != "person_profile", redis_data["proactive_questions"].items()))
         return redis_data
 
     def resetProductContext(self, redis_data):
@@ -238,6 +249,62 @@ class CommonScripts(object):
             response["response_text"] = response["response_text"] + "<br>"  + button
             redis_data["newsletter_subscription"] = "ask_subscription"
         return redis_data, response
+
+    def preClassification(self, query):
+        classifier_label = ""
+        user_query = re.sub('@sharepoint','',query, flags=re.IGNORECASE)
+        # user_query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-' ]", " ", user_query))
+        # person_name_list, company_name_list = self.org_obj.findOrgPrsn(user_query, redis_data)
+        to_check_query = " ".join([ self.lemmatizer.lemmatize(word) for word in user_query.lower().split() ])
+        matched_keyword = ""
+        # if self.common_scripts.checkPersonTypeQuery( user_query, redis_data["person_name"]):
+        #     redis_data["classifier_label"] = "people"
+        to_check_desgn = [ each.strip().lower() for key in self.feature_obj.desg_syn.keys() for each in self.feature_obj.desg_syn[key] if key.strip().lower() != "president"]
+        if re.findall(r'\b(' + '|'.join(to_check_desgn) + r')\b', to_check_query):
+            classifier_label = "people"
+        if not classifier_label:
+            for topic, keywords in self.pre_classifier_keys.items():
+                if keywords:
+                    matched_keyword = re.search(r'(\b'+'|'.join(keywords)+r'\b)', to_check_query)
+                    if matched_keyword:
+                        matched_keyword = matched_keyword.groups()[0]
+                        classifier_label = topic
+                        break
+        return classifier_label, matched_keyword
+
+    def createFeatureResp(self, user_query, tab_name, addition_needs):
+        catched_keywords = []
+        if tab_name in ["people"]:
+            resp, _, catched_keywords, _,_ = self.callFeatureFunc[tab_name]({}, {}, user_query, "",addition_needs)
+        elif tab_name in ["strategy"] or tab_name.startswith("research"):
+            if tab_name.startswith("research"):
+                catched_keywords.append(tab_name.split("_")[1])
+                tab_name = "research"
+            else:
+                catched_keywords.append("strategy")
+        elif tab_name in ["geographic","recent_development","heatmap"]:
+            resp, _, catched_keywords, _ = self.callFeatureFunc[tab_name]({},user_query,[],addition_needs)
+        else:
+            resp, _, catched_keywords = self.callFeatureFunc[tab_name]({},user_query,[],addition_needs)
+
+        main_upper_keywords = ["geographic_all_locations","swot","heatmap","recent_development"]
+        for main_keyword in main_upper_keywords:
+            if main_keyword in catched_keywords and len(catched_keywords)>1:
+                catched_keywords = [main_keyword]
+                break
+
+        feature_words = filter(None,map(lambda x: random.choice(self.feature_obj.response_obj.feature_words_mapping.get(tab_name,{}).get(x,[0])),list(set(catched_keywords))))
+        prefix = random.choice(["Please help me with a company name","Please provide a company name"]) + random.choice([" to show you "," to give you ", " so that I can show you ", " so that I can give you "])
+        if feature_words:
+            response_text = prefix + self.feature_obj.joinStrList(feature_words)
+        else:
+            feature_keyword = tab_name
+            if tab_name == "people": feature_keyword = random.choice(["key people","key executives"])
+            if tab_name == "recent_development": feature_keyword = random.choice(["recent developments","recent news"])
+            if tab_name == "geographic": feature_keyword = "geographical presence"
+            response_text = prefix + feature_keyword + (random.choice([" information."," details."]) if tab_name not in ["people","recent_development","geographic"] else ".")
+            feature_words.append(feature_keyword)
+        return response_text, self.feature_obj.joinStrList(feature_words)
 
 if __name__ == '__main__':
     obj = CommonScripts()

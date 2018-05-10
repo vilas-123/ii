@@ -1,6 +1,7 @@
 import re
 import json
 import MySQLdb
+import random
 from pymongo import MongoClient
 from datetime import datetime
 import pytz
@@ -87,7 +88,7 @@ def newsletterSection(redis_data, user_id, user_query, response, json_data):
 
     if all(map(lambda x: bool(subscription_data[x]),["type","day","time"])) or (sub_type == "daily" and subscription_data["time"]):
         resp_day = " "+ subscription_data["day"].title() if sub_type == "weekly" else "day"
-        response["response_text"] = "You will receive newsletters via mail every" +  resp_day + " at " + subscription_data["time"].lower()
+        response["response_text"] = random.choice(["You will receive newsletters via mail every{} at {}","You are all set to get newsletters via mail every{} at {}"]).format(resp_day,subscription_data["time"].lower())
 
     updateUserDetails(user_id,subscription_data)
     # print "NEWSLETTER: ", response
@@ -95,9 +96,9 @@ def newsletterSection(redis_data, user_id, user_query, response, json_data):
 
 def askQuestion(response, ques_type):
     ques_mapping = {
-        "type":{"ques": "Would you like to receive newsletters on weekly or daily basis?","buttons":["weekly","daily"]},
-        "day": {"ques": "On which day would you like to receive newsletter?","buttons":["Monday", "Tuesday", "Wednesday", "Thursday","Friday","Saturday","Sunday"]},
-        "time":{"ques": "Please select time to receive newsletter","buttons":["9 A.M.","12 P.M.","3 P.M.","6 P.M.","9 P.M."]}
+        "type":{"ques": random.choice(["Would you like to receive newsletters on weekly or daily basis?","Would you like a weekly or daily subscription?"]),"buttons":["weekly","daily"]},
+        "day": {"ques": random.choice(["On which day would you like to receive newsletter?","Which day of the week would you like to get the newsletter?"]),"buttons":["Monday", "Tuesday", "Wednesday", "Thursday","Friday","Saturday","Sunday"]},
+        "time":{"ques": "Please select time to receive newsletter.","buttons":["9 A.M.","12 P.M.","3 P.M.","6 P.M.","9 P.M."]}
     }
     response["response_text"] = ques_mapping[ques_type]["ques"] + createButtons(ques_mapping[ques_type]["buttons"])
     return response

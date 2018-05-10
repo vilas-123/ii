@@ -6,6 +6,7 @@ var offset = 0;
 var limit = 10;
 var comapny_name  = '';
 var people_tab="";
+var filterYearChange = false;
 $.ajax({
     type: 'GET',
     url: '../ui_config.json',
@@ -22,11 +23,12 @@ var serverUrl = "http://" + serverIp + ":" + serverPort;
 
     // serverUrl = "http://35.230.19.148:8054";
 
-var socket = io.connect("",{transports:['websocket']});
+
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 // console.log("-----------------------",serverUrl);
 // serverUrl = "https://asmiuat.com";
-// var socket = io.connect(serverUrl,{transports:['websocket']});
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: true, nlpbot: 0, bot: 0};
 var myId = '';
@@ -116,7 +118,7 @@ function sharePointFeedback(feedback_val){
  // swapnilg overview
 function tabFeedbackBtn(tab_name, not_empty_data) {
 
-
+    console.log('tab_name: ', tab_name, 'not_empty_data: ', not_empty_data);
 
     var sec_name = map_dct_tab_sec[tab_name];
     var tab_orig_name = map_dct_tab[tab_name]
@@ -131,9 +133,24 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 
       if(!not_empty_data){
 
-        $(class_sec).siblings().hide();
-        var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><!--<a href="" download  class=" btn btn-info dwnld-btn">dwnld-btn</a>-->';
-        $(class_sec).append(er_html);
+        if(tab_name == 'client_relations'){
+        
+          $(class_sec).siblings().hide();
+          var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><div style="clear:both; width:100%; margin-bottom:20px;"></div>';
+          $(class_sec).html('<div style="float:right;">'+fdbkbtn_html+'</div><a href="" download  class=" btn btn-info dwnld-btn">Download</a>'+er_html);
+          
+          console.log('client_else++++++++++++');
+          
+          $('.client_sfdc').parent().show();
+          $('.client_sfdc').show();
+
+        }else{
+          $(class_sec).siblings().hide();
+          var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><!--<a href="" download  class=" btn btn-info dwnld-btn">dwnld-btn</a>-->';
+          $(class_sec).append(er_html);
+        }        
+          
+                
       } else {
         $(class_sec).siblings().show();
       }
@@ -347,12 +364,12 @@ function tableForFinanceAnalysis(data)
    var html = "";
   if (checkObject(data)) {
     html += '<div class="table-responsive">';
-    html += '<table class="table table-striped" id="finance_results_table">';
+    html += '<table class="table table-striped" id="finance_analyst_table">';
     html += '</table>';
     html+= '</div>';
     $('#financial_analysis_list').append(html)
-    var html = createTable(data, "financial_analysis" , 0);
-    $('#finance_results_table').append(html);
+    var html1 = createTable(data, "financial_analysis" , 0);
+    $('#finance_analyst_table').append(html1);
   }
 }
 
@@ -803,8 +820,13 @@ socket.on('tata_not_found_to_ui', function(data) { //connected event
 
 
 socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
-     // console.log("ui-----------heatmap", tata_heatmap);
+     console.log("ui-----------heatmap", tata_heatmap);
     if (checkObject(tata_heatmap)) {
+
+      $('.client_sfdc_content').show().css('display','flex');
+      if($('.class_sec9').find('.alert').length){
+        $('.class_sec9 .alert').remove();
+      }
       var company_to_show = getCurrentCompany()
       var company_knock = tata_heatmap.company_id;
 
@@ -841,12 +863,12 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
             $('.middle-col_2').hide();
             $('.middle-col').show();
             $('.bottom_row').show().css('display','flex');
-            createSFDC_Snapshot(tata_heatmap, '#SFDC_table');
+            createSFDC_Snapshot(tata_heatmap, '.SFDC_table');
 
           }
 
           if(tata_heatmap.data.sfdc_analysis && checkObject(tata_heatmap.data.sfdc_analysis)){
-            console.log('Innnnnnnnnnnnnnnnnn');
+            // console.log('Innnnnnnnnnnnnnnnnn');
             $('.middle-col_2').hide();
             $('.middle-col').show();
             $('.bottom_row').show().css('display','flex');
@@ -865,6 +887,10 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
     } else{
         enableTabs('heatMap','sec13', false);
         tabFeedbackBtn("heatMap", false);
+        if($('#client_table').children().length == 0 && !$('.class_sec9').find('.alert').length){
+          $('.class_sec9').find('.dwnld-btn').after('<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div>');
+        };
+        
     }
 });
 
@@ -1412,7 +1438,7 @@ socket.on("tata_client_relation_socket_to_ui", function(client_relation){
 
     }else{
         enableTabs('client_relations','sec9', false);
-        tabFeedbackBtn("client_relations", false)
+        tabFeedbackBtn("client_relations", false);        
     }
 });
 
@@ -1710,7 +1736,6 @@ function enableCollapse(tab)
 var flag_source = false;
 var source_type = {"shareholding_pattern":"", "plant_locations":""};
 socket.on('tata_company_overview_crisil', function(data) {
-    // console.log("data==>  ", data)
     var html = "";
     //if (data){
     //    data = JSON.parse(data);
@@ -1735,14 +1760,13 @@ socket.on('tata_company_overview_crisil', function(data) {
                   createRecentNews(data.recent_news);
         }
         if (checkObject(data.product) && checkObject(data.product.table_list)) {
-                  activateAcordian("product_crisil");
+                  activateAcordian("product_crisil");               
                   localStorage.setItem('product_crisil',JSON.stringify(data));
                   tableForGivenData(data.product.table_list, "excelTable");
         }
         if (checkObject(data.plant_locations_list)) {
                 source_type["plant_locations"] = "moneycontrol";
                   activateAcordian("plant_locations");
-
                   localStorage.setItem('plant_locations',JSON.stringify(data));
                   $("#plant_locations_list").html("");
                   tableForPlantLocations(data.plant_locations_list)
@@ -1764,6 +1788,7 @@ socket.on('tata_company_overview_crisil', function(data) {
         if (data.shareholding_pattern) {
             if(source_type["shareholding_pattern"] !== "moneycontrol") {
                 activateAcordian("shareholding_pattern");
+                    
 
                 localStorage.setItem('shareholding_pattern',JSON.stringify(data));
 
@@ -2101,16 +2126,16 @@ function clearData(){
     // $('#heat_byChannel').html('');
 
     $('#ICP').html('');
-    $('#revenue_list').html('');
+    $('.revenue_list').html('');
     $('#sharedAssets').html('');
-    $('#SFDC_table').html('');
+    $('.SFDC_table').html('');
     $('#sharedAssets_products').html('');
     localStorage.removeItem('sharedObject');
     localStorage.removeItem('selected_sfdc');
-    $('#no_unique_products').html('');
-    $('#count').html('');
-    $('#total_MRC').html('');
-    $('#revenue_SFDC_analysis').html('');
+    $('.no_unique_products').html('');
+    $('.count').html('');
+    $('.total_MRC').html('');
+    $('.revenue_SFDC_analysis').html('');
     $('#heat_company').text('');
     $('#comp_type').text('');
     $('#region').text('');
@@ -2122,10 +2147,14 @@ function clearData(){
     $('.keyPeple_heatMap_container').text('');
     $('#heat_byFunction').html('');
     $('#heat_byChannel').html('');
-    $('#filter_01').html('');
-    $('#filter_02').html('');
+    $('.filter_01').html('');
+    $('.filter_02').html('');
+    $('.filter_year').html('');
+    filterYearChange = false;
+    $('.client_sfdc').hide();
+    $('.client_sfdc_content').hide();
     $('.container_loader').show();
-    $('#totalRevenue').html('');
+    $('.totalRevenue').html('');
     $('.middle-col_2').show();
     $('.middle-col').hide();
     $('.bottom_row').hide();

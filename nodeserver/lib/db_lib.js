@@ -11,7 +11,7 @@ module.exports = function(connection) {
       var getquery = function(sql, params, cbf, type){
         type = type || "";
         connection.query(sql, params, function(error, rows) {
-          // console.log("-----",sql,params);
+          // console.log("-----",this.sql);
           if (error) {
             // console.log('this.sql', this.sql); //command/query
             console.log("failed in db",error, this.sql);
@@ -193,10 +193,12 @@ module.exports = function(connection) {
               // check authentication
               setUser : function(type, email, name , uid, cb) {
                 // added for register device for user
-                if (uid) {
+                if (uid && uid.length) {
                   var sql = 'INSERT INTO userDb (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
                   if (type == "normal") {
-                    var params = [
+                   	if(uid[0] == 'mobile')
+			{
+			 var params = [
                           "firstName",
                           "emailId",
                           "type",
@@ -204,9 +206,36 @@ module.exports = function(connection) {
                           name,
                           email,
                           type,
-                          uid
+                          uid[1]
+
+                        ];
+                     } else if(uid[0] == 'mobileios') {
+			var params = [
+                          "firstName",
+                          "emailId",
+                          "type",
+                          "iosfcmId",
+                          name,
+                          email,
+                          type,
+                          uid[1]
+
+                        ];
+
+		     } else if(uid[0] == "web"){
+				 var params = [
+                          "firstName",
+                          "emailId",
+                          "type",
+                          "deviceId",
+                          name,
+                          email,
+                          type,
+                          uid[1]
 
                     ];
+
+			}
                   } else {
                     var params = [
                           "firstName",
@@ -216,7 +245,7 @@ module.exports = function(connection) {
                           name,
                           email,
                           type,
-                          uid
+                          uid[1]
 
                     ];
                   }
@@ -273,7 +302,19 @@ module.exports = function(connection) {
                       data.id
 
                     ];
+                  } else if (data.uid[0] == "mobileios") {
+                    var params = [
+                      "userDb",
+                      "iosfcmId",
+                      data.uid[1],
+                      "id",
+                      data.id
+
+                    ];
                   } else {
+                     if(data.uid[0] == 'mapping') {
+		        data.uid[1] = '';
+		     }
                     var params = [
                       "userDb",
                       "deviceId",
@@ -305,6 +346,48 @@ module.exports = function(connection) {
                   getResult(sql, params, 0, cb);
 
                 },
+
+                getActiveUserCount : function(type, cb) {
+
+                    var sql = 'select COUNT(*) as cnt from (select COUNT(id) FROM user_session WHERE start_time >= ? AND start_time <= ?  GROUP BY user_id HAVING COUNT(user_id)>1) AS X ';
+                      var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
+                    //get the timestamp till the day
+                    var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
+                    var params = [
+                          from_ts,
+                          to_ts
+                    ];
+                    getResult(sql, params, 1, cb);
+
+                },
+                getTotalUserCount : function(type, cb) {
+
+                    var sql = 'SELECT COUNT(DISTINCT(user_id)) as cnt FROM user_session where start_time >= ? and start_time <= ?';
+                      var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
+                    //get the timestamp till the day
+                    var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
+                    var params = [
+                          from_ts,
+                          to_ts
+                    ];
+                    getResult(sql, params, 1, cb);
+
+                  },
+
+                  getUniqueUserCount : function(type, cb) {
+
+                      var sql = ' SELECT COUNT(id) as cnt FROM `userDb` WHERE insert_time >= ? AND insert_time <= ?';
+                        var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
+                      //get the timestamp till the day
+                      var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
+                      var params = [
+                            from_ts,
+                            to_ts
+                      ];
+                      getResult(sql, params, 1, cb);
+
+                    },
+
                 // get userDeatils by id
                 getUserListById : function(Ids,flag, cb) {
 
@@ -633,6 +716,34 @@ console.log(sql);
            }
            getResult(sql, params,0, cb);
          },
+
+           getTotalFailedQuery : function(type, flag, cb) {
+              if (flag == 'Y') {
+                   var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE flag = ?  and insert_time >= ? AND insert_time <= ?';
+                   var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
+                 //get the timestamp till the day
+                 var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
+                 var params = [
+                       from_ts,
+                       to_ts,
+                       flag
+                 ];
+              } else {
+                    var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE insert_time >= ? AND insert_time <= ?';
+                    var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
+                  //get the timestamp till the day
+                  var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
+                  var params = [
+                        from_ts,
+                        to_ts
+                  ];
+              }
+
+
+               getResult(sql, params, 1, cb);
+
+             },
+
 
 
 
@@ -1002,11 +1113,13 @@ console.log(sql);
         // added for execute queries in transaction rollback all if one fails
         inTransaction(connection, function(db, next) {
           var starttime = moment().utc().unix();
-          var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+          var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?)';
           var params = [
                 "newsLetterDb",
                 "name",
                 "time",
+                "timezone",
+                "frequency",
                 "createdOn",
                 "updatedOn",
                 params_data.name,

@@ -1,21 +1,17 @@
-
 # for running this script call run function with json data as argument
-
 import os
 import json
 import traceback
 import requests
 from pptx import Presentation
-from pptx.util import Inches, Pt, Mm
-from pptx.enum.shapes import MSO_SHAPE, MSO_AUTO_SHAPE_TYPE
-from pptx.dml.color import ColorFormat, RGBColor
-from pptx.enum.text import PP_ALIGN
+from pptx.util import Pt, Mm
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.dml.color import RGBColor
 from get_proxy import GetProxyClass
 from pymongo import MongoClient
 import re
-import subprocess
+import time
 from ppt.tcsppt import GenPPT
-
 
 class PersonProfile(object):
     def __init__(self):
@@ -25,7 +21,7 @@ class PersonProfile(object):
         self.slide_height = 190
         self.left = 3
         self.line = 0.2
-        self.proxy_dict=GetProxyClass().getProxy()
+        self.proxy_dict = GetProxyClass().getProxy()
         self.tcsppt_obj = GenPPT()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -74,30 +70,12 @@ class PersonProfile(object):
                 print "Error in saveFile : \n",traceback.format_exc()
         return file_path
 
-
-    def checkMongo(self, name, company_id):
-        ppt_link = ""
-        if self.config["mongo_security_flag"]:
-            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        else:
-            mongo_obj = MongoClient()
-        # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
-        name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
-        return_value = coll_obj.find_one(dict(name = name, company_id = company_id))
-        mongo_obj.close()
-        if return_value and "link" in return_value and os.path.exists(return_value["link"]):
-            ppt_link =  return_value["link"]
-            if not os.path.exists(re.sub('pptx?$','pdf',ppt_link)):
-                self.tcsppt_obj.savePDF(ppt_link)
-        return ppt_link
-
     def saveMongo(self,name, company, company_id, link):
         mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         coll_obj = mongo_obj["tata_company_data"]["person_ppt"]
         name = re.sub("[^A-Za-z0-9]","_",name.strip().lower())
         company = re.sub("[^A-Za-z0-9 ]","",company)
-        coll_obj.insert_one(dict(name = name, company_id = company_id, company_name = company, link = link))
+        coll_obj.insert_one(dict(name = name, company_id = company_id, company_name = company, link = link, timestamp = int(time.time())))
         mongo_obj.close()
 
     def delete_slide(self,prs,i):
@@ -679,14 +657,14 @@ class PersonProfile(object):
             print "ERROR in createSlide",traceback.format_exc()
 
     def run(self, data):
-        print "call to pppt ===================>>>>>-=-=-=-=-="
+        print "call to ppt ===================>>>>>-=-=-=-=-="
         company_id = data.get("company_id", "")
         company = data.get("company", "")
         link = ""
         try:
             if "name" in data and data["name"]:
-                link = self.checkMongo(data.get("name",""), company_id)
-            if not link:
+                link = self.tcsppt_obj.personPptExistenceVerifier(data.get("name",""), company_id)
+            if not link and data.get("info",{}):
                 print "generating powerpoint ...\n"
                 self.profile_data = data
                 prs = Presentation('ppt/profile_template.pptx')
@@ -697,8 +675,8 @@ class PersonProfile(object):
                 print "powerpoint created ... \n", link
                 if link:
                     self.saveMongo(data.get("name",""),company, company_id, link)
-        except Exception, e:
-            print "Exception in ppt : ", traceback.format_exc()
+        except Exception as e:
+            print "Exception in ppt : ", traceback.format_exc(),e
         return link
 
 if __name__ == '__main__':

@@ -364,7 +364,7 @@ class ExtractPeopleFromWeb(object):
         print url
         try:
             try:
-                res = requests.get(url, proxies=self.proxy_dict, timeout = 5)
+                res = requests.get(url, proxies=self.proxy_dict, timeout = 15)
             except Exception as e:
                 print "Request Error", e
             if res:   

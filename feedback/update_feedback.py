@@ -256,7 +256,7 @@ class UpdateFeedback(object):
                     flatten_dict , dump_doc = self.flatten_dict(data_dict, dump_doc, "update_company_data", "#")
                 print "dump_doc : ",dump_doc
                 print "update_flag : ", self.update_flag
-
+                
             # print "data : ", data
                 if self.update_flag or ict_update_flag:
                     self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].update({"_id" : ref_id}, data_dict)
@@ -327,7 +327,6 @@ class UpdateFeedback(object):
             data_dict = json.loads(gearman_data.data)
             
             if "flag" not in data_dict:
-                print "\n received data for upvote downvote feedback functionality : ", json.dumps(data_dict, indent = 4)
                 if "channel" in data_dict and data_dict["channel"] == "ui":
                     dump_doc = {
                                     "company_name" : "",
@@ -365,16 +364,31 @@ class UpdateFeedback(object):
                         if key in check_keys:
                             dump_doc[key] = data_dict["data"][key]
                     dump_doc["user_id"] = data_dict["user_id"]
-                    dump_doc["company_id"] = data_dict["_id"]
-                    self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
+                    dump_doc["company_id"] = data_dict["_id"]                    
+                    dump_doc.update({"redis_tab_name": dump_doc["tab_name"]})
+                    if dump_doc["redis_tab_name"] =='research':
+                        sub_tab = dump_doc.get('id','').split('_')[-1]
+                        if sub_tab == "plantlocations" : sub_tab = 'locations'
+                        if sub_tab == "financial" : sub_tab = 'financial_analysis'
+                        if sub_tab in ["shareholdings","products"] : sub_tab = sub_tab[:len(sub_tab)-1]                        
+                        dump_doc.update({"redis_tab_name": dump_doc["redis_tab_name"]+'_'+ sub_tab})
+                    self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["redis_tab_name"])
+                    del dump_doc["redis_tab_name"]
                     dump_doc = self.updateCompanyCollection(dump_doc)
                     self.gm_client.submit_job(str(self.config["feedback_reply"]), json.dumps(data_to_send), background = True)
                     print "\n call sent to feedback : ", data_to_send
                 else:
-                    print "\n received data for upvote downvote feedback functionality for bot: ", json.dumps(data_dict, indent = 4)
                     dump_doc = self.botFormatChanger(data_dict)
                     print "\n dump doc for bot : ", json.dumps(dump_doc, indent = 4)
+                    dump_doc.update({"redis_tab_name": dump_doc["tab_name"]})
+                    if dump_doc["redis_tab_name"] =='research':
+                        sub_tab = dump_doc.get('id','').split('_')[-1]
+                        if sub_tab == "plantlocations" : sub_tab = 'locations'
+                        if sub_tab == "financial" : sub_tab = 'financial_analysis'
+                        if sub_tab in ["shareholdings","products"] : sub_tab = sub_tab[:len(sub_tab)-1]                        
+                        dump_doc.update({"redis_tab_name": dump_doc["redis_tab_name"]+'_'+ sub_tab})
                     self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
+                    del dump_doc["redis_tab_name"]
                     dump_doc = self.updateCompanyCollection(dump_doc)
 
 

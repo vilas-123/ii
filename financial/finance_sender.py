@@ -23,7 +23,7 @@ class FinanceSender(object):
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("finance_sender", self.interface )
-    
+
     def storeInMongo(self,diary):
         for each in diary["finance_raw"].values():
             self.mongo_obj.storeCompanyData({
@@ -35,6 +35,7 @@ class FinanceSender(object):
                     "source_link":each["source_link"],
                     "crawled_timestamp":each["crawled_timestamp"]
                     })
+
     def storeBlankInMongo(self,diary):
         for source_name,miss_value in diary["source_crawled_status"].items():
             self.mongo_obj.storeFinanceData({
@@ -45,8 +46,26 @@ class FinanceSender(object):
                     "source_name":source_name,
                     "crawled_timestamp":diary["timestamp"]
                     },"tata_crawler_failed_status")
-            
-    def storeinRedis(self,diary):
+
+    def storeInExcel(self,diary):
+        try: 
+            if diary["customer_names"]:
+                if 'Total Revenue' in diary["finance_data"]['yearly']:
+                    revenue_dict = dict([(year,float(d[year])) for d in diary["finance_data"]['yearly']['Total Revenue'] for year in d if year.isdigit()])
+                    if diary["finance_data"]['format'] == "BILLION":
+                        revenue_dict = {year:revenue*1000 for year,revenue in revenue_dict.items()}
+                    if diary["finance_data"]['format'] == "THOUSANDS":
+                        revenue_dict = {year:revenue/1000 for year,revenue in revenue_dict.items()}
+                if revenue_dict:
+                    print "Updating Excel Collection" 
+                    self.mongo_obj.FinanceExcelUpdate(
+                        {"customer_names" : diary["customer_names"],
+                        "revenue_dict" : revenue_dict
+                        })
+        except Exception :
+            print traceback.format_exc()
+
+    def storeInRedis(self,diary):
         self.cache_obj.storeTabData(
             "finance",
             diary["company_id"],
@@ -54,7 +73,7 @@ class FinanceSender(object):
             diary["finance_replica"],
             diary["crawled_timestamp_dict"]
             )
-            
+
     def selectOnScore(self,diary):
         
         """It does selection of data from different sources based on feedback
@@ -116,7 +135,7 @@ class FinanceSender(object):
             self.Finance_formater_obj.insights("sender",diary["finance_data"],True)
         except Exception:
             print traceback.format_exc()
-    
+
     def getParameter(self, feedback_key):
         parameter = {
           "tab_name": "finance",
@@ -136,7 +155,7 @@ class FinanceSender(object):
             print feedback_key
             print "GET PARAMETER : ", e
         return parameter
-    
+
     def responder(self,instant,diary):
         print json.dumps({"Account Name":diary["company_name"],
             "Account Id":diary["company_id"],
@@ -147,6 +166,9 @@ class FinanceSender(object):
             "Receiver_to_sender":diary["receiver_to_sender"]},indent =4)
         if ((diary["accumulator_endmost"] or diary["receiver_to_sender"])) or (diary["data_changed"] and diary["data_exists"] and not diary["receiver_to_sender"]):
             
+            if (diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]:
+                self.storeInExcel(diary)
+
             if (not diary["generate_ppt"] and not diary["bot_ppt"]) and ((diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]): 
                 data_for_ppt = {
                     "data" : diary["finance_data"] if diary["data_exists"]  else {},
@@ -160,6 +182,7 @@ class FinanceSender(object):
                     }
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
                 print "Called PPT Worker ......"
+                
             
             if instant["channel"] in ["SFB","sfb_online"] and diary["bot_ppt"] and (diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]:
                 bot_data_dict = {
@@ -185,8 +208,7 @@ class FinanceSender(object):
                 "company_name": diary["company_name"]}
                 socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': instant["socket_id"] })
                 print "Socket Emitted On Platfrom ..."
-        
-    
+
     def interface(self,_,g_obj):
         print "call received ......"
         instant =  json.loads(g_obj.data)
@@ -204,8 +226,9 @@ class FinanceSender(object):
         if instant["company_data"]:
             diary["company_name"] = instant["company_data"][0]["company_name"]
             diary["company_id"] = instant["company_data"][0]["id"]
+            diary["customer_names"] = instant["company_data"][0]['site_link'].get('sfdc',{}).get('customer_names','')
         else:
-            diary["company_name"],diary["company_id"] = "",""
+            diary["company_name"],diary["company_id"],diary["customer_names"]= "","",""
         if not instant["platform_redis_data"]:
             diary["finance_raw"] = instant[unique_id]["data"]
             if not diary["receiver_to_sender"]:
@@ -216,7 +239,7 @@ class FinanceSender(object):
             if diary["accumulator_endmost"] and diary["source_crawled_status"]:
                 self.storeBlankInMongo(diary)
             self.selectOnScore(diary)
-            self.storeinRedis(diary)
+            self.storeInRedis(diary)
         else:
             diary["finance_data"] = instant["platform_redis_data"]["company_data"]
             diary["finance_replica"] = instant["platform_redis_data"]["replica"]
@@ -229,6 +252,7 @@ class FinanceSender(object):
         del diary
         return ""
     
+
 if __name__=='__main__':
     try:
         FinanceSender().gm_worker.work()

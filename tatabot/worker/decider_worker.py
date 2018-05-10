@@ -1,4 +1,3 @@
-import pdb
 import redis
 import gearman
 import json
@@ -6,11 +5,12 @@ import traceback
 import time
 import random
 import MySQLdb
-from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 import os
 from bs4 import BeautifulSoup
 from telegram_alarm.telegram_alarm import TelegramAlarm
+from copy import deepcopy
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Decider():
     def __init__(self):
@@ -35,7 +35,7 @@ class Decider():
         self.suggestion = False
         self.no_response = "DONT_SEND_RESPONSE"
         self.telegram_alarm = TelegramAlarm()
-        self.light_append = ["<b>I have found the following from an external source.</b><br>"]
+        self.light_append = ["<b>I have found the following from an external source.</b><br>","<b>Here is some information from the external source.</b><br>"]
         self.light_meanwhile = ["<b>Here you go. Meanwhile I've got following information from external sources:</b><br>",
                                 "<b>I found this on the internet</b><br>"]
 
@@ -99,12 +99,13 @@ class Decider():
         company_id = data_dict.get("company_id", "")
         unique_id = data_dict.get("query_id","failed")
 
-
         print json.dumps(log_data, indent = 4)
         data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json, "qid": unique_id, "user_id":log_data['user_id'], "company_id": company_id,
         "replica_json": replica_json, "channel": log_data.get("channel",""), "user_type":data_dict.get("user_type", "")}
 
         if response_text == "Please go through help section.":
+            response_text = random.choice(["Always here to help you buddy. Go through the help section to get a better idea about what all I can do for you.","Here's what I can help you with."])
+            data_to_send["response_text"] = response_text
             data_to_send.update({"help_flag":True})
 
         if self.deciderToEmit(data_to_send,data_dict,redis_data) in ["sfb_online"]:
@@ -192,7 +193,7 @@ class Decider():
             send_flag_type = True
             not_this_comp_btn_resp = data_dict.get("not_this_comp_btn_resp", "")
             unique_id = data_dict.get("query_id","failed")
-            send_to_ui = data_dict.get("send_to_ui", False)
+            send_to_ui = data_dict.get("send_to_ui", False) #used in case of downvote feedback and person report
             selection_type = data_dict.get("selection_type", "")
             response_text = ""
             send_answer_flag = False
@@ -260,7 +261,7 @@ class Decider():
                 if not redis_data["data_to_ui"]:
                     response_text = not_this_comp_btn_resp + channel_response
                 redis_data["data_to_ui"] = True
-                # if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                # if ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):response_text = "I'm sorry, but you got me stumped there. I don't seem to have any information on your input."
                 self.emitToUI(response_text, log_data, data_dict,redis_data)
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
@@ -271,7 +272,7 @@ class Decider():
                 if channel == "light":
                     response_text = meanwhile_resp + response_text
                 if channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):
-                    response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                    response_text = "I'm sorry, but you got me stumped there. I don't seem to have any information on your input."
 
                 self.emitToUI(response_text, log_data, data_dict,redis_data)
                 data_dict["response_text"] = ""
@@ -323,7 +324,7 @@ class Decider():
                                         response_text = redis_data["light"]["response_text"]
                                         log_data["channel"] = "light"
                                     else:
-                                        response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                                        response_text = "I'm sorry, but you got me stumped there. I don't seem to have any information on your input."
                                         log_data["channel"] = "light"
                                     send_answer_flag = True
 
@@ -351,7 +352,7 @@ class Decider():
                                     append_light_resp = redis_data[main_channel].get("not_this_comp_btn_resp", "") + append_light_resp
                                     response_text = (append_light_resp if channel == "light" else "") + channel_response
                                 else:
-                                    response_text = redis_data[main_channel].get("not_this_comp_btn_resp", "") + "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                                    response_text = redis_data[main_channel].get("not_this_comp_btn_resp", "") + "I'm sorry, but you got me stumped there. I don't seem to have any information on your input."
                                 send_answer_flag = True
                                 log_data["channel"] = channel
                                 log_data["response_text"] = response_text
@@ -360,7 +361,7 @@ class Decider():
                                 append_light_resp = redis_data[main_channel].get("not_this_comp_btn_resp", "") + append_light_resp
                                 response_text = (append_light_resp if channel == "light" else "") + channel_response
                             else:
-                                response_text = redis_data[main_channel].get("not_this_comp_btn_resp", "") + "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                                response_text = redis_data[main_channel].get("not_this_comp_btn_resp", "") + "I'm sorry, but you got me stumped there. I don't seem to have any information on your input."
                             send_answer_flag = True
                             log_data["channel"] = channel
                             log_data["response_text"] = response_text
@@ -368,14 +369,14 @@ class Decider():
             if send_answer_flag or selection_type in ["proactive_question"]:
                 if send_flag_type: redis_data["data_to_ui"] = True
                 if channel == "light" and ("google" not in redis_data.get("company_name","")) and ("google" in response_text.lower()):
-                    response_text = "I'm sorry, but you have me stumped there. I don't seem to have any information on your input."
+                    response_text = "I'm sorry, but you got me stumped there. I don't seem to have any information on your input."
 
                 self.emitToUI(response_text, log_data, data_dict,redis_data)
                 self.writeChatLog(log_data)
                 # if not company_suggestions and selection_type not in ["proactive_question"]:
                 if data_dict.get("redirection_resp_flag",False):time.sleep(1)
                 if not company_suggestions:
-                    response_proactive, log_data_proactive =  self.createProactiveButtons(redis_data, log_data,data_dict)
+                    response_proactive, log_data_proactive = self.createProactiveButtons(redis_data, log_data,data_dict)
                     if response_proactive:
                         data_dict["proactive_question_asked"] = True
                         self.writeChatLog(log_data_proactive)
@@ -410,21 +411,30 @@ class Decider():
         response_text = ""
         skype_prod_dict = {}
         skype_prod_count = 0
-        all_ques_map = self.proactive_json['questions'].values()
-        main_channel = filter(lambda key : key in ["SFB","sfb_online"] , redis_data.keys())
+        main_channel = filter(lambda key: key in ["SFB","sfb_online"], redis_data.keys())
+        all_question_mapping = deepcopy(self.proactive_json['questions'])
         if main_channel: main_channel = main_channel[0]
 
         if main_channel and main_channel in redis_data and redis_data[main_channel] and "proactive_questions" in redis_data[main_channel] and redis_data[main_channel]["proactive_questions"]:
+            person_name = redis_data[main_channel]["person_name"]
+            tab_name = redis_data[main_channel].get("tab_name","")
             proactive_data = redis_data[main_channel]["proactive_questions"]
             if len(proactive_data)>2:
-                proactive_data = dict(random.sample(proactive_data.items(), 3 ))
+                priority_questions = dict(filter(lambda x:x[1]["attributes"]["json_type"] == tab_name, proactive_data.items()))
+                other_questions = dict(filter(lambda x:x[0] not in priority_questions, proactive_data.items()))
+                if len(priority_questions)>2: priority_questions = dict(random.sample(priority_questions.items(), 3))
+                if len(other_questions)>2: other_questions = dict(random.sample(other_questions.items(), 3))
+                proactive_data = dict((priority_questions.items() + other_questions.items())[:3])
             else:
                 proactive_data = dict(proactive_data.items())
             for question, answer in proactive_data.items():
                 if answer:
                     mapping_text = ""
-                    for each_ques in all_ques_map:
-                        if question in each_ques["key"]:
+                    for q_num, each_ques in all_question_mapping.items():
+                        if q_num in self.proactive_json["all_questions"]["person_profile"]:
+                            each_ques["key"] = each_ques["key"].format(person_name)
+                            each_ques["key_var"] = map(lambda x:x.format(person_name), each_ques["key_var"])
+                        if question.strip().lower() == each_ques["key"].strip().lower():
                             mapping_text = each_ques["key_var"][0]
                             break
                     if main_channel in ["sfb_online"] :
@@ -432,7 +442,9 @@ class Decider():
                         skype_prod_dict[skype_prod_count] = question
                     response_text += '''<input class= 'company_list'  id= ' ''' +question+ ''' ' comp-data= ' ''' +question+ ''' ' selection-type= 'proactive_question'  comp-name= ' ''' +question+ ''' ' type="button" value = ' ''' +question+ ''' 'data-value = ' ''' + mapping_text + ''' ' /><br>'''
         log_data["channel"] = main_channel
-        if response_text: response_text = "I have some suggestions for you: <br>" + response_text
+        if response_text:
+            heading = random.choice(["I have some suggestions for you: ","Here are a few suggestions you can look at: ","Meanwhile have a look at the following: ","You can have a look at the following: "])
+            response_text = heading + "<br>" + response_text
         log_data["response_text"] = response_text
         # self.getSetSkypeRedis(data_dict,redis_data,"proactive_question",skype_prod_dict)
         return response_text , log_data

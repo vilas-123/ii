@@ -483,6 +483,7 @@ class PeopleSender(object):
 		ppt_flag = data_dict.get("ppt_found", False)
 		ppt_flag_bot = data_dict.get("ppt_flag", False)
 		acmlr_endmost_call = data_dict.get("endmost", True)
+		skip_call = data_dict.get("skip_call", False)
 		new_company_flag = False
 		dept_people = {}
 		replica = {}
@@ -659,7 +660,7 @@ class PeopleSender(object):
 				socketIO.emit('platform_tab_data_bot', bot_data_dict)
 				print "emitting to bot"
 
-		if acmlr_endmost_call:
+		if acmlr_endmost_call and not skip_call:
 			final_data = self.heatMapData(data_to_node,unique_id, channel)
 			data_for_heatmap = deepcopy(data_dict)
 			data_for_heatmap['data'] = final_data

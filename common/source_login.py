@@ -12,7 +12,7 @@ from common.get_proxy import GetProxyClass
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class SourceLogins():
-    
+
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -23,49 +23,46 @@ class SourceLogins():
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.proxy_dict = GetProxyClass().getProxy()
         self.initializeLogins()
-        self.telegram_alarm = TelegramAlarm()    
-        # self.req_obj_kable = self.login_cable()
-        # self.req_obj_discover = self.login_discover()
-        # self.req_obj_iv = ""
-        # self.redis_obj_agent3 = self.agent3Login()
+        self.telegram_alarm = TelegramAlarm()
+        
         self.ttl = 880000000
         self.saveLogin()
-        
+
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.config["login_request"]), "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def initializeLogins(self):
         if not os.path.exists("common/session_files"):
             os.mkdir("common/session_files")
-        
+
         if os.path.exists("common/session_files/agent3session.pickle"):
             with open('common/session_files/agent3session.pickle') as f:
                 self.redis_obj_agent3 = pickle.load(f)
                 # print "got agent3 session from directory..."
         else:
             self.redis_obj_agent3 = self.agent3Login()
-        
+
         if os.path.exists("common/session_files/discoversession.pickle"):
             with open('common/session_files/discoversession.pickle') as f:
                 self.req_obj_discover = pickle.load(f)
         else:
             self.req_obj_discover = self.login_discover()
-        
+
         if os.path.exists("common/session_files/ivsession.pickle"):
             with open('common/session_files/ivsession.pickle') as f:
                 self.req_obj_iv = pickle.load(f)
         else:
-            self.req_obj_iv = ""  
-        
+            self.req_obj_iv = ""
+
         if os.path.exists("common/session_files/kablesession.pickle"):
             with open('common/session_files/kablesession.pickle') as f:
                 self.req_obj_kable = pickle.load(f)
         else:
             self.req_obj_kable = self.login_cable()
-    
+
     def login_cable(self):
-        
+
         headers =  {
                     "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                     # "Connection":"keep-alive",
@@ -131,7 +128,7 @@ class SourceLogins():
             self.telegramAlert(e)
             print "Error in Discover Login:\n", traceback.format_exc()
         return req_obj
-    
+
     def reqObjVerifier(self, req_obj, req_type ):
         print "in reqObjVerifier for ",req_type
         req_obj_map = {
@@ -180,7 +177,7 @@ class SourceLogins():
         with open('common/session_files/kablesession.pickle', 'w') as f:
             pickle.dump(self.redis_obj_agent3, f)
         return source_session
-            
+
     def request_accepter(self, gjob, gdata):
         try:
             print "login verifier called"
@@ -196,7 +193,7 @@ class SourceLogins():
             print "Exception in login"
             self.telegramAlert(e)
         return json.dumps(source_session)
-    
+
     def agent3Login(self):
         session = requests.Session()
         try:
@@ -208,7 +205,7 @@ class SourceLogins():
                 "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
                 # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
                 # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
-                
+
                 ]
             self.user_agent = random.choice(user_agents_list)
             self.headers = {
@@ -226,7 +223,7 @@ class SourceLogins():
             requestid = data["requestId"]
             signin_token = data["custom"]["signin"]
             #--------- getting tokens 1 end --------------
-            
+
             # print json.dumps(data, indent = 4)
             #
             payload = {
@@ -234,7 +231,7 @@ class SourceLogins():
                 "username" : username,
                 "password" : passwd
             }
-            
+
             #--------- getting tokens 2 start --------------
             # print "Agent 3 : hitting 2nd URL, getting tokens"
             url_2 = "https://tata.login.agent3.net/ids/login?signin=" + signin_token
@@ -252,18 +249,18 @@ class SourceLogins():
             state = soup.find("input",{"name":"state"}).attrs["value"]
             session_state = soup.find("input",{"name":"session_state"}).attrs["value"]
             #--------- getting tokens 2 end --------------
-            
+
             # print "Agent 3 : hitting 3rd URL"
             url_3 = "https://tata.login.agent3.net/ids/connect/authorize?state=" + state + "&nonce=" + nonce_token + "&client_id=agent3-webapp&redirect_uri=https%3A%2F%2Ftata.agent3.net%2Fauth%2Fcallback&response_type=id_token%20token&scope=openid%20openid%20profile%20email%20agent3&response_mode=form_post"
             res = session.get(url_3, headers=self.headers, proxies = self.proxy_dict)
-            
+
             # print "Agent 3 : hitting 4th URL"
             url_4 = "https://tata.login.agent3.net/ids/assets/app.FormPostResponse.js"
             res = session.get(url_4, headers=self.headers, proxies = self.proxy_dict)
-            
+
             # print "Agent 3 : hitting 5th URL"
             url_5 = "https://tata.agent3.net/auth/callback"
-            
+
             payload = {
                 "id_token" : id_token,
                 "access_token" : access_token,
@@ -274,8 +271,8 @@ class SourceLogins():
                 "session_state" : session_state
             }
             res = session.post(url_5, headers=self.headers, data = payload, proxies = self.proxy_dict)
-            
-            
+
+
             # test_url = "https://tata.agent3.net/api/accounts/all"
             # res = session.get(test_url, headers=self.headers, proxies = self.proxy_dict)
             # data = res.json()
@@ -284,21 +281,15 @@ class SourceLogins():
                 print "\nAgent 3 Login successful ...!!!\n", "api access code : ", res.status_code
             else:
                 print "\nAgent 3 Login NOT successful ...!!!\n", "api access code : ", res.status_code
-                
+
         except Exception as e:
             print "ERROR in Agent 3 Login : ", traceback.format_exc()
             self.telegramAlert(e)
         return session
-    
+
 if __name__ == '__main__':
     try:
         SourceLogins().gm_worker.work()
     except Exception as e:
         print "------Exception During Run--------"
         SourceLogins().gm_worker.work()
-        
-    
-    
-    
-    
-    

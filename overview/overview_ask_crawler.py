@@ -10,7 +10,6 @@ import nltk
 from overview.validate_url import AskReport
 from common.mongo_get_store import MongoGetStore
 from preprocess.summarization_gensim import Summarize
-# import pdb
 from common.get_proxy import GetProxyClass
 import os
 from nltk.tokenize import sent_tokenize
@@ -126,7 +125,7 @@ class ScrapOverview(object):
                 except Exception as e:
                     print "\n Error in ScrapOverview main : ", traceback.format_exc()
                 data_dict["data"] = self.dataFormater(sorted_length_overview)
-                
+
                 # Para to Vec
                 send_to_para2vec = { "overview_flag": True , "p2v_data" : { "news_overview_data" : { "overview": []}}}
                 send_to_para2vec["p2v_data"]["news_overview_data"]["overview"] = [data_dict["data"]["overview"]["description"].split("<br>")]
@@ -134,7 +133,7 @@ class ScrapOverview(object):
                 # print "sent :: "
                 # print json.dumps(send_to_para2vec["p2v_data"]["swot_strategy_data"]["overview"], indent =4 )
                 # print "#@#"*50
-                
+
                 job = self.gm_client.submit_job("news_overview", json.dumps(send_to_para2vec))
                 disc_p2v = ""
                 for i in json.loads(job.result)["overview"]:
@@ -211,12 +210,12 @@ class ScrapOverview(object):
             if not url.startswith('http'):
                 try:
                     url = "http://" + url
-                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 5)
+                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 15)
                 except Exception as e:
                     url = "https://" + url
-                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 5)
+                    response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 15)
             else:
-                response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 5)
+                response_from_url = requests.get(url, proxies = self.proxy_dict, timeout = 15)
             print "crawling for ----->   ", url
             # response_from_url = requests.get(url)
             if response_from_url.status_code == 200:

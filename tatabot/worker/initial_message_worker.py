@@ -5,8 +5,8 @@ import json
 from datetime import datetime
 from common.mongo_get_store import MongoGetStore
 from common.platform_redis import PlatfromCacheDb
-from tatabot.helper.get_feature import personQueries
 from tatabot.worker.common_scripts import CommonScripts
+from heatmap.sfdc_authentication import checkAccess
 from pytz import timezone
 import traceback
 
@@ -83,11 +83,11 @@ class RandomMessage(object):
 
         if last_context_company and last_context_person:
             # text_str_list = ["Do you have any more query related to "+last_context_person+" of "+ last_context_company+" ?" ]
-            text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_person+" of "+ last_context_company+". You can continue to ask me information on any company that comes to mind." ]
+            text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_person+" of "+ last_context_company+". You can continue to ask me information on any company that comes to mind.","Hey "+ user_name +", I see that we last spoke about "+last_context_person+" of "+ last_context_company+". You can continue to ask me information on any company that comes to mind." ]
         elif last_context_company or last_context_person:
             if last_context_company:
                 # text_str_list = ["Are you looking for "+last_context_company+" ?"]
-                text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_company+". You can continue to ask me information on any company that comes to mind."]
+                text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_company+". You can continue to ask me information on any company that comes to mind.","Hey "+ user_name +", I remember last talking about  "+last_context_company+". You can keep asking me more about the same or any other company."]
             elif last_context_person:
                 # text_str_list = ["Do you want to know more about "+ last_context_person]
                 text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+ last_context_person+". You can continue to ask me information on any company that comes to mind."]
@@ -170,16 +170,16 @@ class RandomMessage(object):
             "heatmap":"heatmap"
             }
         tab_name = initial_data.get("tab_name","")
+        addition_needs = {"channel": initial_data["channel"], "sfdc_authentication":checkAccess(initial_data.get('user_id',0))}
         if not tab_name:
             for classifier_label in preference_list:
                 platform_cache = self.cache_obj.getTabData(classifier_label, comp_dict["id"])
                 if platform_cache:
-                    addition_needs = {"channel": initial_data["channel"], "user_id":initial_data.get('user_id',0)}
                     data = platform_cache.get("company_data", {})
                     if classifier_label == "people":
                         data = data.get("people_data",{}).get("company_data",{})
                         people_needed_redis_data = {"fetched_data":{},"person_name":"","company_name":"","company_dict":[comp_dict]}
-                        response_text, _, _, _, _ = personQueries(data, people_needed_redis_data, tab_query_mapping[classifier_label], "intial_msg_dummy_socketid",addition_needs)
+                        response_text, _, _, _, _ = self.common_scripts.callFeatureFunc[classifier_label](data, people_needed_redis_data, tab_query_mapping[classifier_label], "intial_msg_dummy_socketid",addition_needs)
 
                     elif classifier_label in ["geographic","recent_development","heatmap"]:
                         response_text, _, _,_ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)

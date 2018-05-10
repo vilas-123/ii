@@ -419,6 +419,7 @@ class Decider():
             person_name = redis_data[main_channel]["person_name"]
             tab_name = redis_data[main_channel].get("tab_name","")
             proactive_data = redis_data[main_channel]["proactive_questions"]
+            #if not person_name: proactive_data = dict(filter(lambda x:x[1]["attributes"]["json_type"] != "person_profile", proactive_data.items()))
             if len(proactive_data)>2:
                 priority_questions = dict(filter(lambda x:x[1]["attributes"]["json_type"] == tab_name, proactive_data.items()))
                 other_questions = dict(filter(lambda x:x[0] not in priority_questions, proactive_data.items()))

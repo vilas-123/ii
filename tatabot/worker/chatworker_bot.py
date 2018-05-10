@@ -154,6 +154,8 @@ class TataChatClass(object):
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
+                if not person_name: redis_data = self.common_scripts.resetPersonContext(redis_data)
+                if not company_name: redis_data = self.common_scripts.resetCompanyContext(redis_data)
                 if user_query in redis_data["proactive_questions"]:
                     person_proactive_questions = map(lambda q_num: self.proactive_obj.domain_quest["questions"][q_num]["key"].format(person_name.title()), self.proactive_obj.domain_quest["all_questions"]["person_profile"])
                     if user_query in person_proactive_questions and user_query not in redis_data["proactive_selected_person"]:

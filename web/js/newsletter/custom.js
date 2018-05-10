@@ -14,7 +14,7 @@ var default_image = "/images/newsletter/news.jpg";
       //prefetch: '../companieslist.json',
       remote:{
          wildcard: '%QUERY',
-        url: '/autocompletecompany?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        url: 'http://35.230.19.148:7054/autocompletecompany?query=%QUERY',  //'%QUERY' Will be the user input value instead of
         filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
           return resp;
         }
@@ -28,7 +28,7 @@ var default_image = "/images/newsletter/news.jpg";
       //prefetch: '../companieslist.json',
       remote:{
          wildcard: '%QUERY',
-        url: '/autocompleteuser?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        url: 'http://35.230.19.148:7054/autocompleteuser?query=%QUERY',  //'%QUERY' Will be the user input value instead of
         filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
           return resp;
         }
@@ -100,9 +100,20 @@ function resetForm(){
   $("#news_form")[0].reset();
   $('.newsletter-submit').attr("data-id","")
   $("#time").val("");
-  $("#title").val("");
+  $("#title").val("");  
   $('#autoComplete_Company').tagsinput('removeAll');
   $('#autoComplete_user').tagsinput('removeAll');
+}
+function resetForm_newsletter_form(){  
+  $("#newsletter_form")[0].reset();
+  $("#newsletter_form").formValidation('resetForm', true);
+  $('.newsletter-submit').attr("data-id","")  
+  $("#title").val("");
+  $("#time").val("");
+  $("#timeZone").val("");
+  $("#frequency").val("");
+  $('#autoComplete_Company').tagsinput('removeAll');
+  $('#autoComplete_user').tagsinput('removeAll'); 
 }
 
 /*
@@ -208,6 +219,8 @@ $(document).ready(function(){
   //$('#myModal').modal({ keyboard: false });
   resetForm();
   resetNewsForm();
+  resetForm_newsletter_form();
+
   localStorage.removeItem("news_list");
   $('#news_view').on('show.bs.modal', function (e) {
   var $invoker = $(e.relatedTarget);
@@ -246,7 +259,7 @@ $(document).ready(function(){
       ///console.log("=============");
       var $invoker = $(e.relatedTarget);
       if ($($invoker).hasClass("addNewsletter")) {
-          resetForm();
+          resetForm_newsletter_form();
       }
       // resetForm();
   });
@@ -298,6 +311,7 @@ if (host && port) {
 try {
     // serverUrl = "http://35.230.19.148:8054";
     socket = io.connect(host+":"+port,{transports:['websocket']});
+    // socket = io.connect(serverUrl,{transports:['websocket']});
 } catch (e) {
   // TODO: handle error;
 }
@@ -466,16 +480,17 @@ $(document).on('submit','#newsletter_form', function(e){
   var id =  $('.newsletter-submit').attr("data-id");
   var title = $("#title").val();
   var time = $("#time").val();
-  // var timeZone = $("#timeZone").val();
-  // var frequency = $("#frequency").val();
+  var timeZone = $("#timeZone").val();
+  var frequency = $("#frequency").val();
   var company_list = $("#autoComplete_Company").tagsinput('items');
   var user_list = $("#autoComplete_user").tagsinput('items');
   console.log(company_list);
   console.log(user_list);
-  if (title && time && company_list && user_list) {
+  if (title && time && company_list && user_list && timeZone && frequency) {
+    console.log("0000000000000000");
 
-      // var send_data = {title : title, time: time, company_list: company_list, user_list: user_list, timezone: timeZone, frequency: frequency}
-      var send_data = {title : title, time: time, company_list: company_list, user_list: user_list}
+      var send_data = {title : title, time: time, company_list: company_list, user_list: user_list, timezone: timeZone, frequency: frequency}
+      // var send_data = {title : title, time: time, company_list: company_list, user_list: user_list}
       if (id) {
         send_data['flag'] = "update";
         send_data['id'] = parseInt(id);
@@ -484,7 +499,7 @@ $(document).on('submit','#newsletter_form', function(e){
         socket.emit("set_newsletter", send_data);
       }
       console.log('send_data:', send_data);
-      //resetForm();
+      resetForm_newsletter_form();
       $('#myModal').modal("hide");
   }
 });
@@ -542,13 +557,49 @@ $(document).on('click',".select_news",function(e){
         callForNewsletterList();
 
   });
+  $(document).on('blur',"#search_chat_txt",function(e){
+    if(!$('#search_chat_txt').val()){
+      console.log('aaaaaaaaaaaaaaaaaaaaaa:', $('#search_chat_txt').val());
+          offset = 0;
+          prev_offset = 0;
+        callForNewsletterList();
+    }        
+  });
+
+  $('#search_chat_txt').on('keypress',function(event) {
+
+        var keycode = event.keyCode || event.which;
+        if(keycode == '13') {
+          offset = 0;
+          prev_offset = 0;
+          callForNewsletterList();
+        }
+    });
+
   $(document).on('click',"#search_chat_news",function(e){
-          e.preventDefault();
+            e.preventDefault();
             news_offset = 0;
             news_prev_offset = 0;
-          callForNewsList();
+            callForNewsList();
 
   });
+    $(document).on('blur',"#search_chat_txt_news",function(e){
+    if(!$('#search_chat_txt_news').val()){
+            news_offset = 0;
+            news_prev_offset = 0;
+            callForNewsList();
+    }        
+  });
+
+  $('#search_chat_txt_news').on('keypress',function(event) {
+        var keycode = event.keyCode || event.which;
+        if(keycode == '13') {
+            news_offset = 0;
+            news_prev_offset = 0;
+            callForNewsList();
+        }
+    });
+
   $(document).on('click',".edit",function(e){
       console.log("her rererer");
       e.preventDefault();
@@ -855,7 +906,7 @@ $(document).on('click',".select_news",function(e){
     function createTable(data){
 
       if (checkObject(data) && checkObject(data.data)) {
-        // console.log("Newsletter_data", data.data);
+        console.log("Newsletter_data", data);
         var sr_no = offset + 1;
         prev_offset = offset;
         var html = '';
@@ -876,11 +927,11 @@ $(document).on('click',".select_news",function(e){
 
             html += '<tr>';
                 html += '<td>'+sr_no+'</td>';
-                html += '<td>'+data.data[i].name+'</td>';
-                // html += '<td>'+data.data[i].users+'</td>';
+                html += '<td>'+data.data[i].name+'</td>';                
                 html += '<td>'+data.data[i].time+'</td>';
-                html += '<td>'+data.data[i].createdOn+'</td>';
-                html += '<td>'+data.data[i].updatedOn+'</td>';
+                // html += '<td>'+data.data[i].createdOn+'</td>';
+                // html += '<td>'+data.data[i].updatedOn+'</td>';
+                html += '<td>'+data.data[i].users+'</td>';
                 html += '<td style="text-align:center;"><ul class="survey_action">';
                 var status = '';
                 var title = "click to manage content";

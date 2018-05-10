@@ -3,6 +3,8 @@ import traceback
 import json, time, re
 import urllib
 import time
+from helper.cleaner import Cleaner
+
 
 class HeatmapMongo(object):
     def __init__(self):
@@ -17,6 +19,8 @@ class HeatmapMongo(object):
         self.sfdc_database = self.client.tata_sfdc_data
         # self.sfdc_database = self.client.predictive
         self.projection = {"_id" : 0}       # exclude "_id" from result
+        self.cleaner = Cleaner()
+
 
     def companyExcelDataByKey(self,**kwargs):
         try:
@@ -31,6 +35,33 @@ class HeatmapMongo(object):
             print "ERROR in Excel Mongo : \n", traceback.format_exc()
         print len(result)
         return result
+
+    def find_sfdc_name(self, search_term, stripped_name, company_name):
+        query, result, name_found = {}, [], ""
+        search_term = self.cleaner.synonymsMatch(search_term, True)
+        stripped_name = self.cleaner.synonymsMatch(stripped_name, True)
+        search_list = [search_term, stripped_name]
+        for each_term in search_list:
+            query = {"Name" : {"$regex":".*"+each_term+".*","$options":"i"}}
+            if search_term:
+                cursor = self.sfdc_database.SFAccounts.find(query,self.projection)
+                result = set([document['Name'].lower() for document in cursor]) #[document['Name'] for document in cursor]
+            if result:
+                modified_result = [self.cleaner.synonymsMatch(each, True) for each in result]
+                break
+
+        if result and len(result) > 1:
+            if set([company_name.lower()]) & set(modified_result):
+                list_found = list(set([company_name.lower()]) & set(modified_result))[0]
+                name_found = list(result)[modified_result.index(list_found)]
+
+            # else:
+            #     list_found = [len(set(company_name.split()) & set(each.split()))*1./\
+            #     len(company_name.split())*1. for each in modified_result]
+            #     name_found = list(result)[list_found.index(max(list_found))]
+        elif result:
+            name_found = list(result)[0]
+        return name_found.title()
 
     def companySfdcAccountDataByKey(self,search_list):
         try :

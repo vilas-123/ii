@@ -1,45 +1,33 @@
 import json
 import re
-import redis
 import traceback
 import requests
 import random
-from socketIO_client import SocketIO
 from unidecode import unidecode
-from gearman import GearmanClient, GearmanWorker
-from unidecode import unidecode
-from fuzzywuzzy import fuzz
+from copy import deepcopy
 
-class getLinkedData():
+class getPersonFeatures():
 	def __init__(self):
-		self.ttl = 80000
-		self.gm_client = GearmanClient(["localhost:4730"])
 		self.catched_keys = []
-		self.pattern_keys= []
+		self.pattern_keys = []
 		self.matched_syn = {}
 		self.key_syn = {
-			'exec_summary' : 'Executive Summary',
-			'img_url' : 'Image link',
-			'linkedin' : 'Linkedin Id',
-			'twitter_id' : 'Twitter id',
-			'followers_count' : 'Followers count',
-			'twitter_name' : 'Twitter Name',
-			'twitter_details' : 'Twitter Details',
-			'company_industry' : 'Industry',
+			'exec_summary': 'Executive Summary',
+			'img_url': 'Image link',
+			'linkedin': 'Linkedin Id',
+			'twitter_id': 'Twitter id',
+			'followers_count': 'Followers count',
+			'twitter_name': 'Twitter Name',
+			'twitter_details': 'Twitter Details',
+			'company_industry': 'Industry',
 			'birth_date': 'Birth Date',
 			'birth_place': 'Birth Place',
 			'birth_name': 'Birth Name',
 			"issue_date": "Issue Date"
 		}
-		with open("../../web/config.json","r") as config_file:
-			self.config = json.load(config_file)
-		with open("../worker_name.config","r") as config_file:
-			self.worker_name_config = json.load(config_file)
-		self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
-		self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-		self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-		self.gm_worker.register_task(str(self.worker_name_config["person_features"]) , self.getInfo)
-		self.verify_keys = []
+		with open('tatabot/helper/linked_in_syn.json', 'r') as fr:
+			self.syn_data = json.load(fr)
+			self.verify_keys = [new_val for key in self.syn_data if key not in ["profile","personal_details"] for new_val in self.syn_data[key]]
 		self.pattern_responder = {"education": "<b>Education details: </b>  <br>",
 								  "membership": "<b>Membership details: </b>  <br>",
 								  "profile": "<b>Profile details: </b>  <br>",
@@ -79,61 +67,41 @@ class getLinkedData():
 								  # "word_cloud_link": "<b>Twitter Word Cloud: </b>"
 								  }
 
-	def getInfo(self, gearman_job, gearman_data):
-	# def getInfo(self, query, json_data):
+	def getResponse(self, query, redis_data, json_data, proactive_flag=False):
+		query = query.lower()
+		query = re.sub(r"[^a-z0-9' ]", ' ', query)
+		query = re.sub(r'\s+', ' ', query)
+		self.catched_keys = []
+		self.pattern_keys = []
+		self.matched_syn = {}
 		attributes = {
-			"json_type": "twitter_analysis",
+			"json_type": "person_profile",
 			"attributes_data": {
 				"inner_keys": []
 			}
 		}
 		data_json = {}
-		print "call received"
-		gearman_json_data = json.loads(gearman_data.data)
-		self.catched_keys = []
-		self.pattern_keys= []
-		self.matched_syn = {}
-		to_remove = ['company_overview', 'name', 'description', 'company', 'img_url', 'twitter', 'address_dict']
-		redis_data = gearman_json_data["redis_data"]
-		session_id = gearman_json_data["session_id"]
-		json_data = gearman_json_data["person_info"]
-		redis_data["fetched_data"]["person_profile"] = json_data
-		query_details = redis_data.get("query_details", {})
-		query = query_details.get("query","")
-		query_details["send_to_ui"] = gearman_json_data.get("send_to_ui", False)
-		print "\n\nQuery: ", query
-		query = query.lower()
-		query = re.sub(r"[^a-z0-9' ]", ' ', query)
-		query = re.sub(r'\s+', ' ', query)
-		to_send = ""
 		temp_to_send = {}
 		alice_reply = []
 		alice_dict = {}
 		twitter_analysis_keys = ["hashtags_most_used", "most_retweeted", "word_cloud_link"]
-		with open('linked_in_syn.json', 'r') as fr:
-			syn_data = json.load(fr)
-			self.verify_keys = [ new_val for key in syn_data if key not in ["profile","personal_details"] for new_val in syn_data[key]]
+		who_list = ['can you tell me who', 'tell me who', 'tell who', 'can you tell who']
 		try:
 			if redis_data["person_name"]:
-				redis_person_name = redis_data["person_name"]
+				redis_person_name = re.sub(r'\s+', ' ',re.sub(r"[^a-z0-9' ]", ' ',redis_data["person_name"]))
 				if str(redis_person_name).strip().lower() == str(query).strip().lower():
 					query = "details of " + redis_person_name
-				# elif fuzz.partial_token_sort_ratio(redis_person_name, query) > 90 or fuzz.token_set_ratio(redis_person_name, query) == 100:
-				# 	query = "details of " + redis_person_name
 
-			if json_data and 'info' in json_data:
+			if json_data and json_data.get("info",{}):
 				flatten_data = self.flattenDict(json_data['info'])
 				flatten_data = self.modify_flatten_data(flatten_data)
 				# print json.dumps(flatten_data, indent =4)
-				with open('linked_in_syn.json', 'r') as fr:
-					syn_data = json.load(fr)
 				match_data = {}
-				patterns = []
 				temp_resp = ""
-				for key in syn_data:
+				for key in self.syn_data:
 					temp_alice_resp = ""
 					keyz = []
-					temp_keyz = syn_data[key]
+					temp_keyz = self.syn_data[key]
 					for val in temp_keyz:
 						val = re.sub(r"[^a-z0-9' ]", ' ', val)
 						val = re.sub(r'\s+', ' ', val)
@@ -145,11 +113,11 @@ class getLinkedData():
 							temp_alice_resp += val + ' <br><br>'
 						alice_dict[key] = temp_alice_resp
 					if not flag:
-						match_data  = self.synMatch(query, key, keyz, flatten_data)
+						match_data = self.synMatch(query, key, keyz, flatten_data)
 						if match_data:
 							temp_to_send[key] = match_data
-	# 		[i for i in a if a[i] not in " ".join(set(a.values())-set([a[i]]))]
-			to_send_key = [ key for key in self.matched_syn if not re.search(self.matched_syn[key] , " ".join(set(self.matched_syn.values()) - set([self.matched_syn[key]])))]
+
+			to_send_key = [key for key in self.matched_syn if not re.search(self.matched_syn[key], " ".join(set(self.matched_syn.values()) - set([self.matched_syn[key]])))]
 
 			if "twitter_details" in to_send_key:
 				present_analysis_data = {k:flatten_data[k] for k in twitter_analysis_keys if k in flatten_data}
@@ -164,16 +132,10 @@ class getLinkedData():
 					if key in twitter_analysis_keys:
 						attributes["attributes_data"]["inner_keys"].append(key)
 						data_json[key] = flatten_data[key]
-
-					# if not al:
-					# 	new_key = key.replace('_',' ')
-					# 	query =  new_key.upper() + ' ' + temp_to_send[key]
-					# 	query = query.replace('!','.')
-					# 	al = self.callAlice(str(query), topic = 'key_people')
 					if al.strip():
 						alice_reply.append(al)
 
-			if not alice_reply and any(map(lambda x: x in twitter_analysis_keys, temp_to_send)):
+			if not alice_reply and any(map(lambda x: x in twitter_analysis_keys and x not in ["word_cloud_link"], temp_to_send)):
 				alice_reply.append("Here is the twitter analysis.")
 			for key in alice_dict:
 				if alice_dict[key] and key in to_send_key:
@@ -183,62 +145,35 @@ class getLinkedData():
 			empty_key = list(set(empty_key))
 			if (set(["profile","personal_details"]) <= set(self.catched_keys) and set(empty_key) < set(["profile","personal_details"])) or (set(["experience","volunteer_experience"]) <= set(self.catched_keys) and set(empty_key) < set(["experience","volunteer_experience"])):
 				empty_key = []
-			for key in empty_key:
-				new_key = key.replace('_',' ')
-				alice_reply.append('Sorry no information available for {0}.'.format(new_key))
 
+			if (query.startswith('who') or re.search(r''+'|'.join(who_list), query)):
+				self.catched_keys.append("position")
+				if json_data and 'info' in json_data and json_data['info']['profile']["position"]:
+					position = json_data['info']['profile']["position"]
+					if re.findall(r'(.+)(?: at |,| of )',position):
+						position = re.findall(r'(.+)(?: at |,| of )',position)[0]
+					alice_reply.insert(0,(str(json_data["name"]).title() + " is " + position + ' of ' + str(json_data["company"]).title()))
+				else:
+					empty_key.append("position")
+
+			if not proactive_flag and empty_key:
+				if any(map(lambda x: x in twitter_analysis_keys,empty_key)): empty_key = list(set(empty_key) - set(twitter_analysis_keys)) + ["twitter_analysis"]
+				empty_key = map(lambda x:x.replace('_',' ').title(), empty_key)
+				alice_reply.append("Sorry, currently I don't have " + ", ".join(empty_key) + " details of " + json_data["name"].title())
 		except Exception:
 			print "Exception in getInfo", traceback.format_exc()
 			print traceback.format_exc()
-		# print "\n"
-		# print '\n\n'.join(alice_reply)
-		self.emitToUi(alice_reply, session_id, json_data, query_details, redis_data, attributes, data_json)
-		return json.dumps({"dummy_reply":alice_reply})
 
-	def emitToUi(self, alice_reply, session_id, json_data, query_details, redis_data,  attributes, data_json):
-		query = query_details.get("query","")
-		query = query.lower()
-		query = re.sub(r'\s+', ' ', query)
-		query = query.strip()
-		who_list = [ 'can you tell me who', 'tell me who', 'tell who', 'can you tell who']
-		not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
-		if (query.startswith('who') or re.search(r''+'|'.join(who_list), query)) and json_data and 'info' in json_data and json_data['info']['profile']["position"]:
-			position = json_data['info']['profile']["position"]
-			if re.findall(r'(.+)(?: at |,| of )',position):
-				position = re.findall(r'(.+)(?: at |,| of )',position)[0]
-			response_text = str(json_data["name"]).title() + " is " + position + ' of ' + str(json_data["company"]).title()
-			if redis_data["show_not_this_company"]:
-				response_text = "Showing you result for <b>" + json_data.get("company","") + "</b>: " + not_this_company_button + "<br><br>" + response_text
-
-		elif "".join(alice_reply) and not "".join(alice_reply).startswith("Sorry") and json_data:
+		data_keys = list(set(alice_dict.keys() + self.catched_keys))
+		if any(map(lambda x: x in twitter_analysis_keys,data_keys)): data_keys = list(set(data_keys) - set(twitter_analysis_keys)) + ["twitter_analysis"]
+		attributes["inner_keys"] = deepcopy(data_keys)
+		response_text = "<br>".join(alice_reply)
+		response_text = re.sub(r'^<br>|<br>$','',response_text)
+		if response_text and not response_text.startswith("Sorry") and not redis_data["show_not_this_company"]:
 			heading = "Showing you the information about "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
-			if redis_data["show_not_this_company"]:
-				response_text = heading + not_this_company_button + "<br><br> "+" <br><br> ".join(alice_reply)
-			else:
-				response_text = heading + "<br><br> "+" <br><br> ".join(alice_reply)
-		else:
-			response_text = "".join(alice_reply)
-		if not response_text:
-			response_text = "Sorry, no data found for your search criteria. Please rephrase your criteria."
-			if redis_data["show_not_this_company"]:
-				heading = "Showing you result for "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
-				response_text = heading + not_this_company_button + response_text
-		if not redis_data["query_context"] : redis_data["query_context"] = query
-		query_details["response_text"] = response_text
-		response_text = self.patternCleaner(query_details)
-		# response = dict( response_text = response_text, sessionId = session_id )
-		print "Response:\n",response_text
-		# print json.dumps(redis_data, indent=4)
-		redis_data["query_details"] = query_details
-		query_details["attributes"] = attributes
-		query_details["data_json"] = data_json
-		self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
-		self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
-		print "------"*10
-		# socketIO = SocketIO('localhost', "8077")
-		# socketIO.emit("send_prsn_answer", query_details)
-		# socketIO.disconnect()
-		# del socketIO
+			response_text = heading + "<br><br> " + response_text
+		# if not proactive_flag: print "Response: ", attributes
+		return response_text, data_keys, attributes, data_json
 
 	def responseGenerator(self, key, pattern, data_dict):
 		pattern = pattern.strip().lower()
@@ -284,9 +219,6 @@ class getLinkedData():
 								reply = self.responseGenerator(key, pattern, ed_val)
 								if reply.strip():
 									temp_resp.append(reply)
-								# reply = self.callAlice(pattern, topic = 'key_people')
-								# if not reply.strip().startswith('0'):
-								# 	temp_resp.append(reply)
 					elif key == "experience" and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
 						if len(flatten_data[key]) <=2 :
 							self.pattern_keys.append(key)
@@ -303,9 +235,6 @@ class getLinkedData():
 								reply = self.responseGenerator(key, pattern, ed_val)
 								if reply.strip():
 									temp_resp.append(reply)
-								# reply = self.callAlice(pattern, topic = 'key_people')
-								# if not reply.strip().startswith('0'):
-								# 	temp_resp.append(reply)
 					elif key == "news" and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
 						if len(flatten_data[key]) <=2:
 							self.pattern_keys.append(key)
@@ -318,9 +247,6 @@ class getLinkedData():
 								reply = self.responseGenerator(key, pattern, ed_val)
 								if reply.strip():
 									temp_resp.append(reply)
-								# reply = self.callAlice(pattern, topic = 'key_people')
-								# if not reply.strip().startswith('0'):
-								# 	temp_resp.append(reply)
 					elif key == "tweets" and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
 						if len(flatten_data[key]) <=2:
 							self.pattern_keys.append(key)
@@ -333,9 +259,6 @@ class getLinkedData():
 								reply = self.responseGenerator(key, pattern, ed_val)
 								if reply.strip():
 									temp_resp.append(reply)
-								# reply = self.callAlice(pattern, topic = 'key_people')
-								# if not reply.strip().startswith('0'):
-								# 	temp_resp.append(reply)
 		except Exception:
 			print "Exception in directAliceMatch", traceback.format_exc()
 			print traceback.format_exc()
@@ -499,24 +422,6 @@ class getLinkedData():
 		if isinstance(d, list):
 			return [v for v in (self.clean_empty(v) for v in d) if v]
 		return {k: v for k, v in ((k, self.clean_empty(v)) for k, v in d.items()) if v}
-
-	def callAlice(self, query, topic = "unknown"):
-		result = "0"
-		user_data = {'query':unidecode(query), 'topic':topic}
-		job_request = self.gm_client.submit_job(str(self.config["alice"]), json.dumps(user_data))
-		if job_request and job_request.complete:
-			result = job_request.result
-		return result
-
-	def patternCleaner(self, response, channel = "ui"):
-		patternResponse = response["response_text"]
-		patternResponse = patternResponse.replace('([(','<')
-		patternResponse = patternResponse.replace(')])','>')
-		if "@" not in response["sessionId"]:
-			patternResponse = patternResponse.replace('\n', '<br>')
-		else:
-			patternResponse = patternResponse.replace('<br>','\n')
-		return patternResponse
 
 	def educationResp(self, pattern):
 		resp = ""
@@ -699,10 +604,9 @@ class getLinkedData():
 		return flatten_data
 
 if __name__ == '__main__':
-	get_obj = getLinkedData()
-	print "waiting for call..."
-	get_obj.gm_worker.work()
-	# data = json.load(open("/home/shashank/projects/tcs_communication/tata/tatabot/helper/sample_person_profile.json"))
-	# while True:
-	# 	q = raw_input("\nEnter Query: ")
-	# 	get_obj.getInfo(q, data)
+	get_obj = getPersonFeatures()
+	data = json.load(open("/home/shashank/projects/tcs_communication/tata/tatabot/helper/sample_person_profile.json"))
+	redis_data = {"person_name":"julie woods-moss","show_not_this_company":False}
+	while True:
+		q = raw_input("\nEnter Query: ")
+		get_obj.getResponse( q, redis_data, data, True)

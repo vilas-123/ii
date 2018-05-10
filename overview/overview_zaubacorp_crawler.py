@@ -12,6 +12,7 @@ from people.name_checker import GetCompany
 from common.get_proxy import GetProxyClass
 from helper.cleaner import Cleaner
 
+
 class OverViewZaubacorp(object):
     def __init__(self):
         with open("./web/config.json") as filename:
@@ -25,7 +26,7 @@ class OverViewZaubacorp(object):
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_zaubacorp"]) , self.extractInfoZ)
-    
+
     def extractInfoZ(self , gearman_job, job):
         data_dict = json.loads(job.data)
         data_dict["data"] = {}
@@ -39,7 +40,7 @@ class OverViewZaubacorp(object):
         data_dict["fresh_data"] = True if crawl_status else False
         company_dict = data_dict["company_data"]
         site_link = ""
-        
+
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
@@ -58,7 +59,7 @@ class OverViewZaubacorp(object):
                     container = soup.find("div",{"class":"contaier"}).find_next("div")
                     #getting the description first
                     tag = soup.find("div",{"class":"contaier"}).find_next("div")
-            
+
                     while(True):
                         if tag.next_element.name == 'div':
                             break
@@ -69,7 +70,7 @@ class OverViewZaubacorp(object):
                         if data :
                             description.append(data)
                         tag = tag.next_element
-            
+
                     # looking for heading and subsequent data
                     for tag in container.find_all('h4'):
                         head_name = tag.string.strip().lower()
@@ -93,7 +94,7 @@ class OverViewZaubacorp(object):
                             result[head_name]["email id"] = matches[0][0].strip()
                             result[head_name]["website"] = matches[0][1].strip()
                             result[head_name]["address"] = matches[0][2].strip()
-                        
+
                         elif head_name == 'director details':
                             result[head_name] = []
                             table = tag.find_next('table')
@@ -107,7 +108,7 @@ class OverViewZaubacorp(object):
                                         row_data[head] = data[i].text
                                     result[head_name].append(row_data)
                     result = self.cleaner(result)
-                    
+
                     if "company details" in result:
                         overview_json["overview"]["founded"] = result["company details"].get("date of incorporation", "")
                         overview_json["overview"]["class"] = result["company details"].get("class of company", "")
@@ -115,7 +116,7 @@ class OverViewZaubacorp(object):
                         overview_json["overview"]["industry_type"] = result["company details"].get("company sub category", "")
                     overview_json["overview"]["description"] = result.get("overview_data", "")
                     overview_json["source_link"].append(site_link)
-                    
+
                     if "description" in overview_json["overview"] and overview_json["overview"]["description"]:
                         overview_json["overview"]["description"] = overview_json["overview"]["description"].replace('"', '&quot;')
                         overview_json["overview"]["summarized_description"] = self.summarize_obj.run(overview_json["overview"]["description"])
@@ -127,10 +128,10 @@ class OverViewZaubacorp(object):
             data_dict["data"] = data_from_mongo
         print "Data sent"
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
-        
+
         return json.dumps({})
-  
-            
+
+
     def cleaner(self,json_obj):
         clean = re.compile(r'^-$|login.*|click here.*')
         for key in json_obj:
@@ -155,4 +156,3 @@ if __name__ == '__main__':
     scrap_obj = OverViewZaubacorp()
     print "waiting for call...."
     scrap_obj.gm_worker.work()
-            

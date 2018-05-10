@@ -9,6 +9,7 @@ from nltk import word_tokenize, pos_tag
 from nltk.corpus import stopwords
 from tatabot.worker import newsletter_store
 from tatabot.helper.get_feature import GetFeature
+from tatabot.helper.get_peopledata import getPersonFeatures
 from nltk.stem import WordNetLemmatizer
 
 class CommonScripts(object):
@@ -23,6 +24,7 @@ class CommonScripts(object):
             self.pre_classifier_keys = json.load(fr1)
         self.debug = 0
         self.feature_obj = GetFeature()
+        self.person_feature_obj = getPersonFeatures()
         self.lemmatizer = WordNetLemmatizer()
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
@@ -42,7 +44,8 @@ class CommonScripts(object):
             "research_product": self.feature_obj.researchProduct,
             "research_shareholding": self.feature_obj.researchShareholding,
             "research_technology": self.feature_obj.researchTechnology,
-            "heatmap": self.feature_obj.heatmapFeature
+            "heatmap": self.feature_obj.heatmapFeature,
+            "person_profile": self.person_feature_obj.getResponse
             }
 
     def resetCompanyContext(self, redis_data):
@@ -60,12 +63,15 @@ class CommonScripts(object):
             "ict":{}
         }
         redis_data["proactive_selected"] = []
+        redis_data["proactive_selected_person"] = []
         redis_data["proactive_questions"] = {}
         return redis_data
 
     def resetPersonContext(self, redis_data):
         redis_data["person_name"] = ""
+        redis_data["proactive_selected_person"] = []
         redis_data["fetched_data"]["person_profile"] = {}
+        redis_data["proactive_questions"] = dict(filter(lambda x:x[1]["attributes"]["json_type"] != "person_profile", redis_data["proactive_questions"].items()))
         return redis_data
 
     def resetProductContext(self, redis_data):

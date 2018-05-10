@@ -160,6 +160,7 @@ function scrollToDiv(){
 
     }
 
+
 /*
  * get current time for append msgs
  * params null

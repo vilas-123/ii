@@ -27,6 +27,7 @@ class HeatmapSfdcCrawler():
                 sfdc_data_dict = each
         return sfdc_data_dict
 
+
     def main(self, gjob, gdata):
         print "call received.."
         try:
@@ -34,17 +35,24 @@ class HeatmapSfdcCrawler():
             print "user_id : ",  data_dict.get("user_id", "no")
             user_id = data_dict.get('user_id', 1)
             company_data = data_dict.get('company_data',[])
-            data_dict.update({"sfdc_flag":False})
             if company_data:
                 company_data = company_data[0]
             site_link = company_data.get('site_link',{})
-            sfdc = site_link.get('sfdc',{})
-            sfdc_name = sfdc.get('sfdc_name','')
-            print sfdc_name
-            quest_name = sfdc.get("quest_sfdc_names","")
-            account_name = sfdc.get("account_name", "")
-            customer_name = sfdc.get("customer_names","")
-
+            if site_link:
+                sfdc = site_link.get('sfdc',{})
+                sfdc_name = sfdc.get('sfdc_name','')
+                print sfdc_name
+                quest_name = sfdc.get("quest_sfdc_names","")
+                account_name = sfdc.get("account_name", "")
+                customer_name = sfdc.get("customer_names","")
+            else:
+                search_term = company_data.get("search_term", "")
+                stripped_name = company_data.get("stripped_name", "")
+                company_name = company_data.get("company_name", "")
+                sfdc_name = self.heatmap_mongo.find_sfdc_name(search_term, stripped_name, company_name)
+                quest_name = ""
+                account_name = ""
+                customer_name = ""
             channel = data_dict["channel"]
             sfdc_data = []
             sfdc_deals_data = {}

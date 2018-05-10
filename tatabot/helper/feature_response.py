@@ -98,7 +98,7 @@ class FeatureResponse():
         found_keys = map(lambda key:random.choice(resp_map[key]),filter(lambda x:x in resp_map,catched_keys))
         if found_keys:
             resp = random.choice(self.no_data_prefix).format(self.joinStrList(found_keys) + random.choice([""," of this company"," of "+company]))
-        return resp.strip("<br>")
+        return re.sub(r'^<br>|<br>$','',resp)
 
     def overviewResp(self, company, word, word_resp):
         resp_map = {
@@ -175,7 +175,7 @@ class FeatureResponse():
         found_keys = map(lambda key:random.choice(resp_map[key]),filter(lambda x:x in resp_map,catched_keys))
         if found_keys:
             resp = random.choice(self.no_data_prefix).format(self.joinStrList(found_keys) + random.choice([""," of this company"," of "+company]))
-        return resp.strip("<br>")
+        return re.sub(r'^<br>|<br>$','',resp)
 
     def swotNoDataResp(self,company,catched_keys):
         resp = ""

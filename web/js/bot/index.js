@@ -705,13 +705,14 @@ function viewPdf(url, file_name, type){
       // console.log("pageNumber: ", pageNum);
       queueRenderPage(pageNum);
       }
+      document.getElementById('prev').removeEventListener('click', onPrevPage);
       document.getElementById('prev').addEventListener('click', onPrevPage);
 
       /**
       * Displays next page.
       */
       function onNextPage() {
-      if (pageNum >= pdfDoc.numPages) {
+      if (!pdfDoc || pageNum >= pdfDoc.numPages) {
         return;
       }
       pageNum++;
@@ -719,6 +720,7 @@ function viewPdf(url, file_name, type){
       queueRenderPage(pageNum);
 
       }
+      document.getElementById('next').removeEventListener('click', onNextPage);
       document.getElementById('next').addEventListener('click', onNextPage);
 
       /**
@@ -991,11 +993,13 @@ $(document).ready(function () {
   // added for demo only
   $('#pdfContainer').on('click','.download_pdf',function(event){
       var ppt = JSON.parse(localStorage.getItem("ppt_data"));
-      console.log("downloaded PPT: ", ppt)
-
+      
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
-          localStorage.removeItem("ppt_data");          
+          localStorage.removeItem("ppt_data"); 
+          // ppt = [{}];
+          // localStorage.setItem("ppt_data",JSON.stringify(ppt));      
+          console.log("downloaded PPT: ", ppt)         
       }
 
   });
@@ -1079,7 +1083,7 @@ $(document).ready(function () {
     var selected_file = $(this).attr("data-path");
     var selected_page = parseInt($(this).attr("data-page-no"));
     var ppt_data = localStorage.getItem("ppt_data");
-    // console.log('ppt_data', ppt_data);
+    console.log('ppt_data+++++++', ppt_data);
     try {
     if (ppt_data) {
 
@@ -1123,6 +1127,7 @@ $(document).ready(function () {
         ppt_data = [];
         ppt_data[0] = {};
         ppt_data[0][selected_file] = [selected_page];
+        $('.sel-ppt-btn').text('Deselect');
     }
 
   } catch (e) {

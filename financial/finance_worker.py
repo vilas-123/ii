@@ -70,6 +70,7 @@ class PriorityCallandCheck(object):
         data_dict["recrawling" ] =  False
         data_dict["crawl_sources"] = data_dict.get("crawl_sources",[])
         time1 = 0
+        skip_sender_call = False
         # for doc in mongo_data:
         #     if doc["crawled_timestamp"] > time:
         #         time1 = doc["crawled_timestamp"]
@@ -79,6 +80,7 @@ class PriorityCallandCheck(object):
         if data_dict["crawl_sources"]: data_dict["recrawling" ] =  True
         if (data_dict["recrawling"] or not mongo_data) and not data_dict.get("feedback_flag", False):
             data_to_send = deepcopy(data_dict)
+            skip_sender_call = True
             # data_to_send["mongo_data"] = []
             print "step 2"
             self.gm_client.submit_job(str(self.worker_names["yahooCrawl"]), json.dumps(data_dict), background= True)
@@ -90,6 +92,7 @@ class PriorityCallandCheck(object):
             self.gm_client.submit_job(str(self.worker_names["craftCrawl"]), json.dumps(data_dict), background= True)
         if mongo_flag :
             data_dict["recrawling"] = False
+            data_dict["skip_sender_call"] = skip_sender_call
             print "Data Found In DataBase"
             self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(data_dict), background= True)
 
@@ -154,6 +157,7 @@ class PriorityCallandCheck(object):
                 redis_dict["socket_id"] = socket_id
                 redis_dict["redis_flag"] = True
                 redis_dict["worker_data"] = data_dict
+                redis_dict["skip_sender_call"] = False
                 self.gm_client.submit_job(str(self.worker_names["finance_sender"]), json.dumps(redis_dict), background= True)
             else:
                 print "redis data not found"

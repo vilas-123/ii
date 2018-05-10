@@ -18,6 +18,7 @@ from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
+
 class OverviewSender(object):
 
     def __init__(self ):

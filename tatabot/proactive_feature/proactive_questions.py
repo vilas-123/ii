@@ -110,5 +110,5 @@ class SuggestQuest(object):
             del proactive_questions[question]
             if question not in proactive_selected: proactive_selected.append(question)
         redis_data_bot["proactive_questions"] = proactive_questions
-        redis_data_bot["proactive_selected"] = proactive_selected
+        redis_data_bot["proactive_selected"] = list(set(proactive_selected) - set(redis_data_bot["proactive_selected_person"]))
         return redis_data_bot

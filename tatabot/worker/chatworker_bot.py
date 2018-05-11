@@ -154,6 +154,8 @@ class TataChatClass(object):
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
+                if not person_name: redis_data = self.common_scripts.resetPersonContext(redis_data)
+                if not company_name: redis_data = self.common_scripts.resetCompanyContext(redis_data)
                 if user_query in redis_data["proactive_questions"]:
                     person_proactive_questions = map(lambda q_num: self.proactive_obj.domain_quest["questions"][q_num]["key"].format(person_name.title()), self.proactive_obj.domain_quest["all_questions"]["person_profile"])
                     if user_query in person_proactive_questions and user_query not in redis_data["proactive_selected_person"]:
@@ -170,8 +172,11 @@ class TataChatClass(object):
                         catched_keywords = redis_data["proactive_questions"][user_query].get("catched_keywords",[])
                         addition_needs = {"channel":channel,"sfdc_authentication":sfdc_authentication}
                         redis_data = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], catched_keywords, "", redis_data, addition_needs)
-                        redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
                     redis_data["classifier_label"] = redis_data["query_details"]["attributes"].get("json_type","")
+                else:
+                    #when user remove company or person context and clicks on proactive questions
+                    call_crore_extraction = True
+                redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
             elif redis_data["show_not_this_company"]:
                 redis_data["show_not_this_company"] = False
                 if json_data["query"].strip().lower() == "not this company":

@@ -521,15 +521,15 @@ $(document).on('submit','#newsletter_form', function(e){
   var title = $("#title").val();
   var time = $("#time").val();
   var timeZone = $("#timeZone").val();
-  // var timeZone = timezone_option;
+  var timeZoneID = $("#timeZone option:selected").attr('timeZoneId');
   var frequency = $("#frequency").val();
   var frqncy_day = $("#frequency_day").val();
   var frqncy_date = $("#frequency_date").val();
   var company_list = $("#autoComplete_Company").tagsinput('items');
   var user_list = $("#autoComplete_user").tagsinput('items');
   console.log(company_list);
-  console.log(timeZone);
-  if (title && time && company_list && user_list && timeZone && frequency && company_list && user_list && checkObject(company_list) && checkObject(user_list)) {
+  console.log(timeZoneID);
+  if (title && time && company_list && user_list && timeZone && frequency && timeZoneID && company_list && user_list && checkObject(company_list) && checkObject(user_list)) {
     console.log("0000000000000000");
 
     if(frequency == 'weekly'){
@@ -537,7 +537,7 @@ $(document).on('submit','#newsletter_form', function(e){
     }else if(frequency == 'monthly'){
       frequency = frqncy_date;
     }
-      var send_data = {title : title, time: time, company_list: company_list, user_list: user_list, timezone: timeZone, frequency: frequency}
+      var send_data = {title : title, time: time, company_list: company_list, user_list: user_list, timezone: timeZone, frequency: frequency, timeZoneID:timeZoneID}
       // var send_data = {title : title, time: time, company_list: company_list, user_list: user_list}
       if (id) {
         send_data['flag'] = "update";
@@ -747,7 +747,9 @@ $(document).on('click',".select_news",function(e){
        $("#time").val(data.newsletter.time);
        
        //new added
-       $("#timeZone").val(data.newsletter.timezone);
+       // $("#timeZone").val(data.newsletter.timezone);
+       // $("#timeZone").val(data.newsletter.timeZoneID);
+       $('#timeZone option[timeZoneId="' + data.newsletter.timeZoneID + '"]').prop('selected', true);
           
        if(data.newsletter.frequency){
         var frequency = data.newsletter.frequency;

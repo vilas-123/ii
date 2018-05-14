@@ -2889,7 +2889,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
                       } else {
 
                           if (!common.isEmpty(udata)) {
-                            // console.log("==========",udata);
+                            console.log("==========",udata);
                             final_data['newsletter'] = ndata[0];
                             final_data['udata'] = udata;
                             final_data['cdata'] = cdata;
@@ -2936,13 +2936,13 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
      for (var i = 0; i < data.user_list.length; i++) {
        user_list.push(data.user_list[i].emailid);
      }
-      var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, timezone : data.timezone, frequency : data.frequency};
+      var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, timezone : data.timezone, frequency : data.frequency, timeZoneID : data.timeZoneID};
        getStore.newsletterDb.setNewsletter(param, function(err, ndata){
           if (err) {
               console.log("error in set Newsletter", err);
               io.to(socket.id).emit("status_msg", {"type": "insert", "status": false});
           } else {
-            var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":ndata,timezone: data.timezone, "frequency": data.frequency, "time": data.time, socket_id: socket.id};
+            var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":ndata,timezone: data.timezone, "frequency": data.frequency,"timeZoneID":data.timeZoneID, "time": data.time, socket_id: socket.id};
             saveNews(data_to_send);
             io.to(socket.id).emit("status_msg", {"type": "insert", "status": true});
           }

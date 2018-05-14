@@ -2942,7 +2942,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
               console.log("error in set Newsletter", err);
               io.to(socket.id).emit("status_msg", {"type": "insert", "status": false});
           } else {
-            var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":ndata,timezone: data.timezone, frequency: data.frequency, socket_id: socket.id};
+            var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":ndata,timezone: data.timezone, "frequency": data.frequency, "time": data.time, socket_id: socket.id};
             saveNews(data_to_send);
             io.to(socket.id).emit("status_msg", {"type": "insert", "status": true});
           }

@@ -34,6 +34,7 @@
     "proactive_questions" : {},
     "selection_type" : "",
     "proactive_selected":[],
+    "proactive_selected_person":[],
     "product_name":"",
     "product_comp_name":"",
     "product_context": false,

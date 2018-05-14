@@ -6,6 +6,7 @@ from nltk.stem import RegexpStemmer,WordNetLemmatizer
 from common.platform_redis import PlatfromCacheDb
 from heatmap.heatmap_tab_sender import HeatmapSender
 from tatabot.helper.feature_response import FeatureResponse
+from tatabot.helper.get_peopledata import getPersonFeatures
 from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
 from titlecase import titlecase
 import time
@@ -26,6 +27,7 @@ class GetFeature(object):
         self.strategy_obj = StrategyFeatureExtractor()
         self.heatmap_obj = HeatmapSender()
         self.response_obj = FeatureResponse()
+        self.person_feature_obj = getPersonFeatures()
         self.wn_lemmatizer = WordNetLemmatizer()
         self.research_key_mapper = {
             "expansion": {"annualreport":"expansion_data"},
@@ -251,7 +253,7 @@ class GetFeature(object):
                 resp = self.response_obj.swotNoDataResp(comp_data[0]["company_name"], no_data_keys) + "<br>But, This is what I found:<br><br>" + resp
             else:
                 resp = "<br>".join([resp,self.response_obj.swotNoDataResp(company_name, no_data_keys)])
-                resp = resp.strip("<br>")
+                resp = re.sub(r'^<br>|<br>$','',resp)
         if "swot" in catched_keywords: catched_keywords.extend(["strengths", "weaknesses", "opportunities", "threats"])
         return resp, attributes, catched_keywords
 
@@ -314,13 +316,6 @@ class GetFeature(object):
         found_inner_keys = []
         ptrn_dct = {}
         catched_keywords = []
-        attributes = {
-            "json_type": "",
-            "attributes_data": {
-                "inner_keys": [],
-                "outer_keys": []
-            }
-        }
         pre_fix = False
         try:
             crncy = finance_json.get("currency", "")
@@ -804,7 +799,7 @@ class GetFeature(object):
                         for news_dict in all_category_news[:2]:
                             news_info += "<br>".join(map(lambda x:"<b>"+x.title()+":</b> "+ news_dict[x],ordered_keys))
                             news_info += "<br><br>"
-                        response_text = response_text + topic_head + news_info.rstrip("<br>") + "<hr>"
+                        response_text = response_text + topic_head + re.sub(r'^<br>|<br>$','',news_info) + "<hr>"
         except Exception, e:
             print "Exception : : ", e
             print traceback.format_exc()
@@ -849,7 +844,7 @@ class GetFeature(object):
         restricted_key_ppl_json = {}
         checked_keywords = []
         attributes = {
-            "json_type": "",
+            "json_type": "people",
             "attributes_data": {
                 "inner_keys": []
             }
@@ -888,7 +883,6 @@ class GetFeature(object):
 
             if dept_wise_people_exists and key_people_query:
                 # checked_keywords.append("key executive")
-                attributes["json_type"] = "key_people"
                 modified_key_people_json = deepcopy(dept_wise_people_json)
 
                 if region_wise_flag:
@@ -970,6 +964,7 @@ class GetFeature(object):
                     if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [each['fullName'].strip().lower() for each in new_people_json]:
                         redis_data['person_name'] = result_value['fullName'].strip().lower()
                 elif person_name and company_name and session_id:
+                    attributes["json_type"] = "person_profile"
                     profile_finder_call = True
                     response_text = self.callProfileFinderActive(redis_data, user_query, session_id,channel)
 
@@ -996,74 +991,36 @@ class GetFeature(object):
     def callProfileFinderActive(self, redis_data, user_query, session_id,channel):
         print "inside callProfileFinderActive"
         response_text = ""
-        new_profilefinder_flow = True
         try:
-            update_msg = ""
             person_name = redis_data["person_name"]
             company_name = redis_data["company_name"]
+            company_id = redis_data["company_dict"][0].get("id","")
             data_to_send = {
                 "name": person_name,
                 "company": company_name,
                 "query": redis_data["query_details"],
-                "session_id" : session_id,
-                "start_crawling": False,
+                "session_id": session_id,
                 "redis_data": redis_data,
-                "company_id" : redis_data["company_dict"][0].get("id",""),
+                "company_id": company_id,
                 "channel": channel
             }
-            person_info = redis_data["fetched_data"]["person_profile"]
-            if new_profilefinder_flow:
-                if not person_info:
-                    person_info_job = self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
-                    person_info_res = json.loads(person_info_job.result)
-                    if person_info_res.get("start_crawling", False):
-                        response_text = random.choice(["Search ongoing for {} of {}. <br>Please wait for sometime.","Sit back and relax while I search for {} of {}."]).format(person_name.title(),company_name.title())
-                    elif person_info_res.get("update_profile",False):
-                        response_text = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
-                    else:
-                        response_text = "DONT_SEND_TO_DECIDER"
+            person_redis_key = company_id + "_person_profile_" + person_name.strip().lower().replace(" ","_")
+            person_info = self.cache_obj.redis_obj.get(person_redis_key)
+            person_info = json.loads(person_info) if person_info else {}
+            if not person_info:
+                print "PERSON PROFILE NOT IN REDIS********"
+                person_info_job = self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
+                person_info_res = json.loads(person_info_job.result)
+                if person_info_res.get("start_crawling", False):
+                    response_text = random.choice(["Search ongoing for {} of {}. <br>Please wait for sometime.","Sit back and relax while I search for {} of {}."]).format(person_name.title(),company_name.title())
+                elif person_info_res.get("update_profile",False):
+                    response_text = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
                 else:
-                    data_to_send = {
-                        "query": user_query,
-                        "person_info": person_info,
-                        "session_id": session_id,
-                        "redis_data" : redis_data
-                    }
-                    print "calling get_peopledata.py"
-                    self.gm_client.submit_job( str(self.worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
                     response_text = "DONT_SEND_TO_DECIDER"
             else:
-                if not person_info:
-                    print "\tsearching in db..."
-                    person_info = self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = False)
-                    person_info = json.loads(person_info.result)
-                    if "update_profile" in person_info:
-                        update_msg = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
-                        # update_msg = "Updating profile of " + person_name.title() + " with latest information. <br>Please wait for sometime."
-                        person_info = {}
-                # print json.dumps(person_info, indent=4)
-                if not person_info:
-                    print "\tstarts crawling..."
-                    data_to_send["start_crawling"] = True
-                    self.gm_client.submit_job( str(self.worker_name_config["person_2"] ),json.dumps( data_to_send ), background = True)
-                    response_text = "Search ongoing for " + person_name.title() + " of " + company_name.title() + ". <br>Please wait for sometime."
-                    if update_msg:
-                        response_text = update_msg
-                elif person_info:
-                    redis_data["fetched_data"]["person_profile"] = person_info
-                    data_to_send = {
-                        "query": user_query,
-                        "person_info": person_info,
-                        "session_id": session_id,
-                        "redis_data" : redis_data
-                    }
-                    print "calling get_peopledata.py"
-                    self.gm_client.submit_job( str(self.worker_name_config["person_features"] ),json.dumps( data_to_send ), background = True)
-                    response_text = "DONT_SEND_TO_DECIDER"
-                # else:
-                #     response_text= "Sorry couldnt find the information you were looking for"
+                response_text, catched_keywords, attributes, _ = self.person_feature_obj.getResponse(user_query, redis_data, person_info)
         except Exception as e:
-            print "Error in callProfileFinderActive:\n", traceback.format_exc()
+            print "Error in callProfileFinderActive:\n", traceback.format_exc(), e
         return response_text
 
     def feedbackPattern(self, product_list,cat_index,ven_index):
@@ -1403,7 +1360,7 @@ class GetFeature(object):
                     attributes["attributes_data"]["inner_keys"].append(key)
                     data_key.append(key)
                 # break
-        response = response.strip("<br>")
+        response = re.sub(r'^<br>|<br>$','',response)
         if not specific_query:
             catched_keywords.append("heatmap")
             if not response and filter(lambda x:x[0] not in ["key_people","news"] and x[1],data.items()):
@@ -1440,6 +1397,6 @@ class GetFeature(object):
         if no_data_keys and not proactive_flag and self.testing_no_data_flag:
             if not attributes["attributes_data"]["inner_keys"]: data = {}
             response = response + "<br>" + self.response_obj.heatmapNoDataResp(company_name, no_data_keys)
-            response = response.strip("<br>")
+            response = re.sub(r'^<br>|<br>$','',response)
         if "heatmap" in catched_keywords:catched_keywords.extend(mapping_data.keys())
         return response, attributes, catched_keywords, data

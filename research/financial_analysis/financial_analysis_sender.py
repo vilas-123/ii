@@ -67,11 +67,9 @@ class FinancialAnalysisSender(object):
 
                 "net_income": { "kable": "Net Income", "yahoo": "Net income", "craft": "Net Income", "quarter_data":{}, "annual_data":{} },
 
-                "net_revenue": { "kable": "", "yahoo": "", "craft": "", "quarter_data": {},
-                                                                            "annual_data":{} },
+                "net_revenue": { "kable": "", "yahoo": "", "craft": "", "quarter_data": {}, "annual_data":{} },
 
-                "total_revenue": { "kable": "Total Revenue", "yahoo": "Total revenue", "craft": "", "quarter_data":{
-                                                                                        }, "annual_data":{}  },
+                "total_revenue": { "kable": "Total Revenue", "yahoo": "Total revenue", "craft": "Revenue", "quarter_data":{}, "annual_data":{}  },
 
                 "cost_of_service_product": { "kable": "", "yahoo": "", "craft": "", "quarter_data":{}, "annual_data":{}  },
 
@@ -105,7 +103,7 @@ class FinancialAnalysisSender(object):
         self.threshold = -4
 
     def telegramAlert(self,error):
-        error_dict = {"worker_name" : str(self.worker_names["research_product_sender"]), "error_desc" : str(error)}
+        error_dict = {"worker_name" : "tata_research_product_sender", "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
     def financial_anlaysis_sender(self, curr_quarter, curr_year, fdata ):
@@ -345,7 +343,6 @@ class FinancialAnalysisSender(object):
                 del data_dict["formula_dct"]
         except Exception as e:
             print "Exception in add_feedback_parameters", e, traceback.format_exc()
-
         return data_dict
 
     def getFinalData(self, fin_json,threshold):
@@ -406,6 +403,7 @@ class FinancialAnalysisSender(object):
 
 
     def main_function(self, gjob, gdata):
+        
         try:
             print "called research"
             data_dict = json.loads(gdata.data)
@@ -491,7 +489,6 @@ class FinancialAnalysisSender(object):
                         "tab_name": "research_tab",
                         "company_dict": company_dict,
                         "channel": channel}
-
             if any(len(val)>0  for k, val in final_json.iteritems()) and any(data_changed):
                 if channel in ["SFB","sfb_online"]:
                     # return json.dumps(recent_development)

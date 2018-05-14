@@ -47,7 +47,7 @@ class MoneyControlCrawler(object):
         reqd_data = []
         try:
             link = "http://www.moneycontrol.com/mccode/common/autosuggesion.php?query={}&type=1&format=json&callback=suggest1".format(company_name)
-            link_response = requests.get(link)
+            link_response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
             if link_response.status_code == 200:
                 link_content = link_response.content
                 match = re.search(r"^suggest1\((.*)\]\)", link_content)
@@ -76,7 +76,7 @@ class MoneyControlCrawler(object):
         data_to_send = {}
         try:
             all_a_tags = []
-            link_response = requests.get(link)
+            link_response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
             if link_response.status_code == 200:
                 link_content = link_response.content
                 soup = BeautifulSoup(link_content, "lxml")
@@ -110,7 +110,7 @@ class MoneyControlCrawler(object):
         try:
             current_year = datetime.datetime.now().year
             all_divs = []
-            news_response = requests.get(link)
+            news_response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
             if news_response.status_code == 200:
                 soup = BeautifulSoup(news_response.content, "lxml")
                 all_divs = soup.find_all("div", {"class": "MT15 PT10 PB10"})
@@ -169,7 +169,7 @@ class MoneyControlCrawler(object):
             all_tables = []
             columns = []
             row_values = []
-            products_response = requests.get(link)
+            products_response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
             if products_response.status_code == 200:
                 soup = BeautifulSoup(products_response.text, "lxml")
                 all_tables = soup.find_all("table", {"class": "table4"})
@@ -246,7 +246,7 @@ class MoneyControlCrawler(object):
             # link = "http://www.moneycontrol.com/company-facts/tatasteel/shareholding-pattern/TIS"
             headers = []
             vals = {}
-            response = requests.get(link)
+            response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
             if response.status_code == 200:
                 soup = BeautifulSoup(response.content, "lxml")
                 table_div1 = soup.find_all("div", {"class": "bgrgt01 MT10"})

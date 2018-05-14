@@ -96,7 +96,7 @@ class PrnewsCrawler(object):
         try:
             prnews_data = {}
             url = "http://www.prnewswire.com/search-results/news/" + company + "-dateScore-all-Show%20All-page-0-pagesize-100"
-            response_data = requests.get(url, proxies=self.proxy_dict)
+            response_data = requests.get(url, proxies=self.proxy_dict,timeout = 5)
             if response_data.status_code == 200:
                 html_data = response_data.text
                 html_data = re.sub("<!--.*?-->", "", html_data)

@@ -54,6 +54,8 @@ body {font-size: 13px; font-family: 'Roboto', sans-serif; font-weight: 400; colo
   -webkit-transition: .4s;
   transition: .4s;
 }
+.has-error .bootstrap-tagsinput {border-color: #a94442;}
+.has-success .bootstrap-tagsinput {border-color: #2b542c;}
 
 .slider:before {
   position: absolute;
@@ -231,12 +233,37 @@ background: #fff;}
 .dataTables_filter {float: right; margin-right: 10px; position: relative;}
 thead {background: #000; color: #fff;}
 a.addNewsletter {display: block; float: right; color: #fff; font-size: 12px; padding: 5px 10px; background-color:#36AF46 ;display: inline-block;
-padding: 6px 12px; margin-right: 10px;}
+padding: 6px 12px; margin-right: 10px; text-decoration: none;}
 a.addNewsletter:hover {color: #fff;}
 .pagination > li > a{font-size: 18px; padding: 1px 10px; border-radius: 0px!important; color: #ccc;}
 .pagination > li:first-child > a {margin-right: 10px;}
 .pagination > li > a:hover {background: #307cbe; color: #fff;}
 #search_chat {position: absolute; right: 0px; background: none!important; color:#ccc; top: 3px;}
+.clear_chat {    position: absolute;
+    right: 28px;
+    background: none!important;
+    color: #ccc;
+    top: 3px;
+    font-size: 16px;
+    display: block;
+    width: 20px;
+    height: 25px;
+    padding: 0px;
+    display: none;}
+#clear_chat_news{
+    right: 5px;
+    background: none!important;
+    color: #ccc;
+    top: 5px;
+    font-size: 16px;
+    display: block;
+    width: 20px;
+    height: 25px;
+    padding: 0px;
+     display: none; 
+    position: absolute;}    
+.clear_chat:hover, #clear_chat_news:hover {color: #307cbe!important;}
+.clear_chat:active, #clear_chat_news:active {box-shadow: 0px!important;}
 .edit, .delete ,#search_chat {background: none!important; font-size: 18px; padding: 0px 7px; color: #B2B6BF!important;}
 .edit:hover , .delete:hover , #search_chat:hover {color: #307cbe!important;}
 .edit:active, .delete:active, #search_chat:active {color: #85b6e0!important; box-shadow: none!important;}

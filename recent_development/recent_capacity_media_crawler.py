@@ -42,7 +42,6 @@ class CapacityMediaCrawler():
 
     def getNews(self, company, last_crawl_date):
         today = datetime.date.today()
-        print (">>>>>>>>", company)
         payload = {
             "facets": [{"name": "dates", "options": ["last week"]}],
             "from": 0,
@@ -52,7 +51,7 @@ class CapacityMediaCrawler():
             "suggester": True,
             "term": company
         }
-        res = requests.post(self.search_url, headers=self.request_header, data=json.dumps(payload))
+        res = requests.post(self.search_url, headers=self.request_header,proxies = self.proxy_dict,data=json.dumps(payload),timeout = 5)
         try:
             if res.status_code == 200:
                 today = datetime.date.today()
@@ -93,7 +92,6 @@ class CapacityMediaCrawler():
                     if add_flag:
                         date = date.strftime('%d/%m/%Y')
                         result.append({"heading": title, "date": date, "link": news_url, "snippet": summary})
-                print (json.dumps(result))
                 return result
         except Exception:
             print "\n error in getNews : ", traceback.format_exc()
@@ -121,7 +119,6 @@ class CapacityMediaCrawler():
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
                 stripped_comp_name = company_dict[0]['stripped_name']
-                print company_name
 
             try:
                 news_list = self.getNews(company_name, last_crawl_date)

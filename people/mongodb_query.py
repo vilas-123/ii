@@ -1,33 +1,18 @@
 import json
 import time
-import requests
-import pymongo, traceback
-from bson.json_util import dumps
+import pymongo
+import traceback
 from bson.objectid import ObjectId
-from sshtunnel import SSHTunnelForwarder
 from common.get_proxy import GetProxyClass
+from helper.cleaner import Cleaner
 
 class DBQuery(object):
     def __init__(self):
+        self.cln_obj = Cleaner()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        # ------ server's mongo -----
-        MONGO_HOST = self.config["serverip"]
         self.MONGO_DB = "tata_comm"
-        MONGO_USER = "azureuser"
-        MONGO_PASS = "lightapp@2015#"
         self.proxy_dict = GetProxyClass().getProxy()
-        self.server = SSHTunnelForwarder(
-            MONGO_HOST,
-            ssh_username=MONGO_USER,
-            ssh_password=MONGO_PASS,
-            remote_bind_address=('127.0.0.1', 27017)
-        )
-        # ------ server's mongo -----
-        self.aws_server_ip = self.config["person_linkedin_ip"]
-        self.server_flag = self.serverMongoCheck()
-        self.debug = 1
-        # self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         if self.config["mongo_security_flag"]:
             self.mongo_client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
@@ -35,17 +20,6 @@ class DBQuery(object):
         self.mongo_db = self.mongo_client[self.MONGO_DB]
         self.collection = "tata_people_profile"
         self.collection_blank = "tata_people_profile_blank"
-
-    def serverMongoCheck(self):
-        server_db = False
-        # try:
-        #     curr_ip = requests.get('http://ip.42.pl/raw', proxies = self.proxy_dict)
-        #     curr_ip = curr_ip.text
-        #     if curr_ip == self.aws_server_ip:
-        #         server_db = True
-        # except Exception:
-        #     print traceback.format_exc()
-        return server_db
 
     def insertBlankProfile(self, data):
         try:
@@ -75,47 +49,11 @@ class DBQuery(object):
                 count = result["count"]
 
                 if not count:
-                    if self.server_flag:
-                        print "starting remote server ..."
-                        self.server.start()
-                        url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
-                        print "started remote server ..."
-                        # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
-                        url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
-                        # client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
-                        if self.config["mongo_security_flag"]:
-                            client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-                        else:
-                            client = pymongo.MongoClient()
-                        server_db = client[self.MONGO_DB]
-                        server_db[self.collection].insert(data)
-                        print "stopping remote server ..."
-                        self.server.stop()
-                        print "stopped remote server ..."
-                    else:
-                        self.mongo_db[self.collection].insert(data)
+                    self.mongo_db[self.collection].insert(data)
                     print "data inserted in Mongo DB for : ",name
                 elif ("crawled_timestamp" not in result["profile"] or result["profile"].get("crawled_timestamp",int(time.time())) != data["crawled_timestamp"]) or ("news_crawled_timestamp" not in result["profile"] or result["profile"].get("news_crawled_timestamp",int(time.time())) != data["news_crawled_timestamp"]):
                     mongo_id = result["profile"]["_id"]
-                    if self.server_flag:
-                        print "starting remote server ..."
-                        self.server.start()
-                        url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
-                        print "started remote server ..."
-                        url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
-                        # client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
-                        if self.config["mongo_security_flag"]:
-                            client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-                        else:
-                            client = pymongo.MongoClient()
-                        # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
-                        server_db = client[self.MONGO_DB]
-                        server_db[self.collection].update({"_id" : mongo_id},data)
-                        print "stopping remote server ..."
-                        self.server.stop()
-                        print "stopped remote server ..."
-                    else:
-                        self.mongo_db[self.collection].update({"_id" : mongo_id},data)
+                    self.mongo_db[self.collection].update({"_id" : mongo_id},data)
                     print "updated profile details for : ", name
                 else:
                     print "data not inserted due to duplicate data"
@@ -164,92 +102,39 @@ class DBQuery(object):
     def checkPersonExistsByName(self, name, company):
         profile = {}
         count = 0
+        company_fullname = self.cln_obj.synonymsMatch(company)
+        company_shortname = self.cln_obj.synonymsMatch(company, True)
         try:
             if name and company:
-                if self.server_flag:
-                    print "starting remote server ..."
-                    self.server.start()
-                    url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
-                    print "started remote server ..."
-                    url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
-                    # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
-                    if self.config["mongo_security_flag"]:
-                        client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-                    else:
-                        client = pymongo.MongoClient()
-                    # client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
-                    print self.MONGO_DB
-                    server_db = client[self.MONGO_DB]
-                    cursor = server_db[self.collection].find({
-                                                                "name" : {'$regex': name,"$options":'i'},
-                                                                "company" : {'$regex': company,"$options":'i'}
-                                                            })
+                cursor = self.mongo_db[self.collection].find({"name": name,"company": company})
+                count = cursor.count()
+                if not count:
+                    cursor = self.mongo_db[self.collection].find({"name": name,"company": {'$regex': company,"$options":'i'}})
                     count = cursor.count()
-                    if not count:
-                        cursor = self.mongo_db[self.collection].find({
-                                                                "name" : name,
-                                                                "company" : {'$regex': company,"$options":'i'}
-                                                            })
-                        count = cursor.count()
-                    profile = self.getProfile(profile, cursor, count)
-
-                    print "stopping remote server ..."
-                    self.server.stop()
-                    print "stopp remote server ..."
-                else:
-                    cursor = self.mongo_db[self.collection].find({
-                                                                "name" : {'$regex': name,"$options":'i'},
-                                                                "company" : {'$regex': company,"$options":'i'}
-                                                            })
+                if not count:
+                    cursor = self.mongo_db[self.collection].find({"name": {'$regex': "^" + name + "$","$options":'i'},"company": {'$regex': "^" + company + "$","$options":'i'}})
                     count = cursor.count()
-                    if not count:
-                        cursor = self.mongo_db[self.collection].find({
-                                                                "name" : name,
-                                                                "company" : {'$regex': company,"$options":'i'}
-                                                            })
-                        count = cursor.count()
-                    if not count:
-                        cursor = self.mongo_db[self.collection].find({
-                                                                "name" : name,
-                                                                "company" : company
-                                                            })
-                        count = cursor.count()
-
-                    profile = self.getProfile(profile, cursor, count)
+                if not count and company_fullname != company:
+                    cursor = self.mongo_db[self.collection].find({"name": {'$regex': "^" + name + "$","$options":'i'},"company": {'$regex': "^" + company_fullname + "$","$options":'i'}})
+                    count = cursor.count()
+                if not count and company_shortname != company:
+                    cursor = self.mongo_db[self.collection].find({"name": {'$regex': "^" + name + "$","$options":'i'},"company": {'$regex': "^" + company_shortname + "$","$options":'i'}})
+                    count = cursor.count()
+                profile = self.getProfile(profile, cursor, count)
         except Exception:
             print traceback.format_exc()
         output = {
-            "profile" : profile,
-            "count" : count
+            "profile": profile,
+            "count": count
         }
         return output
-
 
     def checkPersonExistsByLinkedIn(self, linkedIn_handle):
         profile = {}
         count = 0
         try:
             print linkedIn_handle
-            if self.server_flag:
-                    print "starting remote server ..."
-                    self.server.start()
-                    url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
-                    print "started remote server ..."
-                    url = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:"+str(self.server.local_bind_port)+"/?authSource=users_db"
-                    # client = pymongo.MongoClient('127.0.0.1', self.server.local_bind_port) # server.local_bind_port is assigned local port
-                    # client = pymongo.MongoClient(url) # server.local_bind_port is assigned local port
-                    if self.config["mongo_security_flag"]:
-                        client = pymongo.MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-                    else:
-                        client = pymongo.MongoClient()
-                    server_db = client[self.MONGO_DB]
-                    cursor = server_db[self.collection].find({"info.contact.linkedin" : linkedIn_handle})
-                    print "stopping remote server ..."
-                    self.server.stop()
-                    print "stopp remote server ..."
-            else:
-                cursor = self.mongo_db[self.collection].find({"info.contact.linkedin" : linkedIn_handle})
-
+            cursor = self.mongo_db[self.collection].find({"info.contact.linkedin" : linkedIn_handle})
             count = cursor.count()
             print "search by linkedin handle count :",count
             if count > 1:

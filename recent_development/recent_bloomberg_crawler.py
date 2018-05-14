@@ -68,8 +68,8 @@ class RectDevBlmbergCrawler():
                     response = summarize(paras, ratio=0.05)
                 if len(response) < 100:
                     response = summarize(paras, ratio=0.15)
-        except Exception as e:
-            print "Skipped link :", link, e
+        except Exception:
+            print traceback.format_exc()
 
         return response[:150]
 

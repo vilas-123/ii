@@ -12,13 +12,6 @@ from helper.cleaner import Cleaner
 
 logging.basicConfig(format='%(pathname)s : %(levelname)s : %(lineno)s : %(message)s', level=logging.CRITICAL)
 
-# class SocketConnection(object):
-#     def connect(self):
-#         socketIO.emit('authenticate', {'token': 'bot'})
-#
-#     def disconnect(self):
-#         socketIO.disconnect()
-
 class ProfileFinder(object):
     def __init__(self):
         with open("./web/config.json") as filename:
@@ -52,22 +45,27 @@ class ProfileFinder(object):
             print traceback.format_exc()
         return company_overview
 
-    def getData(self, data_dict, name, company):
-        person_in_db = 0
-        if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
-            print "linkedIn handle present in req data"
-            db_data = self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"])
-            # print db_data
-            person_in_db = db_data["count"]
-        if not person_in_db:
-            db_data = self.mongo_obj.checkPersonExistsByName(name, company)
-            person_in_db = db_data["count"]
+    def getData(self, data_dict, name, company, company_id):
         data_to_send = {}
-        if person_in_db:
-            print "data found in DB !!!"
-            data_to_send = db_data["profile"]
-        # print data_to_send
-        if data_to_send : del data_to_send["_id"]
+        redis_key = company_id + "_person_profile_" + name.strip().lower().replace(" ","_")
+        redis_person_profile = self.redis_obj.get(redis_key)
+        data_to_send = json.loads(redis_person_profile) if redis_person_profile else {}
+        if not data_to_send:
+            person_in_db = 0
+            if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
+                print "linkedIn handle present in req data"
+                db_data = self.mongo_obj.checkPersonExistsByLinkedIn(data_dict["linkedIn_handle"])
+                # print db_data
+                person_in_db = db_data["count"]
+            if not person_in_db:
+                db_data = self.mongo_obj.checkPersonExistsByName(name, company)
+                person_in_db = db_data["count"]
+
+            if person_in_db:
+                print "data found in DB !!!"
+                data_to_send = db_data["profile"]
+
+        if "_id" in data_to_send: del data_to_send["_id"]
         return data_to_send
 
 
@@ -130,7 +128,7 @@ class ProfileFinder(object):
             if name and company and company_id:
                 data_dict["bypass_crawler"] = False
                 crawling_flag = True
-                data_to_send = self.getData(data_dict, name, company)
+                data_to_send = self.getData(data_dict, name, company, company_id)
                 if data_to_send:
                     crawled_timestamp = data_to_send.get("crawled_timestamp",0)
                     timestamp_diff = current_timestamp - crawled_timestamp
@@ -175,7 +173,7 @@ class ProfileFinder(object):
                 if crawling_flag:
                     for worker in self.workers:
                         self.gm_client.submit_job(str(worker),json.dumps(data_dict),background = True)
-                else :
+                else:
                     self.gm_client.submit_job('tata_profile_finder_sender',json.dumps(data_dict),background = True)
 
                 return_data = {}

@@ -21,6 +21,7 @@ socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 class ProfileFinderSender(object):
 
     def __init__(self ):
+        self.ttl = 80000
         print("Profile Finder Sender Running ....!")
         self.proxy_dict = GetProxyClass().getProxy()
         with open("./web/config.json") as filename:
@@ -32,7 +33,7 @@ class ProfileFinderSender(object):
         self.threshold = -5
         self.mongo_obj = DBQuery()
         self.proxy_dict = GetProxyClass().getProxy()
-        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
+        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_profile_finder_sender", self.main )
@@ -205,6 +206,11 @@ class ProfileFinderSender(object):
                     data_to_send["crawled_timestamp"] = int(time.time())
                     self.mongo_obj.insertBlankProfile(data_to_send)
                     emit_result = {}
+
+            if data_to_send.get("info",{}) and name:
+                redis_key = company_id + "_person_profile_" + name.strip().lower().replace(" ","_")
+                self.redis_obj.setex(redis_key, self.ttl, json.dumps(data_to_send))
+                print "====> Saved in redis"
         except Exception as e:
                 print "Exception in tata_profile_finder sender", e
                 self.telegramAlert(e)
@@ -228,29 +234,43 @@ class ProfileFinderSender(object):
             #if ip in ["10.0.1.4", "127.0.1.1", "10.133.215.3"]:
             if ip:
                 print "emitting to :",ip
-                socketIO = SocketIO('localhost', 9054, transports=['websocket'])
+                # socketIO = SocketIO('localhost', 9054, transports=['websocket'])
                 socketIO.emit('tata_profile', {'profile_data': emit_result, "sId" : data_dict["socket_id"]})
-                socketIO.disconnect()
-                del socketIO
+                # socketIO.disconnect()
+                # del socketIO
         if not profile_name: profile_name = data_dict.get("name","")
         if "background" in data_dict and profile_name:
             output = { "data_info" : data_to_send, "company": company, "name" : name}
             self.botPPTgen(json.dumps(output), data_dict)
 
         if call_from_tatabot and not "person_ppt_call" in data_dict:
-            if not data_to_send:
-                data_to_send["name"] = name
-                data_to_send["company"] = company
-            feature_data = {
-                "query": data_dict.get("query",''),
-                "person_info": data_to_send,
-                "session_id": data_dict["session_id"],
-                "redis_data": data_dict.get("redis_data",{}),
-                "send_to_ui" : True
-            }
-            print "submitting to tata_person_features"
-            # import pdb;pdb.set_trace()
-            self.gm_client.submit_job( "tatabot_person_features",json.dumps( feature_data ), background = True)
+            # if not data_to_send:
+            #     data_to_send["name"] = name
+            #     data_to_send["company"] = company
+            # feature_data = {
+            #     "query": data_dict.get("query",''),
+            #     "person_info": data_to_send,
+            #     "session_id": data_dict["session_id"],
+            #     "redis_data": data_dict.get("redis_data",{}),
+            #     "send_to_ui" : True
+            # }
+            # print "submitting to tata_person_features"
+            # self.gm_client.submit_job( "tatabot_person_features",json.dumps( feature_data ), background = True)
+            bot_responder_data = {
+                    "timestamp": data_dict["timestamp"],
+                    "socket_id": data_dict["socket_id"],
+                    "query": data_dict["query"]["query"],
+                    "company_name": company,
+                    "data": data_to_send,
+                    "replica_data": {},
+                    "company_id": company_id,
+                    "tab_name": "person_profile",
+                    "company_dict": data_dict["redis_data"]["company_dict"],
+                    "channel": data_dict["channel"],
+                    "query_details": data_dict["redis_data"]["query_details"]
+                }
+            print "submitting to bot_responder..."
+            socketIO.emit('platform_tab_data_bot', bot_responder_data)
         print ">>>>>>>>",name,company
         return json.dumps({})
 

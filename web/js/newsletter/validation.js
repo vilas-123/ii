@@ -14,7 +14,16 @@ $(document).ready(function(){
   //         }
   //     }
   // }
-  $('#newsletter_form').formValidation("destroy").formValidation({
+  $('#newsletter_form').formValidation("destroy").find('[name="company"]')
+            .change(function (e) {
+              console.log("changed");
+                $('#newsletter_form').formValidation('revalidateField', 'company');
+            })
+            .end().find('[name="users"]')
+            .change(function (e) {
+                $('#newsletter_form').formValidation('revalidateField', 'users');
+            })
+            .end().formValidation({
     framework: 'bootstrap',
     excluded: ':disabled',
       icon: {
@@ -46,6 +55,22 @@ $(document).ready(function(){
 
               }
           },
+          timeZone: {             
+              validators: {
+                  notEmpty: {
+                      message: 'The timeZone is required and can\'t be empty'
+                  }
+
+              }
+          },
+          frequency: {
+              validators: {
+                  notEmpty: {
+                      message: 'The frequency is required and can\'t be empty'
+                  }
+
+              }
+          },
           company: {
               message: 'The company is not valid',
               validators: {
@@ -62,21 +87,16 @@ $(document).ready(function(){
                   }
 
               }
-          },
-
-
-
+          }
       }
   }).on('success.form.fv',function(e){
     e.preventDefault();
     console.log("===================ffffff");
    // Get the form instance
    var $form = $(e.target);
-
    // and the FormValidation instance
    var fv = $form.data('formValidation');
-
-
+      
   });
 
   $('#news_form').formValidation("destroy").formValidation({

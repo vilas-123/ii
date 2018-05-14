@@ -1113,15 +1113,19 @@ console.log(sql);
         // added for execute queries in transaction rollback all if one fails
         inTransaction(connection, function(db, next) {
           var starttime = moment().utc().unix();
-          var sql = 'INSERT INTO ?? (??, ??, ??, ??) VALUES (?, ?, ?, ?)';
+          var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?)';
           var params = [
                 "newsLetterDb",
                 "name",
                 "time",
+                "timezone",
+                "frequency",
                 "createdOn",
                 "updatedOn",
                 params_data.name,
                 params_data.time,
+                params_data.timezone,
+                params_data.frequency,
                 starttime,
                 starttime
 
@@ -1178,13 +1182,17 @@ console.log(sql);
         // added for execute queries in transaction rollback all if one fails
         inTransaction(connection, function(db, next) {
           var starttime = moment().utc().unix();
-          var sql = 'UPDATE ?? SET ?? = ?, ?? = ?, ?? = ? WHERE id = ?';
+          var sql = 'UPDATE ?? SET ?? = ?, ?? = ?, ?? = ?, ?? = ?, ?? = ? WHERE id = ?';
           var params = [
                 "newsLetterDb",
                 "name",
                 params_data.name,
                 "time",
                 params_data.time,
+                "timezone",
+                params_data.timezone,
+                "frequency",
+                params_data.frequency,
                 "updatedOn",
                 starttime,
                 params_data.id
@@ -1221,9 +1229,6 @@ console.log(sql);
                       });
                   });
                 });
-
-
-
             });
           }, function(err) {
 

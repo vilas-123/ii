@@ -60,7 +60,7 @@ class Telecoms(object):
         try:
             if company:
                 url = "http://telecoms.com/?s="+company+"&type-post=1&date-from=&date-to="
-                response_data = requests.get(url)
+                response_data = requests.get(url,proxies = self.proxy_dict,timeout = 5)
                 if response_data.status_code == 200:
                     html_data = response_data.content
                     soup = BeautifulSoup(html_data, "lxml")

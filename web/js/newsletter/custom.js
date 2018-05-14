@@ -6,6 +6,7 @@ var limit  = 10;
 var news_prev_offset = 0;
 var socket;
 var default_image = "/images/newsletter/news.jpg";
+var timezone_option = '';
 
 
   var companyData = new Bloodhound({
@@ -14,7 +15,7 @@ var default_image = "/images/newsletter/news.jpg";
       //prefetch: '../companieslist.json',
       remote:{
          wildcard: '%QUERY',
-        url: '/autocompletecompany?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        url: 'http://35.230.19.148:7054/autocompletecompany?query=%QUERY',  //'%QUERY' Will be the user input value instead of
         filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
           return resp;
         }
@@ -28,7 +29,7 @@ var default_image = "/images/newsletter/news.jpg";
       //prefetch: '../companieslist.json',
       remote:{
          wildcard: '%QUERY',
-        url: '/autocompleteuser?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        url: 'http://35.230.19.148:7054/autocompleteuser?query=%QUERY',  //'%QUERY' Will be the user input value instead of
         filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
           return resp;
         }
@@ -100,9 +101,24 @@ function resetForm(){
   $("#news_form")[0].reset();
   $('.newsletter-submit').attr("data-id","")
   $("#time").val("");
-  $("#title").val("");
+  $("#title").val("");  
   $('#autoComplete_Company').tagsinput('removeAll');
   $('#autoComplete_user').tagsinput('removeAll');
+}
+function resetForm_newsletter_form(){  
+  $("#newsletter_form")[0].reset();
+  $("#newsletter_form").formValidation('resetForm', true);
+  $('.newsletter-submit').attr("data-id","")  
+  $("#title").val("");
+  $("#time").val("");
+  $("#timeZone").val("");
+  $("#frequency").val("");
+  $('#day_container').hide();
+  $('#date_container').hide();
+  $("#frequency_day").val("weekly_Monday");
+  $("#frequency_date").val("monthly_1");
+  // $('#autoComplete_Company').tagsinput('removeAll');
+  // $('#autoComplete_user').tagsinput('removeAll'); 
 }
 
 /*
@@ -202,12 +218,24 @@ function showSelectedCount(){
   }
 }
 
+function dateLoop() {
+    var text = "";
+    var i;
+    for (i = 1; i < 31; i++) {
+        text += '<OPTION value="monthly_'+i+'">' + i + '</OPTION>';
+    }
+    // console.log("text: ", text);
+    $('#frequency_date').append($(text));
+  }
+
 $(document).ready(function(){
   // $('#example').DataTable();
-
+  dateLoop();
   //$('#myModal').modal({ keyboard: false });
   resetForm();
   resetNewsForm();
+  resetForm_newsletter_form();
+
   localStorage.removeItem("news_list");
   $('#news_view').on('show.bs.modal', function (e) {
   var $invoker = $(e.relatedTarget);
@@ -219,12 +247,12 @@ $(document).ready(function(){
   manageLoader('news_view', 'show');
   var id = $invoker.attr("data-id");
   var name = $invoker.attr("data-name");
-   console.log($invoker);
+   // console.log($invoker);
   if ($($invoker).hasClass("disabled-btn")) {
       e.preventDefault();
       e.stopPropagation();
   } else {
-    console.log("idddd",  id);
+    // console.log("idddd",  id);
 
     if (id) {
       $('.newsletterHeading').text(name);
@@ -235,6 +263,30 @@ $(document).ready(function(){
   }
 
 });
+
+$(document).on('change', '#frequency',function(){
+  var selectedVal = $('#frequency').val();
+  // alert('asdf',selectedVal);
+  if(selectedVal == 'weekly'){
+    $('#day_container').show();
+    $('#date_container').hide();
+  }else if(selectedVal == 'monthly'){
+    $('#day_container').hide();
+    $('#date_container').show();
+  }else{
+    $('#date_container').hide();
+    $('#day_container').hide();
+  }
+});
+
+
+// $(document).on('change', '#timeZone',function(){
+//   var gmtAdjustment = $('option:selected', this).attr('gmtAdjustment');
+//   timezone_option = gmtAdjustment.replace('GMT','').replace(':','');
+//    console.log("+++++++++++++++", timezone_option);
+// });
+
+
   $('#myModal').on('hide.bs.modal', function (e) {
       ///console.log("=============");
       var $invoker = $(e.relatedTarget);
@@ -246,7 +298,7 @@ $(document).ready(function(){
       ///console.log("=============");
       var $invoker = $(e.relatedTarget);
       if ($($invoker).hasClass("addNewsletter")) {
-          resetForm();
+          resetForm_newsletter_form();
       }
       // resetForm();
   });
@@ -299,6 +351,8 @@ try {
     // serverUrl = "http://35.230.19.148:8054";
     //socket = io.connect(host+":"+port,{transports:['websocket']});
     socket = io.connect(host,{transports:['websocket']});
+    // serverUrl = "http://192.168.1.122:8054";
+    // socket = io.connect(serverUrl,{transports:['websocket']});
 } catch (e) {
   // TODO: handle error;
 }
@@ -419,7 +473,7 @@ $(document).on('submit','#news_form', function(e){
       }
     } else {
         var image_url = default_image;
-        console.log("===============",{heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
+        // console.log("===============",{heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
         socket.emit("save_news", {heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: parseInt(newsletter_id), category: category, image_url:image_url});
         resetNewsForm();
          $('#search_chat_txt_news').html("");
@@ -463,20 +517,28 @@ $(document).on("click","#news_cancel", function(){
 
 $(document).on('submit','#newsletter_form', function(e){
   e.preventDefault();
-  console.log("submitted");
+  // console.log("submitted");
   var id =  $('.newsletter-submit').attr("data-id");
   var title = $("#title").val();
   var time = $("#time").val();
-  // var timeZone = $("#timeZone").val();
-  // var frequency = $("#frequency").val();
+  var timeZone = $("#timeZone").val();
+  var frequency = $("#frequency").val();
+  var frqncy_day = $("#frequency_day").val();
+  var frqncy_date = $("#frequency_date").val();
   var company_list = $("#autoComplete_Company").tagsinput('items');
   var user_list = $("#autoComplete_user").tagsinput('items');
-  console.log(company_list);
-  console.log(user_list);
-  if (title && time && company_list && user_list) {
+  // console.log(company_list);
+  // console.log(timeZoneID);
+  if (title && time && company_list && user_list && timeZone && frequency  && company_list && user_list && checkObject(company_list) && checkObject(user_list)) {
+    // console.log("0000000000000000");
 
-      // var send_data = {title : title, time: time, company_list: company_list, user_list: user_list, timezone: timeZone, frequency: frequency}
-      var send_data = {title : title, time: time, company_list: company_list, user_list: user_list}
+    if(frequency == 'weekly'){
+      frequency = frqncy_day;
+    }else if(frequency == 'monthly'){
+      frequency = frqncy_date;
+    }
+      var send_data = {title : title, time: time, company_list: company_list, user_list: user_list, timezone: timeZone, frequency: frequency}
+      // var send_data = {title : title, time: time, company_list: company_list, user_list: user_list}
       if (id) {
         send_data['flag'] = "update";
         send_data['id'] = parseInt(id);
@@ -484,15 +546,15 @@ $(document).on('submit','#newsletter_form', function(e){
       } else {
         socket.emit("set_newsletter", send_data);
       }
-      console.log('send_data:', send_data);
-      //resetForm();
+      // console.log('send_data:', send_data);
+      resetForm_newsletter_form();
       $('#myModal').modal("hide");
   }
 });
 
 $(document).on('click','.delete', function(e){
     e.preventDefault();
-    console.log($(this).attr('data-id'));
+    // console.log($(this).attr('data-id'));
     var id = $(this).attr('data-id');
     if (id) {
       socket.emit("update_newsletter", {"flag":"delete", "id":id});
@@ -542,17 +604,61 @@ $(document).on('click',".select_news",function(e){
           prev_offset = 0;
         callForNewsletterList();
 
-  });
-  $(document).on('click',"#search_chat_news",function(e){
-          e.preventDefault();
-            news_offset = 0;
-            news_prev_offset = 0;
-          callForNewsList();
 
   });
+  $(document).on('click',"#clear_chat",function(e){    
+          offset = 0;
+          prev_offset = 0;
+          $('#search_chat_txt').val('');
+        callForNewsletterList();  
+        $(this).hide();      
+  });
+
+  $('#search_chat_txt').on('keypress',function(event) {
+        var keycode = event.keyCode || event.which;
+        if(keycode == '13') {
+          offset = 0;
+          prev_offset = 0;
+          callForNewsletterList();
+        }else if($('#search_chat_txt').val() && keycode !== '13'){
+          $('#clear_chat').show();
+          // console.log("keyPressssssss");
+        }
+    });
+
+
+  $(document).on('click',"#search_chat_news",function(e){
+            e.preventDefault();
+            news_offset = 0;
+            news_prev_offset = 0;
+            callForNewsList();
+
+  });
+
+  $(document).on('click',"#clear_chat_news",function(e){    
+      news_offset = 0;
+      news_prev_offset = 0;
+      callForNewsList();
+      $('#search_chat_txt_news').val('') ;
+      $(this).hide();      
+  }); 
+
+  $('#search_chat_txt_news').on('keypress',function(event) {
+        var keycode = event.keyCode || event.which;
+        if(keycode == '13') {
+            news_offset = 0;
+            news_prev_offset = 0;
+            callForNewsList();
+        }else if($('#search_chat_txt_news').val() && keycode !== '13'){
+          $('#clear_chat_news').show();
+          // console.log("keyPressssssss");
+        }
+    });
+
   $(document).on('click',".edit",function(e){
-      console.log("her rererer");
+      // console.log("her rererer");
       e.preventDefault();
+      $("#newsletter_form").formValidation('resetForm', true);
       var id = $(this).attr('data-id');
       if (id) {
           socket.emit("get_news_by_id", {id:parseInt(id)});
@@ -589,7 +695,7 @@ $(document).on('click',".select_news",function(e){
   });
   socket.on("newsletter_status", function(data){
       var id = data.newsletter_id;
-      console.log("=============status",data);
+      // console.log("=============status",data);
       $("#manage_content_"+id).removeClass("disabled-btn");
       // TODO: add news letter name here in msg
       showAlert("content is avalable to newsletter", "success", "info_news_lists")
@@ -599,7 +705,7 @@ $(document).on('click',".select_news",function(e){
      createTable(data);
   });
   socket.on("news_list", function(data){
-    console.log("in news list gdfsdfgsdfsdfhgdsfg", JSON.stringify(data));
+    // console.log("in news list gdfsdfgsdfsdfhgdsfg", JSON.stringify(data));
     // hide loader on data
     manageLoader("news_view", "hide");
     manageLoader("preview_modal", 'hide');
@@ -636,9 +742,37 @@ $(document).on('click',".select_news",function(e){
   });
   socket.on("send_news_by_id", function(data){
       if (checkObject(data)) {
-        console.log("data", data);
+        // console.log("data", data);
         $("#title").val(data.newsletter.name);
        $("#time").val(data.newsletter.time);
+       
+       //new added
+       $("#timeZone").val(data.newsletter.timezone);
+       // $('#timeZone option[timeZoneId="' + data.newsletter.timeZoneID + '"]').prop('selected', true);
+          
+       if(data.newsletter.frequency){
+        var frequency = data.newsletter.frequency;
+        if(frequency.indexOf("_") !== -1){
+
+          frequency = data.newsletter.frequency.split("_");
+          if(frequency[0] && frequency[0] == 'weekly'){
+            $("#frequency").val(frequency[0]);
+            $('#day_container').show();
+            $("#frequency_day").val(data.newsletter.frequency);
+          }else if(frequency[0] && frequency[0] == 'monthly'){
+            $("#frequency").val(frequency[0]);
+            $('#date_container').show();
+            $("#frequency_date").val(data.newsletter.frequency);
+          }  
+
+        }else{
+          $("#frequency").val(data.newsletter.frequency);
+        }
+       }
+        
+
+      
+
        $('.newsletter-submit').attr("data-id", data.newsletter.id)
         if (checkObject(data.udata)) {
             for (var i = 0; i < data.udata.length; i++) {
@@ -651,6 +785,7 @@ $(document).on('click',".select_news",function(e){
             }
         }
           $('#myModal').modal("show");
+          $('.has-feedback').removeClass('has-success');
       }
   });
 
@@ -758,7 +893,7 @@ $(document).on('click',".select_news",function(e){
         var search_txt = $("#search_chat_txt_news").val() ? $("#search_chat_txt_news").val() : "";
         var category =  getSelectedCategory() ? getSelectedCategory() : "";
         var newsletter_id = $('.newsletterHeading').attr("data-newsletterId");
-         console.log({ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
+         // console.log({ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
          socket.emit('get_newslist',{ "name":search_txt,'limit':limit, 'offset':news_offset, newsletter_id: parseInt(newsletter_id), 'operation': "news_list", category: category});
     }
 
@@ -849,6 +984,28 @@ $(document).on('click',".select_news",function(e){
        return dte;
     }
 
+  function usersEmailIds(data){
+    var uEmail = '';
+    var i =0;
+    if(checkObject(data)){
+      for(var row in data){
+        if(i == 0){
+          if(data[row].emailid){
+          uEmail += data[row].emailid;
+        }
+        }else if(i>0){
+          if(data[row].emailid){
+          uEmail += ', '+data[row].emailid;
+        }
+        }
+        
+        i++;
+      }
+    }
+
+    return uEmail;
+  }
+
     /*
     *  create html table
     */
@@ -856,7 +1013,7 @@ $(document).on('click',".select_news",function(e){
     function createTable(data){
 
       if (checkObject(data) && checkObject(data.data)) {
-        // console.log("Newsletter_data", data.data);
+        // console.log("Newsletter_data", data);
         var sr_no = offset + 1;
         prev_offset = offset;
         var html = '';
@@ -877,11 +1034,15 @@ $(document).on('click',".select_news",function(e){
 
             html += '<tr>';
                 html += '<td>'+sr_no+'</td>';
-                html += '<td>'+data.data[i].name+'</td>';
-                // html += '<td>'+data.data[i].users+'</td>';
+                html += '<td>'+data.data[i].name+'</td>';                
                 html += '<td>'+data.data[i].time+'</td>';
-                html += '<td>'+data.data[i].createdOn+'</td>';
-                html += '<td>'+data.data[i].updatedOn+'</td>';
+                $('.hiddenDiv').html(usersEmailIds(data.data[i].udata));
+                if($('.hiddenDiv').height()>200){
+                  html += '<td><div class="uEmail" style="height:200px;">'+usersEmailIds(data.data[i].udata)+'</div><a href="" class="moreMail">Read more..</a></td>';
+                }else{
+                  html += '<td><div class="uEmail">'+usersEmailIds(data.data[i].udata)+'</div></td>';
+                }
+                $('.hiddenDiv').html('');                
                 html += '<td style="text-align:center;"><ul class="survey_action">';
                 var status = '';
                 var title = "click to manage content";

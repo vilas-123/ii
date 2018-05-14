@@ -79,10 +79,13 @@ class BotResponder(object):
 				if tab_name in self.common_scripts.callFeatureFunc:
 					if "user_id" not in query_details: "******IMPORTANT****** Not getting user_id, handled error but need to make changes in " + tab_name + " sender"
 					addition_needs = {"channel":channel,"sfdc_authentication":checkAccess(query_details.get('user_id',0))}
-					if tab_name == "people":
+					if tab_name == "person_profile":
+						response_text, catched_keywords, redis_data["query_details"]["attributes"], _ = self.common_scripts.callFeatureFunc[tab_name](user_query, redis_data, data)
+					elif tab_name == "people":
 						if redis_data["company_dict"]:
 							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = self.common_scripts.callFeatureFunc[tab_name](data, redis_data, user_query, socket_id,addition_needs)
 							redis_data = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
+							tab_name = query_details["attributes"]["json_type"]
 
 					elif tab_name in ["geographic","recent_development","heatmap"]:
 						# redis_data["fetched_data"][tab_name] = data
@@ -111,10 +114,10 @@ class BotResponder(object):
 				if not response_text == "DONT_SEND_TO_DECIDER":
 					query_details["response_text"] = response_text
 					query_details["classifier"] = tab_name
+					query_details["tab_name"] = tab_name
 					if response_text and query_details["classifier"] == "recent_development":
 						redis_data, query_details = self.common_scripts.askNewsletterSub(redis_data, query_details, query_details["user_id"])
 					# print json.dumps(query_details, indent=4)
-					print "Response: ", response_text
 					print "Submitting background job to decider.."
 					self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
 
@@ -125,6 +128,8 @@ class BotResponder(object):
 				self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
 
 		self.redis_obj.setex(socket_id, self.ttl, json.dumps(redis_data))
+		print "Response: ", response_text
+		print "---------------"*10
 		return json.dumps({})
 
 	def readRedisJson(self):

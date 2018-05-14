@@ -1126,7 +1126,7 @@ var Common = function () {};
 				     }	else {
 					var uid = "";
 				     }
-				   	
+
                                     getStore.userDb.setUser(type, param.email, param.displayName, uid,function(err, udata){
 
                                         if (err) {
@@ -1551,6 +1551,59 @@ var Common = function () {};
                    return cb(null,suggestions);
               });
            }
+
+           /*
+           * function for get company list for newsletter from solr
+           * params query
+           * return company data
+           */
+          Common.prototype.getnewsleterwithuser =  function (param, getStore, cb){
+            getStore.newsletterDb.getNewsletter(param, function(err, ndata){
+              if (err) {
+                  console.log("error in get newsletter", err);
+                  return cb(err, null);
+              } else {
+
+
+                    var user_data = {};
+                    asyncLoop(ndata, function (news_data, next)
+                		{
+                        getStore.newsletterDb.getUserForNotification({id:news_data.id}, function(err, udata){
+                          if (err) {
+                              console.log("error in save notification",err);
+                              next(err);
+                			        return;
+                          } else {
+                            user_data[news_data.id] = udata;
+                          }
+                		      next();
+                        });
+
+                		},function (err)
+                		{
+                		   if(err) {
+                			      cb(err, null);
+                		   } else {
+
+                         for (var i = 0; i < ndata.length; i++) {
+                             ndata[i].createdOn = moment.unix(ndata[i].createdOn).tz(param.timezone).format('DD-MM-YYYY hh:mm A');
+                             ndata[i].updatedOn = moment.unix(ndata[i].updatedOn).tz(param.timezone).format('DD-MM-YYYY hh:mm A');
+                             ndata[i]['udata'] = user_data[ndata[i].id];
+                          }
+                		   }
+
+                         cb(null, ndata);
+                		});
+
+                }
+
+
+                  });
+
+
+            }
+
+
 
 
 

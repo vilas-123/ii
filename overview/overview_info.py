@@ -11,7 +11,7 @@ reload(sys)
 sys.setdefaultencoding('utf-8')
 
 class OverviewScrapper(object):
-    
+
     def __init__(self ):
         self.proxy_dict = GetProxyClass().getProxy()
 
@@ -44,7 +44,7 @@ class OverviewScrapper(object):
             for k, v in overview_mapper.items():
                 if k in summary_response:
                     self.nestedSet(overview_json, v, summary_response[k])
-    
+
             address_keys = ["AddressLine1", "AddressLine2", "AddressLine3", "City", "Country", "ZipCode"]
             address_list = []
             for a_key in address_keys:
@@ -57,33 +57,32 @@ class OverviewScrapper(object):
             overview_json["source_link"].append(kable_source)
         except:
             print traceback.format_exc()
-            
-            
+
         try:
             country_list = sorted(list(set([location["Country"] for location in overview_json["overview"]["geographic_presence"]])))
-            
+
             address_keys = ["City", "Country"]
             address_list = []
             string = ""
-    
+
             for loc in overview_json["overview"]["geographic_presence"]:
                 if "IsHeadOffice" in loc and loc["IsHeadOffice"]:
                     for a_key in address_keys:
                         if a_key in loc and loc[a_key]: address_list.append(loc[a_key])
                     break
-           
+
             if address_list: overview_json["overview"]["headquarter"] = ", ".join(address_list)
-            if country_list : string = "Located in " + ", ".join(country_list) 
-            
-    
+            if country_list : string = "Located in " + ", ".join(country_list)
+
+
             overview_json["overview"]["geographic_presence"] = string
-    
+
             for overview_k, overview_val in overview_json["overview"].iteritems():
                 if isinstance(overview_val, str) or isinstance(overview_val, unicode) and overview_k in ["headquarter", "address"]:
                     overview_json["overview"][overview_k] = str(overview_val).strip().title()
         except:
             print traceback.format_exc()
-            
+
         return overview_json
 
     def getOverview(self, req_obj, company_dict):
@@ -95,7 +94,7 @@ class OverviewScrapper(object):
                         "primaryIndustry" : ["overview", "industry_type"],
                         "f" : ["overview", "employees"],
                         "revenue" : ["key_financials", "revenue"]
-                    
+
                         }
             temp_location_mapper = {
                                     "city" : "City",
@@ -116,22 +115,22 @@ class OverviewScrapper(object):
                         company_id = re.findall(r'\&id\=(\d+)\&', company_dict[0]['site_link']['iv'])
                     if 'address' in company_dict[0] and company_dict[0]['address']:
                         sample_overview['overview']['address'] = company_dict[0]['address']
-                if len(company_id) > 0: 
+                if len(company_id) > 0:
                     company_id = company_id[0]
                     hoover_response = req_obj.get( 'https://my.insideview.com/iv/getCompanyHoverInfo.iv?id=' + str(company_id ), proxies = self.proxy_dict)
-                   
+
                     temp_data = json.loads(hoover_response.content)
                     hoover_data = temp_data['data']
-                    
+
                     for iv_k, iv_v in iv_mapper.iteritems():
                         self.nestedSet(sample_overview, iv_v, hoover_data[iv_k])
-                 
+
                     if hoover_data['address'] and not sample_overview['overview']['address']:
                         sample_overview['overview']['address'] = hoover_data['address']
-                 
+
                     for loc_k, loc_v in temp_location_mapper.iteritems():
                         temp_location[loc_v] = hoover_data[loc_k]
-                        
+
                     iv_response = req_obj.get(company_dict[0]['site_link']['iv'], proxies = self.proxy_dict)
                     soup = bs(iv_response.content, 'lxml')
                     add = soup.find("div",{"class" :"column2"})

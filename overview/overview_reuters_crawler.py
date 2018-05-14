@@ -21,6 +21,7 @@ class GetReutersData(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["overview_reuters"]),self.getOverview)
+
     
     def getOverview(self, gjob, gdata):
         print "--------inside getOverview------"
@@ -107,19 +108,11 @@ class GetReutersData(object):
         print "Data sent"
         self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
         return json.dumps({})
-        
-    
+
+
 if __name__ == "__main__":
     ask_obj = GetReutersData()
     print "waiting for call..."
     ask_obj.gm_worker.work()
     # ask_obj.getCompanyUrl("Daimler")
     # ask_obj.getOverview()
-    
-
-
-
-
-
-
-

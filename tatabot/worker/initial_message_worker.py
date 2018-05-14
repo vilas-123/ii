@@ -83,11 +83,11 @@ class RandomMessage(object):
 
         if last_context_company and last_context_person:
             # text_str_list = ["Do you have any more query related to "+last_context_person+" of "+ last_context_company+" ?" ]
-            text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_person+" of "+ last_context_company+". You can continue to ask me information on any company that comes to mind." ]
+            text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_person+" of "+ last_context_company+". You can continue to ask me information on any company that comes to mind.","Hey "+ user_name +", I see that we last spoke about "+last_context_person+" of "+ last_context_company+". You can continue to ask me information on any company that comes to mind." ]
         elif last_context_company or last_context_person:
             if last_context_company:
                 # text_str_list = ["Are you looking for "+last_context_company+" ?"]
-                text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_company+". You can continue to ask me information on any company that comes to mind."]
+                text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+last_context_company+". You can continue to ask me information on any company that comes to mind.","Hey "+ user_name +", I remember last talking about  "+last_context_company+". You can keep asking me more about the same or any other company."]
             elif last_context_person:
                 # text_str_list = ["Do you want to know more about "+ last_context_person]
                 text_str_list = ["Hi "+ user_name +", As per our last conversation, you asked for "+ last_context_person+". You can continue to ask me information on any company that comes to mind."]

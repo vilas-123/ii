@@ -48,9 +48,24 @@
         "q46" : {"key":"Show me all the products that can I sell to this company", "key_var": ["ICP products"]},
         "q47" : {"key":"Click here to see the heatmap for this company", "key_var": ["Heatmap"]},
         "q48" : {"key":"Would you like to know Shared Assets applicable for this company?", "key_var": ["Shared Assets"]},
-        "q49" : {"key":"Would you like to know SWOT information about this company?", "key_var": ["SWOT information"]}
+        "q49" : {"key":"Would you like to know SWOT information about this company?", "key_var": ["SWOT information"]},
+        "q50" : {"key":"Would you like to know education details of {}", "key_var": ["Education details of {}"]},
+        "q51" : {"key":"Click here to see membership details of {}", "key_var": ["Membership details of {}"]},
+        "q52" : {"key":"Would you like to get profile details of {}", "key_var": ["Tell me about {}"]},
+        "q53" : {"key":"Would you like to get personal details about {}", "key_var": ["{}'s personal details"]},
+        "q54" : {"key":"Click here to see skills of {}", "key_var": ["Skills of {}"]},
+        "q55" : {"key":"Would you like to know awards/honors received by {}", "key_var": ["Awards and Honors received by {}"]},
+        "q56" : {"key":"Would you like to know publications of {}", "key_var": ["Publications of {}"]},
+        "q57" : {"key":"Click here to get contact details of {}", "key_var": ["Contact details of {}"]},
+        "q58" : {"key":"Would you like to know experience details of {}", "key_var": ["Experience details of {}"]},
+        "q59" : {"key":"Would you like to recent news about {}", "key_var": ["Recent news about {}"]},
+        "q60" : {"key":"Click here to know research work of {}", "key_var": ["Research work of {}"]},
+        "q61" : {"key":"Show me all project details of {}", "key_var": ["Project details of {}"]},
+        "q62" : {"key":"Would you like to know hobbies of {}", "key_var": ["Hobbies of {}"]},
+        "q63" : {"key":"Click here to get certifications details of {}", "key_var": ["certifications details of {}"]},
+        "q64" : {"key":"Click here to get twitter details of {}", "key_var": ["twitter details of {}"]}
         },
-    "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology","heatmap"],
+    "question_mapping": ["vendor", "geographic", "overview", "finance", "strategy", "swot", "people", "ict","recent_development","research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology","heatmap","person_profile"],
     "all_questions": {
                 "overview" : ["q3","q4","q5","q2","q27","q28","q29"],
                 "geographic":["q1"],
@@ -67,6 +82,7 @@
                 "research_product": ["q35"],
                 "research_shareholding": ["q36"],
                 "research_technology": ["q38"],
-                "heatmap":["q45","q46","q47","q48"]
+                "heatmap":["q45","q46","q47","q48"],
+                "person_profile": ["q50","q51","q52","q53","q54","q55","q56","q57","q58","q59","q60","q61","q62","q63","q64"]
     }
 }

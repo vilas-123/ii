@@ -11,6 +11,7 @@ from tatabot.worker.common_scripts import CommonScripts
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
 # from nltk.stem import WordNetLemmatizer
 from pymongo import MongoClient
+from helper.cleaner import Cleaner
 import itertools
 from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.city_comp_resolution import CityCompResolution
@@ -41,6 +42,7 @@ class TataChatClass(object):
         self.person_finder_obj = PersonFinder(self.comp_identifier)
         self.common_scripts = CommonScripts()
         self.product_identifier_obj = ProductIdentifier()
+        self.cln_obj = Cleaner()
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
@@ -149,12 +151,16 @@ class TataChatClass(object):
             # if json_data["selection_type"] == "product_question":
             #     redis_data["product_proactive_questions"].append(user_query.strip().lower())
             #     user_query = "@product " + user_query.strip()
-
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
+                if not person_name: redis_data = self.common_scripts.resetPersonContext(redis_data)
+                if not company_name: redis_data = self.common_scripts.resetCompanyContext(redis_data)
                 if user_query in redis_data["proactive_questions"]:
-                    if user_query not in redis_data["proactive_selected"]:
+                    person_proactive_questions = map(lambda q_num: self.proactive_obj.domain_quest["questions"][q_num]["key"].format(person_name.title()), self.proactive_obj.domain_quest["all_questions"]["person_profile"])
+                    if user_query in person_proactive_questions and user_query not in redis_data["proactive_selected_person"]:
+                        redis_data["proactive_selected_person"].append(user_query)
+                    elif user_query not in redis_data["proactive_selected"]:
                         redis_data["proactive_selected"].append(user_query)
 
                     response["response_text"] = redis_data["proactive_questions"][user_query]["answer_text"]
@@ -166,8 +172,11 @@ class TataChatClass(object):
                         catched_keywords = redis_data["proactive_questions"][user_query].get("catched_keywords",[])
                         addition_needs = {"channel":channel,"sfdc_authentication":sfdc_authentication}
                         redis_data = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], catched_keywords, "", redis_data, addition_needs)
-                        redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
                     redis_data["classifier_label"] = redis_data["query_details"]["attributes"].get("json_type","")
+                else:
+                    #when user remove company or person context and clicks on proactive questions
+                    call_crore_extraction = True
+                redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
             elif redis_data["show_not_this_company"]:
                 redis_data["show_not_this_company"] = False
                 if json_data["query"].strip().lower() == "not this company":
@@ -351,27 +360,26 @@ class TataChatClass(object):
             if "name" in results[0] and results[0]["name"]:
                 found_from_keyppl = False
                 current_query_person = results[0]["name"]
+                redis_data = self.common_scripts.resetPersonContext(redis_data)
                 redis_data['person_name'] = results[0]["name"]
-                redis_data["fetched_data"]["person_profile"] = {}
                 # person_name = redis_data['person_name']
                 # redis_data["classification"] = False
-
                 if redis_data["fetched_data"]['key_people_dict'] and current_query_person:
                     match_name_list = self.getMatchedNames(redis_data, current_query_person)
                     if match_name_list:
                         found_from_keyppl = True
                         company_name = redis_data["company_name"]
-                    else:
-                        redis_data = self.common_scripts.resetCompanyContext(redis_data)
-                        company_name = ""
-
-                elif person_name and redis_data["person_name"] and person_name != redis_data["person_name"] and company_name != redis_data["company_name"]:
-                    redis_data = self.common_scripts.resetCompanyContext(redis_data)
-                    company_name = ""
+                #     else:
+                #         redis_data = self.common_scripts.resetCompanyContext(redis_data)
+                #         company_name = ""
+                #
+                # elif person_name and redis_data["person_name"] and person_name != redis_data["person_name"] and company_name != redis_data["company_name"]:
+                #     redis_data = self.common_scripts.resetCompanyContext(redis_data)
+                #     company_name = ""
 
             res_comp_names = [i["company"].strip().lower() for i in results if "company" in i and i["company"]] if not found_from_keyppl else []
-	    res_comp_names = list(set(res_comp_names))
-            if not company_name or company_name not in res_comp_names:
+            res_comp_names = list(set(map(lambda x:self.cln_obj.synonymsMatch(x,True),res_comp_names)))
+            if not company_name or self.cln_obj.synonymsMatch(company_name,True) not in res_comp_names:
                 company_name_list.extend(res_comp_names)
 
         if company_name_list:
@@ -381,11 +389,6 @@ class TataChatClass(object):
                 company_name = company_name_list[0]
 
             get_comp_search_flag = True
-            # if redis_data["company_dict"] and company_name:
-            #     get_comp_search_flag = False
-                # if not any(map(lambda x: x in redis_data["company_name"].split(), company_name.split())):
-                #     get_comp_search_flag = True
-
             if get_comp_search_flag:
                 data_for_processor = {
                     "redis_data":redis_data,
@@ -426,14 +429,20 @@ class TataChatClass(object):
         new_json_data = deepcopy(json_data)
         previous_company_name = redis_data['company_name']
         previous_company_dict = redis_data['company_dict']
+        previous_proactive_questions = deepcopy(redis_data["proactive_questions"])
+        previous_proactive_selected = deepcopy(redis_data["proactive_selected"])
+        previous_proactive_selected_person = deepcopy(redis_data["proactive_selected_person"])
         redis_data = self.common_scripts.resetCompanyContext(redis_data)
         if self.debug : print "\n-=-=-=-=-=-=-=-In Companies List Processing Function-=-=-=-=-=-=-=-", redis_data, "\n"
         redis_data["resolved_company_names"] = company_names
         new_json_data["query"] = data_for_processor["user_query"]
-        new_json_data["company_name"] = company_names
+        new_json_data["company_name"] = map(lambda x:self.cln_obj.synonymsMatch(x,True),company_names)
         data_for_processor["redis_data"] = redis_data
         data_for_processor["previous_company_name"] = previous_company_name
         data_for_processor["previous_company_dict"] = previous_company_dict
+        data_for_processor["previous_proactive_questions"] = previous_proactive_questions
+        data_for_processor["previous_proactive_selected"] = previous_proactive_selected
+        data_for_processor["previous_proactive_selected_person"] = previous_proactive_selected_person
         new_json_data["processor_data"] = data_for_processor
         company_results = self.gm_client.submit_job(str(self.config["chat_worker"]), json.dumps(new_json_data), background= True)
         print "Calling platform worker...", company_names
@@ -535,6 +544,8 @@ class TataChatClass(object):
     def updateRedisStructure(self, redis_data):
         if "proactive_selected" not in redis_data:
             redis_data["proactive_selected"] = []
+        if "proactive_selected_person" not in redis_data:
+            redis_data["proactive_selected_person"] = []
         if "classifier_label" not in redis_data:
             redis_data["classifier_label"] = ""
         if "asked_city_comp_question" not in redis_data:

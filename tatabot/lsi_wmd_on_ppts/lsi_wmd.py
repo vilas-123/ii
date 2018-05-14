@@ -384,7 +384,7 @@ class LsiWmd(Helper, Model):
             if  (set(found_transaction) & set(content_tag)) or not content_tag:
                 final_res.append([100, "Information is available in the below ppt", pptx, link])
                 newmatched_companies.append((data_flag, pptx, content_tag, link))
-                
+
         return newmatched_companies
 
 

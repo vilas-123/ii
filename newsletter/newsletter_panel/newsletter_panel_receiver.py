@@ -85,25 +85,24 @@ class Helper(object):
             print traceback.format_exc()
         return data_list
     
-    def getTimezoneDiff(self,timezone_name):
-        time_zone = ""
-        if not timezone_name:
-            timezone_name = "Asia/Kolkata"
-        try:
-            time_zone = datetime.datetime.now(pytz.timezone(timezone_name)).strftime('%z')
-        except Exception as e:
-            timezone_name = "Asia/Kolkata"
-            time_zone = datetime.datetime.now(pytz.timezone(timezone_name)).strftime('%z')
-            print "Got Unexpected Timezone: ", timezone_name, e
-            print "setting Asia/Kolkata as default timezone.."    
-        return time_zone
+    # def getTimezoneDiff(self,timezone_name):
+    #     time_zone = ""
+    #     if not timezone_name:
+    #         timezone_name = "Asia/Kolkata"
+    #     try:
+    #         time_zone = datetime.datetime.now(pytz.timezone(timezone_name)).strftime('%z')
+    #     except Exception as e:
+    #         timezone_name = "Asia/Kolkata"
+    #         time_zone = datetime.datetime.now(pytz.timezone(timezone_name)).strftime('%z')
+    #         print "Got Unexpected Timezone: ", timezone_name, e
+    #         print "setting Asia/Kolkata as default timezone.."    
+    #     return time_zone
     
     
-    def getUtcTime(self,user_time,timezone_name):
+    def getUtcTime(self,user_time,time_diff):
         mod_time = ""
         total_day_minutes = 1440
         try:
-            time_diff = self.getTimezoneDiff(timezone_name)
             time_diff_minutes = (int(time_diff[:3]) * 60) + int(time_diff[0]+time_diff[3:])
             user_time_fmt = datetime.datetime.strptime(user_time, '%H:%M')
             user_time_minutes = user_time_fmt.hour*60 +user_time_fmt.minute
@@ -120,6 +119,20 @@ class Helper(object):
             mod_time = user_time
         return mod_time
     
+    def notifyOn(self,instant):
+        fdd = instant["frequency"].split("_")
+        newsletter_time = {
+            "utc_time" : self.getUtcTime(instant["time"],instant.get("timezone","")),
+            "day" : "",
+            "date" : "",
+            "frequency" : fdd[0].lower()
+        }
+        if fdd[1:]:  
+            newsletter_time["date" if fdd[1].isdigit() else "day"] = fdd[1].lower()
+        from pprint import pprint
+        pprint(newsletter_time)
+        return newsletter_time
+        
     def removeAmbiguity(self, recent_data):
         recent_comp = []
         recent_unique = []
@@ -189,14 +202,15 @@ class NewsletterPanel(Helper):
             timestamp = time.time() + i
             data_to_send = {
                 "threads" : num_comps,"company_data" : [comp_dict],"socket_id" : instant["socket_id"],
-                "req_obj_kable" : pickle.dumps(self.req_obj_kable),"req_obj_iv" : pickle.dumps(self.req_obj_iv),
-                "req_obj_discover" : pickle.dumps(self.req_obj_discover),"req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
+                "req_obj_kable" : pickle.dumps(self.req_obj_kable),"req_obj_iv" : "",
+                "req_obj_discover" : "","req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
                 "channel":"analyst_newsletter", "classifier":"", "timestamp" : timestamp,
                 "query" : "","feedback_flag" : False,"ppt_flag": True,
                 "recipient_id" : instant["recipient_id"],
                 "newsletter_id" :instant["newsletter_id"],
                 "accumulate_id" : str(instant["socket_id"]) +"_"+str(unq_timestamp)+"_"+ str(instant["newsletter_id"]),
-                "newsletter_companys" : newsletter_for
+                "newsletter_companys" : newsletter_for,
+                "newsletter_time" : self.notifyOn(instant)
             }
             print "\nRequest sent for : ",comp_dict["company_name"]
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
@@ -260,7 +274,6 @@ class NewsletterPanel(Helper):
     def sendNewsletter(self,instant):
         set_by = {
             "newsletter_id" : instant["newsletter_id"],
-            "utc_time" : self.getUtcTime(instant["time"],instant.get("timezone_name","")),
             "notified" : "no"
         }
         self.mongo_obj.sendNewsletter(set_by)
@@ -268,7 +281,7 @@ class NewsletterPanel(Helper):
     def nLInterface(self,g_j,g_d):
         print "call received ....."
         instant = json.loads(g_d.data)
-        # print json.dumps(instant,indent=4)
+        print json.dumps(instant,indent=4)
         instant["channel"] = "analyst_newsletter"
         self.task_mapper[instant["operation"]](instant)
         print instant["operation"], "operation is done."

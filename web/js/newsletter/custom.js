@@ -297,7 +297,8 @@ if (host && port) {
 }
 try {
     // serverUrl = "http://35.230.19.148:8054";
-    socket = io.connect(host+":"+port,{transports:['websocket']});
+    //socket = io.connect(host+":"+port,{transports:['websocket']});
+    socket = io.connect(host,{transports:['websocket']});
 } catch (e) {
   // TODO: handle error;
 }

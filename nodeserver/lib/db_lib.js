@@ -376,7 +376,7 @@ module.exports = function(connection) {
 
                   getUniqueUserCount : function(type, cb) {
 
-                      var sql = ' SELECT COUNT(id) as cnt FROM `userDb` WHERE insert_time >= ? AND insert_time <= ?';
+                      var sql = ' SELECT COUNT(id) as cnt FROM `userDb` WHERE UNIX_TIMESTAMP(insert_time) >= ? AND UNIX_TIMESTAMP(insert_time) <= ?';
                         var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
                       //get the timestamp till the day
                       var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
@@ -719,17 +719,17 @@ console.log(sql);
 
            getTotalFailedQuery : function(type, flag, cb) {
               if (flag == 'Y') {
-                   var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE flag = ?  and insert_time >= ? AND insert_time <= ?';
+                   var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE flag = ?  and createdOn >= ? AND createdOn <= ?';
                    var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
                  //get the timestamp till the day
                  var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
                  var params = [
+		       flag,
                        from_ts,
-                       to_ts,
-                       flag
+                       to_ts
                  ];
               } else {
-                    var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE insert_time >= ? AND insert_time <= ?';
+                    var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE createdOn >= ? AND createdOn <= ?';
                     var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
                   //get the timestamp till the day
                   var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();

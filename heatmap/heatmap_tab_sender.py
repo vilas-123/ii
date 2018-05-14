@@ -400,7 +400,7 @@ class HeatmapSender(object):
                     # excel_path = self.generateExcel(tab_key_people_list, company_id)
                     excel_data["tab_key_people"] = {"key_records":tab_key_people_list[:5], "excel_path":excel_path}
             else:
-                excel_data["key_people"] = {}
+                excel_data["key_people"] = {"key_records":[], "excel_path":""}
                 key_people_list = sfdc_key_people_list if bool(sfdc_key_people_list) else tab_key_people_list
                 if key_people_list and excel_data:
                     excel_path = self.generateExcel(key_people_list, company_id)

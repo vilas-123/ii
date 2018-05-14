@@ -15,7 +15,7 @@ from gensim.models import Word2Vec
 from gensim.models.keyedvectors import KeyedVectors
 from gensim.similarities import WmdSimilarity
 from collections import Counter
-from tatabot.lsi_wmd_on_ppts.dump_ngrams import DBQuery
+from dump_ngrams import DBQuery
 from nltk.stem import PorterStemmer, WordNetLemmatizer
 from nltk.corpus import stopwords
 import gearman
@@ -24,7 +24,7 @@ import dill
 import random
 import base64
 from sklearn.feature_extraction.text import CountVectorizer
-from tatabot.lsi_wmd_on_ppts.bigram import Grams
+from bigram import Grams
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -50,7 +50,7 @@ class Model(object):
         self.db_query = DBQuery()
         self.gm = Grams()
         print("Model init")
-        self.build_date = "30_oct_2017"
+        self.build_date = "23_mar_2018"
         self.build_date_prod = "30_oct_2017"
 
 class Helper(object):

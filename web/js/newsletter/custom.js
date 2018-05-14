@@ -747,9 +747,8 @@ $(document).on('click',".select_news",function(e){
        $("#time").val(data.newsletter.time);
        
        //new added
-       // $("#timeZone").val(data.newsletter.timezone);
-       // $("#timeZone").val(data.newsletter.timeZoneID);
-       $('#timeZone option[timeZoneId="' + data.newsletter.timeZoneID + '"]').prop('selected', true);
+       $("#timeZone").val(data.newsletter.timezone);
+       // $('#timeZone option[timeZoneId="' + data.newsletter.timeZoneID + '"]').prop('selected', true);
           
        if(data.newsletter.frequency){
         var frequency = data.newsletter.frequency;

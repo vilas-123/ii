@@ -197,90 +197,117 @@ class SourceLogins():
     def agent3Login(self):
         session = requests.Session()
         try:
-            username = "tanvi.anand@tatacommunications.com"
-            passwd = "Coldplay2017"
-            print "in Agent 3 login"
-            url_1 = "https://tata.agent3.net/"
-            user_agents_list = [
-                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
-                # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
-                # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
-
-                ]
-            self.user_agent = random.choice(user_agents_list)
-            self.headers = {
-                'Connection':'close',
-                "User-Agent": self.user_agent
-                }
-            #--------- getting tokens 1 start --------------
-            # print "Agent 3 : hitting First URL, getting tokens"
-            res = session.get(url_1, headers=self.headers, proxies = self.proxy_dict)
-            html = res.content
-            soup = BeautifulSoup(html,'lxml')
-            raw_data = soup.find(id="modelJson").text
-            data = json.loads(raw_data.strip().replace("&quot;",'"'))
-            xsrf = data["antiForgery"]["value"]
-            requestid = data["requestId"]
-            signin_token = data["custom"]["signin"]
-            #--------- getting tokens 1 end --------------
-
-            # print json.dumps(data, indent = 4)
-            #
-            payload = {
-                "idsrv.xsrf" : xsrf,
-                "username" : username,
-                "password" : passwd
+            headers = {
+                    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
+                    "Connection": "close"
             }
-
-            #--------- getting tokens 2 start --------------
-            # print "Agent 3 : hitting 2nd URL, getting tokens"
-            url_2 = "https://tata.login.agent3.net/ids/login?signin=" + signin_token
-            res = session.post(url_2, headers=self.headers, data = payload, proxies = self.proxy_dict)
-            html = res.content
-            soup = BeautifulSoup(html,'lxml')
-            nonce_token = re.search(r"nonce=(\d+)", res.url)
-            nonce_token = nonce_token.group(1)
-            id_token = soup.find("input",{"name":"id_token"}).attrs["value"]
-            access_token = soup.find("input",{"name":"access_token"}).attrs["value"]
-            token_type = soup.find("input",{"name":"token_type"}).attrs["value"]
-            expires_in = soup.find("input",{"name":"expires_in"}).attrs["value"]
-            print "expires_in",expires_in
-            scope = soup.find("input",{"name":"scope"}).attrs["value"]
-            state = soup.find("input",{"name":"state"}).attrs["value"]
-            session_state = soup.find("input",{"name":"session_state"}).attrs["value"]
-            #--------- getting tokens 2 end --------------
-
-            # print "Agent 3 : hitting 3rd URL"
-            url_3 = "https://tata.login.agent3.net/ids/connect/authorize?state=" + state + "&nonce=" + nonce_token + "&client_id=agent3-webapp&redirect_uri=https%3A%2F%2Ftata.agent3.net%2Fauth%2Fcallback&response_type=id_token%20token&scope=openid%20openid%20profile%20email%20agent3&response_mode=form_post"
-            res = session.get(url_3, headers=self.headers, proxies = self.proxy_dict)
-
-            # print "Agent 3 : hitting 4th URL"
-            url_4 = "https://tata.login.agent3.net/ids/assets/app.FormPostResponse.js"
-            res = session.get(url_4, headers=self.headers, proxies = self.proxy_dict)
-
-            # print "Agent 3 : hitting 5th URL"
-            url_5 = "https://tata.agent3.net/auth/callback"
-
+            session.headers.update(headers)
+            req = session.get("https://tata.agent3.net/auth/login?next=/", timeout=10)
+            soup = BeautifulSoup(req.text, 'html.parser')
+            returnUrl = soup.find('input', {'id': 'ReturnUrl'}).attrs['value']
+            xsrf = soup.find('input', {'name': '__RequestVerificationToken'}).attrs['value']
             payload = {
-                "id_token" : id_token,
-                "access_token" : access_token,
-                "token_type" : token_type,
-                "expires_in" : expires_in,
-                "scope" : scope,
-                "state" : state,
-                "session_state" : session_state
+                    'ReturnUrl': returnUrl,
+                    '__RequestVerificationToken': xsrf,
+                    'Email': "tanvi.anand@tatacommunications.com",
+                    'Password': "Coldplay2017",
             }
-            res = session.post(url_5, headers=self.headers, data = payload, proxies = self.proxy_dict)
+            req = session.post("https://tata.login.agent3.net/ids/account/login?returnUrl={}".format(returnUrl), data=payload, timeout=10)
+            soup = BeautifulSoup(req.text, 'html.parser')
+            payload = {
+                    'id_token': soup.find('input', {'name': 'id_token'}).attrs['value'],
+                    'access_token': soup.find('input', {'name': 'access_token'}).attrs['value'],
+                    'token_type': soup.find('input', {'name': 'token_type'}).attrs['value'],
+                    'expires_in': soup.find('input', {'name': 'expires_in'}).attrs['value'],
+                    'scope': soup.find('input', {'name': 'scope'}).attrs['value'],
+                    'state': soup.find('input', {'name': 'state'}).attrs['value'],
+                    'session_state': soup.find('input', {'name': 'session_state'}).attrs['value']
+            }
+            req = session.post('https://tata.agent3.net/auth/callback', data=payload, timeout=10)
+            # username = "tanvi.anand@tatacommunications.com"
+            # passwd = "Coldplay2017"
+            # print "in Agent 3 login"
+            # url_1 = "https://tata.agent3.net/"
+            # user_agents_list = [
+            #     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.139 Safari/537.36",
+            #     # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
+            #     # "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2227.0 Safari/537.36"
+            # 
+            #     ]
+            # self.user_agent = random.choice(user_agents_list)
+            # self.headers = {
+            #     'Connection':'close',
+            #     "User-Agent": self.user_agent
+            #     }
+            # #--------- getting tokens 1 start --------------
+            # # print "Agent 3 : hitting First URL, getting tokens"
+            # res = session.get(url_1, headers=self.headers, proxies = self.proxy_dict)
+            # html = res.content
+            # soup = BeautifulSoup(html,'lxml')
+            # raw_data = soup.find(id="modelJson").text
+            # data = json.loads(raw_data.strip().replace("&quot;",'"'))
+            # xsrf = data["antiForgery"]["value"]
+            # requestid = data["requestId"]
+            # signin_token = data["custom"]["signin"]
+            # #--------- getting tokens 1 end --------------
+            # 
+            # # print json.dumps(data, indent = 4)
+            # #
+            # payload = {
+            #     "idsrv.xsrf" : xsrf,
+            #     "username" : username,
+            #     "password" : passwd
+            # }
+            # 
+            # #--------- getting tokens 2 start --------------
+            # # print "Agent 3 : hitting 2nd URL, getting tokens"
+            # url_2 = "https://tata.login.agent3.net/ids/login?signin=" + signin_token
+            # res = session.post(url_2, headers=self.headers, data = payload, proxies = self.proxy_dict)
+            # html = res.content
+            # soup = BeautifulSoup(html,'lxml')
+            # nonce_token = re.search(r"nonce=(\d+)", res.url)
+            # nonce_token = nonce_token.group(1)
+            # id_token = soup.find("input",{"name":"id_token"}).attrs["value"]
+            # access_token = soup.find("input",{"name":"access_token"}).attrs["value"]
+            # token_type = soup.find("input",{"name":"token_type"}).attrs["value"]
+            # expires_in = soup.find("input",{"name":"expires_in"}).attrs["value"]
+            # print "expires_in",expires_in
+            # scope = soup.find("input",{"name":"scope"}).attrs["value"]
+            # state = soup.find("input",{"name":"state"}).attrs["value"]
+            # session_state = soup.find("input",{"name":"session_state"}).attrs["value"]
+            # #--------- getting tokens 2 end --------------
+            # 
+            # # print "Agent 3 : hitting 3rd URL"
+            # url_3 = "https://tata.login.agent3.net/ids/connect/authorize?state=" + state + "&nonce=" +  nonce_token + "&client_id=agent3-webapp&redirect_uri=https%3A%2F%2Ftata.agent3.net%2Fauth%2Fcallback&response_type=id_token%20token&scope=openid%20openid%20profile%20email%20agent3&response_mode=form_post"
+            # res = session.get(url_3, headers=self.headers, proxies = self.proxy_dict)
+            # 
+            # # print "Agent 3 : hitting 4th URL"
+            # url_4 = "https://tata.login.agent3.net/ids/assets/app.FormPostResponse.js"
+            # res = session.get(url_4, headers=self.headers, proxies = self.proxy_dict)
+            # 
+            # # print "Agent 3 : hitting 5th URL"
+            # url_5 = "https://tata.agent3.net/auth/callback"
+            # 
+            # payload = {
+            #     "id_token" : id_token,
+            #     "access_token" : access_token,
+            #     "token_type" : token_type,
+            #     "expires_in" : expires_in,
+            #     "scope" : scope,
+            #     "state" : state,
+            #     "session_state" : session_state
+            # }
+            # res = session.post(url_5, headers=self.headers, data = payload, proxies = self.proxy_dict)
+            # 
+            # 
+            # # test_url = "https://tata.agent3.net/api/accounts/all"
+            # # res = session.get(test_url, headers=self.headers, proxies = self.proxy_dict)
+            # # data = res.json()
 
-
-            # test_url = "https://tata.agent3.net/api/accounts/all"
-            # res = session.get(test_url, headers=self.headers, proxies = self.proxy_dict)
-            # data = res.json()
-
-            if res.status_code == 200:
-                print "\nAgent 3 Login successful ...!!!\n", "api access code : ", res.status_code
+            if req.status_code == 200:
+                print "\nAgent 3 Login successful ...!!!\n", "api access code : ", req.status_code
             else:
-                print "\nAgent 3 Login NOT successful ...!!!\n", "api access code : ", res.status_code
+                print "\nAgent 3 Login NOT successful ...!!!\n", "api access code : ", req.status_code
 
         except Exception as e:
             print "ERROR in Agent 3 Login : ", traceback.format_exc()

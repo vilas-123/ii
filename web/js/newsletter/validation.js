@@ -97,16 +97,6 @@ $(document).ready(function(){
    // and the FormValidation instance
    var fv = $form.data('formValidation');
       
-  })
-  .on('error.form.fv',function(e){
-    e.preventDefault();
-    console.log("===================errrrrrrrooooooor");
-   // Get the form instance
-   var $form = $(e.target);
-
-   // and the FormValidation instance
-   var fv = $form.data('formValidation');
-      
   });
 
   $('#news_form').formValidation("destroy").formValidation({

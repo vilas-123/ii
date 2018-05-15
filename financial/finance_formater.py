@@ -192,8 +192,16 @@ class FinanceFormater(object):
             print traceback.format_exc()
         data.update(cleanedData)
         del cleanedData
-        
-        
+    
+    def correctValue(self, value):
+       
+        if str(value).startswith("-."):
+            value = "".join(["-0"]+str(value).split('-')[1:])
+        elif str(value).startswith("."):
+           value = "0"+str(value)
+        return str(value)
+
+ 
     def yahooFinance(self,data):
         cleanedData = {
             "yearly" : {},
@@ -514,4 +522,8 @@ class FinanceFormater(object):
         else:
             for k in ["yearly","quarterly"]:
                 for ek,ev in finance_json[k].items():
-                    finance_json[k][ek] = map(lambda (k,v): {k:v},ev.items())
+                    try:
+                        finance_json[k][ek] = sorted(map(lambda (k,v): {k:self.correctValue(v)},ev.items()),key=lambda k: k.keys() if k in ["yearly"] else (str(k.keys()).split("'")[1], str(k.keys()).split("'")[0]), reverse=True)
+                    except Exception:
+                        print traceback.format_exc()
+                        continue

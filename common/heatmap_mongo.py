@@ -292,6 +292,7 @@ class HeatmapMongo(object):
                     sfdc_snapshot.append(["Closed Won", snap_total_count, snap_product_number, snap_total_mrc])
             if total_lost:
                 win_to_lost_ratio = float(total_win)/float(total_lost)
+                win_to_lost_ratio = round(float(win_to_lost_ratio), 5)
 
         except Exception as e:
             print "ERROR in SFDC JSON: \n", traceback.format_exc()

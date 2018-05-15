@@ -348,7 +348,8 @@ class Helper(object):
                     "recent_development": newsletter,
                     "newsletter_id": instant["newsletter_id"],
                     "accumulate_id": instant["accumulate_id"],
-                    "newsletter_companys" : instant["newsletter_companys"]
+                    "newsletter_companys" : instant["newsletter_companys"],
+                    'newsletter_time' : instant['newsletter_time']
                 }
                 self.gm_client.submit_job("tata_analyst_newsletter_accumulator", json.dumps(news_to_send), background=True)
             elif channel == "analyst_newsletter" and (bypass_crawler):

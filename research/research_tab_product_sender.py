@@ -94,27 +94,24 @@ class ResearchProductSender(object):
             if any(data_changed): update_flag = True
             if ("bypass_crawler" in data_dict and data_dict["bypass_crawler"]) or fresh_data_keys:
                 data_changed = [ True ]
-
-
-            if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
-                ## TODO call to ppt
-                pass
-
-                # data_for_ppt = {
-                #     "data" : recent_dev_ppt,
-                #     "company_data": company_dict,
-                #     "ppt_name" : data_dict["timestamp"],
-                #     "tab_label" : "recent_development",
-                #     "channel" : data_dict["channel"],
-                #     "socket_id" : data_dict["socket_id"],
-                #     "req_obj_kable" : data_dict["req_obj_kable"],
-                #     "req_obj_iv" : data_dict["req_obj_iv"],
-                #     "req_obj_discover" : data_dict["req_obj_discover"],
-                #     "feedback_flag": feedback_flag,
-                #     "update_flag": update_flag
-                #     }
-                # self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            
             data_to_send = makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
+            if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
+                data_for_ppt = {
+                    "data" : data_to_send,
+                    "company_data": company_dict,
+                    "ppt_name" : data_dict["timestamp"],
+                    "tab_label" : "research_product",
+                    "channel" : data_dict["channel"],
+                    "socket_id" : data_dict["socket_id"],
+                    "req_obj_kable" : data_dict["req_obj_kable"],
+                    "req_obj_iv" : data_dict["req_obj_iv"],
+                    "req_obj_discover" : data_dict["req_obj_discover"],
+                    "feedback_flag": feedback_flag,
+                    "update_flag": update_flag
+                    }
+                self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
+                
             bot_data_dict = {"timestamp": data_dict["timestamp"],
                         "socket_id": data_dict["socket_id"],
                         "query": data_dict["query"],

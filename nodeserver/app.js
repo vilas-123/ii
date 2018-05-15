@@ -1265,7 +1265,7 @@ socket.on("test_connected", function(data) {
   console.log("here heree=============", data);
 });
 socket.on("connected", function(data) {
-  console.log('socket.io connect',"user_id"+socket.request.session.user_id);
+  console.log('socket.io connect',"user_id"+socket.request.session.user_id,"socket", socket.id);
 
   if (socket.request.session.user_id) {
     console.log("connected------------------", socket.request.session.admin_name);
@@ -2175,15 +2175,17 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
       var t_zone = data.t_zone;
       //limit offset for start page
       console.log("===============",data);
-      getStore.userDb.getActiveUserCount(type, function(err,data){
+      getStore.userDb.getActiveUserCount(type, function(err,data2){
           if (err) {
               console.log("error",err);
           } else{
               final_data['active_users'] = 0;
               if (data) {
                 getStore.userDb.getTotalUserCount(type, function(err,data1){
-                  if (data.cnt && data1.cnt) {
-                    final_data['active_users'] = (parseInt(data1.cnt)/parseInt(data.cnt)) * 100;
+
+                  if (data2.cnt && data1.cnt) {
+		    var d = (parseInt(data2.cnt)/parseInt(data1.cnt)) * 100;
+                    final_data['active_users'] = Math.round(d);
                   }
                   io.to(socket.id).emit("send_data_admin", final_data);
                 })
@@ -2193,13 +2195,14 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
           }
 
       });
-      getStore.userDb.getUniqueUserCount(type, function(err,data){
+      getStore.userDb.getUniqueUserCount(type, function(err,data1){
           if (err) {
               console.log("error",err);
           } else{
               final_data['unique_users'] = 0;
-              if (data && data.cnt) {
-                final_data['unique_users'] = data.cnt;
+              if (data1 && data1.cnt) {
+
+                final_data['unique_users'] = data1.cnt;
 
               }
               io.to(socket.id).emit("send_data_admin", final_data);
@@ -2207,15 +2210,17 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
 
       });
 
-      getStore.queryDb.getTotalFailedQuery(type,'Y', function(err,data){
+      getStore.queryDb.getTotalFailedQuery(type,'Y', function(err,data2){
           if (err) {
               console.log("error",err);
           } else{
               final_data['failed_per'] = 0;
-              if (data) {
+              if (data2) {
                 getStore.queryDb.getTotalFailedQuery(type,'N', function(err,data1){
-                  if (data.cnt && data1.cnt) {
-                    final_data['failed_per'] =  100 - ((parseInt(data.cnt) / parseInt(data1.cnt)) * 100) ;
+			
+                  if (data2.cnt && data1.cnt) {
+		    var d = 100 - ((parseInt(data2.cnt) / parseInt(data1.cnt)) * 100);
+                    final_data['failed_per'] =  Math.round(d);
                   }
                   io.to(socket.id).emit("send_data_admin", final_data);
                 });
@@ -2884,7 +2889,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
                       } else {
 
                           if (!common.isEmpty(udata)) {
-                            // console.log("==========",udata);
+                            console.log("==========",udata);
                             final_data['newsletter'] = ndata[0];
                             final_data['udata'] = udata;
                             final_data['cdata'] = cdata;
@@ -2937,7 +2942,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
               console.log("error in set Newsletter", err);
               io.to(socket.id).emit("status_msg", {"type": "insert", "status": false});
           } else {
-            var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":ndata,timezone: data.timezone, frequency: data.frequency, socket_id: socket.id};
+            var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list ,"channel" : ["analyst_newsletter"], "newsletter_id":ndata,timezone: data.timezone, "frequency": data.frequency, "time": data.time, socket_id: socket.id};
             saveNews(data_to_send);
             io.to(socket.id).emit("status_msg", {"type": "insert", "status": true});
           }
@@ -3019,7 +3024,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
                           console.log("error in set Newsletter", err);
                           io.to(socket.id).emit("status_msg", {"type": "update", "status": false});
                       } else {
-                        var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list, timezone : data.timezone, frequency: data.frequency ,"channel" : ["analyst_newsletter"], "newsletter_id":data.id, socket_id: socket.id};
+                        var data_to_send = {"operation":"create_newsletter","company_ids":company_ids,"recipient_id":user_list, timezone : data.timezone, frequency: data.frequency ,"time": data.time, "channel" : ["analyst_newsletter"], "newsletter_id":data.id, socket_id: socket.id};
                         saveNews(data_to_send);
                         io.to(socket.id).emit("status_msg", {"type": "update", "status": true});
                       }

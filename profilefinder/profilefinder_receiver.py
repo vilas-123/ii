@@ -114,13 +114,8 @@ class ProfileFinder(object):
 
         if "channel" in data_dict and data_dict["channel"] and data_dict["channel"] in ["SFB","sfb_online"] : call_from_tatabot = True
         data_dict['call_from_tatabot'] = call_from_tatabot
-        company_overview =  {}
-        if "company_overview" in data_dict and data_dict["company_overview"]:
-            company_overview = data_dict["company_overview"]
-            print "company overview already present"
-        else:
-            print "company overview not present"
-            company_overview = self.getCompanyOverview(company_id)
+        if not data_dict.get("company_overview",{}):
+            data_dict["company_overview"] = self.getCompanyOverview(company_id)
         name = ""
         if "name" in data_dict and data_dict["name"]:
             name = data_dict["name"]

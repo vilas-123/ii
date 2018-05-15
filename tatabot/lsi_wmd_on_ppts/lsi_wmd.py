@@ -15,7 +15,7 @@ from gensim.models import Word2Vec
 from gensim.models.keyedvectors import KeyedVectors
 from gensim.similarities import WmdSimilarity
 from collections import Counter
-from tatabot.lsi_wmd_on_ppts.dump_ngrams import DBQuery
+from dump_ngrams import DBQuery
 from nltk.stem import PorterStemmer, WordNetLemmatizer
 from nltk.corpus import stopwords
 import gearman
@@ -24,7 +24,7 @@ import dill
 import random
 import base64
 from sklearn.feature_extraction.text import CountVectorizer
-from tatabot.lsi_wmd_on_ppts.bigram import Grams
+from bigram import Grams
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -50,7 +50,7 @@ class Model(object):
         self.db_query = DBQuery()
         self.gm = Grams()
         print("Model init")
-        self.build_date = "30_oct_2017"
+        self.build_date = "23_mar_2018"
         self.build_date_prod = "30_oct_2017"
 
 class Helper(object):
@@ -499,7 +499,27 @@ class LsiWmd(Helper, Model):
             organizeResult = self.organizeOnScore(dependencies)
         else: organizeResult = final_res
         # print organizeResult, raw_input("-----")
-
+        ppt_found_flag = data.get("ppt_found", False)
+        feedback_flag = data.get("feedback_flag", False)        
+        if feedback_flag: ppt_found_flag = False
+        update_flag = False
+        if not ppt_found_flag and not "ppt_flag" in data:
+            data_for_ppt = {
+                        "data" : organizeResult,
+                        "company_data": data.get("company_data", []),
+                        "ppt_name" : data.get("timestamp", ''),
+                        "tab_label" : "sharepoint",
+                        "channel" :data.get("channel", ''),
+                        "socket_id" :data.get("socket_id", ''),
+                        "req_obj_kable" : data.get("req_obj_kable", ''),
+                        "req_obj_iv" : data.get("req_obj_iv", ''),
+                        "req_obj_discover" : data.get("req_obj_discover", ''),
+                        "feedback_flag" :  data.get("feedback_flag", False),
+                        "update_flag": update_flag
+            }
+            # with open('/home/nisha/Desktop/sharepoint_ppt_json/'+str(data['company_data'][0]['company_name']).replace(' ','_')+'.json', 'w') as fp:
+            #     json.dump(data_for_ppt, fp)
+            self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
         organizeResult = self.merchant(organizeResult, data,comp_flag)
         return json.dumps(organizeResult)
 

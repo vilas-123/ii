@@ -529,7 +529,11 @@ class MongoGetStore(object):
                   '$set': {
                         "selected_news":  [],
                         "recipient_id" : mongo_data["recipient_id"],
-                        "sent_news" : mongo_data["sent_news"]
+                        "sent_news" : mongo_data["sent_news"],
+                        "utc_time" : mongo_data["utc_time"],
+                        "day" : mongo_data["day"],
+                        "date" : mongo_data["date"],
+                        "frequency" : mongo_data["frequency"]
                     }
                 },
                 True

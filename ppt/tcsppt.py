@@ -11,9 +11,17 @@ from ppt.financial_ppt import Financial_Ppt
 from ppt.swot_ppt import Swot_Ppt
 from ppt.ppl_ppt import KeyPeople
 from ppt.vendor import Vendor_Ppt
+from ppt.sharepoint_ppt import SharepointPpt
+from ppt.research_product_ppt import ResearchProductPpt
+from ppt.research_location_ppt import ResearchLocationPpt
+# from ppt.research_expansion_ppt import ResearchExpansionPpt
+# from ppt.research_technology_ppt import ResearchTechnologyPpt
+from ppt.research_shareholding_ppt import ResearchShareholdingPpt
+from ppt.research_finance_ppt import ResearchFinancePpt
+from ppt.research_financial_analysis_ppt import ResearchFinancialAnalysisPpt
+from ppt.heatmap_ppt import HeatmapPpt
 from ppt.common import Common
 from ppt.selected_tab_ppt import Selected_Tab_Ppt
-from ppt.common import Common
 import os, re
 import redis
 import shlex
@@ -33,8 +41,8 @@ class GenPPT(object):
         self.dir_path = "./web/docs"
         self.all_dir = "./web/docs/All/"
         self.path = "/docs/All/"
-        self.dir_list=['overview','finance','swot','strategy','ict', "key_people", "recent_development","vendor","client_relation","geographic", 'All']
-        self.tab_names = ['overview','finance','swot','strategy','ict', "key_people", "recent_development","vendor","client_relation","geographic"]
+        self.dir_list=['overview','finance','swot','strategy','ict', "key_people", "recent_development","vendor","client_relation","research_product","research_shareholding","research_finance","research_location","research_financial_analysis","heatmap","sharepoint","geographic",'All']#"research_technology","research_expansion",
+        self.tab_names = ['overview','finance','swot','strategy','ict', "key_people", "recent_development","vendor","client_relation","research_product","research_shareholding","research_finance","research_location","research_financial_analysis","heatmap","sharepoint","geographic"]
         with open("./web/config.json") as filename : self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names : self.worker_names = json.load(worker_names)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -51,9 +59,19 @@ class GenPPT(object):
             recent_development = CrAndRdPpt().genrate_ppt,
             geographic = GeographyDesign().main,
             client_relation = CrAndRdPpt().genrate_ppt,
-            vendor = Vendor_Ppt().main
+            vendor = Vendor_Ppt().main,
+            sharepoint = SharepointPpt().main,
+            heatmap = HeatmapPpt().main,
+            research_product = ResearchProductPpt().main,
+            research_shareholding = ResearchShareholdingPpt().main,
+            research_finance = ResearchFinancePpt().main,
+            research_location = ResearchLocationPpt().main,
+            research_financial_analysis = ResearchFinancialAnalysisPpt().main
+            # research_expansion = ResearchExpansionPpt().main,
+            # research_technology = ResearchTechnologyPpt().main,            
         )
-        self.max_calls = 10
+
+        self.max_calls = 19 # total 19
         self.common = Common()
 
     def getpptName(self,company_name):
@@ -101,6 +119,7 @@ class GenPPT(object):
                 func_to_call = str(json_data["tab_label"])
                 channel = json_data["channel"]
                 gen_ppt = False
+                
                 if company_id:
                     company_name = self.find_in_mongo(company_id)
                     print "call for ", func_to_call, company_name
@@ -109,11 +128,6 @@ class GenPPT(object):
                         self.fullPptCreator(company_name, json_data, ppt_name, company_id)
                     else:
                         data_link = ""
-                        type_dct = {"overview" : "company_overview", "finance" : "financial_overview",
-                                    "swot" : "swot", "strategy" : "strategy", "ict" : "ict",
-                                    "key_people" : "key_people", "recent_development" : "recent_development",
-                                    "geographic" : "geographical_presence",
-                                    "vendor": "vendor", "client_relation" : "client_relations"}
                         if company_name:
                             link_company_name = company_name
                             if len(company_data)>0:
@@ -130,7 +144,6 @@ class GenPPT(object):
                             "feedback_flag" : json_data.get("feedback_flag", False),
                             "update_flag" : json_data.get("update_flag", False)
                         }
-
                         if ppt_data:
                             tcsppt_obj = GenPPT()
                             mod_company_id = self.cleanCompanyId(company_id)
@@ -148,7 +161,7 @@ class GenPPT(object):
                         existing_labels  = self.gm_client.submit_job(str(self.worker_names["tata_ppt_redis"]), json.dumps({"worker_function" : "getCompanyRedisData", "company_id" : company_id}))
                         existing_labels  = json.loads(existing_labels.result)
                         existing_labels  = existing_labels["result"]
-
+                        
                         print existing_labels.keys(),len(existing_labels.keys()), list(set(self.tab_names)-set(existing_labels.keys()))
                         if len(existing_labels.keys()) == self.max_calls :
 
@@ -240,16 +253,22 @@ class GenPPT(object):
                 existing_labels["strategy"]["data"] = {}
 
             link = ""
+            research_title_flag = False
             for label in ordered_labels:
                 tmp_link=""
                 slide_append_flag = True
                 if existing_labels[label]["data"]:
                     print "call sent for :>>>>>>",label
                     final_ppt_data = {"data":existing_labels[label]["data"],"company_name": existing_labels[label]["company_name"],"data_link" : existing_labels[label]["data_link"]}
+                    # import pdb;pdb.set_trace()
+                    if 'research' in label.split('_') : 
+                        if research_title_flag: final_ppt_data.update({'research_title_flag':False})
+                        else : final_ppt_data.update({'research_title_flag':True})
                     tcsppt_obj = GenPPT()
                     try:
                         if not link: slide_append_flag = False
                         tmp_link = self.functionCall[label](final_ppt_data, label, ppt_name, prs, mod_company_id, tcsppt_obj, slide_append_flag)
+                        if 'research' in label.split('_') and tmp_link and not research_title_flag: research_title_flag = True
                         if tmp_link : link = tmp_link
                     except Exception:
                         print "ERROR in  >>>>>>>>>>>",label

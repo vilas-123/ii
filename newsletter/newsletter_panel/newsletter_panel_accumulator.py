@@ -36,7 +36,7 @@ class Accumulator(object):
         recipient_id = instant["recipient_id"]
         newsletter_id = instant["newsletter_id"]
         comp_name = instant["company_data"][0]["company_name"]
-        print "-----CALL RECEIVED FOR -------",comp_name,threads
+        print "-----CALL RECEIVED FOR.. -------",comp_name,threads
         map(lambda d: d.update({"company_id":comp_id,"company_name":comp_name,"company_domain":company_domain}),recent_news)
         self.accumulator.setdefault(accumulate_id, self.getRedisData(accumulate_id,recipient_id,newsletter_id))["news"].extend(recent_news)
         self.accumulator[accumulate_id]["threads"] +=1
@@ -86,7 +86,11 @@ class Accumulator(object):
             "company_news" : instant[accumulate_id]["news"],
             "sent_news" : [] ,
             "selected_news" : [],
-            "newsletter_companys" : instant["newsletter_companys"]
+            "newsletter_companys" : instant["newsletter_companys"],
+            "utc_time" : instant["newsletter_time"]["utc_time"],
+            "day" : instant["newsletter_time"]["day"],
+            "date" : instant["newsletter_time"]["date"],
+            "frequency" : instant["newsletter_time"]["frequency"]
         }
         self.mongo_obj.storeNewsletterPanel(mongo_data)
         instant["news_letter_status"] = "ready"

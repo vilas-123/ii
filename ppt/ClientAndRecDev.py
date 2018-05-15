@@ -279,7 +279,7 @@ class CrAndRdPpt(object):
                             table = shapes.add_table(total_rows, cols, left, top, width, height).table    
                             table.columns[0].width = Inches(4)
                             table.columns[1].width = Inches(8.5)
-                            for i, value in enumerate(["Year","Recent Development"]):
+                            for i, value in enumerate(["Category","Recent Development"]):
                                 cell = table.rows[0].cells[i]
                                 paragraph = cell.text_frame.paragraphs[0]
                                 paragraph.font.size = Pt(12)

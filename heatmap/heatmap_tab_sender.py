@@ -141,8 +141,9 @@ class HeatmapSender(object):
                     "final_flag": data_dict["endmost"],
                     "query_details": data_dict.get("query_details",{})}
                 # print bot_data_dict
+                self.cache_obj.storeTabData("heatmap", company_id, heatmap_json, heatmap_json, crawled_timestamp_dict)
+                    
                 if data_dict["channel"] in ["SFB","sfb_online"]:
-                    self.cache_obj.storeTabData("heatmap", company_id, heatmap_json, heatmap_json, crawled_timestamp_dict)
                     if "ppt_flag" in data_dict:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
                         print "emmited to bot"
@@ -154,7 +155,7 @@ class HeatmapSender(object):
                         print self.heatmap_dict
                         bot_data_dict["data"] = self.heatmap_dict
                         socketIO.emit('tata_heatmap', bot_data_dict)
-                        self.heatmap_dict = {}
+                        # self.heatmap_dict = {}
                         print "Final Data sent to ui","\n","*"*20
                     else:
                         data = bot_data_dict.get('data', {})
@@ -177,7 +178,31 @@ class HeatmapSender(object):
                     socketIO.emit('tata_heatmap', bot_data_dict)
                 else:
                     socketIO.emit('send_heatmap_filterdata', bot_data_dict)
-
+            
+            ppt_found_flag = data_dict.get("ppt_found", False)
+            feedback_flag = data_dict.get("feedback_flag", False)        
+            if feedback_flag: ppt_found_flag = False            
+            call_ppt = False
+            
+            ppt_data_keys = ['tier','industry','hq_region','global_footprint','client_sites','icp_products','sfdc_snapshot','shared_assets','revenue_dist']
+            if set(ppt_data_keys).issubset(set(self.heatmap_dict.keys())) and data_dict.get('crawler_name','') not in ['recent_development','key_people']: call_ppt = True
+            if call_ppt and not ppt_found_flag and not "ppt_flag" in data_dict:
+                data_for_ppt = {
+                    "data" : heatmap_json,
+                    "company_data": data_dict.get("company_data", []),
+                    "ppt_name" : data_dict.get("timestamp", ''),
+                    "tab_label" : "heatmap",
+                    "channel" :data_dict.get("channel", ''),
+                    "socket_id" :data_dict.get("socket_id", ''),
+                    "req_obj_kable" : data_dict.get("req_obj_kable", ''),
+                    "req_obj_iv" : data_dict.get("req_obj_iv", ''),
+                    "req_obj_discover" : data_dict.get("req_obj_discover", ''),
+                    "feedback_flag" :  data_dict.get("feedback_flag", False),
+                    "update_flag": update_flag
+                }                              
+                self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
+                print ("++++++++++++++++++++++++++++++++++ CALL SENT TO PPT ++++++++++++++++++++++++++++++++++ ")
+            if data_dict.get("endmost", False) : self.heatmap_dict = {}
         except Exception as e:
             print "\n Error in heatmap main : ", traceback.format_exc()
             self.telegramAlert(e)
@@ -212,16 +237,20 @@ class HeatmapSender(object):
 
         if not heatmap_json.get('industry',"") and overview_data:
             heatmap_json['industry'] = overview_data['overview']['industry_type']
-        if not heatmap_json.get('tier', "") and ict_data:
-            total_ict = 0
-            ict_spent_list = ict_data.get('byFunction', [])
-            for each in ict_spent_list:
-                total_ict = total_ict + float(str(each.get('y','0')).replace(',',""))
-
-            if total_ict > 1900:
-                heatmap_json['tier'] = "Tier 1"
-            else:
-                heatmap_json['tier'] = "Tier 2/3"
+        if not heatmap_json.get('tier', ""):
+            if ict_data:
+                total_ict = 0
+                ict_spent_list = ict_data.get('byFunction', [])
+                for each in ict_spent_list:
+                    total_ict = total_ict + float(str(each.get('y','0')).replace(',',""))
+    
+                if total_ict > 1900:
+                    heatmap_json['tier'] = "Tier 1"
+                else:
+                    heatmap_json['tier'] = "Tier 2/3"
+            elif not ict_data:
+                heatmap_json['tier'] = ""
+                
 
         if geography_data:
             # client_sites = geography_data["total_count"]

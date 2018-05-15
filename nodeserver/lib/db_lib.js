@@ -601,10 +601,20 @@ module.exports = function(connection) {
             },"insert");
           },
           updateQuery: function(data,cb){
-
             var sql = 'UPDATE ?? SET ?? = ?  WHERE ?? = ?  LIMIT 1';
-
-            if (data.company) {
+            if (data.person_name && data.company) {
+                 var sql = 'UPDATE ?? SET ?? = ?, ?? = ?  WHERE ?? = ?  LIMIT 1';
+                 var params = [
+                   "queryDb",
+                   "company",
+                   data.company,
+                   "person_name",
+                   data.person_name,
+                   "id",
+                   data.qid,
+                 ];
+             }
+            else if (data.company) {
               var params = [
                 "queryDb",
                 "company",
@@ -613,16 +623,7 @@ module.exports = function(connection) {
                 data.qid,
 
               ];
-            }   else if (data.person_name) {
-                var params = [
-                  "queryDb",
-                  "person_name",
-                  data.person_name,
-                  "id",
-                  data.qid,
-
-                ];
-              } else {
+            } else {
               var params = [
                 "queryDb",
                 "flag",

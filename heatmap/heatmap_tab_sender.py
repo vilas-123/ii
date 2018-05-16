@@ -184,11 +184,11 @@ class HeatmapSender(object):
             if feedback_flag: ppt_found_flag = False            
             call_ppt = False
             
-            ppt_data_keys = ['tier','industry','hq_region','global_footprint','client_sites','icp_products','sfdc_snapshot','shared_assets','revenue_dist']
+            ppt_data_keys = ['tier','industry','hq_region','global_footprint','client_sites','icp_products','sfdc_snapshot','shared_assets','revenue_dist','current_intent']
             if set(ppt_data_keys).issubset(set(self.heatmap_dict.keys())) and data_dict.get('crawler_name','') not in ['recent_development','key_people']: call_ppt = True
             if call_ppt and not ppt_found_flag and not "ppt_flag" in data_dict:
                 data_for_ppt = {
-                    "data" : heatmap_json,
+                    "data" : self.heatmap_dict,
                     "company_data": data_dict.get("company_data", []),
                     "ppt_name" : data_dict.get("timestamp", ''),
                     "tab_label" : "heatmap",

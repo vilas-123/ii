@@ -17,9 +17,12 @@ class Selected_Tab_Ppt(object):
                       'development':'recent_developments',
                       'vendor':'vendor_landscape',
                       'client_relations':'client_relations',
-                      'geographical_presence':'geographical_presence'
+                      'geographical_presence':'geographical_presence',
+                      'sharepoint':'sharepoint',
+                      'crisil':'research',
+                      'heatMap' : 'heatmap'
                       }        
-        self.key_in_order = ['company_overview','financial_overview','swot_analysis','strategy','ict','key_people','recent_developments','vendor_landscape','client_relations','geographical_presence']
+        self.key_in_order = ['company_overview','financial_overview','swot_analysis','strategy','ict','key_people','recent_developments','vendor_landscape','client_relations','geographical_presence','sharepoint','research','heatmap']
         self.saving_path=""
         self.dir ="web/docs/"
         self.all_dir = self.dir+"All/"

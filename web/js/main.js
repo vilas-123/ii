@@ -834,6 +834,7 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
 
       if (!company_to_show || company_to_show == company_knock){
        // console.log("*************-------IN HEAT MAP-------**********************");
+       tabFeedbackBtn("heatMap", true);
 
        $('#checkbox_heatMap').closest(".tabs_checkbox").css('display','block');
 
@@ -977,6 +978,7 @@ socket.on("tata_sharepoint_to_platform", function(tata_sharepoint){
           setTimeout(function(){
               $('.loader').hide();
           },1000);
+          tabFeedbackBtn("sharepoint", true)
           enableTabs('sharepoint','sec11', true);
       }
     }else{
@@ -1747,6 +1749,7 @@ socket.on('tata_company_overview_crisil', function(data) {
     var company_to_show = getCurrentCompany();
 
     if (checkObject(data) && (!company_to_show || company_to_show == data['company_id'])) {
+      tabFeedbackBtn("crisil", true); 
         setTimeout(function(){
               $('.loader').hide();
           },1000);
@@ -1882,6 +1885,7 @@ socket.on('tata_company_overview_crisil', function(data) {
         if (checkObject(data.point_of_view)) {
             $('#comment').val(data.point_of_view.view);
         }
+        tabFeedbackBtn("crisil", false);
         enableTabs('crisil','sec12', false);
 
     }

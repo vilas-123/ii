@@ -118,7 +118,7 @@ function sharePointFeedback(feedback_val){
  // swapnilg overview
 function tabFeedbackBtn(tab_name, not_empty_data) {
 
-    console.log('tab_name: ', tab_name, 'not_empty_data: ', not_empty_data);
+    // console.log('tab_name: ', tab_name, 'not_empty_data: ', not_empty_data);
 
     var sec_name = map_dct_tab_sec[tab_name];
     var tab_orig_name = map_dct_tab[tab_name]
@@ -820,7 +820,7 @@ socket.on('tata_not_found_to_ui', function(data) { //connected event
 
 
 socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
-     console.log("ui-----------heatmap", tata_heatmap);
+     // console.log("ui-----------heatmap", tata_heatmap);
     if (checkObject(tata_heatmap)) {
 
       $('.client_sfdc_content').show().css('display','flex');
@@ -834,6 +834,8 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
 
       if (!company_to_show || company_to_show == company_knock){
        // console.log("*************-------IN HEAT MAP-------**********************");
+
+       $('#checkbox_heatMap').closest(".tabs_checkbox").css('display','block');
 
         if(tata_heatmap.data && tata_heatmap.data.current_intent){
           current_intent(tata_heatmap, '#currentaIntent');
@@ -1567,6 +1569,8 @@ function finance(data){
         $('#insight_table').html("");
         $('#finance-table-div').html("");
     }
+    console.log("yearly_quarterly",data.yearly , data.quarterly);
+
     if(data.yearly && !$.isEmptyObject(data.yearly)){
         if(data.quarterly && !$.isEmptyObject(data.quarterly)){
             div_class = "col-lg-6 col-md-6 col-sm-6";
@@ -1747,7 +1751,8 @@ socket.on('tata_company_overview_crisil', function(data) {
               $('.loader').hide();
           },1000);
 
-
+        $('#checkbox_crisil').closest(".tabs_checkbox").css('display','block');
+        
         if (checkObject(data.company_overview)) {
               if (data.company_overview.description) {
                   activateAcordian("company_overview_crisil");

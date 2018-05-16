@@ -164,7 +164,6 @@ class ProfileFinderSender(object):
             socket_id = data_dict["socket_id"]
             call_from_tatabot = data_dict.get("call_from_tatabot",False)
             crawled_data = data_dict.get(unique_id, {})
-
             if bypass_crawler:
                 data_to_send = crawled_data.get('mongo_data', {})
                 emit_result = data_to_send
@@ -197,7 +196,8 @@ class ProfileFinderSender(object):
                 profile_name = profile_name.get('profile',{})
                 profile_name = profile_name.get('name','')
                 data_to_send.update({"name":name,"company":company})
-                if data_to_send and "info" in data_to_send and profile_name:
+                if data_to_send and "info" in data_to_send and profile_name :
+                    data_to_send["info"]["company_overview"] = self.addCompanyOverview(data_dict.get("company_overview",{}))
                     self.mongo_obj.insert(data_to_send)
                     emit_result = data_to_send
                 else :
@@ -273,6 +273,18 @@ class ProfileFinderSender(object):
             socketIO.emit('platform_tab_data_bot', bot_responder_data)
         print ">>>>>>>>",name,company
         return json.dumps({})
+
+    def addCompanyOverview(self, company_data):
+        output = {}
+        try:
+            if "overview" in company_data and company_data["overview"]:
+                output = company_data["overview"]
+            if "key_financials" in company_data and company_data["key_financials"]:
+                if "revenue" in company_data["key_financials"] and company_data["key_financials"]["revenue"]:
+                    output["revenue"] = company_data["key_financials"]["revenue"]
+        except Exception:
+            print traceback.format_exc()
+        return output
 
     def resultExists(self, final_result):
         result = deepcopy(final_result)

@@ -125,6 +125,8 @@ class RandomMessage(object):
             print "\tcompany_id: ", data["company_id"]
             print "\ttab_name: ", data["tab_name"]
             print "\tquery", data["query"]
+        if redirection_call or data.get("notification_call",False):
+            data["response_text"] = ""
         print "-------"*15
         return json.dumps(data)
 

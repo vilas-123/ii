@@ -21,7 +21,7 @@ $.ajax({
 // console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
-    // serverUrl = "http://35.230.19.148:8054";
+    serverUrl = "http://35.230.19.148:8054";
 
 
 var socket = io.connect(serverUrl,{transports:['websocket']});
@@ -1885,7 +1885,7 @@ socket.on('tata_company_overview_crisil', function(data) {
         if (checkObject(data.point_of_view)) {
             $('#comment').val(data.point_of_view.view);
         }
-        tabFeedbackBtn("crisil", false);
+
         enableTabs('crisil','sec12', false);
 
     }

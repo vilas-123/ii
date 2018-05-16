@@ -21,8 +21,9 @@ class Selected_Tab_Ppt(object):
                       'sharepoint':'sharepoint',
                       'crisil':'research',
                       'heatMap' : 'heatmap'
-                      }        
-        self.key_in_order = ['company_overview','financial_overview','swot_analysis','strategy','ict','key_people','recent_developments','vendor_landscape','client_relations','geographical_presence','sharepoint','research','heatmap']
+                      }
+        # ordered according to the slide in orignal ppt
+        self.key_in_order = ['company_overview','financial_overview','swot_analysis','strategy','ict','key_people','recent_developments','vendor_landscape','client_relations','research','heatmap','sharepoint','geographical_presence']
         self.saving_path=""
         self.dir ="web/docs/"
         self.all_dir = self.dir+"All/"
@@ -77,7 +78,6 @@ class Selected_Tab_Ppt(object):
         last_slide_index = max(sld_title_list.keys())
         first_slide_index = min(sld_title_list.keys())
         # print raw_input(json.dumps(sld_title_list))
-        
         for index, value in sorted(sld_title_list.items()):
             word_found = [word for word in self.dirlist.values() if self.find_word(word, ('_').join(value['title'].split(' ')).lower())]
             # word_found = [word for word in self.dirlist.values() if value['title'].lower().find(word) != -1]
@@ -86,8 +86,8 @@ class Selected_Tab_Ppt(object):
                     if not selected_sld.has_key(word) : selected_sld[word] = [index]
                     else : selected_sld.get(word).append(index)
        
-        f_dirlist = [i for i in self.key_in_order if i in selected_sld.keys()]    
-        for tab in f_dirlist:
+        f_dirlist = [i for i in self.key_in_order if i in selected_sld.keys()]
+        for tab in f_dirlist:  
             next_topic_sld_ids = []        
             t_index = f_dirlist.index(tab)
             topic_sld_ids = selected_sld.get(tab,[])
@@ -116,7 +116,9 @@ class Selected_Tab_Ppt(object):
             try :       
                 selected_tab_list = data.get("selected_tab_list",list())           
                 file_path = str(data.get("file_path",""))
-                if file_path and len(selected_tab_list) in range(1,9):                                         
+                # file_path = 'dGF0YSBtb3RvcnMgbHRkX211bWJhaV9pbmRpYQ==/tata_motors_ltd_BGR.pptx'
+                if file_path and len(selected_tab_list) in range(1,14):
+                    
                     f = ('').join(sorted([str(self.key_in_order.index(i)) for i in [self.dirlist.get(i,"") for i in selected_tab_list if self.dirlist.get(i,"")]]))
                     splited_file_path = file_path.split('/')
                     file_name = splited_file_path[-1].split('.')

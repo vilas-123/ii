@@ -137,7 +137,7 @@ class FinancialDetailsKable(Helper):
         finance_json = {}
         try:
             finance_url = "https://technology.globaldata.com/Company/Financials/" + company_json['kable_url']
-            _,response_status,response_html = self.requestHandler("kable",finance_url,15,{},False,True)
+            _,response_status,response_html = self.requestHandler("kable",finance_url,15,{},False,True) if  company_json['kable_url'] else ("",500,"")
             finance_json['source_link'] = [finance_url] if response_html else []
             finance_json['crawled_timestamp'] = self.current_milli_time()
             finance_json['source_name'] = 'kable'

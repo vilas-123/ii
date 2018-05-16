@@ -132,13 +132,11 @@ class ResearchShareholdingPpt(object):
                 if i == 0 or j>0 : paragraph.alignment = PP_ALIGN.CENTER
                 
     def research_shareholding(self,shareholding_json, ppt_name, data_link,company_name,slide_append_flag,research_title_flag):
-        if shareholding_json:           
+        if shareholding_json:
             source_name = shareholding_json.get("source_name",'')
             shareholding_data={}
             if source_name == 'moneycontrol' : shareholding_data = shareholding_json.get('shareholding_pattern_table_heading',{})
             if source_name == 'smc': shareholding_data = shareholding_json.get('shareholding_pattern_table',[])
-            shareholding_data = [["Category","No. of shares","Percentage"],["Total Foreign","871228614","36.04"],["Total Institutions","69853976","2.89"],["Total Govt Holding","12375000","0.51"],["Total Non Promoter Corporate Holding","193292726","8.00"],["Total Promoters","1007504780","41.68"],["Total Public & others","262965344","10.88"],["Total","2417220440","100"]]
-            source_name = 'smc'
             if source_name and source_name in ['moneycontrol','smc'] and shareholding_data : #SKIPPED annualreport
                 try:
                     if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)

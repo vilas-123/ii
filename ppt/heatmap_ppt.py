@@ -119,14 +119,14 @@ class HeatmapPpt(object):
                 paragraph = cell.text_frame.paragraphs[0]
                 cell.text = d[j]
                 if i==0:                    
-                    paragraph.font.size = Pt(13.5)
+                    paragraph.font.size = Pt(12)
                     if not d[j]:
                         cell.text = 'NO DATA'
                         paragraph.font.color.rgb = RGBColor(211,211,211	)
                     else :
                         paragraph.font.color.rgb = RGBColor(51,153,255)
                 if i==1:                    
-                    paragraph.font.size = Pt(12.5)
+                    paragraph.font.size = Pt(12)
                     paragraph.font.color.rgb = RGBColor(0, 0, 0)
                 paragraph.alignment = PP_ALIGN.CENTER
        
@@ -158,7 +158,8 @@ class HeatmapPpt(object):
         if data:
             if key in ['icp_products','revenue_dist']: 
                 cols = 2
-                total_rows = 3
+                total_rows = len(data.keys())
+                if len(data.keys()) > 5 : total_rows = 5
                 table = shapes.add_table(total_rows,cols,left_dim+Inches(0.03),top_dim+Inches(0.5),width+Inches(0.5),Inches(0.5)).table
                 table.columns[0].width = Inches(2.0)
                 table.columns[1].width = Inches(2.0)
@@ -197,7 +198,21 @@ class HeatmapPpt(object):
                                 paragraph.alignment = PP_ALIGN.CENTER
                             paragraph.font.size = Pt(11)
                         if i == total_rows-1 : break
-            if key == 'current_intent': pass
+            if key == 'current_intent': 
+                if len(data) >5: data = data[:5]
+                cols = 2
+                total_rows = len(data)
+                table = shapes.add_table(total_rows,cols,left_dim+Inches(0.03),top_dim+Inches(0.5),width+Inches(0.5),Inches(0.5)).table
+                table.columns[0].width = Inches(4.0)
+                for i,each in enumerate(data):
+                    cell = table.rows[i].cells[0]
+                    cell.fill.background()
+                    paragraph = cell.text_frame.paragraphs[0]
+                    paragraph.font.size = Pt(11)
+                    paragraph.font.color.rgb = RGBColor(0, 0, 0)
+                    run = paragraph.add_run()
+                    run.text = str(each)
+                    
             if key == 'shared_assets':
                 data_keys = data.keys()
                 if len(data_keys) > 2 :

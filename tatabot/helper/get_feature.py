@@ -431,7 +431,7 @@ class GetFeature(object):
     def ictFeatureValue(self, each_dic,key,return_value,all_names):
         if each_dic["name"] not in all_names:
             all_names.append(each_dic["name"])
-            value = "<b>" + each_dic["name"] + "</b> is "+ str(each_dic[key]) + " million dollars"
+            value = "<b>" + each_dic["name"] + "</b> : "+ str(each_dic[key]) + " million dollars"
             if value not in return_value: return_value.append(value)
         return return_value
 
@@ -500,12 +500,16 @@ class GetFeature(object):
                                 return_value = self.ictFeatureValue(each_dic,"y",return_value,all_names)
                                 if return_value:channels.append(selected_main)
                 if (not return_value) and "bySegment" in outer_keys_match:
-                    for selected_middle in ict_json["bySegment"].keys():
-                        for each_dic in filter(lambda x:x["name"], ict_json["bySegment"][selected_middle]["subSegment"]):
+                    for selected_middle in ict_json["bySegment"].keys():                                               
+                        subSegment_data = filter(lambda x:x["name"], ict_json["bySegment"][selected_middle]["subSegment"])
+                        for indx,each_dic in enumerate(subSegment_data):
+                            if indx == 0 : return_value.append('<b><u><mark>'+selected_middle+'</mark></u></b><br/>')                        
                             return_value = self.ictFeatureValue(each_dic,"value",return_value,all_names)
                             if return_value:
                                 channels.append("bySegment")
                                 segments.append(selected_middle)
+                            if indx == len(subSegment_data)-1 :return_value.append('<br/>')
+                                        
                 if (not return_value) and not proactive_flag:
                     selected_inner_keys = ["Total ICT Expenditure"]
                     for selected_main in filter(lambda x: x in ["byFunction","byChannel"], ict_json.keys()):
@@ -524,10 +528,11 @@ class GetFeature(object):
 
             if return_value:
                 if len(return_value) > 1:
-                    return_value = list(set(return_value))
-                    last_value = str(return_value[-1])
-                    return_value = return_value[0:len(return_value)-1]
-                    response_text = "The Expenditure on : "+button_htm+"<br/>" + ", <br/>".join(return_value) + " and " + last_value + "."
+                    # return_value = list(set(return_value))
+                    # last_value = str(return_value[-1])
+                    # return_value = return_value[0:len(return_value)-1]
+                    # response_text = "The Expenditure on : "+button_htm+"<br/>" + ", <br/>".join(return_value) + " and " + last_value + "."
+                    response_text = "The Expenditure on : "+button_htm+"<br/>" + " <br/>".join(return_value)
                 else:
                     return_value = list(set(return_value))
                     # Total ICT Expenditure

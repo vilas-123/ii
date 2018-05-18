@@ -46,7 +46,7 @@ class Agent3(object):
 	def getProfile(self, session, person, result):
 		try:
 			url = "https://tata.agent3.net/api/executives/"
-			res = session.get(url + person["id"], proxies = self.proxy_dict)
+			res = session.get(url + person["id"], proxies = self.proxy_dict, timeout=3)
 			if res.status_code == 200 and "json" in dir(res):
 				resp = res.json()
 				if "profileText" in resp and resp["profileText"]:
@@ -73,7 +73,7 @@ class Agent3(object):
 					mapping_file = mapping_file["data"]
 				response = "{0} is mentioned in {1}% of news in last 7 days."
 				url = "https://tata.agent3.net/api/executives/{}/trends"
-				res = session.get(url.format(person["id"]), proxies = self.proxy_dict)
+				res = session.get(url.format(person["id"]), proxies = self.proxy_dict, timeout=3)
 				result["following"] = []
 				following = []
 				if res.status_code == 200 and "json" in dir(res):
@@ -97,7 +97,7 @@ class Agent3(object):
 			all_news = []
 			result["news"] = []
 			url = "https://tata.agent3.net/api/executives/{}/articles?limit=10&orderDirection=Descending"
-			res = session.get(url.format(person["id"]), proxies = self.proxy_dict)
+			res = session.get(url.format(person["id"]), proxies = self.proxy_dict, timeout=3)
 			if res.status_code == 200 and "json" in dir(res):
 				resp = res.json()
 				if "articles" in resp and resp["articles"]:

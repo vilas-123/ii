@@ -408,7 +408,7 @@ class TataChatProcessor(object):
                 classifier_label = "people"
             else:
                 classifier_label = "person_profile"
-        elif not classifier_label and not who_type_query:
+        elif not classifier_label:
             classifier_label_list = self.classifyQuery(redis_data, user_query)
             if len(classifier_label_list)>1:
                 response_text = self.askClasifierLabel(classifier_label_list)

@@ -106,10 +106,12 @@ class ClassifierQueryPerson(object):
             tmpstr = ""
             to_check_comp = ""
             remove_person_flag = False
-            query_tokens = [tok for tok in nltk.word_tokenize(query.lower()) if tok not in self.manyStopWords]
-            names_found = filter(lambda x : x in query_tokens, set_of_names)
+            pos_tag_query = self.getSpacyTags(query)
+            # query_tokens = [tok for tok in nltk.word_tokenize(query.lower()) if tok not in self.manyStopWords]
+            query_tokens = [tok[0].lower() for tok in pos_tag_query if tok[0].lower() not in self.manyStopWords and tok[1].startswith("NN")]
+            names_found = filter(lambda x: x in query_tokens, set_of_names)
             if names_found:
-                pos_tag_query = nltk.pos_tag(query.split())
+                # pos_tag_query = nltk.pos_tag(query.split())
                 tmpstr = ""
                 for each in pos_tag_query:
                     if each[1].startswith("NN") or each[1].startswith("JJ"):
@@ -121,7 +123,7 @@ class ClassifierQueryPerson(object):
                             tmpstr += each[0] + " "
                             to_check_comp += each[0] + " "
                     elif tmpstr:
-                        vz= filter(lambda x: x in tmpstr, names_found)
+                        vz = filter(lambda x: x in tmpstr, names_found)
                         if vz:
                             return_value.append(tmpstr.strip().lower())
                             tmpstr = ""
@@ -137,6 +139,18 @@ class ClassifierQueryPerson(object):
         except Exception as e:
             print "Error in nameMatchfromJson:\n", traceback.format_exc()
         return return_value
+
+    def getSpacyTags(self, query):
+        spacy_tags = []
+        try:
+            table_data = [["text", "dep_", "head", "tag_", "pos_"]]
+            spacy_job = self.comp_identifier.gm_client.submit_job(str(self.comp_identifier.worker_name_config["spacy_worker"]), json.dumps({"query": unicode(query), "table_headings": table_data}))
+            spacy_output = json.loads(spacy_job.result)
+            spacy_table = spacy_output["output"]
+            spacy_tags = [(i[0],i[3]) for i in spacy_table[1:]]
+        except Exception as e:
+            print "\n Error in getSpacyTable : ", traceback.format_exc(), e
+        return spacy_tags
 
 if __name__ == '__main__':
     from tatabot.extractor.company_identifier import CompanyIdentifier

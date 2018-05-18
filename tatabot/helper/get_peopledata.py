@@ -172,7 +172,11 @@ class getPersonFeatures():
 		if response_text and not response_text.startswith("Sorry") and not redis_data["show_not_this_company"]:
 			heading = "Showing you the information about "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
 			response_text = heading + "<br><br> " + response_text
-		# if not proactive_flag: print "Response: ", attributes
+		if not response_text and not proactive_flag:
+			if redis_data["person_name"]:
+				response_text = random.choice(["Sorry, I am not able to get the profile of {}","Sorry, I could not find the details of {}"]).format(redis_data["person_name"])
+			else:
+				response_text = "Sorry, no data found for your search criteria. Please rephrase your criteria."
 		return response_text, data_keys, attributes, data_json
 
 	def responseGenerator(self, key, pattern, data_dict):

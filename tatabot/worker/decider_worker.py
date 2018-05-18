@@ -35,18 +35,18 @@ class Decider():
         self.suggestion = False
         self.no_response = "DONT_SEND_RESPONSE"
         self.telegram_alarm = TelegramAlarm()
-        self.light_append = ["<b>I have found the following from an external source.</b><br>","<b>Here is some information from the external source.</b><br>"]
-        self.light_meanwhile = ["<b>Here you go. Meanwhile I've got following information from external sources:</b><br>",
-                                "<b>I found this on the internet</b><br>"]
+        self.light_append = ["I have found the following from an external source.<br>","Here is some information from the external source.<br>"]
+        self.light_meanwhile = ["Here you go. Meanwhile I've got following information from external sources:<br>",
+                                "I found this on the internet<br>"]
 
-        self.sharepoint_append = ["<b>Please have a look at below document </b><br>",
-                                  "<b>I found the following document in my knowledge base </b><br>",
-                                  "<b>I think below document might be useful </b><br>",
-                                  "<b>Have a look at this </b><br>",
-                                  "<b>You may like this </b><br>",
-                                  "<b>I have this document for you to check </b><br>",
-                                  "<b>Have a quick glance at this </b><br>"]
-        self.sharepoint_meanwhile = ["<b>Here you go. Meanwhile I've got following information from sharepoint:</b><br>"]
+        self.sharepoint_append = ["Please have a look at below document <br>",
+                                  "I found the following document in my knowledge base <br>",
+                                  "I think below document might be useful <br>",
+                                  "Have a look at this <br>",
+                                  "You may like this <br>",
+                                  "I have this document for you to check <br>",
+                                  "Have a quick glance at this <br>"]
+        self.sharepoint_meanwhile = ["Here you go. Meanwhile I've got following information from sharepoint:<br>"]
 
 
     def getRedisData(self,key_in_redis):
@@ -378,6 +378,7 @@ class Decider():
                 if not company_suggestions:
                     response_proactive, log_data_proactive = self.createProactiveButtons(redis_data, log_data,data_dict)
                     if response_proactive:
+                        time.sleep(2)
                         data_dict["proactive_question_asked"] = True
                         self.writeChatLog(log_data_proactive)
                         self.emitToUI(response_proactive, log_data, data_dict,redis_data)
@@ -444,11 +445,12 @@ class Decider():
                     response_text += '''<input class= 'company_list'  id= ' ''' +question+ ''' ' comp-data= ' ''' +question+ ''' ' selection-type= 'proactive_question'  comp-name= ' ''' +question+ ''' ' type="button" value = ' ''' +question+ ''' 'data-value = ' ''' + mapping_text + ''' ' /><br>'''
         log_data["channel"] = main_channel
         if response_text:
-            heading = random.choice(["I have some suggestions for you: ","Here are a few suggestions you can look at: ","Meanwhile have a look at the following: ","You can have a look at the following: "])
+            # heading = random.choice(["I have some suggestions for you: ","Here are a few suggestions you can look at: ","Meanwhile have a look at the following: ","You can have a look at the following: "])
+            heading = random.choice(["Here are a few suggestions you can look at: ","However, I have found the following information: ","You can have a look at the following: "])
             response_text = heading + "<br>" + response_text
         log_data["response_text"] = response_text
         # self.getSetSkypeRedis(data_dict,redis_data,"proactive_question",skype_prod_dict)
-        return response_text , log_data
+        return response_text, log_data
 
     def clearHTML(self, response,data_dict,redis_data):
         soup = BeautifulSoup(response, "lxml")

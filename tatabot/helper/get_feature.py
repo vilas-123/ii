@@ -500,16 +500,16 @@ class GetFeature(object):
                                 return_value = self.ictFeatureValue(each_dic,"y",return_value,all_names)
                                 if return_value:channels.append(selected_main)
                 if (not return_value) and "bySegment" in outer_keys_match:
-                    for selected_middle in ict_json["bySegment"].keys():                                               
+                    for selected_middle in ict_json["bySegment"].keys():
                         subSegment_data = filter(lambda x:x["name"], ict_json["bySegment"][selected_middle]["subSegment"])
                         for indx,each_dic in enumerate(subSegment_data):
-                            if indx == 0 : return_value.append('<b><u><mark>'+selected_middle+'</mark></u></b><br/>')                        
+                            if indx == 0: return_value.append('<b><u>'+selected_middle+':</u></b>')
                             return_value = self.ictFeatureValue(each_dic,"value",return_value,all_names)
                             if return_value:
                                 channels.append("bySegment")
                                 segments.append(selected_middle)
-                            if indx == len(subSegment_data)-1 :return_value.append('<br/>')
-                                        
+                            if indx == len(subSegment_data) - 1: return_value.append('<br>')
+
                 if (not return_value) and not proactive_flag:
                     selected_inner_keys = ["Total ICT Expenditure"]
                     for selected_main in filter(lambda x: x in ["byFunction","byChannel"], ict_json.keys()):
@@ -532,7 +532,8 @@ class GetFeature(object):
                     # last_value = str(return_value[-1])
                     # return_value = return_value[0:len(return_value)-1]
                     # response_text = "The Expenditure on : "+button_htm+"<br/>" + ", <br/>".join(return_value) + " and " + last_value + "."
-                    response_text = "The Expenditure on : "+button_htm+"<br/>" + " <br/>".join(return_value)
+                    response_text = "The Expenditure on : " + "<br>" + "<br>".join(return_value) + button_htm
+                    response_text = re.sub(r'(?:<br\/?>){3,}','<br><br>', response_text)
                 else:
                     return_value = list(set(return_value))
                     # Total ICT Expenditure
@@ -580,7 +581,12 @@ class GetFeature(object):
         else:
             response_text, attributes, catched_keywords = self.ictExtractor(ict_json, query, comp_data, True, proactive_flag)
         if not response_text and not proactive_flag and self.testing_no_data_flag:
-            response_text = random.choice(self.response_obj.no_data_prefix).format("ICT spending details" + random.choice([""," of this company"," of " + company_name]))
+            if "country_wise" in catched_keywords:
+                response_text = random.choice(self.response_obj.no_data_prefix).format("country wise ICT spending details" + random.choice([""," of this company"," of " + company_name]))
+                if any(map(lambda x:bool(ict_json.get(x)),["bySegment","byFunction","byChannel"])):
+                    response_text += " But these are the expanditure details."
+            else:
+                response_text = random.choice(self.response_obj.no_data_prefix).format("ICT spending details" + random.choice([""," of this company"," of " + company_name]))
         return response_text, attributes, catched_keywords
 
     def peopleFeature(self, people_json, user_query, comp_data, person_name_in_query):

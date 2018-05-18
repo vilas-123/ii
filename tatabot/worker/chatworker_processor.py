@@ -366,8 +366,8 @@ class TataChatProcessor(object):
         updated_redis = self.common_scripts.getRedisData(session_id)
         updated_company_name = updated_redis["company_name"]
         updated_person_name = updated_redis["person_name"]
-        updated_proactive = redis_data["proactive_questions"]
-        updated_newsletter_sub = redis_data["newsletter_subscription"]
+        updated_proactive = updated_redis["proactive_questions"]
+        updated_newsletter_sub = updated_redis["newsletter_subscription"]
         if updated_company_name.strip():
             redis_data["company_name"] = updated_company_name
         if updated_person_name.strip():

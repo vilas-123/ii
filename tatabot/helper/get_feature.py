@@ -311,7 +311,7 @@ class GetFeature(object):
         response_text = ""
         company_name = ""
         # user_query = "country wise finance info"
-        if "insights" in finance_json: del finance_json["insights"]
+        #if "insights" in finance_json: del finance_json["insights"]
         found_outer_keys = []
         found_inner_keys = []
         ptrn_dct = {}
@@ -395,8 +395,9 @@ class GetFeature(object):
                                         if year in dct:
                                             ptrn_dct[outer_key+"_"+inner_key] = inner_key+ "(Yearly) : "+dct[year] +" "+str(crncy)
                                             break
-                                    else:
-                                        if "text" in dct:
+                                    #else:
+                                        #if "text" in dct:
+                                        if not outer_key+"_"+inner_key in ptrn_dct and "text" in dct:
                                             if crncy.lower() not in dct["text"].lower():
                                                 float_val = re.findall("\d+\.\d+", dct["text"])
                                                 if float_val:

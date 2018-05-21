@@ -1376,7 +1376,8 @@ class GetFeature(object):
                     if key == "shared_assets":
                         feature_resp = "These are the shared assets."
                     if key == "current_intent":
-                        feature_resp = "These are some conversation points for this company"
+                        multiple_points = True if len(data[key])>1 else False
+                        feature_resp = self.joinStrList(data[key]) + (" are some " if multiple_points else " is ") + "conversation point" + ("s " if multiple_points else "") + "for this company"
 
                 if feature_resp:
                     response += "<br>" + feature_resp

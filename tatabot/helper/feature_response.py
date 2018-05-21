@@ -88,7 +88,8 @@ class FeatureResponse():
                 "client_sites": ["number of client sites"],
                 "shared_assets": ["shared assets"],
                 "sfdc_analysis": ["SFDC analysis"],
-                "heatmap":["heatmap"]
+                "heatmap":["heatmap"],
+                "current_intent":["Conversation points"]
                 }
         }
 

@@ -106,10 +106,10 @@ class BotResponder(object):
 
 				if redis_data["show_not_this_company"]:
 					not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
-					not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
+					not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b> " + not_this_company_button
 					query_details["not_this_comp_btn_resp"] = not_this_comp_btn_resp
 					if response_text and not response_text.startswith("DONT_SEND_TO_DECIDER") and not send_to_ui:
-						response_text = not_this_comp_btn_resp + response_text
+						# response_text = not_this_comp_btn_resp + response_text
 						query_details["suggestions"] = True
 
 				if not response_text == "DONT_SEND_TO_DECIDER":

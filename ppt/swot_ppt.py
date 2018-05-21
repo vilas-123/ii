@@ -108,7 +108,7 @@ class Swot_Ppt(object):
             swot_data = swot_json       
             data = {k: v for k, v in swot_data['swot'].items() if v}       
             dt =["strengths_summarized", "weaknesses_summarized","opportunities_summarized","threats_summarized"]
-            dt = [x for x in dt if x in data.keys()]            
+            # dt = [x for x in dt if x in data.keys()]            
             if dt:
                 try :
                     if not slide_append_flag : ppt_name = self.common.topic(self.common.theme_ppt,company_name,ppt_name)
@@ -117,7 +117,7 @@ class Swot_Ppt(object):
                     i=0
                     size=[]
                     for n in range(4):
-                        s  = [[d['Title'],d['Description'] ]for d in data[dt[i]]]
+                        s  = [[d.get('Title',''),d.get('Description','')]for d in data.get(dt[i],{})]
                         count=0
                         for element in s:
                             count += len(element[0]) + len(element[1])
@@ -134,7 +134,7 @@ class Swot_Ppt(object):
                     shapes.title.text = self.title     
                     i=0
                     for n in range(4):
-                        s  = [[d['Title'],d['Description'] ]for d in data[dt[i]]]
+                        s  = [[d.get('Title',''),d.get('Description','')]for d in data.get(dt[i],{})]
                         width, height = Inches(6.1),Inches(2.7)
                         left,top = Inches(0.5), Inches(1.4)
                         if n==1 : left += width +  Inches(0.06)

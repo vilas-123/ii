@@ -17,6 +17,7 @@ class StrategyFeatureExtractor(object):
                 'highlight':[],
                 'risk':[]
                 }
+        self.feedback_btn = """<div class="like-btn"><a href="" class="up-btn" data-value="{tab_name}" data-toggle="modal" data-target="#feedback_modal" data-key='{data_key}' data-type='{data_type}'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='{data_key}' data-type='{data_type}'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
 
     def stem_text(self, some_string):
         headings = self.headings
@@ -45,7 +46,7 @@ class StrategyFeatureExtractor(object):
         return query
 
     def fetch_feature(self, strategy_list, query):
-        
+
         response_text = ""
         catched_keywords = []
         output = []
@@ -56,14 +57,14 @@ class StrategyFeatureExtractor(object):
         query_token_stemmed = self.stem_text(query)
         if query_token_stemmed:
             for item in strategy_list:
-                try: 
+                try:
                     main_title = item["text"]
                     catched_keywords.append(main_title)
-                    
+
                     main_heading = item["subtext"].get("sub_heading","")
                     catched_keywords.append(main_heading)
-                    btn_html = """&nbsp;<div class="like-btn"><a href="" class="up-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
-                        
+                    # btn_html = """&nbsp;<div class="like-btn"><a href="" class="up-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
+                    btn_html = self.feedback_btn.format(tab_name="strategy", data_key=main_title, data_type=main_title)
                     output.append([main_title+btn_html, ""])
                     every_text.append([main_title+btn_html, ""])
                     main_heading = self.stem_text(main_heading)
@@ -96,10 +97,10 @@ class StrategyFeatureExtractor(object):
             if not len(output) == len(every_text):
                 response_text = "<br>".join(list(map(lambda x: self.generate_html(x), output))) + ">>>" + "$$".join(query_token_stemmed)
             else:
-                response_text = "<br>".join(list(map(lambda x: self.generate_html(x), output))) + ">>>" + "onlystrategy" 
-        
+                response_text = "<br>".join(list(map(lambda x: self.generate_html(x), output))) + ">>>" + "onlystrategy"
+
         # print "outputoutput: ", output
-        
+
         return response_text, catched_keywords
 
     def generate_html(self, input_list):

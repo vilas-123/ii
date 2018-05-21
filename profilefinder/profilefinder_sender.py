@@ -208,6 +208,7 @@ class ProfileFinderSender(object):
                     emit_result = {}
 
             if data_to_send.get("info",{}) and name:
+                if "_id" in data_to_send: del data_to_send["_id"]
                 redis_key = company_id + "_person_profile_" + name.strip().lower().replace(" ","_")
                 self.redis_obj.setex(redis_key, self.ttl, json.dumps(data_to_send))
                 print "====> Saved in redis"

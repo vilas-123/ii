@@ -25,6 +25,7 @@ class getPersonFeatures():
 			'birth_name': 'Birth Name',
 			"issue_date": "Issue Date"
 		}
+		self.feedback_btn = """<div class="like-btn"><a href="" class="up-btn" data-value="{tab_name}" data-toggle="modal" data-target="#feedback_modal" data-key='{data_key}' data-type='{data_type}'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='{data_key}' data-type='{data_type}'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
 		with open('tatabot/helper/linked_in_syn.json', 'r') as fr:
 			self.syn_data = json.load(fr)
 			self.verify_keys = [new_val for key in self.syn_data if key not in ["profile","personal_details"] for new_val in self.syn_data[key]]
@@ -172,7 +173,11 @@ class getPersonFeatures():
 		if response_text and not response_text.startswith("Sorry") and not redis_data["show_not_this_company"]:
 			heading = "Showing you the information about "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
 			response_text = heading + "<br><br> " + response_text
-		# if not proactive_flag: print "Response: ", attributes
+		if not response_text and not proactive_flag:
+			if redis_data["person_name"]:
+				response_text = random.choice(["Sorry, I am not able to get the profile of {}","Sorry, I could not find the details of {}"]).format(redis_data["person_name"])
+			else:
+				response_text = "Sorry, no data found for your search criteria. Please rephrase your criteria."
 		return response_text, data_keys, attributes, data_json
 
 	def responseGenerator(self, key, pattern, data_dict):
@@ -267,12 +272,13 @@ class getPersonFeatures():
 	def synMatch(self, query, key, keyz, flatten_data):
 		to_send = ""
 		people_id = "not_found"
-		button_htm = """
-				<div class="like-btn">
-						<a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
-						<a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
-				</div>
-					"""
+		# button_htm = """
+		# 		<div class="like-btn">
+		# 				<a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
+		# 				<a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
+		# 		</div>
+		# 			"""
+		button_htm = self.feedback_btn.format(tab_name="people", data_key=people_id, data_type=people_id)
 		try:
 			for check_key in keyz:
 				if bool(re.search(r'\b' + str(check_key.lower()) + r'\b', query.lower())):
@@ -399,7 +405,6 @@ class getPersonFeatures():
 						to_send = button_htm + "<br>" + to_send
 		except Exception:
 			print "Exception in synMatch", traceback.format_exc()
-			print traceback.format_exc()
 		return to_send
 
 	def flattenDict(self, dict_data):

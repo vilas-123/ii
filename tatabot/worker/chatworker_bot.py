@@ -382,6 +382,7 @@ class TataChatClass(object):
             if not company_name or self.cln_obj.synonymsMatch(company_name,True) not in res_comp_names:
                 company_name_list.extend(res_comp_names)
 
+        company_name_list = list(set(company_name_list))
         if company_name_list:
             if not company_name:
                 company_name = company_name_list[0]

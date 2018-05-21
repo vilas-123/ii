@@ -25,6 +25,7 @@ class getPersonFeatures():
 			'birth_name': 'Birth Name',
 			"issue_date": "Issue Date"
 		}
+		self.feedback_btn = """<div class="like-btn"><a href="" class="up-btn" data-value="{tab_name}" data-toggle="modal" data-target="#feedback_modal" data-key='{data_key}' data-type='{data_type}'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='{data_key}' data-type='{data_type}'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
 		with open('tatabot/helper/linked_in_syn.json', 'r') as fr:
 			self.syn_data = json.load(fr)
 			self.verify_keys = [new_val for key in self.syn_data if key not in ["profile","personal_details"] for new_val in self.syn_data[key]]
@@ -271,12 +272,13 @@ class getPersonFeatures():
 	def synMatch(self, query, key, keyz, flatten_data):
 		to_send = ""
 		people_id = "not_found"
-		button_htm = """
-				<div class="like-btn">
-						<a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
-						<a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
-				</div>
-					"""
+		# button_htm = """
+		# 		<div class="like-btn">
+		# 				<a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
+		# 				<a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
+		# 		</div>
+		# 			"""
+		button_htm = self.feedback_btn.format(tab_name="people", data_key=people_id, data_type=people_id)
 		try:
 			for check_key in keyz:
 				if bool(re.search(r'\b' + str(check_key.lower()) + r'\b', query.lower())):
@@ -403,7 +405,6 @@ class getPersonFeatures():
 						to_send = button_htm + "<br>" + to_send
 		except Exception:
 			print "Exception in synMatch", traceback.format_exc()
-			print traceback.format_exc()
 		return to_send
 
 	def flattenDict(self, dict_data):

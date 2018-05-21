@@ -1553,7 +1553,7 @@ $(document).ready(function () {
 
     // $("#pdf_show").attr("src", "").html("");
     // $("#pdf_show").hide();
-    //  console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
+     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
     receiveMessage(data)
 
 
@@ -1565,6 +1565,11 @@ $(document).ready(function () {
       // console.log("+++++++++ key true");
       $('.right_sec').show();
       $('#helping_content').show();
+    }
+    if (data.wait_flag) {
+          
+            $(".typing").remove();
+            $('.content').append(typingHtml);
     }
 
     if (data.hasOwnProperty("data_json")) {

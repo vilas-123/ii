@@ -246,9 +246,14 @@ class Decider():
             if channel in ["SFB","sfb_online"] and channel_response == self.no_response:
                 channel_response = ""
                 if not redis_data["data_to_ui"]:
-                    channel_response = "Sorry. Currently, I dont have information you requested. Looking for information from external sources, this may take few minutes."
-                    if company_name:
-                        channel_response = "Sorry I dont have details of <b>" + company_name + "</b> in cache. Looking for information from external sources, this may take few minutes."
+                    crawling_suffix = " Looking for information from external sources, this may take few minutes."
+                    channel_response = "Sorry. Currently, I dont have information you requested." + crawling_suffix
+                    tab_name = redis_data.get("SFB",{}).get("tab_name","")
+                    if tab_name == "people": tab_name = "key executive"
+                    if company_name and tab_name and tab_name != "person_profile":
+                        channel_response = "Sorry I dont have {} details of <b>".format(tab_name.replace("_"," ")) + company_name + "</b> in cache." + crawling_suffix
+                    elif company_name:
+                        channel_response = "Sorry I dont have details of <b>" + company_name + "</b> in cache." + crawling_suffix
                 company_suggestions = True
                 if channel and channel in redis_data:
                     del redis_data[channel]

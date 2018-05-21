@@ -260,6 +260,8 @@ class CommonScripts(object):
         # if self.common_scripts.checkPersonTypeQuery( user_query, redis_data["person_name"]):
         #     redis_data["classifier_label"] = "people"
         to_check_desgn = [ each.strip().lower() for key in self.feature_obj.desg_syn.keys() for each in self.feature_obj.desg_syn[key] if key.strip().lower() != "president"]
+        to_check_desgn.extend(self.feature_obj.keyppl_req_data["key_people_queries"])
+        to_check_desgn = map(lambda x:x.strip().lower(),to_check_desgn)
         if re.findall(r'\b(' + '|'.join(to_check_desgn) + r')\b', to_check_query):
             classifier_label = "people"
         if not classifier_label:

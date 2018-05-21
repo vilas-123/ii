@@ -61,3 +61,6 @@ show me list of products based on icp
 which products has potential to be sold at this company
 give me conversation points for this company
 i want to know conversation points of this company
+i want to know sales data
+give me sales data of this company
+i would like to know sales information of this company

@@ -818,7 +818,7 @@ class TataChatProcessor(object):
     def checkHorizontalQuery(self,query):
         flag = False
         re_patterns = [
-                "(companies|accounts?).+?(?:having|whom|with|which|who).+",
+                "(companies|accounts?).+?(?:having|whom|with|which|who|whose).+",
                 "(companies|accounts?) ?(?:operating|working)? ?(?:in|from)"
             ]
         existance_dict = self.horizontal_obj.getExistanceFlags(query)

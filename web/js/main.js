@@ -1909,7 +1909,7 @@ var source_type = {"shareholding_pattern":"", "plant_locations":""};
 
 
 socket.on('tata_company_overview_crisil_Products', function(data) {
-console.log('+++++++++++++', data);
+// console.log('+++++++++++++', data);
 
     var html = "";   
     deActivateAcordian('product_crisil');
@@ -1946,7 +1946,7 @@ socket.on('tata_company_overview_crisil_ShareholdingPattern', function(data) {
 console.log('+++++++++++++', data);
 
     var html = "";   
-    $('#shareholding_pattern').find('.panel-collapse').removeClass('in');        
+    deActivateAcordian('shareholding_pattern');       
     $('#shareholding_pattern_list').html('');
    
     var company_to_show = getCurrentCompany();
@@ -1962,7 +1962,7 @@ console.log('+++++++++++++', data);
         if (data.shareholding_pattern) {
             if(source_type["shareholding_pattern"] !== "moneycontrol") {
                 activateAcordian("shareholding_pattern");                    
-
+                $("#shareholding_pattern_list").html("");
                 localStorage.setItem('shareholding_pattern',JSON.stringify(data));
                   html = '<iframe id="shareholding_pattern_frame" src="/loadhtml?filehtml='+data.shareholding_pattern+'"></iframe>';
                   $("#shareholding_pattern_list").html(html);
@@ -2001,11 +2001,12 @@ console.log('+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_FinancialResults', function(data) {
-console.log('+++++++++++++', data);
+// console.log('+++++++++++++', data);
 
     var html = "";      
-    $('#financial_results').find('.panel-collapse').removeClass('in');    
+    deActivateAcordian('financial_results');
     $('#financial_results_list').html('');
+
     var company_to_show = getCurrentCompany();
 
     if (checkObject(data) && (!company_to_show || company_to_show == data['company_id'])) {
@@ -2048,10 +2049,10 @@ console.log('+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_ExpansionDetails', function(data) {
-console.log('+++++++++++++', data);
+// console.log('+++++++++++++', data);
 
     var html = "";
-    $('#expansion_details').find('.panel-collapse').removeClass('in');
+    deActivateAcordian('expansion_details');
     $('#expansion_details_list').html('');
     
     var company_to_show = getCurrentCompany();
@@ -2080,10 +2081,10 @@ console.log('+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_Technology', function(data) {
-console.log('+++++++++++++', data);
+// console.log('+++++++++++++', data);
 
     var html = "";   
-    $('#technology').find('.panel-collapse').removeClass('in');
+    deActivateAcordian('technology');
     $('#technology_list').html('');
     
     var company_to_show = getCurrentCompany();
@@ -2113,10 +2114,10 @@ console.log('+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_PlantLocations', function(data) {
-console.log('+++++++++++++', data);
+// console.log('+++++++++++++', data);
 
     var html = "";   
-    $('#plant_locations').find('.panel-collapse').removeClass('in');
+    deActivateAcordian('plant_locations');
     $('#plant_locations_list').html('');
     
     var company_to_show = getCurrentCompany();
@@ -2156,7 +2157,7 @@ console.log('+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_FinancialAnalysis', function(data) {
-console.log('+++++++++++++', data);
+// console.log('+++++++++++++', data);
 
     var html = "";       
     deActivateAcordian('financial_analysis');   
@@ -2249,7 +2250,8 @@ function createRecentNews(data){
 function activateAcordian(id){
     $("#"+id).find("a").attr("data-toggle", "collapse");
     $("#"+id).find("a").css("cursor", "pointer");    
-    $("#"+id).find(".panel-collapse").addClass('in');
+    // $("#"+id).find(".panel-collapse").addClass('in');
+    $("#"+id).find(".panel-collapse").collapse('show');
     $("#"+id).find(".like-btn").show();
 }
 
@@ -2257,7 +2259,8 @@ function activateAcordian(id){
 function deActivateAcordian(id){
     $("#"+id).find("a").removeAttr("data-toggle");
     $("#"+id).find("a").css("cursor", "default");    
-    $("#"+id).find(".panel-collapse").removeClass('in');
+    // $("#"+id).find(".panel-collapse").removeClass('in');
+    $("#"+id).find(".panel-collapse").collapse('hide');;
     $("#"+id).find(".like-btn").hide();
 }
 

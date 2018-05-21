@@ -328,10 +328,10 @@ class TataChatProcessor(object):
 
             if redis_data["show_not_this_company"] and channel != "sharepointbot":
                 not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
-                not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
+                not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b> " + not_this_company_button
                 response["not_this_comp_btn_resp"] = not_this_comp_btn_resp
-                if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and not response["response_text"].startswith("DONT_SEND_TO_DECIDER"):
-                    response["response_text"] = not_this_comp_btn_resp + response["response_text"]
+                # if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and not response["response_text"].startswith("DONT_SEND_TO_DECIDER"):
+                #     response["response_text"] = not_this_comp_btn_resp + response["response_text"]
 
             redis_data["query_details"] = response
 
@@ -818,7 +818,7 @@ class TataChatProcessor(object):
     def checkHorizontalQuery(self,query):
         flag = False
         re_patterns = [
-                "(companies|accounts?).+?(?:having|whom|with|which|who).+",
+                "(companies|accounts?).+?(?:having|whom|with|which|who|whose).+",
                 "(companies|accounts?) ?(?:operating|working)? ?(?:in|from)"
             ]
         existance_dict = self.horizontal_obj.getExistanceFlags(query)

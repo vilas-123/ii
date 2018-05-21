@@ -658,7 +658,7 @@ $(document).on('click','.like-btn1 a',function(e){
             if (checkObject(data)) {
                 if (feedback_val) {
                     socket.emit('get_tab_feedback',data);
-                    // console.log("++++fedbackData1", data);
+                    
                     $('.alert-success').fadeIn("slow");
                 }
 
@@ -760,7 +760,7 @@ $(document).on('click','.like-btn1 a',function(e){
                             data["remote_ip"] = remote_ip;
                             data["timestamp"] = tm_stamp;
                             socket.emit('get_feedback_new',data);
-                            // console.log("++++feedbackData", data);
+                            console.log("00000000000000000feedbackData", data);
                             $('.alert-success').fadeIn("slow");
                             $(this).prop("disabled",true);
                             setTimeout(function(){

@@ -6,5 +6,6 @@
     "global_footprint":["global footprint","countries","country","global footprints"],
     "client_sites":["sites","client sites","office","offices"],
     "shared_assets":["assets","asset"],
-    "sfdc_analysis": ["sfdc"]
+    "sfdc_analysis": ["sfdc"],
+    "current_intent":["conversation points", "conversation point"]
 }

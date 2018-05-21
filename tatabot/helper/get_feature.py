@@ -1374,6 +1374,9 @@ class GetFeature(object):
                         attributes["attributes_data"]["inner_keys"].append("sfdc_snapshot") #bcoz we have to show two keys
                     if key == "shared_assets":
                         feature_resp = "These are the shared assets."
+                    if key == "current_intent":
+                        multiple_points = True if len(data[key])>1 else False
+                        feature_resp = self.joinStrList(data[key]) + (" are some " if multiple_points else " is ") + "conversation point" + ("s " if multiple_points else "") + "for this company"
 
                 if feature_resp:
                     response += "<br>" + feature_resp

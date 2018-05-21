@@ -59,3 +59,5 @@ can you show heat map for this company
 give me products for ideal customer profile
 show me list of products based on icp
 which products has potential to be sold at this company
+give me conversation points for this company
+i want to know conversation points of this company

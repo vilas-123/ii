@@ -182,7 +182,8 @@ class GenPPT(object):
                                                 return_flag = "0",
                                                 data_present_flag = False
                                             )
-                            if not ppt_exist_flag or generate_ppt:
+                               
+                            if not ppt_exist_flag or generate_ppt or not self.getppt_from_mongo(ppt_name,company_id):
                                 response = self.fullPptCreator(company_name, json_data, ppt_name, company_id)
                             socket = json_data["socket_id"]
                             ppt_path = self.path + mod_company_id + "/" + str(ppt_name) + ".pptx"
@@ -275,7 +276,7 @@ class GenPPT(object):
             if link:
                 self.common.deleteSlide(link, 0)
                 self.savePDF(self.path + mod_company_id + "/" + str(ppt_name) + ".pptx")
-                # self.save_in_mongo(str(ppt_name),company_id)
+                self.save_in_mongo(str(ppt_name),company_id)
             print "Final ppt :: ", link
             print "-----"*10
 
@@ -342,7 +343,20 @@ class GenPPT(object):
         except Exception as e:
             print "ERROR in save ppt details in mongo : \n", traceback.format_exc()
         return ""
-
+    
+    def getppt_from_mongo(self,ppt_name,company_id):
+        document=[]
+        try:
+            client = MongoClient()
+            if self.config["mongo_security_flag"] :
+                client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            source_collection = client.tata_company_data.ppt_company_list
+            document = list(source_collection.find({"company_id" : company_id, "ppt_name" : ppt_name },{"_id" : 0.0}))
+            client.close()
+        except Exception as e:
+            print "ERROR in getting saved ppt details from mongo : \n", traceback.format_exc()
+        return document
+    
     def personPptExistenceVerifier(self, name, company_id):
         ppt_generation_threshold = 172800 #2 days
         ppt_link = ""

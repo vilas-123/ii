@@ -5,10 +5,10 @@ class FeatureResponse():
 
     def __init__(self):
         self.no_data_prefix = [
-            "I don't have data to tell you {}.",
-            "I don't have data to show you {}.",
+            "Sorry, I don't have data to tell you {}.",
+            "Sorry, I don't have data to show you {}.",
             "Sorry, but due to lack of data, I can't provide you {}.",
-            "Due to insufficient data, I can't give you {}.",
+            "Sorry, due to insufficient data, I can't give you {}.",
             "Sorry, but I didn't find {} due to lack of data."
         ]
         self.feature_words_mapping = {

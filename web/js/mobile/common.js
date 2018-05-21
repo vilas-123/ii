@@ -763,7 +763,7 @@ function dataParser(data){
       case "strategy":
               setStrategy(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
         break;
-      case "key_people":
+      case "people":
           setKeyPeople(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
           // console.log("key_people_case");
       break;

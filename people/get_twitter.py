@@ -6,6 +6,7 @@ from unidecode import unidecode
 from common.get_proxy import GetProxyClass
 import many_stop_words
 from nltk.corpus import stopwords
+import traceback
 
 class TwitterSearch():
 
@@ -53,7 +54,7 @@ class TwitterSearch():
 				if screen_name or len(users)<20:
 					break
 		except Exception as e:
-			print "Error in finding twitter id"
+			print "Error in finding twitter id", traceback.format_exc(), e
 		return screen_name
 
 if __name__ == '__main__':

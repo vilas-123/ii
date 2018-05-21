@@ -60,7 +60,8 @@ class ResearchFinancialAnalysisPpt(object):
         self.prs.save(ppt_name)
    
     def research_financial_analysis(self,analysis_json, ppt_name, data_link,company_name,slide_append_flag,research_title_flag):
-        if analysis_json:           
+        if analysis_json:
+            analysis_data = {}
             source_name = analysis_json.get("source_name",'')
             if source_name == 'kable' : analysis_data = analysis_json.get('formula_dct',{})
             if source_name == 'yahoo' : analysis_data = analysis_data.get('table_list',[])            

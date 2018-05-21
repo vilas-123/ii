@@ -81,11 +81,12 @@ class BotResponder(object):
 					addition_needs = {"channel":channel,"sfdc_authentication":checkAccess(query_details.get('user_id',0))}
 					if tab_name == "person_profile":
 						response_text, catched_keywords, redis_data["query_details"]["attributes"], _ = self.common_scripts.callFeatureFunc[tab_name](user_query, redis_data, data)
+						redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 					elif tab_name == "people":
 						if redis_data["company_dict"]:
 							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = self.common_scripts.callFeatureFunc[tab_name](data, redis_data, user_query, socket_id,addition_needs)
-							redis_data = self.proactive_obj.proactiveFeatures("people", company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
-							tab_name = query_details["attributes"]["json_type"]
+							redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
+							tab_name = query_details["attributes"]["json_type"] #tab_name might changes to person_profile
 
 					elif tab_name in ["geographic","recent_development","heatmap"]:
 						# redis_data["fetched_data"][tab_name] = data

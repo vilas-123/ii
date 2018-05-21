@@ -408,11 +408,34 @@ io.sockets.on("connection", function(socket) {
       /*
       * this event added for send data research tab to platform
       */
-      socket.on('company_details_accenture', function(dataToNode){
+      // socket.on('company_details_accenture', function(dataToNode){
+      //   if (dataToNode) {
+     	//     var dataToNode = JSON.parse(dataToNode);
+      //     var socket_id = dataToNode.sId;
+      //     var params = {"companyId":dataToNode['company_id']};
+      //     var analystPointOfview = getStore.logDb.getAnalystPointOfView(params, function(err ,data){
+      //       if (err) {
+      //           console.log("error in get analyst point of view", err);
+      //           // io_redis.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+      //       } else{
+      //           if(data){
+      //             dataToNode['point_of_view'] = data;
+      //           }
+      //       }
+      //       io_redis.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+
+      //     });
+
+      //   }
+      // });
+
+
+        socket.on('company_details_accenture', function(dataToNode){
         if (dataToNode) {
-     	    var dataToNode = JSON.parse(dataToNode);
+          var dataToNode = JSON.parse(dataToNode);
           var socket_id = dataToNode.sId;
           var params = {"companyId":dataToNode['company_id']};
+          console.log("+++++++++",,dataToNode);
           var analystPointOfview = getStore.logDb.getAnalystPointOfView(params, function(err ,data){
             if (err) {
                 console.log("error in get analyst point of view", err);
@@ -421,13 +444,36 @@ io.sockets.on("connection", function(socket) {
                 if(data){
                   dataToNode['point_of_view'] = data;
                 }
+            }            
+
+            if(dataToNode['product'] && dataToNode['product']['table_list']){
+              io_redis.to(socket_id).emit("tata_company_overview_crisil_Products", dataToNode);
             }
-            io_redis.to(socket_id).emit("tata_company_overview_crisil", dataToNode);
+            if(dataToNode['shareholding_pattern'] || dataToNode['shareholding_pattern_table'] || dataToNode['shareholding_pattern_table_heading']){
+              io_redis.to(socket_id).emit("tata_company_overview_crisil_ShareholdingPattern", dataToNode);
+            }
+            if(dataToNode['financial_results_table'] || dataToNode['financial_results']){
+              io_redis.to(socket_id).emit("tata_company_overview_crisil_FinancialResults", dataToNode);
+            }
+            if(dataToNode['expansion_data']){
+              io_redis.to(socket_id).emit("tata_company_overview_crisil_ExpansionDetails", dataToNode);
+            }
+            if(dataToNode['technology_data']){
+              io_redis.to(socket_id).emit("tata_company_overview_crisil_Technology", dataToNode);
+            }
+            if(dataToNode['plant_locations_list'] || dataToNode['plant_locations']){
+              io_redis.to(socket_id).emit("tata_company_overview_crisil_PlantLocations", dataToNode);
+            }
+            if(dataToNode['financial_analysis_table']){
+              io_redis.to(socket_id).emit("tata_company_overview_crisil_FinancialAnalysis", dataToNode);
+            }
 
           });
 
         }
       });
+
+
       /*
       * this event added for send data heatmap on platform
       */

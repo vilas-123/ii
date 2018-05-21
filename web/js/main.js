@@ -2156,18 +2156,17 @@ socket.on('tata_company_overview_crisil_PlantLocations', function(data) {
 
 
 socket.on('tata_company_overview_crisil', function(data) {
-console.log('+++++++++++++', data);
+// console.log('+++++++++++++', data);
 
     var html = "";       
-    
+    deActivateAcordian('financial_analysis');   
+    $('#financial_analysis_list').html('');
    
     var company_to_show = getCurrentCompany();
 
     if (checkObject(data) && (!company_to_show || company_to_show == data['company_id'])) {
-      deActivateAcordian('financial_analysis');   
-      $('#financial_analysis_list').html('');
-
-      console.log('000000000000000000000000000000000000000');
+      
+      // console.log('000000000000000000000000000000000000000');
         tabFeedbackBtn("crisil", true); 
         setTimeout(function(){
               $('.loader').hide();
@@ -2175,7 +2174,7 @@ console.log('+++++++++++++', data);
         $('#checkbox_crisil').closest(".tabs_checkbox").css('display','block');                        
 
          if (checkObject(data.financial_analysis_table)) {
-          console.log('QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ');
+          // console.log('QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ');
                   activateAcordian("financial_analysis");
                   $("#financial_analysis_list").html("");
                   localStorage.setItem('financial_analysis',JSON.stringify(data));

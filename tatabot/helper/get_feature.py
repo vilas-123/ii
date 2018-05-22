@@ -985,7 +985,7 @@ class GetFeature(object):
                 elif person_name and company_name and session_id:
                     attributes["json_type"] = "person_profile"
                     profile_finder_call = True
-                    response_text = self.callProfileFinderActive(redis_data, user_query, session_id,channel)
+                    response_text, redis_data["wait_flag"] = self.callProfileFinderActive(redis_data, user_query, session_id,channel)
 
             if not response_text and not proactive_flag and self.testing_no_data_flag:
                 if "key executive" in checked_keywords:
@@ -1009,6 +1009,7 @@ class GetFeature(object):
 
     def callProfileFinderActive(self, redis_data, user_query, session_id,channel):
         print "inside callProfileFinderActive"
+        wait_flag = False
         response_text = ""
         try:
             person_name = redis_data["person_name"]
@@ -1032,15 +1033,17 @@ class GetFeature(object):
                 person_info_res = json.loads(person_info_job.result)
                 if person_info_res.get("start_crawling", False):
                     response_text = random.choice(["Search ongoing for {} of {}. <br>Please wait for sometime.","Sit back and relax while I search for {} of {}."]).format(person_name.title(),company_name.title())
+                    wait_flag = True
                 elif person_info_res.get("update_profile",False):
                     response_text = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
+                    wait_flag = True
                 else:
                     response_text = "DONT_SEND_TO_DECIDER"
             else:
                 response_text, catched_keywords, attributes, _ = self.person_feature_obj.getResponse(user_query, redis_data, person_info)
         except Exception as e:
             print "Error in callProfileFinderActive:\n", traceback.format_exc(), e
-        return response_text
+        return response_text, wait_flag
 
     def feedbackPattern(self, product_list,cat_index,ven_index):
         temp_list =[]

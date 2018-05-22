@@ -1909,7 +1909,7 @@ var source_type = {"shareholding_pattern":"", "plant_locations":""};
 
 
 socket.on('tata_company_overview_crisil_Products', function(data) {
-// console.log('+++++++++++++', data);
+console.log('Products+++++++++++++', data);
 
     var html = "";   
     deActivateAcordian('product_crisil');
@@ -1943,7 +1943,8 @@ socket.on('tata_company_overview_crisil_Products', function(data) {
 
 
 socket.on('tata_company_overview_crisil_ShareholdingPattern', function(data) {
-console.log('+++++++++++++', data);
+console.log('ShareholdingPattern+++++++++++++', data);
+console.log('source_type+++++++++++++', source_type);
 
     var html = "";   
     deActivateAcordian('shareholding_pattern');       
@@ -2001,7 +2002,7 @@ console.log('+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_FinancialResults', function(data) {
-// console.log('+++++++++++++', data);
+console.log('FinancialResults+++++++++++++', data);
 
     var html = "";      
     deActivateAcordian('financial_results');
@@ -2049,7 +2050,7 @@ socket.on('tata_company_overview_crisil_FinancialResults', function(data) {
 
 
 socket.on('tata_company_overview_crisil_ExpansionDetails', function(data) {
-// console.log('+++++++++++++', data);
+console.log('ExpansionDetails+++++++++++++', data);
 
     var html = "";
     deActivateAcordian('expansion_details');
@@ -2081,7 +2082,7 @@ socket.on('tata_company_overview_crisil_ExpansionDetails', function(data) {
 
 
 socket.on('tata_company_overview_crisil_Technology', function(data) {
-// console.log('+++++++++++++', data);
+console.log('Technology+++++++++++++', data);
 
     var html = "";   
     deActivateAcordian('technology');
@@ -2090,6 +2091,7 @@ socket.on('tata_company_overview_crisil_Technology', function(data) {
     var company_to_show = getCurrentCompany();
 
     if (checkObject(data) && (!company_to_show || company_to_show == data['company_id'])) {
+      console.log('entered');
         tabFeedbackBtn("crisil", true); 
         setTimeout(function(){
               $('.loader').hide();
@@ -2114,7 +2116,7 @@ socket.on('tata_company_overview_crisil_Technology', function(data) {
 
 
 socket.on('tata_company_overview_crisil_PlantLocations', function(data) {
-// console.log('+++++++++++++', data);
+console.log('PlantLocations+++++++++++++', data);
 
     var html = "";   
     deActivateAcordian('plant_locations');
@@ -2157,7 +2159,7 @@ socket.on('tata_company_overview_crisil_PlantLocations', function(data) {
 
 
 socket.on('tata_company_overview_crisil_FinancialAnalysis', function(data) {
-// console.log('+++++++++++++', data);
+console.log('FinancialAnalysis+++++++++++++', data);
 
     var html = "";       
     deActivateAcordian('financial_analysis');   
@@ -2489,7 +2491,8 @@ function clearData(){
     // for crisil tab
     for (var row in collapse){
         $("#"+collapse[row]).find("a").attr("data-toggle", "");
-      	$("#"+collapse[row]).find(".panel-collapse").removeClass("in");
+        // $("#"+collapse[row]).find(".panel-collapse").removeClass("in");
+      	$("#"+collapse[row]).find(".panel-collapse").collapse('hide');
         $("#"+collapse[row]).find("a").css("cursor", "default");
         $("#"+collapse[row]).find(".like-btn").hide();
     }

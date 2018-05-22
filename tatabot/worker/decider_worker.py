@@ -438,7 +438,6 @@ class Decider():
         main_channel = filter(lambda key: key in ["SFB","sfb_online"], redis_data.keys())
         all_question_mapping = deepcopy(self.proactive_json['questions'])
         if main_channel: main_channel = main_channel[0]
-
         if main_channel and main_channel in redis_data and redis_data[main_channel] and "proactive_questions" in redis_data[main_channel] and redis_data[main_channel]["proactive_questions"]:
             person_name = redis_data[main_channel]["person_name"]
             tab_name = redis_data[main_channel].get("tab_name","")
@@ -452,7 +451,11 @@ class Decider():
                 proactive_data = dict((priority_questions.items() + other_questions.items())[:3])
             else:
                 proactive_data = dict(proactive_data.items())
-            for question, answer in proactive_data.items():
+
+            sorted_questions = sorted(proactive_data.keys(),key=lambda x:len(x))
+            # for question, answer in proactive_data.items():
+            for question in sorted_questions:
+                answer = proactive_data[question]
                 if answer:
                     mapping_text = ""
                     for q_num, each_ques in all_question_mapping.items():

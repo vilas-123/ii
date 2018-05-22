@@ -85,7 +85,7 @@ What is the company url
 What is company's net address
 Give the net link of the company
 give me short introduction about the company
-please describe it 
+please describe it
 please give me short overview of the company
 how it is different from other companies
 what is the profile of the company
@@ -129,3 +129,5 @@ when was company started
 start date of company
 in which year company established
 in which year company started
+how many employees are working there
+give me total number of employees working in this company

@@ -136,6 +136,7 @@ class HorizontalQueries():
         return mongo_query_filters
 
     def getMongoQuery(self,query):
+        original_query = query
         query = query.lower()
         resp = ""
         mongo_query_filters = {}
@@ -247,7 +248,7 @@ class HorizontalQueries():
             has_ict = True if ict_rx else False
 
             # Check for revenue
-            revenue_rx = regex.search(r'(\brevenue\b)', query)
+            revenue_rx = regex.search(r'\b(revenue|turnover)\b', query)
             if revenue_rx:
                 geo_spans.append(('company_revenue', revenue_rx.span()))
             has_revenue = True if revenue_rx else False
@@ -295,7 +296,7 @@ class HorizontalQueries():
         flags_dict["region"] = True if region_rx else False
 
         flags_dict["ict"] = bool(regex.search(r'(\bict (?:spen[t,d])?\b)', query))
-        flags_dict["revenue"] = bool(regex.search(r'(\brevenue\b)', query))
+        flags_dict["revenue"] = bool(regex.search(r'\b(revenue|turnover)\b', query))
         return flags_dict
 
 if __name__ == '__main__':

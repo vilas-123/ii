@@ -277,7 +277,7 @@ class TataChatProcessor(object):
             if not response["response_text"] and not sharepoint_query and not product_query and redis_data['company_dict'] and not self.common_scripts.allStopwordQuery(user_query):
                 if company_name or channel == "sharepointbot":
                     if self.checkReport(str(user_query)):
-                        response["response_text"] = self.handleReport(json_data, redis_data)
+                        response = self.handleReport(json_data, redis_data, response)
                     # else:
                     #     # if special_person or not redis_data["classification"]:
                     #     if person_name and company_name and self.common_scripts.checkPersonTypeQuery(user_query, person_name):
@@ -285,7 +285,7 @@ class TataChatProcessor(object):
                     #             response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
                     #             person_name = redis_data["person_name"]
                     #         else:
-                    #             response["response_text"] = self.common_scripts.feature_obj.callProfileFinderActive(redis_data, user_query, session_id, channel)
+                    #             response["response_text"], redis_data["wait_flag"] = self.common_scripts.feature_obj.callProfileFinderActive(redis_data, user_query, session_id, channel)
                     #             response["tab_name"] = "person_profile"
                     #     elif redis_data["classification"]:
                     else:
@@ -305,7 +305,7 @@ class TataChatProcessor(object):
             if person_name: redis_data["person_name"] = person_name
             if company_name: redis_data["company_name"] = company_name
             if user_query: redis_data["query_context"] = user_query
-            if query_id : redis_data["query_context_id"] = query_id
+            if query_id: redis_data["query_context_id"] = query_id
             self.logoToUI(deepcopy(redis_data), session_id)
             response["response_text"] = self.patternCleaner(response)
             response["query"] = redis_data["query_details"].get("query","")
@@ -324,19 +324,23 @@ class TataChatProcessor(object):
             response["user_id"] = redis_data["query_details"].get("user_id",0)
             response["redirection_resp_flag"] = json_data.get("redirection_resp_flag",False)
             response["selection_type"] = json_data.get("selection_type","")
-            if not "tab_name" in response: response["tab_name"] = redis_data["classifier_label"]
+            if "tab_name" not in response: response["tab_name"] = redis_data["classifier_label"]
+            if "wait_flag" in redis_data:
+                response["wait_flag"] = redis_data["wait_flag"]
+                del redis_data["wait_flag"]
 
             if redis_data["show_not_this_company"] and channel != "sharepointbot":
                 not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/>'''
-                not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b>: " + not_this_company_button + "<br>"
+                not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b> " + not_this_company_button
                 response["not_this_comp_btn_resp"] = not_this_comp_btn_resp
-                if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and not response["response_text"].startswith("DONT_SEND_TO_DECIDER"):
-                    response["response_text"] = not_this_comp_btn_resp + response["response_text"]
+                # if response["response_text"] and not response["response_text"].startswith("DONT_SEND_RESPONSE") and not response["response_text"].startswith("DONT_SEND_TO_DECIDER"):
+                #     response["response_text"] = not_this_comp_btn_resp + response["response_text"]
 
             redis_data["query_details"] = response
 
             # print "Response ==>", response["response_text"]
             if response["response_text"] in [self.no_response,"DONT_SEND_TO_DECIDER"]:
+                response["wait_flag"] = True
                 redis_data = self.getRecentRedisData(session_id, redis_data)
             self.redis_obj.setex(session_id, self.ttl, json.dumps(redis_data))
             # self.writeChatLog(json_data["query"], response["response_text"], redis_data, json_data["timestamp"], "localhost")
@@ -464,7 +468,7 @@ class TataChatProcessor(object):
             redis_data = self.proactive_obj.proactiveFeatures(classifier_label, company_id, comp_data, catched_keywords, session_id, redis_data,addition_needs)
             redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
         else:
-            response_text = self.common_scripts.feature_obj.callProfileFinderActive(redis_data, user_query, session_id, data_to_send["channel"])
+            response_text, redis_data["wait_flag"] = self.common_scripts.feature_obj.callProfileFinderActive(redis_data, user_query, session_id, data_to_send["channel"])
         return response_text, redis_data
 
     def callWorker(self, classifier_label, data_to_send, user_query, redis_data):
@@ -557,7 +561,7 @@ class TataChatProcessor(object):
         person_info = True if (person_name and ((person_name in query) or list(set(query_split).intersection(person_name_split)) or list(set(query_split).intersection(all_keys)))) else True if (list(set(query_split).intersection(specific_keys))) else False
         return person_info
 
-    def handleReport(self, json_data, redis_data):
+    def handleReport(self, json_data, redis_data, response):
         channel = json_data["channel"]
         if redis_data["query_context"]:
             query = redis_data["query_context"]
@@ -595,6 +599,7 @@ class TataChatProcessor(object):
             print "Calling all workers to generate PPT"
             self.callAllWorkers(data_to_send)
             response_text = random.choice(["I am generating your report, are there any queries on details pertaining to finance, key people, overview or the strategy of the company", "I am generating your report. Let me know if there are queries regarding details of finance, key people, overview or the strategy of the company."])
+            response["wait_flag"] = True
         else:
             person_ppt_name = self.tcsppt_obj.personPptExistenceVerifier(person_name, company_id)
             if person_ppt_name:
@@ -633,7 +638,9 @@ class TataChatProcessor(object):
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
                 person_ppt_resp = random.choice(["Data extraction has been started for {}","Please wait while I extract data for {}","Sit back and relax while I extract data of {}"])
                 response_text = person_ppt_resp.format("<b>" + str(person_name) + "</b>.")
-        return response_text
+                response["wait_flag"] = True
+        response["response_text"] = response_text
+        return response
 
     def askClasifierLabel(self, label_options):
         buttons = ""
@@ -818,7 +825,7 @@ class TataChatProcessor(object):
     def checkHorizontalQuery(self,query):
         flag = False
         re_patterns = [
-                "(companies|accounts?).+?(?:having|whom|with|which|who).+",
+                "(companies|accounts?).+?(?:having|whom|with|which|who|whose).+",
                 "(companies|accounts?) ?(?:operating|working)? ?(?:in|from)"
             ]
         existance_dict = self.horizontal_obj.getExistanceFlags(query)

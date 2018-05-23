@@ -1,4 +1,4 @@
-/*added for graph functionality*/
+    /*added for graph functionality*/
 
 
 /*
@@ -1163,7 +1163,7 @@ function createTwitterchart(title, data, divId){
   var act_width = $( '#'+divId).actual( 'outerWidth' );
   $('#'+divId).html("");
   $('#'+divId).append('<h4>'+title+'</h4>');
-  createSvg(divId, '300px', act_width);
+  createSvg(divId, '300px', act_width, divId);
   //console.log("graaaaa", make_data);
   nv.addGraph(function() {
         var chart = nv.models.pieChart()
@@ -1228,7 +1228,7 @@ function createTwitterchart(title, data, divId){
   $('#intent_chart').html("");
   $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
 
-  createSvg('intent_chart', '450px', act_width);
+  createSvg('intent_chart', '450px', act_width, 'intent_chart');
   nv.addGraph(function() {
       chart = nv.models.lineChart((act_width - margin.right - margin.left))
           .options({
@@ -1347,7 +1347,7 @@ function createTwitterchart(title, data, divId){
   var act_width = $( '#'+divId).actual( 'outerWidth' );
   $('#'+divId).html("");
   $('#'+divId).append('<h4>'+title+'</h4>');
-  createSvg(divId, '350px', act_width);
+  createSvg(divId, '350px', act_width, divId);
   //console.log("graaaaa", make_data);
   nv.addGraph(function() {
         var chart = nv.models.pieChart()

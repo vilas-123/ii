@@ -1357,7 +1357,7 @@ $(window).on('click', function(){
     flashMsgDisplayed = false;
     timeCounter = getCurrentTimeInMilliseconds();
 
-    console.log("timeCounter: ", timeCounter);
+    // console.log("timeCounter: ", timeCounter);
 
     if (checkObject(received_obj)) {
       if (received_obj.notification_data) {

@@ -955,7 +955,7 @@ function setSwot(outer_keys, inner_keys, data){
 
 function setHeatmapResponse(outer_keys, inner_keys, data){
     if (checkObject(data)) { 
-        console.log("heatmap_data", data);
+        // console.log("heatmap_data", data);
     var temp_data = {data:data};     
 
           // heatMap_companyInfo(data);
@@ -1181,7 +1181,7 @@ function createTwitterchart(title, data, divId){
   var act_width = $( '#'+divId).actual( 'outerWidth' );
   $('#'+divId).html("");
   $('#'+divId).append('<h4>'+title+'</h4>');
-  createSvg(divId, '300px', act_width);
+  createSvg(divId, '300px', act_width,divId);
   //console.log("graaaaa", make_data);
   nv.addGraph(function() {
         var chart = nv.models.pieChart()
@@ -1254,7 +1254,7 @@ function convertDataForIntentChart(data){
   $('#intent_chart').html("");
   $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
 
-  createSvg('intent_chart', '600px', act_width);
+  createSvg('intent_chart', '600px', act_width, 'intent_chart');
   nv.addGraph(function() {
       chart = nv.models.lineChart((act_width - margin.right - margin.left))
           .options({
@@ -1371,7 +1371,7 @@ function convertDataForIntentChart(data){
   var act_width = $( '#'+divId).actual( 'outerWidth' );
   $('#'+divId).html("");
   $('#'+divId).append('<h4>'+title+'</h4>');
-  createSvg(divId, '350px', act_width);
+  createSvg(divId, '350px', act_width, divId);
   //console.log("graaaaa", make_data);
   nv.addGraph(function() {
         var chart = nv.models.pieChart()

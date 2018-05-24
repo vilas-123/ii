@@ -20,6 +20,7 @@ class DBQuery(object):
         self.mongo_db = self.mongo_client[self.MONGO_DB]
         self.collection = "tata_people_profile"
         self.collection_blank = "tata_people_profile_blank"
+        self.twitter_collection = 'twitter_data'
 
     def insertBlankProfile(self, data):
         try:
@@ -62,6 +63,64 @@ class DBQuery(object):
         except Exception:
             print traceback.format_exc()
 
+    def getTwitterData(self, person_name, company_id):
+        try:
+            data = {
+                    'company_id': company_id,
+                    'person_name': person_name,
+                    'last_tweet_time': '',
+                    'most_retweeted': {},
+                    'hashtags_most_used': {},
+                    'top_ten_tweets': []
+            }
+            col = self.mongo_db[self.twitter_collection]
+            res = col.find(
+                    {'company_id': company_id, 'person_name': person_name},
+                    {'tweet_data': 0})
+            count = res.count()
+
+            if count > 1:
+                print "*"*30
+                print "duplicate data in {}-->{}".format(self.mongo_db.name, col.name)
+                print "*"*30
+
+            if count == 0:
+                print 'No data found in {}-->{}'.format(self.mongo_db.name, col.name)
+            else:
+                print 'Data found in {}-->{}'.format(self.mongo_db.name, col.name)
+                data = res[0]
+        except Exception:
+            print 'ERROR in getTwitterData'
+            print traceback.format_exc()
+
+        return data
+
+    def insertTwitterData(self, data):
+        try:
+            col = self.mongo_db[self.twitter_collection]
+            if '_id' in data:
+                print 'Updating doc with _id: {}'.format(str(data['_id']))
+                tweet_data = data.pop('tweet_data')
+                col.update(
+                        {'_id': data['_id']},
+                        {'$set': {
+                            'last_tweet_time': data['last_tweet_time'],
+                            'most_retweeted': data['most_retweeted'],
+                            'hashtags_most_used': data['hashtags_most_used'],
+                            'top_ten_tweets': data['top_ten_tweets']
+                        }}
+                    )
+                col.update(
+                        {'_id': data['_id']},
+                        {'$push': {'tweet_data': {'$each': tweet_data}}}
+                    )
+            else:
+                print 'Inserting data to {}-->{}'.format(self.mongo_db.name, col.name)
+                col.insert(data)
+        except Exception:
+            print 'ERROR in insertTwitterData'
+            print traceback.format_exc()
+
     def checkDuplicate(self, data):
         cur_id = data["_id"]["$oid"]
         flag_duplicate_doc = self.mongo_db[self.collection].find({"_id" : ObjectId(cur_id)}).count()
@@ -70,7 +129,6 @@ class DBQuery(object):
         return False
 
     def getProfile(self, profile, cursor, count):
-
         print "search by name count :",count
         if count > 1:
             print "*"*30

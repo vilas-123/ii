@@ -1343,11 +1343,10 @@ function createHtmlForFinancial(title, data, div_id, type, div_class)
 
 }
 
-function createSvg(divId, height, width){
-  var svg_html = '<svg id="'+divId+'_svg" style="height:'+height+'; width:'+width+'" ></svg>';
+function createSvg(divId, height, width, segmentTitle){
+  var svg_html = '<svg id="'+segmentTitle+'_svg" style="height:'+height+'; width:'+width+'px" ></svg>';
   $("#"+divId).append(svg_html);
 }
-
 
 
 function createICTchart(type, data, title)
@@ -1357,27 +1356,35 @@ function createICTchart(type, data, title)
     $('.popOverlay').show();
     var browserData = [];
     var dataLen = data.length;
-    var total = "0.0 US$M";
+    var total = "0 US$M";
     var main_title = '';
     var sub_total = 0;
     var act_width = $( '#'+type).actual( 'outerWidth' ) - 40;
     var gtitle = ''
     if (title) {
-        gtitle = "Expenditure By Segment";
+        gtitle = 'Expenditure By \''+title+'\'';
         main_title = title;
     } else if(type == 'byFunction'){
         gtitle = "Expenditure By Function";
     } else {
         gtitle = "Expenditure By Channel";
     }
-    $('#'+type).html("");
+    // $('#'+type).html("");
+    // $('#'+type).find('h4').remove();
     $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '280px', act_width+"px");
+    if(type == 'bySegment'){
+      var segment_title = title.replace(' ', '_');
+      console.log(segment_title)
+      createSvg(type, '280px', act_width+"px", segment_title);
+    }else{
+      createSvg(type, '280px', act_width+"px" , type);
+    }
+    
     for (i = 0; i < dataLen; i += 1) {
       if (data[i].y) {
-          sub_total = sub_total + data[i].y;
+          sub_total = sub_total + parseFloat(data[i].y);
       } else if(data[i].value){
-          sub_total = sub_total + data[i].value;
+          sub_total = sub_total + parseFloat(data[i].value);
       }
 
     if(data[i].name && data[i].name == "Total ICT Expenditure"){
@@ -1399,7 +1406,8 @@ function createICTchart(type, data, title)
 
   }
   if (type == "bySegment") {
-      total = sub_total;
+      total = sub_total.toFixed(2) + " US$M";
+      type = segment_title;
   }
 
 // Create the chart
@@ -1436,9 +1444,6 @@ nv.addGraph(function() {
      d3.select("#"+type+"_svg"+' .nv-pie-title').append('tspan').text(total).attr("dy",15).attr("x",0).attr("font-size","9px").attr("fill","#333")  ;});
   return chart;
 });
-
-
-
 }
 
 
@@ -1467,7 +1472,7 @@ function createHeatmap_ICTchart(type, data, title)
     }
     $('#'+type).html("");
     $('#'+type).append('<h4>'+gtitle+'</h4>');
-    createSvg(type, '240px', act_width+'px');
+    createSvg(type, '240px', act_width, type);
     for (i = 0; i < dataLen; i += 1) {
       if (data[i].y) {
           sub_total = sub_total + data[i].y;
@@ -1966,7 +1971,7 @@ $('.popOverlay').show();
     var act_width = $( '#'+type+'_'+cnt).actual( 'outerWidth' );
     var margin = {left: 30, bottom: 50, top:50};
     var width = act_width - margin.left;
-    createSvg(type+'_'+cnt, '350px', width);
+    createSvg(type+'_'+cnt, '350px', width, type+'_'+cnt);
     nv.addGraph(function() {
          var chart = nv.models.discreteBarChart()
              .x(function(d) { return d.label })

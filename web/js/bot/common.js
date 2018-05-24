@@ -1,4 +1,4 @@
-/*added for graph functionality*/
+    /*added for graph functionality*/
 
 
 /*
@@ -1082,88 +1082,12 @@ function createTwitterchart(title, data, divId){
     i++;
   }
 
-  // Create the chart
-  // Highcharts.chart({
-  //
-  //
-  //   chart: {
-  //       renderTo:divId,
-  //       type: 'pie',
-  //       height:300,
-  //       spacing: [0,0,0,0],
-  //
-  //
-  //   },
-  //
-  //   legend:{
-  //       enabled:false,
-  //
-  //   },
-  //
-  //   title: {
-  //       text:title,
-  //
-  //
-  //   },
-  //
-  //   yAxis: {
-  //       title: {
-  //           text: ''
-  //       }
-  //   },
-  //   plotOptions: {
-  //       pie: {
-  //           allowPointSelect: true,
-  //           shadow: false,
-  //
-  //       },
-  //        point: {
-  //                   events: {
-  //                       mouseOver: function(event) {
-  //                           this.slice(true);
-  //                       },
-  //                       mouseOut: function(event) {
-  //                           this.slice(false);
-  //                       }
-  //                   }
-  //        }
-  //   },
-  //   tooltip: {
-  //   formatter: function() {
-  //       return '</b><b>' + this.y + '%</b>';
-  //
-  //   }
-  // },
-  //    credits: {
-  //       enabled: false
-  //   },
-  //   series: [{
-  //
-  //       name: '',
-  //       data: browserData,
-  //
-  //       dataLabels: {
-  //           enabled: true,
-  //           style: {
-  //               width: '80px'
-  //           },
-  //       },
-  //       showInLegend: true
-  //
-  //
-  //
-  //
-  //
-  //   }]
-  // });
-
-
 
 
   var act_width = $( '#'+divId).actual( 'outerWidth' );
   $('#'+divId).html("");
   $('#'+divId).append('<h4>'+title+'</h4>');
-  createSvg(divId, '300px', act_width);
+  createSvg(divId, '300px', act_width, divId);
   //console.log("graaaaa", make_data);
   nv.addGraph(function() {
         var chart = nv.models.pieChart()
@@ -1228,7 +1152,7 @@ function createTwitterchart(title, data, divId){
   $('#intent_chart').html("");
   $('#intent_chart').append('<h4 style="text-align: center;">Weekly Intent Chart</h4>');
 
-  createSvg('intent_chart', '450px', act_width);
+  createSvg('intent_chart', '450px', act_width, 'intent_chart');
   nv.addGraph(function() {
       chart = nv.models.lineChart((act_width - margin.right - margin.left))
           .options({
@@ -1303,51 +1227,13 @@ function createTwitterchart(title, data, divId){
     }
     $('.right_sec').show();
     $('#finance_chart').show();
-  //   console.log("graaaaa", make_data);
-  //   $('#finance_chart').show();
-  //   Highcharts.chart(divId, {
-  //     chart: {
-  //         plotBackgroundColor: null,
-  //         plotBorderWidth: null,
-  //         plotShadow: false,
-  //         type: 'pie',
-  //         height: 350
-  //     },
-  //     title: {
-  //         text: title
-  //     },
-  //     tooltip: {
-  //         pointFormat: '<b>{point.percentage:.1f}%</b>'
-  //     },
-  //     plotOptions: {
-  //         pie: {
-  //             allowPointSelect: true,
-  //             cursor: 'pointer',
-  //             dataLabels: {
-  //                 enabled: true,
-  //                 format: '<b>{point.name}</b>: {point.percentage:.1f} %',
-  //                 style: {
-  //                     color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-  //                 }
-  //             }
-  //         }
-  //     },
-  //     credits: {
-  //         enabled: false
-  //     },
-  //     series: [{
-
-  //         colorByPoint: true,
-  //         data:make_data
-  //     }]
-  // });
 
 
 
   var act_width = $( '#'+divId).actual( 'outerWidth' );
   $('#'+divId).html("");
   $('#'+divId).append('<h4>'+title+'</h4>');
-  createSvg(divId, '350px', act_width);
+  createSvg(divId, '350px', act_width, divId);
   //console.log("graaaaa", make_data);
   nv.addGraph(function() {
         var chart = nv.models.pieChart()

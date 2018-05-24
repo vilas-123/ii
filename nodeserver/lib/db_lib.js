@@ -1324,7 +1324,7 @@ console.log(sql);
         getResult(sql, params,1, cb);
       },
       getUserForNotification : function(param, cb) {
-        var sql = 'SELECT userDb.firstName as name, userDb.id as id, userDb.emailId as emailid, userDb.type as type FROM newsLetter_userDb , userDb WHERE newsLetter_userDb.userId = userDb.emailId AND newsLetter_userDb.newsletterId = ?';
+        var sql = 'SELECT newsLetter_userDb.userId as emailid from newsLetter_userDb  WHERE newsLetter_userDb.newsletterId = ?';
 
         var params = [
             param.id

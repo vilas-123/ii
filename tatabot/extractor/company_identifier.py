@@ -190,10 +190,20 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 
         #to remove common company terms like pvt, limited ==> False is for not removing country names
         final_matched_dict = {k: filter(None,map(lambda x:self.cleaner_obj.synonymsMatch(x,True, False),v)) for k,v in final_matched_dict.items()}
+        final_matched_dict = {k: filter(None,map(lambda x:self.cleanEndPrep(x),v)) for k,v in final_matched_dict.items()}
         for each in final_matched_dict.keys():
             if not final_matched_dict[each]:
                 del final_matched_dict[each]
         return final_matched_dict
+
+    def cleanEndPrep(self,name):
+        prepositions = ["with", "at", "from", "into", "until", "among", "upon", "of", "to", "in", "for", "on", "by", "about", "through", "since", "without", "under", "within", "along", "across", "but", "up", "out", "around", "down", "off", "above", "near", "and", "the"]
+        while re.search(r'\b(' + '|'.join(prepositions) + r')$',name) or re.search(r'&$',name):
+            name = re.sub(r'\b(' + '|'.join(prepositions) + r')$',' ',name)
+            name = re.sub(r'&$',' ', name)
+            name = re.sub(r'\s+',' ',name).strip()
+            self.cleanEndPrep(name)
+        return name
 
     def handleAnd(self, compname, query):
         match = re.findall(r'\b\w{1,2}\sand\s\w{1,2}\b',compname)

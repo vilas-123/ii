@@ -1553,7 +1553,7 @@ $(document).ready(function () {
 
     // $("#pdf_show").attr("src", "").html("");
     // $("#pdf_show").hide();
-     console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data)
+     // console.log("-**-*-*-*-*-*-*-*-*-*-*-*-**-*-*-*", data);
     receiveMessage(data)
 
 

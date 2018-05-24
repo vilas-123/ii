@@ -527,7 +527,7 @@ $(document).on('submit','#newsletter_form', function(e){
   var frqncy_date = $("#frequency_date").val();
   var company_list = $("#autoComplete_Company").tagsinput('items');
   var user_list = $("#autoComplete_user").tagsinput('items');
-  console.log($("#autoComplete_user").tagsinput('items'));
+  // console.log($("#autoComplete_user").tagsinput('items'));
   // console.log(timeZoneID);
   if (title && time && company_list && user_list && timeZone && frequency  && checkObject(company_list) && checkObject(user_list)) {
     // console.log("0000000000000000");
@@ -546,7 +546,7 @@ $(document).on('submit','#newsletter_form', function(e){
       } else {
         socket.emit("set_newsletter", send_data);
       }
-      console.log('send_data:', send_data);
+      // console.log('send_data:', send_data);
       resetForm_newsletter_form();
       $('#myModal').modal("hide");
   }

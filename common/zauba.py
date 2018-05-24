@@ -62,6 +62,7 @@ class companySearchResultsZauba():
                         comp_name = each_row.findAll("h5")
                         if comp_name and len(comp_name)>1:
                             company = comp_name[1].text.strip().replace('"','').replace("'",'').lower()
+                            company = self.cln_obj.synonymsMatch(company)
                             link = each_row.find("a")["href"]
                             company_dict["company_name"] = company
                             company_dict["site_link"] = link

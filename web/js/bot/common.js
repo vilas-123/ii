@@ -1082,82 +1082,6 @@ function createTwitterchart(title, data, divId){
     i++;
   }
 
-  // Create the chart
-  // Highcharts.chart({
-  //
-  //
-  //   chart: {
-  //       renderTo:divId,
-  //       type: 'pie',
-  //       height:300,
-  //       spacing: [0,0,0,0],
-  //
-  //
-  //   },
-  //
-  //   legend:{
-  //       enabled:false,
-  //
-  //   },
-  //
-  //   title: {
-  //       text:title,
-  //
-  //
-  //   },
-  //
-  //   yAxis: {
-  //       title: {
-  //           text: ''
-  //       }
-  //   },
-  //   plotOptions: {
-  //       pie: {
-  //           allowPointSelect: true,
-  //           shadow: false,
-  //
-  //       },
-  //        point: {
-  //                   events: {
-  //                       mouseOver: function(event) {
-  //                           this.slice(true);
-  //                       },
-  //                       mouseOut: function(event) {
-  //                           this.slice(false);
-  //                       }
-  //                   }
-  //        }
-  //   },
-  //   tooltip: {
-  //   formatter: function() {
-  //       return '</b><b>' + this.y + '%</b>';
-  //
-  //   }
-  // },
-  //    credits: {
-  //       enabled: false
-  //   },
-  //   series: [{
-  //
-  //       name: '',
-  //       data: browserData,
-  //
-  //       dataLabels: {
-  //           enabled: true,
-  //           style: {
-  //               width: '80px'
-  //           },
-  //       },
-  //       showInLegend: true
-  //
-  //
-  //
-  //
-  //
-  //   }]
-  // });
-
-
 
 
   var act_width = $( '#'+divId).actual( 'outerWidth' );
@@ -1303,44 +1227,6 @@ function createTwitterchart(title, data, divId){
     }
     $('.right_sec').show();
     $('#finance_chart').show();
-  //   console.log("graaaaa", make_data);
-  //   $('#finance_chart').show();
-  //   Highcharts.chart(divId, {
-  //     chart: {
-  //         plotBackgroundColor: null,
-  //         plotBorderWidth: null,
-  //         plotShadow: false,
-  //         type: 'pie',
-  //         height: 350
-  //     },
-  //     title: {
-  //         text: title
-  //     },
-  //     tooltip: {
-  //         pointFormat: '<b>{point.percentage:.1f}%</b>'
-  //     },
-  //     plotOptions: {
-  //         pie: {
-  //             allowPointSelect: true,
-  //             cursor: 'pointer',
-  //             dataLabels: {
-  //                 enabled: true,
-  //                 format: '<b>{point.name}</b>: {point.percentage:.1f} %',
-  //                 style: {
-  //                     color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-  //                 }
-  //             }
-  //         }
-  //     },
-  //     credits: {
-  //         enabled: false
-  //     },
-  //     series: [{
-
-  //         colorByPoint: true,
-  //         data:make_data
-  //     }]
-  // });
 
 
 

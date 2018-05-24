@@ -11,8 +11,7 @@ $(document).ready(function(){
                         {"heading": "6 What is Lorem Ipsum?" , "description":"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy te the 1500s, when an unknown", "time": "06:57"}
                   ];
 
-      //newsNotification(newsdata);
-
+      // newsNotification(newsdata);
 
       //Opening closing news container scritp
       var count_i = 0;
@@ -49,6 +48,7 @@ $(document).ready(function(){
              $(this).find("*").removeClass("blue_color");
              $(this).css("cursor", "default");
              var old_cnt = parseInt($('#notification_no').html());
+             var timestmp = new Date().getHours();
              if (old_cnt && old_cnt > 0) {
                  $('#notification_no').html(old_cnt - 1);
              }
@@ -62,7 +62,7 @@ $(document).ready(function(){
                 var param = {"nid": nid};
                 socket.emit("web_notification_readreceipt",param);
                 var timezone = getTimeZone();
-                //socket.emit('initial_msg_send', {token: "" , timestamp : 123456 , initial_flag : 0, timezone:timezone, company_id : cid, tab_name : tab});
+                socket.emit('initial_msg_send', {token: "" , timestamp : timestmp , initial_flag : 0, timezone:timezone, company_id : cid, tab_name : 'overview', notification_call: true});
              }
            });
 

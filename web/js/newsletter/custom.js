@@ -15,7 +15,7 @@ var timezone_option = '';
       //prefetch: '../companieslist.json',
       remote:{
          wildcard: '%QUERY',
-        url: 'http://35.230.19.148:7054/autocompletecompany?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        url: '/autocompletecompany?query=%QUERY',  //'%QUERY' Will be the user input value instead of
         filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
           return resp;
         }
@@ -39,23 +39,25 @@ var timezone_option = '';
   userData.initialize();
   $('#autoComplete_user').tagsinput({
 
-    itemValue: 'emailid',
-  itemText: 'emailid',
+    // itemValue: 'emailid',
+  // itemText: 'emailid',
   typeaheadjs: {
     name: 'citynames',
     displayKey: 'emailid',
+    valueKey: 'emailid',
     highlight: true,
     minlength: 3,
     source: userData.ttAdapter()
   },
-    freeInput: false
+    freeInput: true
   });
+
   $('#autoComplete_Company').tagsinput({
     itemValue: 'id',
     itemText: 'company_name',
     typeaheadjs: {
       name: 'citynames',
-      displayKey: 'company_name',
+      displayKey: 'company_name',      
       highlight: true,
       minlength: 3,
       source: companyData.ttAdapter()
@@ -348,11 +350,9 @@ if (host && port) {
   // TODO: add error msg here
 }
 try {
-    // serverUrl = "http://35.230.19.148:8054";
-    //socket = io.connect(host+":"+port,{transports:['websocket']});
+
     socket = io.connect(host,{transports:['websocket']});
-    // serverUrl = "http://192.168.1.122:8054";
-    // socket = io.connect(serverUrl,{transports:['websocket']});
+
 } catch (e) {
   // TODO: handle error;
 }
@@ -517,7 +517,7 @@ $(document).on("click","#news_cancel", function(){
 
 $(document).on('submit','#newsletter_form', function(e){
   e.preventDefault();
-  // console.log("submitted");
+  console.log("submitted");
   var id =  $('.newsletter-submit').attr("data-id");
   var title = $("#title").val();
   var time = $("#time").val();
@@ -527,9 +527,9 @@ $(document).on('submit','#newsletter_form', function(e){
   var frqncy_date = $("#frequency_date").val();
   var company_list = $("#autoComplete_Company").tagsinput('items');
   var user_list = $("#autoComplete_user").tagsinput('items');
-  // console.log(company_list);
+  // console.log($("#autoComplete_user").tagsinput('items'));
   // console.log(timeZoneID);
-  if (title && time && company_list && user_list && timeZone && frequency  && company_list && user_list && checkObject(company_list) && checkObject(user_list)) {
+  if (title && time && company_list && user_list && timeZone && frequency  && checkObject(company_list) && checkObject(user_list)) {
     // console.log("0000000000000000");
 
     if(frequency == 'weekly'){

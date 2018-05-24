@@ -28,7 +28,7 @@ var socket = io.connect(serverUrl,{transports:['websocket']});
 
 // console.log("-----------------------",serverUrl);
 // serverUrl = "https://asmiuat.com";
-var socket = io.connect(serverUrl,{transports:['websocket']});
+// var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: true, nlpbot: 0, bot: 0};
 var myId = '';

@@ -15,7 +15,7 @@ from common.get_proxy import GetProxyClass
 from people.mongodb_query import DBQuery
 from people.WordCloudTata import GenerateWordCloud
 
-logging.basicConfig(format='%(levelname)s : %(lineno)s : %(message)s', level=logging.CRITICAL)
+logging.basicConfig(format='%(levelname)s : %(pathname)s : %(lineno)s : %(message)s', level=logging.CRITICAL)
 
 
 class Twitter(object):
@@ -39,40 +39,46 @@ class Twitter(object):
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
 
     def tweet_xtract(self, api, screen_name):
-        logging.info('Extracting tweets for {}'.format(screen_name))
-        user = api.get_user(screen_name)
-        tweets = user.timeline(count=200, page=1)
         try:
-            _tweets = user.timeline(count=200, page=2)
-            tweets.extend(_tweets)
+            logging.info('Extracting tweets for {}'.format(screen_name))
+            user = api.get_user(screen_name)
+            tweets = user.timeline(count=200, page=1)
+            try:
+                _tweets = user.timeline(count=200, page=2)
+                tweets.extend(_tweets)
+            except Exception:
+                print traceback.format_exc()
+
+            _tweets = []
+            retwtd_users = []
+
+            for twt in tweets:
+                twt = twt._json
+                tmp = {}
+
+                tmp['text'] = twt['text']
+                tmp['created_at'] = twt['created_at']
+
+                tmp['hashtags'] = []
+                for hashtag in twt['entities']['hashtags']:
+                    tmp['hashtags'].append(hashtag['text'])
+
+                tmp['urls'] = []
+                for url in twt['entities']['urls']:
+                    if 'twitter.com' not in url['expanded_url']:
+                        tmp['urls'].append(url['expanded_url'])
+
+                _tweets.append(tmp)
+
+                if tmp['text'].startswith('RT'):
+                    retwtd_users.append('@'+twt['retweeted_status']['user']['screen_name'])
+                else:
+                    retwtd_users.append('<NOT A RETWEET>')
         except Exception:
-            print traceback.format_exc()
-
-        _tweets = []
-        retwtd_users = []
-
-        for twt in tweets:
-            twt = twt._json
-            tmp = {}
-
-            tmp['text'] = twt['text']
-            tmp['created_at'] = twt['created_at']
-
-            tmp['hashtags'] = []
-            for hashtag in twt['entities']['hashtags']:
-                tmp['hashtags'].append(hashtag['text'])
-
-            tmp['urls'] = []
-            for url in twt['entities']['urls']:
-                if 'twitter.com' not in url['expanded_url']:
-                    tmp['urls'].append(url['expanded_url'])
-
-            _tweets.append(tmp)
-
-            if tmp['text'].startswith('RT'):
-                retwtd_users.append('@'+twt['retweeted_status']['user']['screen_name'])
-            else:
-                retwtd_users.append('<NOT A RETWEET>')
+            logging.info('User << {} >> not found'.format(screen_name))
+            user = None
+            _tweets = []
+            retwtd_users = []
 
         return user, _tweets, retwtd_users
 
@@ -84,7 +90,7 @@ class Twitter(object):
         end = data_len
         while end - start > 1:
             mid = (start + end) // 2
-            print 'start: {}, mid: {}, end: {}'.format(start, mid, end)
+            # print 'start: {}, mid: {}, end: {}'.format(start, mid, end)
             curr_date = parse(data[mid]['created_at'])
 
             if curr_date > last_time:
@@ -118,70 +124,77 @@ class Twitter(object):
                 auth.set_access_token(self.access_token, self.access_token_secret)
                 api = tweepy.API(auth, proxy=self.proxy_url)
 
+                user_info = {}
                 user, tweets, retwtd_users = self.tweet_xtract(api, screen_name)
 
-                ind = self.get_twt_index(tweets, last_tweet_time)
-                if parse(tweets[ind]['created_at']) > last_tweet_time:
-                    tweets = tweets[:ind+1]
-                    retwtd_users = retwtd_users[:ind+1]
-                elif tweets[:ind]:
-                    tweets = tweets[:ind]
-                    retwtd_users = retwtd_users[:ind]
-                else:
-                    tweets = []
-                    retwtd_users = []
+                if user:
+                    ind = self.get_twt_index(tweets, last_tweet_time)
+                    if parse(tweets[ind]['created_at']) > last_tweet_time:
+                        tweets = tweets[:ind+1]
+                        retwtd_users = retwtd_users[:ind+1]
+                    elif tweets[:ind]:
+                        tweets = tweets[:ind]
+                        retwtd_users = retwtd_users[:ind]
+                    else:
+                        tweets = []
+                        retwtd_users = []
 
-                retwtd_users = Counter(retwtd_users)
-                if '<NOT A RETWEET>' in retwtd_users:
-                    retwtd_users.pop('<NOT A RETWEET>')
-                for i in retwtd_users:
-                    twt_data['most_retweeted'][i] = retwtd_users[i] + twt_data['most_retweeted'].get(i, 0)
-                retwtd_users = twt_data['most_retweeted'].items()
-                retwtd_users.sort(key=lambda x: x[1], reverse=True)
-                retwtd_users = dict(retwtd_users[:10])
+                    retwtd_users = Counter(retwtd_users)
+                    if '<NOT A RETWEET>' in retwtd_users:
+                        retwtd_users.pop('<NOT A RETWEET>')
+                    for i in retwtd_users:
+                        twt_data['most_retweeted'][i] = retwtd_users[i] + twt_data['most_retweeted'].get(i, 0)
+                    retwtd_users = twt_data['most_retweeted'].items()
+                    retwtd_users.sort(key=lambda x: x[1], reverse=True)
+                    retwtd_users = dict(retwtd_users[:10])
 
-                hashtags = [item['hashtags'] for item in tweets]
-                hashtags = ['#'+tag for hash_list in hashtags for tag in hash_list if hash_list]
-                hashtags = Counter(hashtags)
-                for i in hashtags:
-                    twt_data['hashtags_most_used'][i] = hashtags[i] + twt_data['hashtags_most_used'].get(i, 0)
-                hashtags = twt_data['hashtags_most_used'].items()
-                hashtags.sort(key=lambda x: x[1], reverse=True)
-                hashtags = dict(hashtags[:10])
+                    hashtags = [item['hashtags'] for item in tweets]
+                    hashtags = ['#'+tag for hash_list in hashtags for tag in hash_list if hash_list]
+                    hashtags = Counter(hashtags)
+                    for i in hashtags:
+                        twt_data['hashtags_most_used'][i] = hashtags[i] + twt_data['hashtags_most_used'].get(i, 0)
+                    hashtags = twt_data['hashtags_most_used'].items()
+                    hashtags.sort(key=lambda x: x[1], reverse=True)
+                    hashtags = dict(hashtags[:10])
 
-                _10tweets = [{'tweet': i['text'], 'time': i['created_at']} for i in tweets if not i['text'].startswith('RT')]
-                top10_tweets = twt_data['top_ten_tweets']
-                top10_tweets.extend(_10tweets)
-                top10_tweets.sort(key=lambda x: parse(x['time']), reverse=True)
-                top10_tweets = top10_tweets[:10]
+                    _10tweets = [{'tweet': i['text'], 'time': i['created_at']} for i in tweets if not i['text'].startswith('RT')]
+                    top10_tweets = twt_data['top_ten_tweets']
+                    top10_tweets.extend(_10tweets)
+                    top10_tweets = {
+                            (('tweet', i['tweet']), ('time', i['time']))
+                            for i in top10_tweets
+                    }
+                    top10_tweets = [dict(i) for i in top10_tweets]
+                    top10_tweets.sort(key=lambda x: parse(x['time']), reverse=True)
+                    top10_tweets = top10_tweets[:10]
 
-                if tweets:
-                    twt_data['last_tweet_time'] = str(tweets[0]['created_at'])
-                twt_data['tweet_data'] = tweets
-                twt_data['most_retweeted'] = retwtd_users
-                twt_data['hashtags_most_used'] = hashtags
-                twt_data['top_ten_tweets'] = top10_tweets
+                    if tweets:
+                        twt_data['last_tweet_time'] = str(tweets[0]['created_at'])
+                    twt_data['tweet_data'] = tweets
+                    twt_data['most_retweeted'] = retwtd_users
+                    twt_data['hashtags_most_used'] = hashtags
+                    twt_data['top_ten_tweets'] = top10_tweets
+                    twt_data['link'] = twitter_link
 
-                self.mongo_obj.insertTwitterData(twt_data)
+                    self.mongo_obj.insertTwitterData(twt_data)
 
-                if top10_tweets:
-                    _10tweets = ' '.join([i['tweet'] for i in top10_tweets])
-                    person_name = "_".join(person_name.lower().split())
-                    word_cloud_link = self.word_clod_obj.generateWordCloud(_10tweets, person_name, company_id)
+                    if top10_tweets:
+                        _10tweets = ' '.join([i['tweet'] for i in top10_tweets])
+                        person_name = "_".join(person_name.lower().split())
+                        word_cloud_link = self.word_clod_obj.generateWordCloud(_10tweets, person_name, company_id)
 
-                user_info = {
-                    "followers_count": str(user.followers_count),
-                    "friends_count": str(user.friends_count),
-                    "location": str(unidecode(user.location)),
-                    "twitter_name": str(unidecode(user.name)),
-                    "tweets": top10_tweets,
-                    "hashtags_most_used": hashtags,
-                    "most_retweeted": retwtd_users,
-                    "word_cloud_link": word_cloud_link,
-                    "verified": bool(user.verified),
-                    "description": str(unidecode(user.description)),
-                }
-
+                    user_info = {
+                        "followers_count": str(user.followers_count),
+                        "friends_count": str(user.friends_count),
+                        "location": str(unidecode(user.location)),
+                        "twitter_name": str(unidecode(user.name)),
+                        "tweets": top10_tweets,
+                        "hashtags_most_used": hashtags,
+                        "most_retweeted": retwtd_users,
+                        "word_cloud_link": word_cloud_link,
+                        "verified": bool(user.verified),
+                        "description": str(unidecode(user.description)),
+                    }
             except Exception:
                 print traceback.format_exc()
         return user_info

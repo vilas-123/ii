@@ -69,7 +69,7 @@ $(document).ready(function(){
             var param = {"nid": nid};
             socket.emit("web_notification_readreceipt",param);
             var timezone = getTimeZone();
-            //socket.emit('initial_msg_send', {token: "" , timestamp : 123456 , initial_flag : 0, timezone:timezone, company_id : cid, tab_name : tab});
+            socket.emit('initial_msg_send', {token: "" , timestamp : timestmp , initial_flag : 0, timezone:timezone, company_id : cid, tab_name : 'overview', notification_call: true});
          }
        });
 

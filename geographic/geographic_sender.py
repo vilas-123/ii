@@ -129,7 +129,6 @@ class GeographicSender(object):
                 company_id = data_dict["platform_redis_data"]["company_id"]
 
         except Exception as e:
-            import traceback; print traceback.format_exc()
             print "Exception in geo sender", e
             self.telegramAlert(e)
 
@@ -193,7 +192,9 @@ class GeographicSender(object):
 
         }
         print old_geo_with_latlong
+        data_status = False
         if old_geo_with_latlong and any(len(val)>0 for k, val in old_geo_with_latlong.iteritems()) and any(data_changed):
+            data_status = True
             if channel in ["SFB","sfb_online"]:
                 # return json.dumps(geographic_presence)
 
@@ -219,6 +220,12 @@ class GeographicSender(object):
         if acmlr_endmost_call and not skip_call:
             self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
             print 'data sent to heatmap'
+        
+        if acmlr_endmost_call and not skip_call and company_id and channel == 'ui' :
+            coverage_channel = 'ui'
+            if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+            if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,'company_name' :company_name, 'tab':'geography','data_status': data_status,'channel' : coverage_channel}), background= True)
+            
         return json.dumps({})
 
     def getCrawledTimestamp(self, geo_dict, crawled_timestamp_dict):

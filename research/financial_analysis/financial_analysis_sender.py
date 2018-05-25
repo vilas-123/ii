@@ -504,24 +504,37 @@ class FinancialAnalysisSender(object):
                         "tab_name": "research_tab",
                         "company_dict": company_dict,
                         "channel": channel}
+            
+            data_to_send = makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
+            data_to_send = self.jsonToList(data_to_send)
+            
+            data_status = False
+            if data_to_send.get('financial_analysis_table',[]): data_status = True
+            else : data_to_send['financial_analysis_table']=[]
+            
             if any(len(val)>0  for k, val in final_json.iteritems()) and any(data_changed):
                 if channel in ["SFB","sfb_online"]:
                     # return json.dumps(recent_development)
                     if "ppt_flag" in data_dict:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
                 else:
-                    data_to_send = makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
-                    data_to_send = self.jsonToList(data_to_send)
+                    # data_to_send = makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
+                    # data_to_send = self.jsonToList(data_to_send)
                     socketIO.emit('company_details_accenture', json.dumps(data_to_send))
 
             elif channel not in ["SFB","sfb_online"] and any(data_changed):
-                data_to_send = makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
-                data_to_send = self.jsonToList(data_to_send)
+                # data_to_send = makeFinalJson(final_json, timestamp, replica_json, company_name, socket_id, company_id)
+                # data_to_send = self.jsonToList(data_to_send)
                 socketIO.emit('company_details_accenture', json.dumps(data_to_send))
             elif any(data_changed):
                 if "ppt_flag" in data_dict:
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
-
+            
+            if acmlr_endmost_call and company_id and data_dict["channel"]=='ui' :
+                coverage_channel = 'ui'
+                if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+                if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'research_financial_analysis','data_status': data_status,'channel' : coverage_channel}), background= True)
+                
         except Exception as e:
             print e
             # self.telegramAlert(e)

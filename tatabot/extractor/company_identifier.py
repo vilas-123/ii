@@ -198,9 +198,10 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 
     def cleanEndPrep(self,name):
         prepositions = ["with", "at", "from", "into", "until", "among", "upon", "of", "to", "in", "for", "on", "by", "about", "through", "since", "without", "under", "within", "along", "across", "but", "up", "out", "around", "down", "off", "above", "near", "and", "the"]
-        while re.search(r'\b(' + '|'.join(prepositions) + r')$',name) or re.search(r'&$',name):
+        while re.search(r'\b(' + '|'.join(prepositions) + r')$',name) or re.search(r'&$',name) or re.search(r'^the\b',name):
             name = re.sub(r'\b(' + '|'.join(prepositions) + r')$',' ',name)
             name = re.sub(r'&$',' ', name)
+            name = re.sub(r'^the\b', ' ', name)
             name = re.sub(r'\s+',' ',name).strip()
             self.cleanEndPrep(name)
         return name

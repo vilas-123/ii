@@ -21,7 +21,7 @@ $.ajax({
 // console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
-    // serverUrl = "http://35.230.19.148:8054";
+    serverUrl = "http://35.230.19.148:8054";
 
 
 var socket = io.connect(serverUrl,{transports:['websocket']});
@@ -1961,24 +1961,24 @@ console.log('source_type+++++++++++++', source_type);
         $('#checkbox_crisil').closest(".tabs_checkbox").css('display','block');
 
         if (data.shareholding_pattern) {
-            if(source_type["shareholding_pattern"] !== "moneycontrol") {
+            
                 activateAcordian("shareholding_pattern");
                 $("#shareholding_pattern_list").html("");
                 localStorage.setItem('shareholding_pattern',JSON.stringify(data));
                   html = '<iframe id="shareholding_pattern_frame" src="/loadhtml?filehtml='+data.shareholding_pattern+'"></iframe>';
                   $("#shareholding_pattern_list").html(html);
-            }
+            
 
         }
 
         if (checkObject(data.shareholding_pattern_table)) {
-            if(source_type["shareholding_pattern"] !== "moneycontrol") {
+            
                   activateAcordian("shareholding_pattern");
                   $("#shareholding_pattern_list").html("");
                   localStorage.setItem('shareholding_pattern',JSON.stringify(data));
 
                   tableForShareholding(data.shareholding_pattern_table);
-            }
+            
         }
 
         if (checkObject(data.shareholding_pattern_table_heading)) {
@@ -2141,13 +2141,13 @@ console.log('PlantLocations+++++++++++++', data);
         }
 
         if (data.plant_locations) {
-            if(source_type["plant_locations"] !== "moneycontrol") {
+            
 
                   activateAcordian("plant_locations");
                   localStorage.setItem('plant_locations',JSON.stringify(data));
                    html = '<iframe id="plant_locations_frame" src="/loadhtml?filehtml='+data.plant_locations+'"></iframe>';
                   $("#plant_locations_list").html(html);
-            }
+            
         }
 
         if (checkObject(data.point_of_view)) {

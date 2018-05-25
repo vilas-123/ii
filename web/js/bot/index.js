@@ -1357,7 +1357,7 @@ $(document).ready(function () {
     
     if(htmlArr.length > load_btn_number+10){
       // btn_html.replace('<a href="javascript:void(0)" class="loade_more_btns">Load more buttons</a>', '');
-      btn_html += '<a href="javascript:void(0)" class="loade_more_btns">Load more buttons</a>';
+      btn_html += '<a href="javascript:void(0)" class="loade_more_btns">Load more options</a>';
     }
     load_btn_number = load_btn_number + 10;
 

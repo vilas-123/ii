@@ -435,7 +435,7 @@ io.sockets.on("connection", function(socket) {
           var dataToNode = JSON.parse(dataToNode);
           var socket_id = dataToNode.sId;
           var params = {"companyId":dataToNode['company_id']};
-          console.log("+++++++++",dataToNode);
+          //console.log("+++++++++",dataToNode);
           var analystPointOfview = getStore.logDb.getAnalystPointOfView(params, function(err ,data){
             if (err) {
                 console.log("error in get analyst point of view", err);
@@ -446,25 +446,21 @@ io.sockets.on("connection", function(socket) {
                 }
             }            
 
-            if(dataToNode['product'] && dataToNode['product']['table_list']){
+            if("product" in dataToNode){
               io_redis.to(socket_id).emit("tata_company_overview_crisil_Products", dataToNode);
-            }
-            if(dataToNode['shareholding_pattern'] || dataToNode['shareholding_pattern_table'] || dataToNode['shareholding_pattern_table_heading']){
+            }else if("shareholding_pattern" in dataToNode  || "shareholding_pattern_table" in dataToNode  || "shareholding_pattern_table_heading" in dataToNode){
+              console.log('+++++sahre');
               io_redis.to(socket_id).emit("tata_company_overview_crisil_ShareholdingPattern", dataToNode);
-            }
-            if(dataToNode['financial_results_table'] || dataToNode['financial_results']){
+              
+            }else  if("financial_results_table" in dataToNode || "financial_results" in dataToNode){
               io_redis.to(socket_id).emit("tata_company_overview_crisil_FinancialResults", dataToNode);
-            }
-            if(dataToNode['expansion_data']){
+            }else if("expansion_data" in dataToNode){
               io_redis.to(socket_id).emit("tata_company_overview_crisil_ExpansionDetails", dataToNode);
-            }
-            if(dataToNode['technology_data']){
+            }else if("technology_data" in dataToNode){
               io_redis.to(socket_id).emit("tata_company_overview_crisil_Technology", dataToNode);
-            }
-            if(dataToNode['plant_locations_list'] || dataToNode['plant_locations']){
+            }else if('plant_locations_list' in dataToNode || 'plant_locations' in dataToNode){
               io_redis.to(socket_id).emit("tata_company_overview_crisil_PlantLocations", dataToNode);
-            }
-            if(dataToNode['financial_analysis_table']){
+            }else if('financial_analysis_table' in dataToNode){
               io_redis.to(socket_id).emit("tata_company_overview_crisil_FinancialAnalysis", dataToNode);
             }
 

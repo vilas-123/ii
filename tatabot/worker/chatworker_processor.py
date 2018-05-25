@@ -958,6 +958,7 @@ class TataChatProcessor(object):
                 yes_flag = True
         return yes_flag
 
+
     # def sortCompanyOptions(self, comp_options, resolved_comp_name):
     #     all_options_names = []
     #     comp_options = {comp_dict['id']:comp_dict for comp_dict in comp_options}.values()
@@ -975,14 +976,6 @@ class TataChatProcessor(object):
     #     for company_name in all_options_names:
     #         all_options.extend(filter(lambda x: x["company_name"] == company_name, comp_options))
     #     return all_options
-
-    # def companyNameMatcher(self, searched_name, fetched_name):
-    #     matched_flag = False
-    #     searched_comp = self.cleaner_obj.synonymsMatch(searched_name, True)
-    #     fetched_comp = self.cleaner_obj.synonymsMatch(fetched_name, True)
-    #     if partial_ratio(searched_comp, fetched_comp) > 70:
-    #         matched_flag = True
-    #     return matched_flag
 
 if __name__ == '__main__':
     obj = TataChatProcessor()

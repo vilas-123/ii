@@ -159,7 +159,9 @@ class ClientRelation(object):
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
                 print "call to ppt worker sent ..."
             # print "client_relation_dict",client_relation_dict
+            data_status = False
             if any( val  for k, val in client_relation_dict.iteritems()):
+                data_status = True
                 if data_dict["channel"] in ["SFB"]:
                     if client_relation_dict: client_relation_dict["company_id"] = company_id
                     return json.dumps(client_relation_dict)
@@ -171,7 +173,12 @@ class ClientRelation(object):
             else:
                 if client_relation_dict: client_relation_dict["company_id"] = company_id
                 return json.dumps(client_relation_dict)
-
+            
+            if company_id and data_dict["channel"]=='ui' :
+                coverage_channel = 'ui'
+                if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+                if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,'company_name':company_name,'tab':'client_relation','data_status': data_status,'channel' : coverage_channel}), background= True)
+            
         except:
             print "Error in getClientRelationData ", traceback.format_exc()
         if client_relation_dict: client_relation_dict["company_id"] = company_id

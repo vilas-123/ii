@@ -53,7 +53,6 @@ class StrategySender():
             page_number = ""
             company_name = ""
             clean_data = {}
-            company_name = ""
             channel = data_dict["channel"]
             unique_id = data_dict["unique_id"]
             acmlr_endmost_call = data_dict.get("endmost", True)
@@ -131,11 +130,11 @@ class StrategySender():
                             "update_flag": update_flag
                             }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-
+            
+            data_status = False
+            if clean_data.get('data',[]): data_status = True
             if clean_data and any(data_changed):
-
                 crawled_time = data_dict["timestamp"]
-
                 strategy_data_dct = {"company_name" : company_name,
                                  "company_data" : clean_data,
                                  "crawled_timestamp": crawled_time,
@@ -165,7 +164,12 @@ class StrategySender():
                     # socketIOBot = SocketIO('localhost', 8077, transports=['websocket'])
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
                     # del socketIOBot
-
+            
+            if acmlr_endmost_call and company_id and data_dict["channel"]=='ui' :
+                coverage_channel = 'ui'
+                if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+                if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'strategy','data_status': data_status,'channel' : coverage_channel}), background= True)
+                
         except Exception as e:
             print "\n Error in Strategy main : ", traceback.format_exc()
             self.telegramAlert(e)

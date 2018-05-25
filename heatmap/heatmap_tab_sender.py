@@ -202,7 +202,20 @@ class HeatmapSender(object):
                 }                              
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
                 print ("++++++++++++++++++++++++++++++++++ CALL SENT TO PPT ++++++++++++++++++++++++++++++++++ ")
+            
+            # if data_dict.get("endmost", False):import pdb;pdb.set_trace()  
+            if data_dict.get("endmost", False) and data_dict.get("company_id","") and  channel =='ui':
+                data_status=False
+                data_status_check = {k:v for k,v in self.heatmap_dict.items() if v}
+                if len(data_status_check)== 1 and 'key_people' in data_status_check:
+                    data_status_check = {k:v for k,v in self.data_status_check['key_people'].items() if v}
+                if data_status_check : data_status = True 
+                coverage_channel = 'ui'
+                if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+                if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': data_dict.get("company_id",""),'company_name': company_name,'tab':'heatmap','data_status': data_status,'channel' : coverage_channel}), background= True)
+            
             if data_dict.get("endmost", False) : self.heatmap_dict = {}
+                        
         except Exception as e:
             print "\n Error in heatmap main : ", traceback.format_exc()
             self.telegramAlert(e)
@@ -351,7 +364,7 @@ class HeatmapSender(object):
 
     def generateExcel(self, key_people_list, company_id, channel = ""):
         excel_path = ""
-	prefix = "https://" if self.config["production_server"] else "http://"
+        prefix = "https://" if self.config["production_server"] else "http://"
         serverpath = prefix + str(self.config["serverip"]) + ":" + str(self.config["serverport"])
         df = pd.DataFrame.from_dict(key_people_list)
         if os.path.exists("./web/docs/key_people") and not os.path.exists("./web/docs/key_people/contacts"):

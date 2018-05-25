@@ -1314,6 +1314,11 @@ class GetFeature(object):
             print "excel generated.."
             del data["sfdc_key_people"]
             del data["tab_key_people"]
+        
+        if not data.get("current_intent"):
+            recent_dev_cache = self.cache_obj.getTabData("recent_development", comp_data[0].get("id","")) if comp_data else {}
+            if recent_dev_cache:
+                data['current_intent'] = recent_dev_cache.get('company_data',{}).get('intent_data',{}).get('intent_data_graph',{}).keys()
 
         catched_keywords = []
         data_key = []

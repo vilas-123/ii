@@ -126,8 +126,10 @@ class SWOTSender(object):
                     "update_flag": update_flag
                     }
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-
+        
+        data_status = False
         if old_swot and not self.swotBlank(old_swot):
+            data_status = True
             if data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
                 socketIO.emit('tata_swot', {'swot_data': {"company_data" : old_swot},
                             "replica" : {"company_data": replica_swot, "company_name" : company_name },
@@ -155,7 +157,10 @@ class SWOTSender(object):
                         "query_details": data_dict.get("query_details",{})}
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
-            # return json.dumps(old_swot)
+        if acmlr_endmost_call and company_id and data_dict["channel"] == 'ui' :
+            coverage_channel = 'ui'
+            if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+            if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'swot','data_status': data_status,'channel' : coverage_channel}), background= True)
 
         return json.dumps({})
 

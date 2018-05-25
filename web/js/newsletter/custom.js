@@ -104,8 +104,8 @@ function resetForm(){
   $('.newsletter-submit').attr("data-id","")
   $("#time").val("");
   $("#title").val("");
-  $('#autoComplete_Company').tagsinput('removeAll');
-  $('#autoComplete_user').tagsinput('removeAll');
+  $('#autoComplete_Company').val('');
+  $('#autoComplete_user').val('');
 }
 function resetForm_newsletter_form(){
   $("#newsletter_form")[0].reset();
@@ -351,7 +351,7 @@ if (host && port) {
 }
 try {
 
-    socket = io.connect(host +":"+ port ,{transports:['websocket']});
+    socket = io.connect(host + ":" + port ,{transports:['websocket']});
 
 } catch (e) {
   // TODO: handle error;
@@ -776,7 +776,7 @@ $(document).on('click',".select_news",function(e){
        $('.newsletter-submit').attr("data-id", data.newsletter.id)
         if (checkObject(data.udata)) {
             for (var i = 0; i < data.udata.length; i++) {
-              addtags(data.udata[i], "#autoComplete_user");
+              addtags(data.udata[i].emailid, "#autoComplete_user");
             }
         }
         if (checkObject(data.cdata)) {

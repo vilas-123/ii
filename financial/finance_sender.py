@@ -56,12 +56,12 @@ class FinanceSender(object):
                         revenue_dict = {year:revenue*1000 for year,revenue in revenue_dict.items()}
                     if diary["finance_data"]['format'] == "THOUSANDS":
                         revenue_dict = {year:revenue/1000 for year,revenue in revenue_dict.items()}
-                if revenue_dict:
-                    print "Updating Excel Collection" 
-                    self.mongo_obj.FinanceExcelUpdate(
-                        {"customer_names" : diary["customer_names"],
-                        "revenue_dict" : revenue_dict
-                        })
+       	            if revenue_dict:
+                   	 print "Updating Excel Collection" 
+                   	 self.mongo_obj.FinanceExcelUpdate(
+                       	 {"customer_names" : diary["customer_names"],
+                       	 "revenue_dict" : revenue_dict
+                       	 })
         except Exception :
             print traceback.format_exc()
 

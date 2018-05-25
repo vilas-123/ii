@@ -172,7 +172,8 @@ class ProfileFinderSender(object):
                 linkdin_data = crawled_data.get('profile_finder_LinkedIn', {})
                 ask_data = crawled_data.get('profile_finder_AskSearch', {})
                 old_data = data_dict.get('old_data', {})
-
+                if old_data and data_dict.get("twitter_flag",False):
+		    linkdin_data = self.mergeOldData(old_data, linkdin_data)
                 if linkdin_data.get("info",{}) and self.resultExists(linkdin_data["info"]):
                     data_to_send = deepcopy(linkdin_data)
                 else:

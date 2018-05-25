@@ -239,6 +239,10 @@ td {padding: 6px;}
     text-decoration: none;
 }
 
+.loade_more_btns {display: block; padding: 5px 10px; background: #efefef; border-radius: 4px; margin-top: 10px; font-weight: 400; border:1px solid #e6e6e6; clear: both; float:left;}
+.loade_more_btns:not(".disabled"):hover {background: #e6e6e6; text-decoration: none;}
+.loade_more_btns.disabled {color: #ccc; position: default;}
+
 .more a{color: #11688C;padding-top: 10px;text-decoration: none;font-size: 12px;}
 
 .view-widget{

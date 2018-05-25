@@ -29,7 +29,7 @@ var timezone_option = '';
       //prefetch: '../companieslist.json',
       remote:{
          wildcard: '%QUERY',
-        url: 'http://35.230.19.148:7054/autocompleteuser?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        url: '/autocompleteuser?query=%QUERY',  //'%QUERY' Will be the user input value instead of
         filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
           return resp;
         }

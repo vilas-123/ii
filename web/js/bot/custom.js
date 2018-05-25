@@ -264,6 +264,9 @@ function resetRadio() {
 
 
 
+
+
+
 $(document).ready(function() {
     // Configure/customize these variables.
     var showChar = 200;  // How many characters are shown by default
@@ -285,16 +288,6 @@ $(document).ready(function() {
       $('#mic').remove();
     }
 
-    // $(document).on('click','.newsDetails', function(){
-    //   var timestmp = new Date().getHours();
-    //   var company_id = '';
-    //   var tab_name = '';
-    //   company_id = getParameterByName("companyId") ? getParameterByName("companyId") : '';
-    //   tab_name = 'Overview' ;
-    //   var timezone = getTimeZone();
-    //   socket.emit('initial_msg_send', {token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone, company_id : company_id, tab_name : tab_name, notification_call: true});    
-    //   console.log('notificationDAta: ',{token: username , timestamp : timestmp , initial_flag : initial_flag, timezone:timezone, company_id : company_id, tab_name : tab_name, notification_call: true});
-    // });
 
 
     $('.input').focus();

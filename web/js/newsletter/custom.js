@@ -57,7 +57,7 @@ var timezone_option = '';
     itemText: 'company_name',
     typeaheadjs: {
       name: 'citynames',
-      displayKey: 'company_name',      
+      displayKey: 'company_name',
       highlight: true,
       minlength: 3,
       source: companyData.ttAdapter()
@@ -103,14 +103,14 @@ function resetForm(){
   $("#news_form")[0].reset();
   $('.newsletter-submit').attr("data-id","")
   $("#time").val("");
-  $("#title").val("");  
+  $("#title").val("");
   $('#autoComplete_Company').tagsinput('removeAll');
   $('#autoComplete_user').tagsinput('removeAll');
 }
-function resetForm_newsletter_form(){  
+function resetForm_newsletter_form(){
   $("#newsletter_form")[0].reset();
   $("#newsletter_form").formValidation('resetForm', true);
-  $('.newsletter-submit').attr("data-id","")  
+  $('.newsletter-submit').attr("data-id","")
   $("#title").val("");
   $("#time").val("");
   $("#timeZone").val("");
@@ -120,7 +120,7 @@ function resetForm_newsletter_form(){
   $("#frequency_day").val("weekly_Monday");
   $("#frequency_date").val("monthly_1");
   // $('#autoComplete_Company').tagsinput('removeAll');
-  // $('#autoComplete_user').tagsinput('removeAll'); 
+  // $('#autoComplete_user').tagsinput('removeAll');
 }
 
 /*
@@ -322,8 +322,8 @@ $(document).on('change', '#frequency',function(){
       var name = $(this).attr("data-category");
       //news_offset = 0;
       //news_prev_offset = 0;
-       
- 
+
+
     //console.log("idddd",  id);
 
     if (id && name) {
@@ -351,7 +351,7 @@ if (host && port) {
 }
 try {
 
-    socket = io.connect(host,{transports:['websocket']});
+    socket = io.connect(host +":"+ port ,{transports:['websocket']});
 
 } catch (e) {
   // TODO: handle error;
@@ -606,12 +606,12 @@ $(document).on('click',".select_news",function(e){
 
 
   });
-  $(document).on('click',"#clear_chat",function(e){    
+  $(document).on('click',"#clear_chat",function(e){
           offset = 0;
           prev_offset = 0;
           $('#search_chat_txt').val('');
-        callForNewsletterList();  
-        $(this).hide();      
+        callForNewsletterList();
+        $(this).hide();
   });
 
   $('#search_chat_txt').on('keypress',function(event) {
@@ -635,13 +635,13 @@ $(document).on('click',".select_news",function(e){
 
   });
 
-  $(document).on('click',"#clear_chat_news",function(e){    
+  $(document).on('click',"#clear_chat_news",function(e){
       news_offset = 0;
       news_prev_offset = 0;
       callForNewsList();
       $('#search_chat_txt_news').val('') ;
-      $(this).hide();      
-  }); 
+      $(this).hide();
+  });
 
   $('#search_chat_txt_news').on('keypress',function(event) {
         var keycode = event.keyCode || event.which;
@@ -711,7 +711,7 @@ $(document).on('click',".select_news",function(e){
     manageLoader("preview_modal", 'hide');
     if (checkObject(data.category_list)) {
       createCategoryList(data.category_list);
-    } 
+    }
     if (checkObject(data.news_data)) {
       var news_data = {"data":data.news_data, "count": data.count };
       // console.log(news_data);
@@ -745,11 +745,11 @@ $(document).on('click',".select_news",function(e){
         // console.log("data", data);
         $("#title").val(data.newsletter.name);
        $("#time").val(data.newsletter.time);
-       
+
        //new added
        $("#timeZone").val(data.newsletter.timezone);
        // $('#timeZone option[timeZoneId="' + data.newsletter.timeZoneID + '"]').prop('selected', true);
-          
+
        if(data.newsletter.frequency){
         var frequency = data.newsletter.frequency;
         if(frequency.indexOf("_") !== -1){
@@ -763,15 +763,15 @@ $(document).on('click',".select_news",function(e){
             $("#frequency").val(frequency[0]);
             $('#date_container').show();
             $("#frequency_date").val(data.newsletter.frequency);
-          }  
+          }
 
         }else{
           $("#frequency").val(data.newsletter.frequency);
         }
        }
-        
 
-      
+
+
 
        $('.newsletter-submit').attr("data-id", data.newsletter.id)
         if (checkObject(data.udata)) {
@@ -998,7 +998,7 @@ $(document).on('click',".select_news",function(e){
           uEmail += ', '+data[row].emailid;
         }
         }
-        
+
         i++;
       }
     }
@@ -1034,7 +1034,7 @@ $(document).on('click',".select_news",function(e){
 
             html += '<tr>';
                 html += '<td>'+sr_no+'</td>';
-                html += '<td>'+data.data[i].name+'</td>';                
+                html += '<td>'+data.data[i].name+'</td>';
                 html += '<td>'+data.data[i].time+'</td>';
                 $('.hiddenDiv').html(usersEmailIds(data.data[i].udata));
                 if($('.hiddenDiv').height()>200){
@@ -1042,7 +1042,7 @@ $(document).on('click',".select_news",function(e){
                 }else{
                   html += '<td><div class="uEmail">'+usersEmailIds(data.data[i].udata)+'</div></td>';
                 }
-                $('.hiddenDiv').html('');                
+                $('.hiddenDiv').html('');
                 html += '<td style="text-align:center;"><ul class="survey_action">';
                 var status = '';
                 var title = "click to manage content";

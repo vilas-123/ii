@@ -77,6 +77,10 @@ try{
 var flag_source = false;
 var source_type = {"shareholding_pattern":"", "plant_locations":""};
 
+//Loadmore buttons
+var load_btn_number = 0;
+
+
 function clearHtml() {
     $('.right_sec').hide();
     $('#anual_financial').html('');
@@ -143,7 +147,7 @@ function clearHtml() {
     $('#SFDC_table').html('');
     $('#sharedAssets_products').html('');
     localStorage.removeItem('sharedObject');
-    localStorage.removeItem('selected_sfdc');
+    localStorage.removeItem('selected_sfdc');    
     $('#no_unique_products').html('');
     $('#count').html('');
     $('#total_MRC').html('');
@@ -193,7 +197,7 @@ function clearHtml() {
     $("#product_crisil").find("a").css("cursor", "default");
     $("#product_crisil").find(".like-btn").hide();
     $('.keyPeople_doc').hide();
-    $('.keyPeople_doc').attr('href', '');
+    $('.keyPeople_doc').attr('href', '');    
   }
 
 
@@ -937,7 +941,13 @@ function selectDeselectPage(dataPath, pageNumber){
 var count_f = 0;
 $(document).ready(function () {
 
-
+    $(document).on('click', '.loade_more_btns:not(".disabled")',function(){
+      var html = loadMoreBtuttons();
+      if ($('.loade_more_btns').length) {
+        $('.loade_more_btns').parent().append(html);        
+      }
+      $(this).remove();
+    });
   
 
 
@@ -999,7 +1009,7 @@ $(document).ready(function () {
           localStorage.removeItem("ppt_data"); 
           // ppt = [{}];
           // localStorage.setItem("ppt_data",JSON.stringify(ppt));      
-          console.log("downloaded PPT: ", ppt)         
+          // console.log("downloaded PPT: ", ppt)         
       }
 
   });
@@ -1325,13 +1335,53 @@ $(document).ready(function () {
   messenger.onSend = buildSent;
   messenger.onRecieve = buildRecieved;
 
+
+
+  function loadMoreBtuttons(){
+  var button_data = localStorage.getItem('not_button_json');
+  var htmlArr = button_data.split('<br>');
+  var btn_html = "";
+  // console.log('CCCCCCCCCCCCCCCCCcc', htmlArr);
+  var i=load_btn_number;  
+    var arrayLength = load_btn_number+ 10;
+    if(arrayLength > htmlArr.length){
+      arrayLength = htmlArr.length;
+    }
+    if (i<arrayLength) {
+        for(i; i<arrayLength; i++){
+        btn_html += htmlArr[i]+'<br>';
+        //load_btn_number = load_btn_number+1;
+      // console.log("loadbtn_number", load_btn_number);
+        }  
+    }
+    
+    if(htmlArr.length > load_btn_number+10){
+      // btn_html.replace('<a href="javascript:void(0)" class="loade_more_btns">Load more buttons</a>', '');
+      btn_html += '<a href="javascript:void(0)" class="loade_more_btns">Load more buttons</a>';
+    }
+    load_btn_number = load_btn_number + 10;
+
+  
+  // console.log('splitArray', html);
+  console.log("loadbtn_number", load_btn_number);
+  return btn_html;
+}
+
+
   function receiveMessage(received_obj) {
+    // console.log('received_obj', received_obj);        
+
     if (checkObject(received_obj)) {
       if (received_obj.notification_data) {
           HandleNotification(received_obj);
       } else {
         if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
-            messenger.recieve(received_obj.response_text);
+            // messenger.recieve(received_obj.response_text);
+            localStorage.setItem('not_button_json', received_obj.response_text); 
+            var html = loadMoreBtuttons();         
+            messenger.recieve(html);
+            // console.log("+++++++++", load_btn_number);
+              
         }else{
             if (received_obj.answer_text) {
                 if (received_obj.type && received_obj.type == "user") {
@@ -1351,8 +1401,6 @@ $(document).ready(function () {
                 }
                 messenger.recieve(urlify(received_obj.response_text, channel));
             }
-
-
         }
       }
     }
@@ -1661,6 +1709,9 @@ $(document).ready(function () {
             }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
+          load_btn_number = 0;
+          console.log('$$$$$$$$$$$$$$$', load_btn_number);
+          $(".loade_more_btns").attr('disabled', true).addClass('disabled');
         }
     }
 

@@ -239,7 +239,7 @@ td {padding: 6px;}
     text-decoration: none;
 }
 
-.loade_more_btns {display: block; padding: 5px 10px; background: #efefef; border-radius: 4px; margin-top: 10px; font-weight: 400; border:1px solid #e6e6e6; clear: both; float:left; font-size: 12px;}
+.loade_more_btns {display: block; padding: 5px 10px; background: #efefef; border-radius: 4px; margin-top: 10px; font-weight: 400; border:1px solid #e6e6e6; clear: both; float:left; font-size: 12px; margin-bottom: 10px;}
 .loade_more_btns:not(".disabled"):hover {background: #e6e6e6; text-decoration: none;}
 .loade_more_btns.disabled {color: #ccc; position: default;}
 
@@ -741,7 +741,7 @@ text-align: center; margin: 10px 10px 0px 0px; float:left; color:#000;}
   background: #fefefe;
   float: right;
   color: #08314a;
-  text-align: right;
+  text-align: left;
 }
 .message-wrapper.me .circle-wrapper {
     background: #ebecec url(../../images/mobile/icon2.png) center 5px no-repeat!important;
@@ -1029,6 +1029,12 @@ margin-right:8px;
 .swot-child{margin:8px 0px 0px;}
 .swot-child li{margin:0px 0px 5px;font-weight:400;font-size: 12px;}
 
+/***********Answe div style start*********************/
+.answer-div {padding: 0 0 10px 0;}
+.answer-div:last-of-type {
+  padding: 0px;
+}
+/********** Answer div style ends ***********************/
 
 .row-eq-height {
     display: -webkit-box;
@@ -1153,7 +1159,7 @@ margin-right:8px;
     color:#337ab7!important;
     font-size: 12px;
     float: left;
-    line-height: 20px;
+    line-height: 20px;    
 }
 
 .like-btn a:hover , .like-btn1 a:hover{color:#4c91cd!important;}
@@ -1802,7 +1808,7 @@ a.sel-ppt-btn{display: block; padding: 5px 10px; background-color: #307cbe; bord
 
 .keyPeople ul li {float: left; width: 80px; float: right;}
 .keyPeople ul li:first-child {width: 70%;float: left;}
-.readMoreBtn  {float: right; margin-top: 5px; margin-bottom: 5px;}
+.readMoreBtn  {float: left; margin-top: 5px; margin-bottom: 5px;}
 .hiddenDiv {width: 80%; position: fixed; opacity:0;}
 #intent_chart_svg {margin: 0 auto;}
 

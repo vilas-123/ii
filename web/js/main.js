@@ -21,7 +21,7 @@ $.ajax({
 // console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
-    serverUrl = "http://35.230.19.148:8054";
+    // serverUrl = "http://35.230.19.148:8054";
 
 
 var socket = io.connect(serverUrl,{transports:['websocket']});
@@ -133,14 +133,14 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 
 
       if(!not_empty_data){
-
+        console.log('client_else++++++++++++');
         if(tab_name == 'client_relations'){
 
           $(class_sec).siblings().hide();
           var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><div style="clear:both; width:100%; margin-bottom:20px;"></div>';
           $(class_sec).html('<div style="float:right;">'+fdbkbtn_html+'</div><a href="" download  class=" btn btn-info dwnld-btn">Download</a>'+er_html);
 
-          // console.log('client_else++++++++++++');
+          
 
           $('.client_sfdc').parent().show();
           $('.client_sfdc').show();
@@ -826,14 +826,14 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
      // console.log("ui-----------heatmap", tata_heatmap);
     if (checkObject(tata_heatmap)) {
 
-      $('.client_sfdc_content').show().css('display','flex');
-      if($('.class_sec9').find('.alert').length){
-        $('.class_sec9 .alert').remove();
-      }
+      // $('.client_sfdc_content').show().css('display','flex');
+      // if($('.class_sec9').find('.alert').length){
+      //   $('.class_sec9 .alert').remove();
+      // }
       var company_to_show = getCurrentCompany()
       var company_knock = tata_heatmap.company_id;
 
-      // console.log("heatMap_company_knock:", company_knock , "company_to_show:",company_to_show);
+      // // console.log("heatMap_company_knock:", company_knock , "company_to_show:",company_to_show);
 
       if (!company_to_show || company_to_show == company_knock){
        // console.log("*************-------IN HEAT MAP-------**********************");
@@ -866,11 +866,16 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
 
 
           if(tata_heatmap.data.sfdc_snapshot && checkObject(tata_heatmap.data.sfdc_snapshot)){
+
             $('.middle-col_2').hide();
             $('.middle-col').show();
             $('.bottom_row').show().css('display','flex');
             createSFDC_Snapshot(tata_heatmap, '.SFDC_table');
 
+          }else{
+            $('.middle-col_2').show();
+            $('.middle-col').hide();
+            $('.bottom_row').hide();
           }
 
           if(tata_heatmap.data.sfdc_analysis && checkObject(tata_heatmap.data.sfdc_analysis)){
@@ -879,6 +884,10 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
             $('.middle-col').show();
             $('.bottom_row').show().css('display','flex');
             createSFDC_analysis(tata_heatmap, '#SFDC_analysis');
+          }else{
+            $('.middle-col_2').show();
+            $('.middle-col').hide();
+            $('.bottom_row').hide();
           }
 
 
@@ -1909,7 +1918,7 @@ var source_type = {"shareholding_pattern":"", "plant_locations":""};
 
 
 socket.on('tata_company_overview_crisil_Products', function(data) {
-console.log('Products+++++++++++++', data);
+// console.log('Products+++++++++++++', data);
 
     var html = "";
     deActivateAcordian('product_crisil');
@@ -1943,8 +1952,8 @@ console.log('Products+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_ShareholdingPattern', function(data) {
-console.log('ShareholdingPattern+++++++++++++', data);
-console.log('source_type+++++++++++++', source_type);
+// console.log('ShareholdingPattern+++++++++++++', data);
+// console.log('source_type+++++++++++++', source_type);
 
     var html = "";
     deActivateAcordian('shareholding_pattern');
@@ -2002,7 +2011,7 @@ console.log('source_type+++++++++++++', source_type);
 
 
 socket.on('tata_company_overview_crisil_FinancialResults', function(data) {
-console.log('FinancialResults+++++++++++++', data);
+// console.log('FinancialResults+++++++++++++', data);
 
     var html = "";
     deActivateAcordian('financial_results');
@@ -2050,7 +2059,7 @@ console.log('FinancialResults+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_ExpansionDetails', function(data) {
-console.log('ExpansionDetails+++++++++++++', data);
+// console.log('ExpansionDetails+++++++++++++', data);
 
     var html = "";
     deActivateAcordian('expansion_details');
@@ -2082,7 +2091,7 @@ console.log('ExpansionDetails+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_Technology', function(data) {
-console.log('Technology+++++++++++++', data);
+// console.log('Technology+++++++++++++', data);
 
     var html = "";
     deActivateAcordian('technology');
@@ -2116,7 +2125,7 @@ console.log('Technology+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_PlantLocations', function(data) {
-console.log('PlantLocations+++++++++++++', data);
+// console.log('PlantLocations+++++++++++++', data);
 
     var html = "";
     deActivateAcordian('plant_locations');
@@ -2159,7 +2168,7 @@ console.log('PlantLocations+++++++++++++', data);
 
 
 socket.on('tata_company_overview_crisil_FinancialAnalysis', function(data) {
-console.log('FinancialAnalysis+++++++++++++', data);
+// console.log('FinancialAnalysis+++++++++++++', data);
 
     var html = "";
     deActivateAcordian('financial_analysis');

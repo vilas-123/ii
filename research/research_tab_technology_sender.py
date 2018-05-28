@@ -115,6 +115,11 @@ class ResearchTechnologySender(object):
                         "company_dict": company_dict,
                         "channel": channel,
                         "query_details": data_dict.get("query_details",{})}
+            
+            data_status = False
+            if data_to_send.get('technology_data','') : data_status = True
+            else : data_to_send['technology_data'] = ''
+            
             if channel in ["SFB","sfb_online"]:
                 if "ppt_flag" in data_dict and data_dict["classifier"] == "research_technology":
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
@@ -125,7 +130,11 @@ class ResearchTechnologySender(object):
             elif any(data_changed):
                 if "ppt_flag" in data_dict and data_dict["classifier"] == "research_technology":
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
-
+            
+            if acmlr_endmost_call and company_id and data_dict["channel"]=='ui' :
+                coverage_channel = 'ui'
+                if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+                if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'research_technology','data_status': data_status,'channel' : coverage_channel}), background= True)
         except Exception as e:
             print e
             self.telegramAlert(e)

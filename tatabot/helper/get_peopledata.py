@@ -272,12 +272,6 @@ class getPersonFeatures():
 	def synMatch(self, query, key, keyz, flatten_data):
 		to_send = ""
 		people_id = "not_found"
-		# button_htm = """
-		# 		<div class="like-btn">
-		# 				<a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
-		# 				<a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
-		# 		</div>
-		# 			"""
 		button_htm = self.feedback_btn.format(tab_name="people", data_key=people_id, data_type=people_id)
 		try:
 			for check_key in keyz:
@@ -400,9 +394,9 @@ class getPersonFeatures():
 					if not to_send and key in flatten_data and flatten_data[key] and (isinstance(flatten_data[key], str) or isinstance(flatten_data[key], unicode)):
 						to_send += str(unidecode(flatten_data[key])) + ' <br>'
 					if img_url_div:
-						to_send = img_url_div + "<br>"+ to_send
+						to_send = img_url_div + "<br>" + to_send
 					if to_send:
-						to_send = button_htm + "<br>" + to_send
+						to_send = '<div class="answer-div">' + to_send + button_htm + "</div>"
 		except Exception:
 			print "Exception in synMatch", traceback.format_exc()
 		return to_send

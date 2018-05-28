@@ -3,26 +3,17 @@ import re
 from copy import deepcopy
 import nltk
 import json
-import subprocess
-import time
-import pickle
 import snowballstemmer
 from unidecode import unidecode
-import many_stop_words
 from nltk import word_tokenize
 from gensim import corpora, models, similarities
-from gensim.models import Word2Vec
-from gensim.models.keyedvectors import KeyedVectors
 from gensim.similarities import WmdSimilarity
-from collections import Counter
 from dump_ngrams import DBQuery
-from nltk.stem import PorterStemmer, WordNetLemmatizer
+from nltk.stem import WordNetLemmatizer
 from nltk.corpus import stopwords
 import gearman
 import traceback
 import dill
-import random
-import base64
 from sklearn.feature_extraction.text import CountVectorizer
 from bigram import Grams
 from socketIO_client import SocketIO
@@ -500,7 +491,7 @@ class LsiWmd(Helper, Model):
         else: organizeResult = final_res
         # print organizeResult, raw_input("-----")
         ppt_found_flag = data.get("ppt_found", False)
-        feedback_flag = data.get("feedback_flag", False)        
+        feedback_flag = data.get("feedback_flag", False)
         if feedback_flag: ppt_found_flag = False
         update_flag = False
         if not ppt_found_flag and not "ppt_flag" in data:
@@ -561,12 +552,10 @@ class LsiWmd(Helper, Model):
             limit -= 1
             if result[0] != 0:
                 hyper_link = self.hyperLink(result)
-                # response += "<hr><b>" + result[1][1] + " </b><br><b>" + hyper_link + " </b><br><br> " + result[3] + ' &nbsp;&nbsp;<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
-
-                feedback_btn = '<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/upvote.png" styel=""></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><img style="height:20px;width:20px" src="images/downvote.png"></a></div>'
+                feedback_btn = '<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>'
                 heading = '<h3 class="documentHeading">' + result[1][1] + '</h3>'
-                msg = '<div class="document_msg">' + hyper_link + '<div class="clear"></div></div><br><br> ' + result[3]
-                response = response + "<hr>" + heading + msg + feedback_btn
+                msg = '<div class="document_msg">' + hyper_link + '<div class="clear"></div></div>' + result[3]
+                response = response + "<hr>" + '<div class="answer-div">' + heading + msg + feedback_btn + "</div>"
             else:
                 response += result[1][1] + " <br><br>"
             if not limit : break
@@ -643,6 +632,15 @@ class LsiWmd(Helper, Model):
             temp["data"] = data["response_text"]
             temp["sId"] = data["socket_id"]
             socketIO.emit("platform_sharepont", temp)   #need to add this in config and its functionality in app.js
+        data_status = False
+        if sharepoint_result : data_status=True
+        if data.get("company_id","") and  channel =='ui' :
+            company_name = ''
+            if data.get('company_data',[]): company_name = data['company_data'][0].get('company_name','')
+            coverage_channel = 'ui'
+            if data.get('company_coverage',False) : coverage_channel='coverage'
+            if data.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data.get('query',''),'company_id': data["company_id"],'company_name': company_name ,'tab':'sharepoint','data_status': data_status,'channel' : coverage_channel}), background= True)
+               
         return data
 
 if __name__ == '__main__':

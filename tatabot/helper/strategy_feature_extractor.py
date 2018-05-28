@@ -65,8 +65,8 @@ class StrategyFeatureExtractor(object):
                     catched_keywords.append(main_heading)
                     # btn_html = """&nbsp;<div class="like-btn"><a href="" class="up-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"><img style = "height:20px;width:20px" src='images/upvote.png'/ styel></i></a><a href="" class="down-btn" data-value="strategy" data-toggle="modal" data-target="#feedback_modal" data-key='"""+main_title+"""' data-type='"""+main_title+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"><img style = "height:20px;width:20px" src='images/downvote.png'/></i></a></div>"""
                     btn_html = self.feedback_btn.format(tab_name="strategy", data_key=main_title, data_type=main_title)
-                    output.append([main_title+btn_html, ""])
-                    every_text.append([main_title+btn_html, ""])
+                    output.append(['<div class="answer-div">' + main_title + btn_html + "</div>", ""])
+                    every_text.append(['<div class="answer-div">' + main_title + btn_html + "</div>", ""])
                     main_heading = self.stem_text(main_heading)
                     list_of_subheading = item["subtext"].get("subtext", [])
                     processed_list_whole = [[data_dict.get("heading", ""), data_dict.get("subtext",[])] for data_dict in list_of_subheading]
@@ -79,7 +79,6 @@ class StrategyFeatureExtractor(object):
                     else:
                         output = output[:-1] if output else output
                 except Exception as e:
-
                     print "Exception in strategy feature", traceback.format_exc()
 
         # print "output", output, every_text

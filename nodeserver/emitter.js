@@ -435,7 +435,7 @@ io.sockets.on("connection", function(socket) {
           var dataToNode = JSON.parse(dataToNode);
           var socket_id = dataToNode.sId;
           var params = {"companyId":dataToNode['company_id']};
-          // console.log("+++++++++",,dataToNode);
+          //console.log("+++++++++",dataToNode);
           var analystPointOfview = getStore.logDb.getAnalystPointOfView(params, function(err ,data){
             if (err) {
                 console.log("error in get analyst point of view", err);

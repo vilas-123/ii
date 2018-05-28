@@ -182,7 +182,7 @@ class GetFeature(object):
                 final_answer = random.choice(self.response_obj.no_data_prefix).format("location details" + random.choice([""," of this company"," of "+company_name]))
         except Exception as e:
             print "Exception in geography feature", e, traceback.format_exc()
-        final_answer = re.sub(r'^\<br\/?\>|\<br\/?\>$','',final_answer.strip())
+        final_answer = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',final_answer.strip())
         final_answer.strip()
         return final_answer, attributes, catched_keywords, geography_json
 
@@ -255,9 +255,9 @@ class GetFeature(object):
                 resp = self.response_obj.swotNoDataResp(comp_data[0]["company_name"], no_data_keys) + "<br>But, This is what I found:<br><br>" + resp
             else:
                 resp = "<br>".join([resp,self.response_obj.swotNoDataResp(company_name, no_data_keys)])
-                resp = re.sub(r'^\<br\/?\>|\<br\/?\>$','',resp)
+                resp = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',resp)
         if "swot" in catched_keywords: catched_keywords.extend(["strengths", "weaknesses", "opportunities", "threats"])
-        resp = re.sub(r'^\<br\/?\>|\<br\/?\>$','',resp.strip())
+        resp = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',resp.strip())
         return resp, attributes, catched_keywords
 
     def quarterYearExtractor(self, query):
@@ -416,7 +416,7 @@ class GetFeature(object):
             response_text += '<div class="answer-div">' + p + button_htm + "</div>"
 
         if response_text:
-            response_text = "<b>The Financial Information for " + company_name + ": </b><br><br>" + response_text if not pre_fix else response_text
+            response_text = "<b>The Financial Information for " + company_name + ": </b>" + response_text if not pre_fix else response_text
 
         attributes = {
             "json_type": "finance",
@@ -425,7 +425,7 @@ class GetFeature(object):
                 "inner_keys": list(set(found_inner_keys))
             }
         }
-        response_text = re.sub(r'^\<br\/?\>|\<br\/?\>$','',response_text.strip())
+        response_text = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',response_text.strip())
         catched_keywords.extend(list(set(found_outer_keys)) + list(set(found_inner_keys)))
         no_data_keys = list(set(catched_keywords) - set(sum(map(lambda x:x.split("_"),(ptrn_dct.keys())),[])))
         if no_data_keys and not response_text and not proactive_flag and self.testing_no_data_flag:
@@ -536,7 +536,8 @@ class GetFeature(object):
                     # last_value = str(return_value[-1])
                     # return_value = return_value[0:len(return_value)-1]
                     # response_text = "The Expenditure on : "+button_htm+"<br/>" + ", <br/>".join(return_value) + " and " + last_value + "."
-                    response_text = '<div class="answer-div">' + "The Expenditure on: " + "<br>" + "<br>".join(return_value) + button_htm + "</div>"
+                    feature_resp = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',"<br>".join(return_value).strip())
+                    response_text = '<div class="answer-div">' + "The Expenditure on: " + "<br>" + feature_resp + button_htm + "</div>"
                     response_text = re.sub(r'(?:<br\/?>){3,}','<br><br>', response_text)
                 else:
                     return_value = list(set(return_value))
@@ -553,7 +554,7 @@ class GetFeature(object):
                 "inner_keys": list(set(segments))
             }
         }
-        response_text = re.sub(r'^\<br\/?\>|\<br\/?\>$','',response_text.strip())
+        response_text = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',response_text.strip())
         catched_keywords.extend(list(set(channels)) + list(set(segments)))
         suffix_keys = list(set(selected_middle_keys + selected_inner_keys))
         if suffix_keys:
@@ -728,7 +729,7 @@ class GetFeature(object):
                 "inner_keys": inner_key
             }
         }
-        response_text = re.sub(r'^\<br\/?\>|\<br\/?\>$','',response_text.strip())
+        response_text = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',response_text.strip())
         if no_data_keys and not proactive_flag and self.testing_no_data_flag:
             response_text += self.response_obj.overviewNoDataResp(company_name, no_data_keys)
         return response_text, attributes, catched_keys
@@ -1309,7 +1310,7 @@ class GetFeature(object):
             print "excel generated.."
             del data["sfdc_key_people"]
             del data["tab_key_people"]
-        
+
         if not data.get("current_intent"):
             recent_dev_cache = self.cache_obj.getTabData("recent_development", comp_data[0].get("id","")) if comp_data else {}
             if recent_dev_cache:

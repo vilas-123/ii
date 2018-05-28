@@ -632,6 +632,15 @@ class LsiWmd(Helper, Model):
             temp["data"] = data["response_text"]
             temp["sId"] = data["socket_id"]
             socketIO.emit("platform_sharepont", temp)   #need to add this in config and its functionality in app.js
+        data_status = False
+        if sharepoint_result : data_status=True
+        if data.get("company_id","") and  channel =='ui' :
+            company_name = ''
+            if data.get('company_data',[]): company_name = data['company_data'][0].get('company_name','')
+            coverage_channel = 'ui'
+            if data.get('company_coverage',False) : coverage_channel='coverage'
+            if data.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data.get('query',''),'company_id': data["company_id"],'company_name': company_name ,'tab':'sharepoint','data_status': data_status,'channel' : coverage_channel}), background= True)
+               
         return data
 
 if __name__ == '__main__':

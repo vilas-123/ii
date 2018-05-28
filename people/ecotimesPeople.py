@@ -139,7 +139,11 @@ class GetEcoTimesData(object):
                     "ppt_flag": ppt_flag,
                     "fresh_data" : crawl_flag,
                     "company_dict" : company_dict
-                }
+                } 
+            
+            data_to_send['query'] = gearman_data.get("query","")                       
+            if "company_coverage" in data_dict:
+                data_to_send['company_coverage'] = gearman_data.get('company_coverage',False)
             print "SENT DATA TO ACCUMULATOR"
             self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         except Exception as e:

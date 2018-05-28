@@ -249,7 +249,14 @@ class OverviewSender(object):
                 # print  data_dict["ppt_flag"]
             self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
             print "socket emitted"
-
+        
+        data_status = False
+        if final_data_dict.get('company_data',[]):data_status = True
+        if company_id and  data_dict["channel"] =='ui' :
+                coverage_channel = 'ui'
+                if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+                if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'vendor','data_status': data_status,'channel' : coverage_channel}), background= True)
+        
         return json.dumps({})
 
     def getCrawledTimestamp(self, vendor_dict, crawled_timestamp_dict):

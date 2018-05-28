@@ -6,12 +6,10 @@ import traceback
 import redis
 import pycountry
 import re
-from helper.filter import merger, mergeCaller, vascodafrog, specialMerger
 from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
 from tatabot.worker.set_default_company import SetDefaultCompany
 from common.get_proxy import GetProxyClass
-from common.comp_merger import CompMerger
 import pickle
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
@@ -41,7 +39,6 @@ class Finalizer(object):
         self.gm_worker.register_task(str(self.worker_names["finalizer"]), self.main)
         self.gm_worker.register_task(str(self.config["feedback_reply"]),self.feedbackCall)
         self.gm_worker.register_task(str(self.config["refresh_call"]),self.refreshCall)
-        self.comp_merger_obj = CompMerger()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.req_obj_discover = ""
         self.req_obj_iv = ""
@@ -144,9 +141,6 @@ class Finalizer(object):
                     if len(company_name_list)>1:
                         results = {comp_dict['id']:comp_dict for comp_dict in results}.values()
                         results = self.mongo_obj.getSortedResults(results)
-                    # print "No. of results before merger: ", len(results)
-                    # results = self.comp_merger_obj.comp_merger_caller(results , deepcopy(results))
-                    # print "No. of results after merger: ", len(results)
                     self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                     data = {}
                     if results and channel not in ["SFB","sfb_online"]: #disable channel condition for testing
@@ -165,12 +159,12 @@ class Finalizer(object):
                             returnResult["select_req"] = True
                             returnResult["returnvalue"] = returnvalue
                             default_company["resolved_company_name"] = "#@#".join(company_name_list)
-                            self.sendSelectedCompany(default_company,socket_ID)
+
                     elif not results and channel not in ["SFB","sfb_online"]:
                         coverage_channel='ui'
                         if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW' :coverage_channel='coverage'
                         self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':json_data.get('query',''),'channel' : coverage_channel}), background= True)
-                           
+                    self.identifyFailed(json_data, data)
                 # if not testing_flag:
                 #     self.testing(json_data, {}, [])
                 req_obj_kable = pickle.dumps(self.req_obj_kable )
@@ -516,6 +510,8 @@ class Finalizer(object):
             comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
         elif json_data.get("_id"):
             comp_data = [self.mongo_obj.getCompanyDict(json_data["_id"])]
+
+        self.sendSelectedCompany(comp_data[0],json_data["uId"])
         print json.dumps(comp_data, indent = 4)
         req_obj_kable = pickle.dumps(self.req_obj_kable )
         req_obj_iv = pickle.dumps(self.req_obj_iv)
@@ -601,6 +597,27 @@ class Finalizer(object):
             if not os.listdir(ppt_path+"/"):
                 os.rmdir(ppt_path)
         return found_ppt, ppt_name, ppt_link
+
+    def identifyFailed(self, json_data, data):
+        try:
+            if json_data["channel"].strip().lower() == "ui":
+                company_dict = data.get("company_dict",[])
+                sql_data = {
+                    "qid": json_data["qid"],
+                    "company":"",
+                    "city":"",
+                    "country":"",
+                    "flag": True
+                    }
+                if company_dict:
+                    sql_data["company"] = company_dict[0]["company_name"]
+                    sql_data["country"] = company_dict[0]["country"]
+                    sql_data["city"] = company_dict[0]["city"]
+                    sql_data["flag"] = False
+                socketIO.emit("update_query_bot", sql_data)
+                print "===> Failed Query: ", sql_data["flag"]
+        except Exception as e:
+            print "Error in identifyFailed:\n", traceback.format_exc(),e
 
     # def testing(self,json_data, data, company_name_list):
     #     with open("Accenture/query_list_with_company.json") as fr:

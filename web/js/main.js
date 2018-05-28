@@ -826,10 +826,10 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
      // console.log("ui-----------heatmap", tata_heatmap);
     if (checkObject(tata_heatmap)) {
 
-      // $('.client_sfdc_content').show().css('display','flex');
-      // if($('.class_sec9').find('.alert').length){
-      //   $('.class_sec9 .alert').remove();
-      // }
+      $('.client_sfdc_content').show().css('display','flex');
+      if($('.class_sec9').find('.alert').length){
+        $('.class_sec9 .alert').remove();
+      }
       var company_to_show = getCurrentCompany()
       var company_knock = tata_heatmap.company_id;
 
@@ -873,9 +873,9 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
             createSFDC_Snapshot(tata_heatmap, '.SFDC_table');
 
           }else{
-            $('.middle-col_2').show();
-            $('.middle-col').hide();
-            $('.bottom_row').hide();
+            // $('.middle-col_2').show();
+            // $('.middle-col').hide();
+            // $('.bottom_row').hide();
           }
 
           if(tata_heatmap.data.sfdc_analysis && checkObject(tata_heatmap.data.sfdc_analysis)){
@@ -885,9 +885,9 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
             $('.bottom_row').show().css('display','flex');
             createSFDC_analysis(tata_heatmap, '#SFDC_analysis');
           }else{
-            $('.middle-col_2').show();
-            $('.middle-col').hide();
-            $('.bottom_row').hide();
+            // $('.middle-col_2').show();
+            // $('.middle-col').hide();
+            // $('.bottom_row').hide();
           }
 
 

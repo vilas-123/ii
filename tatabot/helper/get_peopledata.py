@@ -29,28 +29,28 @@ class getPersonFeatures():
 		with open('tatabot/helper/linked_in_syn.json', 'r') as fr:
 			self.syn_data = json.load(fr)
 			self.verify_keys = [new_val for key in self.syn_data if key not in ["profile","personal_details"] for new_val in self.syn_data[key]]
-		self.pattern_responder = {"education": "<b>Education details: </b>  <br>",
-								  "membership": "<b>Membership details: </b>  <br>",
-								  "profile": "<b>Profile details: </b>  <br>",
-								  "skills": "<b>Skill details: </b> <br>",
-								  "website": "<b>Website: </b>  <br>",
-								  "honors": "<b>Honors: </b>  <br>",
-								  "publications": "<b>Publications: </b>  <br>",
-								  "friends_count": "<b>Total friends in twitter: </b>  <br>",
-								  "linkedin":"<b>Linkedin id: </b>  <br>",
-								  "experience": "<b>Experience: </b>  <br>",
-								  "email": "<b>Email id: </b>  <br>",
-								  "followers_count":"<b>Total followers in twitter: </b> <br>",
-								  "exec_summary":"<b>Executive Summary: </b>  <br>",
-								  "tweets":"<b>Latest tweets: </b>  <br>",
-								  "position":"<b>Designation: </b>  <br>",
-								  "twitter_details":"<b>Twitter details: </b>  <br>",
-								  "news":"<b>Latest News details: </b>  <br>",
-								  "twitter_id":"<b>Twitter ID: </b>  <br>",
-								  "twitter_name":"<b>Twitter name: </b>  <br>",
-								  "influencer":"<b>Linkedin influencer: </b>  <br>",
-								  "tweet":"<b>Latest tweets available: </b> <br>",
-								  "tweets":"<b>Latest tweets available: </b> <br>",
+		self.pattern_responder = {"education": "<b>Education details: </b>",
+								  "membership": "<b>Membership details: </b>",
+								  "profile": "<b>Profile details: </b>",
+								  "skills": "<b>Skill details: </b>",
+								  "website": "<b>Website: </b>",
+								  "honors": "<b>Honors: </b>",
+								  "publications": "<b>Publications: </b>",
+								  "friends_count": "<b>Total friends in twitter: </b>",
+								  "linkedin":"<b>Linkedin id: </b>",
+								  "experience": "<b>Experience: </b>",
+								  "email": "<b>Email id: </b>",
+								  "followers_count":"<b>Total followers in twitter: </b>",
+								  "exec_summary":"<b>Executive Summary: </b>",
+								  "tweets":"<b>Latest tweets: </b>",
+								  "position":"<b>Designation: </b>",
+								  "twitter_details":"<b>Twitter details: </b>",
+								  "news":"<b>Latest News details: </b>",
+								  "twitter_id":"<b>Twitter ID: </b>",
+								  "twitter_name":"<b>Twitter name: </b>",
+								  "influencer":"<b>Linkedin influencer: </b>",
+								  "tweet":"<b>Latest tweets available: </b>",
+								  "tweets":"<b>Latest tweets available: </b>",
 								  "mobile":"<b>Mobile Number: </b>",
 								  "phone": "<b>Phone Number: </b>",
 								  "fax": "<b>Fax Number: </b>",
@@ -108,11 +108,12 @@ class getPersonFeatures():
 						val = re.sub(r'\s+', ' ', val)
 						keyz.append(val)
 					# print json.dumps(keyz, indent=4)
-					flag, temp_resp = self.directAlice(query, key, keyz, flatten_data)
-					if flag and temp_resp:
-						for val in temp_resp:
-							temp_alice_resp += val + ' <br><br>'
-						alice_dict[key] = temp_alice_resp
+					# flag, temp_resp = self.directAlice(query, key, keyz, flatten_data)
+					# if flag and temp_resp:
+					# 	for val in temp_resp:
+					# 		temp_alice_resp += val + '<br><br>'
+					# 	alice_dict[key] = temp_alice_resp
+					flag = False
 					if not flag:
 						match_data = self.synMatch(query, key, keyz, flatten_data)
 						if match_data:
@@ -322,25 +323,25 @@ class getPersonFeatures():
 								# for val in v:
 								to_send += ' , '.join([str(unidecode(val)) for val in v])
 								if to_send:
-									to_send += ' <br>'
+									to_send += '<br>'
 							elif v and isinstance(v, list) and not all(isinstance(x, str) for x in v):
 								if v and isinstance(v, list) and all(isinstance(x, dict) for x in v):
 									for val in v:
 										for k,temp_v in val.iteritems():
 											if v and k in self.key_syn:
-												to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' + str(unidecode(temp_v)) + ' <br>'
+												to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' + str(unidecode(temp_v)) + '<br>'
 											else:
-												to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(temp_v)) + ' <br>'
+												to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(temp_v)) + '<br>'
 								else:
-									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + ' <br>'
+									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + '<br>'
 
 							elif v and isinstance(v, dict):
 								to_send += '<b>' + str(unidecode(k.title())) + '</b>:<br>'
 								for key_name, value in v.iteritems():
-									to_send += str(unidecode(key_name)) + ':   ' + str(value) + ' <br>'
+									to_send += str(unidecode(key_name)) + ':   ' + str(value) + '<br>'
 
 							elif v and isinstance(v, int):
-								to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + ' <br>'
+								to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + '<br>'
 								# print to_send
 							elif v:
 								if k in self.key_syn:
@@ -351,9 +352,9 @@ class getPersonFeatures():
 											if img_validate.status_code == 200:
 												img_url_div = '<a href="'+str(img_url)+'" target="_blank"><img src="'+str(img_url)+'" style="width:75px;height:75px;"></a>'
 									else:
-										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' +  str(unidecode(v)) + ' <br>'
+										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' +  str(unidecode(v)) + '<br>'
 								else:
-									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + '<br>'
 
 							if key == "twitter_details" and to_send:
 								to_send += "<br>"
@@ -368,9 +369,9 @@ class getPersonFeatures():
 								if v and isinstance(v,str) or isinstance(v,unicode):
 									if k not in ["company_logo","institute_logo","description","authority_logo"]:
 										if k in self.key_syn:
-											to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+											to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' + str(unidecode(v)) + '<br>'
 										else:
-											to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+											to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + '<br>'
 								if v and isinstance(v, list) and (all(isinstance(x, str) for x in v) or all(isinstance(x, unicode) for x in v)):
 									if k in self.key_syn:
 										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   '
@@ -379,23 +380,24 @@ class getPersonFeatures():
 									# for val in v:
 									to_send += ' , '.join([str(unidecode(val)) for val in v])
 									if to_send:
-										to_send += ' <br>'
+										to_send += '<br>'
 								# if v and k in ["company_logo","institute_logo"]:
 								# 	img_url = v.rstrip('/')
 								# 	img_validate = requests.get(img_url)
 								# 	if img_validate.status_code == 200:
 								# 		logo_div = '<a href="'+str(img_url)+'" target="_blank"><img src="'+str(img_url)+'" style="width:75px;height:75px;"></a>'
 							if to_send:
-								to_send += " <br>"
+								to_send += "<br>"
 					if not to_send and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
 						for val in flatten_data[key]:
-							to_send += str(unidecode(val)) + ' <br>'
+							to_send += str(unidecode(val)) + '<br>'
 						# break
 					if not to_send and key in flatten_data and flatten_data[key] and (isinstance(flatten_data[key], str) or isinstance(flatten_data[key], unicode)):
-						to_send += str(unidecode(flatten_data[key])) + ' <br>'
+						to_send += str(unidecode(flatten_data[key])) + '<br>'
 					if img_url_div:
 						to_send = img_url_div + "<br>" + to_send
 					if to_send:
+						to_send = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',to_send.strip())
 						to_send = '<div class="answer-div">' + to_send + button_htm + "</div>"
 		except Exception:
 			print "Exception in synMatch", traceback.format_exc()

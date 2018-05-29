@@ -227,7 +227,6 @@ class RandomMessage(object):
         profile_data = {}
         try:
             user_profile = self.user_collection.find_one({"user_id":data["user_id"]})
-            import pdb; pdb.set_trace()
             if user_profile:
                 profile_data["name"] = " ".join(filter(None,[user_profile["firstName"], user_profile["lastName"]])).strip().title()
                 profile_data["userId"] = data["user_id"]

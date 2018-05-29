@@ -100,14 +100,7 @@ function readURL(input , id) {
  * params none
  * return none
  */
-function resetForm(){
-  $("#news_form")[0].reset();
-  $('.newsletter-submit').attr("data-id","")
-  $("#time").val("");
-  $("#title").val("");
-  $('#autoComplete_Company').val('');
-  $('#autoComplete_user').val('');
-}
+
 function resetForm_newsletter_form(){
   $("#newsletter_form")[0].reset();
   $("#newsletter_form").formValidation('resetForm', true);
@@ -130,7 +123,8 @@ function resetForm_newsletter_form(){
 * return none
 */
 function resetNewsForm(){
-  $("#news_form")[0].reset();;
+  $("#news_form")[0].reset();
+  $("#news_form").formValidation('resetForm', true);
   $('#news-submit').attr("data-id","");
   $("#news_img").prop("src",default_image);
   // $('.newsletterHeading').text("Newletter Title");
@@ -235,7 +229,6 @@ $(document).ready(function(){
   // $('#example').DataTable();
   dateLoop();
   //$('#myModal').modal({ keyboard: false });
-  resetForm();
   resetNewsForm();
   resetForm_newsletter_form();
 
@@ -267,12 +260,12 @@ $(document).ready(function(){
 
 });
 
-  $(document).on('click', '.close',function(){
-    setTimeout(function(){
-      $('#autoComplete_Company').tagsinput('removeAll');
-      $('#autoComplete_user').tagsinput('removeAll');
-    }, 200)    
-  });
+  // $(document).on('click', '.close',function(){
+  //   setTimeout(function(){
+  //     $('#autoComplete_Company').tagsinput('removeAll');
+  //     $('#autoComplete_user').tagsinput('removeAll');
+  //   }, 200)    
+  // });
 
 $(document).on('change', '#frequency',function(){
   var selectedVal = $('#frequency').val();
@@ -300,8 +293,9 @@ $(document).on('change', '#frequency',function(){
   $('#myModal').on('hide.bs.modal', function (e) {
       ///console.log("=============");
       var $invoker = $(e.relatedTarget);
-
-          resetForm();
+          resetForm_newsletter_form();          
+          $('#autoComplete_Company').tagsinput('removeAll');
+          $('#autoComplete_user').tagsinput('removeAll');
 
   });
   $('#myModal').on('show.bs.modal', function (e) {
@@ -310,11 +304,11 @@ $(document).on('change', '#frequency',function(){
       if ($($invoker).hasClass("addNewsletter")) {
           resetForm_newsletter_form();
       }
-      // resetForm();
+
   });
   $('#news_view').on('hide.bs.modal', function (e) {
       // console.log("=============");
-      resetNewsForm();
+      resetNewsForm();      
       $('.newsletterHeading').text("Newletter Title");
       $('.newsletterHeading').attr("data-newsletterId", "");
       $(".category_btn").each(function(){

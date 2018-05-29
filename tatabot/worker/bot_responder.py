@@ -40,6 +40,8 @@ class BotResponder(object):
 		channel = bot_json.get("channel","")
 		if bot_json.get("query", "") == "downvote_feedback_call":
 			send_to_ui = True
+		if data.get("update_profile",False) and bot_json.get("old_data",{}):
+			send_to_ui = True
 		redis_data = self.getRedisData(socket_id)
 		comp_data = redis_data["company_dict"]
 		# query_details = redis_data["query_details"]
@@ -81,7 +83,9 @@ class BotResponder(object):
 					addition_needs = {"channel":channel,"sfdc_authentication":checkAccess(query_details.get('user_id',0))}
 					if tab_name == "person_profile":
 						response_text, catched_keywords, redis_data["query_details"]["attributes"], _ = self.common_scripts.callFeatureFunc[tab_name](user_query, redis_data, data)
-						redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
+						if data.get("update_profile", False):
+							response_text, redis_data = self.common_scripts.person_feature_obj.get_updated_profile_response(bot_json, response_text, redis_data)
+						redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "",redis_data,addition_needs)
 					elif tab_name == "people":
 						if redis_data["company_dict"]:
 							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = self.common_scripts.callFeatureFunc[tab_name](data, redis_data, user_query, socket_id,addition_needs)
@@ -104,7 +108,7 @@ class BotResponder(object):
 				query_details["send_to_ui"] = send_to_ui
 				# redis_data["query_details"] = query_details
 
-				if redis_data["show_not_this_company"]:
+				if redis_data["show_not_this_company"] and not data.get("update_profile",False):  # update_profile is used when person profile in mongo needs updation. And in this case, we have already shown NOT THIS COMPANY button to user
 					not_this_company_button = '''<input class= 'company_list'  id= ' ''' +str("NOT THIS COMPANY")+ ''' ' comp-data= ' '''+str("NOT THIS COMPANY")+ ''' ' selection-type= 'not_this_company'  comp-name= ' ''' +str("Not This Company") + ''' ' type="button" value = 'Not This Company'/><br>'''
 					not_this_comp_btn_resp = "Showing you result for <b>" + redis_data["company_name"] + "</b> " + not_this_company_button
 					query_details["not_this_comp_btn_resp"] = not_this_comp_btn_resp

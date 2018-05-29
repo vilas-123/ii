@@ -38,7 +38,7 @@ class getPersonFeatures():
 								  "publications": "<b>Publications: </b>",
 								  "friends_count": "<b>Total friends in twitter: </b>",
 								  "linkedin":"<b>Linkedin id: </b>",
-								  "experience": "<b>Experience: </b>",
+								  "experience": "<b>Experience details: </b>",
 								  "email": "<b>Email id: </b>",
 								  "followers_count":"<b>Total followers in twitter: </b>",
 								  "exec_summary":"<b>Executive Summary: </b>",
@@ -168,7 +168,7 @@ class getPersonFeatures():
 
 		data_keys = list(set(alice_dict.keys() + self.catched_keys))
 		if any(map(lambda x: x in twitter_analysis_keys,data_keys)): data_keys = list(set(data_keys) - set(twitter_analysis_keys)) + ["twitter_analysis"]
-		attributes["inner_keys"] = deepcopy(data_keys)
+		attributes["attributes_data"]["inner_keys"].extend(deepcopy(data_keys))
 		response_text = "<br>".join(alice_reply)
 		response_text = re.sub(r'^<br>|<br>$','',response_text)
 		if response_text and not response_text.startswith("Sorry") and not redis_data["show_not_this_company"] and not json_data.get("update_profile", False):

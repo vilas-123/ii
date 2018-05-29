@@ -155,10 +155,10 @@ class profileCrawlerLinkedin(object):
 
 
     def hitLinkedin(self,name, company, go_on_linkedin, data_dict, default_output):
-        profile = {}
+        linkedin_data_found = False
         try:
             if not go_on_linkedin:
-                return profile
+                return default_output
 
             link = data_dict["linkedIn_handle"]
 
@@ -171,11 +171,11 @@ class profileCrawlerLinkedin(object):
                 self.profile_counter += 1
                 # profile = self.linkedin_obj.getInfo(link, self.driver, name, company, default_output)
 
-                profile = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name, company)
+                profile, linkedin_data_found = self.linkedin_req_obj.getPersonInfo(link, self.session, self.csrf_token, self.user_agent, default_output, name, company)
                 # print "Result from LINKEDIN====>",json.dumps(profile, indent=4)
         except Exception:
             print traceback.format_exc()
-        return profile
+        return profile, linkedin_data_found
 
 
     def updateAgent3Data(self, data_to_send, agent3data):
@@ -235,6 +235,7 @@ class profileCrawlerLinkedin(object):
         data_to_send = {'info': default_output,'twitter_flag': twitter_flag}
         linkedin_data = {}
         company_id = data_dict.get("company_id", "")
+        linkedin_data_found = False
         try:
             if twitter_flag:
                 if data_dict["old_data"]["info"]["contact"] and "twitter_id" in data_dict["old_data"]["info"]["contact"] and data_dict["old_data"]["info"]["contact"] ["twitter_id"]:
@@ -249,7 +250,7 @@ class profileCrawlerLinkedin(object):
             else:
                 if "linkedIn_handle" in data_dict and data_dict["linkedIn_handle"]:
                     print "linked handle present in request data, hitting LinkedIn ..."
-                    data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, data_dict, default_output)
+                    data_to_send, linkedin_data_found = self.hitLinkedin(name, company, self.go_on_linkedin, data_dict, default_output)
                 elif name:
                     print "\n\nlinked handle not present in request data, Searching for LinkedIn handle ...\n\n"
                     self.profile_counter += 1
@@ -258,16 +259,16 @@ class profileCrawlerLinkedin(object):
                     if "linkedin" in linkedin_data:
                         link = linkedin_data["linkedin"]
                     if "twitter" in linkedin_data:
-                        twitter_link = linkedin_data["twitter"]
-                    # print "link:",link
+                        data_to_send["info"]["contact"]["twitter_id"] = linkedin_data["twitter"]
+
                     if link.strip():
-                        data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, {
+                        data_to_send, linkedin_data_found = self.hitLinkedin(name, company, self.go_on_linkedin, {
                             "name" : name,
                             "company" : company,
                             "linkedIn_handle" : link
                             }, default_output)
                     #--------added becoz linkedin handle recevied from discover is sometimes wrong start---
-                    if (not data_to_send or data_to_send.get("info",{})) and "source" in linkedin_data and linkedin_data["source"] != "linkedin":
+                    if not linkedin_data_found and "source" in linkedin_data and linkedin_data["source"] != "linkedin":
                         print "searching again on linkedIn for linkedin Handle ..."
                         self.profile_counter += 1
                         default_search = {
@@ -277,39 +278,29 @@ class profileCrawlerLinkedin(object):
                             "linkedin": "",
                             "source": ""
                         }
-                        linkedin_data = self.getlinkedin_obj.linkedinSearch(default_search, name, company, self.session, self.csrf_token, self.user_agent)
-                        if "linkedin" in linkedin_data:
-                            link = linkedin_data["linkedin"]
+                        linkedin_search_data = self.getlinkedin_obj.linkedinSearch(default_search, name, company, self.session, self.csrf_token, self.user_agent)
+                        if "linkedin" in linkedin_search_data:
+                            link = linkedin_search_data["linkedin"]
                         if link.strip():
-                            data_to_send = self.hitLinkedin(name, company, self.go_on_linkedin, {
+                            data_to_send, linkedin_data_found = self.hitLinkedin(name, company, self.go_on_linkedin, {
                                 "name" : name,
                                 "company" : company,
                                 "linkedIn_handle" : link
                                 }, default_output)
                     #--------added becoz linkedin handle recevied from discover is sometimes wrong end---
-                    if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"]:
-                        data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
+                    data_to_send = self.updateAgent3Data(data_to_send, linkedin_data)
 
-                if data_to_send and "info" in data_to_send and data_to_send["info"]["profile"]["name"]:
-                    twitter_link = self.obj_twitter_search.search_person(name, company)
-                    if twitter_link:
-                        print "Found twitter_link from get_twitter.py"
-                        data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
-                        data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
+                ########## twitter and news section ###############
+                twitter_link = data_to_send["info"]["contact"]["twitter_id"]
+                if not twitter_link: twitter_link = self.obj_twitter_search.search_person(name, company)
+                if not twitter_link: twitter_link = data_to_send["info"].get("wikidata",{}).get("infobox",{}).get("twitter_username","")
+                if twitter_link:
+                    print "Found twitter_link: ", twitter_link
+                    data_to_send["info"]["contact"]["twitter_id"] = twitter_link
+                    data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
 
-                    else:
-                        twitter_link = data_to_send["info"].get("wikidata",{}).get("infobox",{}).get("twitter_username","")
-                        if twitter_link:
-                            print "Found twitter_link from wikipedia"
-                            data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
-                            data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
-
-                    print "twitter_link----------",twitter_link
-                    if "news" not in data_to_send["info"] or ("news" in data_to_send["info"] and not data_to_send["info"]["news"]):
-                        data_to_send['info'].update({'news':self.news_obj.main(company, name)})
-                        data_to_send["news_crawled_timestamp"] = int(time.time())
-
-                if "info" not in data_to_send: data_to_send["info"] = default_output
+                data_to_send['info'].update({'news':self.news_obj.main(company, name)})
+                data_to_send["news_crawled_timestamp"] = int(time.time())
         except Exception as e:
             data_to_send = {'info': default_output,'twitter_flag': twitter_flag}
             print "Error in crawlLinkedin() function: ", traceback.format_exec()

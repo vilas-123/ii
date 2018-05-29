@@ -38,7 +38,7 @@ class getPersonFeatures():
 								  "publications": "<b>Publications: </b>",
 								  "friends_count": "<b>Total friends in twitter: </b>",
 								  "linkedin":"<b>Linkedin id: </b>",
-								  "experience": "<b>Experience: </b>",
+								  "experience": "<b>Experience details: </b>",
 								  "email": "<b>Email id: </b>",
 								  "followers_count":"<b>Total followers in twitter: </b>",
 								  "exec_summary":"<b>Executive Summary: </b>",
@@ -168,10 +168,10 @@ class getPersonFeatures():
 
 		data_keys = list(set(alice_dict.keys() + self.catched_keys))
 		if any(map(lambda x: x in twitter_analysis_keys,data_keys)): data_keys = list(set(data_keys) - set(twitter_analysis_keys)) + ["twitter_analysis"]
-		attributes["inner_keys"] = deepcopy(data_keys)
+		attributes["attributes_data"]["inner_keys"].extend(deepcopy(data_keys))
 		response_text = "<br>".join(alice_reply)
 		response_text = re.sub(r'^<br>|<br>$','',response_text)
-		if response_text and not response_text.startswith("Sorry") and not redis_data["show_not_this_company"]:
+		if response_text and not response_text.startswith("Sorry") and not redis_data["show_not_this_company"] and not json_data.get("update_profile", False):
 			heading = "Showing you the information about "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
 			response_text = heading + "<br><br> " + response_text
 		if not response_text and not proactive_flag:
@@ -603,6 +603,74 @@ class getPersonFeatures():
 		if personal_data and len(personal_data.keys())>1:
 			flatten_data.update({"personal_details": personal_data})
 		return flatten_data
+
+	def get_updated_profile_response(self, bot_json, response_text, redis_data):
+		if bot_json.get("old_data",{}):
+			old_data = bot_json["old_data"]
+			new_data = bot_json["data"]
+			print "CHECKING NEW DATA"
+			response_text, flag = self.check_new_data(old_data,new_data)
+			if flag:
+				redis_data["proactive_selected_person"] = []
+				redis_data["fetched_data"]["person_profile"] = {}
+				redis_data["proactive_questions"] = dict(filter(lambda x:x[1]["attributes"]["json_type"] != "person_profile", redis_data["proactive_questions"].items()))
+		else:
+			response_text = "I have extracted following information based on old profile.<br>" + response_text
+		return response_text, redis_data
+
+	def check_new_data(self, old_data, new_data):
+		flag = False
+		response_text = ""
+		ignore_keys = ["profile","contact","twitter_details","interests","influencers","given","linkedin_activity","comments","groups","word_cloud_link","received","companies"]
+		nonimp_keys_list = ["link","period","description","institute_logo","location","company_industry","company_logo","relationship","authority_logo","contributors","inventors","image_link","linkedin_link","num_likes","num_comments","num_shares"]
+		old_data = self.modify_flatten_data(self.flattenDict(old_data["info"]))
+		old_data = {k:v for k,v in old_data.items() if k not in ignore_keys}
+
+		new_data = self.modify_flatten_data(self.flattenDict(new_data["info"]))
+		new_data = {k:v for k,v in new_data.items() if k not in ignore_keys}
+
+		new_fields = {k:v for k,v in new_data.items() if k not in old_data.keys()}
+		new_data = {k:v for k,v in new_data.items() if k in old_data.keys()}
+		for key, value in old_data.items():
+			if key in new_data:
+				if isinstance(value,str) or isinstance(value,unicode) and value != new_data[key]:
+					new_fields.update({key:new_data[key]})
+				elif isinstance(value,list):
+					if (isinstance(value[0],str) or isinstance(value[0],unicode)) and set(new_data[key]) - set(value):
+						new_fields.update({key: list(set(new_data[key]) - set(value))})
+					if isinstance(value[0],dict):
+						old_data_keys = filter(lambda x:x not in nonimp_keys_list, value[0].keys())
+						old_compared_dicts = [{k:v for k,v in d.items() if k in old_data_keys} for d in old_data[key]]
+						new_compared_dicts = [{k:v for k,v in d.items() if k in old_data_keys} for d in new_data[key]]
+						newly_crawled_dicts = filter(lambda x:x not in old_compared_dicts,new_compared_dicts)
+						if newly_crawled_dicts:
+							new_fields.update({key: newly_crawled_dicts})
+				elif isinstance(value,dict):
+					newly_crawled_keys = {k:v for k,v in new_data[key].items() if k not in value}
+					if newly_crawled_keys:
+						new_fields.update({key:newly_crawled_keys})
+					for k,v in value.items():
+						if new_data[key].get(k,{}):
+							if isinstance(v,str) or isinstance(v,unicode) and v != new_data[key][k]:
+								new_fields.update({key:{k:new_data[key][k]}})
+							if isinstance(v,list) and (isinstance(v[0],str) or isinstance(v[0],unicode)) and set(new_data[key][k]) - set(v):
+								new_fields.update({key:{k:list(set(new_data[key][k]) - set(v))}})
+
+		if new_fields:
+			print new_fields
+			new_fields = dict(filter(lambda x:x[0] in self.syn_data, new_fields.items()))
+			json_data = {"info":new_fields}
+			query = " ".join(map(lambda x:random.choice(self.syn_data[x]),new_fields.keys()))
+			redis_data = {"person_name":"","show_not_this_company":True}
+			print json.dumps(new_fields,indent=4)
+			response_text, _, _, _ = self.getResponse(query, redis_data, json_data, proactive_flag=True)
+
+		if response_text:
+			response_text = "Following details has been updated<br>" + response_text
+			flag = True
+		else:
+			response_text = "Tried to update person profile but nothing new information found."
+		return response_text, flag
 
 if __name__ == '__main__':
 	get_obj = getPersonFeatures()

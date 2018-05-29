@@ -172,6 +172,9 @@ class ProfileFinderSender(object):
                 linkdin_data = crawled_data.get('profile_finder_LinkedIn', {})
                 ask_data = crawled_data.get('profile_finder_AskSearch', {})
                 old_data = data_dict.get('old_data', {})
+                
+                if old_data and data_dict.get("twitter_flag",False) or data_dict.get("update_profile",False):
+                    linkdin_data = self.mergeOldData(old_data, linkdin_data)
 
                 if linkdin_data.get("info",{}) and self.resultExists(linkdin_data["info"]):
                     data_to_send = deepcopy(linkdin_data)
@@ -182,8 +185,9 @@ class ProfileFinderSender(object):
                     data_to_send = self.mergeOldData(data_to_send, ask_data)
 
                 if old_data and data_to_send.get('info',{}):
-                    if data_to_send['info']['news'] and old_data['info']['news'] : old_data['info']['news'] = []
+                    if data_to_send['info']['news'] and old_data['info']['news']: old_data['info']['news'] = []
                     data_to_send = self.mergeOldData(data_to_send, old_data)
+
 
                 if not data_dict.get('twitter_flag',False):
                     data_to_send.update({"crawled_timestamp":int(time.time()),"news_crawled_timestamp":int(time.time())})
@@ -271,6 +275,9 @@ class ProfileFinderSender(object):
                     "query_details": data_dict["redis_data"]["query_details"]
                 }
             print "submitting to bot_responder..."
+            if data_dict.get("update_profile",False):
+                bot_responder_data["data"]["update_profile"] = True
+                if not data_dict["bypass_crawler"]: bot_responder_data["old_data"] = data_dict["old_data"]
             socketIO.emit('platform_tab_data_bot', bot_responder_data)
         print ">>>>>>>>",name,company
         return json.dumps({})

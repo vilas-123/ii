@@ -9,6 +9,7 @@ from tatabot.worker.common_scripts import CommonScripts
 from heatmap.sfdc_authentication import checkAccess
 from pytz import timezone
 from pymongo import MongoClient
+from copy import deepcopy
 import traceback
 import base64
 
@@ -244,11 +245,13 @@ class RandomMessage(object):
         try:
             if data.get("user_id",0) and data.get("subscribed_company_ids",[]):
                 return_data["user_id"] = data["user_id"]
-                user_profile = self.user_collection.find_one({"user_id":data["user_id"]})
+                user_profile = self.user_collection.find_one({"user_id":data["user_id"]},{"_id":0})
                 if user_profile and user_profile.get("newsletter_data",{}).get("subscribed_company_ids",[]):
                     subscribed_company_ids = user_profile["newsletter_data"]["subscribed_company_ids"]
                     updated_subcribed_ids = data["subscribed_company_ids"]
                     removed_company_id = list(set(subscribed_company_ids) - set(updated_subcribed_ids))
+                    user_profile["newsletter_data"]["subscribed_company_ids"] = deepcopy(updated_subcribed_ids)
+                    self.user_collection.update({"user_id":data["user_id"]},user_profile)
                     if removed_company_id:
                         return_data["removed_company_id"] = removed_company_id[0]
         except Exception as e:

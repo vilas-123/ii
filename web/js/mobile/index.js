@@ -995,15 +995,18 @@ function getCurrentTimeInMilliseconds(){
 var items = Array("<h1>Did you know</h1><p>You can select different pages across PowerPoint presentations and download them as one file.</p>", "<h1>Did you know</h1><p>You can use @sharepoint followed by your query to view the knowledge base of insights. Eg. @sharepoint Oracle.</p>", "<h1>Did you know</h1><p>You can use @product followed by the product name to get information regarding that product. Eg. @product Cisco Spark</p>");
 
 function showingFlashMsgs(){
+  
   setInterval(function(){
     // console.log("timeCounter: ", timeCounter , "flashMsgDisplayed: ", flashMsgDisplayed, "________________________");
-
+    var html = '';
     var currentTime = getCurrentTimeInMilliseconds();
     if(currentTime - timeCounter > 60000 && flashMsgDisplayed == false){
       $('.flashMsges').show();
       flashMsgDisplayed = true;
       var item = items[Math.floor(Math.random()*items.length)];
-      $('.flash_content').html(item);
+      html += item;
+      html += '<div class="checkbox"><label style="color:#8c8c8c;"><input type="checkbox" value="" id="doNotShowFlashMsg">Do not show me again</label></div>';
+      $('.flash_content').html(html);
 
       setTimeout(function(){
         // console.log("setTimeOut called..............................");
@@ -1035,6 +1038,12 @@ $(document).ready(function () {
     flashMsgDisplayed = false;
     timeCounter = getCurrentTimeInMilliseconds();
   });
+
+$(document).on('change', '.doNotShowFlashMsg',function(){
+  if($('.doNotShowFlashMsg').prop('checked') == true){
+    alert('adsfadf');
+  }
+});  
 
   
 showingFlashMsgs();

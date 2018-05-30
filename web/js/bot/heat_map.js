@@ -63,7 +63,7 @@ function heatMap_companyInfo(data){
 
 function createHeatMapList(data, div){
   var html = '';
-  var link = '';
+  var link = '';  
   if(data){
 
     $('.ICP').show();

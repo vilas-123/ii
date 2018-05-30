@@ -254,6 +254,7 @@ function changeStats(stats) {
     statusToShow();
 }
 
+
 socket.on('profile_status',function(data){  
   $('.subscribed_comp').find('[com-id="'+data+'"]').remove();
 });
@@ -997,7 +998,7 @@ $(document).on('click','.remove_subscribed_comp', function(e){
   var subscirbed_comps = [];
   $(this).parents('tbody').find('tr').each(function(){
     subscirbed_comps.push($(this).attr('com-id'));
-    console.log('++++++',$(this).attr('com-id'));
+    // console.log('++++++',$(this).attr('com-id'));
   });
   
   var compToRemove = $(this).attr('com-id');
@@ -1005,12 +1006,12 @@ $(document).on('click','.remove_subscribed_comp', function(e){
     return value != compToRemove;
   });
 
-  var dataToSend = {};
-  dataToSend['userId'] = $('.profilename').attr('user-id');
-  dataToSend['sub_comps'] = subscirbed_comps;
+  var data_to_Send = {};
+  data_to_Send['user_id'] = $('.profilename').attr('user-id');
+  data_to_Send['subscribed_company_ids'] = subscirbed_comps;
 
-  console.log('removedArray', dataToSend);
-  socket.emit('updated_subscribed_Companies', dataToSend);
+  console.log('removedArray', data_to_Send);
+  socket.emit('updated_subscribed_Companies', data_to_Send);
 }); 
 
 

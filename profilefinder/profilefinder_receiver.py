@@ -150,7 +150,7 @@ class ProfileFinder(object):
                     else:
                         print "sending to sender"
                         data_to_send["update_profile"] = False
-                        data_dict.update({"unique_id" : unique_id,unique_id:{"mongo_data":data_to_send}})
+                        data_dict.update({"unique_id": unique_id,unique_id:{"mongo_data":data_to_send}})
                         crawling_flag = False
 
                 else:
@@ -183,7 +183,7 @@ class ProfileFinder(object):
                 if crawling_flag:
                     for worker in self.workers:
                         self.gm_client.submit_job(str(worker),json.dumps(data_dict),background = True)
-                    if return_data.get("update_profile", True):
+                    if return_data.get("update_profile", False):
                         data_dict["bypass_crawler"] = True
                         data_dict.update({"unique_id": unique_id,unique_id:{"mongo_data":data_to_send}})
                         self.gm_client.submit_job('tata_profile_finder_sender',json.dumps(data_dict),background = True)

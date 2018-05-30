@@ -8,7 +8,9 @@ from common.platform_redis import PlatfromCacheDb
 from tatabot.worker.common_scripts import CommonScripts
 from heatmap.sfdc_authentication import checkAccess
 from pytz import timezone
+from pymongo import MongoClient
 import traceback
+import base64
 
 class RandomMessage(object):
     #code
@@ -23,6 +25,11 @@ class RandomMessage(object):
         self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]) , "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
+        if self.config["mongo_security_flag"]:
+            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_obj = MongoClient()
+        self.user_collection = mongo_obj["tata_company_data"]["tata_user_details"]
 
     def generateMessage(self, data):
         last_context_company = ""
@@ -73,6 +80,7 @@ class RandomMessage(object):
     def getString(self, gearman, user_data):
         # import pdb; pdb.set_trace()
         data = json.loads(user_data.data)
+        self.saveUserDetails(data.get("user_id",0))
         last_context_company, last_context_person = self.generateMessage(data)
         user_name = self.addName(data)
         print "\n data inside initial msg => ",data
@@ -127,6 +135,7 @@ class RandomMessage(object):
             print "\tquery", data["query"]
         if redirection_call or data.get("notification_call",False):
             data["response_text"] = ""
+        data = self.getSubscriptions(data)
         print "-------"*15
         return json.dumps(data)
 
@@ -195,6 +204,38 @@ class RandomMessage(object):
         if tab_name not in tab_query_mapping: tab_name = "overview"
         query = tab_query_mapping[tab_name]
         return tab_name, query
+
+    def saveUserDetails(self, user_id):
+        try:
+            if user_id and not self.user_collection.find({"user_id":user_id}).count():
+                sql_db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
+                sql_db.ping(True)
+                sql_cursor = sql_db.cursor(MySQLdb.cursors.DictCursor)
+                fetch_query = "SELECT firstName, lastName, username, type, emailId FROM userDb WHERE id = " + str(user_id)
+                sql_cursor.execute(fetch_query)
+                sql_results = sql_cursor.fetchall()
+                sql_db.commit()
+                if sql_results and sql_results[0]:
+                    user_details = sql_results[0]
+                    user_details.update({"user_id":user_id})
+                    self.user_collection.insert_one(user_details)
+                    print "user_details saved in mongo"
+        except Exception as e:
+            print "Error in saveUserDetails:\n", traceback.format_exc(), e
+
+    def getSubscriptions(self, data):
+        profile_data = {}
+        try:
+            user_profile = self.user_collection.find_one({"user_id":data["user_id"]})
+            if user_profile:
+                profile_data["name"] = " ".join(filter(None,[user_profile["firstName"], user_profile["lastName"]])).strip().title()
+                profile_data["userId"] = data["user_id"]
+                profile_data["profileImg"] = "web/images/icon-person1.png"
+                profile_data["subs_comp"] = {comp_id: base64.b64decode(comp_id).split("_")[0] for comp_id in user_profile.get("newsletter_data",{}).get("subscribed_company_ids",[])}
+        except Exception as e:
+            print "Error in getSubscriptions:\n", traceback.format_exc(),e
+        if profile_data: data["profile_data"] = profile_data
+        return data
 
 if __name__ == '__main__':
 

@@ -254,6 +254,39 @@ function changeStats(stats) {
     statusToShow();
 }
 
+socket.on('profile_status',function(data){  
+  $('.subscribed_comp').find('[com-id="'+data+'"]').remove();
+});
+
+function setProfile (data){
+  var html = '';
+  if(checkObject(data)){
+
+  html = '<div class="profileInfo_container"><div class="prfl_triangle"><img src="images/bot/triangle.png"></div>';
+
+  if(data.name && data.userId){
+    html += '<div class="profilename" user-id ="'+data.userId+'">'+data.name+'</div>';     
+  }else{
+    html += '<div class="profilename">-</div>';     
+  }
+
+  html += '<div class="clear"></div>';
+  
+  if(checkObject(data.subs_comp)){
+    html+= '<h5>Newsletter Subscriptions</h5><div class="subscribed_comp scrollbox3"><table class="table"><tbody>';
+
+
+    for(var row in data.subs_comp){
+      html += '<tr com-id="'+row+'"><td>'+data.subs_comp[row]+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:30px"><a href="javascript:void(0)" com-id="'+row+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';     
+    }                  
+                   
+    html+= '</tbody></table></div>';
+  }
+  
+  html += '</div>';
+}
+  $('#profile').html(html);
+}
 
 function checkObject(object){
       if(object){
@@ -948,7 +981,37 @@ $(document).ready(function () {
       }
       $(this).remove();
     });
+
+// var profileData = {
+//   'name': 'Sanjeev Nair2',
+//   'userId': '2425252352sfs',
+//   'profileImg':'/image url.jpg',
+//   'subs_comp':{'1245d00qewr':'comp1', '2245d600qewr':'comp2', '3245d400qewr':'comp3'}
+// }
+
+// setProfile(profileData);    
+
+$(document).on('click','.remove_subscribed_comp', function(e){
+  e.preventDefault();  
+  $(this).parents('tr').find('.profile_loader').show();
+  var subscirbed_comps = [];
+  $(this).parents('tbody').find('tr').each(function(){
+    subscirbed_comps.push($(this).attr('com-id'));
+    console.log('++++++',$(this).attr('com-id'));
+  });
   
+  var compToRemove = $(this).attr('com-id');
+  subscirbed_comps = jQuery.grep(subscirbed_comps, function(value) {
+    return value != compToRemove;
+  });
+
+  var dataToSend = {};
+  dataToSend['userId'] = $('.profilename').attr('user-id');
+  dataToSend['sub_comps'] = subscirbed_comps;
+
+  console.log('removedArray', dataToSend);
+  socket.emit('updated_subscribed_Companies', dataToSend);
+}); 
 
 
      $('.download_current_Pdf').on('click', function(e){
@@ -1202,9 +1265,13 @@ $(document).ready(function () {
 
       }
   socket.on('initial_msg', function(initial_msg){
-      // console.log("\n initial_msg = ", initial_msg);
+      console.log("\n initial_msg = ", initial_msg);
 
       messenger.recieve(initial_msg.response_text);
+      
+      if(initial_msg.profile_data){
+        setProfile(initial_msg.profile_data);   
+      }
 
       // added for get history from server
       var params = {"limit": limit, "timestamp": timestamp, "timezone": getTimeZone()};

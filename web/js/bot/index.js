@@ -255,8 +255,10 @@ function changeStats(stats) {
 }
 
 
-socket.on('profile_status',function(data){  
-  $('.subscribed_comp').find('[com-id="'+data+'"]').remove();
+socket.on('profile_status',function(data){ 
+if(data.removed_company_id){
+  $('.subscribed_comp').find('[com-id="'+data.removed_company_id+'"]').remove();
+}   
 });
 
 function setProfile (data){

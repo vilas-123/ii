@@ -255,10 +255,10 @@ function changeStats(stats) {
 }
 
 
-socket.on('profile_status',function(data){ 
+socket.on('profile_status',function(data){
 if(data.removed_company_id){
   $('.subscribed_comp').find('[com-id="'+data.removed_company_id+'"]').remove();
-}   
+}
 });
 
 function setProfile (data){
@@ -1012,8 +1012,8 @@ $(document).on('click','.remove_subscribed_comp', function(e){
   data_to_Send['user_id'] = $('.profilename').attr('user-id');
   data_to_Send['subscribed_company_ids'] = subscirbed_comps;
   console.log('removedArray', data_to_Send);
-  socket.emit('updated_subscribed_Companies', data_to_Send);
-}); 
+  socket.emit('updated_subscribed_companies', data_to_Send);
+});
 
 
 

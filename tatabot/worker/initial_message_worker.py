@@ -22,6 +22,7 @@ class RandomMessage(object):
         self.client = GearmanClient(["localhost:4730"])
         self.config = json.load(open('./web/config.json','r'))
         self.worker.register_task(str(self.config["initial_msg_worker"]), self.getString)
+        self.worker.register_task("update_user_profile", self.updateUserProfile)
         self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]) , "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
@@ -236,6 +237,23 @@ class RandomMessage(object):
             print "Error in getSubscriptions:\n", traceback.format_exc(),e
         if profile_data: data["profile_data"] = profile_data
         return data
+
+    def updateUserProfile(self, gjob, gdata):
+        data = json.loads(gdata.data)
+        return_data = {"user_id":"","removed_company_id":""}
+        try:
+            if data.get("user_id",0) and data.get("subscribed_company_ids",[]):
+                return_data["user_id"] = data["user_id"]
+                user_profile = self.user_collection.find_one({"user_id":data["user_id"]})
+                if user_profile and user_profile.get("newsletter_data",{}).get("subscribed_company_ids",[]):
+                    subscribed_company_ids = user_profile["newsletter_data"]["subscribed_company_ids"]
+                    updated_subcribed_ids = data["subscribed_company_ids"]
+                    removed_company_id = list(set(subscribed_company_ids) - set(updated_subcribed_ids))
+                    if removed_company_id:
+                        return_data["removed_company_id"] = removed_company_id[0]
+        except Exception as e:
+            print "Error in updateUserProfile:\n", traceback.format_exc(), e
+        return json.dumps(return_data)
 
 if __name__ == '__main__':
 

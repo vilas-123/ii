@@ -279,7 +279,9 @@ class IctSender(object):
                             }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 
+            data_status = False
             if data_Visualize_dict:
+                data_status = True
                 if json_data["channel"] in ["SFB","sfb_online"] and any(data_changed):
                     # return json.dumps(data_Visualize_dict)
                     if "ppt_flag" in json_data:
@@ -327,7 +329,12 @@ class IctSender(object):
             }
             self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
             print "Called Heatmap Accumulator........."
-
+            
+            if comp_id and json_data["channel"]=='ui' :
+                coverage_channel = 'ui'
+                if json_data.get('company_coverage',False) : coverage_channel='coverage'
+                if json_data.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':json_data.get('query',''),'company_id': comp_id,"company_name" : original_company_name,'tab':'ict','data_status': data_status,'channel' : coverage_channel}), background= True)
+            
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()
             self.telegramAlert(e)

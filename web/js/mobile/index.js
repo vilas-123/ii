@@ -1377,7 +1377,7 @@ $(window).on('click', function(){
     }
     
     if(htmlArr.length > load_btn_number+10){
-      btn_html += '<a href="javascript:void(0)" class="loade_more_btns">Load more buttons</a>';
+      btn_html += '<a href="javascript:void(0)" class="loade_more_btns">Load more options</a>';
     }
     load_btn_number = load_btn_number + 10;
 
@@ -1400,12 +1400,13 @@ $(window).on('click', function(){
       if (received_obj.notification_data) {
           HandleNotification(received_obj);
       } else {
-        if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
-            // messenger.recieve(received_obj.response_text);
-            localStorage.setItem('not_button_json', received_obj.response_text); 
-            var html = loadMoreBtuttons();         
-            messenger.recieve(html);
-            // console.log("+++++++++", load_btn_number);
+        if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true && received_obj.hasOwnProperty("company_suggestions") && !received_obj.company_suggestions){
+           messenger.recieve(received_obj.response_text);
+
+       }else if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true && received_obj.hasOwnProperty("company_suggestions") && received_obj.company_suggestions){
+           localStorage.setItem('not_button_json', received_obj.response_text);
+           var html = loadMoreBtuttons();
+           messenger.recieve(html);
 
         }else{
             if (received_obj.answer_text) {

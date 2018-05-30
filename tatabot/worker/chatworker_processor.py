@@ -220,7 +220,7 @@ class TataChatProcessor(object):
                     data_for_sharepoint["company"] = user_query
 
                 if not called_alice_flag and (sharepoint_query or not redis_data['company_dict'] or (comp_search_flag and redis_data["company_name"].strip().lower() and (redis_data["company_name"].strip().lower() != previous_company_name.strip().lower()))) and not product_query:
-                    if self.config["production_server"] :
+                    if self.config["production_server"]:
                         self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
                         print ":"*4,"Background call to Sharepoint..!!",":"*4
                     else: print ":"*4,"Background call to sharepoint is blocked ....!!",":"*4
@@ -958,6 +958,7 @@ class TataChatProcessor(object):
                 yes_flag = True
         return yes_flag
 
+
     # def sortCompanyOptions(self, comp_options, resolved_comp_name):
     #     all_options_names = []
     #     comp_options = {comp_dict['id']:comp_dict for comp_dict in comp_options}.values()
@@ -975,14 +976,6 @@ class TataChatProcessor(object):
     #     for company_name in all_options_names:
     #         all_options.extend(filter(lambda x: x["company_name"] == company_name, comp_options))
     #     return all_options
-
-    # def companyNameMatcher(self, searched_name, fetched_name):
-    #     matched_flag = False
-    #     searched_comp = self.cleaner_obj.synonymsMatch(searched_name, True)
-    #     fetched_comp = self.cleaner_obj.synonymsMatch(fetched_name, True)
-    #     if partial_ratio(searched_comp, fetched_comp) > 70:
-    #         matched_flag = True
-    #     return matched_flag
 
 if __name__ == '__main__':
     obj = TataChatProcessor()

@@ -172,9 +172,8 @@ class GetFeature(object):
                         btn_htm = ""
                         if c in count_dict:
                             cc = count_dict[c]
-                            # btn_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="geographic" data-toggle="modal" data-target="#feedback_modal" data-key='"""+cc+"""' data-type='"""+cc+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                             btn_htm = self.feedback_btn.format(tab_name="geographic", data_key=cc, data_type=cc)
-                        final_answer += c +" &nbsp;&nbsp;" +btn_htm +" <br>"
+                        final_answer += '<div class="answer-div">' + c + btn_htm + "</div>"
 
             if no_specific_answer_flag and final_answer: final_answer += " But here is the overall presence of the company."
             if final_answer:
@@ -183,6 +182,7 @@ class GetFeature(object):
                 final_answer = random.choice(self.response_obj.no_data_prefix).format("location details" + random.choice([""," of this company"," of "+company_name]))
         except Exception as e:
             print "Exception in geography feature", e, traceback.format_exc()
+        final_answer = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',final_answer.strip())
         final_answer.strip()
         return final_answer, attributes, catched_keywords, geography_json
 
@@ -213,7 +213,7 @@ class GetFeature(object):
                             if output:
                                 # button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                                 button_htm = self.feedback_btn.format(tab_name="swot", data_key=heading, data_type=heading)
-                                init_string = "<b>" + heading.capitalize() +"&nbsp;"+ button_htm  +"</b><br>"
+                                init_string = '<div class="answer-div">' + "<b>" + heading.capitalize() + "</b>" + button_htm + "</div>"
                                 output.insert(0,init_string)
                                 result.extend(output)
                     resp_data = "<br>".join(result)
@@ -223,11 +223,9 @@ class GetFeature(object):
                         resp = resp_data
                 elif "summary" in swot_json and swot_json["summary"]:
                     found_outer_keys.append("summary")
-                    init_string = "<b>" + "SWOT SUMMARY" +"</b><br>"
-                    # button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='summary' data-type='summary'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
+                    init_string = "<b>" + "SWOT SUMMARY" + "</b><br>"
                     button_htm = self.feedback_btn.format(tab_name="swot", data_key='summary', data_type='summary')
-                    output=[init_string,swot_json["summary"], button_htm]
-                    resp = "<br>".join(output)
+                    resp = '<div class="answer-div">' + init_string + swot_json["summary"] + button_htm + "</div>"
             else:
                 for heading, keywords in self.swot_keys.items():
                     if re.search(r'\b' + r'\b|\b'.join(keywords) + r'\b',user_query,flags=re.I):
@@ -236,9 +234,8 @@ class GetFeature(object):
                             found_inner_keys.append(heading)
                             output = list(map(lambda x: self.generate_html(x, heading), swot_json["swot"][heading]))
                             if output:
-                                # button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="swot" data-toggle="modal" data-target="#feedback_modal" data-key='"""+heading+"""' data-type='"""+heading+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
                                 button_htm = self.feedback_btn.format(tab_name="swot", data_key=heading, data_type=heading)
-                                init_string = "<b>" + heading +"&nbsp;&nbsp;&nbsp;"+ button_htm  +"</b><br>"
+                                init_string = '<div class="answer-div">' + "<b>" + heading + "</b>" + button_htm + "</div>"
                                 output.insert(0,init_string)
                                 result.extend(output)
                 resp_data = "<br>".join(result)
@@ -258,8 +255,9 @@ class GetFeature(object):
                 resp = self.response_obj.swotNoDataResp(comp_data[0]["company_name"], no_data_keys) + "<br>But, This is what I found:<br><br>" + resp
             else:
                 resp = "<br>".join([resp,self.response_obj.swotNoDataResp(company_name, no_data_keys)])
-                resp = re.sub(r'^<br>|<br>$','',resp)
+                resp = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',resp)
         if "swot" in catched_keywords: catched_keywords.extend(["strengths", "weaknesses", "opportunities", "threats"])
+        resp = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',resp.strip())
         return resp, attributes, catched_keywords
 
     def quarterYearExtractor(self, query):
@@ -316,7 +314,7 @@ class GetFeature(object):
         response_text = ""
         company_name = ""
         # user_query = "country wise finance info"
-        if "insights" in finance_json: del finance_json["insights"]
+        #if "insights" in finance_json: del finance_json["insights"]
         found_outer_keys = []
         found_inner_keys = []
         ptrn_dct = {}
@@ -400,8 +398,9 @@ class GetFeature(object):
                                         if year in dct:
                                             ptrn_dct[outer_key+"_"+inner_key] = inner_key+ "(Yearly) : "+dct[year] +" "+str(crncy)
                                             break
-                                    else:
-                                        if "text" in dct:
+                                    #else:
+                                        #if "text" in dct:
+                                        if not outer_key+"_"+inner_key in ptrn_dct and "text" in dct:
                                             if crncy.lower() not in dct["text"].lower():
                                                 float_val = re.findall("\d+\.\d+", dct["text"])
                                                 if float_val:
@@ -413,13 +412,11 @@ class GetFeature(object):
             print traceback.format_exc()
 
         for pkey, p in ptrn_dct.items():
-            # button_htm = ""
-            # button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="finance" data-toggle="modal" data-target="#feedback_modal" data-key='""" +pkey+"""' data-type='""" +pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
             button_htm = self.feedback_btn.format(tab_name="finance", data_key=pkey, data_type=pkey)
-            response_text += p +"&nbsp;"+button_htm +"<br>"
+            response_text += '<div class="answer-div">' + p + button_htm + "</div>"
 
         if response_text:
-            response_text = "<b>The Financial Information for " +company_name+ " : </b><br><br>" + response_text if not pre_fix else response_text
+            response_text = "<b>The Financial Information for " + company_name + ": </b>" + response_text if not pre_fix else response_text
 
         attributes = {
             "json_type": "finance",
@@ -428,8 +425,9 @@ class GetFeature(object):
                 "inner_keys": list(set(found_inner_keys))
             }
         }
-        catched_keywords.extend(list(set(found_outer_keys))+ list(set(found_inner_keys)))
-        no_data_keys = list(set(catched_keywords)-set(sum(map(lambda x:x.split("_"),(ptrn_dct.keys())),[])))
+        response_text = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',response_text.strip())
+        catched_keywords.extend(list(set(found_outer_keys)) + list(set(found_inner_keys)))
+        no_data_keys = list(set(catched_keywords) - set(sum(map(lambda x:x.split("_"),(ptrn_dct.keys())),[])))
         if no_data_keys and not response_text and not proactive_flag and self.testing_no_data_flag:
             response_text = response_text + self.response_obj.financeNoDataResp(company_name, no_data_keys)
         return response_text, attributes, catched_keywords
@@ -530,8 +528,7 @@ class GetFeature(object):
                 print traceback.format_exc()
             button_htm = ""
             if ctype:
-                    # button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href="" class="down-btn" data-value="ict" data-toggle="modal" data-target="#feedback_modal" data-key='ict' data-type='ict'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
-                    button_htm = self.feedback_btn.format(tab_name="ict", data_key="ict", data_type="ict")
+                button_htm = self.feedback_btn.format(tab_name="ict", data_key="ict", data_type="ict")
 
             if return_value:
                 if len(return_value) > 1:
@@ -539,18 +536,17 @@ class GetFeature(object):
                     # last_value = str(return_value[-1])
                     # return_value = return_value[0:len(return_value)-1]
                     # response_text = "The Expenditure on : "+button_htm+"<br/>" + ", <br/>".join(return_value) + " and " + last_value + "."
-                    response_text = "The Expenditure on : " + "<br>" + "<br>".join(return_value) + button_htm
+                    feature_resp = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',"<br>".join(return_value).strip())
+                    response_text = '<div class="answer-div">' + "The Expenditure on: " + "<br>" + feature_resp + button_htm + "</div>"
                     response_text = re.sub(r'(?:<br\/?>){3,}','<br><br>', response_text)
                 else:
                     return_value = list(set(return_value))
                     # Total ICT Expenditure
                     text_val = "".join(return_value)
-                    response_text = "The Expenditure on "+button_htm + text_val + "."
+                    response_text = '<div class="answer-div">' + "The Expenditure on " + text_val + "." + button_htm + "</div>"
                     if "Total ICT" in text_val:
+                        response_text = '<div class="answer-div">' + text_val + button_htm + "</div>"
 
-                        response_text = text_val + ". &nbsp;&nbsp;" +button_htm
-
-        # else : response_text = "Sorry, we don't have data for "+ str(company_name if company_name else "this company")
         attributes = {
             "json_type": "ict",
             "attributes_data": {
@@ -558,6 +554,7 @@ class GetFeature(object):
                 "inner_keys": list(set(segments))
             }
         }
+        response_text = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',response_text.strip())
         catched_keywords.extend(list(set(channels)) + list(set(segments)))
         suffix_keys = list(set(selected_middle_keys + selected_inner_keys))
         if suffix_keys:
@@ -723,9 +720,8 @@ class GetFeature(object):
                 response_text = "These are the subsidiaries"
 
         for pkey, p in ptrn_dct.items():
-            # button_htm = """<div class="like-btn"><a href="" class="up-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a href=""class="down-btn" data-value="overview" data-toggle="modal" data-target="#feedback_modal" data-key='"""+pkey+"""' data-type='"""+pkey+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>"""
             button_htm = self.feedback_btn.format(tab_name="overview", data_key=pkey, data_type=pkey)
-            response_text += p +"&nbsp;"+button_htm + "<br>"
+            response_text += '<div class="answer-div">' + p + button_htm + "</div>"
 
         attributes = {
             "json_type": "overview",
@@ -733,6 +729,7 @@ class GetFeature(object):
                 "inner_keys": inner_key
             }
         }
+        response_text = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',response_text.strip())
         if no_data_keys and not proactive_flag and self.testing_no_data_flag:
             response_text += self.response_obj.overviewNoDataResp(company_name, no_data_keys)
         return response_text, attributes, catched_keys
@@ -808,7 +805,7 @@ class GetFeature(object):
                     response_text = ("These are the " + self.joinStrList(specific_recent_dev.keys()) + " details of " + company_name) if specific_recent_dev else ""
                 elif recent_dev_categories:
                     attr_inner_key.append("recent_development")
-                    response_text = "These are the recent developments"
+                    response_text = random.choice(["These are the recent developments.","Showing you recent developments."])
 
                 if channel not in ["SFB"]:
                     for category, all_category_news in recent_dev_categories.items():
@@ -1314,6 +1311,11 @@ class GetFeature(object):
             del data["sfdc_key_people"]
             del data["tab_key_people"]
 
+        if not data.get("current_intent"):
+            recent_dev_cache = self.cache_obj.getTabData("recent_development", comp_data[0].get("id","")) if comp_data else {}
+            if recent_dev_cache:
+                data['current_intent'] = recent_dev_cache.get('company_data',{}).get('intent_data',{}).get('intent_data_graph',{}).keys()
+
         catched_keywords = []
         data_key = []
         attributes = {
@@ -1393,18 +1395,7 @@ class GetFeature(object):
                 data_key.append("heatmap")
                 data_key.extend(mapping_data.keys())
                 response = "This is the heatmap for this company."
-                # response = "Heat map data for the company is as follows:"
-                # valid_keys = ["customer_names","hq_region","industry","global_footprint","client_sites","revenue_dist","icp_products"]
-                # for key in valid_keys:
-                #     if key in data:
-                #         if isinstance(data[key],str) or isinstance(data[key],unicode):
-                #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + str(data[key])
-                #         if key == "icp_products":
-                #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b> " + self.joinStrList(data[key].keys())
-                #         elif isinstance(data[key],dict):
-                #             response += "<br><b>" + str(key.replace("_"," ")).title() + ":</b>"
-                #             for subkey,val in data[key].items():
-                #                 response += "<br>&nbsp;&nbsp;&nbsp;&nbsp;" + subkey + ": " + str(val)
+
         additional_tab_data = ["ict","recent_development"]
         if not attributes["attributes_data"]["inner_keys"] and comp_data:
             for tab_name in additional_tab_data:
@@ -1419,7 +1410,7 @@ class GetFeature(object):
                     else:
                         data[tab_name] = deepcopy(platform_cache)
 
-        no_data_keys = list(set(catched_keywords)-set(data_key))
+        no_data_keys = list(set(catched_keywords) - set(data_key))
         if no_data_keys and not proactive_flag and self.testing_no_data_flag:
             if not attributes["attributes_data"]["inner_keys"]: data = {}
             response = response + "<br>" + self.response_obj.heatmapNoDataResp(company_name, no_data_keys)

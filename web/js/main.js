@@ -21,14 +21,9 @@ $.ajax({
 // console.log("serverIp", serverPort);
 var serverUrl = "http://" + serverIp + ":" + serverPort;
 
-    serverUrl = "http://35.230.19.148:8054";
 
 
 var socket = io.connect(serverUrl,{transports:['websocket']});
-
-// console.log("-----------------------",serverUrl);
-// serverUrl = "https://asmiuat.com";
-// var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: true, nlpbot: 0, bot: 0};
 var myId = '';
@@ -133,14 +128,14 @@ function tabFeedbackBtn(tab_name, not_empty_data) {
 
 
       if(!not_empty_data){
-
+        console.log('client_else++++++++++++');
         if(tab_name == 'client_relations'){
 
           $(class_sec).siblings().hide();
           var er_html = '<div class="alert alert-danger alert-dismissible" role="alert"><span>Data Not Found.</span></div><div style="clear:both; width:100%; margin-bottom:20px;"></div>';
           $(class_sec).html('<div style="float:right;">'+fdbkbtn_html+'</div><a href="" download  class=" btn btn-info dwnld-btn">Download</a>'+er_html);
 
-          // console.log('client_else++++++++++++');
+
 
           $('.client_sfdc').parent().show();
           $('.client_sfdc').show();
@@ -838,7 +833,7 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
       }
       var company_knock = tata_heatmap.company_id;
 
-      // console.log("heatMap_company_knock:", company_knock , "company_to_show:",company_to_show);
+      // // console.log("heatMap_company_knock:", company_knock , "company_to_show:",company_to_show);
 
       if (checkDataStatus(company_to_show, tata_heatmap.company_id)){
        // console.log("*************-------IN HEAT MAP-------**********************");
@@ -871,11 +866,16 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
 
 
           if(tata_heatmap.data.sfdc_snapshot && checkObject(tata_heatmap.data.sfdc_snapshot)){
+
             $('.middle-col_2').hide();
             $('.middle-col').show();
             $('.bottom_row').show().css('display','flex');
             createSFDC_Snapshot(tata_heatmap, '.SFDC_table');
 
+          }else{
+            // $('.middle-col_2').show();
+            // $('.middle-col').hide();
+            // $('.bottom_row').hide();
           }
 
           if(tata_heatmap.data.sfdc_analysis && checkObject(tata_heatmap.data.sfdc_analysis)){
@@ -884,6 +884,10 @@ socket.on("tata_heatmap_data_to_ui", function(tata_heatmap){
             $('.middle-col').show();
             $('.bottom_row').show().css('display','flex');
             createSFDC_analysis(tata_heatmap, '#SFDC_analysis');
+          }else{
+            // $('.middle-col_2').show();
+            // $('.middle-col').hide();
+            // $('.bottom_row').hide();
           }
 
 
@@ -1785,6 +1789,7 @@ socket.on('tata_company_overview_crisil_ShareholdingPattern', function(data) {
 
 
 
+
     var company_to_show = getCurrentCompany();
     if (checkObject(data) && data["company_id"]) {
         if (!checkDataStatus(company_to_show, data["company_id"])) {
@@ -1803,23 +1808,24 @@ socket.on('tata_company_overview_crisil_ShareholdingPattern', function(data) {
         $('#checkbox_crisil').closest(".tabs_checkbox").css('display','block');
 
         if (data.shareholding_pattern) {
-            if(source_type["shareholding_pattern"] !== "moneycontrol") {
+
                 activateAcordian("shareholding_pattern");
                 $("#shareholding_pattern_list").html("");
                 localStorage.setItem('shareholding_pattern',JSON.stringify(data));
                   html = '<iframe id="shareholding_pattern_frame" src="/loadhtml?filehtml='+data.shareholding_pattern+'"></iframe>';
                   $("#shareholding_pattern_list").html(html);
             }
-        }
+
+
 
         if (checkObject(data.shareholding_pattern_table)) {
-            if(source_type["shareholding_pattern"] !== "moneycontrol") {
+
                   activateAcordian("shareholding_pattern");
                   $("#shareholding_pattern_list").html("");
                   localStorage.setItem('shareholding_pattern',JSON.stringify(data));
 
                   tableForShareholding(data.shareholding_pattern_table);
-            }
+
         }
 
         if (checkObject(data.shareholding_pattern_table_heading)) {
@@ -2000,13 +2006,13 @@ socket.on('tata_company_overview_crisil_PlantLocations', function(data) {
         }
 
         if (data.plant_locations) {
-            if(source_type["plant_locations"] !== "moneycontrol") {
+
 
                   activateAcordian("plant_locations");
                   localStorage.setItem('plant_locations',JSON.stringify(data));
                    html = '<iframe id="plant_locations_frame" src="/loadhtml?filehtml='+data.plant_locations+'"></iframe>';
                   $("#plant_locations_list").html(html);
-            }
+
         }
 
         if (checkObject(data.point_of_view)) {

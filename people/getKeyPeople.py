@@ -180,9 +180,13 @@ class KeyPeople(object):
                         "ppt_found" : ppt_found_flag,
                         "ppt_flag" : data_dict.get("ppt_flag", False),
                         "worker_data" : data_dict,
-                        "query_details": data_dict.get("query_details",{})
+                        "query_details": data_dict.get("query_details",{}),
+                        "query": data_dict.get("query","")                       
                     }
+                if "company_coverage" in data_dict:
+                    data_to_send['company_coverage'] = data_dict.get('company_coverage',False)
                 unique_id = str(socket_id) + "_" + str(data_dict["timestamp"])
+                
                 #---- get all source data from mongo start ----
                 # if not redis_data or redis_recrawl_flag:
                 db_data = {}

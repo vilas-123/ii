@@ -328,6 +328,24 @@ function sendCallToHeatmap(query_obj){
 
 }
 
+//used for send call to heatmap worker
+function sendCallToUserProfile(query_obj){
+  var dataToSend = JSON.stringify(query_obj);
+
+  var job = gearman_client.submitJob('update_user_profile', dataToSend, background = true);
+  job.on("data", function(data){
+          if (data && data.user_id) {
+            emitToAllSockets(null, data.user_id, 'normal', data, "updated_subscribed_Companies_status");
+          }
+       });
+ job.on("error", function(error){
+         console.log(error.message);
+         emitToAllSockets(null, query_obj.user_id, 'normal', {"status": false}, "updated_subscribed_Companies_status");
+
+      });
+
+}
+
 
 //used for send call to sync access token
 function sendCallSyncAccessToken(accessToken, refreshToken, email, err){
@@ -3054,6 +3072,13 @@ socket.on('main_category_change', function(data){
    }
 
  });
+
+
+ socket.on('updated_subscribed_Companies', function(data){
+    if (data.subscribed_company_ids && data.user_id) {
+     sendCallToUserProfile(data);
+    }
+  });
 
 });
 });

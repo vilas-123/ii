@@ -117,6 +117,7 @@ class LinkedinRequests():
 		print "-----"*20
 
 	def getPersonInfo(self, link, session, csrf_token, user_agent, default_output, name, company=""):
+		flag = False
 		name = name.strip()
 		output = {}
 		self.session = session
@@ -165,45 +166,6 @@ class LinkedinRequests():
 						section_details = data[section_mapping["check_key"]]
 						user_info = section_mapping["func_name"](section_details, user_info, person_api_id)
 
-				# if "educationView" in data and data["educationView"]:
-				# 	edu_details = data["educationView"]
-				# 	user_info = self.getEducation(edu_details, user_info, person_api_id)
-				# if "positionView" in data and data["positionView"]:
-				# 	exp_details = data["positionView"]
-				# 	user_info = self.getExperience(exp_details, user_info, person_api_id)
-				# if "volunteerExperienceView" in data and data["volunteerExperienceView"]:
-				# 	vol_exp_details = data["volunteerExperienceView"]
-				# 	user_info = self.getVolunteerExperience(vol_exp_details, user_info, person_api_id)
-				# if "certificationView" in data and data["certificationView"]:
-				# 	certificate_details = data["certificationView"]
-				# 	user_info = self.getCertifications(certificate_details, user_info, person_api_id)
-				# if "skillView" in data and data["skillView"]:
-				# 	skill_details = data["skillView"]
-				# 	user_info = self.getSkills(skill_details, user_info, person_api_id)
-				# if "organizationView" in data and data["organizationView"]:
-				# 	if "elements" in data["organizationView"] and data["organizationView"]["elements"]:
-				# 		member_section = data["organizationView"]["elements"]
-				# 		user_info = self.getMemberships(member_section, user_info)
-				# if "publicationView" in data and data["publicationView"]:
-				# 	if "elements" in data["publicationView"] and data["publicationView"]["elements"]:
-				# 		pub_section = data["publicationView"]["elements"]
-				# 		user_info = self.getPublications(pub_section, user_info)
-				# if "honorView" in data and data["honorView"]:
-				# 	if "elements" in data["honorView"] and data["honorView"]["elements"]:
-				# 		honor_section = data["honorView"]["elements"]
-				# 		user_info = self.getHonors(honor_section, user_info)
-				# if "projectView" in data and data["projectView"]:
-				# 	if "elements" in data["projectView"] and data["projectView"]["elements"]:
-				# 		project_section = data["projectView"]["elements"]
-				# 		user_info = self.getProjects(project_section, user_info)
-				# if "patentView" in data and data["patentView"]:
-				# 	if "elements" in data["patentView"] and data["patentView"]["elements"]:
-				# 		patent_section = data["patentView"]["elements"]
-				# 		user_info = self.getPatents(patent_section, user_info)
-				# if "languageView" in data and data["languageView"]:
-				# 	if "elements" in data["languageView"] and data["languageView"]["elements"]:
-				# 		language_section = data["languageView"]["elements"]
-				# 		user_info = self.getLanguages(language_section,user_info)
 				#getting contacts info
 				user_info = self.getContacts(user_info, linkedin_id)
 				user_info = self.getLinkedinActivity(user_info, linkedin_id)
@@ -215,16 +177,24 @@ class LinkedinRequests():
 					user_info = self.getInterests(user_info, linkedin_id)
 			if user_info["experience"]:
 				user_info["membership"].extend(self.addMemberships(user_info["experience"]))
-			if self.resultExists(user_info):
-				output['name'] = name
-				if company:
-					output['company'] = company
-				else:
-					output['company'] = user_info["profile"]["company"]
-				output['info'] = user_info
+
+
+			# if self.resultExists(user_info):
+			# 	output['name'] = name
+			# 	if company:
+			# 		output['company'] = company
+			# 	else:
+			# 		output['company'] = user_info["profile"]["company"]
+			# 	output['info'] = user_info
+			flag = True
 		except Exception as e:
 			print "Error in Linkedin: \n", traceback.format_exc()
-		return output
+		if not user_info["profile"]["name"]: user_info["profile"]["name"] = name
+		if not user_info["profile"]["company"]: user_info["profile"]["company"] = company
+		output['name'] = name
+		output['company'] = company if company else user_info.get("profile",{}).get("company","")
+		output['info'] = user_info
+		return output, flag
 
 	def getAllFields(self, field_name, person_api_id, field_details ):
 		field_section = []

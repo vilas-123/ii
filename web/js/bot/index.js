@@ -256,9 +256,17 @@ function changeStats(stats) {
 
 
 socket.on('profile_status',function(data){
+  console.log('asdfasdfasdfa', data);
 if(data.removed_company_id){
   $('.subscribed_comp').find('[com-id="'+data.removed_company_id+'"]').remove();
+}else{
+  if($('.subscribed_comp table tbody').children('tr').length == 1){
+    console.log('++++++++++++');
+    $('.subscribed_comp table').remove();
+  }
+  
 }
+
 });
 
 function setProfile (data){

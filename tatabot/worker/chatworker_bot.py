@@ -278,7 +278,6 @@ class TataChatClass(object):
                     call_crore_extraction = True
 
             ############# sharepoint/product query check ####################
-            # import pdb; pdb.set_trace()
             product_redis_data = self.product_redis_script.reloadStatus(session_id)
             # print json.dumps(product_redis_data,indent=4)
             if product_redis_data["exit_product_flow"] and self.checkExitConfirm(user_query):
@@ -289,10 +288,12 @@ class TataChatClass(object):
 
             sharepoint_query, user_query = self.checkSharepoint(user_query)
             product_query, user_query, redis_data = self.checkProduct(user_query, redis_data, sharepoint_query)
+            sfdc_query, user_query, redis_data = self.checkSFDC(user_query, redis_data, product_query)
+
             if product_query:
                 # json_data["selection_type"] = "product"
                 redis_data = self.handleProduct(user_query,redis_data)
-            if not redis_data["product_context"] or sharepoint_query:
+            if not redis_data["product_context"] or sharepoint_query :
                 redis_data = self.common_scripts.resetProductContext(redis_data)
             ############# sharepoint/product query check ends ###############
 
@@ -304,6 +305,7 @@ class TataChatClass(object):
                     "user_id": user_id,
                     "sharepoint_query": sharepoint_query,
                     "product_query": product_query,
+                    "sfdc_query":sfdc_query,
                     "sfdc_authentication": sfdc_authentication
                 }
                 redis_data, response, user_query, get_comp_search_flag = self.coreExtraction(json_data, redis_data, response, query_data, get_comp_search_flag)
@@ -319,6 +321,7 @@ class TataChatClass(object):
                         "company_name": redis_data["company_name"],
                         "comp_search_flag": get_comp_search_flag,
                         "sharepoint_query": sharepoint_query,
+                        "sfdc_query": sfdc_query,
                         "product_query": product_query,
                         "sfdc_authentication": sfdc_authentication
                     }
@@ -402,6 +405,7 @@ class TataChatClass(object):
                     "comp_search_flag": get_comp_search_flag,
                     "resolved_comp_dict": company_name_dict,
                     "sharepoint_query": query_data["sharepoint_query"],
+                    "sfdc_query": query_data["sfdc_query"],
                     "product_query": query_data["product_query"],
                     "sfdc_authentication": query_data["sfdc_authentication"]
                 }
@@ -561,6 +565,8 @@ class TataChatClass(object):
             redis_data["newsletter_data"] = {}
         if "product_context" not in redis_data:
             redis_data["product_context"] = False
+        if "SFDC_context" not in redis_data:
+            redis_data["SFDC_context"] = False
         if "product_comp_name" not in redis_data:
             redis_data["product_comp_name"] = ""
         return redis_data
@@ -592,6 +598,19 @@ class TataChatClass(object):
 
         query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
         return report_flag, query
+
+    def checkSFDC(self, query, redis_data, product_query):
+        query = re.sub(r'\s+', ' ', query)
+        query = query.strip()
+        report_flag = False
+        regex_pattern = ['closed\s?(\w?|\w+)\s?(won|lost|drop|duplicate)', '(account|opportunit\w+)\s?owner',\
+        '(short\s?listed|verbal\w+\s?agree\w+|proposal\s?sent)', '(mrc|reveue)','(america|mecaa|europe|india|apac)']
+        if not product_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
+            report_flag = True
+            redis_data["SFDC_context"] = True
+        # query = re.sub(r'' + '|'.join(regex_pattern), "", query, flags = re.IGNORECASE)
+        return report_flag, query, redis_data
+
 
     def checkProduct(self, query, redis_data, sharepoint_query):
         query = re.sub(r'\s+', ' ', query)

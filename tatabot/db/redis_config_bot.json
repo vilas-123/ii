@@ -38,6 +38,7 @@
     "product_name":"",
     "product_comp_name":"",
     "product_context": false,
+    "SFDC_context":false,
     "product_proactive_questions":[],
     "classifier_label":"",
     "newsletter_subscription": false

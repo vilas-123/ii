@@ -73,7 +73,7 @@ class Decider():
         platform = ""
         if data_dict["channel"] in ["SFB","sfb_online"]:
             platform = data_dict["channel"]
-        elif data_dict["channel"] in ["sharepoint","product"]:
+        elif data_dict["channel"] in ["sharepoint","product", 'sfdc']:
             main_channel = filter(lambda key : key in ["SFB","sfb_online"] , redis_data.keys())
             if main_channel:
                 main_channel = main_channel[0]
@@ -160,7 +160,12 @@ class Decider():
         data_for_dashboard["company"] = ""
         data_for_dashboard["country"] = ""
         data_for_dashboard["city"] = ""
-        if (selection_type not in ["sharepoint","product"] and data_for_dashboard["source"] not in ["SFB","sfb_online","random_bot"] and not suggestion) or (selection_type in ["sharepoint"] and data_for_dashboard["source"] != "sharepoint") or (selection_type in ["product"] and data_for_dashboard["source"] != "product"):
+        if (selection_type not in ["sharepoint","product", 'sfdc'] and \
+        data_for_dashboard["source"] not in ["SFB","sfb_online","random_bot"]\
+        and not suggestion) or (selection_type in ["sharepoint"] and \
+        data_for_dashboard["source"] != "sharepoint") or \
+        (selection_type in ["product"] and data_for_dashboard["source"] != "product")\
+        or (selection_type in ["sfdc"] and data_for_dashboard["source"] != "sfdc"):
             data_for_dashboard["flag"] = True
             socketIO.emit("update_query_bot", data_for_dashboard)
             print "===> updating failed query"
@@ -216,7 +221,7 @@ class Decider():
             meanwhile_resp = random.choice(self.light_meanwhile)
 
             append_sharepoint_resp=meanwhile_resp_sharepoint = ""
-            if channel not in ["product"] :
+            if channel not in ["product", 'sfdc'] :
                 append_sharepoint_resp = random.choice( self.sharepoint_append )
                 meanwhile_resp_sharepoint = random.choice( self.sharepoint_meanwhile)
             redis_data = self.storeRedisData(unique_id, channel, data_dict)
@@ -303,7 +308,7 @@ class Decider():
 
             if not redis_data["data_to_ui"] and not company_suggestions:
                 if channel in ["SFB","sfb_online"]:
-                    if not selection_type in ["sharepoint","product"]:
+                    if not selection_type in ["sharepoint","product", 'sfdc']:
                         if channel_response:
                             response_text = channel_response
                             send_answer_flag = True
@@ -325,13 +330,13 @@ class Decider():
                                     log_data["channel"] = "random_bot"
                                     log_data["response_text"] = response_text
 
-                elif channel in ["sharepoint","product"]:
+                elif channel in ["sharepoint","product", 'sfdc']:
                     main_channel = filter(lambda key : key in ["SFB","sfb_online"] , redis_data.keys())
                     if main_channel: main_channel = main_channel[0]
                     if main_channel and main_channel in redis_data:
                         if not redis_data[main_channel]["response_text"]:
                             if channel_response:
-                                if selection_type in ["sharepoint","product"]:
+                                if selection_type in ["sharepoint","product", 'sfdc']:
                                     response_text = append_sharepoint_resp + channel_response
                                 else:
                                     response_text = meanwhile_resp_sharepoint + channel_response
@@ -352,7 +357,7 @@ class Decider():
                                     log_data["response_text"] = response_text
                     elif not any([True if ch in redis_data else False for ch in ["SFB","sfb_online"]]):#"SFB" not in redis_data:
                         if channel_response:
-                            if selection_type in ["sharepoint","product"]:
+                            if selection_type in ["sharepoint","product", 'sfdc']:
                                 response_text = append_sharepoint_resp + channel_response
                             else:
                                 response_text = meanwhile_resp_sharepoint + channel_response
@@ -367,7 +372,7 @@ class Decider():
                     if main_channel: main_channel = main_channel[0]
                     if main_channel and main_channel in redis_data and not redis_data[main_channel]["response_text"]:
                         selection_type = redis_data[main_channel].get("selection_type","")
-                        if selection_type in ["sharepoint","product"]:
+                        if selection_type in ["sharepoint","product", 'sfdc']:
                             if selection_type in redis_data and not redis_data[selection_type]["response_text"]:
                                 if channel_response:
                                     # append_light_resp = redis_data[main_channel].get("not_this_comp_btn_resp", "") + append_light_resp

@@ -1,0 +1,476 @@
+# -*- coding: utf-8 -*-
+import re, regex
+from datetime import datetime, timedelta
+import datefinder
+from dateutil.relativedelta import relativedelta
+from date_extractor import DateExtractor
+from pymongo import MongoClient
+from itertools import compress
+# import many_stop_words
+from nltk.corpus import stopwords
+from copy import deepcopy
+
+class FeatureExtractor(object):
+    """docstring for FeatureExtractor."""
+    def __init__(self):
+        self.date_obj = DateExtractor()
+        self.remove_words = set(stopwords.words('english'))
+        self.remove_words = [each for each in self.remove_words if each not in \
+        ['before','won', 'more','after', 'than', 'who']]
+        # if self.config["mongo_security_flag"] :
+            # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
+        uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
+        self.client = MongoClient(uri)
+        self.sfdc_database = self.client.tata_sfdc_data
+        self.projection = {"_id" : 0}
+        self.op_word_mapping = {
+            'and_greater': [
+                'minimum', 'minimum of', 'min', 'min of', 'grtr', 'greater',
+                'and greater', 'greater than', 'greater thn', 'hghr', 'higher',
+                'higher thn', 'higher than', 'more than', 'more thn', 'above', 'abov',
+                'not below', 'not lesser than', 'not less than', "more than equal to"
+            ],
+
+            'or_greater': [
+                'or greater', 'or more', 'or above', 'or abov', 'or higher',
+            ],
+
+            'and_lesser': [
+                'within', 'less than', 'not grtr than', 'not grtr thn',
+                'not greater than', 'not greater thn', 'lower', 'lower thn',
+                'not higher than', 'maximum', 'max', 'below', 'upto', 'up to', 'under',
+                'till', 'not above', 'not abov', 'not more than', 'not more thn',
+                'and less', "less than equal to"
+            ],
+
+            'or_lesser': [
+                'or lesser', 'and lesser', 'and below', 'or below', 'or less',
+            ],
+            'equal_to': ['equal to']
+        }
+        _dict = {}
+        for op in self.op_word_mapping:
+            for i in self.op_word_mapping[op]:
+                _dict[i] = op
+        self.op_word_mapping = _dict
+
+    def extractAccountInfo(self, query, feature_found):
+        replace_words = []
+
+        asked_info = {"Account_Owner__c":["account manager", "manager",\
+        "account owner", "account managers", 'who'], "Opportunity_Owner_Name__c":\
+        ["opportunity manager", "opportunity owner", "manages opportunity"],\
+        "AccountId":["account id", "id account", "account number", "accounts",\
+         "deal"], "account_rtm":["rtm account", "account rtm", "rtm status",\
+        "status account"], "Product_Line_of_Business":["lob", "line business"], \
+        "Opportunity_MRC__c":["total mrc", "opportunity mrc", "mrc", "revenue",\
+         "sell", "selling", "sold"], "Product_Type":["product type", \
+         "type products", "kind products", "product", "products"]}
+
+        feature_found["asked_info"] = []
+        for k, v in asked_info.items():
+            for each in v:
+                # common_words = list(set(query.split()) & set(each.lower().split()))
+                # if "account" in common_words: common_words.remove("account")
+                if " "+each+" " in " "+query+" ":
+                    replace_words.append(each)
+                    feature_found["asked_info"].append(k)
+
+        if feature_found["asked_info"]:
+            for each in replace_words:
+                query = query.replace(each.lower(), "")
+        return query
+
+
+    def extractRTM(self, query, feature_found):
+        account_rtm = ["Partner","Direct","MES","MECAA","New Logo","Top X"]
+        for each in account_rtm:
+            if list(set(each.lower().split()) & set(query.split())):
+                feature_found["account_rtm"] = each
+                break
+        if feature_found.get("account_rtm",""):
+            query = query.replace(feature_found["account_rtm"].lower(), "")
+        return query
+
+
+    def extractLoB(self, query, feature_found):
+        lob = ["IPVPN","GMMS","Mobile", "Voice","GTS","Non TCL","GVS",\
+        "Engineering","Unified Communications","Wholesale","Fulfillment",\
+        "Business Enablement","Wireless","System Integration","GVG","NOC/SOC",\
+        "Field Services","GVPN","Data Center","TCBIL","Managed Security Services",\
+        "New Technology Introduction","Security","GNS","Service Request",\
+        "Performance & SLA Management","NGN","Spares Management","IMS","Link Management"]
+
+        for each in lob:
+            if list(set(each.lower().split()) & set(query.split())):
+                feature_found["line_of_business"] = each
+                break
+        if feature_found.get("line_of_business", ""):
+            query = query.replace(feature_found["line_of_business"].lower(), "")
+
+        return query
+
+
+    def extractRegion(self, query, feature_found):
+        region_list = []
+        region = {
+            'india': ['ind', 'india', 'indian'],
+            'europe': ['eu', 'european union', 'europe'],
+            'americas': ['america', 'american', 'americas'],
+            'apac': ['apac'],
+            'mecaa': ['mecaa']
+        }
+        try:
+            for _region in region:
+                region_rx = regex.compile(r'(\b\L<region>\b)', region=region[_region])
+                for pat in region_rx.finditer(query):
+                    region_list.append([pat.span(), _region])
+            has_region = True if region_list else False
+
+            if has_region:
+                # if more than one region is mentioned the mongo query by default uses a or
+                region_list = [_region[1] for _region in region_list]
+                region_filter = {"$regex":"|".join(region_list),"$options":"i"}
+                feature_found['region'] = region_filter
+            # region = ["India", "Other", "Americas", "Europe", "MENA", "Asia", "EMEA", "APAC"]
+            # for each in region:
+            #     if each.lower() in query:
+            #         feature_found["region"] = each
+            #         break
+            if feature_found.get("region", ""):
+                for each in region_list:
+                    query = query.replace(each.lower(), "")
+        except Exception:
+            print "error in extractRegion"
+        return query
+
+
+    def extractProduct(self, query, feature_found):
+        product_type = ["AAN Advanced Reporting","AAN Audit","APO","ATM,\
+        Card and Switch Services","Audio Conference","Broadcasting Solutions",\
+        "Bulk LNS","CDN","CPE Overlay","CUG Dial OUT","Cisco WebEx CCA",\
+        "Clearing Service","Click2RTC","Co branding Tata Communications",\
+        "Content","Content Aggregation Management (CAM)","Content Distribution Network",\
+        "Content Service","Cross LOB Bundle","DRB","DSX","Data Center Co Location",\
+        "Dedicated Collaboration Solutions","Dedicated Ethernet 10 GE",\
+        "Dedicated Ethernet Point to Point","EOS Service Point to Point",\
+        "EoSecure","Ethernet Hub Setup","Fraud Management Platform","GSC National",\
+        "Global Dedicated Ethernet","Global SIP Connect(GSC)","Global UC Connect",\
+        "Global VPN","HCC Europe","HPE","Hosted / White Label Conferencing",\
+        "Hosted Contact Center (HIPCC)","Hub Global Dedicated Ethernet",\
+        "Hub-National Dedicated Ethernet","ICX","IP Telephony & UC","IP Transit",\
+        "IP Voice Connect","IPL","IPX New IPX Interconnect","IRS","IT IMS",\
+        "ITFS","IZO Internet WAN","IZO SDWAN","Insta Compute","InstaCC",\
+        "InstaCC Global","InstaHCM","InstaMEET","InstaOffice","Internet Access Service",\
+        "LNS/DID","LTE MRS","Low Latency GDE","Low Latency ME","MCX Mobile Commerce Hub",\
+        "MDNS","MRS","MSS SIEM","MVNx","MVOIP","Managed Hosting","Managed LAN and WLAN",\
+        "Managed Messaging","Managed SMS Firewall","Managed Security Services",\
+        "Managed Storage","Managed Termination","Media Management","Media Solutions",\
+        "Mobile Messaging Exchange","Mobile Top Up","Mobile VOIP","MobileVOIP",\
+        "Multipoint Ethernet","NPL","National Dedicated Ethernet","Neotel Service",\
+        "Off Net Voice","Other","Others","Priority Ethernet","Priority Ethernet Point to MultiPoint",\
+        "Priority Ethernet Point to Point","Priority Stretch","Professional Services",\
+        "Ready Access","RoamPulse","SCCP","SCCP Farming","SDH Video Connect",\
+        "SDX","SMS Hub Enablement","SMS Hubbing","SMS Translation","STP Transit",\
+        "Spark","Streaming Audio Service","TCTSL","TTXL Voice","TV Uplinking",\
+        "Tata Communications MOVE","Tata Communications w Skype for Business",\
+        "Tele Medicine","Tele Radiology","Telepresence","UIFN","VAS","VCIPLC",\
+        "VNO Services (CIPRIS)","VSAT","VTS","VTS Outbound & Circuit",\
+        "Video Connect","Video Connect OU","Virtual POP","Voice Access Numbers for Jamvee",\
+        "Voice Trading Tool Kit","Voice VPN","WGR","Web Conference","Wholesale Calling Plan"]
+
+        feature_found["product_type"] = []
+        replace_words = []
+
+        for each in product_type:
+            if each.lower() in query:
+                feature_found["product_type"].append(each)
+                replace_words.append(each)
+            else:
+                matched_words = list(set(each.lower().split()) & set(query.split()))
+                if matched_words:
+                    if float(len(matched_words))/ float(len(each.lower().split())) > 0.6:
+                        feature_found["product_type"].append(each)
+                        replace_words.extend(matched_words)
+
+                    elif float(sum(map(lambda x:x in each.lower(), query.split())))/float(len(each.lower().split())) >= 0.8:
+                        feature_found["product_type"].append(each)
+                        replace_words.extend(matched_words)
+
+        if feature_found.get("product_type", []):
+            for each_word in replace_words:
+                if each_word in query:
+                    query = query.replace(each_word.lower(), "")
+
+        return query
+
+
+    def extractOpportuntyType(self, query, feature_found):
+        opportunity_type = ["New Order"]
+        for each in opportunity_type:
+            if list(set(each.lower().split()) & set(query.split())):
+                feature_found["opportunity_type"] = each
+                break
+
+        if feature_found.get("opportunity_type", ""):
+            query = query.replace(feature_found["opportunity_type"].lower(), "")
+        return query
+
+
+    def extractOpportuntyStage(self, query, feature_found):
+        stage_name = {"Lost":["Closed Dropped", "Closed Lost"], "Duplicate":["Closed Duplicate"],\
+        "Won":["Closed Won - Order Accepted","Closed Won – COF Received",\
+        "Closed Won – Order Accepted","Closed Won – Order Processing",\
+        "Closed Won- Cof Received"],"Opportunity":["Identified Opportunity",\
+        "Proposal Sent","Qualified Opportunity","Short listed","Verbal Agreement"],\
+        "Opportunities":["Identified Opportunity","Proposal Sent",\
+        "Qualified Opportunity","Short listed","Verbal Agreement"], "total Opportunities":\
+        ["Identified Opportunity", "Proposal Sent","Qualified Opportunity",\
+        "Short listed","Verbal Agreement"]}
+
+        replace_words = []
+        for key, value in stage_name.items():
+
+            check_val = map(lambda x:x.lower().decode('utf-8') in query, value)
+            if any(check_val):
+                feature_found["stage_name"] = {'$in':list(compress(value, check_val))}
+                replace_words.extend(list(compress(value, check_val)))
+                break
+
+            elif key.lower() in query:
+                feature_found["stage_name"] = {'$in':value}
+                replace_words.append(key)
+                break
+            # if list(set(each.lower().split()) & set(query.split())):
+            #     feature_found["stage_name"] = each
+            #     break
+
+        for each in replace_words:
+            query = query.replace(each.lower(), "")
+        return query
+
+
+    def extractDate(self, query, feature_found):
+        num = ""
+        date_dict = {}
+        date_var = ["***", "one", "two", "three", "four", "five", "six", \
+        "seven", "eight", "nine", "ten"]
+        try:
+
+            if 'quarter' in query:
+                for ind, each in enumerate(date_var):
+                    if each in query:
+                        num = str(ind * 3)
+                        break
+                    else:
+                        num = '3'
+                query = query.replace("quarter", num+" month")
+                query = query.replace(each,"")
+
+            date, query = self.date_obj.extract_data(query)
+
+            fin_date = [each_dic["fin date"] for each_dic in date if each_dic["fin date"]]
+            start_date = [ each_dic["start date"] for each_dic in date if each_dic["start date"]]
+            date = fin_date + start_date
+            if len(date) == 1:
+                if any(map(lambda x:x in ['after', 'post'], query.split())):
+                    date.append(datetime.strftime(datetime.now(), '%Y-%m-%d'))
+                if any(map(lambda x:x in ['before', 'prior', 'till'], query.split())):
+                    past_date = datetime.strptime(date[0],'%Y-%m-%d') - relativedelta(years = 2 )
+                    date.append(datetime.strftime(past_date, '%Y-%m-%d'))
+            # date = list(sum(date, ()))
+            date.sort()
+            # date = sorted(date, key=lambda x: datetime.strptime(x, '%Y-%m-%d'))
+            if date:
+                date_dict["$gte"] = date[0]
+                date_dict["$lte"] = date[1]
+
+            feature_found["date"] = date_dict
+        except Exception:
+            print "error in extractDate"
+        return query
+
+    def build_agg_query(self, match_dict, asked_attribute):
+        query_cond = []
+        mongo_query = {"$group":{}}
+        print match_dict, "\n","*"*50,'\n'
+
+        if match_dict:
+            query_cond.append({"$match": match_dict})
+        for each in self.projection:
+            # import pdb; pdb.set_trace()
+            if each in ["Account_Owner__c", "Opportunity_Owner_Name__c", "Product_Type", "AccountId"]\
+            and "_id" not in mongo_query["$group"] :
+                mongo_query["$group"]["_id"] = "$"+ each
+
+            if each in ["Opportunity_MRC__c"]:
+                mongo_query["$group"]["SummedQuantity"] = {"$sum":"$"+ each}
+
+        if set(["Account_Owner__c", "Opportunity_Owner_Name__c", "Product_Type"]) & set(match_dict.keys())\
+        and "_id" not in mongo_query["$group"]:
+            mongo_query["$group"]["_id"] = "$"+ list(set(["Account_Owner__c", "Opportunity_Owner_Name__c", "Product_Type"]) & set(match_dict.keys()))[0]
+
+        elif "_id" not in mongo_query["$group"]:
+            mongo_query["$group"]["_id"] = "$AccountId"
+            mongo_query["$group"]["SummedQuantity"] = {"$sum":1}
+
+
+        if mongo_query:
+            query_cond.append(mongo_query)
+        # db.getCollection('Deals').aggregate([{"$match":{'Product_Type': {'$in': ['Global VPN']}}}, {"$group":{"_id":"$Account_Owner__c", "sum_mrc":{"$sum":"$Opportunity_MRC__c"}}}, {"$sort":{"sum_mrc":-1}}])
+        if any(map(lambda x:x in asked_attribute, ["max", "maximum", "most", "biggest", "largest", "best"])) :
+            query_cond.append({"$sort":{"SummedQuantity": -1}})
+            query_cond.append({"$limit":1})
+
+        if any(map(lambda x:x in asked_attribute, ["min", "minimum", "least", "worst"])):
+            query_cond.append({"$sort":{"SummedQuantity":1}})
+            query_cond.append({"$limit":1})
+
+        # mongo_query["$match"] = match_dict
+        print query_cond
+        return query_cond
+
+    def build_mongo_query(self, feature_found, agg_flag, asked_attribute, org_query):
+        result, result_cleaned = [], []
+        match_dict = {}
+        projection_dict = {}
+        format_asked = []
+
+        if "region" in feature_found and feature_found["region"]:
+            match_dict["Region_GES__c"] = feature_found["region"]
+
+        if "stage_name" in feature_found and feature_found["stage_name"]:
+            match_dict["StageName"] = feature_found["stage_name"]
+
+        if "opportunity_type" in feature_found and feature_found["opportunity_type"]:
+            match_dict['Opportunity_Type_Category__c'] = feature_found["opportunity_type"]
+
+        if "line_of_business" in feature_found and feature_found["line_of_business"]:
+            match_dict["Product_Line_of_Business"] = feature_found["line_of_business"]
+
+        if "product_type" in feature_found and feature_found["product_type"]:
+            match_dict["Product_Type"] = {'$in':feature_found["product_type"]}
+
+        if "person_name" in feature_found and feature_found["person_name"]:
+            match_dict["Account_Owner__c"] = feature_found["person_name"]
+        if "date" in feature_found and feature_found['date']:
+            match_dict['LastModifiedDate'] = feature_found['date']
+
+        if "asked_info" in feature_found:
+            for each in set(feature_found["asked_info"]):
+                self.projection[each] = 1
+        print self.projection, match_dict
+        if any([True if each in ['Account_Owner__c', 'Product_Type', 'StageName']\
+        else False for each in match_dict]) and 'Opportunity_MRC__c' in self.projection:
+            agg_flag = True
+        if all(map(lambda x:x in match_dict, ['Account_Owner__c', 'StageName'])) and 'many' in org_query:
+            cursor = self.sfdc_database.Deals.find(match_dict, self.projection)
+            format_asked.append("count")
+
+        # if any(map(lambda x:x in self.projection, ['Account_Owner__c', 'StageName'])) and 'many' in org_query:
+        #     if 'Account_Owner__c' in self.projection:
+        #         cursor = self.sfdc_database.Deals.find(match_dict, self.projection)
+        #     if 'StageName' in self.projection:
+        #         cursor = self.sfdc_database.Deals.find(match_dict, self.projection)
+        #
+        #     format_asked.append("count")
+
+        elif not agg_flag:
+            cursor = self.sfdc_database.Deals.find(match_dict, self.projection)
+        elif agg_flag:
+            if 'many' in org_query:
+                format_asked.append("count")
+            query_cond = []
+            query_cond =  self.build_agg_query(match_dict, asked_attribute)
+            cursor = self.sfdc_database.Deals.aggregate(query_cond)
+
+        result = [document for document in cursor]
+
+        if not result and match_dict.get("Account_Owner__c", ""):
+            del match_dict["Account_Owner__c"]
+            match_dict["Opportunity_Owner_Name__c"] = feature_found["person_name"]
+            cursor = self.sfdc_database.Deals.find(match_dict, self.projection)
+            result = [document for document in cursor]
+
+        for each in result:
+            for key in each:
+                if each[key] == None:
+                    each[key] = 'None'
+        asked_data = deepcopy(self.projection)
+        self.projection = {"_id" : 0}
+        return result, format_asked, match_dict, asked_data
+
+    def feature_executor(self, query, person_name):
+        feature_found = {}
+        op_list = []
+        cond_list = []
+        op_type = {
+                'and_greater': '$gte',
+                'or_greater': '$gte',
+                'and_lesser': '$lte',
+                'or_lesser': '$lte',
+                'equal_to': '$eq'
+        }
+        org_query = deepcopy(query)
+        agg_flag, comparison_flag = False, False
+        aggregation_words = ["min", "max", "most", "much", "largest", "maximum",\
+         "minimum", "many", "number of", "count", "biggest", 'best', 'list']
+
+        if person_name:
+            feature_found["person_name"] = person_name.title()
+            query = query.replace(person_name.lower(), "")
+
+        asked_attribute = list(set(aggregation_words) & set(query.split()))
+        if asked_attribute:
+            agg_flag = True
+
+        query = " ".join([each for each in query.lower().split() if each not in self.remove_words])
+
+        class_methods = [self.extractRegion, self.extractOpportuntyStage, \
+        self.extractProduct, self.extractLoB, self.extractAccountInfo,\
+        self.extractOpportuntyType, self.extractDate, self.extractRTM]
+
+        for each_method in class_methods:
+            print each_method, "\n"
+            query = each_method(query, feature_found)
+        print feature_found
+
+        num_rx = regex.compile(r'(\d+)\s?(million|mill?|billion|bil?)?')
+        op_rx = regex.compile(r'\b\L<ops>\b', ops=self.op_word_mapping.keys())
+
+        def cal_back(match):
+            _num = num_rx.search(query[match.span()[1]:])
+            if _num:
+                num = int(_num.groups()[0])
+                bil_mil = str(_num.groups()[1])
+                if bil_mil in ['billion', 'bil']:
+                    num *= 1000000
+                if bil_mil in ['million', 'mil']:
+                    num *= 1000
+                op_list.append((self.op_word_mapping[match.group()], match.span(), num))
+            return match.group(0)
+        query = op_rx.sub(cal_back, query)
+
+        op_list.sort(key=lambda x: x[1][0])
+        if op_list:
+            agg_flag = True
+            for each in op_list:
+                print "operation :: ", each[0]
+                operator = op_type[each[0]]
+                val_compare = each[2]
+                span = org_query[each[1][0]-1: each[1][1]]
+                if any(map(lambda x:x in span, ['mrc', 'revenue'])):
+                    cond_list.append({'Opportunity_MRC__c':{operator:str(val_compare)}})
+                if any(map(lambda x:x in span, ['opportunities', 'opportunity'])):
+                    cond_list.append({'Opportunity_MRC__c':{operator:str(val_compare)}})
+                # print "query span :: ", org_query[each[1][0]-1: each[1][1]]
+                # print "value to compare :: ", each[2]
+
+        return self.build_mongo_query(feature_found, agg_flag, asked_attribute, org_query)
+
+
+if __name__ == '__main__':
+    while  True:
+        query = raw_input("\nenter query\n")
+        person_name = raw_input("\nperson_name\n")
+        print len(FeatureExtractor().feature_executor(query.lower(), person_name))

@@ -357,7 +357,7 @@ function setIct(outer_keys, inner_keys, tab_data, all_flag){
 function createRecentDevelopmentTable(data){
   // console.log('recent_data', data);
   var html = '';
-    
+
      $('.right_sec').show();
     if (checkObject(data.intent_data)) {
       if (checkObject(data.intent_data.intent_data)) {
@@ -407,19 +407,19 @@ function createRecentDevelopmentTable(data){
                       if(data['data'][year][i].headline){
                         str = data['data'][year][i].headline;
                       }
-                      if(data['data'][year][i].date){                      
+                      if(data['data'][year][i].date){
                         var recent_date = '<br/><span class="recent_date" style="margin: 5px 0; display: inline-block;font-size: 12px;">Date: '+data['data'][year][i].date+'</span>'
                       }
                       if(data['data'][year][i].link){
                       // str1 = data['data'][year][i].link;
                       // var link = data['data'][year][i].link.split(/Source\s?:\s?/);
                        var link = data['data'][year][i].link;
-                      
+
                       // if (!link.match(/^[a-zA-Z]+:\/\//))
                       //   {
                       //       link = 'http://' + link;
                       //   }
-                      
+
                       str0 = '<br>Source: <a href="'+link+'" target="_blank">'+link+'</a>';
                     }
 
@@ -502,11 +502,11 @@ function setRecentDevelopment(outer_keys, inner_keys, data){
               delete data.intent_data.intent_data;
             }
           }
-      // console.log("developmentData after deleting" , data);           
+      // console.log("developmentData after deleting" , data);
               if (checkObject(data.intent_data) && inner_keys.indexOf("intent_data") !== -1 && checkObject(data.intent_data.intent_data_graph)) {
                   convertDataForIntentChart(data.intent_data.intent_data_graph);
-                  
-              }            
+
+              }
         createRecentDevelopmentTable(data);
         // console.log("developmentData__" , data);
 
@@ -766,7 +766,7 @@ function dataParser(data){
         case "overview":
               setOverview(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json);
         break;
-        case "twitter_analysis":
+        case "person_profile":
               setTwitter(data.attributes.attributes_data.outer_keys, data.attributes.attributes_data.inner_keys, data.data_json)
         break;
 			case "contacts_list":
@@ -945,38 +945,38 @@ function setSwot(outer_keys, inner_keys, data){
 }
 
 function setHeatmapResponse(outer_keys, inner_keys, data){
-    if (checkObject(data)) { 
+    if (checkObject(data)) {
         console.log("heatmap_data", data);
-    var temp_data = {data:data};     
+    var temp_data = {data:data};
 
           // heatMap_companyInfo(data);
-          
-          if (inner_keys.indexOf("icp_products") != -1) {          
+
+          if (inner_keys.indexOf("icp_products") != -1) {
               createHeatMapList(temp_data, '#ICP');
           }
-          if (inner_keys.indexOf("revenue_dist") != -1) {          
+          if (inner_keys.indexOf("revenue_dist") != -1) {
               createRevenueList(temp_data, '.revenue_list');
           }
-          if (inner_keys.indexOf("shared_assets") != -1) {          
+          if (inner_keys.indexOf("shared_assets") != -1) {
               createSharedAssets(temp_data, '#sharedAssets');
           }
-          if (inner_keys.indexOf("sfdc_analysis") != -1) {          
+          if (inner_keys.indexOf("sfdc_analysis") != -1) {
               createSFDC_analysis(temp_data, '#SFDC_analysis');
           }
-          if (inner_keys.indexOf("sfdc_snapshot") != -1) {          
+          if (inner_keys.indexOf("sfdc_snapshot") != -1) {
               createSFDC_Snapshot(temp_data, '#SFDC_table')
-          }    
-         
+          }
+
 
           // if (inner_keys.indexOf("current_intent") != -1) {
-          // console.log('++++++++++++');          
+          // console.log('++++++++++++');
           //     current_intent(temp_data, '#currentaIntent');
           // }
-        
+
 
           if (!checkObject(inner_keys)) {
             heatMap_companyInfo(data);
-           
+
 
             if(temp_data.data.key_people && checkObject(temp_data.data.key_people)){
               createHeatKeyPeople(temp_data, '.keyPeple_heatMap_container');
@@ -993,7 +993,7 @@ function setHeatmapResponse(outer_keys, inner_keys, data){
             if(temp_data.data.revenue_dist && checkObject(temp_data.data.revenue_dist)){
               createRevenueList(temp_data, '.revenue_list');
             }
-            
+
             if(temp_data.data.news && checkObject(temp_data.data.news)){
               createNewsList(temp_data, '.news_list');
             }
@@ -1001,9 +1001,9 @@ function setHeatmapResponse(outer_keys, inner_keys, data){
             if(data.ict && checkObject(data.ict) && data.ict.company_data && checkObject(data.ict.company_data) && data.ict.company_data.byFunction && checkObject(data.ict.company_data.byFunction) ){
               $('.heat_byFunction').show();
               $('.heat_byFunction .container_loader').hide();
-              createHeatmap_ICTchart('heat_byFunction', data.ict.company_data.byFunction, '');              
+              createHeatmap_ICTchart('heat_byFunction', data.ict.company_data.byFunction, '');
             }
-            
+
             if(data.ict && checkObject(data.ict) && data.ict.company_data && checkObject(data.ict.company_data) && data.ict.company_data.byChannel && checkObject(data.ict.company_data.byChannel) ){
               $('.heat_byChannel').show();
               $('.heat_byChannel .container_loader').hide();
@@ -1022,39 +1022,33 @@ function setHeatmapResponse(outer_keys, inner_keys, data){
               createSharedAssets(temp_data, '#sharedAssets');
             }
 
-            
+
           }
     }
 }
 
 function setTwitter(outer_keys, inner_keys, data){
-    if (checkObject(data)) {
+    if (checkObject(data) && checkObject(data.info) && checkObject(data.info.twitter_details)) {
 
-          if (inner_keys.indexOf("most_retweeted") != -1) {
-
-                   if (checkObject(data.most_retweeted)) {
-                      createTwitterchart(heading_processor("most_retweeted"),data.most_retweeted, "tweets_info_retwit");
-
+            if (inner_keys.indexOf("most_retweeted") != -1) {
+                   if (checkObject(data.info.twitter_details.most_retweeted)) {
+                      createTwitterchart(heading_processor("most_retweeted"),data.info.twitter_details.most_retweeted, "tweets_info_retwit");
                    }
-
                 }
-								if (inner_keys.indexOf("hashtags_most_used") !== -1) {
-                  if (checkObject(data.hashtags_most_used)) {
-                     createTwitterchart(heading_processor("hashtags_most_used"),data.hashtags_most_used, "tweets_info_hashtag");
+
+			if (inner_keys.indexOf("hashtags_most_used") !== -1) {
+                  if (checkObject(data.info.twitter_details.hashtags_most_used)) {
+                     createTwitterchart(heading_processor("hashtags_most_used"),data.info.twitter_details.hashtags_most_used, "tweets_info_hashtag");
                   }
                 }
-								if (inner_keys.indexOf("word_cloud_link") !== -1) {
-                    if (data.word_cloud_link) {
-                        var html = '<h3 style="text-align: center; color: white;">Word Cloud<h3><img src="'+data.word_cloud_link+'" width="500"/>';
+
+            if (inner_keys.indexOf("word_cloud_link") !== -1) {
+                    if (data.info.twitter_details.word_cloud_link) {
+                        var html = '<h3 style="text-align: center; color: white;">Word Cloud<h3><img src="'+data.info.twitter_details.word_cloud_link+'" width="500"/>';
                         $("#word_cloud").html(html);
-
-												$("#word_cloud").show();
+						$("#word_cloud").show();
                     }
-
                 }
-
-
-
     }
 }
 
@@ -1081,82 +1075,6 @@ function createTwitterchart(title, data, divId){
     });
     i++;
   }
-
-  // Create the chart
-  // Highcharts.chart({
-  //
-  //
-  //   chart: {
-  //       renderTo:divId,
-  //       type: 'pie',
-  //       height:300,
-  //       spacing: [0,0,0,0],
-  //
-  //
-  //   },
-  //
-  //   legend:{
-  //       enabled:false,
-  //
-  //   },
-  //
-  //   title: {
-  //       text:title,
-  //
-  //
-  //   },
-  //
-  //   yAxis: {
-  //       title: {
-  //           text: ''
-  //       }
-  //   },
-  //   plotOptions: {
-  //       pie: {
-  //           allowPointSelect: true,
-  //           shadow: false,
-  //
-  //       },
-  //        point: {
-  //                   events: {
-  //                       mouseOver: function(event) {
-  //                           this.slice(true);
-  //                       },
-  //                       mouseOut: function(event) {
-  //                           this.slice(false);
-  //                       }
-  //                   }
-  //        }
-  //   },
-  //   tooltip: {
-  //   formatter: function() {
-  //       return '</b><b>' + this.y + '%</b>';
-  //
-  //   }
-  // },
-  //    credits: {
-  //       enabled: false
-  //   },
-  //   series: [{
-  //
-  //       name: '',
-  //       data: browserData,
-  //
-  //       dataLabels: {
-  //           enabled: true,
-  //           style: {
-  //               width: '80px'
-  //           },
-  //       },
-  //       showInLegend: true
-  //
-  //
-  //
-  //
-  //
-  //   }]
-  // });
-
 
 
 
@@ -1269,7 +1187,7 @@ function createTwitterchart(title, data, divId){
               // console.log("innnnnn---------------");
 
                 d3.select('#intent_chart_svg .nv-y').selectAll('line').filter(function(d){
-                     // console.log("ticksss",d); 
+                     // console.log("ticksss",d);
                      return d ==  50;
                  }).style('stroke','#2C6596').style('stroke-width',3).style("stroke-dasharray", ("3, 3"));
                 // var rotateTranslate = d3.svg.transform().rotate(-90).translate(103, -16);
@@ -1303,44 +1221,6 @@ function createTwitterchart(title, data, divId){
     }
     $('.right_sec').show();
     $('#finance_chart').show();
-  //   console.log("graaaaa", make_data);
-  //   $('#finance_chart').show();
-  //   Highcharts.chart(divId, {
-  //     chart: {
-  //         plotBackgroundColor: null,
-  //         plotBorderWidth: null,
-  //         plotShadow: false,
-  //         type: 'pie',
-  //         height: 350
-  //     },
-  //     title: {
-  //         text: title
-  //     },
-  //     tooltip: {
-  //         pointFormat: '<b>{point.percentage:.1f}%</b>'
-  //     },
-  //     plotOptions: {
-  //         pie: {
-  //             allowPointSelect: true,
-  //             cursor: 'pointer',
-  //             dataLabels: {
-  //                 enabled: true,
-  //                 format: '<b>{point.name}</b>: {point.percentage:.1f} %',
-  //                 style: {
-  //                     color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-  //                 }
-  //             }
-  //         }
-  //     },
-  //     credits: {
-  //         enabled: false
-  //     },
-  //     series: [{
-
-  //         colorByPoint: true,
-  //         data:make_data
-  //     }]
-  // });
 
 
 

@@ -143,17 +143,17 @@ class ProfileFinder(object):
                         data_dict['twitter_flag'] = True
                     if timestamp_diff > self.profile_crawl_threshold:
                         data_dict["bypass_crawler"] = False
-                        data_dict['twitter_flag'] = False
+                        data_dict['update_profile'] = True
                     if not data_dict['bypass_crawler']:
                         data_dict.update({"old_data":deepcopy(data_to_send)})
-                        if call_from_tatabot: data_dict["update_profile"] = True
+                        # if call_from_tatabot: data_dict["update_profile"] = True
                     else:
                         print "sending to sender"
                         data_to_send["update_profile"] = False
-                        data_dict.update({"unique_id" : unique_id,unique_id:{"mongo_data":data_to_send}})
+                        data_dict.update({"unique_id": unique_id,unique_id:{"mongo_data":data_to_send}})
                         crawling_flag = False
 
-                else :
+                else:
                     blank_profile = self.mongo_obj.checkInBlankCollection(name,company)
                     data_to_send = {}
                     if blank_profile:
@@ -167,23 +167,28 @@ class ProfileFinder(object):
                             crawling_flag = False
                             data_to_send["update_profile"] = False
                             data_dict["bypass_crawler"] = True
-                            data_dict.update({"unique_id" : unique_id,unique_id:{"mongo_data":{}}})
-                    else : print "Data not found in DB"
-
-                if crawling_flag:
-                    for worker in self.workers:
-                        self.gm_client.submit_job(str(worker),json.dumps(data_dict),background = True)
-                else:
-                    self.gm_client.submit_job('tata_profile_finder_sender',json.dumps(data_dict),background = True)
+                            data_dict.update({"unique_id": unique_id, unique_id:{"mongo_data":{}}})
+                    else:
+                        print "Data not found in DB"
 
                 return_data = {}
                 if not data_to_send and crawling_flag:
                     return_data.update({"start_crawling": True})
                 elif data_to_send and crawling_flag:
                     return_data.update({"update_profile": True})
-                    return_data.update({"person_profile":data_to_send})
+                    # return_data.update({"person_profile":data_to_send})
                 else:
                     return_data.update({"found_in_db_and_updated": True})
+
+                if crawling_flag:
+                    for worker in self.workers:
+                        self.gm_client.submit_job(str(worker),json.dumps(data_dict),background = True)
+                    if return_data.get("update_profile", False):
+                        data_dict["bypass_crawler"] = True
+                        data_dict.update({"unique_id": unique_id,unique_id:{"mongo_data":data_to_send}})
+                        self.gm_client.submit_job('tata_profile_finder_sender',json.dumps(data_dict),background = True)
+                else:
+                    self.gm_client.submit_job('tata_profile_finder_sender',json.dumps(data_dict),background = True)
         except Exception as e:
             print "ERROR : ",traceback.format_exc()
         print ">>>>>>>>",name,company

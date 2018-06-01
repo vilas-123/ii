@@ -175,7 +175,9 @@ class OverviewSender(object):
                     "query_details": data_dict.get("query_details",{})
         }
 
+        data_status = False
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())) :
+            data_status = True
             if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
                 # return json.dumps(old_overview_json)
 
@@ -210,6 +212,12 @@ class OverviewSender(object):
         if acmlr_endmost_call and not skip_call:
             self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
             print 'data sent to heatmap'
+        
+        if acmlr_endmost_call and not skip_call and company_id and data_dict["channel"]=='ui' :
+            coverage_channel = 'ui'
+            if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+            if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'overview','data_status': data_status,'channel' : coverage_channel}), background= True)
+        
         return json.dumps({})
 
     def getCrawledTimestamp(self, overview_dict, crawled_timestamp_dict):

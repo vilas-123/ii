@@ -99,6 +99,7 @@ class Decider():
         company_id = data_dict.get("company_id", "")
         unique_id = data_dict.get("query_id","failed")
         wait_flag = data_dict.get("wait_flag", False)
+        company_suggestions = data_dict.get("company_suggestions",False)
 
         ############ to seperate not this company button response from actual response #############
         main_channel = filter(lambda key : key in ["SFB","sfb_online"], redis_data.keys())
@@ -106,7 +107,7 @@ class Decider():
         not_this_comp_btn_resp = redis_data[main_channel].get("not_this_comp_btn_resp", "") if main_channel else ""
         if not_this_comp_btn_resp and not proactive_flag:
             data_to_send = {"response_text": not_this_comp_btn_resp, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json, "qid": unique_id, "user_id":log_data['user_id'], "company_id": company_id,
-            "replica_json": replica_json, "channel": log_data.get("channel",""), "user_type":data_dict.get("user_type", ""), "wait_flag":wait_flag}
+            "replica_json": replica_json, "channel": log_data.get("channel",""), "user_type":data_dict.get("user_type", ""), "wait_flag":wait_flag, "company_suggestions":company_suggestions}
             if self.deciderToEmit(data_to_send,data_dict,redis_data) in ["sfb_online"]:
                 self.emitResponse(data_to_send,data_dict,redis_data)
             else:
@@ -116,7 +117,7 @@ class Decider():
 
         print json.dumps(log_data, indent = 4)
         data_to_send = {"response_text": response_text, "sessionId": sessionId, "suggestions": suggestion, "attributes": attributes, "data_json": data_json, "qid": unique_id, "user_id":log_data['user_id'], "company_id": company_id,
-        "replica_json": replica_json, "channel": log_data.get("channel",""), "user_type":data_dict.get("user_type", ""), "wait_flag":wait_flag}
+        "replica_json": replica_json, "channel": log_data.get("channel",""), "user_type":data_dict.get("user_type", ""), "wait_flag":wait_flag, "company_suggestions":company_suggestions}
 
         if response_text == "Please go through help section.":
             response_text = random.choice(["Always here to help you buddy. Go through the help section to get a better idea about what all I can do for you.","Here's what I can help you with."])
@@ -292,6 +293,13 @@ class Decider():
                 log_data["channel"] = channel
                 log_data["response_text"] = response_text
                 self.writeChatLog(log_data)
+                if not company_suggestions:
+                    response_proactive, log_data_proactive = self.createProactiveButtons(redis_data, log_data,data_dict)
+                    if response_proactive:
+                        time.sleep(2)
+                        data_dict["proactive_question_asked"] = True
+                        self.writeChatLog(log_data_proactive)
+                        self.emitToUI(response_proactive, log_data, data_dict,redis_data, proactive_flag=True)
 
             if company_suggestions and channel_response:
                 response_text = channel_response

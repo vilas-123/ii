@@ -77,6 +77,10 @@ try{
 var flag_source = false;
 var source_type = {"shareholding_pattern":"", "plant_locations":""};
 
+//Loadmore buttons
+var load_btn_number = 0;
+
+
 function clearHtml() {
     $('.right_sec').hide();
     $('#anual_financial').html('');
@@ -132,7 +136,7 @@ function clearHtml() {
     $('.keyPeople_wrapper').html('');
     $('.keyPeople_wrapper').hide();
     $('#helping_content').hide();
-    
+
     $('#ICP').html('');
     $('.ICP').hide();
     $('#revenue_list').html('');
@@ -250,6 +254,50 @@ function changeStats(stats) {
     statusToShow();
 }
 
+
+socket.on('profile_status',function(data){
+  console.log('asdfasdfasdfa', data);
+if(data.removed_company_id){
+  $('.subscribed_comp').find('[com-id="'+data.removed_company_id+'"]').remove();
+}else{
+  if($('.subscribed_comp table tbody').children('tr').length == 1){
+    console.log('++++++++++++');
+    $('.subscribed_comp table').remove();
+  }
+  
+}
+
+});
+
+function setProfile (data){
+  var html = '';
+  if(checkObject(data)){
+
+  html = '<div class="profileInfo_container"><div class="prfl_triangle"><img src="images/bot/triangle.png"></div>';
+
+  if(data.name && data.userId){
+    html += '<div class="profilename" user-id ="'+data.userId+'">'+data.name+'</div>';
+  }else{
+    html += '<div class="profilename">-</div>';
+  }
+
+  html += '<div class="clear"></div>';
+
+  if(checkObject(data.subs_comp)){
+    html+= '<h5>Newsletter Subscriptions</h5><div class="subscribed_comp scrollbox3"><table class="table"><tbody>';
+
+
+    for(var row in data.subs_comp){
+      html += '<tr com-id="'+row+'"><td>'+data.subs_comp[row]+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:30px"><a href="javascript:void(0)" com-id="'+row+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';
+    }
+
+    html+= '</tbody></table></div>';
+  }
+
+  html += '</div>';
+}
+  $('#profile').html(html);
+}
 
 function checkObject(object){
       if(object){
@@ -449,7 +497,7 @@ socket.on('disconnect', function(msg) { //disconnect event
     changeStats(stats);
 });
 socket.on('get_heatmap_filterdata', function(data) { //disconnect event
-    var temp_data = {data:data}; 
+    var temp_data = {data:data};
     createSFDC_analysis(temp_data, '#SFDC_analysis');
 });
 
@@ -602,7 +650,7 @@ function viewPdf(url, file_name, type){
       $('.sel-ppt-btn').attr('data-page',file_name);
       $('.sel-ppt-btn').attr('data-path',url);
 
-      
+
       $('#next').attr('data-path',url);
       $('#prev').attr('data-path',url);
 
@@ -832,7 +880,7 @@ var BuildHTML = function () {
    // data = JSON.parse(data);
   if(checkObject(data)) {
     console.log("PPTdata exist..............");
-    
+
     html += '<div class="pdfContaier">';
     var key;
     for(var row in data){
@@ -842,26 +890,26 @@ var BuildHTML = function () {
         for(var sub_row in key) {
           console.log("data[row][key[sub_row]] :", data[row][key[sub_row]]);
 
-          if(checkObject(data[row][key[sub_row]])){  
-            $('#pdfIcon').show();          
+          if(checkObject(data[row][key[sub_row]])){
+            $('#pdfIcon').show();
             var file_name = key[sub_row].split("/");
             html +=  '<ul><li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
             html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join(', ')+'</li><li class="pdfPagesActions" data-path="'+key[sub_row]+'"><a href="javascript:void(0)" class="clearPages">Clear</a></li></ul>';
           }else{
             console.log("PPTdata key  does notexist..............");
             $('#pdfIcon').hide();
-          }          
+          }
         }
       }else{
         console.log("PPTdata ROW does notexist..............");
         $('#pdfIcon').hide();
         $('.pdfCartContainer').hide();
       }
-        
+
     }
 
     html +=  '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
-      
+
 
   }else{
     console.log("PPTdata does notexist..............");
@@ -875,8 +923,8 @@ var BuildHTML = function () {
 
 
 /*
-*this function created 
-*to check select or Deselct page 
+*this function created
+*to check select or Deselct page
 *of rendered pdf/ppt
 */
 function selectDeselectPage(dataPath, pageNumber){
@@ -891,9 +939,9 @@ function selectDeselectPage(dataPath, pageNumber){
 
   try {
 
-    if (ppt_data) {            
+    if (ppt_data) {
             if(checkObject(ppt_data)) {
-                
+
                 create_PDF_cart(ppt_data);
 
                 for (var i = 0; i < ppt_data.length; i++) {
@@ -901,12 +949,12 @@ function selectDeselectPage(dataPath, pageNumber){
 
                   if (checkObject(ppt_data[i][selected_file])) {
                       // add only if not present in list
-                      // console.log("Isfdkasdkfj");  
-                      if (ppt_data[i][selected_file].indexOf(selected_page) === -1) { 
-                      // console.log("NotExist");                         
+                      // console.log("Isfdkasdkfj");
+                      if (ppt_data[i][selected_file].indexOf(selected_page) === -1) {
+                      // console.log("NotExist");
                           $('.sel-ppt-btn').html('Select');
                       }else{
-                          // console.log("Exist");                         
+                          // console.log("Exist");
                           $('.sel-ppt-btn').html('Deselect');
                       }
 
@@ -937,8 +985,44 @@ function selectDeselectPage(dataPath, pageNumber){
 var count_f = 0;
 $(document).ready(function () {
 
+    $(document).on('click', '.loade_more_btns:not(".disabled")',function(){
+      var html = loadMoreBtuttons();
+      if ($('.loade_more_btns').length) {
+        $('.loade_more_btns').parent().append(html);
+      }
+      $(this).remove();
+    });
 
-  
+// var profileData = {
+//   'name': 'Sanjeev Nair2',
+//   'userId': '2425252352sfs',
+//   'profileImg':'/image url.jpg',
+//   'subs_comp':{'1245d00qewr':'comp1', '2245d600qewr':'comp2', '3245d400qewr':'comp3'}
+// }
+
+// setProfile(profileData);
+
+$(document).on('click','.remove_subscribed_comp', function(e){
+  e.preventDefault();
+  $(this).parents('tr').find('.profile_loader').show();
+  var subscirbed_comps = [];
+  $(this).parents('tbody').find('tr').each(function(){
+    subscirbed_comps.push($(this).attr('com-id'));
+    // console.log('++++++',$(this).attr('com-id'));
+  });
+
+  var compToRemove = $(this).attr('com-id');
+  subscirbed_comps = jQuery.grep(subscirbed_comps, function(value) {
+    return value != compToRemove;
+  });
+
+  var data_to_Send = {};
+  data_to_Send['user_id'] = $('.profilename').attr('user-id');
+  data_to_Send['subscribed_company_ids'] = subscirbed_comps;
+  console.log('removedArray', data_to_Send);
+  socket.emit('updated_subscribed_companies', data_to_Send);
+});
+
 
 
      $('.download_current_Pdf').on('click', function(e){
@@ -993,13 +1077,13 @@ $(document).ready(function () {
   // added for demo only
   $('#pdfContainer').on('click','.download_pdf',function(event){
       var ppt = JSON.parse(localStorage.getItem("ppt_data"));
-      
+
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
-          localStorage.removeItem("ppt_data"); 
+          localStorage.removeItem("ppt_data");
           // ppt = [{}];
-          // localStorage.setItem("ppt_data",JSON.stringify(ppt));      
-          console.log("downloaded PPT: ", ppt)         
+          // localStorage.setItem("ppt_data",JSON.stringify(ppt));
+          // console.log("downloaded PPT: ", ppt)
       }
 
   });
@@ -1030,15 +1114,15 @@ $(document).ready(function () {
 
 
 /******
-*this function is for 
+*this function is for
 *clearing selected
 *number of pages
 *in pdf cart contain er
 *******/
-  
+
   $('#pdfContainer').on("click", ".clearPages", function(){
     // alert('asdf');
-    var selected_file = $(this).parent('li').attr('data-path');    
+    var selected_file = $(this).parent('li').attr('data-path');
     var ppt_data = localStorage.getItem("ppt_data");
     // $(this).parent('li').siblings('li.selectedPageNo').html('-');
     // $(this).parents('ul').remove();
@@ -1046,26 +1130,26 @@ $(document).ready(function () {
     try {
     if (ppt_data) {
 
-            ppt_data = JSON.parse(ppt_data);            
+            ppt_data = JSON.parse(ppt_data);
             if (checkObject(ppt_data)) {
               console.log('pptData Exist: ', ppt_data);
                 for (var i = 0; i < ppt_data.length; i++) {
                   console.log('For loop', ppt_data[i][selected_file]);
 
-                  if (checkObject(ppt_data[i][selected_file])) {                      
+                  if (checkObject(ppt_data[i][selected_file])) {
                     console.log('__________', ppt_data[i][selected_file]);
                     // ppt_data[i][selected_file] = [];
                     // console.log("cleared: ", ppt_data[i][selected_file]);
-                    delete ppt_data[i][selected_file]; 
-                    
-                  } 
+                    delete ppt_data[i][selected_file];
+
+                  }
                 }
 
-            }             
-            localStorage.setItem("ppt_data",JSON.stringify(ppt_data));            
+            }
+            localStorage.setItem("ppt_data",JSON.stringify(ppt_data));
             create_PDF_cart(ppt_data);
-            
-    } 
+
+    }
   } catch (e) {
       // console.log("error in parse ppt",e);
   }
@@ -1095,13 +1179,13 @@ $(document).ready(function () {
                   if (checkObject(ppt_data[i][selected_file])) {
                       // add only if not present in list
                       // console.log("Original_Array: ", ppt_data[i][selected_file]);
-                      
+
                       if (ppt_data[i][selected_file].indexOf(selected_page) === -1) {
                           ppt_data[i][selected_file].push(selected_page);
                           $('.sel-ppt-btn').text('Deselect');
                           // console.log("Array_Added: ", ppt_data[i][selected_file]);
                       }else{
-                        
+
                         var y = ppt_data[i][selected_file];
                         var removeItem = selected_page;
                           y = jQuery.grep(y, function(value) {
@@ -1192,9 +1276,13 @@ $(document).ready(function () {
 
       }
   socket.on('initial_msg', function(initial_msg){
-      // console.log("\n initial_msg = ", initial_msg);
+      console.log("\n initial_msg = ", initial_msg);
 
       messenger.recieve(initial_msg.response_text);
+
+      if(initial_msg.profile_data){
+        setProfile(initial_msg.profile_data);
+      }
 
       // added for get history from server
       var params = {"limit": limit, "timestamp": timestamp, "timezone": getTimeZone()};
@@ -1325,13 +1413,54 @@ $(document).ready(function () {
   messenger.onSend = buildSent;
   messenger.onRecieve = buildRecieved;
 
+
+
+  function loadMoreBtuttons(){
+  var button_data = localStorage.getItem('not_button_json');
+  var htmlArr = button_data.split('<br>');
+  var btn_html = "";
+  // console.log('CCCCCCCCCCCCCCCCCcc', htmlArr);
+  var i=load_btn_number;
+    var arrayLength = load_btn_number+ 10;
+    if(arrayLength > htmlArr.length){
+      arrayLength = htmlArr.length;
+    }
+    if (i<arrayLength) {
+        for(i; i<arrayLength; i++){
+        btn_html += htmlArr[i]+'<br>';
+        //load_btn_number = load_btn_number+1;
+      // console.log("loadbtn_number", load_btn_number);
+        }
+    }
+
+    if(htmlArr.length > load_btn_number+10){
+      // btn_html.replace('<a href="javascript:void(0)" class="loade_more_btns">Load more buttons</a>', '');
+      btn_html += '<a href="javascript:void(0)" class="loade_more_btns">Load more options</a>';
+    }
+    load_btn_number = load_btn_number + 10;
+
+
+  // console.log('splitArray', html);
+  console.log("loadbtn_number", load_btn_number);
+  return btn_html;
+}
+
+
   function receiveMessage(received_obj) {
+    // console.log('received_obj', received_obj);
+
     if (checkObject(received_obj)) {
       if (received_obj.notification_data) {
           HandleNotification(received_obj);
       } else {
-        if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
-            messenger.recieve(received_obj.response_text);
+	if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true && received_obj.hasOwnProperty("company_suggestions") && !received_obj.company_suggestions){
+           messenger.recieve(received_obj.response_text);
+
+       }else if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true && received_obj.hasOwnProperty("company_suggestions") && received_obj.company_suggestions){
+           localStorage.setItem('not_button_json', received_obj.response_text);
+           var html = loadMoreBtuttons();
+           messenger.recieve(html);
+
         }else{
             if (received_obj.answer_text) {
                 if (received_obj.type && received_obj.type == "user") {
@@ -1351,8 +1480,6 @@ $(document).ready(function () {
                 }
                 messenger.recieve(urlify(received_obj.response_text, channel));
             }
-
-
         }
       }
     }
@@ -1567,7 +1694,7 @@ $(document).ready(function () {
       $('#helping_content').show();
     }
     if (data.wait_flag) {
-          
+
             $(".typing").remove();
             $('.content').append(typingHtml);
     }
@@ -1661,6 +1788,9 @@ $(document).ready(function () {
             }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
+          load_btn_number = 0;
+          console.log('$$$$$$$$$$$$$$$', load_btn_number);
+          $(".loade_more_btns").attr('disabled', true).addClass('disabled');
         }
     }
 

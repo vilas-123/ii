@@ -29,28 +29,28 @@ class getPersonFeatures():
 		with open('tatabot/helper/linked_in_syn.json', 'r') as fr:
 			self.syn_data = json.load(fr)
 			self.verify_keys = [new_val for key in self.syn_data if key not in ["profile","personal_details"] for new_val in self.syn_data[key]]
-		self.pattern_responder = {"education": "<b>Education details: </b>  <br>",
-								  "membership": "<b>Membership details: </b>  <br>",
-								  "profile": "<b>Profile details: </b>  <br>",
-								  "skills": "<b>Skill details: </b> <br>",
-								  "website": "<b>Website: </b>  <br>",
-								  "honors": "<b>Honors: </b>  <br>",
-								  "publications": "<b>Publications: </b>  <br>",
-								  "friends_count": "<b>Total friends in twitter: </b>  <br>",
-								  "linkedin":"<b>Linkedin id: </b>  <br>",
-								  "experience": "<b>Experience: </b>  <br>",
-								  "email": "<b>Email id: </b>  <br>",
-								  "followers_count":"<b>Total followers in twitter: </b> <br>",
-								  "exec_summary":"<b>Executive Summary: </b>  <br>",
-								  "tweets":"<b>Latest tweets: </b>  <br>",
-								  "position":"<b>Designation: </b>  <br>",
-								  "twitter_details":"<b>Twitter details: </b>  <br>",
-								  "news":"<b>Latest News details: </b>  <br>",
-								  "twitter_id":"<b>Twitter ID: </b>  <br>",
-								  "twitter_name":"<b>Twitter name: </b>  <br>",
-								  "influencer":"<b>Linkedin influencer: </b>  <br>",
-								  "tweet":"<b>Latest tweets available: </b> <br>",
-								  "tweets":"<b>Latest tweets available: </b> <br>",
+		self.pattern_responder = {"education": "<b>Education details: </b>",
+								  "membership": "<b>Membership details: </b>",
+								  "profile": "<b>Profile details: </b>",
+								  "skills": "<b>Skill details: </b>",
+								  "website": "<b>Website: </b>",
+								  "honors": "<b>Honors: </b>",
+								  "publications": "<b>Publications: </b>",
+								  "friends_count": "<b>Total friends in twitter: </b>",
+								  "linkedin":"<b>Linkedin id: </b>",
+								  "experience": "<b>Experience details: </b>",
+								  "email": "<b>Email id: </b>",
+								  "followers_count":"<b>Total followers in twitter: </b>",
+								  "exec_summary":"<b>Executive Summary: </b>",
+								  "tweets":"<b>Latest tweets: </b>",
+								  "position":"<b>Designation: </b>",
+								  "twitter_details":"<b>Twitter details: </b>",
+								  "news":"<b>Latest News details: </b>",
+								  "twitter_id":"<b>Twitter ID: </b>",
+								  "twitter_name":"<b>Twitter name: </b>",
+								  "influencer":"<b>Linkedin influencer: </b>",
+								  "tweet":"<b>Latest tweets available: </b>",
+								  "tweets":"<b>Latest tweets available: </b>",
 								  "mobile":"<b>Mobile Number: </b>",
 								  "phone": "<b>Phone Number: </b>",
 								  "fax": "<b>Fax Number: </b>",
@@ -108,11 +108,12 @@ class getPersonFeatures():
 						val = re.sub(r'\s+', ' ', val)
 						keyz.append(val)
 					# print json.dumps(keyz, indent=4)
-					flag, temp_resp = self.directAlice(query, key, keyz, flatten_data)
-					if flag and temp_resp:
-						for val in temp_resp:
-							temp_alice_resp += val + ' <br><br>'
-						alice_dict[key] = temp_alice_resp
+					# flag, temp_resp = self.directAlice(query, key, keyz, flatten_data)
+					# if flag and temp_resp:
+					# 	for val in temp_resp:
+					# 		temp_alice_resp += val + '<br><br>'
+					# 	alice_dict[key] = temp_alice_resp
+					flag = False
 					if not flag:
 						match_data = self.synMatch(query, key, keyz, flatten_data)
 						if match_data:
@@ -167,10 +168,10 @@ class getPersonFeatures():
 
 		data_keys = list(set(alice_dict.keys() + self.catched_keys))
 		if any(map(lambda x: x in twitter_analysis_keys,data_keys)): data_keys = list(set(data_keys) - set(twitter_analysis_keys)) + ["twitter_analysis"]
-		attributes["inner_keys"] = deepcopy(data_keys)
+		attributes["attributes_data"]["inner_keys"].extend(deepcopy(data_keys))
 		response_text = "<br>".join(alice_reply)
 		response_text = re.sub(r'^<br>|<br>$','',response_text)
-		if response_text and not response_text.startswith("Sorry") and not redis_data["show_not_this_company"]:
+		if response_text and not response_text.startswith("Sorry") and not redis_data["show_not_this_company"] and not json_data.get("update_profile", False):
 			heading = "Showing you the information about "+'<b>'+str(json_data.get("name","")).title()+'</b>' + " of "+ '<b>' +  str(json_data.get("company","")).title() + '</b> '
 			response_text = heading + "<br><br> " + response_text
 		if not response_text and not proactive_flag:
@@ -272,12 +273,6 @@ class getPersonFeatures():
 	def synMatch(self, query, key, keyz, flatten_data):
 		to_send = ""
 		people_id = "not_found"
-		# button_htm = """
-		# 		<div class="like-btn">
-		# 				<a href="" class="up-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a>
-		# 				<a href=""class="down-btn" data-value="people" data-toggle="modal" data-target="#feedback_modal" data-key='"""+people_id+"""' data-type='"""+people_id+"""'><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a>
-		# 		</div>
-		# 			"""
 		button_htm = self.feedback_btn.format(tab_name="people", data_key=people_id, data_type=people_id)
 		try:
 			for check_key in keyz:
@@ -318,6 +313,8 @@ class getPersonFeatures():
 							del flatten_data[key]["most_retweeted"]
 						if "hashtags_most_used" in flatten_data[key]:
 							del flatten_data[key]["hashtags_most_used"]
+						if "friends_count" in flatten_data[key]:
+							del flatten_data[key]["friends_count"]
 
 						for k,v in flatten_data[key].iteritems():
 							if v and isinstance(v, list) and (all(isinstance(x, str) for x in v) or all(isinstance(x, unicode) for x in v)):
@@ -328,25 +325,27 @@ class getPersonFeatures():
 								# for val in v:
 								to_send += ' , '.join([str(unidecode(val)) for val in v])
 								if to_send:
-									to_send += ' <br>'
+									to_send += '<br>'
 							elif v and isinstance(v, list) and not all(isinstance(x, str) for x in v):
 								if v and isinstance(v, list) and all(isinstance(x, dict) for x in v):
+									if key == "twitter_details" and k == "tweets":
+										to_send += "<br>" + self.pattern_responder["tweets"] + "<br>"
 									for val in v:
 										for k,temp_v in val.iteritems():
 											if v and k in self.key_syn:
-												to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' + str(unidecode(temp_v)) + ' <br>'
+												to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' + str(unidecode(temp_v)) + '<br>'
 											else:
-												to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(temp_v)) + ' <br>'
+												to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(temp_v)) + '<br>'
 								else:
-									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + ' <br>'
+									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + '<br>'
 
 							elif v and isinstance(v, dict):
 								to_send += '<b>' + str(unidecode(k.title())) + '</b>:<br>'
 								for key_name, value in v.iteritems():
-									to_send += str(unidecode(key_name)) + ':   ' + str(value) + ' <br>'
+									to_send += str(unidecode(key_name)) + ':   ' + str(value) + '<br>'
 
 							elif v and isinstance(v, int):
-								to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + ' <br>'
+								to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(v) + '<br>'
 								# print to_send
 							elif v:
 								if k in self.key_syn:
@@ -357,12 +356,12 @@ class getPersonFeatures():
 											if img_validate.status_code == 200:
 												img_url_div = '<a href="'+str(img_url)+'" target="_blank"><img src="'+str(img_url)+'" style="width:75px;height:75px;"></a>'
 									else:
-										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' +  str(unidecode(v)) + ' <br>'
+										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' +  str(unidecode(v)) + '<br>'
 								else:
-									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+									to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + '<br>'
 
-							if key == "twitter_details" and to_send:
-								to_send += "<br>"
+							# if key == "twitter_details" and to_send:
+							# 	to_send += "<br>"
 						# break
 						if key == "profile":
 							personal_attributes = flatten_data.get("personal_attributes",[])
@@ -372,11 +371,11 @@ class getPersonFeatures():
 						for val in flatten_data[key]:
 							for k,v in val.iteritems():
 								if v and isinstance(v,str) or isinstance(v,unicode):
-									if k not in ["company_logo","institute_logo","description","authority_logo"]:
+									if k not in ["company_logo","institute_logo","description","authority_logo","sort_date"]:
 										if k in self.key_syn:
-											to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+											to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   ' + str(unidecode(v)) + '<br>'
 										else:
-											to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + ' <br>'
+											to_send += '<b>' + str(unidecode(k.title())) + '</b>:   ' + str(unidecode(v)) + '<br>'
 								if v and isinstance(v, list) and (all(isinstance(x, str) for x in v) or all(isinstance(x, unicode) for x in v)):
 									if k in self.key_syn:
 										to_send += '<b>' + str(unidecode(self.key_syn[k])) + '</b>:   '
@@ -385,24 +384,25 @@ class getPersonFeatures():
 									# for val in v:
 									to_send += ' , '.join([str(unidecode(val)) for val in v])
 									if to_send:
-										to_send += ' <br>'
+										to_send += '<br>'
 								# if v and k in ["company_logo","institute_logo"]:
 								# 	img_url = v.rstrip('/')
 								# 	img_validate = requests.get(img_url)
 								# 	if img_validate.status_code == 200:
 								# 		logo_div = '<a href="'+str(img_url)+'" target="_blank"><img src="'+str(img_url)+'" style="width:75px;height:75px;"></a>'
 							if to_send:
-								to_send += " <br>"
+								to_send += "<br>"
 					if not to_send and key in flatten_data and flatten_data[key] and isinstance(flatten_data[key], list):
 						for val in flatten_data[key]:
-							to_send += str(unidecode(val)) + ' <br>'
+							to_send += str(unidecode(val)) + '<br>'
 						# break
 					if not to_send and key in flatten_data and flatten_data[key] and (isinstance(flatten_data[key], str) or isinstance(flatten_data[key], unicode)):
-						to_send += str(unidecode(flatten_data[key])) + ' <br>'
+						to_send += str(unidecode(flatten_data[key])) + '<br>'
 					if img_url_div:
-						to_send = img_url_div + "<br>"+ to_send
+						to_send = img_url_div + "<br>" + to_send
 					if to_send:
-						to_send = button_htm + "<br>" + to_send
+						to_send = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',to_send.strip())
+						to_send = '<div class="answer-div">' + to_send + button_htm + "</div>"
 		except Exception:
 			print "Exception in synMatch", traceback.format_exc()
 		return to_send
@@ -607,6 +607,72 @@ class getPersonFeatures():
 		if personal_data and len(personal_data.keys())>1:
 			flatten_data.update({"personal_details": personal_data})
 		return flatten_data
+
+	def get_updated_profile_response(self, bot_json, response_text, redis_data):
+		if bot_json.get("old_data",{}):
+			old_data = bot_json["old_data"]
+			new_data = bot_json["data"]
+			print "CHECKING NEW DATA"
+			response_text, flag = self.check_new_data(old_data,new_data, redis_data)
+			if flag:
+				redis_data["proactive_selected_person"] = []
+				redis_data["fetched_data"]["person_profile"] = {}
+				redis_data["proactive_questions"] = dict(filter(lambda x:x[1]["attributes"]["json_type"] != "person_profile", redis_data["proactive_questions"].items()))
+		else:
+			response_text = "I have extracted following information based on currently available data.<br>" + response_text
+		return response_text, redis_data
+
+	def check_new_data(self, old_data, new_data, redis_data):
+		flag = False
+		response_text = ""
+		ignore_keys = ["profile","contact","twitter_details","interests","influencers","given","linkedin_activity","comments","groups","word_cloud_link","received","companies","sort_date"]
+		nonimp_keys_list = ["link","period","description","institute_logo","location","company_industry","company_logo","relationship","authority_logo","contributors","inventors","image_link","linkedin_link","num_likes","num_comments","num_shares","sort_date"]
+
+		old_data = self.modify_flatten_data(self.flattenDict(old_data["info"]))
+		old_data = {k:v for k,v in old_data.items() if k not in ignore_keys}
+
+		new_data = self.modify_flatten_data(self.flattenDict(new_data["info"]))
+		new_data = {k:v for k,v in new_data.items() if k not in ignore_keys}
+
+		new_fields = {k:v for k,v in new_data.items() if k not in old_data.keys()}
+		new_data = {k:v for k,v in new_data.items() if k in old_data.keys()}
+		for key, value in old_data.items():
+			if key in new_data:
+				if isinstance(value,str) or isinstance(value,unicode) and value != new_data[key]:
+					new_fields.update({key:new_data[key]})
+				elif isinstance(value,list):
+					if (isinstance(value[0],str) or isinstance(value[0],unicode)) and set(new_data[key]) - set(value):
+						new_fields.update({key: list(set(new_data[key]) - set(value))})
+					if isinstance(value[0],dict):
+						old_data_keys = filter(lambda x:x not in nonimp_keys_list, value[0].keys())
+						old_compared_dicts = [{k:v for k,v in d.items() if k in old_data_keys} for d in old_data[key]]
+						new_compared_dicts = [{k:v for k,v in d.items() if k in old_data_keys} for d in new_data[key]]
+						newly_crawled_dicts = filter(lambda x:x not in old_compared_dicts,new_compared_dicts)
+						if newly_crawled_dicts:
+							new_fields.update({key: newly_crawled_dicts})
+				elif isinstance(value,dict):
+					newly_crawled_keys = {k:v for k,v in new_data[key].items() if k not in value}
+					if newly_crawled_keys:
+						new_fields.update({key:newly_crawled_keys})
+					for k,v in value.items():
+						if new_data[key].get(k,{}):
+							if isinstance(v,str) or isinstance(v,unicode) and v != new_data[key][k]:
+								new_fields.update({key:{k:new_data[key][k]}})
+							if isinstance(v,list) and (isinstance(v[0],str) or isinstance(v[0],unicode)) and set(new_data[key][k]) - set(v):
+								new_fields.update({key:{k:list(set(new_data[key][k]) - set(v))}})
+
+		if new_fields:
+			new_fields = dict(filter(lambda x:x[0] in self.syn_data, new_fields.items()))
+			json_data = {"info":new_fields}
+			query = " ".join(map(lambda x:random.choice(self.syn_data[x]),new_fields.keys()))
+			response_text, _, _, _ = self.getResponse(query, redis_data, json_data, proactive_flag=True)
+
+		if response_text:
+			response_text = "Following details has been updated for {}<br>".format(redis_data["person_name"]) + response_text
+			flag = True
+		else:
+			response_text = "Tried to update profile of {} but nothing new information found.".format(redis_data["person_name"])
+		return response_text, flag
 
 if __name__ == '__main__':
 	get_obj = getPersonFeatures()

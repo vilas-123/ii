@@ -10,7 +10,6 @@ from tatabot.extractor.company_identifier import CompanyIdentifier
 from tatabot.worker.common_scripts import CommonScripts
 from tatabot.proactive_feature.proactive_questions import SuggestQuest
 # from nltk.stem import WordNetLemmatizer
-from pymongo import MongoClient
 from helper.cleaner import Cleaner
 import itertools
 from tatabot.worker.set_default_company import SetDefaultCompany
@@ -21,7 +20,6 @@ from tatabot.product_marketing.helpers.product_identifier import ProductIdentifi
 from tatabot.product_marketing.db.redis_handler import DBase
 from heatmap.sfdc_authentication import checkAccess
 from socketIO_client import SocketIO
-import MySQLdb
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
 class TataChatClass(object):
@@ -50,11 +48,6 @@ class TataChatClass(object):
         self.product_redis_script = DBase()
         self.gm_worker.register_task(str(self.config["bot_chat_worker"]), self.gearmanMain)
         self.telegram_alarm = TelegramAlarm()
-        if self.config["mongo_security_flag"]:
-            mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        else:
-            mongo_obj = MongoClient()
-        self.user_collection = mongo_obj["tata_company_data"]["tata_user_details"]
 
     def userClassifiedQuery(self,user_query,label):
         try:
@@ -134,7 +127,6 @@ class TataChatClass(object):
             query_id = json_data["qid"]
             user_id = json_data["user_id"]
             sfdc_authentication = checkAccess(user_id)
-            self.saveUserDetails(user_id)
             call_crore_extraction = False
             if self.debug : print "\n-=-=-=-=-=-=-=-Redis Data-=-=-=-=-=-=-=-", redis_data, "\n"
             print "Session id: ", session_id
@@ -519,21 +511,6 @@ class TataChatClass(object):
                     if person_name and person_name in final_matched_names:
                         final_matched_names = [person_name]
         return final_matched_names
-
-    def saveUserDetails(self, user_id):
-        if user_id and not self.user_collection.find({"user_id":user_id}).count():
-            sql_db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
-            sql_db.ping(True)
-            sql_cursor = sql_db.cursor(MySQLdb.cursors.DictCursor)
-            fetch_query = "SELECT firstName, lastName, username, type, emailId FROM userDb WHERE id = " + str(user_id)
-            sql_cursor.execute(fetch_query)
-            sql_results = sql_cursor.fetchall()
-            sql_db.commit()
-            if sql_results and sql_results[0]:
-                user_details = sql_results[0]
-                user_details.update({"user_id":user_id})
-                self.user_collection.insert_one(user_details)
-                print "user_details saved in mongo"
 
     def handleRedirection(self, redis_data, json_data):
         """To set company context in redis and process further when when any link is redirected to bot with parameters as company id and tab name."""

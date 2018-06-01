@@ -73,6 +73,8 @@ if (headers.split("\n").length > 4) {
     // console.log(remote_ip)
 }
 
+var load_btn_number = 0;
+
 function clearHtml() {
     $('.right_sec').hide();
     $('.popOverlay').hide();
@@ -993,15 +995,18 @@ function getCurrentTimeInMilliseconds(){
 var items = Array("<h1>Did you know</h1><p>You can select different pages across PowerPoint presentations and download them as one file.</p>", "<h1>Did you know</h1><p>You can use @sharepoint followed by your query to view the knowledge base of insights. Eg. @sharepoint Oracle.</p>", "<h1>Did you know</h1><p>You can use @product followed by the product name to get information regarding that product. Eg. @product Cisco Spark</p>");
 
 function showingFlashMsgs(){
+  
   setInterval(function(){
     // console.log("timeCounter: ", timeCounter , "flashMsgDisplayed: ", flashMsgDisplayed, "________________________");
-
+    var html = '';
     var currentTime = getCurrentTimeInMilliseconds();
     if(currentTime - timeCounter > 60000 && flashMsgDisplayed == false){
       $('.flashMsges').show();
       flashMsgDisplayed = true;
       var item = items[Math.floor(Math.random()*items.length)];
-      $('.flash_content').html(item);
+      html += item;
+      html += '<div class="checkbox"><label style="color:#8c8c8c;"><input type="checkbox" value="" id="doNotShowFlashMsg">Do not show me again</label></div>';
+      $('.flash_content').html(html);
 
       setTimeout(function(){
         // console.log("setTimeOut called..............................");
@@ -1019,12 +1024,26 @@ function showingFlashMsgs(){
 var count_f = 0;
 $(document).ready(function () {
 
+  $(document).on('click', '.loade_more_btns:not(".disabled")',function(){
+      var html = loadMoreBtuttons();
+      if ($('.loade_more_btns').length) {
+        $('.loade_more_btns').parent().append(html);        
+      }
+      $(this).remove();
+    });
+
   timeCounter = getCurrentTimeInMilliseconds();
   $(document).on('click', '.close_flashMsg',function(){
     $('.flashMsges').hide();
     flashMsgDisplayed = false;
     timeCounter = getCurrentTimeInMilliseconds();
   });
+
+$(document).on('change', '.doNotShowFlashMsg',function(){
+  if($('.doNotShowFlashMsg').prop('checked') == true){
+    alert('adsfadf');
+  }
+});  
 
   
 showingFlashMsgs();
@@ -1350,6 +1369,33 @@ $(window).on('click', function(){
   messenger.onSend = buildSent;
   messenger.onRecieve = buildRecieved;
 
+  function loadMoreBtuttons(){
+  var button_data = localStorage.getItem('not_button_json');
+  var htmlArr = button_data.split('<br>');
+  var btn_html = "";
+  // console.log('CCCCCCCCCCCCCCCCCcc', htmlArr);
+  var i=load_btn_number;  
+    var arrayLength = load_btn_number+ 10;
+    if(arrayLength > htmlArr.length){
+      arrayLength = htmlArr.length;
+    }
+    if (i<arrayLength) {
+        for(i; i<arrayLength; i++){
+        btn_html += htmlArr[i]+'<br>';        
+        }  
+    }
+    
+    if(htmlArr.length > load_btn_number+10){
+      btn_html += '<a href="javascript:void(0)" class="loade_more_btns">Load more options</a>';
+    }
+    load_btn_number = load_btn_number + 10;
+
+  
+  // console.log('splitArray', html);
+  // console.log("loadbtn_number", load_btn_number);
+  return btn_html;
+}
+
   function receiveMessage(received_obj) {
     
     //Here flah messages hide on msg receive or send
@@ -1363,8 +1409,14 @@ $(window).on('click', function(){
       if (received_obj.notification_data) {
           HandleNotification(received_obj);
       } else {
-        if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true){
-            messenger.recieve(received_obj.response_text);
+        if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true && received_obj.hasOwnProperty("company_suggestions") && !received_obj.company_suggestions){
+           messenger.recieve(received_obj.response_text);
+
+       }else if (received_obj.hasOwnProperty("suggestions") && received_obj.suggestions === true && received_obj.hasOwnProperty("company_suggestions") && received_obj.company_suggestions){
+           localStorage.setItem('not_button_json', received_obj.response_text);
+           var html = loadMoreBtuttons();
+           messenger.recieve(html);
+
         }else{
             if (received_obj.answer_text) {
                 if (received_obj.type && received_obj.type == "user") {
@@ -1634,6 +1686,9 @@ $(window).on('click', function(){
             }
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
+          load_btn_number = 0;
+          console.log('$$$$$$$$$$$$$$$', load_btn_number);
+          $(".loade_more_btns").attr('disabled', true).addClass('disabled');
         }
     }
 

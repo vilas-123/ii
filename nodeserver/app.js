@@ -328,6 +328,25 @@ function sendCallToHeatmap(query_obj){
 
 }
 
+//used for send call to heatmap worker
+function sendCallToUserProfile(query_obj){
+  var dataToSend = JSON.stringify(query_obj);
+
+  var job = gearman_client.submitJob('update_user_profile', dataToSend, background = true);
+  job.on("data", function(data){
+          console.log("call from update profile", data);
+          if (data && data.user_id) {
+            emitToAllSockets(null, data.user_id, 'normal', data, "profile_status");
+          }
+       });
+ job.on("error", function(error){
+         console.log(error.message);
+         emitToAllSockets(null, query_obj.user_id, 'normal', {"status": false}, "profile_status");
+
+      });
+
+}
+
 
 //used for send call to sync access token
 function sendCallSyncAccessToken(accessToken, refreshToken, email, err){
@@ -2217,7 +2236,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
               final_data['failed_per'] = 0;
               if (data2) {
                 getStore.queryDb.getTotalFailedQuery(type,'N', function(err,data1){
-			
+
                   if (data2.cnt && data1.cnt) {
 		    var d = 100 - ((parseInt(data2.cnt) / parseInt(data1.cnt)) * 100);
                     final_data['failed_per'] =  Math.round(d);
@@ -2933,9 +2952,10 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
        company_list.push({id: data.company_list[i].id, name:  data.company_list[i].company_name});
        company_ids.push(data.company_list[i].id);
      }
-     for (var i = 0; i < data.user_list.length; i++) {
-       user_list.push(data.user_list[i].emailid);
-     }
+     // for (var i = 0; i < data.user_list.length; i++) {
+     //   user_list.push(data.user_list[i].emailid);
+     // }
+     user_list = data.user_list;
       var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, timezone : data.timezone, frequency : data.frequency};
        getStore.newsletterDb.setNewsletter(param, function(err, ndata){
           if (err) {
@@ -3015,9 +3035,8 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
                    company_list.push({id: data.company_list[i].id, name:  data.company_list[i].company_name});
                    company_ids.push(data.company_list[i].id);
                  }
-                 for (var i = 0; i < data.user_list.length; i++) {
-                   user_list.push(data.user_list[i].emailid);
-                 }
+
+                 user_list = data.user_list;
                   var param = {"time": data.time, "name":data.title, comp_list: company_list, user_list:user_list, id:data.id, timezone : data.timezone, frequency: data.frequency};
                    getStore.newsletterDb.updateNewsletter(param, function(err, udata){
                       if (err) {
@@ -3054,6 +3073,14 @@ socket.on('main_category_change', function(data){
    }
 
  });
+
+
+ socket.on('updated_subscribed_companies', function(data){
+    console.log("here for profile", data);
+    if (data.subscribed_company_ids && data.user_id) {
+     sendCallToUserProfile(data);
+    }
+  });
 
 });
 });

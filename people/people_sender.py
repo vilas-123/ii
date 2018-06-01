@@ -640,8 +640,10 @@ class PeopleSender(object):
 
 		except Exception:
 			print "ERROR in peopleSender", traceback.format_exc()
-
+		
+		data_status = False
 		if data_to_node.get('people_data',{}):
+			data_status = True
 			# print json.dumps(data_to_node['people_data'])
 			source_link_list = data_to_node['people_data'].get('source_link',[])
 			# print [[SourceLink(link) for link in link_lists] for link_lists in source_link_list]
@@ -672,6 +674,14 @@ class PeopleSender(object):
 			for rm_key in to_delete_keys:
 				if rm_key in data_for_heatmap: del data_for_heatmap[rm_key]
 			self.gm_client.submit_job("tata_heatmap_accumulator",json.dumps(data_for_heatmap), background= True)
+		
+		if acmlr_endmost_call and not skip_call and company_id and  channel =='ui' :
+			coverage_channel = 'ui'
+			if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+			if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,'company_name': company_name,'tab':'people','data_status': data_status,'channel' : coverage_channel}), background= True)
+			if not data_dict.get('query',''):
+				print "SKIP COVERAGE"
+			
 		return json.dumps({})
 
 	def createDataForUI(self, dept_people, data_to_node):

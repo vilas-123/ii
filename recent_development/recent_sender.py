@@ -82,6 +82,24 @@ class Helper(object):
         return feedback_key
 
 
+    def updateLinks(self,each_news):
+        try:
+            if "link" in each_news:
+                if each_news["link"].startswith("//"):
+                    each_news["link"] = "http:" + each_news["link"]
+                elif each_news["link"].startswith("www") or not each_news["link"].startswith("http"):
+                    each_news["link"] = "http://" + each_news["link"]
+        except Exception:
+            print traceback.format_exc()
+        return each_news
+
+
+
+
+
+
+
+
     def mergeMongoToRecent(self, recent_data, mongo_data):
         recent_comp = []
         if len(recent_data) < self.content_limit:
@@ -293,7 +311,10 @@ class Helper(object):
 
                 self.intentChart(diary["intent_data"].get("intent_data_graph",{}), diary["company_id"], diary["company_name"])
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
+            
+            data_status = False
             if any(recent_development for recent_development in diary["recent_data"]) :
+                data_status = True
                 if channel in ["SFB","sfb_online"]:
                     if "ppt_flag" in instant:
 
@@ -320,6 +341,12 @@ class Helper(object):
             if (bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call:
                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                 print 'data sent to heatmap'
+                
+            if ((bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call) and diary["company_id"] and  channel =='ui' :
+                coverage_channel = 'ui'
+                if instant.get('company_coverage',False) : coverage_channel='coverage'
+                if instant.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':instant.get('query',''),'company_id': diary["company_id"],"company_name": diary["company_name"],'tab':'recent_devlopment','data_status': data_status,'channel' : coverage_channel}), background= True)
+                
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()
 
@@ -426,7 +453,7 @@ class RecentDevSender(Helper):
             if not (instant.get('bypass_crawler', False) or instant.get("feedback_flag", False)):
                 self.p2VModule(diary)
             self.saveRecentData(diary,instant)
-            map(lambda each_news: diary["replica_json"].setdefault(each_news["category"],[]).append(each_news),self.get_replica_json(diary["recent_data"]))
+            map(lambda each_news: diary["replica_json"].setdefault(each_news["category"],[]).append(self.updateLinks(each_news)),self.get_replica_json(diary["recent_data"]))
             self.cache_obj.storeTabData(
                 "recent_development",
                 diary["company_id"],

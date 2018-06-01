@@ -15,7 +15,7 @@ var timezone_option = '';
       //prefetch: '../companieslist.json',
       remote:{
          wildcard: '%QUERY',
-        url: 'http://35.230.19.148:7054/autocompletecompany?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        url: '/autocompletecompany?query=%QUERY',  //'%QUERY' Will be the user input value instead of
         filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
           return resp;
         }
@@ -23,13 +23,14 @@ var timezone_option = '';
 
   });
   companyData.initialize();
+  // console.log("++++++", companyData);
   var userData = new Bloodhound({
       datumTokenizer: Bloodhound.tokenizers.whitespace,
       queryTokenizer: Bloodhound.tokenizers.whitespace,
       //prefetch: '../companieslist.json',
       remote:{
          wildcard: '%QUERY',
-        url: 'http://35.230.19.148:7054/autocompleteuser?query=%QUERY',  //'%QUERY' Will be the user input value instead of
+        url: '/autocompleteuser?query=%QUERY',  //'%QUERY' Will be the user input value instead of
         filter: function(resp){ //The server may not be directly to the JSON array method returns the search results. If not specified, the search results in a path in JSON.
           return resp;
         }
@@ -39,17 +40,19 @@ var timezone_option = '';
   userData.initialize();
   $('#autoComplete_user').tagsinput({
 
-    itemValue: 'emailid',
-  itemText: 'emailid',
+    // itemValue: 'emailid',
+  // itemText: 'emailid',
   typeaheadjs: {
     name: 'citynames',
     displayKey: 'emailid',
+    valueKey: 'emailid',
     highlight: true,
     minlength: 3,
     source: userData.ttAdapter()
   },
-    freeInput: false
+    freeInput: true
   });
+
   $('#autoComplete_Company').tagsinput({
     itemValue: 'id',
     itemText: 'company_name',
@@ -97,18 +100,11 @@ function readURL(input , id) {
  * params none
  * return none
  */
-function resetForm(){
-  $("#news_form")[0].reset();
-  $('.newsletter-submit').attr("data-id","")
-  $("#time").val("");
-  $("#title").val("");  
-  $('#autoComplete_Company').tagsinput('removeAll');
-  $('#autoComplete_user').tagsinput('removeAll');
-}
-function resetForm_newsletter_form(){  
+
+function resetForm_newsletter_form(){
   $("#newsletter_form")[0].reset();
   $("#newsletter_form").formValidation('resetForm', true);
-  $('.newsletter-submit').attr("data-id","")  
+  $('.newsletter-submit').attr("data-id","")
   $("#title").val("");
   $("#time").val("");
   $("#timeZone").val("");
@@ -118,7 +114,7 @@ function resetForm_newsletter_form(){
   $("#frequency_day").val("weekly_Monday");
   $("#frequency_date").val("monthly_1");
   // $('#autoComplete_Company').tagsinput('removeAll');
-  // $('#autoComplete_user').tagsinput('removeAll'); 
+  // $('#autoComplete_user').tagsinput('removeAll');
 }
 
 /*
@@ -127,7 +123,8 @@ function resetForm_newsletter_form(){
 * return none
 */
 function resetNewsForm(){
-  $("#news_form")[0].reset();;
+  $("#news_form")[0].reset();
+  $("#news_form").formValidation('resetForm', true);
   $('#news-submit').attr("data-id","");
   $("#news_img").prop("src",default_image);
   // $('.newsletterHeading').text("Newletter Title");
@@ -232,7 +229,6 @@ $(document).ready(function(){
   // $('#example').DataTable();
   dateLoop();
   //$('#myModal').modal({ keyboard: false });
-  resetForm();
   resetNewsForm();
   resetForm_newsletter_form();
 
@@ -264,6 +260,13 @@ $(document).ready(function(){
 
 });
 
+  // $(document).on('click', '.close',function(){
+  //   setTimeout(function(){
+  //     $('#autoComplete_Company').tagsinput('removeAll');
+  //     $('#autoComplete_user').tagsinput('removeAll');
+  //   }, 200)    
+  // });
+
 $(document).on('change', '#frequency',function(){
   var selectedVal = $('#frequency').val();
   // alert('asdf',selectedVal);
@@ -290,8 +293,9 @@ $(document).on('change', '#frequency',function(){
   $('#myModal').on('hide.bs.modal', function (e) {
       ///console.log("=============");
       var $invoker = $(e.relatedTarget);
-
-          resetForm();
+          resetForm_newsletter_form();          
+          $('#autoComplete_Company').tagsinput('removeAll');
+          $('#autoComplete_user').tagsinput('removeAll');
 
   });
   $('#myModal').on('show.bs.modal', function (e) {
@@ -300,11 +304,11 @@ $(document).on('change', '#frequency',function(){
       if ($($invoker).hasClass("addNewsletter")) {
           resetForm_newsletter_form();
       }
-      // resetForm();
+
   });
   $('#news_view').on('hide.bs.modal', function (e) {
       // console.log("=============");
-      resetNewsForm();
+      resetNewsForm();      
       $('.newsletterHeading').text("Newletter Title");
       $('.newsletterHeading').attr("data-newsletterId", "");
       $(".category_btn").each(function(){
@@ -320,8 +324,8 @@ $(document).on('change', '#frequency',function(){
       var name = $(this).attr("data-category");
       //news_offset = 0;
       //news_prev_offset = 0;
-       
- 
+
+
     //console.log("idddd",  id);
 
     if (id && name) {
@@ -348,11 +352,10 @@ if (host && port) {
   // TODO: add error msg here
 }
 try {
-    // serverUrl = "http://35.230.19.148:8054";
-    //socket = io.connect(host+":"+port,{transports:['websocket']});
-    socket = io.connect(host,{transports:['websocket']});
-    // serverUrl = "http://192.168.1.122:8054";
-    // socket = io.connect(serverUrl,{transports:['websocket']});
+
+    socket = io.connect(host + ":" + port ,{transports:['websocket']});
+    // socket = io.connect('http://35.230.19.148:8054' ,{transports:['websocket']});
+
 } catch (e) {
   // TODO: handle error;
 }
@@ -517,7 +520,7 @@ $(document).on("click","#news_cancel", function(){
 
 $(document).on('submit','#newsletter_form', function(e){
   e.preventDefault();
-  // console.log("submitted");
+  console.log("submitted");
   var id =  $('.newsletter-submit').attr("data-id");
   var title = $("#title").val();
   var time = $("#time").val();
@@ -527,9 +530,9 @@ $(document).on('submit','#newsletter_form', function(e){
   var frqncy_date = $("#frequency_date").val();
   var company_list = $("#autoComplete_Company").tagsinput('items');
   var user_list = $("#autoComplete_user").tagsinput('items');
-  // console.log(company_list);
+  // console.log($("#autoComplete_user").tagsinput('items'));
   // console.log(timeZoneID);
-  if (title && time && company_list && user_list && timeZone && frequency  && company_list && user_list && checkObject(company_list) && checkObject(user_list)) {
+  if (title && time && company_list && user_list && timeZone && frequency  && checkObject(company_list) && checkObject(user_list)) {
     // console.log("0000000000000000");
 
     if(frequency == 'weekly'){
@@ -606,12 +609,12 @@ $(document).on('click',".select_news",function(e){
 
 
   });
-  $(document).on('click',"#clear_chat",function(e){    
+  $(document).on('click',"#clear_chat",function(e){
           offset = 0;
           prev_offset = 0;
           $('#search_chat_txt').val('');
-        callForNewsletterList();  
-        $(this).hide();      
+        callForNewsletterList();
+        $(this).hide();
   });
 
   $('#search_chat_txt').on('keypress',function(event) {
@@ -635,13 +638,13 @@ $(document).on('click',".select_news",function(e){
 
   });
 
-  $(document).on('click',"#clear_chat_news",function(e){    
+  $(document).on('click',"#clear_chat_news",function(e){
       news_offset = 0;
       news_prev_offset = 0;
       callForNewsList();
       $('#search_chat_txt_news').val('') ;
-      $(this).hide();      
-  }); 
+      $(this).hide();
+  });
 
   $('#search_chat_txt_news').on('keypress',function(event) {
         var keycode = event.keyCode || event.which;
@@ -711,7 +714,7 @@ $(document).on('click',".select_news",function(e){
     manageLoader("preview_modal", 'hide');
     if (checkObject(data.category_list)) {
       createCategoryList(data.category_list);
-    } 
+    }
     if (checkObject(data.news_data)) {
       var news_data = {"data":data.news_data, "count": data.count };
       // console.log(news_data);
@@ -745,11 +748,11 @@ $(document).on('click',".select_news",function(e){
         // console.log("data", data);
         $("#title").val(data.newsletter.name);
        $("#time").val(data.newsletter.time);
-       
+
        //new added
        $("#timeZone").val(data.newsletter.timezone);
        // $('#timeZone option[timeZoneId="' + data.newsletter.timeZoneID + '"]').prop('selected', true);
-          
+
        if(data.newsletter.frequency){
         var frequency = data.newsletter.frequency;
         if(frequency.indexOf("_") !== -1){
@@ -763,20 +766,20 @@ $(document).on('click',".select_news",function(e){
             $("#frequency").val(frequency[0]);
             $('#date_container').show();
             $("#frequency_date").val(data.newsletter.frequency);
-          }  
+          }
 
         }else{
           $("#frequency").val(data.newsletter.frequency);
         }
        }
-        
 
-      
+
+
 
        $('.newsletter-submit').attr("data-id", data.newsletter.id)
         if (checkObject(data.udata)) {
             for (var i = 0; i < data.udata.length; i++) {
-              addtags(data.udata[i], "#autoComplete_user");
+              addtags(data.udata[i].emailid, "#autoComplete_user");
             }
         }
         if (checkObject(data.cdata)) {
@@ -998,7 +1001,7 @@ $(document).on('click',".select_news",function(e){
           uEmail += ', '+data[row].emailid;
         }
         }
-        
+
         i++;
       }
     }
@@ -1034,7 +1037,7 @@ $(document).on('click',".select_news",function(e){
 
             html += '<tr>';
                 html += '<td>'+sr_no+'</td>';
-                html += '<td>'+data.data[i].name+'</td>';                
+                html += '<td>'+data.data[i].name+'</td>';
                 html += '<td>'+data.data[i].time+'</td>';
                 $('.hiddenDiv').html(usersEmailIds(data.data[i].udata));
                 if($('.hiddenDiv').height()>200){
@@ -1042,8 +1045,8 @@ $(document).on('click',".select_news",function(e){
                 }else{
                   html += '<td><div class="uEmail">'+usersEmailIds(data.data[i].udata)+'</div></td>';
                 }
-                $('.hiddenDiv').html('');                
-                html += '<td style="text-align:center;"><ul class="survey_action">';
+                $('.hiddenDiv').html('');
+                html += '<td style="text-align:center; width:177px;"><ul class="survey_action">';
                 var status = '';
                 var title = "click to manage content";
                 if (data.data[i].status == "N") {

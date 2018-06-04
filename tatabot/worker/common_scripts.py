@@ -246,7 +246,8 @@ class CommonScripts(object):
         option = "Subscribe to newsletter"
         button = '''<input class= 'company_list' comp-data= ' '''+ option + ''' ' selection-type= 'newsletter_question' comp-name= ' ''' +str(option).title() + ''' ' type="button" value = ' ''' +option+ ''' ' />'''
         if redis_data['company_dict'] and redis_data['company_dict'][0]["id"] not in subscription_data["subscribed_company_ids"]:
-            response["response_text"] = response["response_text"] + "<br>"  + button
+            newsltter_resp = "If you want to get recent developments in your inbox "
+            response["response_text"] = response["response_text"] + "<br><br>" + newsltter_resp + button
             redis_data["newsletter_subscription"] = "ask_subscription"
         return redis_data, response
 

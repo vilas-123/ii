@@ -223,6 +223,11 @@ class RandomMessage(object):
                     user_details.update({"user_id":user_id})
                     self.user_collection.insert_one(user_details)
                     print "user_details saved in mongo"
+                else:
+                    user_details = {"firstName":"", "lastName":"", "username":"", "type":"", "emailId":"", "userDb_existence":False}
+                    user_details.update({"user_id":user_id})
+                    self.user_collection.insert_one(user_details)
+                    print "====> BLANK USER saved in mongo <===="
         except Exception as e:
             print "Error in saveUserDetails:\n", traceback.format_exc(), e
 

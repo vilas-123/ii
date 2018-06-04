@@ -82,6 +82,7 @@ class RandomMessage(object):
     def getString(self, gearman, user_data):
         # import pdb; pdb.set_trace()
         data = json.loads(user_data.data)
+        data["user_id"] = 1
         self.saveUserDetails(data.get("user_id",0))
         last_context_company, last_context_person = self.generateMessage(data)
         user_name = self.addName(data)
@@ -246,19 +247,18 @@ class RandomMessage(object):
 
     def updateUserProfile(self, gjob, gdata):
         data = json.loads(gdata.data)
+        print "-------------------",data
         return_data = {"user_id":"","removed_company_id":""}
         try:
-            if data.get("user_id",0) and data.get("subscribed_company_ids",[]):
-                return_data["user_id"] = data["user_id"]
-                user_profile = self.user_collection.find_one({"user_id":data["user_id"]},{"_id":0})
-                if user_profile and user_profile.get("newsletter_data",{}).get("subscribed_company_ids",[]):
-                    subscribed_company_ids = user_profile["newsletter_data"]["subscribed_company_ids"]
-                    updated_subcribed_ids = data["subscribed_company_ids"]
-                    removed_company_id = list(set(subscribed_company_ids) - set(updated_subcribed_ids))
-                    user_profile["newsletter_data"]["subscribed_company_ids"] = deepcopy(updated_subcribed_ids)
-                    self.user_collection.update({"user_id":data["user_id"]},user_profile)
-                    if removed_company_id:
-                        return_data["removed_company_id"] = removed_company_id[0]
+            return_data["user_id"] = data["user_id"]
+            user_profile = self.user_collection.find_one({"user_id":int(data["user_id"])},{"_id":0})
+            if user_profile:
+                subscribed_company_ids = user_profile.get("newsletter_data",{}).get("subscribed_company_ids",[])
+                updated_subcribed_ids = data["subscribed_company_ids"]
+                removed_company_id = list(set(subscribed_company_ids) - set(updated_subcribed_ids)) if updated_subcribed_ids else []
+                user_profile["newsletter_data"]["subscribed_company_ids"] = updated_subcribed_ids
+                self.user_collection.update({"user_id":int(data["user_id"])},user_profile)
+                if removed_company_id:return_data["removed_company_id"] = removed_company_id[0]
         except Exception as e:
             print "Error in updateUserProfile:\n", traceback.format_exc(), e
         return json.dumps(return_data)

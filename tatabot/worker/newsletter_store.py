@@ -25,7 +25,7 @@ def getUserDetails(user_id):
         "day":"",
         "type":"",
         "timezone":"",
-        "time_diff":0,
+        "time_diff":"0",
         "utc_time":"",
         "utc_day":""
     }

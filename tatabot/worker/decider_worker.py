@@ -301,7 +301,7 @@ class Decider():
                         self.writeChatLog(log_data_proactive)
                         self.emitToUI(response_proactive, log_data, data_dict,redis_data, proactive_flag=True)
 
-            if company_suggestions and channel_response:
+            if company_suggestions and channel_response and channel in ["SFB","sfb_online"]:
                 response_text = channel_response
                 if channel == "light":
                     response_text = meanwhile_resp + response_text

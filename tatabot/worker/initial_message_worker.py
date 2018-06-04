@@ -82,7 +82,6 @@ class RandomMessage(object):
     def getString(self, gearman, user_data):
         # import pdb; pdb.set_trace()
         data = json.loads(user_data.data)
-        data["user_id"] = 1
         self.saveUserDetails(data.get("user_id",0))
         last_context_company, last_context_person = self.generateMessage(data)
         user_name = self.addName(data)
@@ -223,7 +222,9 @@ class RandomMessage(object):
                     user_details.update({"user_id":user_id})
                     self.user_collection.insert_one(user_details)
                     print "user_details saved in mongo"
-                else:
+                elif not self.config["production_server"]:
+                    # this case should not happen on production server.
+                    # added this to test newsletter questions flow and user profile section
                     user_details = {"firstName":"", "lastName":"", "username":"", "type":"", "emailId":"", "userDb_existence":False}
                     user_details.update({"user_id":user_id})
                     self.user_collection.insert_one(user_details)

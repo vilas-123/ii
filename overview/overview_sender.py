@@ -187,7 +187,7 @@ class OverviewSender(object):
                         bot_data_dict["person_ppt_call"] = True
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
             elif data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
-                print "data", json.dumps(old_overview_json, indent=3)
+                # print "data", json.dumps(old_overview_json, indent=3)
                 socketIO.emit('tata_overview', {"company_data" : old_overview_json,
                                                 "replica" : {"company_data": replica_json, "company_name" : company_name } ,
                                                 "company_name": company_name,
@@ -197,7 +197,8 @@ class OverviewSender(object):
                                                 "company_id" : company_id})
 
         elif data_dict["channel"] not in ["SFB","sfb_online"]:
-            if not filter(lambda source : source not in data_dict[unique_id] ,self.config["overview_sources"]):
+            # if not filter(lambda source : source not in data_dict[unique_id] ,self.config["overview_sources"]):
+            if acmlr_endmost_call and not skip_call:
                 socketIO.emit('tata_overview', {"company_data" : {}, "sId" : socket_id,"company_id" : company_id})
             else:
                 print "CALL NOT RECEIVED FROM ALL THE SOURCES"
@@ -213,11 +214,17 @@ class OverviewSender(object):
             self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
             print 'data sent to heatmap'
         
-        if acmlr_endmost_call and not skip_call and company_id and data_dict["channel"]=='ui' :
-            coverage_channel = 'ui'
-            if data_dict.get('company_coverage',False) : coverage_channel='coverage'
-            if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'overview','data_status': data_status,'channel' : coverage_channel}), background= True)
-        
+        if acmlr_endmost_call and not skip_call and company_id and data_dict["channel"]=='ui':
+            # coverage_channel = 'ui'
+            # if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+            # if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'overview','data_status': data_status,'channel' : coverage_channel}), background= True)
+            
+            coverage_data= {'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'overview','data_status': data_status,'channel' : 'ui'}
+            if data_dict.get('company_coverage',False) :
+                coverage_data['channel'] ='coverage'
+                coverage_data['source_file_name'] = data_dict.get("source_file_name","")
+            self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
+            
         return json.dumps({})
 
     def getCrawledTimestamp(self, overview_dict, crawled_timestamp_dict):

@@ -193,9 +193,9 @@ class AskReport(object):
 				print traceback.format_exc()
 		else:
 		   data_dic["data"] = data_from_mongo
-		print len(company_dict),"Api hitting time :: ", api_time
-		print 'Process execution time:: ',(time.time() - st) - api_time
-		print 'Total execution time :: ',time.time() - st  
+		# print len(company_dict),"Api hitting time :: ", api_time
+		# print 'Process execution time:: ',(time.time() - st) - api_time
+		# print 'Total execution time :: ',time.time() - st  
 		# import pdb; pdb.set_trace()
 		self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
 		print "send to---------------------> accumulator"

@@ -171,6 +171,7 @@ class KeyPeople(object):
                 total_calls, source_active_dict = self.getTotalCalls(country_code,ticker, discover_url, discover_session, kable_url, kable_session, agent3_session ,ecotimes_session,company_name )
                 # print ">>>>>>>>>",json.dumps(source_active_dict,indent=4)
                 redis_recrawl_flag = self.getRecrawlFlagRedis(redis_data, source_active_dict)
+
                 data_to_send = {
                         "company_dict" : company_dict,
                         "socket_id": socket_id,
@@ -185,6 +186,7 @@ class KeyPeople(object):
                     }
                 if "company_coverage" in data_dict:
                     data_to_send['company_coverage'] = data_dict.get('company_coverage',False)
+                    data_to_send['source_file_name'] = data_dict.get("source_file_name","")
                 unique_id = str(socket_id) + "_" + str(data_dict["timestamp"])
                 
                 #---- get all source data from mongo start ----

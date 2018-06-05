@@ -161,9 +161,11 @@ class Finalizer(object):
                             default_company["resolved_company_name"] = "#@#".join(company_name_list)
 
                     elif not results and channel not in ["SFB","sfb_online"]:
-                        coverage_channel='ui'
-                        if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW' :coverage_channel='coverage'
-                        self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':json_data.get('query',''),'channel' : coverage_channel}), background= True)
+                        coverage_data= {'query':json_data.get('query',''),'channel' : 'ui'}
+                        if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW' :
+                            coverage_data['channel'] ='coverage'
+                            coverage_data['source_file_name'] = json_data.get("source_file_name","")
+                        self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background= True)
                     self.identifyFailed(json_data, data)
                 # if not testing_flag:
                 #     self.testing(json_data, {}, [])
@@ -539,7 +541,9 @@ class Finalizer(object):
                         "feedback_flag" : json_data.get("feedback_flag", False),
                         "query" : json_data.get("query","")
                         }
-        if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':data_to_send['company_coverage'] = True
+        if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
+            data_to_send['company_coverage'] = True
+            data_to_send['source_file_name'] = json_data.get("source_file_name","")
         comp_name_gen = self.pptNameCreator(comp_data[0]["company_name"])
         # mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         # db = mongo_obj[str(self.config["mongo_data_dump_db"])]["ppt_company_list"]

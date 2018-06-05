@@ -8,7 +8,7 @@ import requests
 from pymongo import MongoClient
 from incf.countryutils.datatypes import Country
 import pycountry
-from nltk import word_tokenize
+import traceback
 from nltk.stem.wordnet import WordNetLemmatizer
 
 class CraftLocation(object):
@@ -21,8 +21,8 @@ class CraftLocation(object):
 
         with open("./web/craft_config.json") as filename:
             self.craft_config = json.load(filename)
-        self.client = MongoClient()
-        self.db = self.client.tata_company_data
+        # self.client = MongoClient()
+        # self.db = self.client.lenovo_company_data
         self.headers = {
             'accept': 'application/json',
             'accept-encoding': 'gzip, deflate, br',
@@ -77,10 +77,9 @@ class CraftLocation(object):
             info_dict = {}
             session.headers.update(self.headers)
             req = session.get(query)
-            print req.status_code
             info_dict = req.json()
         except Exception as e:
-            print e
+            print traceback.format_exc()
         return info_dict
 
     def fetchCompanyLocations(self, session, craft_id):
@@ -118,7 +117,6 @@ class CraftLocation(object):
             continent_name = "other"
             country_code = "XX"
         return continent_name, country_code
-
 
     def generateFinalResult(self, craftContent, url_to_hit):
         CityWiseCount = []
@@ -205,44 +203,8 @@ class CraftLocation(object):
 
         continent_wise_company_data["Australia Oceania"] = continent_wise_company_data.pop("Oceania")
 
-        # for eachCountKey, eachCountValue in CountryCodeWiseCount.iteritems():
-        #     CountryCode = eachCountKey
-        #     CountryCodeWiseCount[CountryCode] = eachCountValue
         finaldict = {"countryWiseCityCount":countryWiseCityCount,"CityWiseCount":CityWiseCount, "StateWiseCount":StateWiseCount,  "CountryWiseCount":CountryWiseCount,  "source_link":[url_to_hit], "total_offices":totalOfficeCount, "complete_results":continent_wise_company_data, "CountryCodeWiseCount":CountryCodeWiseCount, "address_details": address_details}
-
-        # print json.dumps(complete_results)
-        # print dict(Counter(StateWiseCount))
-        # print json.dumps(finaldict)
         return finaldict
-        #self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
-
-    # Old function
-    # def process_craft_json(self, session, company):
-    #     SEARCH_URL = 'https://craft.co/frontend/api/universal-search?q='
-    #     info_dict = self.get_search_json(session, SEARCH_URL + company.strip())
-    #     info_dict = [i for i in info_dict if 'company_type' in i['payload'].keys()]
-    #     info_dict = [
-    #                     i for i in info_dict
-    #                     if
-    #                     re.match(company.strip(), i['name'].lower())
-    #                 ]
-    #
-    #     company_store = {}
-    #     company_store['company_name'] = company.strip().lower()
-    #     company_store['company_data_list'] = []
-    #
-    #     for i in info_dict:
-    #         store = self.create_store()
-    #
-    #         site_link = i['payload']['url'][1:]
-    #         store['site_link']['craft'] = site_link if site_link else None
-    #
-    #         image_url = info_dict[0]['payload']['image_url']
-    #         craft_id = image_url.split('/')[-2]
-    #         store['craft_id'] = craft_id if craft_id.isdigit else None
-    #         company_store['company_data_list'].append(store)
-    #
-    #     return company_store
 
     def company_name_norm(self, company_name):
         company_name = re.sub('\(.*?\)', '', company_name)
@@ -256,152 +218,37 @@ class CraftLocation(object):
         company_name = ' '.join(company_name)
         return str(company_name.encode('utf-8'))
 
-    def process_craft_json(self, session, company):
-        company_store = {}
-        company_store['company_name'] = company.strip().lower()
-        company_store['company_data_list'] = []
-
-        info_dict = self.get_search_json(session, self.SEARCH_URL.format(company.strip()))
-        info_dict = [i for i in info_dict['items'] if 'company_type' in i.keys()]
-        items = [
-                        i for i in info_dict
-                        if
-                        re.match(company.strip().lower(), i['name'].lower())
-                    ]
-        if not items:
-            # Second Pass -- using stop-word list
-            if self.stop_list:
-                print 'Second search for company ', company, ':....'
-                company_norm = self.company_name_norm(company)
-                items = [i for i in info_dict if re.match(company_norm.strip().lower(),  self.company_name_norm(i['name'].lower()))]
-
-            if not items:
-                # Third pass -- using universal search
-                print 'Third search for company ', company_norm, ':....'
-                string = ''
-                for char in company_norm:
-                    string = string + char
-                    u_info_dict = self.get_search_json(session, self.UNIVERSAL_SEARCH_URL.format(string))
-                    sleep(1)
-                    if not u_info_dict:
-                        break
-                    temp = u_info_dict
-
-                u_info_dict = temp
-
-                if u_info_dict:
-                    items = []
-                    cmp_split = company_norm.strip().lower().split()
-                    for i in u_info_dict:
-                        truth_table = [
-                         word in self.company_name_norm(i['name'].lower()).split()
-                         for word in cmp_split
-                         ]
-                        # print truth_table
-
-                        prob = truth_table.count(True) / float(len(truth_table))
-                        # print 'probability : ', prob
-                        if prob >= 0.5:
-                            items.append(i)
-
-                    for item in items:
-                        store = self.create_store()
-                        site_link = item['payload']['url'][1:]
-                        store['site_link']['craft'] = site_link if site_link else None
-
-                        image_url = item['payload']['image_url']
-                        craft_id = image_url.split('/')[-2]
-                        store['craft_id'] = craft_id if craft_id.isdigit else None
-                        company_store['company_data_list'].append(store)
-                        # print store
-
-                    if items:
-                        return company_store
-        if items:
-            for item in items:
-                store = self.create_store()
-
-                store['site_link']['craft'] = item['slug']
-
-                store['craft_id'] = item['id']
-                company_store['company_data_list'].append(store)
-
-            return company_store
-        else:
-            print company.title(), 'not found!', '='*70
-            return None
-
     def run(self, gearman_work, gearman_job):
         """
         Main Fucntion to control process flow.
-        Fetches the CraftID using process_craft_json
         Fetches the Company Spread using fetchCompanyLocations
         """
-        # import pdb; pdb.set_trace()
-        # print json.loads(gearman_job.data)
         data_dic = json.loads(gearman_job.data)
-        unique_id = data_dic["unique_id"]
-        company_dict = data_dic["company_data"]
-        data = { "source_link" : [], "country_list": []}
-        country_list = []
-        if company_dict:
-            company_name = company_dict[0]["company_name"]
-            company_id = company_dict[0]["id"]
-            stripped_name = company_dict[0]["stripped_name"]
-
-        session = self.checkSessionValidty()
-        company_store = self.process_craft_json(session, stripped_name)
-        company_slug_link = company_store['company_data_list'][0]["site_link"].get('craft', "")
-        # print company_store
-        # print company_store['company_data_list'][0]["craft_id"], company_store.get('company_data_list', [{}])[0].get("craft_id", "")
-        # import pdb; pdb.set_trace()
-        final_result_dict = {"data":{}}
-        if company_store['company_data_list']:
-            if company_store['company_data_list'][0]["craft_id"]:
-                final_response = self.fetchCompanyLocations(session, company_store['company_data_list'][0]["craft_id"])
-
+        data_dic["data"] = { "source_link" : [], "country_list": [], "location_info":{}}
+        data_dic["crawler_type"] = "geographic"
+        data_dic["crawler_name"] = "craft"
+        data_dic["fresh_data"] = False
+        try:
+            company_dict = data_dic["company_data"]
+            country_list = []
+            session = self.checkSessionValidty()
+            craft_id = company_dict[0]["site_link"].get("craft",{}).get("craft_id","")
+            craft_slug = company_dict[0]["site_link"].get("craft",{}).get("slug","")
+            if craft_id:
+                final_response = self.fetchCompanyLocations(session, craft_id)
                 if final_response:
                     for eachContinent, ContinetList in final_response["complete_results"].iteritems():
                         for eachCountry in ContinetList:
                             country_list.append(eachCountry.get("country_details", "").split("@#@")[0])
-                #updating the final result with necessary keys
-                final_result_dict.update(data_dic)
-                final_result_dict.update({"unique_id":unique_id, "country_list":country_list, "crawler_name":"craft", "crawler_type":"geographic", "fresh_data": True})
-                final_result_dict.update({"data":{"country_list":country_list, "source_link":["https://craft.co/" + company_slug_link], "location_info":final_response}})
-                # print json.dumps(final_result_dict)
-        self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(final_result_dict), background= True)
-        return json.dumps({})
-
-    def run2(self, comapny):
-        """
-        This function has same functionality as Run
-        function but for testing in foreground
-        """
-
-        session = self.checkSessionValidty()
-        company_store = self.process_craft_json(session, comapny)
-        # print company_store
-        # print company_store['company_data_list'][0]["craft_id"], company_store.get('company_data_list', [{}])[0].get("craft_id", "")
-        if company_store['company_data_list']:
-            if company_store['company_data_list'][0]["craft_id"]:
-                final_result_json = self.fetchCompanyLocations(session, company_store['company_data_list'][0]["craft_id"])    #self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), final_result_json, background= True)
-            else:
-                print "unable to find any data on Craft.co in [0][craft_id]", comapny
-        else:
-            print "unable to find any data on Craft.co in company_data_list", comapny
-
+                data_dic.update({"fresh_data": True, "data":{"country_list":country_list, "source_link":["https://craft.co/" + craft_slug], "location_info":final_response}})
+        except Exception as e:
+            print "Error:\n", traceback.format_exc(),e
+        print "Call to accumulator ....."
+        self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
         return json.dumps({})
 
 
 if __name__ == '__main__':
     print "Waiting for request..."
     CL = CraftLocation()
-    # CL.run2("microsoft")
     CL.gm_worker.work()
-    #For Test
-    # with open("geographic/NameOfCompaniesForLocation.txt", "r") as f:
-    #     for i, eachLine in enumerate(f):
-    #         print "iteration number", i
-    #         eachLine = eachLine.replace("\n", "")
-    #         CL.run2(eachLine.lower())
-    #         sleep(randint(3, 5))

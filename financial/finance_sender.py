@@ -209,11 +209,17 @@ class FinanceSender(object):
                 socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': instant["socket_id"] })
                 print "Socket Emitted On Platfrom ..."
                 
-            if ((diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui' :
-                coverage_channel = 'ui'
-                if instant.get('company_coverage',False) : coverage_channel='coverage'
-                if instant.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : coverage_channel,'company_name' : diary["company_name"]}), background= True)
-
+            if ((diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui':
+                # coverage_channel = 'ui'
+                # if instant.get('company_coverage',False) : coverage_channel='coverage'
+                # if instant.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : coverage_channel,'company_name' : diary["company_name"]}), background= True)
+                
+                coverage_data = {'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : 'ui','company_name' : diary["company_name"]}
+                if instant.get('company_coverage',False) :
+                    coverage_data['channel'] ='coverage'
+                    coverage_data['source_file_name'] = instant.get("source_file_name","")
+                self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True )
+                
     def interface(self,_,g_obj):
         print "call received ......"
         instant =  json.loads(g_obj.data)

@@ -175,10 +175,15 @@ class ClientRelation(object):
                 return json.dumps(client_relation_dict)
             
             if company_id and data_dict["channel"]=='ui' :
-                coverage_channel = 'ui'
-                if data_dict.get('company_coverage',False) : coverage_channel='coverage'
-                if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,'company_name':company_name,'tab':'client_relation','data_status': data_status,'channel' : coverage_channel}), background= True)
-            
+                # coverage_channel = 'ui'
+                # if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+                # if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,'company_name':company_name,'tab':'client_relation','data_status': data_status,'channel' : coverage_channel}), background= True)
+
+                coverage_data= {'query':data_dict.get('query',''),'company_id': company_id,'company_name':company_name,'tab':'client_relation','data_status': data_status,'channel' : 'ui'}
+                if data_dict.get('company_coverage',False) :
+                    coverage_data['channel'] ='coverage'
+                    coverage_data['source_file_name'] = data_dict.get("source_file_name","")
+                self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
         except:
             print "Error in getClientRelationData ", traceback.format_exc()
         if client_relation_dict: client_relation_dict["company_id"] = company_id

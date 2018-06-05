@@ -157,8 +157,9 @@ class KeyPeopleZauba():
             }
             
         data_to_send['query'] = gearman_data.get("query","")                       
-        if "company_coverage" in data_dict:
+        if "company_coverage" in gearman_data:
             data_to_send['company_coverage'] = gearman_data.get('company_coverage',False)
+            data_to_send['source_file_name'] = gearman_data.get("source_file_name","")
         print "call sent to people_accumulator ...\n"
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
     

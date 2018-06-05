@@ -343,9 +343,15 @@ class Helper(object):
                 print 'data sent to heatmap'
                 
             if ((bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call) and diary["company_id"] and  channel =='ui' :
-                coverage_channel = 'ui'
-                if instant.get('company_coverage',False) : coverage_channel='coverage'
-                if instant.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':instant.get('query',''),'company_id': diary["company_id"],"company_name": diary["company_name"],'tab':'recent_devlopment','data_status': data_status,'channel' : coverage_channel}), background= True)
+                # coverage_channel = 'ui'
+                # if instant.get('company_coverage',False) : coverage_channel='coverage'
+                # if instant.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':instant.get('query',''),'company_id': diary["company_id"],"company_name": diary["company_name"],'tab':'recent_devlopment','data_status': data_status,'channel' : coverage_channel}), background= True)
+                
+                coverage_data = {'query':instant.get('query',''),'company_id': diary["company_id"],"company_name": diary["company_name"],'tab':'recent_devlopment','data_status': data_status,'channel' : 'ui'}
+                if instant.get('company_coverage',False) :
+                    coverage_data['channel'] ='coverage'
+                    coverage_data['source_file_name'] = instant.get("source_file_name","")
+                self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
                 
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()

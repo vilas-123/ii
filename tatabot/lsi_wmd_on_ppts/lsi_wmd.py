@@ -637,9 +637,15 @@ class LsiWmd(Helper, Model):
         if data.get("company_id","") and  channel =='ui' :
             company_name = ''
             if data.get('company_data',[]): company_name = data['company_data'][0].get('company_name','')
-            coverage_channel = 'ui'
-            if data.get('company_coverage',False) : coverage_channel='coverage'
-            if data.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data.get('query',''),'company_id': data["company_id"],'company_name': company_name ,'tab':'sharepoint','data_status': data_status,'channel' : coverage_channel}), background= True)
+            # coverage_channel = 'ui'
+            # if data.get('company_coverage',False) : coverage_channel='coverage'
+            # if data.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data.get('query',''),'company_id': data["company_id"],'company_name': company_name ,'tab':'sharepoint','data_status': data_status,'channel' : coverage_channel}), background= True)
+                
+            coverage_data = {'query':data.get('query',''),'company_id': data["company_id"],'company_name': company_name ,'tab':'sharepoint','data_status': data_status,'channel' : 'ui'}
+            if data.get('company_coverage',False) :
+                coverage_data['channel'] ='coverage'
+                coverage_data['source_file_name'] = data.get("source_file_name","")
+            self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
                
         return data
 

@@ -125,7 +125,8 @@ class TataChatProcessor(object):
             resolved_comp_dict = json_data["processor_data"].get("resolved_comp_dict",{})
             sharepoint_query = json_data["processor_data"].get("sharepoint_query",False)
             product_query = json_data["processor_data"].get("product_query",False)
-            sfdc_query = json_data["processor_data"].get("sfdc_query",False)
+            # sfdc_query = json_data["processor_data"].get("sfdc_query",False)
+            sfdc_query = False
             user_type = json_data.get("user_type", "analyst")  ########Adding user type for analyst and normal
             redis_data["sfdc_authentication"] = json_data["processor_data"]["sfdc_authentication"]
             called_alice_flag = False
@@ -268,7 +269,7 @@ class TataChatProcessor(object):
             if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
                 response["response_text"] = random.choice(["Please specify, what do you want to know about this company?","What would you like to know about " + company_name + "?", "What information regarding " + company_name + " are you looking for?"])
 
-            if not response["response_text"] and not redis_data['company_dict'] and re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', user_query, flags=re.I):
+            if not response["response_text"] and not redis_data['company_dict'] and re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', user_query, flags=re.I) and not sharepoint_query and not product_query:
                 addition_needs = {"channel":channel,"sfdc_authentication":redis_data["sfdc_authentication"]}
                 classifier_label,_ = self.common_scripts.preClassification(user_query)
                 if not classifier_label: classifier_label = self.classifier_obj.test(user_query)[0]

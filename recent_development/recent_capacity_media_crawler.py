@@ -41,8 +41,10 @@ class CapacityMediaCrawler():
         self.base_url = "http://www.capacitymedia.com/Article/"
 
     def getNews(self, company, last_crawl_date):
+        result = []
         today = datetime.date.today()
-        payload = {
+        try:
+            payload = {
             "facets": [{"name": "dates", "options": ["last week"]}],
             "from": 0,
             "site": "capacity_magazine",
@@ -50,53 +52,56 @@ class CapacityMediaCrawler():
             "subscription": "NotLoggedIn",
             "suggester": True,
             "term": company
-        }
-        res = requests.post(self.search_url, headers=self.request_header,proxies = self.proxy_dict,data=json.dumps(payload),timeout = 5)
-        try:
+            }
+            res = requests.post(self.search_url, headers=self.request_header,proxies = self.proxy_dict,data=json.dumps(payload),timeout = 5)
             if res.status_code == 200:
                 today = datetime.date.today()
                 res = res.json()
                 res = res.get("hits", {})
                 res = res.get("results", [])
 
-                result = list()
                 for item in res:
-                    snippet = item.get("snippet", {})
-                    fields = item.get("fields", {})
-                    add_flag = False
-                    if fields:
-                        date = fields.get("dates", [])
-                        if date:
-                            try:
-                                date = parse(date[0]).date()
-                                if last_crawl_date < date <= today:
-                                    add_flag = True
-                            except Exception:
-                                print 'Date not found'
-
-                    if snippet:
-                        title = snippet.get("title", [])[0]
-                        title = title.replace("'\'", " ")
-                        title = unidecode(title)
-
-                        url_title = re.sub(r"[^\w\s]+", "", title)
-                        url_title = re.sub(r"\s+", " ", url_title)
-                        url_title = url_title.strip()
-                        url_title = url_title.replace(" ", "-")
-                        article_id = item["id"]
-                        news_url = self.base_url + article_id + "/" + url_title
-                        item["url"] = news_url
-
-                        summary = snippet.get("description", [])[0]
-
-                    if add_flag:
-                        date = date.strftime('%d/%m/%Y')
-                        result.append({"heading": title, "date": date, "link": news_url, "snippet": summary})
-                return result
+                    try:
+                        snippet = item.get("snippet", {})
+                        fields = item.get("fields", {})
+                        add_flag = False
+                        if fields:
+                            date = fields.get("dates", [])
+                            if date:
+                                try:
+                                    date = parse(date[0]).date()
+                                    if last_crawl_date < date <= today:
+                                        add_flag = True
+                                except Exception:
+                                    print 'Date not found'
+    
+                        if snippet:
+                            title = snippet.get("title", [])[0]
+                            title = title.replace("'\'", " ")
+                            title = unidecode(title)
+    
+                            url_title = re.sub(r"[^\w\s]+", "", title)
+                            url_title = re.sub(r"\s+", " ", url_title)
+                            url_title = url_title.strip()
+                            url_title = url_title.replace(" ", "-")
+                            article_id = item["id"]
+                            news_url = self.base_url + article_id + "/" + url_title
+                            item["url"] = news_url
+    
+                            summary = snippet.get("description", [])[0]
+    
+                        if add_flag:
+                            date = date.strftime('%d/%m/%Y')
+                            result.append({"heading": title, "date": date, "link": news_url, "snippet": summary})
+                    except Exception:
+                        print traceback.format_exc()
+                
         except Exception:
             print "\n error in getNews : ", traceback.format_exc()
+        return result
 
     def main(self, gjob, gdata):
+        news_list = []
         try:
             # import pdb; pdb.set_trace()
             print "request received for : "
@@ -119,7 +124,6 @@ class CapacityMediaCrawler():
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
                 stripped_comp_name = company_dict[0]['stripped_name']
-
             try:
                 news_list = self.getNews(company_name, last_crawl_date)
                 try:
@@ -132,7 +136,6 @@ class CapacityMediaCrawler():
                     )
 
                     print ">>After count :", len(news_list)
-                    capacitymediadata = news_list
                 except Exception:
                     print "ERROR in News Selection algorithm", traceback.format_exc()
 
@@ -143,7 +146,7 @@ class CapacityMediaCrawler():
             print "\n Error in main : ", traceback.format_exc()
 
         data_dict["data"] = news_list
-        data_dict['capacity_media_last_crawl'] = time.time()
+        data_dict['capacity_media_last_crawl'] = time.time() if news_list else last_crawl_timestamp
         data_dict["fresh_data"] = True if news_list else False
         data_dict[unique_id]["crawled_timestamp_dict"] = {"capacity_media": time.time() if data_dict["data"] else last_crawl_timestamp}
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True)

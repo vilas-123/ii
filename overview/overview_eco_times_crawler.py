@@ -55,6 +55,7 @@ class GetEcoTimesData(object):
 
 
             if crawl_status:
+		overview_json = json.load(open("./overview/overview.json", "r"))
                 print company_name
                 ecotimes_link = ""
                 try:
@@ -73,7 +74,6 @@ class GetEcoTimesData(object):
                     except Exception as error:
                         print error,traceback.format_exc()
 
-                    overview_json = json.load(open("./overview/overview.json", "r"))
                     overview_json["overview"]["description"]  =  company_overview
                     if company_overview:
                         overview_json["source_link"].append(ecotimes_link)

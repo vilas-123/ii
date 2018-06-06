@@ -129,8 +129,6 @@ class Helper(object):
         }
         if fdd[1:]:  
             newsletter_time["date" if fdd[1].isdigit() else "day"] = fdd[1].lower()
-        from pprint import pprint
-        pprint(newsletter_time)
         return newsletter_time
         
     def removeAmbiguity(self, recent_data):
@@ -210,7 +208,8 @@ class NewsletterPanel(Helper):
                 "newsletter_id" :instant["newsletter_id"],
                 "accumulate_id" : str(instant["socket_id"]) +"_"+str(unq_timestamp)+"_"+ str(instant["newsletter_id"]),
                 "newsletter_companys" : newsletter_for,
-                "newsletter_time" : self.notifyOn(instant)
+                "newsletter_time" : instant["cron_newsletter_time"] if "cron_newsletter_time" in instant else self.notifyOn(instant),
+                "emitOnSocket" : False if "cron_newsletter_time" in instant else True
             }
             print "\nRequest sent for : ",comp_dict["company_name"]
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)

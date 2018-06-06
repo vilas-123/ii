@@ -46,37 +46,38 @@ var getStore =  new db_lib(connection);
 function emitToAllSockets(sid, id, type, data, event_name){
   //console.log("=========***************",id, type, data, event_name);
   if (type && data && event_name) {
-    common.getOnlineSockets(type,redisclient,id,function(err, sdata){
-        if (err) {
-          console.log("errr",err);
-          if (sid) {
-                io.to(sid).emit(event_name, data);
-          }
-
-        } else {
-          if (!common.isEmpty(sdata)) {
-
-              for (var id1 in sdata) {
-                if (sdata[id1]) {
-
-                    if (sdata[id1] != sid) {
-                      //io.to("user_id"+id).emit(event_name, data);
-                    }
-                }
-              }
-              // emit to room
-                io_redis.to("user_id"+id).emit(event_name, data);
-
-
-          } else {
-            if (sid) {
-              console.log("user_id=====================");
-                  io_redis.to(sid).emit(event_name, data);
-            }
-          }
-        }
-
-    });
+    //common.getOnlineSockets(type,redisclient,id,function(err, sdata){
+    //    if (err) {
+    //      console.log("errr",err);
+    //      if (sid) {
+    //            io.to(sid).emit(event_name, data);
+    //      }
+    //
+    //    } else {
+    //      if (!common.isEmpty(sdata)) {
+    //
+    //          for (var id1 in sdata) {
+    //            if (sdata[id1]) {
+    //
+    //                if (sdata[id1] != sid) {
+    //                  //io.to("user_id"+id).emit(event_name, data);
+    //                }
+    //            }
+    //          }
+    //          // emit to room
+    //            io_redis.to("user_id"+id).emit(event_name, data);
+    //
+    //
+    //      } else {
+    //        if (sid) {
+    //          console.log("user_id=====================");
+    //              io_redis.to(sid).emit(event_name, data);
+    //        }
+    //      }
+    //    }
+    //
+    //});
+    io_redis.to("user_id"+id).emit(event_name, data);
   }
 
 }

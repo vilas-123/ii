@@ -176,6 +176,14 @@ io.sockets.on("connection", function(socket) {
           emitToAllSockets(null, data.user_id, "normal", data, "download_selected_ppt_bot");
        }
      });
+     
+     //update newsletter subscription
+      socket.on("send_profile_data", function(data) {
+         console.log("received newsletter subscription" + data);
+       if (!common.isEmpty(data)) {
+          emitToAllSockets(null, data.user_id, 'normal', data, "profile_status");
+       }
+     });
 
      /*
      * this event added for update log (answer) information from bot
@@ -663,6 +671,8 @@ io.sockets.on("connection", function(socket) {
           io_redis.to(socket_id).emit("get_heatmap_filterdata",data.data);		
 	  }	
       });
+      
+      
 
 
 });

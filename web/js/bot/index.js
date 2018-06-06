@@ -256,44 +256,41 @@ function changeStats(stats) {
 
 
 socket.on('profile_status',function(data){
-  console.log('asdfasdfasdfa', data);
+  // console.log('asdfasdfasdfa', data);
 if(data.removed_company_id){
   $('.subscribed_comp').find('[com-id="'+data.removed_company_id+'"]').remove();
+  if($('.subscribed_comp table tbody').children('tr').length == 0){
+    html += '<div class="profileInfo_container"><div class="clear"></div><p>No company subscribed for newsletter</p></div>';
+  }
+
 }else{
   if($('.subscribed_comp table tbody').children('tr').length == 1){
     console.log('++++++++++++');
     $('.subscribed_comp table').remove();
-  }
-  
+  }  
 }
 
 });
 
+
 function setProfile (data){
+  console.log('data',data);
   var html = '';
   if(checkObject(data)){
 
-  html = '<div class="profileInfo_container"><div class="prfl_triangle"><img src="images/bot/triangle.png"></div>';
-
-  if(data.name && data.userId){
-    html += '<div class="profilename" user-id ="'+data.userId+'">'+data.name+'</div>';
-  }else{
-    html += '<div class="profilename">-</div>';
-  }
+  html = '<div class="profileInfo_container">';
 
   html += '<div class="clear"></div>';
 
   if(checkObject(data.subs_comp)){
     html+= '<h5>Newsletter Subscriptions</h5><div class="subscribed_comp scrollbox3"><table class="table"><tbody>';
-
-
     for(var row in data.subs_comp){
-      html += '<tr com-id="'+row+'"><td>'+data.subs_comp[row]+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:30px"><a href="javascript:void(0)" com-id="'+row+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';
+      html += '<tr com-id="'+row+'"><td>'+data.subs_comp[row]+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:12px;"><a href="javascript:void(0)" com-id="'+row+'" user-id ="'+data.userId+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';
     }
-
     html+= '</tbody></table></div>';
-  }
-
+  }else{
+     html += '<p>No company subscribed for newsletter</p>';
+   }
   html += '</div>';
 }
   $('#profile').html(html);
@@ -1017,7 +1014,7 @@ $(document).on('click','.remove_subscribed_comp', function(e){
   });
 
   var data_to_Send = {};
-  data_to_Send['user_id'] = $('.profilename').attr('user-id');
+  data_to_Send['user_id'] = $(this).attr('user-id');
   data_to_Send['subscribed_company_ids'] = subscirbed_comps;
   console.log('removedArray', data_to_Send);
   socket.emit('updated_subscribed_companies', data_to_Send);

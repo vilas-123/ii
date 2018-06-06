@@ -30,6 +30,15 @@ class UrlValidator(object):
         self.key_word_to_hit  = ["Media releases","Press Release","News","Latest News"]
         self.key_title_words.extend([])
         self.proxy_dict = GetProxyClass().getProxy()
+        self.headers = {
+            'Host': 'www.ask.com',
+            'User-Agent': 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:60.0) Gecko/20100101 Firefox/60.0',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-GB,en;q=0.5',
+            'Accept-Encoding': 'gzip, deflate, br',
+            'Connection': 'keep-alive',
+            'Upgrade-Insecure-Requests': '1'
+        }
 
     def getFullName(self ,company):
         try:
@@ -262,11 +271,11 @@ class UrlValidator(object):
         try:
             for word in self.key_word_to_hit:
                 if company_url:
-                    url = "http://www.ask.com/web?q=" + company_url +" "+ word
+                    url = "http://www.ask.com/web?q=" + company_url +"+"+ word + "&o=0&qo=homepageSearchBox"
                 else:
-                    url = "http://www.ask.com/web?q=" + company +" "+ word
+                    url = "http://www.ask.com/web?q=" + company +"+"+ word + "&o=0&qo=homepageSearchBox"
                 try:
-                    response_from_ask = requests.get(url, proxies = self.proxy_dict, timeout = 10)
+                    response_from_ask = requests.get(url, headers = self.headers,proxies = self.proxy_dict, timeout = 10)
                     soup = BeautifulSoup(response_from_ask.content, 'lxml')
                     del response_from_ask
                     main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})

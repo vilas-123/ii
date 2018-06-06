@@ -262,11 +262,21 @@ if(data.removed_company_id){
   $('.subscribed_comp').find('[com-id="'+data.removed_company_id+'"]').remove();
   console.log('length:', $('.subscribed_comp table tbody').children('tr').length);
   if($('.subscribed_comp table tbody').children('tr').length == 0){
-    html += '<div class="profileInfo_container"><div class="clear"></div><p>No company subscribed for newsletter</p></div>';
+    //html += '<div class="profileInfo_container"><div class="clear"></div><p>No company subscribed for newsletter</p></div>';
+    html += '<tr class="no_comp"><td><p>No company subscribed for newsletter</p></td></tr>';
   }
-  $('#profile').html(html);
+  $('.subscribed_comp table tbody').html(html);
 
 }
+
+if(data.add_company_id && data.add_company_name && data.user_id){
+  $('.no_comp').remove();
+    html += '<tr com-id="'+data.add_company_id+'"><td>'+data.add_company_name+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:12px;"><a href="javascript:void(0)" com-id="'+data.add_company_id+'" user-id ="'+data.user_id+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';
+  $('.subscribed_comp table tbody').append(html);
+
+}
+
+
 //else{
 //  if($('.subscribed_comp table tbody').children('tr').length == 1){
 //    console.log('++++++++++++');
@@ -293,7 +303,7 @@ function setProfile (data){
     }
     html+= '</tbody></table></div>';
   }else{
-     html += '<p>No company subscribed for newsletter</p>';
+     html += '<div class="subscribed_comp scrollbox3"><table class="table"><tbody><tr class="no_comp"><td><p>No company subscribed for newsletter</p></tr></td></tbody></table></div>';
    }
   html += '</div>';
 }

@@ -334,6 +334,7 @@ function sendCallToUserProfile(query_obj){
 
   var job = gearman_client.submitJob('update_user_profile', dataToSend, background = true);
   job.on("data", function(data){
+          data = JSON.parse(data);
           console.log("call from update profile", data);
           if (data && data.user_id) {
             emitToAllSockets(null, data.user_id, 'normal', data, "profile_status");

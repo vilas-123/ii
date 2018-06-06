@@ -256,19 +256,23 @@ function changeStats(stats) {
 
 
 socket.on('profile_status',function(data){
+  var html = '';
   // console.log('asdfasdfasdfa', data);
 if(data.removed_company_id){
   $('.subscribed_comp').find('[com-id="'+data.removed_company_id+'"]').remove();
+  console.log('length:', $('.subscribed_comp table tbody').children('tr').length);
   if($('.subscribed_comp table tbody').children('tr').length == 0){
     html += '<div class="profileInfo_container"><div class="clear"></div><p>No company subscribed for newsletter</p></div>';
   }
+  $('#profile').html(html);
 
-}else{
-  if($('.subscribed_comp table tbody').children('tr').length == 1){
-    console.log('++++++++++++');
-    $('.subscribed_comp table').remove();
-  }  
 }
+//else{
+//  if($('.subscribed_comp table tbody').children('tr').length == 1){
+//    console.log('++++++++++++');
+//    $('.subscribed_comp table').remove();
+//  }  
+//}
 
 });
 

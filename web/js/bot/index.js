@@ -275,14 +275,6 @@ if(data.add_company_id && data.add_company_name && data.user_id){
 
 }
 
-
-//else{
-//  if($('.subscribed_comp table tbody').children('tr').length == 1){
-//    console.log('++++++++++++');
-//    $('.subscribed_comp table').remove();
-//  }  
-//}
-
 });
 
 

@@ -289,9 +289,8 @@ if(data.removed_company_id){
   if($('.subscribed_comp table tbody').children('tr').length == 0){
     //html += '<div class="profileInfo_container"><div class="clear"></div><p>No company subscribed for newsletter</p></div>';
     html += '<tr class="no_comp"><td><p>No company subscribed for newsletter</p></td></tr>';
+    $('.subscribed_comp table tbody').append(html);
   }
-  $('.subscribed_comp table tbody').html(html);
-
 }
 
 if(data.add_company_id && data.add_company_name && data.user_id){
@@ -300,14 +299,6 @@ if(data.add_company_id && data.add_company_name && data.user_id){
   $('.subscribed_comp table tbody').append(html);
 
 }
-
-
-//else{
-//  if($('.subscribed_comp table tbody').children('tr').length == 1){
-//    console.log('++++++++++++');
-//    $('.subscribed_comp table').remove();
-//  }  
-//}
 
 });
 

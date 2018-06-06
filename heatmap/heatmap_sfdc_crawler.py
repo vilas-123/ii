@@ -38,10 +38,10 @@ class HeatmapSfdcCrawler():
             if company_data:
                 company_data = company_data[0]
             site_link = company_data.get('site_link',{})
-            if site_link:
-                sfdc = site_link.get('sfdc',{})
+            sfdc = site_link.get('sfdc',{})
+            if sfdc:
                 sfdc_name = sfdc.get('sfdc_name','')
-                print sfdc_name
+                # print sfdc_name
                 quest_name = sfdc.get("quest_sfdc_names","")
                 account_name = sfdc.get("account_name", "")
                 customer_name = sfdc.get("customer_names","")
@@ -58,10 +58,12 @@ class HeatmapSfdcCrawler():
             sfdc_deals_data = {}
 
             access_flag = checkAccess(user_id)
+            # print "inside sfdc crawler flag value", access_flag
             if access_flag or channel in ["SFB", "sfb_online"]:
                 sfdc_data= self.heatmap_mongo.companySfdcAccountDataByKey([sfdc_name ,quest_name, account_name, customer_name])
                 sfdc_data = self.findLatest(sfdc_data)
                 if sfdc_data:
+                    # print sfdc_data["Id"]
                     sfdc_deals_data= self.heatmap_mongo.companySfdcDealsDataByKey(sfdc_data["Id"])
                 sfdc_deals_data.update(sfdc_data)
             data_dict.update({"data":[sfdc_deals_data],"crawler_type" : "heatmap","crawler_name" : "heatmap_sfdc"})
@@ -71,6 +73,7 @@ class HeatmapSfdcCrawler():
                 data_dict["dependent_sources"] = ["key_people"]
                 self.callDepedentWorker("people",data_dict)
             self.gm_client.submit_job("tata_heatmap_accumulator", json.dumps(data_dict), background= True)
+            # print "data",[sfdc_deals_data]
             print "SFDC Data sent to accumulator.............!!!"
         except Exception as e:
             print "Errorn in main:\n",traceback.format_exc(),e

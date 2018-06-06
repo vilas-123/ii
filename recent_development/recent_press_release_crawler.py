@@ -291,8 +291,7 @@ class Extractor(object):
             print ">>Before count :", len(news_list)
             news_list = map(
                     lambda d: self.keymodification.changeKeys(d, "press_release", time.time()),
-                    news_list
-                    # NewsHeadingRelevancy().main(news_list, company_name, stripped_comp_name)
+                    NewsHeadingRelevancy().main(news_list, company_name, stripped_comp_name)
             )
 
             print ">>After count :", len(news_list)

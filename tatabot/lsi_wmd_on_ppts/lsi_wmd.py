@@ -552,7 +552,6 @@ class LsiWmd(Helper, Model):
             limit -= 1
             if result[0] != 0:
                 hyper_link = self.hyperLink(result)
-                feedback_btn = '<div class="like-btn1"><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+ '" data-qid="'+query_id+'" href="" class="up-btn" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><i class="fa fa-thumbs-up fa-lg" title="Like"></i></a><a data-companyid="'+company_id+'" data-company="'+company_name+'" data-query="'+ query+'" data-qid="'+query_id+'" href="" class="down-btn1" data-value="sharepoint" data-toggle="modal" data-target="#feedback_modal" data-key="CA" data-type="CA"><i class="fa fa-thumbs-down fa-lg" title="Unlike"></i></a></div>'
                 heading = '<h3 class="documentHeading">' + result[1][1] + '</h3>'
                 msg = '<div class="document_msg">' + hyper_link + '<div class="clear"></div></div>' + result[3]
                 response = response + "<hr>" + '<div class="answer-div">' + heading + msg + feedback_btn + "</div>"
@@ -640,13 +639,13 @@ class LsiWmd(Helper, Model):
             # coverage_channel = 'ui'
             # if data.get('company_coverage',False) : coverage_channel='coverage'
             # if data.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data.get('query',''),'company_id': data["company_id"],'company_name': company_name ,'tab':'sharepoint','data_status': data_status,'channel' : coverage_channel}), background= True)
-                
+
             coverage_data = {'query':data.get('query',''),'company_id': data["company_id"],'company_name': company_name ,'tab':'sharepoint','data_status': data_status,'channel' : 'ui'}
             if data.get('company_coverage',False) :
                 coverage_data['channel'] ='coverage'
                 coverage_data['source_file_name'] = data.get("source_file_name","")
             self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
-               
+
         return data
 
 if __name__ == '__main__':

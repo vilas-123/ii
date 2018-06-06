@@ -36,31 +36,65 @@ class HeatmapMongo(object):
         print len(result)
         return result
 
+    def find_excel_name(self, search_term, stripped_name, company_name):
+        query, result, name_found = {}, [], ""
+        try:
+            search_term = self.cleaner.synonymsMatch(search_term, True)
+            stripped_name = self.cleaner.synonymsMatch(stripped_name, True)
+            search_list = [search_term, stripped_name]
+            for each_term in search_list:
+                query = {"customer_names" : {"$regex":".*"+each_term+".*","$options":"i"}}
+                if search_term:
+                    cursor = self.excel_collections.find(query,self.projection)
+                    result = set([document['customer_names'].lower() for document in cursor]) #[document['Name'] for document in cursor]
+                if result:
+                    modified_result = [self.cleaner.synonymsMatch(each, True) for each in result]
+                    break
+    
+            if result and len(result) > 1:
+                if set([company_name.lower(), search_term.lower(), stripped_name.lower()]) & set(modified_result):
+                    list_found = list(set([company_name.lower(), search_term.lower(), stripped_name.lower()]) & set(modified_result))[0]
+                    name_found = list(result)[modified_result.index(list_found)]
+    
+            elif result:
+                name_found = list(result)[0]
+        except Exception:
+            print traceback.format_exc()
+        return name_found.title()
+
+
     def find_sfdc_name(self, search_term, stripped_name, company_name):
         query, result, name_found = {}, [], ""
-        search_term = self.cleaner.synonymsMatch(search_term, True)
-        stripped_name = self.cleaner.synonymsMatch(stripped_name, True)
-        search_list = [search_term, stripped_name]
-        for each_term in search_list:
-            query = {"Name" : {"$regex":".*"+each_term+".*","$options":"i"}}
-            if search_term:
-                cursor = self.sfdc_database.SFAccounts.find(query,self.projection)
-                result = set([document['Name'].lower() for document in cursor]) #[document['Name'] for document in cursor]
-            if result:
-                modified_result = [self.cleaner.synonymsMatch(each, True) for each in result]
-                break
-
-        if result and len(result) > 1:
-            if set([company_name.lower()]) & set(modified_result):
-                list_found = list(set([company_name.lower()]) & set(modified_result))[0]
-                name_found = list(result)[modified_result.index(list_found)]
-
-            # else:
-            #     list_found = [len(set(company_name.split()) & set(each.split()))*1./\
-            #     len(company_name.split())*1. for each in modified_result]
-            #     name_found = list(result)[list_found.index(max(list_found))]
-        elif result:
-            name_found = list(result)[0]
+        try:
+            search_term = self.cleaner.synonymsMatch(search_term, True)
+            stripped_name = self.cleaner.synonymsMatch(stripped_name, True)
+            search_list = [search_term, stripped_name]
+            print "search list", search_list
+            for each_term in search_list:
+                query = {"Name" : {"$regex":".*"+each_term+".*","$options":"i"}}
+                print "inside find sfdc names", query
+                if search_term:
+                    cursor = self.sfdc_database.SFAccounts.find(query,self.projection)
+                    result = set([document['Name'].lower() for document in cursor]) #[document['Name'] for document in cursor]
+                if result:
+                    modified_result = [self.cleaner.synonymsMatch(each, True) for each in result]
+                    break
+    
+            if result and len(result) > 1:
+                # if set([company_name.lower()]) & set(modified_result):
+                    # list_found = list(set([company_name.lower()]) & set(modified_result))[0]
+                if set([company_name.lower(), search_term.lower(), stripped_name.lower()]) & set(modified_result):
+                    list_found = list(set([company_name.lower(), search_term.lower(), stripped_name.lower()]) & set(modified_result))[0]
+                    name_found = list(result)[modified_result.index(list_found)]
+    
+                # else:
+                #     list_found = [len(set(company_name.split()) & set(each.split()))*1./\
+                #     len(company_name.split())*1. for each in modified_result]
+                #     name_found = list(result)[list_found.index(max(list_found))]
+            elif result:
+                name_found = list(result)[0]
+        except Exception:
+            print traceback.format_exc()
         return name_found.title()
 
     def companySfdcAccountDataByKey(self,search_list):
@@ -69,6 +103,7 @@ class HeatmapMongo(object):
             if search_list:
                 for each in search_list:
                     query = {"Name" : {"$regex":"^"+each+"$","$options":"i"}}
+                    print "inside mongo", query
                     # query = {"Name" : each)}
                     if each and not each == "-":
                         cursor = self.sfdc_database.SFAccounts.find(query,self.projection)
@@ -81,6 +116,7 @@ class HeatmapMongo(object):
         return result
 
     def companySfdcDealsDataByKey(self, AccountId):
+        resp = {"sfdc_analysis":{}, "sfdc_snapshot":[], "ratio": 0}
         try :
             query = {};result= []
             query = [{"$match":{"AccountId":str(AccountId)}}, {"$group":{"_id":{"product":"$Product_Type", "stage":"$StageName",
@@ -89,11 +125,10 @@ class HeatmapMongo(object):
                 cursor = self.sfdc_database.Deals.aggregate(query)
                 result = [document for document in cursor]
             sfdc_analysis, sfdc_snapshot, win_to_lost_ratio = self.createSfdcJson(result, AccountId)
+            resp = {"sfdc_analysis":sfdc_analysis, "sfdc_snapshot":sfdc_snapshot, "ratio": win_to_lost_ratio}
         except Exception as e:
             print "ERROR in SFDC Mongo : \n", traceback.format_exc()
-
-        print {"sfdc_analysis":sfdc_analysis, "sfdc_snapshot":sfdc_snapshot, "ratio": win_to_lost_ratio}
-        return {"sfdc_analysis":sfdc_analysis, "sfdc_snapshot":sfdc_snapshot, "ratio": win_to_lost_ratio}
+        return resp
 
     def createSfdcJson(self, mongo_data_list, AccountId):
         try:
@@ -105,7 +140,8 @@ class HeatmapMongo(object):
             opp_prod_count, lost_prod_count, won_prod_count = [], [], []
             opportunity_pipeline = ["Qualified Opportunity", "Identified Opportunity", "Short listed", "Verbal Agreement", "Proposal Sent"]
             closed_lost = ["Closed Dropped", "Closed Lost"]
-            closed_won = ["Closed Won Order Accepted"]
+            # closed_won = ["Closed Won Order Accepted"]
+            closed_won = ["Closed Won Order Accepted",  "Closed Won Order Processing", "Closed Won COF Received", "Closed Won Cof Received"]
             total_win, total_lost, win_to_lost_ratio = 0.0, 0.0, 0.0
 
             for each_dict in mongo_data_list:

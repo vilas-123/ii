@@ -37,7 +37,8 @@ class RecentAccumulator(object):
         if len(list(set(self.total_sources)-set(redis_data["data"].keys()))) == 0:
             instant["endmost"] = True
             instant[unique_id]["data"] = filter(None,sum(redis_data["data"].values(),[]))
-	    instant[unique_id]["intent_data"] = redis_data["intent_data"]
+            instant[unique_id]["intent_data"] = redis_data["intent_data"]
+            instant[unique_id]["crawled_timestamp_dict"] = redis_data["crawled_timestamp_dict"]
             self.gm_client.submit_job(str(self.worker_names["recent_sender"]), json.dumps(instant), background= True)
             print unique_id, " : Consolidated data :",len(instant[unique_id]["data"])
             print ":::-------ALL-------->>>"

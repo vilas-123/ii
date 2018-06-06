@@ -1,12 +1,14 @@
 ########################IMPORTS###############################
 import json
 import time
+import random
 import gearman
 import calendar
 import traceback
 from copy import deepcopy
 from datetime import datetime
 from pymongo import MongoClient
+from newsletter.newsletter_panel.newsletter_panel_receiver import NewsletterPanel
 #from common.mongo_get_store import MongoGetStore
 ##############################################################
 
@@ -16,6 +18,9 @@ class Notifier(object):
         self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
+        self.randon_socket = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z','A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
+        self.randon_number = ["1","2","3","4","5","6","7","8","9","0"]
+        self.newsletter_panel_receiver =  NewsletterPanel()
         #self.mongo_obj = MongoGetStore()
     
     def slotRange(self):
@@ -29,14 +34,19 @@ class Notifier(object):
             p_minute = str(tp_minute - 60)
             p_hour = "00" if int(int(p_hour) + 1)>23 else str(int(p_hour) + 1)
         else: p_minute = int(int(p_minute)+15)
+        updateNl = True if int(p_hour) == 1 and 0 <= int(p_minute) < 15 else False
+        if len(str(p_hour)) == 1 :
+            p_hour = "0"+str(p_hour)
+        if len(str(p_minute)) == 1 :
+            p_minute = "0"+str(p_minute)
         p_time = str(p_hour) + ":" + str(p_minute)
-        return b_time,p_time,only_date,day_str
+        return b_time,p_time,only_date,day_str,updateNl
         
     
     def mongoAssistent(self):
-        news, tmp_subs = [], []
+        news = []
         try:
-            b_time,p_time,only_date,day_str = self.slotRange()
+            b_time,p_time,only_date,day_str,updateNl = self.slotRange()
             print "SLOT RANGE : ", b_time, "<<--------->>", p_time
             news = list(self.source_db["tata_newsletter_panel"].aggregate([
                             {'$match':{'$and':[
@@ -71,14 +81,52 @@ class Notifier(object):
                                                        ],
                                                        "default": ["$$cnews.news_id"]
                                                     }}]},{"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]}]}}}
-                                            ,"_id" : 0,"recipient_id" : 1,"newsletter_id" :1,"selected_news":1,"frequency":1}
+                                            ,"_id" : 0,"recipient_id" : 1,"newsletter_id" :1,"selected_news":1,"frequency":1,"company_id":1,"utc_time":1,"date":1,"day":1}
                             }
                             ]))
             
-            if news: self.mongoStandardiser(news)
+            if news:
+                self.mongoStandardiser(news)
+                if not updateNl: self.callrecentdevelopment(news)
+                
+            if updateNl:
+                print "SENDIND CALL FOR ALL"
+                update_newsletters = list(self.source_db["tata_newsletter_panel"].aggregate([
+                            {"$project" : {
+                                "_id" : 0,
+                                "newsletter_id" :1,
+                                "recipient_id" : 1,
+                                "company_id":1,
+                                "frequency":1,
+                                "utc_time":1,
+                                "date":1,
+                                "day":1}
+                            }
+                        ]))
+                self.callrecentdevelopment(update_newsletters)
         except Exception as e:
             print "EXCEPTION IN SUBSCRIBERS : ",e
         return news
+    
+    def callrecentdevelopment(self,notified_newsletter):
+        try:
+            for e_nl in notified_newsletter:
+                instant = {
+                    "company_ids" : e_nl.get("company_id",[]),
+                    "socket_id" : "".join(random.sample(self.randon_socket,10))+ "".join(random.sample(self.randon_number,7)) + "".join(random.sample(sum([self.randon_number,self.randon_socket],[]) ,4)),
+                    "recipient_id" : e_nl["recipient_id"],
+                    "newsletter_id" :e_nl["newsletter_id"],
+                    "cron_newsletter_time" : {
+                        "utc_time" : e_nl["utc_time"],
+                        "day" : e_nl["day"],
+                        "date" : e_nl["date"],
+                        "frequency" : e_nl["frequency"]
+                    }
+                 }
+                print "update newsletter call sent : ",e_nl["newsletter_id"]
+                self.newsletter_panel_receiver.createNewsletter(instant)
+        except Exception:
+            print traceback.format_exc()
     
     def mongoStandardiser(self,subs_notified):
         try:
@@ -92,7 +140,7 @@ class Notifier(object):
                     subs_dict['selected_news'] = map(lambda n: n["news_id"],subs_dict["company_news"])
                 else:
                     temp_selected = subs_dict['selected_news']
-                self.source_db["tata_newsletter_panel"].update({'newsletter_id': newsletter_id},{'$addToSet': {'sent_news': {'$each': subs_dict['selected_news']}},'$set': {"notified":"yes" , "selected_news" :temp_selected}})
+                self.source_db["tata_newsletter_panel"].update({'newsletter_id': newsletter_id},{'$addToSet': {'sent_news': {'$each': subs_dict['selected_news']}},'$set': {"notified":"yes" , "selected_news" :[]}})
         except Exception as e:
             print "Error in mongoAccmltr :", traceback.format_exc()
    

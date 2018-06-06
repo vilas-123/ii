@@ -293,11 +293,9 @@ if(data.removed_company_id){
   }
 }
 
-if(data.add_company_id && data.add_company_name && data.user_id){
+if(data.subs_comp){
   $('.no_comp').remove();
-    html += '<tr com-id="'+data.add_company_id+'"><td>'+data.add_company_name+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:12px;"><a href="javascript:void(0)" com-id="'+data.add_company_id+'" user-id ="'+data.user_id+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';
-  $('.subscribed_comp table tbody').append(html);
-
+  setProfile(data);
 }
 
 });
@@ -1071,6 +1069,17 @@ function showingFlashMsgs(){
 
 var count_f = 0;
 $(document).ready(function () {
+  
+    $(document).on("click", ".profile", function(){
+      $('.profileInfo_container').toggle();
+    });
+
+    $(document).on("mouseup", function(e){
+      var container = $('.profile');
+      if(!container.is(e.target) && container.has(e.target).length === 0){
+        $('.profileInfo_container').hide();
+      }
+    });
 
   $(document).on('click', '.loade_more_btns:not(".disabled")',function(){
       var html = loadMoreBtuttons();

@@ -248,6 +248,7 @@ class RandomMessage(object):
 
     def updateUserProfile(self, gjob, gdata):
         data = json.loads(gdata.data)
+        print "inside updateUserProfile"
         print "-------------------",data
         return_data = {"user_id":"","removed_company_id":""}
         try:
@@ -256,12 +257,14 @@ class RandomMessage(object):
             if user_profile:
                 subscribed_company_ids = user_profile.get("newsletter_data",{}).get("subscribed_company_ids",[])
                 updated_subcribed_ids = data["subscribed_company_ids"]
-                removed_company_id = list(set(subscribed_company_ids) - set(updated_subcribed_ids)) if updated_subcribed_ids else []
+                removed_company_id = list(set(subscribed_company_ids) - set(updated_subcribed_ids))
                 user_profile["newsletter_data"]["subscribed_company_ids"] = updated_subcribed_ids
                 self.user_collection.update({"user_id":int(data["user_id"])},user_profile)
-                if removed_company_id:return_data["removed_company_id"] = removed_company_id[0]
+                if removed_company_id:
+                    return_data["removed_company_id"] = removed_company_id[0]
         except Exception as e:
             print "Error in updateUserProfile:\n", traceback.format_exc(), e
+        print "call returned from updateUserProfile", return_data
         return json.dumps(return_data)
 
 if __name__ == '__main__':

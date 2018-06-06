@@ -181,7 +181,7 @@ io.sockets.on("connection", function(socket) {
       socket.on("send_profile_data", function(data) {
          console.log("received newsletter subscription" + data);
        if (!common.isEmpty(data)) {
-          emitToAllSockets(null, data.user_id, 'normal', data, "profile_status");
+          emitToAllSockets(null, data.userId, 'normal', data, "profile_status");
        }
      });
 

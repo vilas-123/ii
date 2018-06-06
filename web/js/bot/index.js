@@ -268,11 +268,9 @@ if(data.removed_company_id){
   }
 }
 
-if(data.add_company_id && data.add_company_name && data.user_id){
+if(data.subs_comp){
   $('.no_comp').remove();
-    html += '<tr com-id="'+data.add_company_id+'"><td>'+data.add_company_name+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:12px;"><a href="javascript:void(0)" com-id="'+data.add_company_id+'" user-id ="'+data.user_id+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';
-  $('.subscribed_comp table tbody').append(html);
-
+  setProfile(data);
 }
 
 });

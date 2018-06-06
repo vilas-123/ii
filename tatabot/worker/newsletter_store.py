@@ -5,9 +5,13 @@ import random
 from pymongo import MongoClient
 from datetime import datetime
 import pytz
+import base64
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 with open("./web/config.json","r") as config_file:
     config = json.load(config_file)
+
 if config["mongo_security_flag"]:
     client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 else:
@@ -85,12 +89,16 @@ def newsletterSection(redis_data, user_id, user_query, response, json_data):
         subscription_data["time"] = user_query.strip().lower()
         subscription_data = modifyTime(subscription_data)
         redis_data["newsletter_subscription"] = ""
-
+    updateUserDetails(user_id,subscription_data)
+    
     if all(map(lambda x: bool(subscription_data[x]),["type","day","time"])) or (sub_type == "daily" and subscription_data["time"]):
         resp_day = " "+ subscription_data["day"].title() if sub_type == "weekly" else "day"
+        # profile_data = {"user_id":user_id,"add_company_id": redis_data["company_dict"][0]["id"] ,"add_company_name": str(base64.b64decode(redis_data["company_dict"][0]["id"])).split("_")[0] }
+        profile_data = getSubscriptions({"user_id":user_id})
+        # print json.dumps(profile_data, indent=4)
+        socketIO.emit('send_profile_data', profile_data)
         response["response_text"] = random.choice(["You will receive newsletters via mail every{} at {}","You are all set to get newsletters via mail every{} at {}"]).format(resp_day,subscription_data["time"].lower())
-
-    updateUserDetails(user_id,subscription_data)
+    
     # print "NEWSLETTER: ", response
     return redis_data, response
 
@@ -140,3 +148,16 @@ def getTimezoneDiff(timezone_name):
         print "setting Asia/Kolkata as default timezone.."
         timezone_name = "Asia/Kolkata"
     return time_diff, timezone_name
+
+def getSubscriptions(data):
+    profile_data = {}
+    try:
+        user_profile = user_details_collection.find_one({"user_id":data["user_id"]})
+        if user_profile:
+            profile_data["name"] = " ".join(filter(None,[user_profile["firstName"], user_profile["lastName"]])).strip().title()
+            profile_data["userId"] = data["user_id"]
+            profile_data["profileImg"] = "web/images/icon-person1.png"
+            profile_data["subs_comp"] = {comp_id: base64.b64decode(comp_id).split("_")[0] for comp_id in user_profile.get("newsletter_data",{}).get("subscribed_company_ids",[])}
+    except Exception as e:
+        print "Error in getSubscriptions:\n", traceback.format_exc(),e
+    return profile_data

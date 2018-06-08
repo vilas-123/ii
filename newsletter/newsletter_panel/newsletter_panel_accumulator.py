@@ -79,23 +79,29 @@ class Accumulator(object):
     
             
     def saveNewsletter(self,instant):
-        accumulate_id = instant["accumulate_id"]
-        mongo_data = {
-            "recipient_id" : instant[accumulate_id]["recipient_id"],
-            "newsletter_id" : instant[accumulate_id]["newsletter_id"],
-            "company_news" : instant[accumulate_id]["news"],
-            "sent_news" : [] ,
-            "selected_news" : [],
-            "newsletter_companys" : instant["newsletter_companys"],
-            "utc_time" : instant["newsletter_time"]["utc_time"],
-            "day" : instant["newsletter_time"]["day"],
-            "date" : instant["newsletter_time"]["date"],
-            "frequency" : instant["newsletter_time"]["frequency"]
-        }
-        self.mongo_obj.storeNewsletterPanel(mongo_data)
-        instant["news_letter_status"] = "ready"
-        socketIO.emit('news_letter_status', instant)
-        print "Socket call Sent ..."
+        try:
+            accumulate_id = instant["accumulate_id"]
+            mongo_data = {
+                "recipient_id" : instant[accumulate_id]["recipient_id"],
+                "newsletter_id" : instant[accumulate_id]["newsletter_id"],
+                "company_news" : instant[accumulate_id]["news"],
+                "sent_news" : [] ,
+                "selected_news" : [],
+                "newsletter_companys" : instant["newsletter_companys"],
+                "utc_time" : instant["newsletter_time"]["utc_time"],
+                "day" : instant["newsletter_time"]["day"],
+                "date" : instant["newsletter_time"]["date"],
+                "frequency" : instant["newsletter_time"]["frequency"]
+            }
+            self.mongo_obj.storeNewsletterPanel(mongo_data)
+            instant["news_letter_status"] = "ready"
+            if instant["emitOnSocket"]:
+                socketIO.emit('news_letter_status', instant)
+                print "Socket call Sent ..."
+            else: print "Skipped socket call"
+        except Exception:
+            print traceback.format_exc()
+            
 
 if __name__ == '__main__':
     Accumulator().gm_worker.work()

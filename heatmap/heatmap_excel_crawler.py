@@ -18,6 +18,7 @@ class HeatmapExcelCrawler():
 
     def main(self, gjob, gdata):
         try:
+            excel_data = []
             data_dict = json.loads(gdata.data)
             company_data = data_dict.get('company_data',[])
             if company_data:company_data = company_data[0]
@@ -25,7 +26,16 @@ class HeatmapExcelCrawler():
             sfdc = site_link.get('sfdc',{})
             customer_names = sfdc.get('customer_names','')
             channel = data_dict["channel"]
-            excel_data = self.heatmap_mongo.companyExcelDataByKey(customer_names = customer_names.title())
+            # excel_data = self.heatmap_mongo.companyExcelDataByKey(customer_names = customer_names.title())
+            if sfdc:
+                excel_data = self.heatmap_mongo.companyExcelDataByKey(customer_names = customer_names.title())
+            else:
+                search_term = company_data.get("search_term", "")
+                stripped_name = company_data.get("stripped_name", "")
+                company_name = company_data.get("company_name", "")
+                customer_names = self.heatmap_mongo.find_excel_name(search_term, stripped_name, company_name)
+                excel_data = self.heatmap_mongo.companyExcelDataByKey(customer_names = customer_names.title())
+
             # print (json.dumps(excel_data,indent = 4))
             data_dict.update({"data":excel_data,"crawler_type" : "heatmap","crawler_name" : "heatmap_excel"})
 

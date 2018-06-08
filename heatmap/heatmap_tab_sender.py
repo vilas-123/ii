@@ -65,7 +65,8 @@ class HeatmapSender(object):
             data_dict = json.loads(gearman_data.data)
             user_id = data_dict.get('user_id', 1)
             unique_id = data_dict["unique_id"]
-            company_data = data_dict.get("company_data", {})
+            company_data = data_dict.get("company_data", [])
+            # company_data = data_dict.get("company_data", {})
             socket_id = data_dict["socket_id"]
 
             company_name = company_data[0]["company_name"]
@@ -226,8 +227,9 @@ class HeatmapSender(object):
             ppt_found_flag = data_dict.get("ppt_found", False)
             feedback_flag = data_dict.get("feedback_flag", False)        
             if feedback_flag: ppt_found_flag = False
-
-            if data_dict.get("endmost", True) and not ppt_found_flag and not "ppt_flag" in data_dict:
+            if data_dict.get("endmost", True): call_ppt = True
+            if call_ppt and not ppt_found_flag and not "ppt_flag" in data_dict:
+            # if data_dict.get("endmost", True) and not ppt_found_flag and not "ppt_flag" in data_dict:
                 data_for_ppt = {
                     "data" : heatmap_json,
                     "company_data": data_dict.get("company_data", []),

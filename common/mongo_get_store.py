@@ -533,7 +533,8 @@ class MongoGetStore(object):
                         "utc_time" : mongo_data["utc_time"],
                         "day" : mongo_data["day"],
                         "date" : mongo_data["date"],
-                        "frequency" : mongo_data["frequency"]
+                        "frequency" : mongo_data["frequency"],
+                        "company_id" : mongo_data["newsletter_companys"]
                     }
                 },
                 True

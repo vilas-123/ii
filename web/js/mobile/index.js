@@ -280,6 +280,50 @@ function changeStats(stats) {
 }
 
 
+socket.on('profile_status',function(data){
+  var html = '';
+  // console.log('asdfasdfasdfa', data);
+if(data.removed_company_id){
+  $('.subscribed_comp').find('[com-id="'+data.removed_company_id+'"]').remove();
+  console.log('length:', $('.subscribed_comp table tbody').children('tr').length);
+  if($('.subscribed_comp table tbody').children('tr').length == 0){
+    //html += '<div class="profileInfo_container"><div class="clear"></div><p>No company subscribed for newsletter</p></div>';
+    html += '<tr class="no_comp"><td><p>No company subscribed for newsletter</p></td></tr>';
+    $('.subscribed_comp table tbody').append(html);
+  }
+}
+
+if(data.subs_comp){
+  $('.no_comp').remove();
+  setProfile(data);
+}
+
+});
+
+function setProfile (data){
+  console.log('data',data);
+  var html = '';
+  if(checkObject(data)){
+
+  html = '<div class="profileInfo_container">';
+
+  html += '<div class="clear"></div>';
+
+  if(checkObject(data.subs_comp)){
+    html+= '<h5>Newsletter Subscriptions</h5><div class="subscribed_comp scrollbox3"><table class="table"><tbody>';
+    for(var row in data.subs_comp){
+      html += '<tr com-id="'+row+'"><td>'+data.subs_comp[row]+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:12px;"><a href="javascript:void(0)" com-id="'+row+'" user-id ="'+data.userId+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';
+    }
+    html+= '</tbody></table></div>';
+  }else{
+     html += '<div class="subscribed_comp scrollbox3"><table class="table"><tbody><tr class="no_comp"><td><p>No company subscribed for newsletter</p></tr></td></tbody></table></div>';
+   }
+  html += '</div>';
+}
+  $('#profile').html(html);
+}
+
+
 function checkObject(object){
       if(object){
           if(object instanceof Object){
@@ -292,6 +336,8 @@ function checkObject(object){
           return false;
       }
   }
+  
+  
 
 
   function callYearly(data, tab_data) {
@@ -1023,6 +1069,17 @@ function showingFlashMsgs(){
 
 var count_f = 0;
 $(document).ready(function () {
+  
+    $(document).on("click", ".profile", function(){
+      $('.profileInfo_container').toggle();
+    });
+
+    $(document).on("mouseup", function(e){
+      var container = $('.profile');
+      if(!container.is(e.target) && container.has(e.target).length === 0){
+        $('.profileInfo_container').hide();
+      }
+    });
 
   $(document).on('click', '.loade_more_btns:not(".disabled")',function(){
       var html = loadMoreBtuttons();
@@ -1047,6 +1104,27 @@ $(document).on('change', '.doNotShowFlashMsg',function(){
 
   
 showingFlashMsgs();
+
+$(document).on('click','.remove_subscribed_comp', function(e){
+  e.preventDefault();
+  $(this).parents('tr').find('.profile_loader').show();
+  var subscirbed_comps = [];
+  $(this).parents('tbody').find('tr').each(function(){
+    subscirbed_comps.push($(this).attr('com-id'));
+    // console.log('++++++',$(this).attr('com-id'));
+  });
+
+  var compToRemove = $(this).attr('com-id');
+  subscirbed_comps = jQuery.grep(subscirbed_comps, function(value) {
+    return value != compToRemove;
+  });
+
+  var data_to_Send = {};
+  data_to_Send['user_id'] = $(this).attr('user-id');
+  data_to_Send['subscribed_company_ids'] = subscirbed_comps;
+  console.log('removedArray', data_to_Send);
+  socket.emit('updated_subscribed_companies', data_to_Send);
+});
 
 $(window).on('click', function(){
            $('#pdfContainer').hide();
@@ -1280,6 +1358,10 @@ $(window).on('click', function(){
   socket.on('initial_msg', function(initial_msg){
       // console.log("\n initial_msg = ", initial_msg);
       messenger.recieve(initial_msg.response_text);
+      
+      if(initial_msg.profile_data){
+        setProfile(initial_msg.profile_data);
+      }
 
       // added for get history from server
       var params = {"limit": limit, "timestamp": timestamp, "timezone": getTimeZone()};

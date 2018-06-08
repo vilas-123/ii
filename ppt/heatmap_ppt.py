@@ -307,8 +307,9 @@ class HeatmapPpt(object):
                     self.block(slides,shapes,Inches(left_dim),Inches(top_dim),Inches(width),Inches(height),temp_data)
                     
                     left_dim += width +0.06;                    
-                    self.sfdc_snapshot(slides,shapes,Inches(left_dim),Inches(top_dim),Inches(width+0.14),Inches(height),heatmap_json.get('sfdc_snapshot',[]))
-                    
+                    # self.sfdc_snapshot(slides,shapes,Inches(left_dim),Inches(top_dim),Inches(width+0.14),Inches(height),heatmap_json.get('sfdc_snapshot',[]))
+                    self.sfdc_snapshot(slides,shapes,Inches(left_dim),Inches(top_dim),Inches(width+0.14),Inches(height),[])   #patch, skiping sfdc snapshot in ppt
+                   
                     left_dim += width +0.2;
                     temp_data = [['shared_assets',heatmap_json.get('shared_assets',{})],['revenue_dist',heatmap_json.get('revenue_dist',{})]]
                     self.block(slides,shapes,Inches(left_dim),Inches(top_dim),Inches(width),Inches(height),temp_data) 

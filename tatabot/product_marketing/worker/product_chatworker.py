@@ -80,6 +80,8 @@ class ProductChatWorker(Helper):
         #on unsure state
         if replica["exit_product_flow"] and instant["query"].lower() in ["yes"]:
             operate, instant.setdefault("product_response",[{"source_name":"product_chatworker","response":resp_struct}])[0]["response"]["chat_panel"] = False,""
+        elif replica["exit_product_flow"]:
+            replica["exit_product_flow"] = False
         # customer reference
         if instant["selection_type"] == "show_product_customer":
             operate, instant.setdefault("product_response",[{"source_name":"product_chatworker","response":resp_struct}])[0]["response"] = False, replica["show_product_customer"]

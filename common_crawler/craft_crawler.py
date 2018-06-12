@@ -51,7 +51,12 @@ class CraftCrawler(Helper):
         result = {}
         try:
             craft_data,url = self.requestCraftData(search_company_name) if search_company_name else ({},{},"","")
-            if craft_data :                
+            geography = self.geographyDataCheck(craft_data.get('locationsWithCityCountryAddress',[]))
+            incomestatements = self.financeDataCheck(craft_data.get('incomeStatements',[]))
+            balancesheets = self.financeDataCheck(craft_data.get('balanceSheets', []))
+                       
+            if craft_data and any([geography,incomestatements,balancesheets]):
+                print('data check for geography,incomestatements,balancesheets respectively', [geography,incomestatements,balancesheets])
                 document = {'company_id' : company_id,
                             'company_name':company_name ,
                             'crawled_timestamp': self.current_milli_time(),
@@ -68,7 +73,34 @@ class CraftCrawler(Helper):
             result = self.craft_mongo_collection.find_one({"company_id": company_id},{'_id':0})
             
         return result
-
+    
+    def geographyDataCheck(self,data) :
+        empty_dict_flag = True
+        for each_dict in [each for each in data if  type(each).__name__ == 'dict']:
+            if [key for key in each_dict.keys() if each_dict.get(key,'') and  each_dict.get(key,'') is not None] : empty_flag = False
+            if not empty_dict_flag :  break
+        return True if not empty_flag else False
+    
+    def financeNestedDictCheck(self,each_dict):
+        empty_dict_flag = True
+        if [key for key in each_dict.keys() if each_dict.get(key,'') is not None and type(each_dict.get(key,'')).__name__ in ['int','float','complex','str']] : empty_dict_flag = False    
+        if empty_dict_flag :
+            for each_key in [key for key in each_dict.keys() if type(each_dict.get(key,{})).__name__ in 'dict']:
+                if self.financeNestedDictCheck(each_dict.get(each_key)) : empty_dict_flag = False
+                # print each_key,empty_dict_flag
+                if not empty_dict_flag :  break
+        return True if not empty_dict_flag else False
+    
+    def financeDataCheck(self,data) :
+        empty_dict_flag = True
+        i = 0
+        for each_dict in [each for each in data if  type(each).__name__ == 'dict']:
+            i +=1
+            if self.financeNestedDictCheck(each_dict) : empty_dict_flag = False
+            # print ('++++++++++++++',i,financeNestedDictCheck(each_dict))       
+            if not empty_dict_flag :  break
+        return True if not empty_dict_flag else False
+    
     def run(self, gearman_job, gearman_data):
         print "in craft crawler run"
         data_dict =  json.loads(gearman_data.data)

@@ -161,8 +161,8 @@ class HeatmapPpt(object):
                 total_rows = len(data.keys())
                 if len(data.keys()) > 5 : total_rows = 5
                 table = shapes.add_table(total_rows,cols,left_dim+Inches(0.03),top_dim+Inches(0.5),width+Inches(0.5),Inches(0.5)).table
-                table.columns[0].width = Inches(2.0)
-                table.columns[1].width = Inches(2.0)
+                table.columns[0].width = width/2 - Inches(0.03)
+                table.columns[1].width = width/2 - Inches(0.03)
                 if key == 'icp_products':                
                     for i, each in enumerate(data):
                         for j in range(cols):
@@ -200,10 +200,10 @@ class HeatmapPpt(object):
                         if i == total_rows-1 : break
             if key == 'current_intent': 
                 if len(data) >5: data = data[:5]
-                cols = 2
+                cols = 1
                 total_rows = len(data)
                 table = shapes.add_table(total_rows,cols,left_dim+Inches(0.03),top_dim+Inches(0.5),width+Inches(0.5),Inches(0.5)).table
-                table.columns[0].width = Inches(4.0)
+                table.columns[0].width = width - Inches(0.03)
                 for i,each in enumerate(data):
                     cell = table.rows[i].cells[0]
                     cell.fill.background()
@@ -221,8 +221,8 @@ class HeatmapPpt(object):
                 cols = 2
                 total_rows = len(data.keys())
                 table = shapes.add_table(total_rows,cols,left_dim+Inches(0.03),top_dim+Inches(0.5),width+Inches(0.5),Inches(0.5)).table
-                table.columns[0].width = Inches(1.5)
-                table.columns[1].width = Inches(2.5)
+                table.columns[0].width = width/2 - Inches(0.03)
+                table.columns[1].width = width/2 - Inches(0.03)
                 i=0
                 for key, assets in data.items():
                     for j in range(2):
@@ -293,7 +293,7 @@ class HeatmapPpt(object):
                     slides, shapes = self.slide_shapes(11, source_link = data_link)
                     text_frame = shapes.title.text_frame
                     self.title_style(text_frame, self.title)
-                    width = 6.1;left_dim = 0.6;top_dim = 1.5;height = 0.8
+                    width = 6.1;left_dim = 0.6;top_dim = 1.5;height = 1.0
                     for index,top_block_data in enumerate([['tier','industry','hq_region'],['account_rtm','global_footprint','client_sites']]):
                         temp_data = list()
                         for each in top_block_data : temp_data.append([each,heatmap_json.get(each,'')])
@@ -301,16 +301,18 @@ class HeatmapPpt(object):
                         if index > 0 : temp_left=left_dim+width+0.06
                         self.heading_design(slides,shapes,temp_left,top_dim,width,height,temp_data)
                     
-                    width = 4; top_dim += height + 0.08; height= 4.0
+                    # width = 4; top_dim += height + 0.08; height= 4.0
+                    width = 6.1; top_dim += height + 0.08; height= 4.0
                     # import pdb;pdb.set_trace()
                     temp_data = [['icp_products',heatmap_json.get('icp_products',{})],['current_intent', heatmap_json.get('current_intent',[])]]
                     self.block(slides,shapes,Inches(left_dim),Inches(top_dim),Inches(width),Inches(height),temp_data)
                     
-                    left_dim += width +0.06;                    
+                    # left_dim += width +0.06;                    
                     # self.sfdc_snapshot(slides,shapes,Inches(left_dim),Inches(top_dim),Inches(width+0.14),Inches(height),heatmap_json.get('sfdc_snapshot',[]))
-                    self.sfdc_snapshot(slides,shapes,Inches(left_dim),Inches(top_dim),Inches(width+0.14),Inches(height),[])   #patch, skiping sfdc snapshot in ppt
+                    # self.sfdc_snapshot(slides,shapes,Inches(left_dim),Inches(top_dim),Inches(width+0.14),Inches(height),[])   #patch, skiping sfdc snapshot in ppt
                    
-                    left_dim += width +0.2;
+                    # left_dim += width +0.2;
+                    left_dim += width +0.05;
                     temp_data = [['shared_assets',heatmap_json.get('shared_assets',{})],['revenue_dist',heatmap_json.get('revenue_dist',{})]]
                     self.block(slides,shapes,Inches(left_dim),Inches(top_dim),Inches(width),Inches(height),temp_data) 
                     self.prs.save(ppt_name)

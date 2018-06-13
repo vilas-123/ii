@@ -143,6 +143,7 @@ class TataChatClass(object):
             # if json_data["selection_type"] == "product_question":
             #     redis_data["product_proactive_questions"].append(user_query.strip().lower())
             #     user_query = "@product " + user_query.strip()
+            
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
@@ -261,13 +262,24 @@ class TataChatClass(object):
                 call_crore_extraction = True
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
 
-            if not json_data["selection_type"] == "proactive_question" and redis_data["newsletter_subscription"]:
-                if json_data.get("flag","") == "btn" and redis_data["company_dict"]:
-                    call_crore_extraction = False
-                    redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response, json_data)
-                else:
-                    redis_data["newsletter_subscription"] = ""
-                    call_crore_extraction = True
+            if not json_data["selection_type"] == "proactive_question" and redis_data["company_dict"]: 
+                if re.search("(newsletter)(s*)(\s|$)", user_query, re.I): 
+                    company_id = redis_data["company_dict"][0].get('id','')
+                    subscribed_company_ids = newsletter_store.getUserDetails(user_id).get('subscribed_company_ids',[])
+                    
+                    if company_id not in subscribed_company_ids :
+                        redis_data["newsletter_subscription"] = "ask_subscription"
+                        json_data["flag"] = "btn"
+                    else : response["response_text"] = "Already subscribed"
+
+                if redis_data["newsletter_subscription"]:
+                    if json_data.get("flag","") == "btn":
+                        call_crore_extraction = False
+                        redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response, json_data)
+                    else:
+                        redis_data["newsletter_subscription"] = ""
+                        call_crore_extraction = True
+                
 
             ############# sharepoint/product query check ####################
             product_redis_data = self.product_redis_script.reloadStatus(session_id)
@@ -281,7 +293,7 @@ class TataChatClass(object):
             sharepoint_query, user_query = self.checkSharepoint(user_query)
             product_query, user_query, redis_data = self.checkProduct(user_query, redis_data, sharepoint_query)
             sfdc_query, user_query, redis_data = self.checkSFDC(user_query, redis_data, product_query)
-
+            
             if product_query:
                 # json_data["selection_type"] = "product"
                 redis_data = self.handleProduct(user_query,redis_data)
@@ -594,7 +606,7 @@ class TataChatClass(object):
         query = query.strip()
         report_flag = False
 
-        regex_pattern = [ "@product", "#product"]
+        regex_pattern = [ "@product", "#product",'playbook']
         if not sharepoint_query and (redis_data["product_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
             report_flag = True
             redis_data["product_context"] = True

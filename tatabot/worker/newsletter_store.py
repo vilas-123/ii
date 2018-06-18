@@ -6,6 +6,7 @@ from pymongo import MongoClient
 from datetime import datetime
 import pytz
 import base64
+import traceback
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -90,7 +91,7 @@ def newsletterSection(redis_data, user_id, user_query, response, json_data):
         subscription_data = modifyTime(subscription_data)
         redis_data["newsletter_subscription"] = ""
     updateUserDetails(user_id,subscription_data)
-    
+
     if all(map(lambda x: bool(subscription_data[x]),["type","day","time"])) or (sub_type == "daily" and subscription_data["time"]):
         resp_day = " "+ subscription_data["day"].title() if sub_type == "weekly" else "day"
         # profile_data = {"user_id":user_id,"add_company_id": redis_data["company_dict"][0]["id"] ,"add_company_name": str(base64.b64decode(redis_data["company_dict"][0]["id"])).split("_")[0] }
@@ -98,7 +99,7 @@ def newsletterSection(redis_data, user_id, user_query, response, json_data):
         # print json.dumps(profile_data, indent=4)
         socketIO.emit('send_profile_data', profile_data)
         response["response_text"] = random.choice(["You will receive newsletters via mail every{} at {}","You are all set to get newsletters via mail every{} at {}"]).format(resp_day,subscription_data["time"].lower())
-    
+
     # print "NEWSLETTER: ", response
     return redis_data, response
 

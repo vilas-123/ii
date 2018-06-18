@@ -12,9 +12,9 @@ from tatabot.proactive_feature.proactive_questions import SuggestQuest
 # from nltk.stem import WordNetLemmatizer
 from helper.cleaner import Cleaner
 import itertools
+from tatabot.worker import newsletter_store
 from tatabot.worker.set_default_company import SetDefaultCompany
 from tatabot.worker.city_comp_resolution import CityCompResolution
-from tatabot.worker import newsletter_store
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from tatabot.product_marketing.helpers.product_identifier import ProductIdentifier
 from tatabot.product_marketing.db.redis_handler import DBase
@@ -143,7 +143,7 @@ class TataChatClass(object):
             # if json_data["selection_type"] == "product_question":
             #     redis_data["product_proactive_questions"].append(user_query.strip().lower())
             #     user_query = "@product " + user_query.strip()
-            
+
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
@@ -187,7 +187,11 @@ class TataChatClass(object):
                     redis_data["company_suggestion_asked"] = True
                     redis_data = self.common_scripts.resetCompanyContext(redis_data)
                     redis_data["fetched_data"]["person_profile"] = {}
-                    # redis_data = self.common_scripts.callLightAPI(user_query, redis_data, query_id, user_id, json_data)
+                    if self.common_scripts.checkNewsletter(user_query):
+                        # this added to remove wrongly catched company from newsletter subscriptions
+                        print newsletter_store.user_details_collection.update({"user_id":user_id},{"$pull":{"newsletter_data.subscribed_company_ids":selected_company_id}})
+                        profile_data = newsletter_store.getSubscriptions({"user_id":user_id})
+                        socketIO.emit('send_profile_data', profile_data)
                 else:
                     call_crore_extraction = True
                     redis_data["classifier_user_query"] = user_query
@@ -262,24 +266,30 @@ class TataChatClass(object):
                 call_crore_extraction = True
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
 
-            if not json_data["selection_type"] == "proactive_question" and redis_data["company_dict"]: 
-                if re.search("(newsletter)(s*)(\s|$)", user_query, re.I): 
-                    company_id = redis_data["company_dict"][0].get('id','')
-                    subscribed_company_ids = newsletter_store.getUserDetails(user_id).get('subscribed_company_ids',[])
-                    
-                    if company_id not in subscribed_company_ids :
-                        redis_data["newsletter_subscription"] = "ask_subscription"
-                        json_data["flag"] = "btn"
-                    else : response["response_text"] = "Already subscribed"
 
-                if redis_data["newsletter_subscription"]:
-                    if json_data.get("flag","") == "btn":
-                        call_crore_extraction = False
-                        redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response, json_data)
-                    else:
-                        redis_data["newsletter_subscription"] = ""
-                        call_crore_extraction = True
-                
+            ############################## newsletter section #############################
+            newsletter_query = self.common_scripts.checkNewsletter(user_query)
+            call_crore_extraction, response, redis_data = self.common_scripts.newsletter_subscribe_bot_flow(user_query, json_data, redis_data, response, newsletter_query, call_crore_extraction)
+            # if not json_data["selection_type"] == "proactive_question" and redis_data["company_dict"]:
+            #     if newsletter_query:
+            #         company_id = redis_data["company_dict"][0].get('id','')
+            #         subscription_data = newsletter_store.getUserDetails(user_id)
+            #         if company_id not in subscription_data.get('subscribed_company_ids',[]):
+            #             redis_data["newsletter_subscription"] = "ask_subscription"
+            #             json_data["flag"] = "btn"
+            #         else:
+            #             resp_day = " " + subscription_data["day"].title() if subscription_data["type"] == "weekly" else "day"
+            #             response["response_text"] = "You have already subscribed to this company. You will receive newsletters via mail every{} at {}".format(resp_day,subscription_data["time"].lower())
+            #
+            #     if redis_data["newsletter_subscription"]:
+            #         if json_data.get("flag","") == "btn":
+            #             call_crore_extraction = False
+            #             redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response, json_data)
+            #         else:
+            #             redis_data["newsletter_subscription"] = ""
+            #             call_crore_extraction = True
+            ############################ newsletter section ends ##########################
+
 
             ############# sharepoint/product query check ####################
             product_redis_data = self.product_redis_script.reloadStatus(session_id)
@@ -293,7 +303,7 @@ class TataChatClass(object):
             sharepoint_query, user_query = self.checkSharepoint(user_query)
             product_query, user_query, redis_data = self.checkProduct(user_query, redis_data, sharepoint_query)
             sfdc_query, user_query, redis_data = self.checkSFDC(user_query, redis_data, product_query)
-            
+
             if product_query:
                 # json_data["selection_type"] = "product"
                 redis_data = self.handleProduct(user_query,redis_data)
@@ -310,6 +320,7 @@ class TataChatClass(object):
                     "sharepoint_query": sharepoint_query,
                     "product_query": product_query,
                     "sfdc_query":sfdc_query,
+                    "newsletter_query":newsletter_query,
                     "sfdc_authentication": sfdc_authentication
                 }
                 redis_data, response, user_query, get_comp_search_flag = self.coreExtraction(json_data, redis_data, response, query_data, get_comp_search_flag)
@@ -327,6 +338,7 @@ class TataChatClass(object):
                         "sharepoint_query": sharepoint_query,
                         "sfdc_query": sfdc_query,
                         "product_query": product_query,
+                        "newsletter_query": newsletter_query,
                         "sfdc_authentication": sfdc_authentication
                     }
                 json_data["processor_data"] = data_for_processor
@@ -618,7 +630,7 @@ class TataChatClass(object):
 
     def checkExitConfirm(self, query):
         exit_flag = False
-        if re.search("(no|nope|nay|naa|na|nah|naaa)(s*)(\s|$)", query, re.I):
+        if re.search(r"(no|nope|nay|naa|na|nah|naaa)(s*)(\s|$)", query, re.I):
                 exit_flag = True
         return exit_flag
 

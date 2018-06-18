@@ -18,6 +18,7 @@ class Helper(object):
             super(Helper,self).__init__()
             with open("./web/config.json") as filename: self.config = json.load(filename)
             with open("./common/worker_name.config") as worker_names: self.worker_names = json.load(worker_names)
+            with open("./tatabot/product_marketing/inputs/products_names.json") as product_names: self.product_names = json.load(product_names).keys()
             self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
             self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
             self.gm_worker.register_task(str(self.worker_names["product_playbook"]), self.interface)
@@ -25,9 +26,9 @@ class Helper(object):
             print "HELPER LOADED"
         except Exception:
             print "EXCEPTION : ",traceback.format_exc()
-            
+
     #################################### FILE READER ###########################################
-    
+
     def readProd(self,prod_name):
         struct_json,text_json = {}, {}
         if prod_name:
@@ -36,20 +37,20 @@ class Helper(object):
             with open("tatabot/product_marketing/data/"+prod_name + "_text.json","r") as json_file:
                 text_json = json.load(json_file)
         return struct_json,text_json
-    
+
     def readHeading(self):
         with open("tatabot/product_marketing/data/heading_synonyms.json","r") as json_file: self.sys_json = json.load(json_file)
 
-    
+
     #################################### FORMATING ####################################################
-    
+
     def stringify(self,guest):
         if isinstance(guest,dict):
             guest = dict(map(lambda (k,v): (k,self.stringify(v)),guest.items()))
         elif isinstance(guest,list):
             guest = "&nbsp;&nbsp;&nbsp;&#9679;&nbsp;" + reduce(lambda a,b: a+"<br>&nbsp;&nbsp;&nbsp;&#9679;&nbsp; "+b,guest)
         return guest
-    
+
     def htmlTable(self,json_frmt,o_k):
         try:
             o_k = o_k if o_k else json_frmt.keys()
@@ -61,17 +62,17 @@ class Helper(object):
         except Exception as e:
             print "Exception in HtmlTable : ",e
         return resp
-    
+
     def htmlButton(self,question,prod_name):
         return '''<input class= 'company_list'  id= ' ''' +question+ ''' ' comp-data= ' ''' +question+ ''' ' selection-type= 'product_playbook_productive'  comp-name= ' ''' +question+ ''' ' type="button" value = ' ''' +question+ ''' ' /><br>'''
-    
+
     def htmlQuest(self,iv):
         resp = ""
         if isinstance(iv,dict):
             for k,v in iv.items(): resp += "&nbsp;&nbsp;&nbsp;<b>Question&nbsp;:&nbsp;</b>"+k+"<br>"+ "&nbsp;&nbsp;&nbsp;<b>Answer&nbsp;:&nbsp;</b>"+v+"<br>"
-        else: resp = "&nbsp;&nbsp;"+iv+"<br>"        
-        return resp 
-    
+        else: resp = "&nbsp;&nbsp;"+iv+"<br>"
+        return resp
+
     def htmlGen(self,resp,prod_name):
         try:
             f_resp = ""
@@ -83,13 +84,20 @@ class Helper(object):
         except Exception as e:
             print "Exception ",e
         return f_resp
-    
+
+    def careTaker(self,instant):
+       try:
+           if not instant["customer_name"] and (("playbook" in instant["query"].lower() and not instant["product_name"]) or (instant["product_name"] and "all playbook" in instant["query"].lower())):
+               instant["response"]["chat_panel"] = "<b>Please select a playbook :</b><br>" + self.htmlGen(self.product_names,"")
+       except Exception:
+           print traceback.format_exc()
+
     def negotiator(self,resp,prod_name):
         # import pdb; pdb.set_trace()
         response = {}.fromkeys(["chat_panel","panel","prefix"],"");
         k = self.selectKey(resp,prod_name)
         print "SELECTED KEY : ",k
-        if k: 
+        if k:
             try:
                 if "table" in resp[k] and resp[k]["table"]:
                     response["panel"] = "<br><b>"+k.upper()+"&nbsp;:</b><br>"+self.htmlTable(resp[k]["table"],resp[k]["sequence"]) #self.htmlGen(resp[k]["table"],prod_name)
@@ -100,9 +108,9 @@ class Helper(object):
                 if response["panel"] and response["prefix"] in resp[k] and resp[k]["prefix"]:
                     response["prefix"] = resp[k]["prefix"] + "<br>"
             except Exception as e:
-                print "Exception In Merchant : ",e   
+                print "Exception In Merchant : ",e
         map(lambda k:  response.update({k:str(unidecode(response[k]))}) if isinstance(response[k],unicode) else "",response.keys())
-        return response       
+        return response
 
 
     def merchant(self,instant):
@@ -113,9 +121,9 @@ class Helper(object):
             print "EXCEPTION DURING BUSINESS"
         print "REQUEST SENT"
 
-    
+
 #***************************************************************************************************************#
-    
+
 class Playbook(Helper):
     def __init__(self):
         try:
@@ -124,15 +132,15 @@ class Playbook(Helper):
 
         except Exception:
             print "EXCEPTION :", traceback.format_exc()
-            
-        
+
+
     #################################### SIMILARITIES MATCH ###########################################
     def similar(self,a, b):
         cnc_as = False
         if SequenceMatcher(None, a, b).ratio() > 0.92:
             cnc_as = True
         return  cnc_as
-    
+
     def matchRules(self,key,q_gram):
         cnc_as = False
         key = key.lower()
@@ -146,10 +154,10 @@ class Playbook(Helper):
     def sysnonymsMatch(self,key,q_gram):
         if key in self.sys_json and any(filter(lambda sys: self.matchRules(sys,q_gram),self.sys_json[key])): return True
         return False
-        
-        
+
+
     #################################### SEARCH ALGORITHMS ############################################
-    
+
     def predSuggest(self,text_json,values,asked,sel_keys):
         # resp = filter(lambda s : not filter(lambda k:self.matchRules(k,s),catchs),suggest)
         # if resp and len(resp) >3 : resp = random.sample(resp,3)
@@ -158,7 +166,7 @@ class Playbook(Helper):
         suggest = filter(lambda s: not filter(lambda r: self.matchRules(r,s),r_sug) ,suggest)
         if len(suggest)>3: suggest = random.sample(suggest,3)
         return suggest
-    
+
     def selectKey(self,resp,prod_name):
         s_k = ""
         keys = resp.keys()
@@ -166,7 +174,7 @@ class Playbook(Helper):
         if n_p:s_k= sorted(n_p,key=lambda k: not self.matchRules(k,prod_name))[0]
         elif keys: s_k = random.choice(keys)
         return s_k
-    
+
     def grams(self,query):
         q_grams = {}
         words_num = len(query)
@@ -174,7 +182,7 @@ class Playbook(Helper):
         q_grams = dict(map(lambda grams: (grams,map(lambda ngram : " ".join(ngram),ngrams(query.split(), grams))),range(1,g_limit,1)))
         return q_grams
 
-    def stumbleOn(self,q_gram,source_json):    
+    def stumbleOn(self,q_gram,source_json):
         cur_path = ""
         for key,value in source_json.items():
             # import pdb; pdb.set_trace()
@@ -192,7 +200,7 @@ class Playbook(Helper):
             sj = deepcopy(struct_json)
             for hd in path.split("/@/"):
                 if self.matchRules(hd,mg):  #or (hd in sj and filter(lambda x: self.similar(x,mg),sj[hd]))):
-                    print "---- IGNORED ----",mg
+                    # print "---- IGNORED ----",mg
                     return False
         return True
 
@@ -253,12 +261,12 @@ class Playbook(Helper):
         #     if "suggestions" not in response: response["suggestions"] = []
         response["suggestions"] = self.predSuggest(text_json,values,asked,sel_keys)
         response["values"] = values
-        response["prefix"] = prefix if response else "" 
+        response["prefix"] = prefix if response else ""
         return response
-    
-    ######################################## INTERFACE ################################################    
-        
-    
+
+    ######################################## INTERFACE ################################################
+
+
     def interface(self,g_j,g_d):
         response = {}
         instant = json.loads(g_d.data)
@@ -267,27 +275,25 @@ class Playbook(Helper):
         playbook_productive = instant["replica"]["playbook_productive"]
         struct_json,text_json = self.readProd(instant["product_name"])
         cluster, matches = self.searchAlgo(q_grams,struct_json)
-        print "*+*"*10
-        print matches
-        print "*+*"*10
-        print cluster
+        # print "*+*"*10
+        # print matches
+        # print "*+*"*10
+        # print cluster
         sel_keys = cluster.keys()
         response.update(dict(map(lambda (k,v): (str(k),self.itsGenealogy(text_json,k,v,playbook_productive,sel_keys)),cluster.items())))
-        print "PB READER : ",json.dumps(response,indent = 4)
         instant["response"] = self.negotiator(response,instant["product_name"])
+        if not response: self.careTaker(instant)
+        print "PB READER : ",json.dumps(instant["response"],indent = 4)
         self.merchant(instant)
         return ""
-    
-    
-    
-    
-    
+
+
+
+
+
 #***************************************************************************************************************#
 
 if __name__ == '__main__':
     Playbook().gm_worker.work()
-                
+
  #***************************************************************************************************************#
-   
-    
-    

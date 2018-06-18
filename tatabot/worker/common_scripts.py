@@ -81,6 +81,10 @@ class CommonScripts(object):
         redis_data["product_proactive_questions"] = []
         return redis_data
 
+    def resetSFDCContext(self, redis_data):
+        redis_data["SFDC_context"] = False
+        return redis_data
+
     def callRandomBot(self, query, topic = "unknown"):
         result = "0"
         query = re.sub("\!", "", query)

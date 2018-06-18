@@ -79,7 +79,7 @@ class Decider():
                 main_channel = main_channel[0]
                 platform = main_channel
             else:
-                platform = data_dict["source_caller"]
+                platform = data_dict.get("source_caller","SFB")
         else:
             main_channel = filter(lambda key : key in ["SFB","sfb_online"] , redis_data.keys())
             if main_channel:

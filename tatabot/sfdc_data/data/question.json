@@ -1,0 +1,20 @@
+{"account_owner":{"product_acc": ["all products for the account ower"],
+  "region_acc": ["all operational regions for the account owner"],
+  "mrc_acc": ["total revenue for the owner"],
+  "lob_acc": ["Want to know line of business for the account owner ?"]
+},
+"product":{
+  "account_owner_prod": ["who else sells the product ?"],
+  "region_prod" : ["all regions where the product is sold"],
+  "mrc_prod": ["total revenue of the product"],
+  "lob_prod": ["Want to know line of business ?"],
+  "opp_own_prod": ["check who is opportunity owner"]
+},
+"region":{"product_reg": ["all products sold in the region"],
+  "account_owner_reg": ["all account owners operational in the region"],
+  "mrc_reg": ["total revenue of the region"]
+},
+"stagename":{"mrc_stg": ["total mrc in the stage"],
+  "account_owner_stg": ["all account owners in the stage"]
+}
+}

@@ -18,6 +18,7 @@ from tatabot.worker import newsletter_store
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from tatabot.product_marketing.helpers.product_identifier import ProductIdentifier
 from tatabot.product_marketing.db.redis_handler import DBase
+from tatabot.sfdc_data.db.redis_handler import Sfdc
 from heatmap.sfdc_authentication import checkAccess
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
@@ -46,6 +47,7 @@ class TataChatClass(object):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
         self.skype_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.product_redis_script = DBase()
+        self.sfdc_redis_script = Sfdc()
         self.gm_worker.register_task(str(self.config["bot_chat_worker"]), self.gearmanMain)
         self.telegram_alarm = TelegramAlarm()
 
@@ -271,12 +273,20 @@ class TataChatClass(object):
 
             ############# sharepoint/product query check ####################
             product_redis_data = self.product_redis_script.reloadStatus(session_id)
+            sfdc_redis_data = self.sfdc_redis_script.reloadStatus(session_id)
+
             # print json.dumps(product_redis_data,indent=4)
             if product_redis_data["exit_product_flow"] and self.checkExitConfirm(user_query):
                 redis_data = self.common_scripts.resetProductContext(redis_data)
                 user_query = redis_data["query_context"]
                 query_id = redis_data["query_context_id"]
                 print "Exit from product flow"
+
+            if sfdc_redis_data["exit_sfdc_flow"] and self.checkExitConfirm(user_query):
+                redis_data = self.common_scripts.resetSFDCContext(redis_data)
+                user_query = redis_data["query_context"]
+                query_id = redis_data["query_context_id"]
+                print "Exit from sfdc flow"
 
             sharepoint_query, user_query = self.checkSharepoint(user_query)
             product_query, user_query, redis_data = self.checkProduct(user_query, redis_data, sharepoint_query)
@@ -285,8 +295,9 @@ class TataChatClass(object):
             if product_query:
                 # json_data["selection_type"] = "product"
                 redis_data = self.handleProduct(user_query,redis_data)
-            if not redis_data["product_context"] or sharepoint_query :
-                redis_data = self.common_scripts.resetProductContext(redis_data)
+            # if not redis_data["product_context"] or sharepoint_query :
+
+            # if not redis_data["SFDC_context"] or sharepoint_query :
             ############# sharepoint/product query check ends ###############
 
             get_comp_search_flag = False
@@ -513,7 +524,7 @@ class TataChatClass(object):
         return final_matched_names
 
     def handleRedirection(self, redis_data, json_data):
-        """To set company context in redis and process further when when any link is redirected to bot with parameters as company id and tab name."""
+        """To set company context in redis and process further whenever any link is redirected to bot with parameters as company id and tab name."""
         if "query" not in json_data: json_data["query"] = "hello"
         if "qid" not in json_data: json_data["qid"] = ""
         if "selection_type" not in json_data: json_data["selection_type"] = ""
@@ -572,6 +583,8 @@ class TataChatClass(object):
         regex_pattern = [ "@sharepoint", "#sharepoint"]
         if re.search(r'' + '|'.join(regex_pattern), query, re.I):
             report_flag = True
+            redis_data = self.common_scripts.resetSFDCContext(redis_data)
+            redis_data = self.common_scripts.resetProductContext(redis_data)
 
         query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
         return report_flag, query
@@ -581,7 +594,7 @@ class TataChatClass(object):
         query = query.strip()
         report_flag = False
         regex_pattern = ['closed\s?(\w?|\w+)\s?(won|lost|drop|duplicate)', '(account|opportunit\w+)\s?owner',\
-        '(short\s?listed|verbal\w+\s?agree\w+|proposal\s?sent)', '(mrc|reveue)','(america|mecaa|europe|india|apac)']
+        '(short\s?listed|verbal\w+\s?agree\w+|proposal\s?sent|identif\w+)', '(mrc|reveue|sell|sold)','(america|mecaa|europe|india|apac)']
         if not product_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
             report_flag = True
             redis_data["SFDC_context"] = True

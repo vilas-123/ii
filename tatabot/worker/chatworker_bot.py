@@ -268,51 +268,29 @@ class TataChatClass(object):
                 call_crore_extraction = True
                 if self.debug : print "\n-=-=-=-=-=-=-=-In Else Block of Main-=-=-=-=-=-=-=-", redis_data, "\n"
 
-
-            ############################## newsletter section #############################
-            newsletter_query = self.common_scripts.checkNewsletter(user_query)
-            call_crore_extraction, response, redis_data = self.common_scripts.newsletter_subscribe_bot_flow(user_query, json_data, redis_data, response, newsletter_query, call_crore_extraction)
-            # if not json_data["selection_type"] == "proactive_question" and redis_data["company_dict"]:
-            #     if newsletter_query:
-            #         company_id = redis_data["company_dict"][0].get('id','')
-            #         subscription_data = newsletter_store.getUserDetails(user_id)
-            #         if company_id not in subscription_data.get('subscribed_company_ids',[]):
-            #             redis_data["newsletter_subscription"] = "ask_subscription"
-            #             json_data["flag"] = "btn"
-            #         else:
-            #             resp_day = " " + subscription_data["day"].title() if subscription_data["type"] == "weekly" else "day"
-            #             response["response_text"] = "You have already subscribed to this company. You will receive newsletters via mail every{} at {}".format(resp_day,subscription_data["time"].lower())
-            #
-            #     if redis_data["newsletter_subscription"]:
-            #         if json_data.get("flag","") == "btn":
-            #             call_crore_extraction = False
-            #             redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response, json_data)
-            #         else:
-            #             redis_data["newsletter_subscription"] = ""
-            #             call_crore_extraction = True
-            ############################ newsletter section ends ##########################
-
-
             ############# sharepoint/product query check ####################
             product_redis_data = self.product_redis_script.reloadStatus(session_id)
             sfdc_redis_data = self.sfdc_redis_script.reloadStatus(session_id)
 
             # print json.dumps(product_redis_data,indent=4)
+            exit_product_flow, exit_sfdc_flow = False, False
             if product_redis_data["exit_product_flow"] and self.checkExitConfirm(user_query):
                 redis_data = self.common_scripts.resetProductContext(redis_data)
                 user_query = redis_data["query_context"]
                 query_id = redis_data["query_context_id"]
                 print "Exit from product flow"
+                exit_product_flow = True
 
             if sfdc_redis_data["exit_sfdc_flow"] and self.checkExitConfirm(user_query):
                 redis_data = self.common_scripts.resetSFDCContext(redis_data)
                 user_query = redis_data["query_context"]
                 query_id = redis_data["query_context_id"]
                 print "Exit from sfdc flow"
+                exit_sfdc_flow = True
 
             sharepoint_query, user_query = self.checkSharepoint(user_query)
-            product_query, user_query, redis_data = self.checkProduct(user_query, redis_data, sharepoint_query)
-            sfdc_query, user_query, redis_data = self.checkSFDC(user_query, redis_data, product_query)
+            product_query, user_query, redis_data = self.checkProduct(user_query, redis_data, sharepoint_query, exit_product_flow)
+            sfdc_query, user_query, redis_data = self.checkSFDC(user_query, redis_data, product_query, exit_sfdc_flow)
 
             if product_query:
                 # json_data["selection_type"] = "product"
@@ -320,6 +298,9 @@ class TataChatClass(object):
             # if not redis_data["product_context"] or sharepoint_query :
 
             # if not redis_data["SFDC_context"] or sharepoint_query :
+
+            newsletter_query = self.common_scripts.checkNewsletter(user_query)
+            call_crore_extraction, response, redis_data = self.common_scripts.newsletter_subscribe_bot_flow(user_query, json_data, redis_data, response, newsletter_query, call_crore_extraction)
             ############# sharepoint/product query check ends ###############
 
             get_comp_search_flag = False
@@ -613,26 +594,26 @@ class TataChatClass(object):
         query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
         return report_flag, query
 
-    def checkSFDC(self, query, redis_data, product_query):
+    def checkSFDC(self, query, redis_data, product_query, exit_sfdc_flow):
         query = re.sub(r'\s+', ' ', query)
         query = query.strip()
         report_flag = False
         regex_pattern = ['closed\s?(\w?|\w+)\s?(won|lost|drop|duplicate)', '(account|opportunit\w+)\s?owner',\
         '(short\s?listed|verbal\w+\s?agree\w+|proposal\s?sent|identif\w+)', '(mrc|reveue|sell|sold)','(america|mecaa|europe|india|apac)']
-        if not product_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
+        if not exit_sfdc_flow and not product_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
             report_flag = True
             redis_data["SFDC_context"] = True
         # query = re.sub(r'' + '|'.join(regex_pattern), "", query, flags = re.IGNORECASE)
         return report_flag, query, redis_data
 
 
-    def checkProduct(self, query, redis_data, sharepoint_query):
+    def checkProduct(self, query, redis_data, sharepoint_query, exit_product_flow):
         query = re.sub(r'\s+', ' ', query)
         query = query.strip()
         report_flag = False
 
         regex_pattern = [ "@product", "#product",'playbook']
-        if not sharepoint_query and (redis_data["product_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
+        if not exit_product_flow and not sharepoint_query and (redis_data["product_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
             report_flag = True
             redis_data["product_context"] = True
             redis_data = self.common_scripts.resetPersonContext(redis_data)

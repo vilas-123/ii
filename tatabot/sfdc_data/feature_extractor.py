@@ -62,7 +62,7 @@ class FeatureExtractor(object):
         asked_info = {"Account_Owner__c":["account manager", "manager",\
         "account owner", "account managers", 'who', 'account owners'], \
         "Opportunity_Owner_Name__c": ["opportunity manager", "opportunity owner",\
-        "manages opportunity"], "AccountId":["account id", "id account", \
+        "manages opportunity"], "Name":["account id", "id account", \
         "account number", "accounts", "deal"], "account_rtm":["rtm account", \
         "account rtm", "rtm status", "status account"], \
         "Product_Line_of_Business":["lob", "line business"], \
@@ -446,7 +446,7 @@ class FeatureExtractor(object):
                 resp_text += "Total number of account owners are : <br><b>"+str(len(result_count))+"</b><br><br>"
 
             elif match_dict.get('StageName',[]):
-                resp_text += "<b>Total number of requested opportunities are : </b><br>"+str(len(result_count))+"<br><br
+                resp_text += "<b>Total number of requested opportunities are : </b><br>"+str(len(result_count))+"<br><br"
 
         elif asked_info.get('Product_Type', ""):# and (match_dict.get('Product_Type',[]) or match_dict.get('Region_GES__c', '')):
             if asked_info.get('Opportunity_MRC__c', ""):

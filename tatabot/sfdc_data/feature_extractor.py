@@ -62,7 +62,7 @@ class FeatureExtractor(object):
         asked_info = {"Account_Owner__c":["account manager", "manager",\
         "account owner", "account managers", 'who', 'account owners'], \
         "Opportunity_Owner_Name__c": ["opportunity manager", "opportunity owner",\
-        "manages opportunity"], "AccountId":["account id", "id account", \
+        "manages opportunity"], "Name":["account id", "id account", \
         "account number", "accounts", "deal"], "account_rtm":["rtm account", \
         "account rtm", "rtm status", "status account"], \
         "Product_Line_of_Business":["lob", "line business"], \
@@ -297,7 +297,7 @@ class FeatureExtractor(object):
         if match_dict:
             query_cond.append({"$match": match_dict})
         for each in self.projection:
-            if each in ["Account_Owner__c", "Opportunity_Owner_Name__c", "Product_Type","Region_GES__c", "AccountId", "Product_Line_of_Business"]\
+            if each in ["Account_Owner__c", "Opportunity_Owner_Name__c", "Product_Type","Region_GES__c", "Name", "Product_Line_of_Business"]\
             and "_id" not in mongo_query["$group"] :
                 mongo_query["$group"]["_id"] = "$"+ each
 
@@ -310,7 +310,7 @@ class FeatureExtractor(object):
             "Opportunity_Owner_Name__c", "Product_Type", "Region_GES__c", "StageName"]) & set(match_dict.keys()))[0]
 
         elif "_id" not in mongo_query["$group"]:
-            mongo_query["$group"]["_id"] = "$AccountId"
+            mongo_query["$group"]["_id"] = "$Name"
             if 'Opportunity_MRC__c' in self.projection:
                 mongo_query["$group"]["SummedQuantity"] = {"$sum":"$Opportunity_MRC__c"}
             else:
@@ -433,30 +433,51 @@ class FeatureExtractor(object):
         return excel_path
 
     def frame_response(self, result, format_asked, match_dict, asked_info, feature_found ):
+        map_dict = {'Opportunity_MRC__c': 'Revenue', 'Region_GES__c': 'Region',\
+        'Product_Type': 'Product', 'Product_Line_of_Business': 'Line Of Business', \
+        'Opportunity_Owner_Name__c': 'Opportunity Owner', 'Account_Owner__c': 'Account Owner',\
+        'StageName': 'Opportunity Stage'}
+
         resp_text = ""
+
+        # for each in match_dict:
+        #     if each == "Product_Type":
+        #         products = match_dict.get('Product_Type', []).get('$in', [])
+        #         products_ = ", ".join(products[:-1])+' and '+products[-1] if len(products) > 1 else products[0]
+        #         resp_text += "<b>"+str(map_dict[each])+"</b>"+": "+products_.title()+"<br>"
+        #     elif each == "Region_GES__c":
+        #         continue
+        #         # regions = match_dict.get('Region_GES__c', []).get('$regex', '').split("|")
+        #         # region_ = ", ".join(regions[:-1]) and regions.split("|")[-1] if len(regions) > 1 else regions[0]
+        #         # resp_text += "<b>"+str(map_dict[each])+"</b>"+": "+region_.title()+"<br>"
+        #
+        #     else:
+        #         resp_text += "<b>"+str(map_dict[each])+"</b>"+": "+match_dict[each].title()+"<br>"
+
         result_count = result
         if len(result) > 5:
             excel_path = self.generateExcel(result)
             result = result[:5]
+
         if "count" in format_asked:
             if match_dict.get('Account_Owner__c', '') and match_dict.get('StageName',[]):
-                resp_text += "For <b>"+match_dict['Account_Owner__c'].title()+"</b> count of requested opportunities are : <br><b>"+str(len(result_count))+"</b><br><br>"
+                resp_text += "Count:<br><b>"+str(len(result_count))+"</b><br>"
 
             elif asked_info.get('Account_Owner__c'):
-                resp_text += "Total number of account owners are : <br><b>"+str(len(result_count))+"</b><br><br>"
+                resp_text += "Total number of account owners are : <br><b>"+str(len(result_count))+"</b><br>"
 
             elif match_dict.get('StageName',[]):
-                resp_text += "<b>Total number of requested opportunities are : </b><br>"+str(len(result_count))+"<br><br
+                resp_text += "Total number of requested opportunities are : <br><b>"+str(len(result_count))+"</b><br>"
 
         elif asked_info.get('Product_Type', ""):# and (match_dict.get('Product_Type',[]) or match_dict.get('Region_GES__c', '')):
             if asked_info.get('Opportunity_MRC__c', ""):
                 if result:
                     name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                    +" with revenue :: Thousand USD ")+str(round(float(each['SummedQuantity']/1000),2)) \
+                    +" : ")+str(round(float(each['SummedQuantity']/1000),2)) \
                     if '_id' in each else str(ind+1)+". "+\
-                    each['Product_Type'].encode('utf-8')+" with revenue :: Thousand USD "\
-                    +str(round(float(each['Opportunity_MRC__c']/1000),2)) for ind, each in enumerate(result) if ('Product_Type' in each or '_id' in each)])
-                    resp_text += "<b>It is  : </b>"+name_list
+                    each['Product_Type'].encode('utf-8')+": "+str(round(float(each['Opportunity_MRC__c']/1000),2)) for ind, each in enumerate(result) if ('Product_Type' in each or '_id' in each)])
+
+                    resp_text += "<br>Following are products along with there revenue in Thousand USD :<b>"+name_list+"</b>"
                     # resp_text += "It is  : <b>"+str(result[0]['_id'].encode('utf-8'))+"</b> with revenue <b>Thousand USD "+str(round(float(result[0]['SummedQuantity']))/1000)+"</b>"
                 else:
                     resp_text += "No record found"
@@ -464,22 +485,22 @@ class FeatureExtractor(object):
             elif result:
                 name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')) \
                 if '_id' in each else str(ind+1)+". "+ each['Product_Type'].encode('utf-8') for ind, each in enumerate(result)])
-                resp_text += "<b>It is  : </b>"+name_list
+                resp_text += "<br>Following products are found :<b>"+name_list+"</b>"
 
         elif asked_info.get('Account_Owner__c', ""):# and (match_dict.get('Product_Type',[]) or match_dict.get('Region_GES__c', '')):
             if asked_info.get('Opportunity_MRC__c', "") :
                 if result:
                     name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                    +" with revenue :: Thousand USD ")+str(round(float(each['SummedQuantity']/1000),2)) \
+                    +" : ")+str(round(float(each['SummedQuantity']/1000),2)) \
                     if '_id' in each else str(ind+1)+". "+\
-                    each['Account_Owner__c'].encode('utf-8')+" with revenue :: Thousand USD "\
+                    each['Account_Owner__c'].encode('utf-8')+": "\
                     +str(round(float(each['Opportunity_MRC__c']/1000),2)) for ind, each in enumerate(result)])
-                    resp_text += "<b>It is  : </b>"+name_list
+                    resp_text += "Here you have account owners with revenue they generated in Thousand USD : <br><b>"+name_list+"</b>"
 
             elif result:
                 name_list ="<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')) \
                 if '_id' in each else str(ind+1)+". "+ each['Account_Owner__c'].encode('utf-8') for ind, each in enumerate(result)])
-                resp_text += "<b>It is  : </b><br>"+name_list
+                resp_text += "Here you have account owners for your query: <br>"+name_list
 
             else:
                 resp_text += "No record found"
@@ -494,7 +515,7 @@ class FeatureExtractor(object):
                         lob_list.append(each['_id'])
                 name_list = "<br>".join([str(ind+1)+". "+str(each.encode('utf-8'))\
                 for ind, each in enumerate(lob_list)])
-                resp_text += "<b>It is  : </b><br>"+name_list
+                resp_text += "Here you have Line of business : <br><b>"+name_list+"</b>"
 
 
         elif asked_info.get('Opportunity_MRC__c', "") and \
@@ -505,46 +526,46 @@ class FeatureExtractor(object):
                 person_name = match_dict.get('Account_Owner__c','')
 
                 if result:
-                    if asked_info.get('AccountId', ''):
+                    if asked_info.get('Name', ''):
                         name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                        +" with revenue :: Thousand USD ")+str(round(float(each['SummedQuantity']/1000),2)) \
+                        +" : ")+str(round(float(each['SummedQuantity']/1000),2)) \
                         if '_id' in each else str(ind+1)+". "+\
-                        each['AccountId'].encode('utf-8')+" with revenue :: Thousand USD "\
+                        each['Name'].encode('utf-8')+" : "\
                         +str(round(float(each['Opportunity_MRC__c']/1000),2)) for ind, each in enumerate(result)])
 
-                        resp_text += " Revenue generated by <b>"+person_name.title()+"</b>: <br>"+name_list
+                        resp_text += " Revenue generated (in '000$) by <b>"+person_name.title()+"</b>: <br>"+name_list
 
                     elif asked_info.get('Opportunity_MRC__c', ''):
-                        resp_text += " Revenue generated by <b>"+person_name.title()+"</b>: <br><b>Thousand USD "+str(round(float(result[0]['SummedQuantity']/1000),2))+" </b><br><br>"
+                        resp_text += " Revenue generated (in '000$) by <b>"+person_name.title()+"</b>: <br><b>"+str(round(float(result[0]['SummedQuantity']/1000),2))+" </b><br>"
                 else:
-                    resp_text += " Revenue generated by <b>"+person_name.title()+"</b>: <br><b>USD "+str(0)+" </b><br><br>"
+                    resp_text += " Revenue generated by (in $) <b>"+person_name.title()+"</b>: <br><b>"+str(0)+" </b><br>"
 
             elif match_dict.get('Product_Type', []):
                 products = match_dict.get('Product_Type', []).get('$in', [])
                 products_ = ", ".join(products[:-1])+' and '+products[-1] if len(products) > 1 else products[0]
                 if result:
-                    resp_text += " Revenue generated by <b>"+products_+"</b>: <br><b>Thousand USD "+str(round(float(result[0]['SummedQuantity']/1000),2))+" </b><br><br>"
+                    resp_text += " Revenue generated by <b>"+products_+"</b>: <br><b>Thousand USD "+str(round(float(result[0]['SummedQuantity']/1000),2))+" </b><br>"
                 else:
-                    resp_text += " Revenue generated by <b>"+products_+"</b>: <br><b>USD "+str(0)+" </b><br><br>"
+                    resp_text += " Revenue generated by <b>"+products_+"</b>: <br><b>USD "+str(0)+" </b><br>"
 
             elif match_dict.get('Region_GES__c', []):
 
                 if result:
-                    if asked_info.get('AccountId', ''):
+                    if asked_info.get('Name', ''):
                         name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                        +" with revenue :: Thousand USD ")+str(round(float(each['SummedQuantity']/1000),2)) \
+                        +" : ")+str(round(float(each['SummedQuantity']/1000),2)) \
                         if '_id' in each else str(ind+1)+". "+\
-                        each['AccountId'].encode('utf-8')+" with revenue :: Thousand USD "\
+                        each['Name'].encode('utf-8')+" : "\
                         +str(round(float(each['Opportunity_MRC__c']/1000),2)) for ind, each in enumerate(result)])
-                        resp_text += "<b> it is  : </b><br>"+name_list
+                        resp_text += "Following details found for you with revenue (in '000$) : <br>"+name_list
                     else:
 
                         name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                        +" with revenue :: Thousand USD ")+str(round(float(each['SummedQuantity']/1000),2)) \
+                        +" : ")+str(round(float(each['SummedQuantity']/1000),2)) \
                         if '_id' in each else str(ind+1)+". "+\
-                        each['Region_GES__c'].encode('utf-8')+" with revenue :: Thousand USD "\
+                        each['Region_GES__c'].encode('utf-8')+" : "\
                         +str(round(float(each['Opportunity_MRC__c']/1000),2)) for ind, each in enumerate(result)])
-                        resp_text += "<b> It is  : </b><br>"+name_list
+                        resp_text += "Following details found for you with revenue (in '000$): <br><b> "+name_list+"</b>"
                     # resp_text += "It is  : <b>"+str(result[0]['_id'].encode('utf-8'))+"</b> with revenue <b>Thousand USD "+str(round(float(result[0]['SummedQuantity']))/1000)+"</b>"
                 else:
                     resp_text += "No record found"
@@ -554,11 +575,11 @@ class FeatureExtractor(object):
 
                 if result:
                     name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                    +" with revenue :: Thousand USD ")+str(round(float(each['SummedQuantity']/1000),2)) \
+                    +" : ")+str(round(float(each['SummedQuantity']/1000),2)) \
                     if '_id' in each else str(ind+1)+". "+\
-                    each['StageName'].encode('utf-8')+" with revenue :: Thousand USD "\
+                    each['StageName'].encode('utf-8')+" : "\
                     +str(round(float(each['Opportunity_MRC__c']/1000),2)) for ind, each in enumerate(result)])
-                    resp_text += "<b>It is  : </b> <br>"+name_list
+                    resp_text += "Following details fetched for you with revenue (in '000$): <br><b> "+name_list+"</b>"
                     # resp_text += "It is  : <b>"+str(result[0]['_id'].encode('utf-8'))+"</b> with revenue <b>Thousand USD "+str(round(float(result[0]['SummedQuantity']))/1000)+"</b>"
                 else:
                     resp_text += "No record found"
@@ -568,7 +589,7 @@ class FeatureExtractor(object):
                 name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8'))\
                 if '_id' in each else str(ind+1)+". "+each['Product_Line_of_Business'].encode('utf-8')\
                 for ind, each in enumerate(result)])
-                resp_text += " Here are Lines of business: <br>"+name_list
+                resp_text += "Here are Lines of business: <br>"+name_list
             else:
                 resp_text += " No data found"
 
@@ -576,16 +597,16 @@ class FeatureExtractor(object):
             if result:
                 name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')) if '_id' in each else str(ind+1)+". "+ each['Region_GES__c'].encode('utf-8') for ind, each in enumerate(result)])
 
-                resp_text += " Result as follows :<br>"+name_list
+                resp_text += " These are the regions found:<br>"+name_list
             else:
                 resp_text += " No data found"
 
-        elif asked_info.get('AccountId',''):
+        elif asked_info.get('Name',''):
             if result:
                 name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8'))\
-                if '_id' in each else str(ind+1)+". "+each['AccountId'].encode('utf-8')\
+                if '_id' in each else str(ind+1)+". "+each['Name'].encode('utf-8')\
                 for ind, each in enumerate(result)])
-                resp_text += " Here is a list of accounts: <br>"+name_list
+                resp_text += "Here is a list of accounts: <br>"+name_list
             else:
                 resp_text += " No data found"
 

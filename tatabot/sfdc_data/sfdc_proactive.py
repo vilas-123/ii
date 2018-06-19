@@ -181,7 +181,7 @@ class SFDCWorker(GenerateProactive):
         else: suggest = response
 
         return_reply = ""
-        if response: return_reply = "<b>Some suggestions for you :</b><br>"
+        if response: return_reply = "<br><b>Some suggestions for you :</b><br>"
         for each in suggest:
             return_reply += self.htmlButton(each)
         print "*+*"*10

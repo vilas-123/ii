@@ -169,13 +169,13 @@ class SFDCWorker(GenerateProactive):
             response = self.get_data_proactive_quest(struct_json, instant.get('available_features', {}))
             replica["response"] = response
             replica["exit_sfdc_flow"] = False
+            self.redis_ref.saveStatus(instant["sessionId"], replica)
 
         else:
-            replica["response"] = proactive_json
+            # replica["response"] = proactive_json
             del proactive_json[user_query]
             response = proactive_json
-            # asked_proactive.append(user_query)
-        self.redis_ref.saveStatus(instant["sessionId"], replica)
+            asked_proactive.append(user_query)
 
         if len(response)>3: suggest = random.sample(response,3)
         else: suggest = response

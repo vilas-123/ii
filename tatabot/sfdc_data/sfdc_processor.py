@@ -96,7 +96,7 @@ class Sfdc_Processor(object):
         try:
             result, format_asked, match_dict, asked_info = [], [], {}, {}
             resp_text = ""
-            proactive_json = {}
+            proactive_json, redis_json = {}, {}
             data_dict = json.loads(gearman_data.data)
             redis_data = data_dict["processor_data"]["redis_data"]
             user_query = data_dict["processor_data"]["user_query"]
@@ -104,16 +104,17 @@ class Sfdc_Processor(object):
             data_dict["channel"] = "sfdc"
             data_dict["diary"] = self.diary
             data_dict["diary"]["ngrams"] = self.grams(data_dict["query"])
-            proactive_json = self.redis_ref.reloadStatus(data_dict["sessionId"]).get("response", {})
+            redis_json = self.redis_ref.reloadStatus(data_dict["sessionId"]).get("response", {})
+            proactive_json = self.redis_ref.reloadStatus(data_dict["sessionId"]).get("proactive", {})
 
-            if user_query in proactive_json:
-                resp_text = proactive_json[user_query]
+            if user_query in redis_json:
+                resp_text = redis_json[user_query]
             else:
                 resp_text, feature_found = self.get_features.feature_executor(user_query, person_name)
                 data_dict["available_features"] = feature_found
 
             if resp_text:
-                pro_resp_text = self.proactive_obj.interface(data_dict, proactive_json)
+                pro_resp_text = self.proactive_obj.interface(data_dict, redis_json, proactive_json)
                 data_dict["response_text"] = resp_text + str('<br>'+pro_resp_text).encode('utf-8', 'ignore')
                 self.gm_client.submit_job("tatabot_response_decider", json.dumps(data_dict), background = True)
             else:

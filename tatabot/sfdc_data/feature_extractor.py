@@ -481,7 +481,7 @@ class FeatureExtractor(object):
                 elif len(result) == 1:
                     prod = result[0]['_id'] if '_id' in result[0] else result[0]['Product_Type']
                     rev = result[0]['SummedQuantity'] if '_id' in result[0] else result[0]['Opportunity_MRC__c']
-                    resp_text += "Here you have <b>"+ str(prod)+ "</b> with revenue <b>"+rev+" Thousand USD</b><br>"
+                    resp_text += "Here you have <b>"+ str(prod)+ "</b> with revenue <b>"+str(rev)+" Thousand USD</b><br>"
 
             elif result:
                 name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')) \
@@ -501,9 +501,10 @@ class FeatureExtractor(object):
                     +str(round(float(each['Opportunity_MRC__c']/1000),2)) for ind, each in enumerate(result)])
                     resp_text += "Here you have account owners with revenue they generated (in '000$): <br><b>"+name_list+"</b>"
                 elif len(result) == 1:
+
                     acc_owner = result[0]['_id'] if '_id' in result[0] else result[0]['Account_Owner__c']
                     rev = result[0]['SummedQuantity'] if '_id' in result[0] else result[0]['Opportunity_MRC__c']
-                    resp_text += "Here you have <b>"+ str(acc_owner)+ "</b> with revenue <b>"+rev+" Thousand USD</b><br>"
+                    resp_text += "Here you have <b>"+ str(acc_owner.encode('utf-8'))+ "</b> with revenue <b>"+str(rev)+" Thousand USD</b><br>"
 
             elif result:
                 if len(result) > 1:

@@ -153,29 +153,32 @@ class SFDCWorker(GenerateProactive):
                 response[val[0]] = resp_text
         return response
 
-    def interface(self,instant, proactive_json):
+    def interface(self,instant, redis_json, proactive_json):
         response = {}
 
         suggest, questions_to_ask = {}, {}
-        replica, asked_proactive = {}, []
+        replica = {}
         instant["selection_type"] = "sfdc"
         user_query = instant["processor_data"]["user_query"]
         q_grams = deepcopy(instant["diary"]["ngrams"])#self.grams(instant["query"])
 
-        if not proactive_json or user_query not in proactive_json:
+        if not proactive_json and user_query not in redis_json:
             prod_json, owner_json, reg_json, stage_json = self.readProd(instant.get('available_features', {}))
             struct_json = dict(prod_json.items()+ owner_json.items()+ reg_json.items()+ stage_json.items())
 
             response = self.get_data_proactive_quest(struct_json, instant.get('available_features', {}))
             replica["response"] = response
+            replica["proactive"] = response
             replica["exit_sfdc_flow"] = False
-            self.redis_ref.saveStatus(instant["sessionId"], replica)
 
         else:
-            # replica["response"] = proactive_json
-            del proactive_json[user_query]
+            replica["proactive"] = proactive_json
+            replica["response"] = redis_json
+            if user_query in proactive_json:
+                del proactive_json[user_query]
             response = proactive_json
-            asked_proactive.append(user_query)
+
+        self.redis_ref.saveStatus(instant["sessionId"], replica)
 
         if len(response)>3: suggest = random.sample(response,3)
         else: suggest = response
@@ -184,9 +187,7 @@ class SFDCWorker(GenerateProactive):
         if response: return_reply = "<br><b>Some suggestions for you :</b><br>"
         for each in suggest:
             return_reply += self.htmlButton(each)
-        print "*+*"*10
-        print "*+*"*10
-        print "PB READER : ",json.dumps(return_reply,indent = 4)
+        print "Data found : ",json.dumps(return_reply,indent = 4)
         return return_reply
 
 

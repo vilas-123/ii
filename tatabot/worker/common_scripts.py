@@ -255,6 +255,37 @@ class CommonScripts(object):
             redis_data["newsletter_subscription"] = "ask_subscription"
         return redis_data, response
 
+    def checkNewsletter(self, query):
+        newsletter_query = False
+        if re.search(r"\b(newsletters?|subscribe|subscription)\b", query, re.I):
+            newsletter_query = True
+        return newsletter_query
+
+    def newsletter_subscribe_bot_flow(self, user_query, json_data, redis_data, response, newsletter_query, call_crore_extraction):
+        user_id = json_data["user_id"]
+        try:
+            if not json_data["selection_type"] == "proactive_question" and redis_data["company_dict"]:
+                if newsletter_query:
+                    company_id = redis_data["company_dict"][0].get('id','')
+                    subscription_data = newsletter_store.getUserDetails(user_id)
+                    if company_id not in subscription_data.get('subscribed_company_ids',[]):
+                        redis_data["newsletter_subscription"] = "ask_subscription"
+                        json_data["flag"] = "btn"
+                    else:
+                        resp_day = " " + subscription_data["day"].title() if subscription_data["type"] == "weekly" else "day"
+                        response["response_text"] = "You have already subscribed to this company. You will receive newsletters via mail every{} at {}".format(resp_day,subscription_data["time"].lower())
+
+                if redis_data["newsletter_subscription"]:
+                    if json_data.get("flag","") == "btn":
+                        call_crore_extraction = False
+                        redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response, json_data)
+                    else:
+                        redis_data["newsletter_subscription"] = ""
+                        call_crore_extraction = True
+        except Exception as e:
+            print "Error in newsletter_subscribe_bot_flow:\n", traceback.format_exc(), e
+        return call_crore_extraction, response, redis_data
+
     def preClassification(self, query):
         classifier_label = ""
         user_query = re.sub('@sharepoint','',query, flags=re.IGNORECASE)

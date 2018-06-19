@@ -171,8 +171,11 @@ class TataChatProcessor(object):
                 if redis_data["company_dict"]:
                     user_query = redis_data["query_context"]
                     query_id = redis_data["query_context_id"]
-                    redis_data["classifier_label"],_ = self.common_scripts.preClassification(user_query)
-                    redis_data["classifier_user_query"] = user_query
+                    if self.common_scripts.checkNewsletter(user_query):
+                        _, response, redis_data = self.common_scripts.newsletter_subscribe_bot_flow(user_query, json_data, redis_data, response, True, "")
+                    else:
+                        redis_data["classifier_label"],_ = self.common_scripts.preClassification(user_query)
+                        redis_data["classifier_user_query"] = user_query
 
             if not json_data["selection_type"] == "proactive_question":
                 if self.checkHorizontalQuery(user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']) and not sfdc_query:
@@ -278,12 +281,16 @@ class TataChatProcessor(object):
             if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
                 response["response_text"] = random.choice(["Please specify, what do you want to know about this company?","What would you like to know about " + company_name + "?", "What information regarding " + company_name + " are you looking for?"])
 
-            if not response["response_text"] and not redis_data['company_dict'] and re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', user_query, flags=re.I) and not sharepoint_query and not product_query and not sfdc_query:
+            if not response["response_text"] and not redis_data['company_dict'] and (re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', user_query, flags=re.I) or self.common_scripts.checkNewsletter(user_query)) and not sharepoint_query and not product_query and not sfdc_query:
                 addition_needs = {"channel":channel,"sfdc_authentication":redis_data["sfdc_authentication"]}
-                classifier_label,_ = self.common_scripts.preClassification(user_query)
-                if not classifier_label: classifier_label = self.classifier_obj.test(user_query)[0]
-                response["response_text"], user_query = self.common_scripts.createFeatureResp(user_query,classifier_label, addition_needs)
                 redis_data["asked_company"] = True
+                if self.common_scripts.checkNewsletter(user_query):
+                    response["response_text"] = random.choice(["Please help me with a company name","Please provide a company name"]) + " to receive newsletter in your inbox."
+                else:
+                    classifier_label,_ = self.common_scripts.preClassification(user_query)
+                    if not classifier_label: classifier_label = self.classifier_obj.test(user_query)[0]
+                    response["response_text"], user_query = self.common_scripts.createFeatureResp(user_query,classifier_label, addition_needs)
+
 
             #added this bcoz sometimes bot_responder receives call before we save redis_data
             if user_query: redis_data["query_context"] = user_query

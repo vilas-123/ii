@@ -307,10 +307,10 @@ class FeatureExtractor(object):
             if each in ["Opportunity_MRC__c"]:
                 mongo_query["$group"]["SummedQuantity"] = {"$sum":"$"+ each}
 
-        if set(["Account_Owner__c", "Opportunity_Owner_Name__c", "Product_Type", "Region_GES__c", "StageName"]) & set(match_dict.keys())\
+        if set(["Account_Owner__c", "Opportunity_Owner_Name__c", "Product_Type", "Region_GES__c", "StageName", "Product_Line_of_Business"]) & set(match_dict.keys())\
         and "_id" not in mongo_query["$group"]:
             mongo_query["$group"]["_id"] = "$"+ list(set(["Account_Owner__c", \
-            "Opportunity_Owner_Name__c", "Product_Type", "Region_GES__c", "StageName"]) & set(match_dict.keys()))[0]
+            "Opportunity_Owner_Name__c", "Product_Type", "Region_GES__c", "StageName", "Product_Line_of_Business"]) & set(match_dict.keys()))[0]
 
         elif "_id" not in mongo_query["$group"]:
             mongo_query["$group"]["_id"] = "$Name"
@@ -332,6 +332,7 @@ class FeatureExtractor(object):
             query_cond.append({"$limit":1})
 
         # mongo_query["$match"] = match_dict
+        print query_cond, "obatained mongo query"
         return query_cond
 
     def build_mongo_query(self, feature_found, agg_flag, asked_attribute, org_query):
@@ -344,7 +345,7 @@ class FeatureExtractor(object):
             if not feature_found.get("product_type", []):
                 feature_found["asked_info"].append('Product_Type')
 
-        if len(feature_found) == 1:
+        if len(set(feature_found.keys()) - set(["asked_info"])) == 1:
             agg_flag = True
 
         if "region" in feature_found and feature_found["region"]:
@@ -443,21 +444,22 @@ class FeatureExtractor(object):
         'StageName': 'Opportunity Stage'}
 
         resp_text = ""
+        new_resp = ""
 
         for each in match_dict:
             if each == "Product_Type":
                 products = match_dict.get('Product_Type', []).get('$in', [])
                 products_ = ", ".join(products[:-1])+' and '+products[-1] if len(products) > 1 else products[0]
-                resp_text += " for "+products_.title()+ " "
+                new_resp += " for "+products_.title()+ " "
 
             elif each == "Product_Line_of_Business":
                 lob = match_dict.get('Product_Line_of_Business', "")
-                resp_text += " for "+lob.title()+" "
+                new_resp += " for "+lob.title()+" "
 
             if each == "Region_GES__c":
                 regions = match_dict.get('Region_GES__c', []).get('$regex', '').split("|")
                 region_ = ", ".join(regions[:-1]) and regions.split("|")[-1] if len(regions) > 1 else regions[0]
-                resp_text += " in "+region_.title()+" "
+                new_resp += " in "+region_.title()+" "
 
 
             # else:
@@ -574,7 +576,8 @@ class FeatureExtractor(object):
 
         elif asked_info.get('Opportunity_MRC__c', "") and \
         (match_dict.get('Account_Owner__c','') or match_dict.get('Product_Type', []) \
-        or match_dict.get('Region_GES__c', []) or match_dict.get('StageName', [])):
+        or match_dict.get('Region_GES__c', []) or match_dict.get('StageName', [])) \
+        or match_dict.get('Product_Line_of_Business', ""):
 
             if match_dict.get('Account_Owner__c',''):
                 person_name = match_dict.get('Account_Owner__c','')
@@ -640,6 +643,19 @@ class FeatureExtractor(object):
                 else:
                     resp_text += "No record found"
 
+            elif match_dict.get('Product_Line_of_Business', ""):
+
+                if result:
+                    name_list = "<br>".join([str(round(float(each['SummedQuantity']/1000),2)) \
+                    if '_id' in each else str(round(float(each['Opportunity_MRC__c']/1000),2)) for ind, each in enumerate(result)])
+
+                    resp_text += "revenue is (in US$Thousand): <br><b> "+name_list+"</b>"
+                    # resp_text += "It is  : <b>"+str(result[0]['_id'].encode('utf-8'))+"</b> with revenue <b>Thousand USD "+str(round(float(result[0]['SummedQuantity']))/1000)+"</b>"
+                else:
+                    resp_text += "No record found"
+
+        if resp_text:
+            resp_text = new_resp + resp_text
 
         return resp_text, feature_found
 

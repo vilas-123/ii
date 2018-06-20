@@ -304,7 +304,7 @@ class TataChatClass(object):
             ############# sharepoint/product query check ends ###############
 
             get_comp_search_flag = False
-            if call_crore_extraction and not product_query:
+            if call_crore_extraction and not product_query and not sfdc_query:
                 query_data = {
                     "user_query": user_query,
                     "query_id": query_id,

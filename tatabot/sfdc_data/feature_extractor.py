@@ -19,7 +19,7 @@ class FeatureExtractor(object):
         self.date_obj = DateExtractor()
         self.remove_words = set(stopwords.words('english'))
         self.remove_words = [each for each in self.remove_words if each not in \
-        ['before','won', 'more','after', 'than', 'who', 'what']]
+        ['before','won', 'more','after', 'than', 'who', 'what', 'this']]
         # if self.config["mongo_security_flag"] :
             # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
         uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
@@ -246,11 +246,10 @@ class FeatureExtractor(object):
         stage_name = {"Lost":["Closed Dropped", "Closed Lost"], "Duplicate":["Closed Duplicate"],\
         "Won":["Closed Won - Order Accepted","Closed Won – COF Received",\
         "Closed Won – Order Accepted","Closed Won – Order Processing",\
-        "Closed Won- Cof Received"], "Opportunities in pipeline":["Identified Opportunity","Proposal Sent",\
+        "Closed Won- Cof Received"], "Opportunities pipeline":["Identified Opportunity","Proposal Sent",\
         "Qualified Opportunity","Short listed","Verbal Agreement"], "total Opportunities":\
         ["Identified Opportunity", "Proposal Sent","Qualified Opportunity",\
         "Short listed","Verbal Agreement"]}
-
         replace_words = []
 
         try:
@@ -282,6 +281,7 @@ class FeatureExtractor(object):
         date_var = ["***", "one", "two", "three", "four", "five", "six", \
         "seven", "eight", "nine", "ten"]
         try:
+            query = query.replace('this month', "from 1st of this month till today")
             if 'quarter' in query:
                 for ind, each in enumerate(date_var):
                     if each in query:
@@ -329,13 +329,13 @@ class FeatureExtractor(object):
                 if each in ["Opportunity_MRC__c"]:
                     mongo_query["$group"]["SummedQuantity"] = {"$sum":"$"+ each}
 
-            if set(["Account_Owner__c", "Opportunity_Owner_Name__c", "Product_Type", "Region_GES__c", "StageName", "Product_Line_of_Business"]) & set(match_dict.keys())\
+            if set(["Account_Owner__c", "Opportunity_Owner_Name__c", "Product_Type", "Region_GES__c", "StageName", "Product_Line_of_Business", "Name"]) & set(match_dict.keys())\
             and "_id" not in mongo_query["$group"]:
                 mongo_query["$group"]["_id"] = "$"+ list(set(["Account_Owner__c", \
-                "Opportunity_Owner_Name__c", "Product_Type", "Region_GES__c", "StageName", "Product_Line_of_Business"]) & set(match_dict.keys()))[0]
+                "Opportunity_Owner_Name__c", "Product_Type", "Region_GES__c", "StageName", "Product_Line_of_Business", "Name"]) & set(match_dict.keys()))[0]
 
             elif "_id" not in mongo_query["$group"]:
-                mongo_query["$group"]["_id"] = "$Name"
+                mongo_query["$group"]["_id"] = None
                 if 'Opportunity_MRC__c' in self.projection:
                     mongo_query["$group"]["SummedQuantity"] = {"$sum":"$Opportunity_MRC__c"}
                 else:
@@ -366,6 +366,7 @@ class FeatureExtractor(object):
         format_asked = []
         asked_info_flag = False
         try:
+            feature_found = {each:feature_found[each] for each in feature_found if feature_found[each]}
             if any(map( lambda x:x in org_query, ['what', 'which'])) and any(map( lambda x:x in org_query, ['sell', 'sold', 'selling'])):
                 if not feature_found.get("product_type", []):
                     feature_found["asked_info"].append('Product_Type')
@@ -399,10 +400,10 @@ class FeatureExtractor(object):
                     self.projection[each] = 1
 
             if any([True if each in ['Account_Owner__c', 'Product_Type', 'StageName', 'Product_Line_of_Business', 'Region_GES__c']\
-            else False for each in match_dict]) and 'Opportunity_MRC__c' in self.projection:
+            else False for each in match_dict]) and set(['Opportunity_MRC__c']) & set(self.projection):
                 agg_flag = True
 
-            if any(map(lambda x:x in match_dict, ['Account_Owner__c', 'StageName'])) and (set(org_query.split())& set(['many', 'number', " count"])):
+            if any(map(lambda x:x in match_dict, ['Account_Owner__c'])) and (set(org_query.split())& set(['many', 'number', " count"])):
                 self.projection['Opportunity_MRC__c'] = 1
                 cursor = self.sfdc_database.Deals.find(match_dict, self.projection)
                 format_asked.append("count")
@@ -462,6 +463,7 @@ class FeatureExtractor(object):
 
     def frame_response(self, result, format_asked, match_dict, asked_info, feature_found, asked_info_flag, user_id, query_id):
         excel_link = ""
+        excel_path = ""
         map_dict = {'Opportunity_MRC__c': 'Revenue', 'Region_GES__c': 'Region',\
         'Product_Type': 'Product', 'Product_Line_of_Business': 'Line Of Business', \
         'Opportunity_Owner_Name__c': 'Opportunity Owner', 'Account_Owner__c': 'Account Owner',\
@@ -470,7 +472,7 @@ class FeatureExtractor(object):
         resp_text = ""
         new_resp = ""
         try:
-            if not asked_info_flag:
+            if not asked_info_flag and match_dict:
                 resp_text = "I did not understand. Kindly rephrase your query."
 
             else:
@@ -490,7 +492,9 @@ class FeatureExtractor(object):
                         region_ = ", ".join(regions[:-1]) and regions.split("|")[-1] if len(regions) > 1 else regions[0]
                         new_resp += " in "+region_.title()+" "
 
-
+                    if each == "Account_Owner__c":
+                        person_name = match_dict.get('Account_Owner__c','').get('$regex', '')
+                        new_resp += " by "+person_name.title()+" "
                     # else:
                     #     resp_text += "<b>"+str(map_dict[each])+"</b>"+": "+match_dict[each].title()+"<br>"
 
@@ -580,12 +584,12 @@ class FeatureExtractor(object):
                             # rev = result[0]['_id'] if '_id' in result[0] else result[0]['Account_Owner__c']
                             resp_text += "line of business is <b>"+ str(lob)+ "</b><br>"
 
-                elif asked_info.get('Product_Line_of_Business',''):
+                elif asked_info.get('Opportunity_MRC__c','') and match_dict.get('LastModifiedDate',{}):
                     if result:
-                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8'))\
-                        if '_id' in each else str(ind+1)+". "+each['Product_Line_of_Business'].encode('utf-8')\
+                        name_list = "<br>".join([str(round(float(each['SummedQuantity']/1000), 2))\
+                        if '_id' in each else str(round(float(each['Opportunity_MRC__c']/1000), 2))\
                         for ind, each in enumerate(result)])
-                        resp_text += "here are Lines of business: <br>"+name_list
+                        resp_text += "total revenue generated in this period is (US$Thousand): <br>"+name_list
                     else:
                         resp_text += " No data found"
 
@@ -688,9 +692,9 @@ class FeatureExtractor(object):
 
             if resp_text:
                 resp_text = new_resp + resp_text
-            if excel_path:
-                print "excel_path", excel_path
-                resp_text = resp_text + "<br><div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">"+ "SDFC Results"+ '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
+                if excel_path:
+                    print "excel_path", excel_path
+                    resp_text = resp_text + "<br>For detailed statement click on excel below<br><div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">"+ "SDFC Results"+ '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
 
         except Exception as error:
             print error, "error in frame_response"
@@ -768,7 +772,6 @@ class FeatureExtractor(object):
                         cond_list.append({'Opportunity_MRC__c':{operator:str(val_compare)}})
                     # print "query span :: ", org_query[each[1][0]-1: each[1][1]]
                     # print "value to compare :: ", each[2]
-            # import pdb; pdb.set_trace()
             #
             # if redis_json:
             #     for each in feature_found["asked_info"]:

@@ -336,7 +336,7 @@ class FeatureExtractor(object):
         print query_cond, "obatained mongo query"
         return query_cond
 
-    def build_mongo_query(self, feature_found, agg_flag, asked_attribute, org_query):
+    def build_mongo_query(self, feature_found, agg_flag, asked_attribute, org_query, user_id, query_id):
         result, result_cleaned = [], []
         match_dict = {}
         projection_dict = {}
@@ -381,8 +381,7 @@ class FeatureExtractor(object):
         else False for each in match_dict]) and 'Opportunity_MRC__c' in self.projection:
             agg_flag = True
 
-
-        if any(map(lambda x:x in match_dict, ['Account_Owner__c', 'StageName'])) and any(map(lambda x:x in org_query, ['many', 'number', "count"])):
+        if any(map(lambda x:x in match_dict, ['Account_Owner__c', 'StageName'])) and (set(org_query.split())& set(['many', 'number', " count"])):
             self.projection['Opportunity_MRC__c'] = 1
             cursor = self.sfdc_database.Deals.find(match_dict, self.projection)
             format_asked.append("count")
@@ -424,12 +423,12 @@ class FeatureExtractor(object):
                     each[key] = 'None'
         asked_data = deepcopy(self.projection)
         self.projection = {"_id" : 0}
-        return self.frame_response(result, format_asked, match_dict, asked_data, feature_found, asked_info_flag)
+        return self.frame_response(result, format_asked, match_dict, asked_data, feature_found, asked_info_flag, user_id, query_id)
 
-    def generateExcel(self,result ,channel = "sfdc"):
+    def generateExcel(self, result, user_id, query_id, channel = "sfdc"):
         excel_path = ""
         prefix = "https://" if self.config["production_server"] else "http://"
-        serverpath = prefix + str(self.config["serverip"]) + ":" + str(self.config["serverport"])
+        # serverpath = prefix + str(self.config["serverip"]) + ":" + str(self.config["serverport"])
         df = pd.DataFrame.from_dict(result)
         if os.path.exists("./web/docs/sfdc") and not os.path.exists("./web/docs/sfdc/proactive"):
             os.makedirs("./web/docs/sfdc/proactive")
@@ -437,11 +436,12 @@ class FeatureExtractor(object):
             os.makedirs("./web/docs/sfdc")
             os.makedirs("./web/docs/sfdc/proactive")
 
-        df.to_excel("./web/docs/sfdc/proactive/"+str(time.time())+channel+'.xlsx')
-        excel_path = serverpath+"/docs/sfdc/proactive/"+str(time.time())+channel+'.xlsx'
+        df.to_excel("./web/docs/sfdc/proactive/"+str(user_id)+"__"+str(query_id)+channel+'.xlsx')
+        excel_path = "docs/sfdc/proactive/"+str(user_id)+"__"+str(query_id)+channel+'.xlsx'
         return excel_path
 
-    def frame_response(self, result, format_asked, match_dict, asked_info, feature_found, asked_info_flag):
+    def frame_response(self, result, format_asked, match_dict, asked_info, feature_found, asked_info_flag, user_id, query_id):
+        excel_link = ""
         map_dict = {'Opportunity_MRC__c': 'Revenue', 'Region_GES__c': 'Region',\
         'Product_Type': 'Product', 'Product_Line_of_Business': 'Line Of Business', \
         'Opportunity_Owner_Name__c': 'Opportunity Owner', 'Account_Owner__c': 'Account Owner',\
@@ -476,7 +476,7 @@ class FeatureExtractor(object):
 
             result_count = result
             if len(result) > 5:
-                excel_path = self.generateExcel(result)
+                excel_path = self.generateExcel(result, user_id, query_id)
                 result = result[:5]
 
             if "count" in format_asked:
@@ -668,10 +668,13 @@ class FeatureExtractor(object):
 
         if resp_text:
             resp_text = new_resp + resp_text
+        if excel_path:
+            print "excel_path", excel_path
+            resp_text = resp_text + "<br><div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">"+ "SDFC Results"+ '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
 
         return resp_text, feature_found
 
-    def feature_executor(self, query, person_name):
+    def feature_executor(self, query, person_name, user_id, query_id):
         feature_found = {}
         op_list = []
         cond_list = []
@@ -753,7 +756,7 @@ class FeatureExtractor(object):
         except Exception as error:
             print error, "error in feature extractor"
 
-        return self.build_mongo_query(feature_found, agg_flag, asked_attribute, org_query)
+        return self.build_mongo_query(feature_found, agg_flag, asked_attribute, org_query, user_id, query_id)
 
 
 if __name__ == '__main__':

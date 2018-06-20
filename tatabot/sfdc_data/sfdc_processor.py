@@ -213,7 +213,7 @@ class Sfdc_Processor(object):
             # else:
                 # redis_json = {}
                 # resp_text, feature_found = self.get_features.feature_executor(user_query, person_name, redis_json.get("available_features", {}))
-            resp_text, feature_found = self.get_features.feature_executor(user_query, person_name)
+            resp_text, feature_found = self.get_features.feature_executor(user_query, person_name, user_id, query_id)
 
                 # redis_json["available_features"] = feature_found
             # self.redis_ref.saveStatus(data_dict["sessionId"], redis_json)

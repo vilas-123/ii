@@ -169,20 +169,24 @@ class Sfdc_Processor(object):
         return person_name
 
     def get_person_name(self, query):
-        person_name = ""
-        cleaned_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',query.strip().lower()))
-        splitted_query = [re.escape(i.lower()) for i in query.split()]
-        query_tokens = [i.strip() for i in re.split(r'\b(' + "|".join(self.modified_stopwords)+r')\b',query) if len(i.split())>1 and i.strip() not in self.modified_stopwords]
-        query_grams = list(chain.from_iterable([self.getQueryGrams(substring,2,len(substring.split())) for substring in query_tokens]))
-        if query_grams and not person_name:
-            manager_cursor = self.deals_collection.find({"Account_Owner__c":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"Account_Owner__c":1, "Opportunity_Owner_Name__c":1})
-            result = [[record["Account_Owner__c"], record["Opportunity_Owner_Name__c"]]for record in manager_cursor if record.get("Account_Owner__c", "")]
-            account_owners = [each[0] for each in result]
-            opportunity_owners = [each[1] for each in result]
+        try:
+            person_name = ""
+            cleaned_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',query.strip().lower()))
+            splitted_query = [re.escape(i.lower()) for i in query.split()]
+            query_tokens = [i.strip() for i in re.split(r'\b(' + "|".join(self.modified_stopwords)+r')\b',query) if len(i.split())>1 and i.strip() not in self.modified_stopwords]
+            query_grams = list(chain.from_iterable([self.getQueryGrams(substring,2,len(substring.split())) for substring in query_tokens]))
+            if query_grams and not person_name:
+                manager_cursor = self.deals_collection.find({"Account_Owner__c":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"Account_Owner__c":1, "Opportunity_Owner_Name__c":1})
+                result = [[record["Account_Owner__c"], record["Opportunity_Owner_Name__c"]]for record in manager_cursor if record.get("Account_Owner__c", "")]
+                account_owners = [each[0] for each in result]
+                opportunity_owners = [each[1] for each in result]
 
-            sfdc_names = [{"name": each} for each in set(account_owners + opportunity_owners)]
-            people_cursor = self.people_collection.find({"name":{"$regex":"\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
-            person_name = self.matchPersonName(chain(sfdc_names, people_cursor), query_grams, cleaned_query)
+                sfdc_names = [{"name": each} for each in set(account_owners + opportunity_owners)]
+                people_cursor = self.people_collection.find({"name":{"$regex":"\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
+                person_name = self.matchPersonName(chain(sfdc_names, people_cursor), query_grams, cleaned_query)
+        except Exception as e:
+            print e, "error in getting person name"
+
         return person_name
 
     def processQuery(self, gearman_job, gearman_data):

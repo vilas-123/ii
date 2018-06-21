@@ -709,10 +709,10 @@ class HtmlCreater(object):
                 print "Notified to : ",email_id
                 self.reLoginStatus()
                 self.server.sendmail(self.fromaddr, email_id, text)
-                if email_id not in ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com"]:
-                    print "-----Copy To :", ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com"]
+                if email_id not in ["vishwvir@lightinfosys.com"]:
+                    print "-----Copy Sent To :", ["vishwvir@lightinfosys.com"]
                     self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", text)
-                    self.server.sendmail(self.fromaddr, "chinmaya@lightinfosys.com", text)  
+                    # self.server.sendmail(self.fromaddr, "chinmaya@lightinfosys.com", text)  
             else:
                 print "Skipped to : ",email_id
                 text = "MAIL NOT SENT TO :"+ str(email_id)

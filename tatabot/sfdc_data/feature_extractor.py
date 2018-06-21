@@ -449,19 +449,21 @@ class FeatureExtractor(object):
 
         return self.frame_response(result, format_asked, match_dict, asked_data, feature_found, asked_info_flag, user_id, query_id)
 
-    def generateExcel(self, result, user_id, query_id, channel = "sfdc"):
+    def generateExcel(self, result, user_id, query_id, column_name = {}):
         excel_path = ""
         try:
             prefix = "https://" if self.config["production_server"] else "http://"
             # serverpath = prefix + str(self.config["serverip"]) + ":" + str(self.config["serverport"])
             df = pd.DataFrame.from_dict(result)
+            if column_name:
+                df = df.rename(columns=column_name)
             if os.path.exists("./web/docs/sfdc") and not os.path.exists("./web/docs/sfdc/proactive"):
                 os.makedirs("./web/docs/sfdc/proactive")
             elif not os.path.exists("./web/docs/sfdc"):
                 os.makedirs("./web/docs/sfdc")
                 os.makedirs("./web/docs/sfdc/proactive")
 
-            df.to_excel("./web/docs/sfdc/proactive/"+str(user_id)+"__"+str(query_id)+channel+'.xlsx')
+            df.to_excel("./web/docs/sfdc/proactive/sfdc_results_"+str(user_id)+"_"+str(query_id)+'.xlsx')
             excel_path = "docs/sfdc/proactive/sfdc_results_"+str(user_id)+"_"+str(query_id)+'.xlsx'
         except Exception as error:
             print error, "error in generateExcel"
@@ -475,7 +477,6 @@ class FeatureExtractor(object):
         'Product_Type': 'Product', 'Product_Line_of_Business': 'Line Of Business', \
         'Opportunity_Owner_Name__c': 'Opportunity Owner', 'Account_Owner__c': 'Account Owner',\
         'StageName': 'Opportunity Stage'}
-
         resp_text = ""
         new_resp = ""
         try:
@@ -506,9 +507,9 @@ class FeatureExtractor(object):
                     #     resp_text += "<b>"+str(map_dict[each])+"</b>"+": "+match_dict[each].title()+"<br>"
 
                 result_count = result
-                if len(result) > 5:
-                    excel_path = self.generateExcel(result, user_id, query_id)
-                    result = result[:5]
+                # if len(result) > 5:
+                #     excel_path = self.generateExcel(result, user_id, query_id)
+                #     result = result[:5]
 
                 if "count" in format_asked:
                     if match_dict.get('Account_Owner__c', '') and match_dict.get('StageName',[]):
@@ -524,6 +525,17 @@ class FeatureExtractor(object):
                         resp_text += "total number of requested opportunities are : <br><b>"+str(len(result_count))+"</b><br>"
 
                 elif asked_info.get('Product_Type', ""):# and (match_dict.get('Product_Type',[]) or match_dict.get('Region_GES__c', '')):
+                    if len(result) > 5:
+                        column_name = {}
+
+                        if '_id' in result[0]:
+                            column_name['_id'] = 'Product_Type'
+                        if 'SummedQuantity' in result[0]:
+                            column_name['SummedQuantity'] = 'Opportunity_MRC__c'
+
+                        excel_path = self.generateExcel(result, user_id, query_id, column_name)
+                        result = result[:5]
+
                     if result and asked_info.get('Opportunity_MRC__c', ""):
                         if len(result) > 1:
                             name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
@@ -546,6 +558,18 @@ class FeatureExtractor(object):
                         resp_text += "No record found"
 
                 elif asked_info.get('Account_Owner__c', ""):# and (match_dict.get('Product_Type',[]) or match_dict.get('Region_GES__c', '')):
+
+                    if len(result) > 5:
+                        column_name = {}
+
+                        if '_id' in result[0]:
+                            column_name['_id'] = 'Account_Owner__c'
+                        if 'SummedQuantity' in result[0]:
+                            column_name['SummedQuantity'] = 'Opportunity_MRC__c'
+
+                        excel_path = self.generateExcel(result, user_id, query_id, column_name)
+                        result = result[:5]
+
                     if result and asked_info.get('Opportunity_MRC__c', "") :
                         if len(result) > 1:
                             name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
@@ -574,6 +598,17 @@ class FeatureExtractor(object):
                         resp_text += "no record found"
 
                 elif asked_info.get('Product_Line_of_Business', ""):
+                    if len(result) > 5:
+                        column_name = {}
+
+                        if '_id' in result[0]:
+                            column_name['_id'] = 'Product_Line_of_Business'
+                        if 'SummedQuantity' in result[0]:
+                            column_name['SummedQuantity'] = 'Opportunity_MRC__c'
+
+                        excel_path = self.generateExcel(result, user_id, query_id, column_name)
+                        result = result[:5]
+
                     if result:
                         lob_list = []
                         if len(result) > 1:
@@ -601,6 +636,16 @@ class FeatureExtractor(object):
                         resp_text += " No data found"
 
                 elif asked_info.get('Region_GES__c',''):
+                    if len(result) > 5:
+                        column_name = {}
+                        if '_id' in result[0]:
+                            column_name['_id'] = 'Region_GES__c'
+                        if 'SummedQuantity' in result[0]:
+                            column_name['SummedQuantity'] = 'Opportunity_MRC__c'
+
+                        excel_path = self.generateExcel(result, user_id, query_id, column_name)
+                        result = result[:5]
+
                     if result:
                         name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')) if '_id' in each else str(ind+1)+". "+ each['Region_GES__c'].encode('utf-8') for ind, each in enumerate(result)])
 
@@ -609,6 +654,15 @@ class FeatureExtractor(object):
                         resp_text += "No data found"
 
                 elif asked_info.get('Name',''):
+                    if len(result) > 5:
+                        column_name = {}
+                        if '_id' in result[0]:
+                            column_name['_id'] = 'Name'
+                        if 'SummedQuantity' in result[0]:
+                            column_name['SummedQuantity'] = 'Opportunity_MRC__c'
+                        excel_path = self.generateExcel(result, user_id, query_id, column_name)
+                        result = result[:5]
+
                     if result:
                         name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8'))\
                         if '_id' in each else str(ind+1)+". "+each['Name'].encode('utf-8')\

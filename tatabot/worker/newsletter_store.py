@@ -48,7 +48,7 @@ def newsletterSection(redis_data, user_id, user_query, response, json_data):
     sub_type = subscription_data.get("type","")
     sub_time = subscription_data.get("time","")
     if redis_data["newsletter_subscription"] == "ask_subscription":
-        subscription_data["subscribed_company_ids"].append(redis_data["company_dict"][0]["id"])
+        # subscription_data["subscribed_company_ids"].append(redis_data["company_dict"][0]["id"])
         # if not subscription_data.get("user_id",""):
         #     subscription_data["user_id"] = user_id
         #     fetch_query = "SELECT emailId FROM userDb WHERE id = " + str(user_id)
@@ -93,6 +93,8 @@ def newsletterSection(redis_data, user_id, user_query, response, json_data):
     updateUserDetails(user_id,subscription_data)
 
     if all(map(lambda x: bool(subscription_data[x]),["type","day","time"])) or (sub_type == "daily" and subscription_data["time"]):
+        subscription_data["subscribed_company_ids"].append(redis_data["company_dict"][0]["id"])
+        updateUserDetails(user_id,subscription_data)
         resp_day = " "+ subscription_data["day"].title() if sub_type == "weekly" else "day"
         # profile_data = {"user_id":user_id,"add_company_id": redis_data["company_dict"][0]["id"] ,"add_company_name": str(base64.b64decode(redis_data["company_dict"][0]["id"])).split("_")[0] }
         profile_data = getSubscriptions({"user_id":user_id})

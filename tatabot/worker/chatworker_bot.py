@@ -603,6 +603,8 @@ class TataChatClass(object):
         if not exit_sfdc_flow and not product_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
             report_flag = True
             redis_data["SFDC_context"] = True
+            redis_data = self.common_scripts.resetPersonContext(redis_data)
+            redis_data = self.common_scripts.resetCompanyContext(redis_data)
         # query = re.sub(r'' + '|'.join(regex_pattern), "", query, flags = re.IGNORECASE)
         return report_flag, query, redis_data
 

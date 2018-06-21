@@ -238,7 +238,7 @@ class TataChatProcessor(object):
 
                                 ########### product subsection ##########
                 # if product_query  : json_data["selection_type"] = "product"
-                if not called_alice_flag and not sfdc_query and product_query:
+                if not response["response_text"] and not called_alice_flag and not sfdc_query and product_query:
                     json_data["selection_type"] = "product"    #added after modifications
                     data_for_sharepoint["product_name"] = redis_data["product_name"]
                     data_for_sharepoint["customer_name"] = redis_data["product_comp_name"]
@@ -246,7 +246,7 @@ class TataChatProcessor(object):
                     # print "--------------",redis_data["product_proactive_questions"]
                     self.gm_client.submit_job(str(self.common_worker_names["product_chatworker"]), json.dumps(data_for_sharepoint), background = True)
 
-                if not called_alice_flag and not product_query and sfdc_query:
+                if not response["response_text"] and not called_alice_flag and not product_query and sfdc_query:
                     json_data["selection_type"] = "sfdc"    #added after modifications
                     data_for_sharepoint["product_name"] = ""
                     data_for_sharepoint["customer_name"] = ""

@@ -290,7 +290,7 @@ class TataChatClass(object):
 
             sharepoint_query, user_query, redis_data = self.checkSharepoint(user_query, redis_data)
             product_query, user_query, redis_data = self.checkProduct(user_query, redis_data, sharepoint_query, exit_product_flow)
-            sfdc_query, user_query, redis_data = self.checkSFDC(user_query, redis_data, product_query, exit_sfdc_flow)
+            sfdc_query, user_query, redis_data = self.checkSFDC(user_query, redis_data, product_query, sharepoint_query, exit_sfdc_flow)
 
             if product_query:
                 # json_data["selection_type"] = "product"
@@ -594,13 +594,13 @@ class TataChatClass(object):
         query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
         return report_flag, query, redis_data
 
-    def checkSFDC(self, query, redis_data, product_query, exit_sfdc_flow):
+    def checkSFDC(self, query, redis_data, product_query, sharepoint_query, exit_sfdc_flow):
         query = re.sub(r'\s+', ' ', query)
         query = query.strip()
         report_flag = False
         regex_pattern = ['closed\s?(\w?|\w+)\s?(won|lost|drop|duplicate)', '(account|opportunit\w+)\s?owner',\
         '(short\s?listed|verbal\w+\s?agree\w+|proposal\s?sent|identif\w+)', '(mrc|reveue|sell|sold)','(america|mecaa|europe|india|apac)']
-        if not exit_sfdc_flow and not product_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
+        if not exit_sfdc_flow and not product_query and not sharepoint_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
             report_flag = True
             redis_data["SFDC_context"] = True
             redis_data = self.common_scripts.resetPersonContext(redis_data)

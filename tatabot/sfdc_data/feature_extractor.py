@@ -209,7 +209,6 @@ class FeatureExtractor(object):
         replace_words = []
         try:
             for each in product_type:
-                
                 if each.lower() in query:
                     feature_found["product_type"].append(each)
                     replace_words.append(each)
@@ -463,7 +462,7 @@ class FeatureExtractor(object):
                 os.makedirs("./web/docs/sfdc/proactive")
 
             df.to_excel("./web/docs/sfdc/proactive/"+str(user_id)+"__"+str(query_id)+channel+'.xlsx')
-            excel_path = "docs/sfdc/proactive/"+str(user_id)+"__"+str(query_id)+channel+'.xlsx'
+            excel_path = "docs/sfdc/proactive/sfdc_results_"+str(user_id)+"_"+str(query_id)+'.xlsx'
         except Exception as error:
             print error, "error in generateExcel"
 

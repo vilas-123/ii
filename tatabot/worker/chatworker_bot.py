@@ -278,6 +278,8 @@ class TataChatClass(object):
                 redis_data = self.common_scripts.resetProductContext(redis_data)
                 user_query = redis_data["query_context"]
                 query_id = redis_data["query_context_id"]
+                product_redis_data["exit_product_flow"] = False
+                self.product_redis_script.saveStatus(session_id, product_redis_data)
                 print "Exit from product flow"
                 exit_product_flow = True
 
@@ -285,6 +287,8 @@ class TataChatClass(object):
                 redis_data = self.common_scripts.resetSFDCContext(redis_data)
                 user_query = redis_data["query_context"]
                 query_id = redis_data["query_context_id"]
+                sfdc_redis_data["exit_sfdc_flow"] = False
+                self.sfdc_redis_script.saveStatus(session_id, sfdc_redis_data)
                 print "Exit from sfdc flow"
                 exit_sfdc_flow = True
 

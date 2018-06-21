@@ -500,9 +500,9 @@ class FeatureExtractor(object):
                         region_ = ", ".join(regions[:-1]) and regions.split("|")[-1] if len(regions) > 1 else regions[0]
                         new_resp += " in "+region_.title()+" "
 
-                    if each == "Account_Owner__c":
-                        person_name = match_dict.get('Account_Owner__c','').get('$regex', '')
-                        new_resp += " by "+person_name.title()+" "
+                    #if each == "Account_Owner__c":
+                     #   person_name = match_dict.get('Account_Owner__c','').get('$regex', '')
+                      #  new_resp += " by "+person_name.title()+" "
                     # else:
                     #     resp_text += "<b>"+str(map_dict[each])+"</b>"+": "+match_dict[each].title()+"<br>"
 
@@ -755,7 +755,7 @@ class FeatureExtractor(object):
                 resp_text = new_resp + resp_text
                 if excel_path:
                     print "excel_path", excel_path
-                    resp_text = resp_text + "<br>For detailed statement click on excel below<br><div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">"+ "SDFC Results"+ '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
+                    resp_text = resp_text + "<br><br>For detailed statement click on excel below<br><div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">"+ "SDFC Results"+ '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
 
         except Exception as error:
             print error, "error in frame_response"

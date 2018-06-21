@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from gearman import GearmanClient, GearmanWorker
-import json, re
+import json
+from fuzzywuzzy.fuzz import ratio as similarity_ratio
+import re
 import Levenshtein
 from itertools import chain
 from nltk import ngrams

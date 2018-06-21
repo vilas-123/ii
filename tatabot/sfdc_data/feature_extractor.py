@@ -67,7 +67,7 @@ class FeatureExtractor(object):
         "account rtm", "rtm status", "status account"], \
         "Product_Line_of_Business":["lob", "line business", "line businesses"], \
         "Opportunity_MRC__c":["total mrc", "opportunity mrc", "mrc", "revenue",\
-         "sell", "selling", "sold"], "Product_Type":["product type", \
+         "sell", "selling", "sold", "profit", "profits"], "Product_Type":["product type", \
          "type products", "kind products", "product", "products"], "Region_GES__c":\
          ["region", "regions", "area", "areas"]}
         feature_found["asked_info"] = []
@@ -109,20 +109,27 @@ class FeatureExtractor(object):
 
 
     def extractLoB(self, query, feature_found):
+
         lob = ["IPVPN","GMMS","Mobile", "Voice","GTS","Non TCL","GVS",\
             "Engineering","Unified Communications","Wholesale","Fulfillment",\
         "Business Enablement","Wireless","System Integration","GVG","NOC/SOC",\
         "Field Services","GVPN","Data Center","TCBIL","Managed Security Services",\
         "New Technology Introduction","Security","GNS","Service Request",\
         "Performance & SLA Management","NGN","Spares Management","IMS","Link Management"]
-
+        replace_words = []
         try:
             for each in lob:
-                if list(set(each.lower().split()) & set(query.split())):
-                    feature_found["line_of_business"] = each
-                    break
+                matched_words = list(set(each.lower().split()) & set(query.split()))
+                if matched_words:
+                    if float(len(matched_words))/ float(len(each.lower().split())) > 0.6:
+                        feature_found["line_of_business"] = each
+                        replace_words.extend(matched_words)
+                        break
+
             if feature_found.get("line_of_business", ""):
-                query = query.replace(feature_found["line_of_business"].lower(), "")
+                for each_word in replace_words:
+                    if each_word in query:
+                        query = query.replace(each_word.lower(), "")
 
         except Exception as error:
             print error, "error in extractLoB"
@@ -202,6 +209,7 @@ class FeatureExtractor(object):
         replace_words = []
         try:
             for each in product_type:
+                
                 if each.lower() in query:
                     feature_found["product_type"].append(each)
                     replace_words.append(each)

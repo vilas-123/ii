@@ -288,7 +288,7 @@ class TataChatClass(object):
                 print "Exit from sfdc flow"
                 exit_sfdc_flow = True
 
-            sharepoint_query, user_query = self.checkSharepoint(user_query)
+            sharepoint_query, user_query, redis_data = self.checkSharepoint(user_query, redis_data)
             product_query, user_query, redis_data = self.checkProduct(user_query, redis_data, sharepoint_query, exit_product_flow)
             sfdc_query, user_query, redis_data = self.checkSFDC(user_query, redis_data, product_query, exit_sfdc_flow)
 
@@ -580,7 +580,7 @@ class TataChatClass(object):
         redis_data["product_comp_name"] = product_comp_name
         return redis_data
 
-    def checkSharepoint(self, query):
+    def checkSharepoint(self, query, redis_data):
         query = re.sub(r'\s+', ' ', query)
         query = query.strip()
         report_flag = False
@@ -592,7 +592,7 @@ class TataChatClass(object):
             redis_data = self.common_scripts.resetProductContext(redis_data)
 
         query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
-        return report_flag, query
+        return report_flag, query, redis_data
 
     def checkSFDC(self, query, redis_data, product_query, exit_sfdc_flow):
         query = re.sub(r'\s+', ' ', query)

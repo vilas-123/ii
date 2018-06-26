@@ -94,11 +94,11 @@ function createTopUserList(data, key, divId){
 
 
     if (key == "unique_users") {
-  
+
         noOfFiles2(data ,"unique_users", "newUniqueusers");
 
       }else if (key == "active_users") {
-        
+
         noOfFiles2(data ,"active_users", "active_percentage_users");
 
       }else if (key == "failed_per") {
@@ -270,7 +270,7 @@ function sendInitRequest(type){
 }
 
 // used to map class names
-var mapping = {"top_users":"topUsersList","top_users_based_session":"topUsers_based_on_session","top_account_searches":"top_account_searches","online_users":"online_users", "failed_queries":"no_of_failed_queris","file_download":"no_of_files_downloaded","unique_users":"newUniqueusers","active_users":"active_percentage_users","failed_per":"resolvedQueriedCompanies"};
+var mapping = {"top_users_bot":"topUsersListBot","top_users_platform":"topUsersListPlatform","top_account_searches_bot":"top_account_searches_bot","top_account_searches_platform":"top_account_searches_platform","online_users":"online_users", "failed_queries":"no_of_failed_queris","file_download":"no_of_files_downloaded","unique_users":"newUniqueusers","active_users":"active_percentage_users","failed_per":"resolvedQueriedCompanies"};
 
 
 function active_chatUser_list(data){

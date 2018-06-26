@@ -2249,34 +2249,49 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
           }
 
       });
-      common.getTopUsers(type, getStore,6,0, function(err,data){
+      common.getTopUsers(type, "bot", getStore,6,0, function(err,data){
           if (err) {
               console.log("error",err);
           } else{
-              final_data['top_users'] = {};
+              final_data['top_users_bot'] = {};
               if (!common.isEmpty(data)) {
-                final_data['top_users'] = data;
+                final_data['top_users_bot'] = data;
               }
                 io.to(socket.id).emit("send_data_admin", final_data);
 
           }
 
       });
-      common.getTopUsersSession(type, getStore,6,0, function(err,data){
+
+      common.getTopUsers(type,"platform", getStore,6,0, function(err,data){
           if (err) {
               console.log("error",err);
           } else{
-
+              final_data['top_users_platform'] = {};
               if (!common.isEmpty(data)) {
-                  io.to(socket.id).emit("send_data_admin", {'top_users_based_session':data});
-              } else {
-                io.to(socket.id).emit("send_data_admin", {'top_users_based_session':{}});
+                final_data['top_users_platform'] = data;
               }
+                io.to(socket.id).emit("send_data_admin", final_data);
 
           }
 
       });
-      common.getTopAccountSearch(type, getStore,6,0,'','','page', function(err,data){
+
+    //   common.getTopUsersSession(type, getStore,6,0, function(err,data){
+    //       if (err) {
+    //           console.log("error",err);
+    //       } else{
+      //
+    //           if (!common.isEmpty(data)) {
+    //               io.to(socket.id).emit("send_data_admin", {'top_users_based_session':data});
+    //           } else {
+    //             io.to(socket.id).emit("send_data_admin", {'top_users_based_session':{}});
+    //           }
+      //
+    //       }
+      //
+    //   });
+      common.getTopAccountSearch(type, "bot", getStore,6,0,'','','page', function(err,data){
           if (err) {
               console.log("error",err);
           } else{
@@ -2284,10 +2299,24 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
               if (!common.isEmpty(data)) {
                   final_account_data = data;
               }
-              io.to(socket.id).emit("send_data_admin", {'top_account_searches':final_account_data});
+              io.to(socket.id).emit("send_data_admin", {'top_account_searches_bot':final_account_data});
           }
 
       });
+
+      common.getTopAccountSearch(type, "platform", getStore,6,0,'','','page', function(err,data){
+          if (err) {
+              console.log("error",err);
+          } else{
+              var final_account_data = {};
+              if (!common.isEmpty(data)) {
+                  final_account_data = data;
+              }
+              io.to(socket.id).emit("send_data_admin", {'top_account_searches_platform':final_account_data});
+          }
+
+      });
+
       common.getOnlineUsers("normal", getStore ,6,0,redisclient,t_zone, function(err,data){
           if (err) {
               console.log("error",err);

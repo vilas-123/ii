@@ -603,7 +603,7 @@ class TataChatClass(object):
         query = query.strip()
         report_flag = False
         regex_pattern = ['closed\s?(\w?|\w+)\s?(won|lost|drop|duplicate)', '(account|opportunit\w+)\s?owner',\
-        '(short\s?listed|verbal\w+\s?agree\w+|proposal\s?sent|identif\w+)', '(mrc|reveue|sell|sold)','(america|mecaa|europe|india|apac)']
+        '(short\s?listed|verbal\w+\s?agree\w+|proposal\s?sent|identif\w+)', '(mrc|revenue|sell|sold)','(america|mecaa|europe|india|apac)']
         if not exit_sfdc_flow and not product_query and not sharepoint_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
             report_flag = True
             redis_data["SFDC_context"] = True

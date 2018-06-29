@@ -914,7 +914,6 @@ class FeatureExtractor(object):
             asked_info = parameters_pass["asked_data"]
             asked_info_flag = parameters_pass["asked_info_flag"]
             company_name = parameters_pass["company_name"]
-
             if not asked_info_flag and match_dict:
                 resp_text = "I did not understand. Kindly rephrase your query."
 
@@ -950,7 +949,7 @@ class FeatureExtractor(object):
                     if result:
                         result = [{"AccountId": each['userinfo'][0]['Name'],
                         "RTM Status": each['userinfo'][0]['Account_RTM__c']}
-                        for each in result]
+                        for each in result if each['userinfo']]
                         parameters_pass["result"] = result
 
                     if len(result) > 5:

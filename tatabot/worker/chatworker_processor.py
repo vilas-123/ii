@@ -249,13 +249,19 @@ class TataChatProcessor(object):
                 if not response["response_text"] and not called_alice_flag and not product_query and sfdc_query:
                     json_data["selection_type"] = "sfdc"    #added after modifications
                     print ":"*4,"Foreground call to SFDC...!!!"
+                    data_for_sharepoint["company_name"] = redis_data["company_name"]
+                    data_for_sharepoint["person_name"] = redis_data["person_name"]
                     sfdc_result = self.gm_client.submit_job("tata_sfdc_bot_worker", json.dumps(data_for_sharepoint))
                     if str(sfdc_result.state) == "COMPLETE":
                         response["response_text"] = json.loads(sfdc_result.result).get("sfdc_response","")
                         print "==== SFDC ====>", response["response_text"]
                         sfdc_query = False  #need to remove all sfdc flags below this code
                         json_data["selection_type"] = ""
-                        if not response["response_text"]: redis_data["SFDC_context"] = True
+                        if not response["response_text"]:
+                            redis_data["SFDC_context"] = True
+                        else:
+                            redis_data = self.common_scripts.resetCompanyContext(redis_data)
+                            redis_data["show_not_this_company"] = False
                         # print "SFDC: ", response["response_text"]
                     # print ":"*4,"Background call to sdfc..!!",":"*4
 

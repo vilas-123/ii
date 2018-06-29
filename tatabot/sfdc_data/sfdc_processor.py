@@ -201,7 +201,11 @@ class Sfdc_Processor(object):
             data_dict = json.loads(gearman_data.data)
             redis_data = data_dict["processor_data"]["redis_data"]
             user_query = data_dict["processor_data"]["user_query"]
-            person_name = self.get_person_name(user_query)
+            # person_name = self.get_person_name(user_query)
+            person_name = data_dict["person_name"]
+            company_name = data_dict["company_name"]
+            print "person_name: ", person_name
+            print "company_name: ", company_name
             user_id, query_id = data_dict['user_id'], data_dict['query_id']
             data_dict["channel"] = "sfdc"
             data_dict["diary"] = self.diary
@@ -221,7 +225,7 @@ class Sfdc_Processor(object):
             # else:
                 # redis_json = {}
                 # resp_text, feature_found = self.get_features.feature_executor(user_query, person_name, redis_json.get("available_features", {}))
-            resp_text, feature_found = self.get_features.feature_executor(user_query, person_name, user_id, query_id)
+            resp_text, feature_found = self.get_features.feature_executor(user_query, person_name,company_name, user_id, query_id)
 
                 # redis_json["available_features"] = feature_found
             # self.redis_ref.saveStatus(data_dict["sessionId"], redis_json)

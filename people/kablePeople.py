@@ -9,7 +9,7 @@ from common.mongo_get_store import MongoGetStore
 from gearman import GearmanWorker, GearmanClient
 
 class KeyPeopleKable():
-	
+
 	def __init__(self):
 		self.source_name = "kable"
 		with open("./web/config.json") as filename:
@@ -30,7 +30,7 @@ class KeyPeopleKable():
 			if "City" in company_data and company_data["City"]:
 				address = ", ".join([company_data["AddressLine1"],company_data["City"],company_data["Country"]])
 		return address
-	
+
 	def addRootCompany(self, emp_list, summary_response):
 		company_root = deepcopy(self.common_fields)
 		if "TelephoneNumber" in summary_response:
@@ -44,7 +44,7 @@ class KeyPeopleKable():
 		del company_root["cxo"]
 		emp_list.insert(0, company_root)
 		return emp_list
-	
+
 	def replaceIdByPersonId(self, flatten_data):
 		try:
 			for emp in flatten_data:
@@ -72,7 +72,7 @@ class KeyPeopleKable():
 				"company_id": company_dict[0]["id"],
 				"source_name" : self.source_name,
 				"company_name" : company_name,
-				"source_link" : [ 
+				"source_link" : [
 					kable_source
 				],
 				"company_data" : [],
@@ -93,7 +93,7 @@ class KeyPeopleKable():
 				if time_diff <= 15:
 					crawl_flag = False
 					print " not going to crawl...\n"
-					
+
 			if crawl_flag:
 				print "getting data.."
 				try:
@@ -134,7 +134,7 @@ class KeyPeopleKable():
 								details["fullName"] = each["FullName"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter)
 								details["title"] = each["JobTitle"]
 								if each["BoardId"] == "1":
-									details["cxo"] = True 
+									details["cxo"] = True
 								company_data.append(details)
 					else:
 						print "response code from kable : ",summary_response.status_code,":",summary_response.reason
@@ -143,7 +143,7 @@ class KeyPeopleKable():
 						company_data = self.addRootCompany(company_data, summary_response)
 						output["company_data"] = company_data
 						output["crawled_timestamp"] = int(datetime.datetime.utcnow().strftime("%s"))
-				except Exception:	
+				except Exception:
 					print "ERROR in crawl\n",traceback.format_exc()
 			output["collection_name"] = self.config["people_collection"]
 			print json.dumps(output, indent=4)
@@ -159,7 +159,8 @@ class KeyPeopleKable():
 				"ppt_found" : ppt_found_flag,
 				"ppt_flag": ppt_flag,
 				"fresh_data" : crawl_flag,
-				"company_dict" : company_dict
+				"company_dict" : company_dict,
+				"query_details": gearman_data.get("query_details",{})
 			}
 		except Exception:
 			print "ERROR in extractEmployee()\n",traceback.format_exc()
@@ -182,9 +183,9 @@ class KeyPeopleKable():
 				"ppt_found" : ppt_found_flag,
 				"ppt_flag": ppt_flag,
 				"fresh_data" : crawl_flag,
-				"company_dict" : company_dict
+				"company_dict" : company_dict,
+				"query_details": gearman_data.get("query_details",{})
 			}
-		
 		data_to_send['query'] = gearman_data.get("query","")
 		if "company_coverage" in gearman_data:
 			data_to_send['company_coverage'] = gearman_data.get('company_coverage',False)
@@ -197,5 +198,3 @@ if __name__ == '__main__':
 	obj = KeyPeopleKable()
 	print "waiting for call..."
 	KeyPeopleKable().gm_worker.work()
-	
-	

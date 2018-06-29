@@ -1067,7 +1067,7 @@ class FeatureExtractor(object):
                 resp_text = new_resp + resp_text
                 if excel_path:
                     print "excel_path", excel_path
-                    resp_text = resp_text + "<br>For detailed statement click on excel below<br><div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">"+ "SDFC Results"+ '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
+                    resp_text = resp_text + "<br><br>For detailed statement click on excel below<br><div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">"+ "SDFC Results"+ '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'
 
         except Exception as error:
             print traceback.format_exc()

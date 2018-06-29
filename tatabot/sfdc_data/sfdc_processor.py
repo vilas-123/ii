@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 from gearman import GearmanClient, GearmanWorker
-import json, re
+import json
+from fuzzywuzzy.fuzz import ratio as similarity_ratio
+import re
 import Levenshtein
+import traceback
 from itertools import chain
 from nltk import ngrams
 from copy import deepcopy
@@ -73,13 +76,14 @@ class Sfdc_Processor(object):
                     response_text = "Are you still looking for answer from sfdc section?<br>" + buttons
                     instant["response_text"] = response_text
                     instant["outside_question"] = True
+                    instant["exit_sfdc_flow"] = True
                     print "EXIT SFDC FLOW"
-            self.gm_client.submit_job("tatabot_response_decider", json.dumps(instant), background = True)
+            # self.gm_client.submit_job("tatabot_response_decider", json.dumps(instant), background = True)
             print "Forwarded data to decider..!!"
             self.redis_ref.saveStatus(instant["session_id"],replica)
-
         except Exception:
             print "EXCEPTION IN MESSENGER"
+        return instant
 
     def initialize(self,instant,replica,diary):
         instant["session_id"] = instant["uId"]
@@ -105,8 +109,8 @@ class Sfdc_Processor(object):
         diary, replica = deepcopy(self.diary), {}
         self.initialize(instant,replica,diary)
         operate = self.receptionist(instant,replica,diary) #handling chatworker direct call need to responder
-        self.messenger(instant,replica,diary)
-        return ""
+        data_dict = self.messenger(instant,replica,diary)
+        return data_dict
 
     def find_ngrams(self, input_list, n):
         return zip(*[input_list[i:] for i in range(n)])
@@ -228,15 +232,18 @@ class Sfdc_Processor(object):
                 # data_dict["response_text"] = resp_text + str('<br>'+pro_resp_text).encode('utf-8', 'ignore')
                 data_dict["response_text"] = resp_text
 
-                self.gm_client.submit_job("tatabot_response_decider", json.dumps(data_dict), background = True)
+                # self.gm_client.submit_job("tatabot_response_decider", json.dumps(data_dict), background = True)
             else:
                 data_dict["response_text"] = resp_text
-                self.responseFunction(data_dict)
+                data_dict = self.responseFunction(data_dict)
 
         except Exception as e:
-            print "error in feature_exctraction"
-
-        return ""
+            print "Error in feature_exctraction:\n", traceback.format_exc(), e
+        ############## changes for foreground gearman call #############
+        return_dict = {"sfdc_response": data_dict.get("response_text") if not data_dict.get('exit_sfdc_flow',False) else ""}
+        print "call returned.."
+        print "-------"*15
+        return json.dumps(return_dict)
 
 if __name__ == '__main__':
     Sfdc_Processor().gm_worker.work()

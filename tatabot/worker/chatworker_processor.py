@@ -248,23 +248,28 @@ class TataChatProcessor(object):
 
                 if not response["response_text"] and not called_alice_flag and not product_query and sfdc_query:
                     json_data["selection_type"] = "sfdc"    #added after modifications
-                    data_for_sharepoint["product_name"] = ""
-                    data_for_sharepoint["customer_name"] = ""
-                    # data_for_sharepoint["product_proactive_questions"] = redis_data["product_proactive_questions"]
-                    # print "--------------",redis_data["product_proactive_questions"]
-                    self.gm_client.submit_job("tata_sfdc_bot_worker", json.dumps(data_for_sharepoint), background = True)
-                    print ":"*4,"Background call to sdfc..!!",":"*4
+                    print ":"*4,"Foreground call to SFDC...!!!"
+                    sfdc_result = self.gm_client.submit_job("tata_sfdc_bot_worker", json.dumps(data_for_sharepoint))
+                    if str(sfdc_result.state) == "COMPLETE":
+                        response["response_text"] = json.loads(sfdc_result.result).get("sfdc_response","")
+                        print "==== SFDC ====>", response["response_text"]
+                        sfdc_query = False  #need to remove all sfdc flags below this code
+                        json_data["selection_type"] = ""
+                        if not response["response_text"]: redis_data["SFDC_context"] = True
+                        # print "SFDC: ", response["response_text"]
+                    # print ":"*4,"Background call to sdfc..!!",":"*4
 
 
                 ##############################spell corrector############################
-                print "Spell corrector:"
-                print "\tBefore : ",user_query
-                current_query_companies = deepcopy(redis_data.get("resolved_company_names",[]))
-                current_query_companies.append(redis_data["company_name"])
-                current_query_companies.extend(resolved_comp_dict.keys())
-                current_query_companies = " ".join(filter(None, current_query_companies))
-                user_query = self.spell_correct.master(user_query, current_query_companies, redis_data["person_name"])
-                print "\tAfter : ",user_query
+                if not any([called_alice_flag,product_query,sfdc_query, response["response_text"]]):
+                    print "Spell corrector:"
+                    print "\tBefore : ",user_query
+                    current_query_companies = deepcopy(redis_data.get("resolved_company_names",[]))
+                    current_query_companies.append(redis_data["company_name"])
+                    current_query_companies.extend(resolved_comp_dict.keys())
+                    current_query_companies = " ".join(filter(None, current_query_companies))
+                    user_query = self.spell_correct.master(user_query, current_query_companies, redis_data["person_name"])
+                    print "\tAfter : ",user_query
                 #########################################################################
 
             if not called_alice_flag and redis_data["company_dict"] and not json_data.get("redirection_resp_flag",False):
@@ -532,7 +537,7 @@ class TataChatProcessor(object):
                 response_text = self.no_response
                 self.callRemainingWorkers(company_id, data_to_send, classifier_label)
             except Exception, e:
-                print traceback.format_exc()
+                print "Error in callWorker:\n", traceback.format_exc(), e
         return response_text, redis_data
 
     def callAllWorkers(self, data_to_send):
@@ -720,6 +725,7 @@ class TataChatProcessor(object):
     def callAlice(self, query, topic = "unknown"):
         result = "0"
         query = re.sub("\!", "", query)
+        query = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',query.strip().lower()))
         user_data = {'query':query, 'topic':topic}
         job_request = self.gm_client.submit_job(str(self.config["alice"]), json.dumps(user_data))
         if job_request and job_request.complete:

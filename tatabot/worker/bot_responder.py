@@ -45,13 +45,15 @@ class BotResponder(object):
 		redis_data = self.getRedisData(socket_id)
 		comp_data = redis_data["company_dict"]
 		# query_details = redis_data["query_details"]
+		print json.dumps(bot_json["query_details"],indent=4)
 		query_details = bot_json["query_details"] #getting query details in flow
 		query_details["data_json"] = bot_json["data"]
 		query_details["replica_data"] = bot_json["replica_data"]
 		query_details["company_id"] = bot_json["company_id"]
 		user_query = query_details["query"] if "query" in query_details else bot_json["query"]
 		# user_query = redis_data["query_context"]
-		print "\nQuery: ", user_query
+		print "\nChannel: ", channel
+		print "Query: ", user_query
 		print "Tab Name: ", tab_name
 		response_text = ""
 
@@ -124,6 +126,7 @@ class BotResponder(object):
 						redis_data, query_details = self.common_scripts.askNewsletterSub(redis_data, query_details, query_details["user_id"])
 					# print json.dumps(query_details, indent=4)
 					print "Submitting background job to decider.."
+
 					self.gm_client.submit_job(str(self.worker_name_config["decider"]), json.dumps(query_details), background = True)
 
 			except Exception as e:

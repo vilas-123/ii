@@ -225,7 +225,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         # query = query.replace('&', ' & ').strip()
         matched_company_dict = {}
         lemmatize_query = [ self.lemmatizer.lemmatize(i) for i in query.lower().split() ]
-        if set(lemmatize_query) <= set(self.blacklist):
+        if set(lemmatize_query) <= set(self.blacklist) or " ".join(lemmatize_query) in self.blacklist:
             query = ""
 
         print "Query for company identification: ", query

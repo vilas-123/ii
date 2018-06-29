@@ -120,6 +120,7 @@ class FinanceSender(object):
             diary["finance_data"]["country_pie_dict"] = diary["finance_data"]["country_pie_dict"].get("country_pie_dict",[])
             diary["finance_data"]["source_link"] = filter(None,list(diary["finance_data"]["source_link"]))
             
+            
             if "source_link" in diary["finance_replica"]:
                 del diary["finance_replica"]["source_link"]
                 
@@ -255,6 +256,11 @@ class FinanceSender(object):
             diary["finance_data"] = instant["platform_redis_data"]["company_data"]
             diary["finance_replica"] = instant["platform_redis_data"]["replica"]
         diary["data_exists"] = bool(diary["finance_data"].get("yearly",False) or diary["finance_data"].get("quarterly",False) or diary["finance_data"].get("country_pie_dict",False))
+        
+        if not self.config["source_link"]:
+            print "Removing source link"
+            diary["finance_data"]["source_link"] = []
+            
         self.responder(instant,diary)
         # from pprint import pprint 
         # pprint(diary["finance_data"])

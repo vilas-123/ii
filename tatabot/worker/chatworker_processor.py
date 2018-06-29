@@ -254,13 +254,16 @@ class TataChatProcessor(object):
                     sfdc_result = self.gm_client.submit_job("tata_sfdc_bot_worker", json.dumps(data_for_sharepoint))
                     if str(sfdc_result.state) == "COMPLETE":
                         response["response_text"] = json.loads(sfdc_result.result).get("sfdc_response","")
+                        print "-------"*10
                         print "==== SFDC ====>", response["response_text"]
+                        print "-------"*10
                         sfdc_query = False  #need to remove all sfdc flags below this code
                         json_data["selection_type"] = ""
                         if not response["response_text"]:
                             redis_data["SFDC_context"] = True
                         else:
                             redis_data = self.common_scripts.resetCompanyContext(redis_data)
+                            redis_data = self.common_scripts.resetPersonContext(redis_data)
                             redis_data["show_not_this_company"] = False
                         # print "SFDC: ", response["response_text"]
                     # print ":"*4,"Background call to sdfc..!!",":"*4

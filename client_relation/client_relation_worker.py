@@ -108,6 +108,7 @@ class ClientRelation(object):
             sfdc_data = []
             excel_data = []
             revenue_dist = {}
+            
 
             client_relation_dict = {}
             if len(company_dict) >= 0:
@@ -142,7 +143,7 @@ class ClientRelation(object):
             #             client_relation_dict["revenue_dist"] = revenue_dist
 
             if any(data_changed) : update_flag  = True
-            if not ppt_found_flag or any(data_changed):
+            if not ppt_found_flag :
                 data_for_ppt = {
                             "data" : client_relation_dict,
                             "company_data": company_dict,
@@ -164,7 +165,7 @@ class ClientRelation(object):
                 data_status = True
                 if data_dict["channel"] in ["SFB"]:
                     if client_relation_dict: client_relation_dict["company_id"] = company_id
-                    return json.dumps(client_relation_dict)
+                    # return json.dumps(client_relation_dict)
                 else:
                     if client_relation_dict: client_relation_dict["company_id"] = company_id
                     socketIO.emit('tata_client_relation_socket', {'client_relation_data': client_relation_dict, "sId" : socket_id})
@@ -172,22 +173,22 @@ class ClientRelation(object):
                 socketIO.emit('tata_client_relation_socket', {'client_relation_data': {}, "sId" : socket_id})
             else:
                 if client_relation_dict: client_relation_dict["company_id"] = company_id
-                return json.dumps(client_relation_dict)
+                # return json.dumps(client_relation_dict)
             
             if company_id and data_dict["channel"]=='ui' :
                 # coverage_channel = 'ui'
                 # if data_dict.get('company_coverage',False) : coverage_channel='coverage'
                 # if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,'company_name':company_name,'tab':'client_relation','data_status': data_status,'channel' : coverage_channel}), background= True)
 
-                coverage_data= {'query':data_dict.get('query',''),'company_id': company_id,'company_name':company_name,'tab':'client_relation','data_status': data_status,'channel' : 'ui'}
+                coverage_data = {'query':data_dict.get('query',''),'company_id': company_id,'company_name':company_name,'tab':'client_relation','data_status': data_status,'channel' : 'ui'}
                 if data_dict.get('company_coverage',False) :
                     coverage_data['channel'] ='coverage'
                     coverage_data['source_file_name'] = data_dict.get("source_file_name","")
                 self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
         except:
             print "Error in getClientRelationData ", traceback.format_exc()
-        if client_relation_dict: client_relation_dict["company_id"] = company_id
-        print json.dumps(client_relation_dict, indent = 3)
+        # if client_relation_dict: client_relation_dict["company_id"] = company_id
+        # print json.dumps(client_relation_dict, indent = 3)
         return json.dumps(client_relation_dict)
 
 if __name__ == '__main__':

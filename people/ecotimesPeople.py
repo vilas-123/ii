@@ -23,8 +23,8 @@ class GetEcoTimesData(object):
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["people_ecotimes"]),self.getKeyPeople)
-        
-        
+
+
     def getOverview(self, gearman_data):
         try:
             key_people_link = ""
@@ -37,7 +37,7 @@ class GetEcoTimesData(object):
                 "company_id": company_dict[0]["id"],
                 "source_name" : self.source_name,
                 "company_name" : company_name,
-                "source_link" : [ 
+                "source_link" : [
                     "https://economictimes.indiatimes.com"
                 ],
                 "company_data" : [],
@@ -59,7 +59,7 @@ class GetEcoTimesData(object):
                     print " not going to crawl...\n"
             if crawl_flag:
                 print "getting data.."
-    
+
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
         try:
@@ -73,10 +73,10 @@ class GetEcoTimesData(object):
         except Exception as e:
                 print "\n Error in getCompanyUrl : ", traceback.format_exc()
         return key_people_link , company_name
-    
-    
+
+
     def getKeyPeople(self , gjob, gdata):
-        gearman_data = json.loads(gdata.data) 
+        gearman_data = json.loads(gdata.data)
         final_list = []
         key_people_page = ""
         key_people = ""
@@ -94,7 +94,7 @@ class GetEcoTimesData(object):
         socket_id = gearman_data["socket_id"]
         channel = gearman_data.get("channel","")
         crawl_flag = True
-        
+
         if company_dict:
             stripped_comp_name = company_dict[0].get("stripped_name", "")
             company_name = company_dict[0].get("company_name", "")
@@ -138,19 +138,20 @@ class GetEcoTimesData(object):
                     "ppt_found" : ppt_found_flag,
                     "ppt_flag": ppt_flag,
                     "fresh_data" : crawl_flag,
-                    "company_dict" : company_dict
-                } 
-            
-            data_to_send['query'] = gearman_data.get("query","")                       
+                    "company_dict" : company_dict,
+                    "query_details": gearman_data.get("query_details",{})
+                }
+
+            data_to_send['query'] = gearman_data.get("query","")
             if "company_coverage" in gearman_data:
                 data_to_send['company_coverage'] = gearman_data.get('company_coverage',False)
                 data_to_send['source_file_name'] = gearman_data.get("source_file_name","")
             print "SENT DATA TO ACCUMULATOR"
             self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         except Exception as e:
-                print "\n Error in getCompanyUrl : ", traceback.format_exc()   
+                print "\n Error in getCompanyUrl : ", traceback.format_exc()
         return json.dumps({})
-    
+
     def dataFormater(self, dict_data_key_people):
         print dict_data_key_people , "dict_data_key_people"
         null = ""
@@ -163,49 +164,49 @@ class GetEcoTimesData(object):
             for key_people in dict_data_key_people["data"]:
                 counter += 1
                 data = {
-                        "city": "", 
-                        "reportsToId": None, 
-                        "title": key_people["person_position"], 
-                        "country": "", 
+                        "city": "",
+                        "reportsToId": None,
+                        "title": key_people["person_position"],
+                        "country": "",
                         "id": 0,
                         "web_id" : "",
-                        "twitterHandle": "", 
-                        "email": "", 
-                        "linkedInUrl": "", 
-                        "contact": "", 
-                        "image_url": "", 
-                        "country_code": "", 
-                        "address": "", 
-                        "department": "People", 
-                        "fullName": key_people["person_name"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter), 
+                        "twitterHandle": "",
+                        "email": "",
+                        "linkedInUrl": "",
+                        "contact": "",
+                        "image_url": "",
+                        "country_code": "",
+                        "address": "",
+                        "department": "People",
+                        "fullName": key_people["person_name"] + "@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(int(time.time())) + "_" + self.source_name + "_" + str(counter),
                         "cxo" : False,
                         "children": [],
                         "no_of_children" : 0,
                         "geography": ""
                     }
-                output.append(data)   
+                output.append(data)
             for item in output:
                     item["cxo"] = False
             if output:
                 root_dict = {
-                                    "city": "", 
-                                    "reportsToId": None, 
-                                    "title": "", 
-                                    "country": "", 
+                                    "city": "",
+                                    "reportsToId": None,
+                                    "title": "",
+                                    "country": "",
                                     # "id": 1,
-                                    "twitterHandle": "", 
-                                    "email": "", 
-                                    "linkedInUrl": "", 
-                                    "contact": "", 
-                                    "image_url": "", 
-                                    "country_code": "", 
-                                    "address": "", 
-                                    "department": "", 
-                                    "fullName": company_name, 
+                                    "twitterHandle": "",
+                                    "email": "",
+                                    "linkedInUrl": "",
+                                    "contact": "",
+                                    "image_url": "",
+                                    "country_code": "",
+                                    "address": "",
+                                    "department": "",
+                                    "fullName": company_name,
                                     "root": True,
                                     "source": "",
                                     "cxo" : False,
-                                    "children": [], 
+                                    "children": [],
                                     "geography": ""
                                 }
                 output.insert(0, root_dict)
@@ -213,14 +214,9 @@ class GetEcoTimesData(object):
         except Exception:
             print "ERROR in start() : \n",traceback.format_exc()
         return output
-    
-    
+
+
 if __name__ == '__main__':
     obj = GetEcoTimesData()
     print "waiting for call..."
     GetEcoTimesData().gm_worker.work()
-
-
-    
-    
-    

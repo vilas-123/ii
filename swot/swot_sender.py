@@ -102,6 +102,11 @@ class SWOTSender(object):
         # print json.dumps(old_swot)
         source_link_list = old_swot.get('source_link',[])
         if source_link_list : old_swot['source_link'] = [SourceLink(link) for link in source_link_list]
+        
+        
+        if not self.config["source_link"]:
+            print "Removing source link"
+            old_swot['source_link'] = []
 
         if any(data_changed): update_flag = True
 

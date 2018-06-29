@@ -13,7 +13,7 @@ from gearman import GearmanWorker, GearmanClient
 from collections import Counter
 
 class ExtractPeopleFromWeb(object):
-    
+
     def __init__(self, ):
         self.source_name = "official_website"
         self.url_validate_obj = PeopleAskReport()
@@ -55,7 +55,7 @@ class ExtractPeopleFromWeb(object):
                                 "faster", "type", "us", "lead", "international", "simplifying", "called", "citizenship", "recognize", "sales", "proven", "an", "globally", "as", "reliability", "expertise", "at", "higher-quality", "dealer", "corporation", "we\\u2019re", "virtual", "successful", "role", "holding", "digital", "you", "interpretations", "kinds", "provided", "aster", "helping", "journey", "prudent",
                                 "structure", "inspiration", "building", "independently", "assets", "together", "lives", "original"
         ]
-        
+
         with open("people/cleaned_designations.json", "r") as cd:
             self.all_desg = json.load(cd)
             self.all_desg_tokens = [inner_desg.lower().strip() for desg in self.all_desg for inner_desg in desg.split()]
@@ -83,8 +83,8 @@ class ExtractPeopleFromWeb(object):
         if condition:
             desg = True
         return desg
-        
-        
+
+
     def main(self, gjob, gdata):
         complete_data = []
         try:
@@ -107,8 +107,8 @@ class ExtractPeopleFromWeb(object):
                 company_stripped_url = company_dict[0]["stripped_url"]
                 search_term = company_dict[0]["search_term"]
                 company_url = company_dict[0]["company_url"]
-            
-                        
+
+
             output = {
                 "company_id": company_dict[0]["id"],
                 "source_name" : self.source_name,
@@ -119,11 +119,11 @@ class ExtractPeopleFromWeb(object):
                 "worker_data" : gearman_data.get("worker_data", {})
             }
 
-    
+
             db_data = []
             if "db_data" in gearman_data and self.source_name in gearman_data["db_data"]:
                 db_data = gearman_data["db_data"][self.source_name]
-                
+
             if db_data:
                 output = db_data
                 print "Got data from ", self.config["people_collection"]
@@ -135,18 +135,18 @@ class ExtractPeopleFromWeb(object):
                 if time_diff <= 15:
                     crawl_flag = False
                     print " not going to crawl...\n"
-                
+
             if crawl_flag:
                 print "getting data for ..", company_name
                 url_dict = self.url_validate_obj.validate(company_name, company_url, company_stripped_url)
-            
+
                 for url in url_dict.keys():
-                     
+
                     if url.startswith("www."):
                         url = "http://"+url.replace("www.", "")
                     elif not url.startswith("http"):
                         url = "http://"+url
-                    
+
                     extracted_dct = self.algoDecider(url, company_name)
                     final_data = self.jsonMapper(extracted_dct)
                     complete_data.extend(final_data)
@@ -155,10 +155,10 @@ class ExtractPeopleFromWeb(object):
                         output["source_link"].append(url)
                     print json.dumps(final_data, indent = 4)
                 output["company_data"] = complete_data
-                
+
                 output["crawled_timestamp"] = int(datetime.datetime.utcnow().strftime("%s"))
             output["collection_name"] = self.config["people_collection"]
-            
+
             data_to_send = {
                 "socket_id": socket_id,
                 "timestamp": gearman_data["timestamp"],
@@ -168,7 +168,8 @@ class ExtractPeopleFromWeb(object):
                 "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
-                "company_dict" : company_dict
+                "company_dict" : company_dict,
+                "query_details": gearman_data.get("query_details",{})
             }
         except Exception as e:
             print "Error in main", e
@@ -191,20 +192,21 @@ class ExtractPeopleFromWeb(object):
                 "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
-                "company_dict" : company_dict
+                "company_dict" : company_dict,
+                "query_details": gearman_data.get("query_details",{})
             }
-            
-        data_to_send['query'] = gearman_data.get("query","")                       
+
+        data_to_send['query'] = gearman_data.get("query","")
         if "company_coverage" in gearman_data:
             data_to_send['company_coverage'] = gearman_data.get('company_coverage',False)
             data_to_send['source_file_name'] = gearman_data.get("source_file_name","")
         # print "final data to send: ", output
         # raw_input("-=-=-=-=-=-")
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
-        
+
         return json.dumps({})
-        
-    
+
+
     def fetchNameDesg(self, each_dct, person_name, person_desg, description, key_text="text1"):
         try:
             text = each_dct["text_data"].get(key_text, "")
@@ -223,23 +225,23 @@ class ExtractPeopleFromWeb(object):
                     if ind == 1:
                         if pos_tag0 and pos_tag0[0][1].startswith("NNP"):
                             person_desg = chunk
-                        
+
                     if ind>1:
                         description+= " "+chunk
-                                
+
         except Exception as e:
             print "Exception in fetchNameDesg", e, traceback.format_exc()
-        
+
         if person_name:
             if self.validateDesg(person_name):
                 person_name = ""
-                
+
         return person_name, person_desg, description
-    
+
     def descriptionAndDesg(self, each_dct, person_desg, description):
         text = each_dct["text_data"].get("text2", "")
         pos_tag_data = nltk.pos_tag(text.split())
-        
+
         for ind, chunk_elem in enumerate(pos_tag_data):
             person_desg += " "+ chunk_elem[0]
             if chunk_elem[1] in ["DT", "VB", "VBZ", "VBD", "VBP", "VBG", "WDT", "WP", "WP$", "WRB"]:
@@ -247,8 +249,8 @@ class ExtractPeopleFromWeb(object):
         if len (pos_tag_data[ind:])>1:
             description = text
         return person_desg, description
-    
-    
+
+
     def fetchDescription(self, each_dct, description, index, key_to_fetch):
         try:
             for iteration_num in range(len(each_dct[key_to_fetch].keys()))[index:]:
@@ -257,20 +259,20 @@ class ExtractPeopleFromWeb(object):
                     description+= " "+each_dct[key_to_fetch][key]
         except Exception as e:
             print "Exception in fetchDescription", e
-                
+
         return description
-            
+
     def oneElementTag(self, each_dct, person_name, person_desg, description, text_key):
         person_name, person_desg, description = self.fetchNameDesg(each_dct, person_name, person_desg, description, text_key)
         return person_name, person_desg, description
-    
+
     def mapImage(self, each_dct, person_name):
-        # 
+        #
         img_src = ""
         try:
             img_lst = [{v: v.split("/")} for dct in each_dct["image_link"] for k,v in dct.items() if re.search(r"img", k)]
             person_name_token_pattern = re.compile(r'\b(?:%s)\b' % '|'.join(nltk.word_tokenize(person_name)[:1]), re.I)
-            
+
             for each_img in img_lst:
                 for img_k, img_v in each_img.items():
                     string_to_search = " ".join(img_v)
@@ -280,14 +282,14 @@ class ExtractPeopleFromWeb(object):
                 if img_src: break
         except Exception as e:
             print "Exception in mapImage", e
-        
+
         return img_src
-            
+
     def jsonMapper(self, extracted_data):
         final_data = []
         counter = 0
         all_person_name = []
-        
+
         for each_dct in extracted_data:
             person_name = ""
             person_desg = ""
@@ -304,7 +306,7 @@ class ExtractPeopleFromWeb(object):
 
                     if not person_desg:
                         person_desg, description = self.descriptionAndDesg(each_dct, person_desg, description)
-                        
+
                 elif len(each_dct["text_data"].keys()) >2:
                     text_keys = each_dct["text_data"].keys()
                     text_keys.sort()
@@ -319,7 +321,7 @@ class ExtractPeopleFromWeb(object):
 
             except Exception as e:
                 print "Exception in json mapper", e
-                
+
             counter+=1
             person_name = person_name.strip()
             # print "Before", person_name
@@ -351,14 +353,14 @@ class ExtractPeopleFromWeb(object):
                         "country" : "",
                         "children" : [],
                         "cxo" : True
-                        }    
+                        }
 
                 final_data.append(people_dct_format)
         print json.dumps(final_data, indent=4 )
         return final_data
-    
+
     def algoDecider(self, url, comp):
-        
+
         class_name = ""
         tag_name = ""
         class_name_list = []
@@ -372,43 +374,43 @@ class ExtractPeopleFromWeb(object):
                 res = requests.get(url, proxies=self.proxy_dict, timeout = 15)
             except Exception as e:
                 print "Request Error", e
-            if res:   
+            if res:
                 soup = BeautifulSoup(res.content, "lxml")
                 comments = soup.findAll(text=lambda text:isinstance(text, Comment))
                 [comment.extract() for comment in comments]
                 [s.extract() for s in soup(["script", "style", "footer", "DOCTYPE", "head", "!--...--", "em", "map", "area", "canvas", "figcaption", "audio", "source", "track", "video", "meta" , "base" , "basefont" , "noscript" , "applet" , "embed" ,"object" ,"param" ,"menu", "menuitem" , "nav"])]
                 elements = soup(text=self.important_title_pattern)
-                
+
                 print "All found elements: ", elements
                 if not elements:
                     print "Searching through other pattern"
                     elements = soup(text=self.other_title_pattern)
-        
+
                 for elem in elements:
                     class_name_list = [(p.get("class", []), p.name) for p in elem.find_parents()]
                     if class_name_list: break
                 print "Found class name and tag name: ", class_name_list
-                
+
                 if len(class_name_list) >= 2:
                     repeatable_class = class_name_list[2][0]
                     repeatable_tag = class_name_list[2][1]
                     if not repeatable_class:
                         repeatable_class = class_name_list[1][0]
                         repeatable_tag = class_name_list[1][1]
-                        
+
                     final_data = self.getDataFromRepeatableClass(repeatable_tag, repeatable_class, url, soup, comp)
                 elif len(class_name_list) > 1:
                     repeatable_class = class_name_list[1][0]
                     repeatable_tag = class_name_list[1][1]
                     final_data = self.getDataFromRepeatableClass(repeatable_tag, repeatable_class, url, soup, comp)
-        
+
                 # print "TAG_NAME: ", tag_name
                 # print "CLASS_NAME: ", class_name
                 # print "REPEATABLE_CLASS", repeatable_class
                 # print "REPEATABLE_TAG", repeatable_tag
         except Exception as er2:
             print "Error in algo decider: ", er2
-        
+
         return final_data
 
     def findAnchor(self, soup, each, temp_dct):
@@ -420,7 +422,7 @@ class ExtractPeopleFromWeb(object):
                     j+=1
         except Exception as anchor_err:
             print "Exception in href extraction from outer tag element: ", anchor_err
-            
+
         try:
             if each.find("a") and each("a"):
                 for inda, ancrdiv in enumerate(each("a")):
@@ -430,20 +432,20 @@ class ExtractPeopleFromWeb(object):
                     temp_dct["anchor_tag"].append(tmp_ancr_dct)
                     print_flag = True
                 j = inda
-        
+
             parent_list = [(each_parent.name, each_parent) for each_parent in each.find_parents()]
-    
+
             for parent_tuple in parent_list:
                 if parent_tuple[0] in ["a"] and parent_tuple[1]:
                     tmp_ancr_dct = {}
                     tmp_ancr_dct["anchor_tag"+str(j)] = parent_tuple[1].get("href", "")
                     temp_dct["anchor_tag"].append(tmp_ancr_dct)
-        
+
         except Exception as anchor_err2:
             print "Exception in href extraction from inner tag element: ", anchor_err2
-            
+
         return temp_dct
-    
+
     def findBio(self, soup, each, temp_dct):
         try:
             if each:
@@ -451,7 +453,7 @@ class ExtractPeopleFromWeb(object):
                     for bind, prev_sibling in enumerate(each.find_previous_siblings()):
                         if prev_sibling:
                             temp_dct["bio_text"]["text"+str(bind)] = prev_sibling.text
-                    
+
                 if not (len(each.find_next_siblings()) >1) and each.find_next_siblings() and each.find_next_siblings()[0].attrs.get("class", []) != each.attrs.get("class", []):
                      for nind, next_sibling in enumerate(each.find_next_siblings()):
                         if next_sibling:
@@ -459,7 +461,7 @@ class ExtractPeopleFromWeb(object):
         except Exception as bio_err:
             print "Exception in bio extraction", bio_err
         return temp_dct
-    
+
     def findImage(self, soup, each, temp_dct):
         try:
             if each.find("img") and each("img"):
@@ -472,7 +474,7 @@ class ExtractPeopleFromWeb(object):
         except Exception as img_err:
             print "Exception in image link extraction", img_err
         return temp_dct
-                        
+
     def findText(self, soup, each, temp_dct, repeatable_tag):
         try:
             #
@@ -499,7 +501,7 @@ class ExtractPeopleFromWeb(object):
 
             if "text" in dir(each):
                 print_flag = True
-                
+
                 if tr_flag and table_div:
                     for tr_data in table_div.find_all(tag):
                         i = 0
@@ -520,7 +522,7 @@ class ExtractPeopleFromWeb(object):
                                 temp_dct["text_data"]["text"+str(i)] = re.sub( " +", " ", each_elem.get_text(strip=True, separator="\n"))
         except Exception as text_err:
             print "Exception in text extraction", text_err
-            
+
         return temp_dct, break_outer_loop, temp_list
 
     def initializeTempDct(self):
@@ -530,9 +532,9 @@ class ExtractPeopleFromWeb(object):
         temp_dct["anchor_tag"] = []
         temp_dct["text_data"] = {}
         temp_dct["bio_text"] = {}
-        
+
         return temp_dct
-    
+
     def dictCreater(self, soup, each, repeatable_tag, final_data):
         #
         temp_dct = self.initializeTempDct()
@@ -559,13 +561,13 @@ class ExtractPeopleFromWeb(object):
             for k,v in tag_dict.iteritems():
                 if v>3: top_tags.update({k:v})
             print "top tags", top_tags
-            
+
             highest_frequency_tag_list = sorted(top_tags.iteritems(), key=lambda x:-x[1])[:1]
             if highest_frequency_tag_list:
                 for k in each.children:
                     if k.name == highest_frequency_tag_list[0][0]:
                         highest_frequency_tag = highest_frequency_tag_list[0][0]
-           # 
+           #
         except Exception as e:
             print "Exception in getHighestFreqTag", e
         return highest_frequency_tag
@@ -580,7 +582,7 @@ class ExtractPeopleFromWeb(object):
                 for ind, each in enumerate(soup.find_all(repeatable_tag, {"class": " ".join(repeatable_class)})):
                     try:
                         highest_frequency_tag = self.getHighestFreqTag(each)
-                        
+
                         if highest_frequency_tag and highest_frequency_tag not in ["table", "li", "tr", "td", "ul"]:
                             for elem in each.findAll(highest_frequency_tag):
                                 final_data, break_outer_loop = self.dictCreater(soup, elem, repeatable_tag, final_data)
@@ -589,7 +591,7 @@ class ExtractPeopleFromWeb(object):
                             if break_outer_loop: break
                         else:
                             final_data, break_outer_loop = self.dictCreater(soup, each, repeatable_tag, final_data)
-                        
+
                         if break_outer_loop: break
                     except Exception as e:
                         print "Type Error", e, type(each)
@@ -599,9 +601,9 @@ class ExtractPeopleFromWeb(object):
 
         except Exception as er:
             print "Exception in getDataFromRepeatableClass: ", er
-        
+
         return final_data
-    
+
 
     def getDesgNames(self):
         all_positions = []
@@ -617,13 +619,13 @@ class ExtractPeopleFromWeb(object):
                         #     for exp_dct in dct["info"]["experience"]:
                         #         if "position" in exp_dct and exp_dct["position"]:
                         #             all_positions.append(exp_dct["position"].strip())
-                    
-            # 
+
+            #
             all_positions = list(set(all_positions))
             with open("all_people_designations.json", "w") as df: json.dump(all_positions, df, indent = 4)
         except Exception as e1:
             print "Exception in getDesgNames", e1
-    
+
     def cleanDesignations(self):
         final_list = []
         try:
@@ -645,10 +647,10 @@ class ExtractPeopleFromWeb(object):
             with open("cleaned_designations.json", "w") as cf: json.dump(final_list, cf, indent = 4)
         except Exception as e1:
             print "Exception in cleanDesignations", e1
-                        
+
 
 if __name__ == '__main__':
-    
+
     obj = ExtractPeopleFromWeb()
     # while True:
     #     obj.validateDesg(raw_input("T: "))
@@ -657,10 +659,10 @@ if __name__ == '__main__':
     obj.gm_worker.work()
     # while True:
         # obj.main(raw_input("Company Name: "))
-    
+
     # obj.getDesgNames()
     # obj.cleanDesignations()
-    
+
     dct = {
         # "tata ltd":"https://www.tatacommunications.com/about/leadership/",
         # "oracle":"https://www.oracle.com/corporate/executives/board-of-directors.html",
@@ -717,7 +719,7 @@ if __name__ == '__main__':
         # "honeywell": 'https://www.honeywell.com/who-we-are/leadership',
         # "larsentoubro":'http://www.larsentoubro.com/corporate/about-lt-group/leadership/',
         # "hindalco":'http://www.hindalco.com/about-us/management-team/company-leadership-teams',
-        # "havells":'http://www.havells.com/en/aboutus/directors.html',     
+        # "havells":'http://www.havells.com/en/aboutus/directors.html',
         # "zeeentertainment":'https://www.zeeentertainment.com/about-us/about-us-leadership/',
         # "tvsmotor":'https://www.tvsmotor.com/directors',
         # "hcl":'http://www.hcl.com/leadership',
@@ -779,19 +781,13 @@ if __name__ == '__main__':
     #     datas = obj.jsonMapper(extracted_dct)
     #     with open("mapped_data/"+comp+".json", "w") as f:
     #         json.dump(datas, f, indent =4)
-        
+
 
 # https://www.oracle.com/corporate/executives/board-of-directors.html
 # https://www.hdfc.com/board-of-directors
 # http://hdfcergo.com/about-us/board-of-directors.html
 # http://oracle.com/corporate/executives/board-of-directors.html
-#         
+#
 # http://media.netflix.com/en/management-team
 # http://ir.netflix.com/committees.cfm?bio=3562
 # http://ir.netflix.com/management.cfm
-
-        
-        
-        
-        
-        

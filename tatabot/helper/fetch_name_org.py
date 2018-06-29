@@ -109,6 +109,7 @@ class Organisation(object):
         return name_list, org_mapping
 
     def getCompNameToRemove(self, query, name_found, company_name):
+        query = query.strip().lower()
         temp_remove_list = []
         if len(company_name) > 1:
             for val in company_name:

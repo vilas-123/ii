@@ -287,11 +287,11 @@ var Common = function () {};
     * params type, limit, offset
     * return boolean false if empty otherwise false
     */
-    Common.prototype.getTopUsers = function(type,getStore,limit,offset ,cb){
+    Common.prototype.getTopUsers = function(type,channel, getStore,limit,offset ,cb){
 
 
         var final_list = [];
-        var param = {"type":type,"limit":limit,"offset":offset,"flag":0}
+        var param = {"type":type,"limit":limit,"offset":offset,"flag":0, "channel":channel}
         getStore.userDb.getTopUsersOnQuery(param,function(err, data){
             if (err) {
                 console.log("error",err);
@@ -320,42 +320,42 @@ var Common = function () {};
     * params type, limit, offset
     * return boolean false if empty otherwise false
     */
-    Common.prototype.getTopUsersSession = function(type,getStore,limit,offset ,cb){
-
-
-        var final_list = [];
-        var param = {"type":type,"limit":limit,"offset":offset,"flag":0}
-        getStore.userDb.getTopUsersOnSession(param,function(err, data){
-            if (err) {
-                console.log("error",err);
-                cb(err,null);
-            } else {
-                if (!isEmpty(data)) {
-                  for (var j = 0; j < data.length; j++) {
-                        var final_data = {};
-                        final_data['id'] = data[j].id;
-                        final_data['name'] = data[j].name;
-                        final_data['cnt'] = data[j].qcount;
-                        final_data['type'] = data[j].type;
-                        final_list.push(final_data);
-                    }
-                }
-                cb(null,final_list);
-            }
-        });
-
-    };
+    // Common.prototype.getTopUsersSession = function(type,getStore,limit,offset ,cb){
+    //
+    //
+    //     var final_list = [];
+    //     var param = {"type":type,"limit":limit,"offset":offset,"flag":0}
+    //     getStore.userDb.getTopUsersOnSession(param,function(err, data){
+    //         if (err) {
+    //             console.log("error",err);
+    //             cb(err,null);
+    //         } else {
+    //             if (!isEmpty(data)) {
+    //               for (var j = 0; j < data.length; j++) {
+    //                     var final_data = {};
+    //                     final_data['id'] = data[j].id;
+    //                     final_data['name'] = data[j].name;
+    //                     final_data['cnt'] = data[j].qcount;
+    //                     final_data['type'] = data[j].type;
+    //                     final_list.push(final_data);
+    //                 }
+    //             }
+    //             cb(null,final_list);
+    //         }
+    //     });
+    //
+    // };
 
     /*
     * this function used for get top account searches
     * params type, limit, offset
     * return object
     */
-    Common.prototype.getTopAccountSearch = function(type,getStore,limit,offset, fromDate, toDate, search_type, cb){
+    Common.prototype.getTopAccountSearch = function(type,channel,getStore,limit,offset, fromDate, toDate, search_type, cb){
 
 
         var final_list = [];
-        var param = {"type":type,"limit":limit,"offset":offset,"flag":0, fromDate:fromDate, toDate:toDate}
+        var param = {"type":type,"limit":limit,"offset":offset,"flag":0, fromDate:fromDate, toDate:toDate, "channel":channel}
         getStore.userDb.getTopAccountSearch(param,function(err, data){
             if (err) {
                 console.log("error",err);
@@ -1039,39 +1039,39 @@ var Common = function () {};
               console.log("========in common");
               var c_id = "";
                var image_url = "";
-		asyncLoop(params.events, function (events, next)
-		{
-		   if(events.company_id){
-                   c_id = events.company_id;
-                 }
-                 var image_url = '';
-                 if(events.image_url){
-                   image_url = events.image_url;
-                 }
-
-                  var param = {user_list: [params.user_id], id:params.id, comment:events.response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url, type:params.type};
-                  if (events.company_name) {
-                      param['heading'] = events.company_name;
-                  }
-                  getStore.logDb.setNotificationLog(param,true, function(err){
-                      if (err) {
-                          console.log("error in save notification",err);
-                            next(err);
-			    return;
-                      } else {
-                             // cb(null, []);
-                      }
-		      next();
-                  });
-
-		},function (err)
-		{
-		   if(err) {
-			cb(err, null);
-		   } else {
-		      cb(null,[]);
-		   }
-		});
+                asyncLoop(params.events, function (events, next)
+                {
+                   if(events.company_id){
+                               c_id = events.company_id;
+                             }
+                             var image_url = '';
+                             if(events.image_url){
+                               image_url = events.image_url;
+                             }
+            
+                              var param = {user_list: [params.user_id], id:params.id, comment:events.response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url, type:params.type};
+                              if (events.company_name) {
+                                  param['heading'] = events.company_name;
+                              }
+                              getStore.logDb.setNotificationLog(param,true, function(err){
+                                  if (err) {
+                                      console.log("error in save notification",err);
+                                        next(err);
+                      return;
+                                  } else {
+                                         // cb(null, []);
+                                  }
+                      next();
+                              });
+            
+                },function (err)
+                {
+                   if(err) {
+                  cb(err, null);
+                   } else {
+                      cb(null,[]);
+                   }
+                });
 
 
 
@@ -1590,15 +1590,60 @@ var Common = function () {};
                              ndata[i].updatedOn = moment.unix(ndata[i].updatedOn).tz(param.timezone).format('DD-MM-YYYY hh:mm A');
                              ndata[i]['udata'] = user_data[ndata[i].id];
                           }
+                          getnewsleterwithcompany(ndata,getStore,cb)
                 		   }
 
-                         cb(null, ndata);
+                         //cb(null, ndata);
                 		});
 
                 }
 
 
                   });
+
+
+            }
+            
+            
+             /*
+           * function for get company list for newsletter from solr
+           * params query
+           * return company data
+           */
+          getnewsleterwithcompany =  function (ndata, getStore, cb){
+           
+                    var user_data = {};
+                    asyncLoop(ndata, function (news_data, next)
+                		{
+                        getStore.newsletterDb.getCompanyForNotification({id:news_data.id}, function(err, udata){
+                          if (err) {
+                              console.log("error in save notification",err);
+                              next(err);
+                			        return;
+                          } else {
+                            user_data[news_data.id] = udata;
+                          }
+                		      next();
+                        });
+
+                		},function (err)
+                		{
+                		   if(err) {
+                			      cb(err, null);
+                		   } else {
+
+                         for (var i = 0; i < ndata.length; i++) {
+                             ndata[i]['cdata'] = user_data[ndata[i].id];
+                          }
+                		   }
+
+                         cb(null, ndata);
+                		});
+
+                
+
+
+                 
 
 
             }

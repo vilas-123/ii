@@ -61,7 +61,12 @@ class GetFeature(object):
         return filedata
 
     def generate_html(self,input_dict, heading):
-        string = "<b>" + input_dict["Title"] + "</b><br>" + input_dict["Description"]
+        string = ""
+        if input_dict.get("Title"):
+            string += "<b>" + input_dict["Title"] + "</b>"
+        if input_dict.get("Description"):
+            string += "<br>" + input_dict["Description"]
+        string = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',string.strip())
         return string
 
     def geographyFeature(self, geography_json, query, comp_data,addition_needs,proactive_flag=False):
@@ -848,7 +853,7 @@ class GetFeature(object):
     def personQueries(self, result_json, redis_data, user_query, session_id,addition_needs, proactive_flag = False):
         result_json["key_people_html_response"] = ""
         channel = addition_needs["channel"]
-        key_people_queries = self.keyppl_req_data['key_people_queries']
+        # key_people_queries = self.keyppl_req_data['key_people_queries']
         dept_mapping = self.keyppl_req_data['dept_mapping']
         region_mapping = self.keyppl_req_data['region_mapping']
         contact_list_wise = self.keyppl_req_data['contact_query_keywords']
@@ -865,7 +870,7 @@ class GetFeature(object):
                 "inner_keys": []
             }
         }
-        key_people_query = False
+        # key_people_query = False
         contact_list_flag = False
         region_wise_flag = False
         profile_finder_call = False
@@ -886,10 +891,10 @@ class GetFeature(object):
             query_region = list(set(itertools.chain.from_iterable([reg_var_list for region,reg_var_list in region_mapping.items() if region in query_region])))
 
             query_designation = map(lambda x:x.strip().lower(),re.findall(r'\b('+'|'.join(map(lambda x:re.escape(x),all_designations))+r')\b',user_query,flags=re.I))
-            if filter(lambda x:x in user_query.lower(), key_people_queries):
-                key_people_query = True
-                checked_keywords.append("key executive")
-                if query_dept:checked_keywords.extend(map(lambda x:"keyppl_"+x,query_dept))
+            # if filter(lambda x:x in user_query.lower(), key_people_queries):
+            #     key_people_query = True
+            #     checked_keywords.append("key executive")
+            #     if query_dept:checked_keywords.extend(map(lambda x:"keyppl_"+x,query_dept))
             if filter(lambda x:x in user_query.lower(), region_list_wise) or query_region:
                 region_wise_flag = True
                 checked_keywords.extend(map(lambda x:"keyppl_"+x,query_region)) if query_region else checked_keywords.append("keyppl_region_wise")
@@ -897,8 +902,26 @@ class GetFeature(object):
                 contact_list_flag = True
                 checked_keywords.append("keyppl_contact")
 
-            if dept_wise_people_exists and key_people_query:
-                # checked_keywords.append("key executive")
+            if self.checkWho(user_query) or query_designation:
+                checked_keywords.append("who_type_query")
+                checked_keywords.extend(query_designation)
+                to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
+                modified_query = re.sub('[^A-Za-z0-9 ]', "",user_query)
+                desgn_query = " ".join([ i for i in modified_query.lower().split() if i not in to_remove_company.lower().split() ])
+                if redis_data['person_name']:
+                    desgn_query = re.sub(r'\b(' + redis_data['person_name'].split()[0] + r')\b', redis_data['person_name'], desgn_query)
+                result_value = self.peopleFeature(new_people_json, desgn_query, comp_data, person_name)
+                if result_value:
+                    response_text = result_value["fullName"] + " is the " + result_value["title"] + ' of ' + comp_data['company_name'] + "&nbsp;&nbsp;&nbsp;" + result_value["button_html"]
+                    if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [each['fullName'].strip().lower() for each in new_people_json]:
+                        redis_data['person_name'] = result_value['fullName'].strip().lower()
+                elif person_name and company_name and session_id:
+                    attributes["json_type"] = "person_profile"
+                    profile_finder_call = True
+                    response_text, redis_data["wait_flag"] = self.callProfileFinderActive(redis_data, user_query, session_id,channel)
+            elif dept_wise_people_exists:
+                checked_keywords.append("key executive")
+                if query_dept:checked_keywords.extend(map(lambda x:"keyppl_"+x,query_dept))
                 modified_key_people_json = deepcopy(dept_wise_people_json)
 
                 if region_wise_flag:
@@ -966,23 +989,7 @@ class GetFeature(object):
                         resp += (" But these" if empty_dept_reg_fields else "These") + " are all " + (" region wise " if region_wise_flag else "") + "key people" + (" with contact details." if contact_list_flag else ".  ")
                     response_text = resp
                     result_json["key_people_html_response"] = html_resp_right
-            elif self.checkWho(user_query) or query_designation:
-                checked_keywords.append("who_type_query")
-                checked_keywords.extend(query_designation)
-                to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
-                modified_query = re.sub('[^A-Za-z0-9 ]', "",user_query)
-                desgn_query = " ".join([ i for i in modified_query.lower().split() if i not in to_remove_company.lower().split() ])
-                if redis_data['person_name']:
-                    desgn_query = re.sub(r'\b(' + redis_data['person_name'].split()[0] + r')\b', redis_data['person_name'], desgn_query)
-                result_value = self.peopleFeature(new_people_json, desgn_query, comp_data, person_name)
-                if result_value:
-                    response_text = result_value["fullName"] + " is the " + result_value["title"] + ' of ' + comp_data['company_name'] + "&nbsp;&nbsp;&nbsp;" + result_value["button_html"]
-                    if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [each['fullName'].strip().lower() for each in new_people_json]:
-                        redis_data['person_name'] = result_value['fullName'].strip().lower()
-                elif person_name and company_name and session_id:
-                    attributes["json_type"] = "person_profile"
-                    profile_finder_call = True
-                    response_text, redis_data["wait_flag"] = self.callProfileFinderActive(redis_data, user_query, session_id,channel)
+
 
             if not response_text and not proactive_flag and self.testing_no_data_flag:
                 if "key executive" in checked_keywords:

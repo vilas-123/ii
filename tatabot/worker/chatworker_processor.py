@@ -257,14 +257,15 @@ class TataChatProcessor(object):
 
 
                 ##############################spell corrector############################
-                print "Spell corrector:"
-                print "\tBefore : ",user_query
-                current_query_companies = deepcopy(redis_data.get("resolved_company_names",[]))
-                current_query_companies.append(redis_data["company_name"])
-                current_query_companies.extend(resolved_comp_dict.keys())
-                current_query_companies = " ".join(filter(None, current_query_companies))
-                user_query = self.spell_correct.master(user_query, current_query_companies, redis_data["person_name"])
-                print "\tAfter : ",user_query
+                if not any([called_alice_flag,product_query,sfdc_query, response["response_text"]]):
+                    print "Spell corrector:"
+                    print "\tBefore : ",user_query
+                    current_query_companies = deepcopy(redis_data.get("resolved_company_names",[]))
+                    current_query_companies.append(redis_data["company_name"])
+                    current_query_companies.extend(resolved_comp_dict.keys())
+                    current_query_companies = " ".join(filter(None, current_query_companies))
+                    user_query = self.spell_correct.master(user_query, current_query_companies, redis_data["person_name"])
+                    print "\tAfter : ",user_query
                 #########################################################################
 
             if not called_alice_flag and redis_data["company_dict"] and not json_data.get("redirection_resp_flag",False):
@@ -720,6 +721,7 @@ class TataChatProcessor(object):
     def callAlice(self, query, topic = "unknown"):
         result = "0"
         query = re.sub("\!", "", query)
+        query = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',query.strip().lower()))
         user_data = {'query':query, 'topic':topic}
         job_request = self.gm_client.submit_job(str(self.config["alice"]), json.dumps(user_data))
         if job_request and job_request.complete:

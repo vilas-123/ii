@@ -649,6 +649,9 @@ class PeopleSender(object):
 			source_link_list = data_to_node['people_data'].get('source_link',[])
 			# print [[SourceLink(link) for link in link_lists] for link_lists in source_link_list]
 			if source_link_list : data_to_node['people_data']['source_link'] = [[SourceLink(link) for link in link_lists] for link_lists in source_link_list]
+			if not self.config["source_link"]:
+				print "Removing source link"
+				data_to_node['people_data']['source_link'] = []
 
 		if channel.strip().lower() == "ui":
 			if (call_from == "receiver") or (call_from == "accumulator" and is_diff) or new_company_flag:

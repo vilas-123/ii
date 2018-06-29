@@ -78,7 +78,7 @@ class FeatureExtractor(object):
             "purchase", "profit"], "Product_Type":["product"],
             "AccountOwnerRegion__c": ["region", "area"], 'Win_Ratio':
             ['winning ratio', 'ratio', 'average ratio', 'win ratio',
-            "win rate", 'winning rate', 'avg ratio'], 'Name': ['opportunity']}
+            "win rate", 'winning rate', 'avg ratio']}
 
         stemmed_query = " ".join([self.stemmer.stem(token) for token in query.split()])
         limit = len(stemmed_query.split())
@@ -221,7 +221,7 @@ class FeatureExtractor(object):
         'MobileVOIP'], 'Managed Hosting': ['Managed Hosting'], 'Managed LAN and WLAN':
         ['Managed LAN and WLAN', 'Managed LAN', 'Managed LAN WLAN', 'Managed WLAN'],
         'Managed Messaging': ['Managed Messaging'], 'Managed SMS Firewall': ['Managed SMS Firewall',
-        'Firewall', 'SMS Firewall'], 'Managed Security Services': ['Managed Security Services', 'MSS'],
+        'Managed Firewall', 'SMS Firewall', 'Firewall'], 'Managed Security Services': ['Managed Security Services', 'MSS'],
         'Managed Storage': ['Managed Storage'], 'Managed Termination': ['Managed Termination'],
         'Media Management':['Media Management'], 'Media Solutions': ['Media Solutions'],
         'Mobile Messaging Exchange': ['Mobile Messaging Exchange', 'Mobile Messaging',
@@ -258,8 +258,9 @@ class FeatureExtractor(object):
             for key, val in product_type.items():
                 for each in val:
                     if " "+each.lower()+" " in " "+query+" ":
-                        feature_found["product_type"].append(key)
-                        replace_words.append(each.lower())
+                        if key not in feature_found["product_type"]:
+                            feature_found["product_type"].append(key)
+                            replace_words.append(each.lower())
                 # else:
                 #     matched_words = list(set(each.lower().split()) & set(query.split()))
                 #     if matched_words:
@@ -489,10 +490,10 @@ class FeatureExtractor(object):
                 if match_dict.get('Total_MRC__c', []):
                     del m_dict['Total_MRC__c']
                     self.projection['Total_MRC__c'] = 1
-                if match_dict.get('AccountId', ''):
-                    del m_dict['AccountId']
-                if match_dict.get('Account_RTM__c', ''):
-                    del m_dict['Account_RTM__c']
+                # if match_dict.get('AccountId', ''):
+                #     del m_dict['AccountId']
+                # if match_dict.get('Account_RTM__c', ''):
+                #     del m_dict['Account_RTM__c']
                 if m_dict:
                     query_cond.append({"$match": m_dict})
 
@@ -757,7 +758,7 @@ class FeatureExtractor(object):
         return excel_path
 
     def initial_respose(self, match_dict, company_name):
-        new_resp = "I found the following...<br>"
+        new_resp = "This is what I extracted from your query:<br>"
         data_to_excel = {}
         comparator_dict = {'$gte': 'greater than equal to',
         '$lte': 'less than equal to', '$eq': 'equal to', '$gt': 'greater than',
@@ -873,7 +874,8 @@ class FeatureExtractor(object):
                 name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')) \
                 if '_id' in each else str(ind+1)+". "+ each[key].encode('utf-8') for ind, each in enumerate(result)])
                 resp_text += "<br><b>"+map_dict[key]+"</b><br>"+name_list+"<br>"
-
+            else:
+                resp_text += "<br>Sorry. I did not find data matching these requirements. "
         except Exception as e:
             print traceback.format_exc()
         return resp_text, excel_path
@@ -964,6 +966,8 @@ class FeatureExtractor(object):
                         +": "+str(each['RTM Status'])\
                         for ind, each in enumerate(result)])
                         resp_text += "<br><b>Accounts with RTM Status: </b><br>"+name_list+"<br>"
+                    else:
+                        resp_text += "<br>Sorry. I did not find data matching these requirements."
 
                 elif asked_info.get('Total_MRC__c', "") and \
                 (match_dict.get('Account_Owner__c','') or match_dict.get('Product_Type', []) \
@@ -1029,8 +1033,8 @@ class FeatureExtractor(object):
                                 +str(round(float(each['Total_MRC__c']/1000),5)) for ind, each in enumerate(result)])
                                 resp_text += "<br><b>Region with MRC Value (USD K): </b> "+name_list+"<br>"
                             # resp_text += "It is  : <b>"+str(result[0]['_id'].encode('utf-8'))+"</b> with revenue <b>Thousand USD "+str(round(float(result[0]['SummedQuantity']))/1000)+"</b>"
-                        # else:
-                            # resp_text += "No record found"
+                        else:
+                            resp_text += "<br>Sorry. I did not find data matching these requirements."
 
                     elif match_dict.get('StageName', []):
 
@@ -1042,8 +1046,8 @@ class FeatureExtractor(object):
                             +str(round(float(each['Total_MRC__c']/1000),5)) for ind, each in enumerate(result)])
                             resp_text += "<br><b>Stage Name with MRC Value (USD K): </b> "+name_list+"<br>"
                             # resp_text += "It is  : <b>"+str(result[0]['_id'].encode('utf-8'))+"</b> with revenue <b>Thousand USD "+str(round(float(result[0]['SummedQuantity']))/1000)+"</b>"
-                        # else:
-                            # resp_text += "No record found"
+                        else:
+                            resp_text += "<br>Sorry. I did not find data matching these requirements."
 
                     elif match_dict.get('Product_Line_of_Business', ""):
 
@@ -1053,8 +1057,8 @@ class FeatureExtractor(object):
 
                             resp_text += "<br><b>Line of Business with MRC Value (USD K): </b> "+name_list+"<br>"
                             # resp_text += "It is  : <b>"+str(result[0]['_id'].encode('utf-8'))+"</b> with revenue <b>Thousand USD "+str(round(float(result[0]['SummedQuantity']))/1000)+"</b>"
-                        # else:
-                        #     resp_text += "No record found"
+                        else:
+                            resp_text += "<br>Sorry. I did not find data matching these requirements."
 
                 elif asked_info.get('Total_MRC__c','') and match_dict.get('LastModifiedDate',{}):
                     if result:
@@ -1062,6 +1066,9 @@ class FeatureExtractor(object):
                         if '_id' in each else str(round(float(each['Total_MRC__c']/1000), 2))\
                         for ind, each in enumerate(result)])
                         resp_text += "<b><br>MRC Value (USD K): </b>"+name_list+"<br>"
+
+                    else:
+                        resp_text += "<br>Sorry. I did not find data matching these requirements."
 
             if resp_text:
                 resp_text = new_resp + resp_text
@@ -1097,7 +1104,9 @@ class FeatureExtractor(object):
         cleaned_name = self.clean_obj.synonymsMatch(company_name)
         cursor = self.sfdc_database.SFAccounts.find({"Name": {'$regex': cleaned_name, '$options': "i"}})
         found_data = [doc for doc in cursor]
-        found_comp = [each for each in found_data if self.clean_obj.synonymsMatch(each["Name"], True).lower() == cleaned_name.lower()]
+        found_comp = [each for each in found_data if each["Name"].lower() == cleaned_name.lower()]
+        if not found_comp:
+            found_comp = [each for each in found_data if self.clean_obj.synonymsMatch(each["Name"], True).lower() == cleaned_name.lower()]
         if len(found_comp) > 1:
             latest_entry = self.findLatest(found_comp)
             account_id = latest_entry["Id"]
@@ -1108,7 +1117,6 @@ class FeatureExtractor(object):
     def feature_executor(self, query, person_name, company_name, user_id, query_id):
         feature_found = {}
         parameters_pass = {}
-
         map_dict = {'Total_MRC__c': 'revenue', 'AccountOwnerRegion__c': 'region',\
         'Product_Type': 'product_type', 'Product_Line_of_Business': 'line_of_business', \
         'Opportunity_Owner_Name__c': 'person_name', 'Account_Owner__c': 'person_name',\

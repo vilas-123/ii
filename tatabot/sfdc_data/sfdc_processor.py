@@ -204,6 +204,7 @@ class Sfdc_Processor(object):
             # person_name = self.get_person_name(user_query)
             person_name = data_dict["person_name"]
             company_name = data_dict["company_name"]
+            company_name = ""
             print "person_name: ", person_name
             print "company_name: ", company_name
             user_id, query_id = data_dict['user_id'], data_dict['query_id']

@@ -227,8 +227,7 @@ class HeatmapSender(object):
             ppt_found_flag = data_dict.get("ppt_found", False)
             feedback_flag = data_dict.get("feedback_flag", False)        
             if feedback_flag: ppt_found_flag = False
-            if data_dict.get("endmost", True): call_ppt = True
-            if call_ppt and not ppt_found_flag and not "ppt_flag" in data_dict:
+            if data_dict.get("endmost", True) and not ppt_found_flag and not "ppt_flag" in data_dict:
             # if data_dict.get("endmost", True) and not ppt_found_flag and not "ppt_flag" in data_dict:
                 data_for_ppt = {
                     "data" : heatmap_json,

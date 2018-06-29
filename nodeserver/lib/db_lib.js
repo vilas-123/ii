@@ -516,10 +516,11 @@ module.exports = function(connection) {
           /*get top users on session*/
           getTopUsersOnQuery : function(data, cb) {
 
-            var sql = 'SELECT userDb.id as id, CONCAT(userDb.firstName) as name , userDb.type as type, COUNT(queryDb.id) as qcount FROM `userDb`,`queryDb` WHERE queryDb.userId = userDb.id AND userDb.type = ? group by userDb.id order by qcount DESC LIMIT ? OFFSET ?';
+            var sql = 'SELECT userDb.id as id, CONCAT(userDb.firstName) as name , userDb.type as type, COUNT(queryDb.id) as qcount FROM `userDb`,`queryDb` WHERE queryDb.userId = userDb.id AND userDb.type = ? AND queryDb.channel = ? group by userDb.id order by qcount DESC LIMIT ? OFFSET ?';
 
             var params = [
                   data.type,
+                  data.channel,
                   data.limit,
                   data.offset
             ];
@@ -528,18 +529,18 @@ module.exports = function(connection) {
           },
 
           /*get top users on query*/
-          getTopUsersOnSession : function(data, cb) {
-
-            var sql = 'SELECT ANY_VALUE(user_id) as id,session_id, ANY_VALUE(CONCAT(userDb.firstName)) as name, userDb.type as type ,ANY_VALUE(max(end_time - start_time)) as d,COUNT(queryDb.id) as qcount FROM `user_session`, `userDb`,`queryDb` WHERE userDb.id = user_session.user_id AND queryDb.sessionId = user_session.session_id AND userDb.type = ?  group by session_id order by qcount desc LIMIT ? OFFSET ?';
-
-            var params = [
-                  data.type,
-                  data.limit,
-                  data.offset
-            ];
-
-            getResult(sql, params,0, cb);
-          },
+        //   getTopUsersOnSession : function(data, cb) {
+          //
+        //     var sql = 'SELECT ANY_VALUE(user_id) as id,session_id, ANY_VALUE(CONCAT(userDb.firstName)) as name, userDb.type as type ,ANY_VALUE(max(end_time - start_time)) as d,COUNT(queryDb.id) as qcount FROM `user_session`, `userDb`,`queryDb` WHERE userDb.id = user_session.user_id AND queryDb.sessionId = user_session.session_id AND userDb.type = ?  group by session_id order by qcount desc LIMIT ? OFFSET ?';
+          //
+        //     var params = [
+        //           data.type,
+        //           data.limit,
+        //           data.offset
+        //     ];
+          //
+        //     getResult(sql, params,0, cb);
+        //   },
 
           /*get top account searches */
           getTopAccountSearch : function(data, cb) {
@@ -549,11 +550,12 @@ module.exports = function(connection) {
                 var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
                 //get the timestamp till the day
                 var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
-                var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND queryDb.createdOn BETWEEN ? AND ? AND userDb.type = ?  GROUP BY company ORDER BY count DESC LIMIT ? OFFSET ?';
+                var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND queryDb.createdOn BETWEEN ? AND ? AND userDb.type = ? AND queryDb.channel = ? GROUP BY company ORDER BY count DESC LIMIT ? OFFSET ?';
                 var params = [
                       from_ts,
                       to_ts,
                       data.type,
+                      data.channel,
                       data.limit,
                       data.offset
                 ];
@@ -561,10 +563,11 @@ module.exports = function(connection) {
             } else {
               var params = [
                     data.type,
+                    data.channel,
                     data.limit,
                     data.offset
               ];
-              var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND userDb.type = ?  GROUP BY company ORDER BY count DESC LIMIT ? OFFSET ?';
+              var sql = 'SELECT count(queryDb.id) as count, company FROM `queryDb`,`userDb` WHERE queryDb.userId = userDb.id AND company IS NOT NULL AND userDb.type = ?   AND queryDb.channel = ? GROUP BY company ORDER BY count DESC LIMIT ? OFFSET ?';
             }
 
 

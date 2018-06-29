@@ -9,7 +9,6 @@ from tqdm import tqdm
 from pymongo import MongoClient
 
 
-
 class CompTesting():
     def __init__(self):
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
@@ -35,7 +34,6 @@ class CompTesting():
                 self.completed_keys = json.load(f)
         except IOError:
             self.completed_keys = []
-
 
     def main(self):
         try:
@@ -65,7 +63,6 @@ class CompTesting():
                     json.dump(self.completed_keys, f, indent=4)
         except Exception as e:
             print traceback.format_exc()
-                
 
 obj = CompTesting()
 obj.main()

@@ -287,11 +287,11 @@ var Common = function () {};
     * params type, limit, offset
     * return boolean false if empty otherwise false
     */
-    Common.prototype.getTopUsers = function(type,getStore,limit,offset ,cb){
+    Common.prototype.getTopUsers = function(type,channel, getStore,limit,offset ,cb){
 
 
         var final_list = [];
-        var param = {"type":type,"limit":limit,"offset":offset,"flag":0}
+        var param = {"type":type,"limit":limit,"offset":offset,"flag":0, "channel":channel}
         getStore.userDb.getTopUsersOnQuery(param,function(err, data){
             if (err) {
                 console.log("error",err);
@@ -320,42 +320,42 @@ var Common = function () {};
     * params type, limit, offset
     * return boolean false if empty otherwise false
     */
-    Common.prototype.getTopUsersSession = function(type,getStore,limit,offset ,cb){
-
-
-        var final_list = [];
-        var param = {"type":type,"limit":limit,"offset":offset,"flag":0}
-        getStore.userDb.getTopUsersOnSession(param,function(err, data){
-            if (err) {
-                console.log("error",err);
-                cb(err,null);
-            } else {
-                if (!isEmpty(data)) {
-                  for (var j = 0; j < data.length; j++) {
-                        var final_data = {};
-                        final_data['id'] = data[j].id;
-                        final_data['name'] = data[j].name;
-                        final_data['cnt'] = data[j].qcount;
-                        final_data['type'] = data[j].type;
-                        final_list.push(final_data);
-                    }
-                }
-                cb(null,final_list);
-            }
-        });
-
-    };
+    // Common.prototype.getTopUsersSession = function(type,getStore,limit,offset ,cb){
+    //
+    //
+    //     var final_list = [];
+    //     var param = {"type":type,"limit":limit,"offset":offset,"flag":0}
+    //     getStore.userDb.getTopUsersOnSession(param,function(err, data){
+    //         if (err) {
+    //             console.log("error",err);
+    //             cb(err,null);
+    //         } else {
+    //             if (!isEmpty(data)) {
+    //               for (var j = 0; j < data.length; j++) {
+    //                     var final_data = {};
+    //                     final_data['id'] = data[j].id;
+    //                     final_data['name'] = data[j].name;
+    //                     final_data['cnt'] = data[j].qcount;
+    //                     final_data['type'] = data[j].type;
+    //                     final_list.push(final_data);
+    //                 }
+    //             }
+    //             cb(null,final_list);
+    //         }
+    //     });
+    //
+    // };
 
     /*
     * this function used for get top account searches
     * params type, limit, offset
     * return object
     */
-    Common.prototype.getTopAccountSearch = function(type,getStore,limit,offset, fromDate, toDate, search_type, cb){
+    Common.prototype.getTopAccountSearch = function(type,channel,getStore,limit,offset, fromDate, toDate, search_type, cb){
 
 
         var final_list = [];
-        var param = {"type":type,"limit":limit,"offset":offset,"flag":0, fromDate:fromDate, toDate:toDate}
+        var param = {"type":type,"limit":limit,"offset":offset,"flag":0, fromDate:fromDate, toDate:toDate, "channel":channel}
         getStore.userDb.getTopAccountSearch(param,function(err, data){
             if (err) {
                 console.log("error",err);

@@ -166,7 +166,7 @@ class TataChatProcessor(object):
                     redis_data["proactive_selected"] = json_data["processor_data"].get("previous_proactive_selected",[])
                     redis_data["proactive_selected_person"] = json_data["processor_data"].get("previous_proactive_selected_person",[])
 
-            if redis_data["asked_company"]:
+            if redis_data["asked_company"] and not sfdc_query and not sharepoint_query and not product_query:
                 redis_data["asked_company"] = False
                 if redis_data["company_dict"]:
                     user_query = redis_data["query_context"]

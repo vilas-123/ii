@@ -283,10 +283,10 @@ class TataChatClass(object):
                 print "Exit from product flow"
                 exit_product_flow = True
 
-            if sfdc_redis_data["exit_sfdc_flow"] and self.checkExitConfirm(user_query):
+            if sfdc_redis_data["exit_sfdc_flow"]:
                 redis_data = self.common_scripts.resetSFDCContext(redis_data)
-                user_query = redis_data["query_context"]
-                query_id = redis_data["query_context_id"]
+                # user_query = redis_data["query_context"]
+                # query_id = redis_data["query_context_id"]
                 sfdc_redis_data["exit_sfdc_flow"] = False
                 self.sfdc_redis_script.saveStatus(session_id, sfdc_redis_data)
                 print "Exit from sfdc flow"
@@ -308,7 +308,7 @@ class TataChatClass(object):
             ############# sharepoint/product query check ends ###############
 
             get_comp_search_flag = False
-            if call_crore_extraction and not product_query and not sfdc_query:
+            if call_crore_extraction and not product_query:
                 query_data = {
                     "user_query": user_query,
                     "query_id": query_id,
@@ -392,7 +392,7 @@ class TataChatClass(object):
                 #     redis_data = self.common_scripts.resetCompanyContext(redis_data)
                 #     company_name = ""
 
-            res_comp_names = [i["company"].strip().lower() for i in results if "company" in i and i["company"]] if not found_from_keyppl else []
+            res_comp_names = [i["company"].strip().lower() for i in results if "company" in i and i["company"]] if not found_from_keyppl and not query_data.get("sfdc_query", False) else []
             res_comp_names = list(set(map(lambda x:self.cln_obj.synonymsMatch(x,True),res_comp_names)))
             if not company_name or self.cln_obj.synonymsMatch(company_name,True) not in res_comp_names:
                 company_name_list.extend(res_comp_names)

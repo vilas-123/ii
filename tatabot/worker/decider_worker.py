@@ -319,7 +319,7 @@ class Decider():
 
             if not redis_data["data_to_ui"] and not company_suggestions:
                 if channel in ["SFB","sfb_online"]:
-                    if not selection_type in ["sharepoint","product", 'sfdc']:
+                    if selection_type not in ["sharepoint","product", 'sfdc']:
                         if channel_response:
                             response_text = channel_response
                             send_answer_flag = True

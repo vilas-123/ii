@@ -236,6 +236,10 @@ class IctSender(object):
             # print json.dumps(data_Visualize_dict)
             source_link_list = data_Visualize_dict.get('source_link',[])
             if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]
+            
+            if not self.config["source_link"]:
+                print "Removing source link"
+                data_Visualize_dict['source_link'] = []
 
             update_flag = False
             if data_changed:

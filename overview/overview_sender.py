@@ -107,6 +107,14 @@ class OverviewSender(object):
         if source_link_list : old_overview_json['source_link'] = [SourceLink(link) for link in source_link_list]
 
         #print old_overview_json["overview"]["summarized_description"]
+        
+        
+        
+        if not self.config["source_link"]:
+            print "Removing source link"
+            old_overview_json['source_link'] = []
+        
+        
 
         try:
             modifing_old_overview_json = old_overview_json

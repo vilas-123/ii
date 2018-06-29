@@ -106,6 +106,10 @@ class StrategySender():
             # print json.dumps(clean_data)
             source_link_list = clean_data.get('source_link',[])
             if source_link_list : clean_data['source_link'] = [SourceLink(link) for link in source_link_list]
+            
+            if not self.config["source_link"]:
+                print "Removing source link"
+                clean_data['source_link'] = []
 
             # data_changed = [ True ]
             update_flag = False

@@ -245,7 +245,7 @@ class FinanceSender(object):
             if not diary["receiver_to_sender"]:
                 diary["stored_data"] = instant.get("stored_data",[])
                 diary["data_changed"],diary["source_crawled_status"]= self.finance_analyser_obj.financial_analyzer(diary)
-            if diary["accumulator_endmost"] and diary["data_changed"]:
+            if diary["accumulator_endmost"]:
                 self.storeInMongo(diary)
             if diary["accumulator_endmost"] and diary["source_crawled_status"]:
                 self.storeBlankInMongo(diary)

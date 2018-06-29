@@ -1039,39 +1039,39 @@ var Common = function () {};
               console.log("========in common");
               var c_id = "";
                var image_url = "";
-		asyncLoop(params.events, function (events, next)
-		{
-		   if(events.company_id){
-                   c_id = events.company_id;
-                 }
-                 var image_url = '';
-                 if(events.image_url){
-                   image_url = events.image_url;
-                 }
-
-                  var param = {user_list: [params.user_id], id:params.id, comment:events.response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url, type:params.type};
-                  if (events.company_name) {
-                      param['heading'] = events.company_name;
-                  }
-                  getStore.logDb.setNotificationLog(param,true, function(err){
-                      if (err) {
-                          console.log("error in save notification",err);
-                            next(err);
-			    return;
-                      } else {
-                             // cb(null, []);
-                      }
-		      next();
-                  });
-
-		},function (err)
-		{
-		   if(err) {
-			cb(err, null);
-		   } else {
-		      cb(null,[]);
-		   }
-		});
+                asyncLoop(params.events, function (events, next)
+                {
+                   if(events.company_id){
+                               c_id = events.company_id;
+                             }
+                             var image_url = '';
+                             if(events.image_url){
+                               image_url = events.image_url;
+                             }
+            
+                              var param = {user_list: [params.user_id], id:params.id, comment:events.response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url, type:params.type};
+                              if (events.company_name) {
+                                  param['heading'] = events.company_name;
+                              }
+                              getStore.logDb.setNotificationLog(param,true, function(err){
+                                  if (err) {
+                                      console.log("error in save notification",err);
+                                        next(err);
+                      return;
+                                  } else {
+                                         // cb(null, []);
+                                  }
+                      next();
+                              });
+            
+                },function (err)
+                {
+                   if(err) {
+                  cb(err, null);
+                   } else {
+                      cb(null,[]);
+                   }
+                });
 
 
 
@@ -1590,15 +1590,60 @@ var Common = function () {};
                              ndata[i].updatedOn = moment.unix(ndata[i].updatedOn).tz(param.timezone).format('DD-MM-YYYY hh:mm A');
                              ndata[i]['udata'] = user_data[ndata[i].id];
                           }
+                          getnewsleterwithcompany(ndata,getStore,cb)
                 		   }
 
-                         cb(null, ndata);
+                         //cb(null, ndata);
                 		});
 
                 }
 
 
                   });
+
+
+            }
+            
+            
+             /*
+           * function for get company list for newsletter from solr
+           * params query
+           * return company data
+           */
+          getnewsleterwithcompany =  function (ndata, getStore, cb){
+           
+                    var user_data = {};
+                    asyncLoop(ndata, function (news_data, next)
+                		{
+                        getStore.newsletterDb.getCompanyForNotification({id:news_data.id}, function(err, udata){
+                          if (err) {
+                              console.log("error in save notification",err);
+                              next(err);
+                			        return;
+                          } else {
+                            user_data[news_data.id] = udata;
+                          }
+                		      next();
+                        });
+
+                		},function (err)
+                		{
+                		   if(err) {
+                			      cb(err, null);
+                		   } else {
+
+                         for (var i = 0; i < ndata.length; i++) {
+                             ndata[i]['cdata'] = user_data[ndata[i].id];
+                          }
+                		   }
+
+                         cb(null, ndata);
+                		});
+
+                
+
+
+                 
 
 
             }

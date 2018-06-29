@@ -2890,6 +2890,20 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
         }
     });
  });
+ 
+ 
+ socket.on('setfreshcount_newsletter', function(data){
+    var param = {};
+    param['id'] = data.news_id;
+    getStore.newsletterDb.updateNewsletterFreshCount(param, function(err, udata){
+         if (err) {
+            console.log("error in set Fresh Count Newsletter", err);
+        } 
+    });
+  
+ });
+ 
+ 
  socket.on("get_news_by_id",function(data){
    var param = {name:"", id: data.id};
    var final_data = {};
@@ -3023,6 +3037,8 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
                  console.log("error in set Newsletter", err);
                  io.to(socket.id).emit("status_msg", {"type": "delete", "status": false});
              } else {
+                var data_to_send = {"operation":"newsletter_status", "newsletter_id":data.id, socket_id: socket.id, status:"delete"};
+            saveNews(data_to_send);
                io.to(socket.id).emit("status_msg", {"type": "delete", "status": true});
              }
           });
@@ -3056,6 +3072,38 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
     }
  });
 
+ socket.on("activeDeactive_newsletter", function(data){
+    var param = {};
+    param['id'] = data.newsletter_id;
+    param['status'] = data.status == 'active' ? 'Y' : 'N';
+    getStore.newsletterDb.updateNewsletterStatus(param, function(err, udata){
+        
+         if (err) {
+            console.log("error in set Newsletter", err);
+            io.to(socket.id).emit("status_msg", {"type": "update", "status": false});
+        } else {
+          var data_to_send = {"operation":"newsletter_status", "newsletter_id":data.newsletter_id, socket_id: socket.id, status : data.status};
+            saveNews(data_to_send);
+          io.to(socket.id).emit("status_msg", {"type": "update", "status": true});
+        }
+        
+    });
+   
+ });
+ 
+ socket.on("preview_last_newsletter", function(data){
+   var data_to_send = {"operation":"preview_last_newsletter", "newsletter_id":data.newsletter_id, socket_id: socket.id};
+   saveNews(data_to_send);
+ });
+ socket.on("get_newslist_refresh", function(data){
+   var data_to_send = {"operation":"create_fetch_newsletter", "newsletter_id":data.newsletter_id, socket_id: socket.id};
+   saveNews(data_to_send);
+ });
+  socket.on("moveNewsToCategory", function(data){
+    
+    var data_to_send = {"operation":"move_news", "newsletter_id":data.newsletter_id, "news_id":data.newsId, category : data.categoryName, socket_id: socket.id};
+    saveNews(data_to_send);
+  });
 
   socket.on('display_help', function(data){
    if (data.help_flag && socket.request.session.user_id) {

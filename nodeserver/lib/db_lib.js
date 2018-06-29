@@ -1170,14 +1170,39 @@ console.log(sql);
       updateNewsletterStatus: function(params_data, cb){
         var starttime = moment().utc().unix();
         var sql = 'UPDATE ?? SET ?? = ? WHERE id = ?';
-        var params = [
+        if(params_data.status){
+            var params = [
+              "newsLetterDb",
+              "activeStatus",
+              params_data.status,
+              params_data.id
+            ];  
+        } else {
+            var params = [
               "newsLetterDb",
               "status",
               "Y",
               params_data.id
-        ];
+          ];
+        }
+        
         getResult(sql, params,0, cb);
       },
+      
+      
+      updateNewsletterFreshCount: function(params_data, cb){
+        var starttime = moment().utc().unix();
+        var sql = 'UPDATE ?? SET ?? = ? WHERE id = ?';
+        var params = [
+          "newsLetterDb",
+          "fresh_news_count",
+          0,
+          params_data.id
+        ];  
+        getResult(sql, params,0, cb);
+      },
+      
+      
       updateNewsletter: function(params_data, cb){
         console.log("params",params_data);
         // added for execute queries in transaction rollback all if one fails
@@ -1323,6 +1348,33 @@ console.log(sql);
 
         getResult(sql, params,1, cb);
       },
+      
+      
+      resetNewsletterFreshCount: function(data,cb){
+        if (data.name) {
+          var sql = "UPDATE newsLetterDb SET fresh_news_count = 0 WHERE id = data.newsletter_id";
+
+          var params = [
+
+          ];
+          params.push('%'+data.name+'%');
+        } else {
+          var sql = 'SELECT count(id) AS count FROM newsLetterDb ORDER BY id DESC';
+
+          var params = [
+
+          ];
+        }
+
+        getResult(sql, params,1, cb);
+      },
+      
+      
+      
+      
+      
+      
+      
       getUserForNotification : function(param, cb) {
         var sql = 'SELECT newsLetter_userDb.userId as emailid from newsLetter_userDb  WHERE newsLetter_userDb.newsletterId = ?';
 

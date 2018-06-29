@@ -1,42 +1,72 @@
-import json, time
-import gearman
 import re
+import json
+import time
+from random import randint
+import unidecode
+import gearman
+import traceback
+from tqdm import tqdm
 from pymongo import MongoClient
 
-class CompTesting():
 
+
+class CompTesting():
     def __init__(self):
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
         self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        self.comp_coverage = self.client["tata_company_data"]["company_coverage"]
         self.source_file_name = 'sfdc_accounts'
-        with open("companycoverage/"+self.source_file_name+".json") as f:
+        self.other_source_file_name = 'sfdc_accounts_with_open_opportunity_of_last_3_year_recent'
+        if self.other_source_file_name:
+            self.source_file_name = self.other_source_file_name
+            self.comp_coverage = self.client['tata_company_data'][self.other_source_file_name]
+            self.logfile = 'other_info.log'
+            self.errorfile ='other_error.log'
+        else:
+            self.comp_coverage = self.client["tata_company_data"]["company_coverage"]           
+            self.logfile = 'info.log'
+            self.errorfile = 'error.log'
+            
+        self.filename = self.source_file_name +'.json'        
+        self.completed_keys_file = self.source_file_name +'_completed.json'
+        with open(self.filename) as f :
             self.all_search_terms = json.load(f)
+        try:
+            with open(self.completed_keys_file) as f :
+                self.completed_keys = json.load(f)
+        except IOError:
+            self.completed_keys = []
+
 
     def main(self):
-        for index, each in enumerate(self.all_search_terms):
-            # mongodata = self.comp_coverage.find({"company_name":each.lower()})
-            mongodata = self.comp_coverage.find_one({"query": each},{'_id': False})
-            submit_job_flag = False
-            if not mongodata : submit_job_flag = True
-            if mongodata and mongodata.get('source_file_name','') != self.source_file_name: submit_job_flag = True
-            if submit_job_flag:
-                print index, each
+        try:
+            all_search_terms = list(set(self.all_search_terms) - set(self.completed_keys))
+            for index, key in enumerate(tqdm(all_search_terms[:1500])):
+                print index, key
+                key = unidecode.unidecode(key)
+                # if True:
+                self.completed_keys.append(key)
+                #     mongodata = self.comp_coverage.find({"query": re.compile(key, re.IGNORECASE)})
+                    # if not mongodata.count():
                 data_to_send = {
-                    "channel":"ui",
+                    "channel": "ui",
                     "uId": "TESTING_COMP_SEARCH_FLOW",
-                    "query": each,
+                    "query": key,
+                    "source_file_name": self.source_file_name,
                     "remote_ip": "default-user",
-                    "timestamp": str(int(time.time())),
-                    "source_file_name":self.source_file_name
+                    "timestamp": str(int(time.time()))
                 }
-                self.gm_client.submit_job("tata_chat_worker",json.dumps(data_to_send))
-                starttime = 0
-                # while (not self.comp_coverage.find({"company_name":each}).count() or starttime>10):
-                while (not self.comp_coverage.find_one({"query": each},{'_id': False}) or starttime>10):
-                    starttime += 1
-                    time.sleep(2)
+                self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background=True)
+                time.sleep(120)      
+                with open(self.completed_keys_file, 'w') as f:
+                    json.dump(self.completed_keys, f, indent=4)
 
-if __name__ == '__main__':
-    obj = CompTesting()
-    obj.main()
+        except KeyboardInterrupt:
+                with open(self.completed_keys_file, 'w') as f:
+                    json.dump(self.completed_keys, f, indent=4)
+        except Exception as e:
+            print traceback.format_exc()
+                
+
+obj = CompTesting()
+obj.main()
+

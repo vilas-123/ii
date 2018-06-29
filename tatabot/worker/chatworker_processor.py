@@ -562,8 +562,9 @@ class TataChatProcessor(object):
                     worker_name = "tata_research_tab_reciever"
                 print "calling", worker_name
                 self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background= True)
+            self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True)
         except Exception, e:
-            print "Exception Occurred in gearman calls for calender", e
+            print "Exception Occurred in callAllWorkers:\n", traceback.format_exc(), e
 
     def callRemainingWorkers(self, company_id, data_for_gjob, current_worker):
         print "calling remaining workers to fetch and store company data in redis"

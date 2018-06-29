@@ -608,7 +608,7 @@ class TataChatClass(object):
             '(account|opportunit\w+)\s?owner',
             '(short\s?listed|(verb\w+|oral|word)\s?agree\w+|(sen\w+\s)?proposal\s?(sent)?|identif\w+)',
             '(mrc|revenue|sell|sold)',
-            '(america(\w+)?|mecaa|europ\w+|india(\w+)?|apac)',
+            '(america(\w+)?|mecaa|europ\w+|india(\w+)?|apac|mena)',
             '(opportunit\w+)\s?(.*)?(pipelin\w+)']
 
         if not exit_sfdc_flow and not product_query and not sharepoint_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):

@@ -6,6 +6,8 @@ from common.get_proxy import GetProxyClass
 class LogoCrawler():
     def __init__(self):
         self.proxy_dict = GetProxyClass().getProxy()
+        self.previous_url = ""
+
     def exists_locally(self,company_domain):
         image_link = ""
         try:
@@ -32,11 +34,14 @@ class LogoCrawler():
     def postman(self,company_domain):
         response_list = []
         try:
-            response_list = requests.get("https://autocomplete.clearbit.com/v1/companies/suggest?query="+company_domain, proxies = self.proxy_dict).json()
+            current_url = "https://autocomplete.clearbit.com/v1/companies/suggest?query="+company_domain
+            if current_url != self.previous_url:
+                # this is added to save time by not hitting same url if don't get logo for it
+                response_list = requests.get(current_url, proxies = self.proxy_dict).json()
+                self.previous_url = current_url
         except Exception:
             print "Error in logo_cralwer"
         return response_list
-
 
     def image_crawler(self,company_domain):
         image_link,data_found = "",False

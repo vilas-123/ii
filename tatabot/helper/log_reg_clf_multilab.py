@@ -64,14 +64,16 @@ class LogisticClassifier():
     Function to test classifier
     """
     def test(self, query):
+        print "------"*10
         try:
-            print "****"*5, "Using joblib memory: /tmp/joblib"
-            mem = Memory(cachedir='/tmp/joblib', bytes_limit='100000000')
+            print "Using joblib memory: /tmp/joblib"
+            mem = Memory(cachedir='/tmp/joblib', bytes_limit='100M')
             joblib_memory = mem.cache(self.getClass)
             classifier_result = joblib_memory(query)
         except Exception as e:
             print "Error in joblib:\n", traceback.format_exc(), e
             classifier_result = self.getClass(query)
+        print "------"*10
         return classifier_result
 
     def getClass(self, query):

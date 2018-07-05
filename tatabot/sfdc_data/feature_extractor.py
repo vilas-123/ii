@@ -26,7 +26,7 @@ class FeatureExtractor(object):
         self.date_obj = DateExtractor()
         self.remove_words = set(stopwords.words('english'))
         self.remove_words = list(set(self.remove_words) - set(['before','won',
-        'more','after', 'than', 'who', 'what', 'this', 'above']))
+        'more','after', 'than', 'who', 'what', 'this', 'above', 'in', 'since']))
 
         # if self.config["mongo_security_flag"] :
             # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
@@ -97,14 +97,15 @@ class FeatureExtractor(object):
                         stemmed_query = stemmed_query.replace(list(set(each) & set(stemmed_val))[0], "")
                         feature_found["asked_info"].append(k)
                         break
+
+            if org_query.split()[0] == "who":
+                feature_found["asked_info"].append('Account_Owner__c')
+
             if not feature_found["asked_info"] and any(map(lambda x:x in org_query, ["opportunit", "funnel", "pipeline"])):
                 feature_found["asked_info"].append('Name')
 
             if "stage_name" in feature_found:
                 feature_found["asked_info"].append('Total_MRC__c')
-
-            if org_query.split()[0] == "who":
-                feature_found["asked_info"].append('Account_Owner__c')
 
         except Exception:
             print traceback.format_exc(), "error in extractAccountInfo"
@@ -114,7 +115,7 @@ class FeatureExtractor(object):
         account_rtm = ["Partner","Direct","MES","MECAA","New Logo","Top X"]
         try:
             for each in account_rtm:
-                if list(set(each.lower()) & set(query.split())):
+                if " "+each.lower()+" " in " "+query+ " ":
                     feature_found["account_rtm"] = each
                     break
             if feature_found.get("account_rtm",""):
@@ -157,12 +158,12 @@ class FeatureExtractor(object):
         region = {
             'india': ['ind', 'india', 'indian'], 'europe': ['eu',
             'european union', 'europe'], 'americas': ['america', 'american',
-            'americas'], 'apac': ['apac', 'asia', 'asia pacific', 'pacific'],
+            'americas'], 'apac': ['apac', 'asia pacific'],
             'mecaa': ['mecaa'], "mena": ['mena'], "africa":["africa"],
             "sri lanka": ['sri lanka', 'lanka', 'srilanka'], 'imea': ['imea',
             'india, middle east and africa', 'middle east and africa'],
             'sea/anz': ['sea/anz', 'anz', 'sea'], 'nam': ['nam'],
-            "south africa": ["south africa"] }
+            "south africa": ["south africa"], 'other': ['other', 'others']}
         try:
             for _region in region:
                 region_rx = regex.compile(r'(\b\L<region>\b)', region=region[_region])
@@ -286,7 +287,7 @@ class FeatureExtractor(object):
         opportunity_type = ["New Order"]
         try:
             for each in opportunity_type:
-                if list(set(each.lower().split()) & set(query.split())):
+                if " " + each.lower() + " " in " " + query + " ":
                     feature_found["opportunity_type"] = each
                     break
 
@@ -373,6 +374,7 @@ class FeatureExtractor(object):
 
             org_query = deepcopy(query)
             date, query = self.date_obj.extract_data(query)
+            # import pdb; pdb.set_trace()
 
             if not date and 'last year' in org_query:
                 query = org_query.replace("last year", "last 1 year")
@@ -381,11 +383,19 @@ class FeatureExtractor(object):
             if not date:
                 date = fiscalYearExtractor(query)
 
-            fin_date = [each_dic["fin date"] for each_dic in date if each_dic["fin date"]]
-            start_date = [ each_dic["start date"] for each_dic in date if each_dic["start date"]]
+            if not date:
+                cursor = self.sfdc_database.Deals.aggregate([ { "$group": {
+                "_id": None,
+                "fin date": { "$max": "$LastModifiedDate" },
+                "start date": { "$min": "$LastModifiedDate" }
+                }}])
+                date = [doc for doc in cursor]
+
+            fin_date = [each_dic["fin date"].split('T')[0] for each_dic in date if each_dic["fin date"]]
+            start_date = [ each_dic["start date"].split('T')[0] for each_dic in date if each_dic["start date"]]
             date = fin_date + start_date
             if len(date) == 1:
-                if any(map(lambda x:x in ['after', 'post'], query.split())):
+                if any(map(lambda x:x in ['after', 'post', 'since'], query.split())):
                     date.append(datetime.strftime(datetime.now(), '%Y-%m-%d'))
                 if any(map(lambda x:x in ['before', 'prior', 'till'], query.split())):
                     past_date = datetime.strptime(date[0],'%Y-%m-%d') - relativedelta(years = 2 )
@@ -967,6 +977,7 @@ class FeatureExtractor(object):
         new_resp = ""
         resp_text = ""
         try:
+            # import pdb; pdb.set_trace()
             result = parameters_pass["result"]
             format_asked = parameters_pass["format_asked"]
             asked_info = parameters_pass["asked_data"]

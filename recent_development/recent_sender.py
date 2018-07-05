@@ -381,7 +381,7 @@ class Helper(object):
                     "recent_development": newsletter,
                     "newsletter_id": instant["newsletter_id"],
                     "accumulate_id": instant["accumulate_id"],
-                    "newsletter_companys" : instant["newsletter_companys"],
+                    # "newsletter_companys" : instant["newsletter_companys"],
                     'newsletter_time' : instant['newsletter_time'],
                     "emitOnSocket" : instant["emitOnSocket"]
                 }

@@ -1,18 +1,14 @@
 import re
 import os
-import sys
-import glob
-import json
 import string
-import gearman
-import numpy as np
 import nltk
+import traceback
 from sklearn.multiclass import OneVsRestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
 from many_stop_words import get_stop_words
 from nltk.tokenize import wordpunct_tokenize
-from pprint import pprint
+from joblib import Memory
 """
 Class to perform pickle operations
 """
@@ -50,10 +46,8 @@ class LogisticClassifier():
                 for i in tmpdata:
                     xdata.append(i)
                     ydata.append(self.labels.index(ifile))
-        except:
-            import traceback
-            print traceback.format_exc()
-
+        except Exception as e:
+            print "Error in getData:\n", traceback.format_exc(),e
         return xdata, ydata
 
     """
@@ -70,6 +64,19 @@ class LogisticClassifier():
     Function to test classifier
     """
     def test(self, query):
+        print "------"*10
+        try:
+            print "Using joblib memory: /tmp/joblib"
+            mem = Memory(cachedir='/tmp/joblib', bytes_limit='100M')
+            joblib_memory = mem.cache(self.getClass)
+            classifier_result = joblib_memory(query)
+        except Exception as e:
+            print "Error in joblib:\n", traceback.format_exc(), e
+            classifier_result = self.getClass(query)
+        print "------"*10
+        return classifier_result
+
+    def getClass(self, query):
         modifier_dict = {
             "finance.txt":"finance",
             "ict.txt":"ict",

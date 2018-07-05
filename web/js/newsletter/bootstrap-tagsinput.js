@@ -81,6 +81,12 @@
       // Ignore strings only containg whitespace
       if (item.toString().match(/^\s*$/))
         return;
+      if (this.options.pattern) {
+        if (!item.toString().match(/[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/)) {
+          return;
+        }  
+      }
+      
 
       // If SELECT but not multiple, remove current tag
       if (self.isSelect && !self.multiple && self.itemsArray.length > 0)

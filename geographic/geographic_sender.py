@@ -135,6 +135,10 @@ class GeographicSender(object):
         # print json.dumps(old_geo)
         source_link_list = old_geo_with_latlong.get('source_link',[])
         if source_link_list : old_geo_with_latlong['source_link'] = [SourceLink(link) for link in source_link_list]
+        
+        if not self.config["source_link"]:
+            print "Removing source link"
+            old_geo_with_latlong['source_link'] = []
 
         if any(data_changed): update_flag = True
         if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:

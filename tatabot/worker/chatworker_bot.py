@@ -283,10 +283,10 @@ class TataChatClass(object):
                 print "Exit from product flow"
                 exit_product_flow = True
 
-            if sfdc_redis_data["exit_sfdc_flow"] and self.checkExitConfirm(user_query):
+            if sfdc_redis_data["exit_sfdc_flow"]:
                 redis_data = self.common_scripts.resetSFDCContext(redis_data)
-                user_query = redis_data["query_context"]
-                query_id = redis_data["query_context_id"]
+                # user_query = redis_data["query_context"]
+                # query_id = redis_data["query_context_id"]
                 sfdc_redis_data["exit_sfdc_flow"] = False
                 self.sfdc_redis_script.saveStatus(session_id, sfdc_redis_data)
                 print "Exit from sfdc flow"
@@ -308,7 +308,7 @@ class TataChatClass(object):
             ############# sharepoint/product query check ends ###############
 
             get_comp_search_flag = False
-            if call_crore_extraction and not product_query and not sfdc_query:
+            if call_crore_extraction and not product_query:
                 query_data = {
                     "user_query": user_query,
                     "query_id": query_id,
@@ -392,7 +392,7 @@ class TataChatClass(object):
                 #     redis_data = self.common_scripts.resetCompanyContext(redis_data)
                 #     company_name = ""
 
-            res_comp_names = [i["company"].strip().lower() for i in results if "company" in i and i["company"]] if not found_from_keyppl else []
+            res_comp_names = [i["company"].strip().lower() for i in results if "company" in i and i["company"]] if not found_from_keyppl and not query_data.get("sfdc_query", False) else []
             res_comp_names = list(set(map(lambda x:self.cln_obj.synonymsMatch(x,True),res_comp_names)))
             if not company_name or self.cln_obj.synonymsMatch(company_name,True) not in res_comp_names:
                 company_name_list.extend(res_comp_names)
@@ -602,16 +602,22 @@ class TataChatClass(object):
         query = re.sub(r'\s+', ' ', query)
         query = query.strip()
         report_flag = False
-        regex_pattern = ['closed\s?(\w?|\w+)\s?(won|lost|drop|duplicate)', '(account|opportunit\w+)\s?owner',\
-        '(short\s?listed|verbal\w+\s?agree\w+|proposal\s?sent|identif\w+)', '(mrc|revenue|sell|sold)','(america|mecaa|europe|india|apac)']
+        regex_pattern = [
+            '@sfdc',
+            '(closed\s?(\w?|\w+)\s?)?(won|lost|drop|duplicate)\s?(opportunit\w+)?',
+            '(account|opportunit\w+)\s?owner',
+            '(short\s?listed|(verb\w+|oral|word)\s?agree\w+|(sen\w+\s)?proposal\s?(sent)?|identif\w+)',
+            '(mrc|revenue|sell|sold)',
+            '(america(\w+)?|mecaa|europ\w+|india(\w+)?|apac|mena)',
+            '(opportunit\w+)\s?(.*)?(pipelin\w+)']
+
         if not exit_sfdc_flow and not product_query and not sharepoint_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
             report_flag = True
             redis_data["SFDC_context"] = True
             redis_data = self.common_scripts.resetPersonContext(redis_data)
             redis_data = self.common_scripts.resetCompanyContext(redis_data)
-        # query = re.sub(r'' + '|'.join(regex_pattern), "", query, flags = re.IGNORECASE)
+        query = re.sub(r'^@sfdc\b', "", query, flags=re.IGNORECASE)
         return report_flag, query, redis_data
-
 
     def checkProduct(self, query, redis_data, sharepoint_query, exit_product_flow):
         query = re.sub(r'\s+', ' ', query)

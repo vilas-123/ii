@@ -17,6 +17,15 @@ class MongoGetStore(object):
             self.client = MongoClient()
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
         self.assist_db = self.client[str(self.config["mongo_assist_data_dump_db"])]
+        self.newsletter_mapper = {
+                'add_edit_news': self.editActionNewsletter,
+                'selected_news': self.selectActionNewsletter,
+                'removed_news': self.removeActionNewsletter,
+                'newsletter_sent_status': self.newsletterSentStatus,
+                'newsletter_status' : self.newsletterStatus,
+                'set_new_crawl_news' : self.newsletterNewNews,
+                'move_news' : self.newsletterMoveNews
+        }
 
     def getCompanyData(self, req_obj):
         result = []
@@ -128,8 +137,6 @@ class MongoGetStore(object):
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
 
-
-
     def getAvailabilityStatus(self,srcs_col_dict):
         srcs_col_list = srcs_col_dict["sources"]
         company_id = srcs_col_dict["company_id"]
@@ -137,7 +144,6 @@ class MongoGetStore(object):
         if len(filter(lambda collection_name: list(self.source_db[str(collection_name)].find({"company_id": company_id})) ,srcs_col_list)) ==  len(srcs_col_list):
             all_source_data = True
         return all_source_data
-
 
     def getAllPeopleData(self, req_obj):
         result = []
@@ -154,7 +160,6 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
-
 
     def getCompanyDataWithSource(self, req_obj):
         result = []
@@ -245,7 +250,6 @@ class MongoGetStore(object):
             print "ERROR in getAgent3TopicScores",traceback.format_exc()
         return output
 
-
     def saveAgent3Data(self, company_id, comp_name, collection_name, data):
 
         source_collection = self.source_db[collection_name]
@@ -261,7 +265,6 @@ class MongoGetStore(object):
         except Exception:
             print "ERROR in saveAgent3TopicScores", traceback.format_exc()
 
-
     def getFinData(self, company_id):
         all_data = {}
         try:
@@ -276,9 +279,6 @@ class MongoGetStore(object):
             print "Exception in getFinData", e
 
         return all_data
-
-
-
 
     def getCompanyDataServer(self, req_obj):
         # ------ server's mongo -----
@@ -338,7 +338,6 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in getPeopleData: ", traceback.format_exc()
         return result
-
 
     def storePeopleData(self, resp_obj):
         source_collection = self.source_db[str(resp_obj["collection_name"])]
@@ -430,7 +429,6 @@ class MongoGetStore(object):
             print "Error in getCompanyDict:\n", traceback.format_exc(),e
         return company_dict
 
-
     def readRecentBlacklist(self,company_id,url_list):
         source_collection = self.source_db["tata_recent_development_blacklist"]
         resp =[]
@@ -446,7 +444,6 @@ class MongoGetStore(object):
             print "READ RECENT BLACKLIST : ",traceback.format_exc()
         return resp
 
-
     def setRecentBlacklist(self,company_id,company_name,blacklisted_news):
         blacklisted_urls = map(lambda d: d["link"],blacklisted_news)
         source_collection = self.source_db["tata_recent_development_blacklist"]
@@ -461,7 +458,6 @@ class MongoGetStore(object):
         except Exception:
             print "SET RECENT BLACKLIST : ",traceback.format_exc()
 
-
     def storeRecentDev(self, mongo_data):
         collection_name = mongo_data["collection_name"]
         source_collection = self.source_db[str(collection_name)]
@@ -471,7 +467,6 @@ class MongoGetStore(object):
             print mongo_data["company_id"], ":==>> data inserted in mongo!"
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
-
 
     def getcompanyDict(self,company_ids):
         raw_rslts = list(self.source_db["tata_company_search"].aggregate([{ '$unwind': "$company_data_list" },{'$match':{'company_data_list.id':{'$in': company_ids}}}]))
@@ -490,8 +485,33 @@ class MongoGetStore(object):
         s_rslts = sorted(v,key=lambda sv:"sorted" in sv and isinstance(sv["sorted"],bool),reverse = True)
         if s_rslts: rslts = s_rslts[0]
         return rslts
+    
+    
+    def getNewsletterEntry(self,event_data):
+        try:
+            resp = list(self.source_db["tata_newsletter_panel"].aggregate([
+                        {"$match" : { "newsletter_id" : event_data["newsletter_id"]}},
+                        { "$project": {
+                            "_id" : 0,
+                            "recipient_id" : 1,
+                            "newsletter_id" :1,
+                            "frequency":1,
+                            "company_id":1,
+                            "utc_time":1,
+                            "date":1,
+                            "day":1
+                            }
+                        }]))
+        
+            if resp :
+                resp = resp[0]
+            else: resp = {}
+        except Exception:
+            print "\t\t Exception in getNewsletterEntry : ", traceback.format_exc()
+        return resp
+    
 
-    def storeNewsletterPanel(self,mongo_data):
+    def storeNewsletterPanel(self,mongo_data,news_letter_status):
         source_collection = self.source_db["tata_newsletter_panel"]
         try:
             resp = list(source_collection.aggregate([
@@ -501,7 +521,8 @@ class MongoGetStore(object):
                                             "input": "$company_news",
                                             "as": "cnews",
                                             "in":  "$$cnews.news_id"
-                                        }} ,map(lambda d: d["news_id"],mongo_data["company_news"])]}, "_id":0, "sent_news": 1}
+                                        }} ,map(lambda d: d["news_id"],mongo_data["company_news"])]},
+                                        "_id":0, "sent_news": 1,"last_notified_time":1,"status":1,"deleted_news":1,"new_crawl_news":1}
 
                         }]))
         
@@ -510,22 +531,38 @@ class MongoGetStore(object):
                 mongo_data["sent_news"] = resp[0]["sent_news"]
                 if resp[0]["news_exists"] : mongo_data["company_news"] = filter(lambda d: d["news_id"] not in resp[0]["news_exists"], mongo_data["company_news"])
                 print "after crawled_news : ", len(mongo_data["company_news"])
+                mongo_data["new_crawl_news"] = map(lambda x: x["news_id"],mongo_data["company_news"])
+                news_letter_status["fresh_news_count"] = len(mongo_data["company_news"])
+                
+                if resp[0].get("last_notified_time"):     #new key added not in old mongo data
+                    news_letter_status["last_notified_time"] = resp[0]["last_notified_time"]
+                
+                if resp[0].get("status"):
+                    mongo_data["status"] = resp[0]["status"]
+                
+                if resp[0].get("deleted_news"):
+                    mongo_data["deleted_news"] = resp[0]["deleted_news"]
+                    
+                # if resp[0].get("new_crawl_news"):
+                #     mongo_data["new_crawl_news"].append(resp[0]["new_crawl_news"])
+                    
                 source_collection.update(
                     {"newsletter_id" : mongo_data["newsletter_id"]},
                     {
                       '$pull': {
                         'company_news': {
                             'company_id': {
-                                '$nin': mongo_data["newsletter_companys"]}}
+                                '$nin': mongo_data["company_id"]}}
                         }
                     },
                     True
                 )
             source_collection.update(
                 {"newsletter_id" : mongo_data["newsletter_id"]},
-                {'$pushAll': {
-                        "company_news": mongo_data["company_news"]
-                    },
+                # {'$pushAll': {
+                #         "company_news": mongo_data["company_news"]
+                #     },
+                {"$push": { "company_news": { "$each": mongo_data["company_news"] } },
                   '$set': {
                         "selected_news":  [],
                         "recipient_id" : mongo_data["recipient_id"],
@@ -534,7 +571,12 @@ class MongoGetStore(object):
                         "day" : mongo_data["day"],
                         "date" : mongo_data["date"],
                         "frequency" : mongo_data["frequency"],
-                        "company_id" : mongo_data["newsletter_companys"]
+                        "company_id" : mongo_data["company_id"],
+                        "company_name" :mongo_data["company_name"],
+                        "crawled_timestamp" : mongo_data["crawled_timestamp"],
+                        "deleted_news" : mongo_data["deleted_news"],
+                        "status" : mongo_data["status"],
+                        "new_crawl_news" : mongo_data["new_crawl_news"]
                     }
                 },
                 True
@@ -543,19 +585,22 @@ class MongoGetStore(object):
         except Exception:
             print "\t\t Exception in storeNewsletterPanel : ", traceback.format_exc()
 
-
     def getNewsletterPanel(self,search_by):
-        source_collection = self.source_db["tata_newsletter_panel"]
         mongo_data = {"recipient_id":[],"company_news":[]}
         if "operation" in search_by and search_by["operation"] in ["preview_newsletter"]:
             try:
-                resp = list(source_collection.aggregate([
+                resp = list(self.source_db["tata_newsletter_panel"].aggregate([
                             {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
                             {"$project" : { "company_news": { "$filter" : {
                                                 "input": "$company_news",
                                                 "as": "cnews",
-                                                "cond": { "$and": [{ "$setIsSubset" : [["$$cnews.news_id"], "$selected_news"]},{"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]}]}}}
-                                            ,"_id" : 0,"recipient_id" : 1}
+                                                "cond": {
+                                                    "$and": [{ "$setIsSubset" : [["$$cnews.news_id"], "$selected_news"]},
+                                                        {"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]},
+                                                        {"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$deleted_news"]}]}]
+                                                }}
+                                            }
+                                            ,"_id" : 0,"recipient_id" : 1,"crawled_timestamp":1}
                             }
                             ]))
 
@@ -563,56 +608,194 @@ class MongoGetStore(object):
 
             except Exception:
                 print "\t\t Exception in getNewsletterPanel part 1: ", traceback.format_exc()
-
-        elif "category" in search_by and search_by["category"]:
+                
+        elif "operation" in search_by and search_by["operation"] in ["preview_last_newsletter"]:
+            mongo_data = {"last_sent_newsletter" : {"recipient_id":[],"newsletter":[]}}
             try:
-                resp = list(source_collection.aggregate([
+                resp = list(self.source_db["tata_newsletter_panel"].aggregate([
                             {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
-                            {"$project" : { "company_news": { "$filter" : {
-                                                "input": "$company_news",
-                                                "as": "cnews",
-                                                "cond": { "$and": [{ "$eq": ["$$cnews.category", search_by["category"]]},{"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]}]}}}
-                                            ,"_id" : 0,"recipient_id" : 1}
+                            {"$project" : { "last_sent_newsletter": { "$filter" : {
+                                                "input": "$notified_newsletter_log",
+                                                "as": "nnl",
+                                                "cond":{ "$setIsSubset" : [["$$nnl.notified_time"], ["$last_notified_time"]]},
+                                            }
+                                            }
+                                            ,"_id" : 0}
                             }
                             ]))
 
-                if resp : mongo_data.update(resp[0])
-
+                if resp and resp[0]["last_sent_newsletter"]:
+                    mongo_data = {"last_sent_newsletter" : resp[0]["last_sent_newsletter"][0]}
             except Exception:
-                print "\t\t Exception in getNewsletterPanel part 2: ", traceback.format_exc()
+                print "\t\t Exception in getNewsletterPanel part 1: ", traceback.format_exc()
+
+
+        # elif "category" in search_by and search_by["category"]:
+        #     try:
+        #         resp = list(source_collection.aggregate([
+        #                     {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
+        #                     {"$project" : { "company_news": { "$filter" : {
+        #                                     "input": "$company_news",
+        #                                     "as": "cnews",
+        #                                     "cond": { "$and": [
+        #                                                 { "$eq": ["$$cnews.category", search_by["category"]]},
+        #                                                 {"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]},
+        #                                                 {"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$deleted_news"]}]}
+        #                                                 ]}}
+        #                                     }
+        #                                     ,"_id" : 0,"recipient_id" : 1}
+        #                     }
+        #                     ]))
+        # 
+        #         if resp : mongo_data.update(resp[0])
+        # 
+        #     except Exception:
+        #         print "\t\t Exception in getNewsletterPanel part 2: ", traceback.format_exc()
 
         else:
             try:
-                 resp = list(source_collection.aggregate([
+                 resp = list(self.source_db["tata_newsletter_panel"].aggregate([
                             {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
                             {"$project" : { "company_news": { "$filter" : {
                                                 "input": "$company_news",
                                                 "as": "cnews",
-                                                "cond":{"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]}}}
-                                            ,"_id" : 0,"recipient_id" : 1}
+                                                "cond":{
+                                                    "$and": [
+                                                        {"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]},
+                                                        {"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$deleted_news"]}]}]
+                                                }
+                                            }
+                                            }
+                                            ,"_id" : 0,"recipient_id" : 1,"crawled_timestamp":1,"new_crawl_news" :1}
                             }
                             ]))
                  if resp : mongo_data.update(resp[0])
             except:
                 print "\t\t Exception in getNewsletterPanel part 3 :", traceback.format_exc()
         return mongo_data
-
+    
+    def notifyNewsletter(self,event_data):
+        notifyNewsletter = []
+        try:
+            notify_newsletter = list(self.source_db["tata_newsletter_panel"].aggregate([
+                            {'$match':{'$and':[
+                                { 'utc_time': { '$gt':event_data["b_time"],"$lte":event_data["p_time"] }},
+                                {
+                                    '$or':[
+                                        {'$and' : [
+                                            {'frequency':{'$eq': "onetime"}},
+                                            {'notified':{'$eq': "no"}}
+                                         ]},
+                                        {'$and' : [
+                                            {'frequency':{'$eq': "daily"}}
+                                         ]},
+                                        {'$and' : [
+                                            {'frequency':{'$eq': "weekly"}},
+                                            {'day':{'$eq': event_data["day_str"]}}
+                                         ]},
+                                        {'$and' : [
+                                            {'frequency':{'$eq': "monthly"}},
+                                            {'date':{'$eq': event_data["only_date"]}}
+                                         ]}
+                                    ]
+                                },
+                                {'status':{'$eq': "active"}}
+                                ]}},
+                            {"$project" :
+                                    { "company_news": {
+                                           "$filter" : {
+                                               "input": "$company_news",
+                                               "as": "cnews",
+                                               "cond": {
+                                                    "$and": [
+                                                        { "$setIsSubset" : [["$$cnews.news_id"], {
+                                                           "$switch": {
+                                                              "branches": [
+                                                                 { "case": { "$and": [{ "$gt": [ { "$size": "$selected_news" }, 0 ] }, not event_data["notify_analyst"]] }, "then": "$selected_news" },
+                                                                 { "case": { "$and": [not event_data["notify_analyst"]] }, "then": ["$$cnews.news_id"] },
+                                                                 { "case": { "$and": [event_data["notify_analyst"]] }, "then": ["$$cnews.news_id"] }
+                                                              ],
+                                                              "default": []
+                                                           }}]
+                                                         },
+                                                        {"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$sent_news"]}]},
+                                                        {"$not": [{"$setIsSubset": [["$$cnews.news_id"],"$deleted_news"]}]}
+                                                    ]
+                                               }
+                                           }
+                                        }
+                                        ,"_id" : 0,
+                                        "recipient_id" : 1,
+                                        "newsletter_id" :1,
+                                        "selected_news":1,
+                                        "frequency":1,
+                                        "company_id":1,
+                                        "utc_time":1,
+                                        "date":1,
+                                        "day":1
+                                    }
+                                }
+                            ]))
+        except Exception:
+            print traceback.format_exc()
+        return notify_newsletter
+            
+    def recrawlNewsletter(self,event_data):
+        update_newsletters = {}
+        try:
+            update_newsletters = list(self.source_db["tata_newsletter_panel"].aggregate([
+                {'$match':{'$and':[
+                            {
+                                '$or':[
+                                    {'$and' : [
+                                        {'frequency':{'$eq': "daily"}}
+                                     ]},
+                                    {'$and' : [
+                                        {'frequency':{'$eq': "weekly"}},
+                                        {'day':{'$eq': event_data["day_str"]}}
+                                     ]},
+                                    {'$and' : [
+                                        {'frequency':{'$eq': "monthly"}},
+                                        {'date':{'$eq': event_data["only_date"]}}
+                                     ]}
+                                ]
+                            },
+                            {'status':{'$eq': "active"}}
+                            ]}},
+                {"$project" : {
+                    "_id" : 0,
+                    "newsletter_id" :1,
+                    "recipient_id" : 1,
+                    "company_id":1,
+                    "frequency":1,
+                    "utc_time":1,
+                    "date":1,
+                    "day":1}
+                }
+            ]))
+        except Exception:
+            print traceback.format_exc()
+        return update_newsletters
 
     def editActionNewsletter(self, event_data):
-        newsletter_id = event_data['newsletter_id']
-        company_news = event_data['company_news']
-        news_ids = event_data['news_ids']
-        existing_newsids = self.source_db["tata_newsletter_panel"].find({'newsletter_id': newsletter_id}).distinct('company_news.news_id')
-        to_replace_news = filter(lambda ids: ids in existing_newsids,news_ids)
-        if to_replace_news:
+        try:
+            newsletter_id = event_data['newsletter_id']
+            company_news = event_data['company_news']
+            news_ids = event_data['news_ids']
+            existing_newsids = self.source_db["tata_newsletter_panel"].find({'newsletter_id': newsletter_id}).distinct('company_news.news_id')
+            to_replace_news = filter(lambda ids: ids in existing_newsids,news_ids)
+            if to_replace_news:
+                self.source_db["tata_newsletter_panel"].update(
+                        {'newsletter_id': newsletter_id},
+                        {'$pull': {'company_news': {'news_id': {'$in': to_replace_news}}}}
+                )
             self.source_db["tata_newsletter_panel"].update(
                     {'newsletter_id': newsletter_id},
-                    {'$pull': {'company_news': {'news_id': {'$in': to_replace_news}}}}
+                    # {'$pushAll': {'company_news': company_news}}
+                    { "$push": { "company_news": { "$each": company_news } }}
             )
-        self.source_db["tata_newsletter_panel"].update(
-                {'newsletter_id': newsletter_id},
-                {'$pushAll': {'company_news': company_news}}
-        )
+        except Exception:
+            print traceback.format_exc()
 
     def selectActionNewsletter(self, event_data):
         newsletter_id = event_data['newsletter_id']
@@ -623,13 +806,64 @@ class MongoGetStore(object):
                 {'$set': {'selected_news':  news_ids}}
 
         )
+        
+    def newsletterMoveNews(self,event_data):
+        self.source_db["tata_newsletter_panel"].update(
+                   {'newsletter_id': event_data['newsletter_id'] ,
+                     "company_news.news_id" : event_data['news_id']},
+                   {'$set': {
+                       "company_news.$.category" : event_data['new_category']
+                    }}
+           )
+        
+    def readNewNewsletter(self,search_by):
+        news = {}
+        try:
+            resp = list(self.source_db["tata_newsletter_panel"].aggregate([
+                            {"$match" : { "newsletter_id" : search_by["newsletter_id"]}},
+                            {"$project" : { "company_news": { "$filter" : {
+                                                "input": "$company_news",
+                                                "as": "cnews",
+                                                "cond":{
+                                                    "$setIsSubset": [
+                                                        ["$$cnews.news_id"],
+                                                        [search_by["news_id"]]
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                        ,"_id" : 0}
+                            }
+                            ]))
+            if resp and resp[0]["company_news"]:
+                news = resp[0]["company_news"]
+        except Exception:
+            print traceback.format_exc()
+        return news
+        
+    def newsletterStatus(self, event_data):
+        newsletter_id = event_data['newsletter_id']
+        self.source_db["tata_newsletter_panel"].update(
+                {'newsletter_id': newsletter_id},
+                {'$set': {'status':  event_data["newsletter_status"]}}
+    
+        )
+        
+    def newsletterNewNews(self, event_data):
+        newsletter_id = event_data['newsletter_id']
+        self.source_db["tata_newsletter_panel"].update(
+                {'newsletter_id': newsletter_id},
+                {'$set': {'new_crawl_news':  event_data["new_crawl_news"]}}
+    
+        )
 
     def removeActionNewsletter(self, event_data):
         newsletter_id = event_data['newsletter_id']
         news_ids = event_data['news_ids']
         self.source_db["tata_newsletter_panel"].update(
                 {'newsletter_id': newsletter_id},
-                {'$pull': {'selected_news': {'$in': news_ids}}}
+                # {'$pull': {'selected_news': {'$in': news_ids}}}
+                { "$push": { "deleted_news": { "$each": news_ids }}}                       
         )
 
     def sendNewsletter(self, event_data):
@@ -640,16 +874,44 @@ class MongoGetStore(object):
                 {'$set': event_data}
         )
 
+    def newsletterSentStatus(self,event_data):
+        try:
+            set_by = {
+                        "notified":"yes" ,
+                        "selected_news" :[],
+            }
+            if event_data["company_news"]:
+                set_by["last_notified_time"] = event_data['last_notified_time']
+
+            self.source_db["tata_newsletter_panel"].update(
+                {'newsletter_id': event_data['newsletter_id']},
+                {
+                    "$push":{
+                        "notified_newsletter_log":{
+                            "notified_time" : event_data['last_notified_time'],
+                            "newsletter" : event_data["company_news"],
+                            "recipient_id" : event_data["recipient_id"],
+                            "company_id" : event_data["company_id"]
+                            }
+                        },
+                   
+                    '$addToSet': {
+                        'sent_news': {'$each': event_data['recent_sent_news']}
+                        },
+                                              
+                    '$set': set_by
+                    
+                }
+            )
+        except Exception:
+            print traceback.format_exc()
+
     def newsletterPanelActions(self,event_data):
-        action = event_data['operation']
-        query_dict = {
-                'add_edit_news': self.editActionNewsletter,
-                'selected_news': self.selectActionNewsletter,
-                'removed_news': self.removeActionNewsletter
-        }
-        query_dict[action](event_data)
-        
-        
+        try:
+            self.newsletter_mapper[event_data['operation']](event_data)
+        except Exception:
+            print traceback.format_exc()
+                
     def FinanceExcelUpdate(self,req):
         try:
             self.source_db['tata_heatmap_excel_collection'].update({

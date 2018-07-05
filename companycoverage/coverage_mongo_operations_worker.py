@@ -17,6 +17,7 @@ class CoverageMongoOperations():
         self.gm_worker.register_task("tata_coverage_mongo_operations",self.main)
         
     def main(self,gm_job, gm_data):
+        
         recived_data =  json.loads(gm_data.data)       
         query = str(recived_data.get('query',''))
         company_id = str(recived_data.get('company_id',''))
@@ -25,6 +26,12 @@ class CoverageMongoOperations():
         data_status = recived_data.get('data_status',False)
         channel= str(recived_data.get('channel',''))
         source_file_name = str(recived_data.get('source_file_name',''))
+
+        if source_file_name == 'sfdc_accounts_with_open_opportunity_of_last_3_year_recent' :
+            self.company_coverage = self.client['tata_company_data'][source_file_name]
+            print "collection name :",source_file_name
+        else : self.company_coverage = self.client.tata_company_data.company_coverage
+        
         resolved_company = False
         if company_id : resolved_company = True
         document={}

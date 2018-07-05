@@ -781,6 +781,7 @@ var Common = function () {};
                     for (var i = 0; i <data.length; i++) {
                       var final_list = {};
                       final_list['queries'] = data[i].query;
+                      final_list['channel'] = data[i].channel;
                       final_list['name'] = data[i].name;
                       // final_list['qid'] = data[i].qid;
                       var time_login = moment.unix(data[i].time).tz(t_zone).format('D-M-YYYY hh:mm A');
@@ -793,8 +794,12 @@ var Common = function () {};
                     cb(null,final_data);
 
                   } else {
-                    // console.log("datttaa",data);
-                    cb(null, {'count':data[0].count});
+                    var failed_queries_count = {'count':data[0].count}
+                    if (data && data[0].bot && data[0].platform){
+                        failed_queries_count.bot = data[0].bot
+                        failed_queries_count.platform = data[0].platform
+                    }
+                    cb(null, failed_queries_count);
                   }
               } else {
                 cb(null,{});
@@ -1039,39 +1044,39 @@ var Common = function () {};
               console.log("========in common");
               var c_id = "";
                var image_url = "";
-		asyncLoop(params.events, function (events, next)
-		{
-		   if(events.company_id){
-                   c_id = events.company_id;
-                 }
-                 var image_url = '';
-                 if(events.image_url){
-                   image_url = events.image_url;
-                 }
+                asyncLoop(params.events, function (events, next)
+                {
+                   if(events.company_id){
+                               c_id = events.company_id;
+                             }
+                             var image_url = '';
+                             if(events.image_url){
+                               image_url = events.image_url;
+                             }
 
-                  var param = {user_list: [params.user_id], id:params.id, comment:events.response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url, type:params.type};
-                  if (events.company_name) {
-                      param['heading'] = events.company_name;
-                  }
-                  getStore.logDb.setNotificationLog(param,true, function(err){
-                      if (err) {
-                          console.log("error in save notification",err);
-                            next(err);
-			    return;
-                      } else {
-                             // cb(null, []);
-                      }
-		      next();
-                  });
+                              var param = {user_list: [params.user_id], id:params.id, comment:events.response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url, type:params.type};
+                              if (events.company_name) {
+                                  param['heading'] = events.company_name;
+                              }
+                              getStore.logDb.setNotificationLog(param,true, function(err){
+                                  if (err) {
+                                      console.log("error in save notification",err);
+                                        next(err);
+                      return;
+                                  } else {
+                                         // cb(null, []);
+                                  }
+                      next();
+                              });
 
-		},function (err)
-		{
-		   if(err) {
-			cb(err, null);
-		   } else {
-		      cb(null,[]);
-		   }
-		});
+                },function (err)
+                {
+                   if(err) {
+                  cb(err, null);
+                   } else {
+                      cb(null,[]);
+                   }
+                });
 
 
 
@@ -1590,15 +1595,60 @@ var Common = function () {};
                              ndata[i].updatedOn = moment.unix(ndata[i].updatedOn).tz(param.timezone).format('DD-MM-YYYY hh:mm A');
                              ndata[i]['udata'] = user_data[ndata[i].id];
                           }
+                          getnewsleterwithcompany(ndata,getStore,cb)
                 		   }
 
-                         cb(null, ndata);
+                         //cb(null, ndata);
                 		});
 
                 }
 
 
                   });
+
+
+            }
+
+
+             /*
+           * function for get company list for newsletter from solr
+           * params query
+           * return company data
+           */
+          getnewsleterwithcompany =  function (ndata, getStore, cb){
+
+                    var user_data = {};
+                    asyncLoop(ndata, function (news_data, next)
+                		{
+                        getStore.newsletterDb.getCompanyForNotification({id:news_data.id}, function(err, udata){
+                          if (err) {
+                              console.log("error in save notification",err);
+                              next(err);
+                			        return;
+                          } else {
+                            user_data[news_data.id] = udata;
+                          }
+                		      next();
+                        });
+
+                		},function (err)
+                		{
+                		   if(err) {
+                			      cb(err, null);
+                		   } else {
+
+                         for (var i = 0; i < ndata.length; i++) {
+                             ndata[i]['cdata'] = user_data[ndata[i].id];
+                          }
+                		   }
+
+                         cb(null, ndata);
+                		});
+
+
+
+
+
 
 
             }

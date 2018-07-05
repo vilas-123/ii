@@ -79,7 +79,7 @@ class CraftCrawler(Helper):
         for each_dict in [each for each in data if  type(each).__name__ == 'dict']:
             if [key for key in each_dict.keys() if each_dict.get(key,'') and  each_dict.get(key,'') is not None] : empty_flag = False
             if not empty_dict_flag :  break
-        return True if not empty_flag else False
+        return True if not empty_dict_flag else False
     
     def financeNestedDictCheck(self,each_dict):
         empty_dict_flag = True

@@ -647,7 +647,7 @@ module.exports = function(connection) {
                 var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
                 //get the timestamp till the day
                 var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
-                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName) as name, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id  AND queryDb.flag = \'Y\' AND queryDb.createdOn BETWEEN ? AND ?  ORDER BY qid DESC LIMIT ? OFFSET ?';
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName) as name, queryDb.query as query, queryDb.channel as channel, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id  AND queryDb.flag = \'Y\' AND queryDb.createdOn BETWEEN ? AND ?  ORDER BY qid DESC LIMIT ? OFFSET ?';
 
                 var params = [
                       //data.type,
@@ -657,7 +657,7 @@ module.exports = function(connection) {
                       data.offset
                 ];
               } else {
-                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName) as name, queryDb.query as query, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ORDER BY qid DESC LIMIT ? OFFSET ?';
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName) as name, queryDb.query as query, queryDb.channel as channel, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ORDER BY qid DESC LIMIT ? OFFSET ?';
 
                 var params = [
                       //data.type,
@@ -667,8 +667,7 @@ module.exports = function(connection) {
               }
 
             } else {
-
-              var sql = 'SELECT count(queryDb.id) as count  FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ';
+              var sql = 'SELECT count(queryDb.id) as count, sum(case when queryDb.channel = "bot" then 1 else 0 end) bot, sum(case when queryDb.channel = "platform" then 1 else 0 end) platform FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ';
 
               var params = [
                     //data.type,
@@ -1179,7 +1178,7 @@ console.log(sql);
               "activeStatus",
               params_data.status,
               params_data.id
-            ];  
+            ];
         } else {
             var params = [
               "newsLetterDb",
@@ -1188,11 +1187,11 @@ console.log(sql);
               params_data.id
           ];
         }
-        
+
         getResult(sql, params,0, cb);
       },
-      
-      
+
+
       updateNewsletterFreshCount: function(params_data, cb){
         var starttime = moment().utc().unix();
         var sql = 'UPDATE ?? SET ?? = ? WHERE id = ?';
@@ -1201,11 +1200,11 @@ console.log(sql);
           "fresh_news_count",
           0,
           params_data.id
-        ];  
+        ];
         getResult(sql, params,0, cb);
       },
-      
-      
+
+
       updateNewsletter: function(params_data, cb){
         console.log("params",params_data);
         // added for execute queries in transaction rollback all if one fails
@@ -1351,8 +1350,8 @@ console.log(sql);
 
         getResult(sql, params,1, cb);
       },
-      
-      
+
+
       resetNewsletterFreshCount: function(data,cb){
         if (data.name) {
           var sql = "UPDATE newsLetterDb SET fresh_news_count = 0 WHERE id = data.newsletter_id";
@@ -1371,13 +1370,13 @@ console.log(sql);
 
         getResult(sql, params,1, cb);
       },
-      
-      
-      
-      
-      
-      
-      
+
+
+
+
+
+
+
       getUserForNotification : function(param, cb) {
         var sql = 'SELECT newsLetter_userDb.userId as emailid from newsLetter_userDb  WHERE newsLetter_userDb.newsletterId = ?';
 

@@ -781,6 +781,7 @@ var Common = function () {};
                     for (var i = 0; i <data.length; i++) {
                       var final_list = {};
                       final_list['queries'] = data[i].query;
+                      final_list['channel'] = data[i].channel;
                       final_list['name'] = data[i].name;
                       // final_list['qid'] = data[i].qid;
                       var time_login = moment.unix(data[i].time).tz(t_zone).format('D-M-YYYY hh:mm A');
@@ -793,8 +794,12 @@ var Common = function () {};
                     cb(null,final_data);
 
                   } else {
-                    // console.log("datttaa",data);
-                    cb(null, {'count':data[0].count});
+                    var failed_queries_count = {'count':data[0].count}
+                    if (data && data[0].bot && data[0].platform){
+                        failed_queries_count.bot = data[0].bot
+                        failed_queries_count.platform = data[0].platform
+                    }
+                    cb(null, failed_queries_count);
                   }
               } else {
                 cb(null,{});
@@ -1048,7 +1053,7 @@ var Common = function () {};
                              if(events.image_url){
                                image_url = events.image_url;
                              }
-            
+
                               var param = {user_list: [params.user_id], id:params.id, comment:events.response_text, companyId:c_id, tabName: params.tab_name, imageUrl: image_url, type:params.type};
                               if (events.company_name) {
                                   param['heading'] = events.company_name;
@@ -1063,7 +1068,7 @@ var Common = function () {};
                                   }
                       next();
                               });
-            
+
                 },function (err)
                 {
                    if(err) {
@@ -1603,15 +1608,15 @@ var Common = function () {};
 
 
             }
-            
-            
+
+
              /*
            * function for get company list for newsletter from solr
            * params query
            * return company data
            */
           getnewsleterwithcompany =  function (ndata, getStore, cb){
-           
+
                     var user_data = {};
                     asyncLoop(ndata, function (news_data, next)
                 		{
@@ -1640,10 +1645,10 @@ var Common = function () {};
                          cb(null, ndata);
                 		});
 
-                
 
 
-                 
+
+
 
 
             }

@@ -139,7 +139,7 @@ class ExtractPeopleFromWeb(object):
             if crawl_flag:
                 print "getting data for ..", company_name
                 url_dict = self.url_validate_obj.validate(company_name, company_url, company_stripped_url)
-
+                print json.dumps(url_dict,indent=4)
                 for url in url_dict.keys():
 
                     if url.startswith("www."):
@@ -151,9 +151,9 @@ class ExtractPeopleFromWeb(object):
                     final_data = self.jsonMapper(extracted_dct)
                     complete_data.extend(final_data)
                     if final_data:
-                        print "url>>>>>",url
+                        # print "url>>>>>",url
                         output["source_link"].append(url)
-                    print json.dumps(final_data, indent = 4)
+                    # print json.dumps(final_data, indent = 4)
                 output["company_data"] = complete_data
 
                 output["crawled_timestamp"] = int(datetime.datetime.utcnow().strftime("%s"))
@@ -203,7 +203,8 @@ class ExtractPeopleFromWeb(object):
         # print "final data to send: ", output
         # raw_input("-=-=-=-=-=-")
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
-
+        print "Call to Accumulator"
+        print "------"*15
         return json.dumps({})
 
 
@@ -289,7 +290,6 @@ class ExtractPeopleFromWeb(object):
         final_data = []
         counter = 0
         all_person_name = []
-
         for each_dct in extracted_data:
             person_name = ""
             person_desg = ""
@@ -356,7 +356,7 @@ class ExtractPeopleFromWeb(object):
                         }
 
                 final_data.append(people_dct_format)
-        print json.dumps(final_data, indent=4 )
+        # print json.dumps(final_data, indent=4 )
         return final_data
 
     def algoDecider(self, url, comp):
@@ -368,7 +368,7 @@ class ExtractPeopleFromWeb(object):
         repeatable_class = ""
         res = ""
         final_data = []
-        print url
+        print "\n\nGetting...", url
         try:
             try:
                 res = requests.get(url, proxies=self.proxy_dict, timeout = 15)
@@ -381,15 +381,14 @@ class ExtractPeopleFromWeb(object):
                 [s.extract() for s in soup(["script", "style", "footer", "DOCTYPE", "head", "!--...--", "em", "map", "area", "canvas", "figcaption", "audio", "source", "track", "video", "meta" , "base" , "basefont" , "noscript" , "applet" , "embed" ,"object" ,"param" ,"menu", "menuitem" , "nav"])]
                 elements = soup(text=self.important_title_pattern)
 
-                print "All found elements: ", elements
+                # print "All found elements: ", elements
                 if not elements:
                     print "Searching through other pattern"
                     elements = soup(text=self.other_title_pattern)
-
                 for elem in elements:
                     class_name_list = [(p.get("class", []), p.name) for p in elem.find_parents()]
                     if class_name_list: break
-                print "Found class name and tag name: ", class_name_list
+                # print "Found class name and tag name: ", class_name_list
 
                 if len(class_name_list) >= 2:
                     repeatable_class = class_name_list[2][0]
@@ -556,11 +555,11 @@ class ExtractPeopleFromWeb(object):
         try:
             childrens = [k.name for k in each.children if k.name]
             tag_dict = dict(Counter(childrens))
-            print "All tags: ", tag_dict
+            # print "All tags: ", tag_dict
             top_tags = {}
             for k,v in tag_dict.iteritems():
                 if v>3: top_tags.update({k:v})
-            print "top tags", top_tags
+            # print "top tags", top_tags
 
             highest_frequency_tag_list = sorted(top_tags.iteritems(), key=lambda x:-x[1])[:1]
             if highest_frequency_tag_list:
@@ -579,14 +578,18 @@ class ExtractPeopleFromWeb(object):
             if repeatable_tag:
                 final_data = []
                 break_outer_loop = False
+                # print "\ninitial data length: ", len(final_data)
+                # print "Total repeat length: ", len(soup.find_all(repeatable_tag, {"class": " ".join(repeatable_class)}))
                 for ind, each in enumerate(soup.find_all(repeatable_tag, {"class": " ".join(repeatable_class)})):
+                    if len(final_data)>100:
+                        final_data = final_data[:100]
+                        print "\n:::::::::breaking loop due to avoid huge data processing:::::::::\n"
+                        break
                     try:
                         highest_frequency_tag = self.getHighestFreqTag(each)
-
                         if highest_frequency_tag and highest_frequency_tag not in ["table", "li", "tr", "td", "ul"]:
                             for elem in each.findAll(highest_frequency_tag):
                                 final_data, break_outer_loop = self.dictCreater(soup, elem, repeatable_tag, final_data)
-                                #
                                 if break_outer_loop: break
                             if break_outer_loop: break
                         else:
@@ -601,7 +604,6 @@ class ExtractPeopleFromWeb(object):
 
         except Exception as er:
             print "Exception in getDataFromRepeatableClass: ", er
-
         return final_data
 
 
@@ -610,7 +612,7 @@ class ExtractPeopleFromWeb(object):
         try:
             with open("all_people_data.json", "r") as ef:
                 for ind, people_dct in enumerate(ef):
-                    print ind
+                    # print ind
                     dct = json.loads(people_dct)
                     if "info" in dct :
                         if "profile" in dct["info"] and "position" in dct["info"]["profile"] and dct["info"]["profile"]["position"]:

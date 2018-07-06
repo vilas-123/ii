@@ -45,7 +45,7 @@ class PeopleAskReport(object):
                     url = "http://www.ask.com/web?q=" + company +" company "+ word
                 response_from_ask = requests.get(url, proxies = self.proxy_dict, timeout = 15)
                 soup = BeautifulSoup(response_from_ask.content, 'lxml')
-                
+
                 main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
                 req_div = main_div.find_all('div', {'class' : 'PartialSearchResults-item'})
                 for each in req_div:
@@ -76,7 +76,7 @@ class PeopleAskReport(object):
             abbr_name = self.getFullName(company)
             output_dict = {}
             if abbr_name:
-                print "from abbr name\n\n"
+                # print "from abbr name\n\n"
                 for each in link_dict:
                     check_each = each.split("/")[0]
                     check_each = self.cleaner(check_each)
@@ -96,33 +96,33 @@ class PeopleAskReport(object):
             stripped_company = self.clean_obj .synonymsMatch(str(company), True)
             output_dict = {}
             if abbr_name:
-                print "from abbr name\n\n", abbr_name
+                # print "from abbr name\n\n", abbr_name
                 for each, val in link_dict.items():
                     check_each = each.split("/")[0]
                     check_each = self.cleaner(check_each)
                     short_name_flag = self.short_form_obj.shortFormChecker(stripped_company, each, val)
-                    print "short_name_flag: ", short_name_flag
+                    # print "short_name_flag: ", short_name_flag
                     if " " + abbr_name + " " in " " + check_each + " " or short_name_flag:
                         output_dict[each] = link_dict[each]
             if output_dict: output_dict = self.keyWordChecker(output_dict)
-            
+
             stripped_dict = {}
             if not abbr_name and not output_dict:
-                print "from stripped name\n\n"
+                # print "from stripped name\n\n"
                 mod_company = self.cleaner(company)
                 stripped_name = re.sub(r'\s', '', mod_company)
                 for key, value_details in link_dict.items():
                     check_each = key.split("/")[0]
                     check_each = self.cleaner(check_each)
                     short_name_flag = self.short_form_obj.shortFormChecker(stripped_company, key, value_details)
-                    print "short_name_flag:::: ", short_name_flag
+                    # print "short_name_flag:::: ", short_name_flag
                     if " " + stripped_name + " " in " " + check_each + " " or short_name_flag:
                         stripped_dict[key] = link_dict[key]
 
                 if stripped_dict: output_dict = self.keyWordChecker(stripped_dict)
             # pdb.set_trace()
             if not stripped_dict:
-                print "from company split check\n\n"
+                # print "from company split check\n\n"
                 split_names = self.cleaner(company).split()
                 for key, value_details in link_dict.items():
                     check_each = key.split("/")[0]  #>> Change
@@ -132,7 +132,7 @@ class PeopleAskReport(object):
 
                 if output_dict: output_dict = self.keyWordChecker(output_dict)
 
-            print "\nafter intitialFilterLinks:------>>\n"
+            # print "\nafter intitialFilterLinks:------>>\n"
         except Exception as e:
                 print "Error: ", e, traceback.format_exc()
         return output_dict
@@ -169,7 +169,7 @@ class PeopleAskReport(object):
     def validate(self , company, company_url, company_stripped_url):
         link_data_dict = self.getData(company ,company_url , company_stripped_url)
         # print "\n link_data_dict--------------", json.dumps(link_data_dict , indent = 4)
-        print "\n\n\n link_data_dict--------------\n"
+        # print "\n\n\n link_data_dict--------------\n"
         tempr_dict = {}
 
         try:
@@ -183,16 +183,16 @@ class PeopleAskReport(object):
                     if company_stripped_url and " " + self.cleaner(stripped_url) + " " in " " + self.cleaner(check_url) + " ":
                         tempr_dict[url] = details
                 # pdb.set_trace()
-                print "\n\n\nBefore Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
+                # print "\n\n\nBefore Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
                 tempr_dict = self.keyWordChecker(tempr_dict)
             elif not company_url:
-                print "inside name checker"
+                # print "inside name checker"
                 tempr_dict = self.intitialFilterLinks(link_data_dict, company)
             # pdb.set_trace()
             # print "\n\n\nAfter Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
         except Exception as e:
             print "Error: ", e, traceback.format_exc()
-        print  "\n\n\nlast validated links\n",   json.dumps(tempr_dict, indent = 4)
+        # print  "\n\n\nlast validated links\n",   json.dumps(tempr_dict, indent = 4)
         return tempr_dict
 
 if __name__ == "__main__":

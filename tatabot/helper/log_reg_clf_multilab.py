@@ -8,7 +8,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
 from many_stop_words import get_stop_words
 from nltk.tokenize import wordpunct_tokenize
-from joblib import Memory
 """
 Class to perform pickle operations
 """
@@ -17,6 +16,7 @@ class LogisticClassifier():
         self.labels = filter(lambda x: not (x.endswith("~") or x.startswith("client")), os.listdir("tatabot/data/training/"))
         self.vectorizer = TfidfVectorizer( max_features = None, strip_accents = 'unicode',
                             analyzer = "word", ngram_range=(1,1), use_idf = 1, smooth_idf = 1, tokenizer=self.tokenize, stop_words='english')
+        self.train()
 
     def tokenize(self, text):
         text = text.lower()
@@ -64,19 +64,6 @@ class LogisticClassifier():
     Function to test classifier
     """
     def test(self, query):
-        print "------"*10
-        try:
-            print "Using joblib memory: /tmp/joblib"
-            mem = Memory(cachedir='/tmp/joblib', bytes_limit='100M')
-            joblib_memory = mem.cache(self.getClass)
-            classifier_result = joblib_memory(query)
-        except Exception as e:
-            print "Error in joblib:\n", traceback.format_exc(), e
-            classifier_result = self.getClass(query)
-        print "------"*10
-        return classifier_result
-
-    def getClass(self, query):
         modifier_dict = {
             "finance.txt":"finance",
             "ict.txt":"ict",
@@ -96,7 +83,6 @@ class LogisticClassifier():
             "research_technology.txt":"research_technology",
             "heatmap.txt":"heatmap"
         }
-        self.train()
         classifier_result = []
         vectors_test = self.vectorizer.transform([query])
         pred = self.classifier.predict(vectors_test)

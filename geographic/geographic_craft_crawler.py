@@ -247,14 +247,15 @@ class CraftLocation(object):
             country_list = []
             craft_crawler_response = self.gm_client.submit_job('craft_crawler', json.dumps(data_dic))       
             craft_crawler_data = json.loads(craft_crawler_response.result)
-            locations = craft_crawler_data.get('craft_data',{}).get('locations',[])
-            if locations :
-                final_response = self.generateFinalResult(craft_crawler_data['craft_data']['locationsWithCityCountryAddress'], craft_crawler_data.get('source_link',''))
-                if final_response:
-                    for eachContinent, ContinetList in final_response["complete_results"].iteritems():
-                        for eachCountry in ContinetList:
-                            country_list.append(eachCountry.get("country_details", "").split("@#@")[0])
-                data_dic.update({"fresh_data": True, "data":{"country_list":country_list, "source_link":craft_crawler_data.get('source_link',[]), "location_info":final_response}})
+            if craft_crawler_data:
+                locations = craft_crawler_data.get('craft_data',{}).get('locations',[])
+                if locations :
+                    final_response = self.generateFinalResult(craft_crawler_data['craft_data']['locationsWithCityCountryAddress'], craft_crawler_data.get('source_link',''))
+                    if final_response:
+                        for eachContinent, ContinetList in final_response["complete_results"].iteritems():
+                            for eachCountry in ContinetList:
+                                country_list.append(eachCountry.get("country_details", "").split("@#@")[0])
+                    data_dic.update({"fresh_data": True, "data":{"country_list":country_list, "source_link":craft_crawler_data.get('source_link',[]), "location_info":final_response}})
         
         except Exception as e:
             print "Error:\n", traceback.format_exc(),e

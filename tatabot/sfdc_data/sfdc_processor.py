@@ -130,14 +130,14 @@ class Sfdc_Processor(object):
             data_dict["diary"] = self.diary
             data_dict["diary"]["ngrams"] = self.grams(data_dict["query"])
             if not person_name:
-                search_word = ["me", "i", "mine", "my", "myself"]
+                search_word = ["i", "mine", "my", "myself"]
                 if set(search_word) & set(user_query.lower().split()):
                     fetch_query = "select firstName, lastName from userDb where id = "+str(user_id)
                     self.sql_cursor.execute(fetch_query)
                     sql_results = self.sql_cursor.fetchall()
                     self.sqldb.commit()
                     if sql_results:
-                        person_name = " ".join(each) if all(sql_results[0]) else sql_results[0][0]
+                        person_name = " ".join(sql_results[0]) if all(sql_results[0]) else sql_results[0][0]
             # redis_json = self.redis_ref.reloadStatus(data_dict["sessionId"])
 
             # proactive_json = self.redis_ref.reloadStatus(data_dict["sessionId"]).get("proactive", {})

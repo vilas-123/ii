@@ -68,17 +68,8 @@ class FeatureExtractor(object):
 
     def extractAccountInfo(self, query, org_query, feature_found):
         replace_words = []
-        asked_info = {"Account_Owner__c":["account manager", "manager",
-            "account owner"], "AccountId":["account id", "id account",
-            "account number", "accounts", "company", "business"],
-            "Account_RTM__c":["rtm account", "account rtm",
-            "rtm status", "status account"], "Product_Line_of_Business":["lob",
-            "line business"], "Total_MRC__c":["total mrc",
-            "opportunity mrc", "mrc", "revenue", "sell", "selling", "sold",
-            "purchase", "profit", "deal size"], "Product_Type":["product"],
-            "AccountOwnerRegion__c": ["region", "area"], 'Win_Ratio':
-            ['winning ratio', 'ratio', 'average ratio', 'win ratio',
-            "win rate", 'winning rate', 'avg ratio'], 'Name': ['deal']}
+        with open("./tatabot/sfdc_data/asked_data.json") as asked_file:
+            asked_info = json.loads(asked_file.read())
 
         stemmed_query = " ".join([self.stemmer.stem(token) for token in query.split()])
         limit = len(stemmed_query.split())
@@ -114,10 +105,15 @@ class FeatureExtractor(object):
     def extractRTM(self, query, org_query, feature_found):
         account_rtm = ["Partner","Direct","MES","MECAA","New Logo","Top X"]
         try:
-            for each in account_rtm:
-                if " "+each.lower()+" " in " "+query+ " ":
-                    feature_found["account_rtm"] = each
-                    break
+            reg = "|".join(account_rtm)
+            found_rtm =  re.findall(r'\b('+reg+')\b', query, flags=re.I)
+            if found_rtm:
+                feature_found["account_rtm"] = found_rtm[0]
+
+            # for each in account_rtm:
+            #     if " "+each.lower()+" " in " "+query+ " ":
+            #         feature_found["account_rtm"] = each
+            #         break
             if feature_found.get("account_rtm",""):
                 query = query.replace(feature_found["account_rtm"].lower(), "")
         except Exception:
@@ -126,13 +122,8 @@ class FeatureExtractor(object):
         return query
 
     def extractLoB(self, query, org_query, feature_found):
-
-        lob = ["IPVPN","GMMS","Mobile", "Voice","GTS","Non TCL","GVS",\
-            "Engineering","Unified Communications","Wholesale","Fulfillment",\
-        "Business Enablement","Wireless","System Integration","GVG","NOC/SOC",\
-        "Field Services","GVPN","Data Center","TCBIL","Managed Security Services",\
-        "New Technology Introduction","Security","GNS","Service Request",\
-        "Performance & SLA Management","NGN","Spares Management","IMS","Link Management"]
+        with open("./tatabot/sfdc_data/lob.json") as lob_file:
+            lob = json.loads(lob_file.read())
         replace_words = []
         try:
             for each in lob:
@@ -150,20 +141,12 @@ class FeatureExtractor(object):
 
         except Exception:
             print traceback.format_exc(), "error in extractLoB"
-
         return query
 
     def extractRegion(self, query, org_query, feature_found):
         region_list = []
-        region = {
-            'india': ['ind', 'india', 'indian'], 'europe': ['eu',
-            'european union', 'europe'], 'americas': ['america', 'american',
-            'americas'], 'apac': ['apac', 'asia pacific'],
-            'mecaa': ['mecaa'], "mena": ['mena'], "africa":["africa"],
-            "sri lanka": ['sri lanka', 'lanka', 'srilanka'], 'imea': ['imea',
-            'india, middle east and africa', 'middle east and africa'],
-            'sea/anz': ['sea/anz', 'anz', 'sea'], 'nam': ['nam'],
-            "south africa": ["south africa"], 'other': ['other', 'others']}
+        with open("./tatabot/sfdc_data/region.json") as region_file:
+            region = json.loads(region_file.read())
         try:
             for _region in region:
                 region_rx = regex.compile(r'(\b\L<region>\b)', region=region[_region])
@@ -184,88 +167,25 @@ class FeatureExtractor(object):
         return query
 
     def extractProduct(self, query, org_query, feature_found):
-        product_type = {'AAN Advanced Reporting': ['AAN Advanced Reporting'],
-        'AAN Audit': ['AAN Audit'], 'APO': ['APO'], 'ATM, Card and Switch Services':
-        ['ATM, Card and Switch Services', 'ATM Card Switch Services'], 'Audio Conference': ['Audio Conference'],
-        'Broadcasting Solutions': ['Broadcasting Solutions'], 'Bulk LNS': ['Bulk LNS', 'BLNS'],
-        'CDN': ['CDN', 'Content Distribution Network'], 'CPE Overlay': ['CPE Overlay', 'CPEO'],
-        'CUG Dial OUT': ['CUG Dial OUT'], 'Cisco WebEx CCA': ['Cisco WebEx CCA'],
-        'Clearing Service': ['Clearing Service'], 'Click2RTC': ['Click2RTC'],
-        'Co branding Tata Communications': ['Co branding Tata Communications'],
-        'Content': ['Content'], 'Content Aggregation Management (CAM)':
-        ['Content Aggregation Management', 'CAM'], 'Content Distribution Network':
-        ['Content Distribution Network', 'CDN'], 'Content Service': ['Content Service'],
-        'Cross LOB Bundle': ['Cross LOB Bundle'], 'DRB': ['DRB'], 'DSX': ['DSX'],
-        'Data Center Co Location': ['Data Center Co Location'], 'Dedicated Collaboration Solutions':
-        ['Dedicated Collaboration Solutions'], 'Dedicated Ethernet 10 GE':
-        ['Dedicated Ethernet 10 GE', 'Dedicated Ethernet'], 'Dedicated Ethernet Point to Point':
-        ['Dedicated Ethernet Point to Point', 'Dedicated Ethernet'], 'EOS Service Point to Point':
-        ['EOS Service Point to Point'], 'EoSecure': ['EoSecure'], 'Ethernet Hub Setup':
-        ['Ethernet Hub Setup'], 'Fraud Management Platform': ['Fraud Management Platform'],
-        'GSC National': ['GSC National'], 'Global Dedicated Ethernet': ['Global Dedicated Ethernet',
-        'Dedicated Ethernet', 'Global Ethernet'],'Global SIP Connect(GSC)':
-        ['Global SIP Connect', 'GSC', 'GSIP'], 'Global UC Connect': ['Global UC Connect', 'GUC Connect'],
-        'Global VPN': ['Global VPN', 'GVPN'], 'HCC Europe': ['HCC Europe'],
-        'HPE': ['HPE'], 'Hosted / White Label Conferencing': ['Hosted White Label Conferencing',
-        'White Label Conferencing', 'Hosted Label Conferencing'], 'Hosted Contact Center (HIPCC)':
-        ['Hosted Contact Center', 'HIPCC'], 'Hub Global Dedicated Ethernet': ['Hub Global Dedicated Ethernet',
-        'Dedicated Ethernet'], 'Hub-National Dedicated Ethernet': ['Hub-National Dedicated Ethernet',
-        'Dedicated Ethernet'],'ICX': ['ICX'], 'IP Telephony & UC': ['IP Telephony & UC',
-        'IP Telephony and UC', 'IP Telephony', 'UC'], 'IP Transit': ['IP Transit'], 'IP Voice Connect': ['IP Voice Connect',
-        'IPVC'], 'IPL': ['IPL'], 'IPX New IPX Interconnect': ['IPX New IPX Interconnect',
-        'IPX New', 'IPX Interconnect'], 'IRS': ['IRS'], 'IT IMS': ['IT IMS'],
-        'ITFS': ['ITFS'], 'IZO Internet WAN': ['IZO Internet WAN', 'IZO WAN'],
-        'IZO SDWAN': ['IZO SDWAN', 'IZO WAN', 'IZO'], 'Insta Compute':['Insta Compute'],
-        'InstaCC': ['InstaCC'], 'InstaCC Global': ['InstaCC Global'], 'InstaHCM':
-        ['InstaHCM'], 'InstaMEET': ['InstaMEET'], 'InstaOffice': ['InstaOffice'],
-        'Internet Access Service': ['Internet Access Service'], 'LNS/DID': ['LNS/DID',
-        'LNS', 'DID'], 'LTE MRS': ['LTE MRS'], 'Low Latency GDE': ['Low Latency GDE'],
-        'Low Latency ME': ['Low Latency ME'], 'MCX Mobile Commerce Hub':
-        ['MCX Mobile Commerce Hub', 'MCX'], 'MDNS': ['MDNS'], 'MRS': ['MRS'],
-        'MSS SIEM': ['MSS SIEM'], 'MVNx': ['MVNx'], 'MVOIP': ['MVOIP', 'Mobile VOIP',
-        'MobileVOIP'], 'Managed Hosting': ['Managed Hosting'], 'Managed LAN and WLAN':
-        ['Managed LAN and WLAN', 'Managed LAN', 'Managed LAN WLAN', 'Managed WLAN'],
-        'Managed Messaging': ['Managed Messaging'], 'Managed SMS Firewall': ['Managed SMS Firewall',
-        'Managed Firewall', 'SMS Firewall', 'Firewall'], 'Managed Security Services': ['Managed Security Services', 'MSS'],
-        'Managed Storage': ['Managed Storage'], 'Managed Termination': ['Managed Termination'],
-        'Media Management':['Media Management'], 'Media Solutions': ['Media Solutions'],
-        'Mobile Messaging Exchange': ['Mobile Messaging Exchange', 'Mobile Messaging',
-        'Mobile Msg'], 'Mobile Top Up': ['Mobile Top Up'], 'Mobile VOIP': ['Mobile VOIP',
-        'MobileVOIP', 'MVOIP'], 'MobileVOIP': ['MobileVOIP', 'Mobile VOIP', 'MVOIP'],
-        'Multipoint Ethernet': ['Multipoint Ethernet'], 'NPL': ['NPL'], 'National Dedicated Ethernet':
-        ['National Dedicated Ethernet', 'Dedicated Ethernet'], 'Neotel Service': ['Neotel Service'],
-        'Off Net Voice': ['Off Net Voice'], 'Other': ['Other', 'Others'],
-        'Others': ['Others', 'Other'], 'Priority Ethernet': ['Priority Ethernet'],
-        'Priority Ethernet Point to MultiPoint': ['Priority Ethernet Point to MultiPoint', 'Ethernet'],
-        'Priority Ethernet Point to Point':['Priority Ethernet Point to Point'], 'Priority Stretch':
-        ['Priority Stretch'], 'Professional Services': ['Professional Services'],
-        'Ready Access': ['Ready Access'], 'RoamPulse': ['RoamPulse'], 'SCCP': ['SCCP'],
-        'SCCP Farming': ['SCCP Farming'], 'SDH Video Connect': ['SDH Video Connect'],
-        'SDX': ['SDX'], 'SMS Hub Enablement': ['SMS Hub Enablement', 'SMS Hub'],
-        'SMS Hubbing': ['SMS Hubbing', 'SMS Hub'], 'SMS Translation':
-        ['SMS Translation'], 'STP Transit': ['STP Transit', 'STPT'], 'Spark': ['Spark'],
-        'Streaming Audio Service': ['Streaming Audio Service'], 'TCTSL': ['TCTSL'],
-        'TTXL Voice': ['TTXL Voice'], 'TV Uplinking': ['TV Uplinking'], 'Tata Communications MOVE':
-        ['Tata Communications MOVE', 'TATA MOVE', 'MOVE'], 'Tata Communications w Skype for Business':
-        ['Tata Communications w Skype for Business', 'Tata Communications Skype for Business',
-        'Tata Skype for Business', 'Skype for Business'], 'Tele Medicine': ['Tele Medicine'], 'Tele Radiology':
-        ['Tele Radiology'], 'Telepresence': ['Telepresence'], 'UIFN': ['UIFN'],
-        'VAS': ['VAS'], 'VCIPLC': ['VCIPLC'], 'VNO Services (CIPRIS)': ['VNO Services', 'CIPRIS'],
-        'VSAT': ['VSAT'], 'VTS': ['VTS'], 'VTS Outbound & Circuit': ['VTS Outbound & Circuit'],
-        'Video Connect': ['Video Connect'], 'Video Connect OU': ['Video Connect OU'],
-        'Virtual POP': ['Virtual POP'], 'Voice Access Numbers for Jamvee': ['Voice Access Numbers for Jamvee'],
-        'Voice Trading Tool Kit': ['Voice Trading Tool Kit'], 'Voice VPN': ['Voice VPN', 'VVPN'],
-        'WGR': ['WGR'], 'Web Conference': ['Web Conference'], 'Wholesale Calling Plan': ['Wholesale Calling Plan', 'Wholesale Calling']}
-
+        with open('./tatabot/sfdc_data/product.json') as product_file:
+            product_type = json.loads(product_file.read())
         feature_found["product_type"] = []
         replace_words = []
         try:
             for key, val in product_type.items():
-                for each in val:
-                    if " "+each.lower()+" " in " "+query+" ":
-                        if key not in feature_found["product_type"]:
-                            feature_found["product_type"].append(key)
-                            replace_words.append(each.lower())
+                # for each in val:
+                val_reg = "|".join(val)
+                found_product = re.findall(r"\b"+val_reg+"\b", query, flags = re.I)
+                if found_product:
+
+                    if key not in feature_found["product_type"]:
+                        feature_found["product_type"].append(key)
+                        replace_words.extend(found_product)
+
+                    # if " "+each.lower()+" " in " "+query+" ":
+                        # if key not in feature_found["product_type"]:
+                        #     feature_found["product_type"].append(key)
+                        #     replace_words.append(each.lower())
                 # else:
                 #     matched_words = list(set(each.lower().split()) & set(query.split()))
                 #     if matched_words:
@@ -296,20 +216,23 @@ class FeatureExtractor(object):
 
         except Exception:
             print traceback.format_exc(), "error in extractOpportuntyType"
-
         return query
+    #
+    # def extractIndustry(self, query, org_query, feature_found):
+    #     return query
 
     def extractOpportuntyStage(self, query, org_query, feature_found):
         alternatives = {'open opportunit': "Opportunity pipeline",
         'funnel opportunit': "Opportunity pipeline",
         'funnel': "Opportunity pipeline", "pipeline": "Opportunity pipeline",
         'opportunity funnel': "Opportunity pipeline", 'closed':"won"}
-
-        stage_name = {"Lost":["Closed Dropped", "Closed Lost"], \
-        "Duplicate":["Closed Duplicate"], "Won":["Closed Won - Order Accepted", \
-        "Closed Won – COF Received", "Closed Won – Order Accepted", \
-        "Closed Won – Order Processing", "Closed Won- Cof Received"], \
-        "Opportunity pipeline": ["Identified Opportunity", "Proposal Sent", \
+        #
+        # with open("./tatabot/sfdc_data/stage.json") as stage_file:
+        #     stage_name = json.loads(stage_file.read())
+        stage_name = { "Lost": [ "Closed Dropped", "Closed Lost"], "Duplicate":
+        ["Closed Duplicate"], "Won": ["Closed Won - Order Accepted", "Closed Won – COF Received",
+        "Closed Won – Order Accepted", "Closed Won – Order Processing", "Closed Won- Cof Received"
+        ], "Opportunity pipeline": ["Identified Opportunity", "Proposal Sent",
         "Qualified Opportunity", "Short listed", "Verbal Agreement"]}
 
         replace_words = []
@@ -371,10 +294,8 @@ class FeatureExtractor(object):
                         num = '3'
                 query = query.replace("quarter", num+" month")
                 query = query.replace(each,"")
-
             org_query = deepcopy(query)
             date, query = self.date_obj.extract_data(query)
-            # import pdb; pdb.set_trace()
 
             if not date and 'last year' in org_query:
                 query = org_query.replace("last year", "last 1 year")
@@ -382,14 +303,6 @@ class FeatureExtractor(object):
 
             if not date:
                 date = fiscalYearExtractor(query)
-
-            if not date:
-                cursor = self.sfdc_database.Deals.aggregate([ { "$group": {
-                "_id": None,
-                "fin date": { "$max": "$LastModifiedDate" },
-                "start date": { "$min": "$LastModifiedDate" }
-                }}])
-                date = [doc for doc in cursor]
 
             fin_date = [each_dic["fin date"].split('T')[0] for each_dic in date if each_dic["fin date"]]
             start_date = [ each_dic["start date"].split('T')[0] for each_dic in date if each_dic["start date"]]
@@ -400,9 +313,7 @@ class FeatureExtractor(object):
                 if any(map(lambda x:x in ['before', 'prior', 'till'], query.split())):
                     past_date = datetime.strptime(date[0],'%Y-%m-%d') - relativedelta(years = 2 )
                     date.append(datetime.strftime(past_date, '%Y-%m-%d'))
-            # date = list(sum(date, ()))
             date.sort()
-            # date = sorted(date, key=lambda x: datetime.strptime(x, '%Y-%m-%d'))
             if date:
                 date_dict["$gte"] = date[0]
                 date_dict["$lte"] = date[1]
@@ -653,7 +564,6 @@ class FeatureExtractor(object):
                 match_dict["AccountId"] = feature_found["account_id"]
 
             if "asked_info" in feature_found and feature_found["asked_info"]:
-                asked_info_flag = True
                 for each in set(feature_found["asked_info"]):
                     if each == "Total_MRC__c" and not feature_found.get('stage_name', {}):
                         match_dict['StageName'] = {'$in':["Closed Won - Order Accepted", \
@@ -662,8 +572,21 @@ class FeatureExtractor(object):
 
                     if each == "Win_Ratio":
                         continue
-                    else:
+                    elif each not in match_dict:
+                        asked_info_flag = True
                         self.projection[each] = 1
+
+            if asked_info_flag and not match_dict.get('LastModifiedDate', {}):
+                cursor = self.sfdc_database.Deals.aggregate([ { "$group": {
+                "_id": None,
+                "fin date": { "$max": "$LastModifiedDate" },
+                "start date": { "$min": "$LastModifiedDate" }
+                }}])
+                date = [doc for doc in cursor]
+                fin_date = [each_dic["fin date"].split('T')[0] for each_dic in date if each_dic["fin date"]]
+                start_date = [ each_dic["start date"].split('T')[0] for each_dic in date if each_dic["start date"]]
+                date = fin_date + start_date
+                match_dict['LastModifiedDate'] = {"$gte": date[1], "$lte": date[0]}
 
         except Exception as e:
             print traceback.format_exc()
@@ -977,7 +900,6 @@ class FeatureExtractor(object):
         new_resp = ""
         resp_text = ""
         try:
-            # import pdb; pdb.set_trace()
             result = parameters_pass["result"]
             format_asked = parameters_pass["format_asked"]
             asked_info = parameters_pass["asked_data"]
@@ -1237,7 +1159,7 @@ class FeatureExtractor(object):
 
             class_methods = [self.extractRegion, self.extractOpportuntyStage,
             self.extractProduct, self.extractLoB, self.extractOpportuntyType,
-            self.extract_revenue, self.extractDate, self.extractRTM,
+            self.extract_revenue, self.extractRTM, self.extractDate,
             self.extractAccountInfo]
 
             for each_method in class_methods:

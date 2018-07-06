@@ -599,6 +599,17 @@ class TataChatClass(object):
         return report_flag, query, redis_data
 
     def checkSFDC(self, query, redis_data, product_query, sharepoint_query, exit_sfdc_flow):
+        # with open("./tatabot/sfdc_data/region.json") as region_file:
+        #     regions = json.loads(region_file.read())
+        #
+        # with open("./tatabot/sfdc_data/stage.json") as stage_file:
+        #     stage_name = json.loads(stage_file.read())
+        #
+        # with open('./tatabot/sfdc_data/product.json') as product_file:
+        #     product_type = json.loads(product_file.read())
+        #
+        # with open("./tatabot/sfdc_data/lob.json") as lob_file:
+        #     lob = json.loads(lob_file.read())
         query = re.sub(r'\s+', ' ', query)
         query = query.strip()
         report_flag = False
@@ -611,7 +622,8 @@ class TataChatClass(object):
             '(america(\w+)?|mecaa|europ\w+|india(\w+)?|apac|mena)',
             '(opportunit\w+)\s?(.*)?(pipelin\w+)']
 
-        if not exit_sfdc_flow and not product_query and not sharepoint_query and (redis_data["SFDC_context"] or re.search(r'' + '|'.join(regex_pattern), query, re.I)):
+        sfdc_found = re.findall(r'' + '|'.join(regex_pattern), query, re.I)
+        if not exit_sfdc_flow and not product_query and not sharepoint_query and (redis_data["SFDC_context"] or len(sfdc_found) > 1):
             report_flag = True
             redis_data["SFDC_context"] = True
             redis_data = self.common_scripts.resetPersonContext(redis_data)

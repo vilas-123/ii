@@ -133,6 +133,7 @@ class TataChatProcessor(object):
             print "SHAREPOINT ===>", sharepoint_query
             print "PRODUCT ======>", product_query
             print "SFDC =========>", sfdc_query
+            addition_needs = {"channel":channel,"sfdc_authentication":redis_data["sfdc_authentication"]}
             self.checkLoginObj()
             if comp_search_flag:
                 # all_options = json.loads(self.redis_obj_comp_list.get(json_data["uId"]))
@@ -292,11 +293,12 @@ class TataChatProcessor(object):
 
             redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query, resolved_comp_dict)
             tmp_query_list = redis_data["classifier_user_query"].split()
-            if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
+            if not response["response_text"] and redis_data["company_dict"] and len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
                 response["response_text"] = random.choice(["Please specify, what do you want to know about this company?","What would you like to know about " + company_name + "?", "What information regarding " + company_name + " are you looking for?"])
+                redis_data = self.proactive_obj.proactiveFeatures("overview", redis_data["company_dict"][0]["id"], redis_data["company_dict"], [], session_id, redis_data,addition_needs)
+                redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
 
             if not response["response_text"] and not redis_data['company_dict'] and (re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', user_query, flags=re.I) or self.common_scripts.checkNewsletter(user_query)) and not sharepoint_query and not product_query and not sfdc_query:
-                addition_needs = {"channel":channel,"sfdc_authentication":redis_data["sfdc_authentication"]}
                 redis_data["asked_company"] = True
                 if self.common_scripts.checkNewsletter(user_query):
                     response["response_text"] = random.choice(["Please help me with a company name","Please provide a company name"]) + " to receive newsletter in your inbox."

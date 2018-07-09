@@ -129,3 +129,6 @@ give me total number of employees working in this company
 describe about company
 i want description of company
 describe company
+when was this company formed
+when did this company start its business
+when did the company start

@@ -113,7 +113,7 @@ class TataChatProcessor(object):
             channel = json_data["channel"]
             comp_search_flag = json_data["processor_data"]["comp_search_flag"]
             redis_data = json_data["processor_data"]["redis_data"]
-            user_query = json_data["processor_data"]["user_query"]
+            user_query = self.city_comp_obj.remove_existing_city_country(json_data["processor_data"]["user_query"])
             query_id = json_data["processor_data"]["query_id"]
             user_id = json_data["processor_data"]["user_id"]
             response = json_data["processor_data"]["response"]

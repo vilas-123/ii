@@ -220,14 +220,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         return flag
 
     def getCompany(self, query, channel):
-        # to handle queries like "oracle corporation, redwood city, united states of america" more efficiently
-        comma_splitted_query = map(lambda x:x.strip().lower(), query.split(","))
-        if len(comma_splitted_query) in [2,3]:
-            comp_search_city_country = map(lambda x:x.strip().lower(), self.company_search_collection.distinct("company_data_list.city") + self.company_search_collection.distinct("company_data_list.country"))
-            comp_search_city_country = filter(None, comp_search_city_country)
-            if set(comma_splitted_query[1:]) < set(comp_search_city_country):
-                query = comma_splitted_query[0]
-
+        query = self.city_comp_obj.remove_existing_city_country(query)
         original_query = query
         query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
         # query = query.replace('&', ' & ').strip()

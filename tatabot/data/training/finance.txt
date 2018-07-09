@@ -112,10 +112,10 @@ annual financial information
 quarterly financial information
 show me annual finance details
 show me financial affairs
-show me money matters 
+show me money matters
 show me pecuniary deatils
 show me fiscal details
-show me the  economic 
+show me the  economic
 show me how company is doing its money management
 show me the investment of company
 give me economic details of the company
@@ -135,4 +135,5 @@ show me the financial loss of the company
 show me the economy of this company
 what is the current economy power of this company
 tell me country wise revenue
+tell me countrywise revenue
 show me country wise financial information

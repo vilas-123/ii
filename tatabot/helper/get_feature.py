@@ -922,7 +922,7 @@ class GetFeature(object):
                 to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
                 modified_query = re.sub('[^A-Za-z0-9 ]', "",user_query)
                 desgn_query = " ".join([ i for i in modified_query.lower().split() if i not in to_remove_company.lower().split() ])
-                if redis_data['person_name']:
+                if redis_data.get('person_name',''):
                     desgn_query = re.sub(r'\b(' + redis_data['person_name'].split()[0] + r')\b', redis_data['person_name'], desgn_query)
                 result_value = self.peopleFeature(new_people_json, desgn_query, comp_data, person_name)
                 if result_value:

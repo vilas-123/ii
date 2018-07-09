@@ -16,6 +16,7 @@ from gearman import GearmanClient
 import sys
 import random
 import itertools
+import requests
 reload(sys)
 sys.setdefaultencoding('utf-8')
 
@@ -677,6 +678,16 @@ class GetFeature(object):
             print "Exception in subsidiary extraction"
         return sequence
 
+    def create_link(self, link_text):
+        try:
+            link_text = link_text.strip().lower()
+            website = ("https://" if self.config["production_server"] else "http://") + link_text if not link_text.startswith("http") else link_text
+            if website and requests.get(website,timeout=5).status_code == 200:
+                link_text = website
+        except Exception as e:
+            print "Handled Error in create_link:\n", traceback.format_exc(), e
+        return link_text
+
     def overviewFeature(self, overview_json, user_query, comp_data,addition_needs,proactive_flag= False):
         inner_key = []
         channel = addition_needs["channel"]
@@ -697,14 +708,16 @@ class GetFeature(object):
                                 data_string = ""
                                 if overview_data[word] and "children" in overview_data[word] and isinstance(overview_data[word]["children"], list):
                                     data_string = self.subsidiaryfeature(overview_data[word]["children"], "", 0, len(overview_data[word]["children"]))
+                            elif word == "website":
+                                data_string = self.create_link(overview_data[word])
                             else:
                                 data_string = overview_data[word]
                             if data_string:
                                 if isinstance(data_string, int): data_string = str(data_string)
                                 ptrn_dct[word] = self.response_obj.overviewResp(company_name, word, data_string)
                                 break
-        except:
-            print traceback.format_exc()
+        except Exception as e:
+            print "Error in overviewFeature:\n", traceback.format_exc(),e
 
         if not ptrn_dct and not proactive_flag:
             data_string = overview_data.get("description","")
@@ -718,11 +731,11 @@ class GetFeature(object):
             if "description" in ptrn_dct:
                 del ptrn_dct["description"]
                 inner_key.append("description")
-                response_text = "Here is the description"
+                response_text = "Here is the description."
             elif "subsidiary" in ptrn_dct:
                 del ptrn_dct["subsidiary"]
                 inner_key.append("subsidiary")
-                response_text = "These are the subsidiaries"
+                response_text = "These are the subsidiaries."
 
         for pkey, p in ptrn_dct.items():
             button_htm = self.feedback_btn.format(tab_name="overview", data_key=pkey, data_type=pkey)
@@ -736,7 +749,8 @@ class GetFeature(object):
         }
         response_text = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',response_text.strip())
         if no_data_keys and not proactive_flag and self.testing_no_data_flag:
-            response_text += self.response_obj.overviewNoDataResp(company_name, no_data_keys)
+            response_text += " " + self.response_obj.overviewNoDataResp(company_name, no_data_keys)
+            response_text.strip()
         return response_text, attributes, catched_keys
 
     def strategyFeature(self, strategy_data, query, comp_data,addition_needs,proactive_flag=False):

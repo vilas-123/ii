@@ -175,7 +175,7 @@ class FeatureExtractor(object):
             for key, val in product_type.items():
                 # for each in val:
                 val_reg = "|".join(val)
-                found_product = re.findall(r"\b"+val_reg+"\b", query, flags = re.I)
+                found_product = re.findall(r'\b({})\b'.format(val_reg), query, flags = re.I)
                 if found_product:
 
                     if key not in feature_found["product_type"]:
@@ -808,29 +808,55 @@ class FeatureExtractor(object):
                 excel_path = self.generateExcel(parameters_pass, column_name)
                 result = result[:5]
 
-            if result and (asked_info.get('Total_MRC__c', "") or win_ratio_flag):
-                if not win_ratio_flag:
-                    name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                    +" : ")+str(round(float(each['SummedQuantity']/1000),5)) \
-                    if '_id' in each else str(ind+1)+". "+\
-                    each[key].encode('utf-8')+": "+\
-                    str(round(float(each['Total_MRC__c']/1000),5))
-                    for ind, each in enumerate(result) if ( key in each or '_id' in each)])
-                    resp_text += "<br><b>"+map_dict[key]+" with MRC Value (USD K): </b><br>"+name_list+"<br>"
-                else:
-                    name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                    +" : ")+str(round(float(each['SummedQuantity']),5)) if '_id' in
-                    each else str(ind+1)+". "+each[key].encode('utf-8')+": "+
-                    str(round(float(each['Total_MRC__c']),5))
-                    for ind, each in enumerate(result) if (key in each or '_id' in each)])
-                    resp_text += "<br><b>"+map_dict[key]+" with average win ratio: </b><br>"+name_list+"<br>"
+            if key == 'Name':
+                if result and (asked_info.get('Total_MRC__c', "") or win_ratio_flag):
+                    if not win_ratio_flag:
+                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id']['Name'].encode('utf-8')\
+                        +" : ")+str(round(float(each['SummedQuantity']/1000),5)) \
+                        if '_id' in each else str(ind+1)+". "+\
+                        each[key].encode('utf-8')+": "+\
+                        str(round(float(each['Total_MRC__c']/1000),5))
+                        for ind, each in enumerate(result) if ( key in each or '_id' in each)])
+                        resp_text += "<br><b>"+map_dict[key]+" with MRC Value (USD K): </b><br>"+name_list+"<br>"
+                    else:
+                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id']['Name'].encode('utf-8')\
+                        +" : ")+str(round(float(each['SummedQuantity']),5)) if '_id' in
+                        each else str(ind+1)+". "+each[key].encode('utf-8')+": "+
+                        str(round(float(each['Total_MRC__c']),5))
+                        for ind, each in enumerate(result) if (key in each or '_id' in each)])
+                        resp_text += "<br><b>"+map_dict[key]+" with average win ratio: </b><br>"+name_list+"<br>"
 
-            elif result:
-                name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')) \
-                if '_id' in each else str(ind+1)+". "+ each[key].encode('utf-8') for ind, each in enumerate(result)])
-                resp_text += "<br><b>"+map_dict[key]+"</b><br>"+name_list+"<br>"
+                elif result:
+                    name_list = "<br>".join([str(ind+1)+". "+str(each['_id']['Name'].encode('utf-8')) \
+                    if '_id' in each else str(ind+1)+". "+ each[key].encode('utf-8') for ind, each in enumerate(result)])
+                    resp_text += "<br><b>"+map_dict[key]+"</b><br>"+name_list+"<br>"
+                else:
+                    resp_text += "<br>Sorry. I did not find data matching these requirements. "
+
             else:
-                resp_text += "<br>Sorry. I did not find data matching these requirements. "
+                if result and (asked_info.get('Total_MRC__c', "") or win_ratio_flag):
+                    if not win_ratio_flag:
+                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
+                        +" : ")+str(round(float(each['SummedQuantity']/1000),5)) \
+                        if '_id' in each else str(ind+1)+". "+\
+                        each[key].encode('utf-8')+": "+\
+                        str(round(float(each['Total_MRC__c']/1000),5))
+                        for ind, each in enumerate(result) if ( key in each or '_id' in each)])
+                        resp_text += "<br><b>"+map_dict[key]+" with MRC Value (USD K): </b><br>"+name_list+"<br>"
+                    else:
+                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
+                        +" : ")+str(round(float(each['SummedQuantity']),5)) if '_id' in
+                        each else str(ind+1)+". "+each[key].encode('utf-8')+": "+
+                        str(round(float(each['Total_MRC__c']),5))
+                        for ind, each in enumerate(result) if (key in each or '_id' in each)])
+                        resp_text += "<br><b>"+map_dict[key]+" with average win ratio: </b><br>"+name_list+"<br>"
+
+                elif result:
+                    name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')) \
+                    if '_id' in each else str(ind+1)+". "+ each[key].encode('utf-8') for ind, each in enumerate(result)])
+                    resp_text += "<br><b>"+map_dict[key]+"</b><br>"+name_list+"<br>"
+                else:
+                    resp_text += "<br>Sorry. I did not find data matching these requirements. "
         except Exception as e:
             print traceback.format_exc()
         return resp_text, excel_path
@@ -1086,7 +1112,8 @@ class FeatureExtractor(object):
                     resp_text += "<b><br>Average Win Ratio: </b><br>"+name_list+"<br>"
 
             if resp_text:
-                resp_text = new_resp + resp_text
+                resp_text =  new_resp.encode('utf-8') + resp_text
+
                 if excel_path:
                     print "excel_path", excel_path
                     resp_text = resp_text + "<br>For detailed statement click on excel below<br><div class='document_msg'><a href='javascript:void(0)' class='docName' data_file=" + excel_path + ">"+ "SDFC Results"+ '</a><div class="downloadDoc"><a href="' + excel_path + '"></a></div><div class="clear"></div></div>'

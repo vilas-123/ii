@@ -105,8 +105,14 @@ class FeatureExtractor(object):
     def extractRTM(self, query, org_query, feature_found):
         account_rtm = ["Partner","Direct","MES","MECAA","New Logo","Top X"]
         try:
+            if 'mecaa' in org_query.lower():
+                ind = org_query.lower().split().index("mecaa")
+                if len(org_query.split()) >= ind+2:
+                    if set(["rtm", "accountrtm", "status"]) & set(org_query.split()[ind-1:ind+2]):
+                        del feature_found["region"]
+                        feature_found["account_rtm"] = "mecaa"
             reg = "|".join(account_rtm)
-            found_rtm =  re.findall(r'\b('+reg+')\b', query, flags=re.I)
+            found_rtm =  re.findall(r'\b({})\b'.format(reg), query, flags=re.I)
             if found_rtm:
                 feature_found["account_rtm"] = found_rtm[0]
 
@@ -418,10 +424,10 @@ class FeatureExtractor(object):
                     del m_dict['Total_MRC__c']
                     self.projection['Total_MRC__c'] = 1
                     self.projection['Total_ACV__c'] = 1
-                # if match_dict.get('AccountId', ''):
-                #     del m_dict['AccountId']
-                # if match_dict.get('Account_RTM__c', ''):
-                #     del m_dict['Account_RTM__c']
+                if match_dict.get('AccountId', ''):
+                    del m_dict['AccountId']
+                if match_dict.get('Account_RTM__c', ''):
+                    del m_dict['Account_RTM__c']
                 if m_dict:
                     query_cond.append({"$match": m_dict})
 
@@ -477,12 +483,12 @@ class FeatureExtractor(object):
 
                 project_present = True
                 if match_dict.get('Account_RTM__c', ''):
-                    query_cond.append({"$match":{"userinfo.Account_RTM__c":
-                     match_dict.get('Account_RTM__c', '')}})
+                    query_cond.append({"$match":{"userinfo.Account_RTM__c":{'$regex':
+                     match_dict.get('Account_RTM__c', ''), '$options': 'i'}}})
 
                 if match_dict.get('AccountId', ''):
-                    query_cond.append({"$match":{"userinfo.AccountId":
-                     match_dict.get('AccountId', '')}})
+                    query_cond.append({"$match":{"userinfo.AccountId":{'$regex':
+                     match_dict.get('AccountId', ''), '$options': 'i'}}})
 
             if any(map(lambda x:x in asked_attribute, ["max", "maximum",
             "most", "biggest", "largest", "best", "highest", 'top'])) and not sum_flag:

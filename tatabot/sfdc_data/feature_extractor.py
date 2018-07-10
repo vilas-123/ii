@@ -385,7 +385,7 @@ class FeatureExtractor(object):
         "Closed Won – COF Received", "Closed Won – Order Accepted",
         "Closed Won – Order Processing", "Closed Won- Cof Received"]}
 
-        query_cond, operator, query_id = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
+        query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
         cursor = self.sfdc_database.Deals.aggregate(query_cond)
         result_one = [document for document in cursor if document]
         query_id = query_id.replace("$", "")
@@ -393,7 +393,7 @@ class FeatureExtractor(object):
         match_dict[query_id] = {'$in':to_query}
         match_dict["StageName"] = {'$in':["Closed Dropped", "Closed Lost"]}
 
-        query_cond, operator, query_id = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
+        query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
         query_id = query_id.replace("$", "")
         cursor = self.sfdc_database.Deals.aggregate(query_cond)
         result_two = [document for document in cursor if document]
@@ -416,6 +416,7 @@ class FeatureExtractor(object):
         apply_projection = False
         project_present = False
         operator = ""
+        not_count_format = False
         mongo_query = {"$group":{}}
         try:
             if match_dict:
@@ -492,6 +493,7 @@ class FeatureExtractor(object):
 
             if any(map(lambda x:x in asked_attribute, ["max", "maximum",
             "most", "biggest", "largest", "best", "highest", 'top'])) and not sum_flag:
+                not_count_format = True
                 if 'top' in org_query:
                     if not re.findall(r'top\s?(\d+)', org_query):
                         query_cond.append({"$sort":{"SummedQuantity": -1}})
@@ -521,7 +523,7 @@ class FeatureExtractor(object):
         except Exception:
             print traceback.format_exc(), "error in build_agg_query"
 
-        return query_cond, operator, mongo_query["$group"]["_id"]
+        return query_cond, operator, mongo_query["$group"]["_id"], not_count_format
 
     def create_map_dict(self, parameters_pass, match_dict, feature_found):
         agg_flag = parameters_pass["agg_flag"]
@@ -601,6 +603,7 @@ class FeatureExtractor(object):
     def build_mongo_query(self, feature_found, parameters_pass):
         result, result_cleaned = [], []
         win_ratio_flag = False
+        not_count_format = False
         operator, resp_text = "", ""
         match_dict = {}
         sum_flag = False
@@ -649,10 +652,13 @@ class FeatureExtractor(object):
                     or (set(match_dict.keys()) & set(['StageName']) and set(self.projection) & set(['Name'])):
                         format_asked.append("count")
                     query_cond = []
-                    query_cond, operator, query_id = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
+                    query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
                     cursor = self.sfdc_database.Deals.aggregate(query_cond)
 
                     result = [document for document in cursor if document]
+
+                if not_count_format:
+                    format_asked = []
 
                 if not result and match_dict.get("Account_Owner__c", ""):
                     del match_dict["Account_Owner__c"]

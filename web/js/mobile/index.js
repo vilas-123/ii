@@ -141,7 +141,7 @@ function clearHtml() {
     $("#product_crisil").find(".panel-collapse").removeClass("in");
     $("#product_crisil").find("a").css("cursor", "default");
     $("#product_crisil").find(".like-btn").hide();
-    
+
     $('#ICP').html('');
     $('.ICP').hide();
     $('#revenue_list').html('');
@@ -212,7 +212,8 @@ function clearHtml() {
                 return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
             }
             else {
-                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+                return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
+                // return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
             }
 
         });
@@ -336,8 +337,8 @@ function checkObject(object){
           return false;
       }
   }
-  
-  
+
+
 
 
   function callYearly(data, tab_data) {
@@ -519,7 +520,7 @@ socket.on('disconnect', function(msg) { //disconnect event
     changeStats(stats);
 });
 socket.on('get_heatmap_filterdata', function(data) { //disconnect event
-    var temp_data = {data:data}; 
+    var temp_data = {data:data};
     createSFDC_analysis(temp_data, '#SFDC_analysis');
 });
 
@@ -877,7 +878,7 @@ function create_PDF_cart(data){
    // data = JSON.parse(data);
   if(checkObject(data)) {
     console.log("PPTdata exist..............");
-    
+
     html += '<div class="pdfContaier">';
     var key;
     for(var row in data){
@@ -887,26 +888,26 @@ function create_PDF_cart(data){
         for(var sub_row in key) {
           console.log("data[row][key[sub_row]] :", data[row][key[sub_row]]);
 
-          if(checkObject(data[row][key[sub_row]])){  
-            $('#pdfIcon').show();          
+          if(checkObject(data[row][key[sub_row]])){
+            $('#pdfIcon').show();
             var file_name = key[sub_row].split("/");
             html +=  '<ul><li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
             html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join(', ')+'</li><li class="pdfPagesActions" data-path="'+key[sub_row]+'"><a href="javascript:void(0)" class="clearPages">Clear</a></li></ul>';
           }else{
             console.log("PPTdata key  does notexist..............");
             $('#pdfIcon').hide();
-          }          
+          }
         }
       }else{
         console.log("PPTdata ROW does notexist..............");
         $('#pdfIcon').hide();
         $('.pdfCartContainer').hide();
       }
-        
+
     }
 
     html +=  '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
-      
+
   }else{
     console.log("PPTdata does notexist..............");
     $('#pdfIcon').hide();
@@ -970,8 +971,8 @@ function sendMessage(text) {
 
 
 /*
-*this function created 
-*to check select or Deselct page 
+*this function created
+*to check select or Deselct page
 *of rendered pdf/ppt
 */
 function selectDeselectPage(dataPath, pageNumber){
@@ -986,9 +987,9 @@ function selectDeselectPage(dataPath, pageNumber){
 
   try {
 
-    if (ppt_data) {            
+    if (ppt_data) {
             if(checkObject(ppt_data)) {
-                
+
                 create_PDF_cart(ppt_data);
 
                 for (var i = 0; i < ppt_data.length; i++) {
@@ -996,12 +997,12 @@ function selectDeselectPage(dataPath, pageNumber){
 
                   if (checkObject(ppt_data[i][selected_file])) {
                       // add only if not present in list
-                      // console.log("Isfdkasdkfj");  
-                      if (ppt_data[i][selected_file].indexOf(selected_page) === -1) { 
-                      // console.log("NotExist");                         
+                      // console.log("Isfdkasdkfj");
+                      if (ppt_data[i][selected_file].indexOf(selected_page) === -1) {
+                      // console.log("NotExist");
                           $('.sel-ppt-btn').html('Select');
                       }else{
-                          // console.log("Exist");                         
+                          // console.log("Exist");
                           $('.sel-ppt-btn').html('Deselect');
                       }
 
@@ -1041,7 +1042,7 @@ function getCurrentTimeInMilliseconds(){
 var items = Array("<h1>Did you know</h1><p>You can select different pages across PowerPoint presentations and download them as one file.</p>", "<h1>Did you know</h1><p>You can use @sharepoint followed by your query to view the knowledge base of insights. Eg. @sharepoint Oracle.</p>", "<h1>Did you know</h1><p>You can use @product followed by the product name to get information regarding that product. Eg. @product Cisco Spark</p>");
 
 function showingFlashMsgs(){
-  
+
   setInterval(function(){
     // console.log("timeCounter: ", timeCounter , "flashMsgDisplayed: ", flashMsgDisplayed, "________________________");
     var html = '';
@@ -1069,7 +1070,7 @@ function showingFlashMsgs(){
 
 var count_f = 0;
 $(document).ready(function () {
-  
+
     $(document).on("click", ".profile", function(){
       $('.profileInfo_container').toggle();
     });
@@ -1084,7 +1085,7 @@ $(document).ready(function () {
   $(document).on('click', '.loade_more_btns:not(".disabled")',function(){
       var html = loadMoreBtuttons();
       if ($('.loade_more_btns').length) {
-        $('.loade_more_btns').parent().append(html);        
+        $('.loade_more_btns').parent().append(html);
       }
       $(this).remove();
     });
@@ -1100,9 +1101,9 @@ $(document).on('change', '.doNotShowFlashMsg',function(){
   if($('.doNotShowFlashMsg').prop('checked') == true){
     alert('adsfadf');
   }
-});  
+});
 
-  
+
 showingFlashMsgs();
 
 $(document).on('click','.remove_subscribed_comp', function(e){
@@ -1154,7 +1155,7 @@ $(window).on('click', function(){
 
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
-          console.log("downloaded PPT: ", ppt)         
+          console.log("downloaded PPT: ", ppt)
           localStorage.removeItem("ppt_data");
       }
 
@@ -1190,15 +1191,15 @@ $(window).on('click', function(){
 
 
 /******
-*this function is for 
+*this function is for
 *clearing selected
 *number of pages
 *in pdf cart contain er
 *******/
-  
+
   $('#pdfContainer').on("click", ".clearPages", function(){
     // alert('asdf');
-    var selected_file = $(this).parent('li').attr('data-path');    
+    var selected_file = $(this).parent('li').attr('data-path');
     var ppt_data = localStorage.getItem("ppt_data");
     // $(this).parent('li').siblings('li.selectedPageNo').html('-');
     // $(this).parents('ul').remove();
@@ -1206,26 +1207,26 @@ $(window).on('click', function(){
     try {
     if (ppt_data) {
 
-            ppt_data = JSON.parse(ppt_data);            
+            ppt_data = JSON.parse(ppt_data);
             if (checkObject(ppt_data)) {
               console.log('pptData Exist: ', ppt_data);
                 for (var i = 0; i < ppt_data.length; i++) {
                   console.log('For loop', ppt_data[i][selected_file]);
 
-                  if (checkObject(ppt_data[i][selected_file])) {                      
+                  if (checkObject(ppt_data[i][selected_file])) {
                     console.log('__________', ppt_data[i][selected_file]);
                     // ppt_data[i][selected_file] = [];
                     // console.log("cleared: ", ppt_data[i][selected_file]);
-                    delete ppt_data[i][selected_file]; 
-                    
-                  } 
+                    delete ppt_data[i][selected_file];
+
+                  }
                 }
 
-            }             
-            localStorage.setItem("ppt_data",JSON.stringify(ppt_data));            
+            }
+            localStorage.setItem("ppt_data",JSON.stringify(ppt_data));
             create_PDF_cart(ppt_data);
-            
-    } 
+
+    }
   } catch (e) {
       // console.log("error in parse ppt",e);
   }
@@ -1235,7 +1236,7 @@ $(window).on('click', function(){
   var currentPdf_selected_page = parseInt($('.sel-ppt-btn').attr("data-page-no"));
   selectDeselectPage(currentPdf_path, currentPdf_selected_page);
 
-  });    
+  });
 
 
   // event for select ppt slide
@@ -1256,13 +1257,13 @@ $(window).on('click', function(){
                   if (checkObject(ppt_data[i][selected_file])) {
                       // add only if not present in list
                       // console.log("Original_Array: ", ppt_data[i][selected_file]);
-                      
+
                       if (ppt_data[i][selected_file].indexOf(selected_page) === -1) {
                           ppt_data[i][selected_file].push(selected_page);
                           $('.sel-ppt-btn').text('Deselect');
                           // console.log("Array_Added: ", ppt_data[i][selected_file]);
                       }else{
-                        
+
                         var y = ppt_data[i][selected_file];
                         var removeItem = selected_page;
                           y = jQuery.grep(y, function(value) {
@@ -1358,7 +1359,7 @@ $(window).on('click', function(){
   socket.on('initial_msg', function(initial_msg){
       // console.log("\n initial_msg = ", initial_msg);
       messenger.recieve(initial_msg.response_text);
-      
+
       if(initial_msg.profile_data){
         setProfile(initial_msg.profile_data);
       }
@@ -1456,30 +1457,30 @@ $(window).on('click', function(){
   var htmlArr = button_data.split('<br>');
   var btn_html = "";
   // console.log('CCCCCCCCCCCCCCCCCcc', htmlArr);
-  var i=load_btn_number;  
+  var i=load_btn_number;
     var arrayLength = load_btn_number+ 10;
     if(arrayLength > htmlArr.length){
       arrayLength = htmlArr.length;
     }
     if (i<arrayLength) {
         for(i; i<arrayLength; i++){
-        btn_html += htmlArr[i]+'<br>';        
-        }  
+        btn_html += htmlArr[i]+'<br>';
+        }
     }
-    
+
     if(htmlArr.length > load_btn_number+10){
       btn_html += '<a href="javascript:void(0)" class="loade_more_btns">Load more options</a>';
     }
     load_btn_number = load_btn_number + 10;
 
-  
+
   // console.log('splitArray', html);
   // console.log("loadbtn_number", load_btn_number);
   return btn_html;
 }
 
   function receiveMessage(received_obj) {
-    
+
     //Here flah messages hide on msg receive or send
     $('.flashMsges').hide();
     flashMsgDisplayed = false;
@@ -1634,7 +1635,7 @@ $(window).on('click', function(){
 
     }
 
-  
+
 
   $send.on('click', function (e) {
     $input.focus();

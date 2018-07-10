@@ -188,7 +188,7 @@ class TataChatClass(object):
                 if json_data["query"].strip().lower() == "not this company":
                     user_query = redis_data["query_context"]
                     query_id = redis_data["query_context_id"]
-                    redis_data["classifier_user_query"] = user_query
+                    # redis_data["classifier_user_query"] = user_query
                     company_options = redis_data["searched_company"]
                     selected_company_id = redis_data["company_dict"][0]["id"] if redis_data["company_dict"] else ""
                     remaining_companies = filter(lambda each_dict: each_dict["id"] != selected_company_id,company_options)
@@ -225,8 +225,8 @@ class TataChatClass(object):
                         # json_data["query"] = re.sub('"[A-Za-z]{1} ', " ", str(json_data["query"]))
                         # redis_data["company_dict"] = [json.loads(json_data["query"][1:-1])]
                     if redis_data["classifier_user_query"] == "company":
-                        response["response_text"] = "Please specify, what do you want to know about this company?"
-                        # redis_data["asked_company"] = False
+                        # response["response_text"] = "Please specify, what do you want to know about this company?"
+                        json_data["comp_selected_from_list"] = True
                     else:
                         redis_data["classifier_user_query"] = redis_data["query_context"]
                 else:

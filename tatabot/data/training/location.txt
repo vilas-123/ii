@@ -85,3 +85,6 @@ list of places where it exists
 show me all the places where it has offices
 give it main office address
 give me its main office address with proper country name , city name and town name
+where all does company have branches
+How many branches does company have across the globe
+what is the geographic presence of this company

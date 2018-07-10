@@ -135,11 +135,7 @@ class FeatureResponse():
             "headquarter": [
                 "The headquarter of the "+company+" is "+ word_resp,
                 "The head office of the "+company+" is "+ word_resp,
-                "The headquarter location of the "+company+" is "+ word_resp,
-                "The "+company+" headquarter location of the <star/> is "+ word_resp,
-                "The "+company+" based in "+ word_resp,
-                "The "+company+" headquarter is at "+ word_resp,
-                "The "+company+" head office is at "+ word_resp
+                "The headquarter location of the "+company+" is "+ word_resp
                 ],
             "address": [
                 "The Address of the "+company+" is "+ word_resp,

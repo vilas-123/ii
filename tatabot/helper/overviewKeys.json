@@ -1,5 +1,5 @@
 {
-    "founded" : ["founded", "created", "opened", "arrived", "foundation year", "foundation date", "established", "establishment", "started", "start date"],
+    "founded" : ["founded", "created", "opened", "arrived", "foundation year", "foundation date", "established", "establishment", "started", "start date","start","found","formed","formation","starts"],
     "founder": ["founder"],
     "headquarter" : ["head quarter", "headquarter", "head office", "headoffice", "base office", "main office", "root branch", "main branch", "head branch", "located", "location", "hq"],
     "description" : ["description", "specification", "overview", "specs", "statement", "information", "info", "summary","tell me about","brief","about"],

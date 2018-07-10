@@ -220,6 +220,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         return flag
 
     def getCompany(self, query, channel):
+        query = self.city_comp_obj.remove_existing_city_country(query)
         original_query = query
         query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
         # query = query.replace('&', ' & ').strip()

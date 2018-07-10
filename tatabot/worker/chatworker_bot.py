@@ -51,6 +51,17 @@ class TataChatClass(object):
         self.gm_worker.register_task(str(self.config["bot_chat_worker"]), self.gearmanMain)
         self.telegram_alarm = TelegramAlarm()
 
+        key_list = ["region", "lob", "stage", "product", "asked_data"]
+        match_keyword = []
+        for each in key_list:
+            with open("./tatabot/sfdc_data/"+each+".json") as json_file:
+                json_data = json.loads(json_file.read())
+            if isinstance(json_data, dict):
+                match_keyword.extend(json_data.values())
+            else:
+                match_keyword.append(json_data)
+        self.sfdc_keywords = ["|".join(set(each)) for each in match_keyword]
+
     def userClassifiedQuery(self,user_query,label):
         try:
             path = "user_classified_labels/" + str(label+".txt")
@@ -599,17 +610,6 @@ class TataChatClass(object):
         return report_flag, query, redis_data
 
     def checkSFDC(self, query, redis_data, product_query, sharepoint_query, exit_sfdc_flow):
-        # with open("./tatabot/sfdc_data/region.json") as region_file:
-        #     regions = json.loads(region_file.read())
-        #
-        # with open("./tatabot/sfdc_data/stage.json") as stage_file:
-        #     stage_name = json.loads(stage_file.read())
-        #
-        # with open('./tatabot/sfdc_data/product.json') as product_file:
-        #     product_type = json.loads(product_file.read())
-        #
-        # with open("./tatabot/sfdc_data/lob.json") as lob_file:
-        #     lob = json.loads(lob_file.read())
         query = re.sub(r'\s+', ' ', query)
         query = query.strip()
         report_flag = False
@@ -622,7 +622,7 @@ class TataChatClass(object):
             '(america(\w+)?|mecaa|europ\w+|india(\w+)?|apac|mena)',
             '(opportunit\w+)\s?(.*)?(pipelin\w+)']
 
-        sfdc_found = re.findall(r'' + '|'.join(regex_pattern), query, re.I)
+        sfdc_found = re.findall(r'' + '|'.join(regex_pattern + self.sfdc_keywords), query, re.I)
         if not exit_sfdc_flow and not product_query and not sharepoint_query and (redis_data["SFDC_context"] or len(sfdc_found) > 1):
             report_flag = True
             redis_data["SFDC_context"] = True

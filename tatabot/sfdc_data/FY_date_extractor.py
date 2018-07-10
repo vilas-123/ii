@@ -35,8 +35,13 @@ def fiscalYearExtractor(query):
     start_date = ""
     end_date = ""
     year_digit = 0
-    prev =["previous","last", "past"]
-    present =["this","current","ongoing"]
+    prev =["previous year","last year", "past year", "previous month","last month",
+    "past month", "previous week","last week", "past week", "previous quarter",
+    "last quarter", "past quarter"]
+    present =["this year", "current year", "ongoing year", "this month",
+    "current month", "ongoing month", "this week","current week","ongoing week",
+    "this quarter", "current quarter","ongoing quarter"]
+
     try:
         fiscal_words = [x for x in term_words if x in query]
         if fiscal_words:
@@ -108,7 +113,7 @@ def yearCheck(year1):
     year_check = year_check.year
     if year_rec == year_check:
         start_date ="1-1-"+str(year_rec)
-        end_date = datetime.now().date().strftime('%d/%m/%Y')
+        end_date = datetime.now().date().strftime('%d-%m-%Y')
     else:
         start_date ="1-1-"+str(year_rec)
         end_date="31-12-"+str(year_rec)

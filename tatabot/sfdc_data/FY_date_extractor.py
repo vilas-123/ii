@@ -29,11 +29,11 @@ def yearCheck(year1):
     year_check = datetime.datetime.today()
     year_check = year_check.year
     if year_rec == year_check:
-        start_date ="1-1-"+str(year_rec)
-        end_date = datetime.now().date().strftime('%d-%m-%Y')
+        start_date =str(year_rec)+"-01-01"
+        end_date = datetime.now().date().strftime('%Y-%m-%d')
     else:
-        start_date ="1-1-"+str(year_rec)
-        end_date="31-12-"+str(year_rec)
+        start_date =str(year_rec)+"-01-01"
+        end_date=str(year_rec)+"-12-31"
         #= datetime.now().date().strftime('%d-%m-%Y')
     return start_date,end_date
 

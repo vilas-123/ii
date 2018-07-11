@@ -27,13 +27,18 @@ with open("tatabot/sfdc_data/region.json") as f:
     region = json.load(f)
     region = filter(None,map(lambda x:x.strip().lower(),sum(region.values(),[])))
 
-all_keywords = filter(None,map(lambda x:x.strip().lower(), lob + stage))
+with open("tatabot/sfdc_data/asked_data.json") as f:
+    asked_data = json.load(f)
+    asked_data = filter(None,map(lambda x:x.strip().lower(),sum(asked_data.values(),[])))
+
+restricted_keywords = filter(None,map(lambda x:x.strip().lower(), lob + stage))
+all_keywords = filter(None,map(lambda x:x.strip().lower(), lob + stage + products + asked_data + region))
 
 def get_flag(query):
     query = query.strip().lower()
     flag = False
     try:
-        keywords_found = re.findall(r'\b('+r'|'.join(all_keywords)+r')\b',query)
+        keywords_found = re.findall(r'\b('+r'|'.join(restricted_keywords)+r')\b',query)
         re_patterns = [
             r"@sfdc",
             r"closed?\s(won|lost|duplicates?|dropped|drop)",
@@ -42,10 +47,11 @@ def get_flag(query):
             r"opportunit(y|ies).+?(won|lost|duplicates?|dropped|drop)",
             r"(accounts?).+?(of|by)",
             r"opportunit(y|ies).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
-            r"(sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
-            r"(mrc|revenue|opportunit(y|ies)|accounts?|accounts? managers?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(in|for)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),region))+r")\b",
+            r"(products?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
+            r"(mrc|revenue|opportunit(y|ies)|accounts?|accounts? managers?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(in|for)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),region + ["all"]))+r")\b",
             r"(won|open|lost|most|identified)\s?opportunit(y|ies)\b",
-            r"opportunit(y|ies)\s(in|for)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),products))+r")\b"
+            r"(mrc|revenue|sell|sold|opportunit(y|ies))\s(in|for|of|by)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),products))+r")\b",
+            r"\b("+r'|'.join(all_keywords)+r")\b.+?\b(months?|years?|quarters?|q\s?[1-4]|20[0-1][0-9])\b"
         ]
         matched_dict = map(lambda pattern: re.search(pattern,query,flags=re.I),re_patterns)
         if keywords_found or any(matched_dict):

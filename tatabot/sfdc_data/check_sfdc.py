@@ -47,7 +47,7 @@ def get_flag(query):
             r"opportunit(y|ies).+?(won|lost|duplicates?|dropped|drop)",
             r"(accounts?).+?(of|by)",
             r"opportunit(y|ies).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
-            r"(sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
+            r"(products?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
             r"(mrc|revenue|opportunit(y|ies)|accounts?|accounts? managers?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(in|for)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),region + ["all"]))+r")\b",
             r"(won|open|lost|most|identified)\s?opportunit(y|ies)\b",
             r"(mrc|revenue|sell|sold|opportunit(y|ies))\s(in|for|of|by)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),products))+r")\b",

@@ -16,6 +16,7 @@ from gearman import GearmanClient
 import sys
 import random
 import itertools
+import requests
 reload(sys)
 sys.setdefaultencoding('utf-8')
 
@@ -318,6 +319,7 @@ class GetFeature(object):
     def financeFeature(self, finance_json, user_query, comp_data,addition_needs,proactive_flag=False):
         response_text = ""
         company_name = ""
+        user_query = user_query.strip().lower()
         # user_query = "country wise finance info"
         #if "insights" in finance_json: del finance_json["insights"]
         found_outer_keys = []
@@ -343,7 +345,7 @@ class GetFeature(object):
                 if "insights" in finance_json and "insights" in finance_json["insights"] and isinstance(finance_json["insights"]["insights"], list) and finance_json["insights"]["insights"]:
                     ptrn_dct["insights"] = random.choice(insights_pattern) +"<br>".join(finance_json["insights"]["insights"])
                     pre_fix = True
-            elif re.findall(r"(country wise|region wise|countrywise|regionwise)" , user_query):
+            elif re.findall(r"(country|region|countrywise|regionwise)" , user_query):
                 catched_keywords.append("country_pie_dict")
                 if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
                     country_pie_dict_format = "million" +" "+ finance_json["currency"] if crncy else ""
@@ -677,6 +679,16 @@ class GetFeature(object):
             print "Exception in subsidiary extraction"
         return sequence
 
+    def create_link(self, link_text):
+        try:
+            link_text = link_text.strip().lower()
+            website = ("https://" if self.config["production_server"] else "http://") + link_text if not link_text.startswith("http") and link_text else link_text
+            if website and requests.get(website,timeout=5).status_code == 200:
+                link_text = website
+        except Exception as e:
+            print "Handled Error in create_link:\n" , e
+        return link_text
+
     def overviewFeature(self, overview_json, user_query, comp_data,addition_needs,proactive_flag= False):
         inner_key = []
         channel = addition_needs["channel"]
@@ -697,14 +709,16 @@ class GetFeature(object):
                                 data_string = ""
                                 if overview_data[word] and "children" in overview_data[word] and isinstance(overview_data[word]["children"], list):
                                     data_string = self.subsidiaryfeature(overview_data[word]["children"], "", 0, len(overview_data[word]["children"]))
+                            elif word == "website":
+                                data_string = self.create_link(overview_data[word])
                             else:
                                 data_string = overview_data[word]
                             if data_string:
                                 if isinstance(data_string, int): data_string = str(data_string)
                                 ptrn_dct[word] = self.response_obj.overviewResp(company_name, word, data_string)
                                 break
-        except:
-            print traceback.format_exc()
+        except Exception as e:
+            print "Error in overviewFeature:\n", traceback.format_exc(),e
 
         if not ptrn_dct and not proactive_flag:
             data_string = overview_data.get("description","")
@@ -718,11 +732,11 @@ class GetFeature(object):
             if "description" in ptrn_dct:
                 del ptrn_dct["description"]
                 inner_key.append("description")
-                response_text = "Here is the description"
+                response_text = "Here is the description."
             elif "subsidiary" in ptrn_dct:
                 del ptrn_dct["subsidiary"]
                 inner_key.append("subsidiary")
-                response_text = "These are the subsidiaries"
+                response_text = "These are the subsidiaries."
 
         for pkey, p in ptrn_dct.items():
             button_htm = self.feedback_btn.format(tab_name="overview", data_key=pkey, data_type=pkey)
@@ -736,7 +750,8 @@ class GetFeature(object):
         }
         response_text = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',response_text.strip())
         if no_data_keys and not proactive_flag and self.testing_no_data_flag:
-            response_text += self.response_obj.overviewNoDataResp(company_name, no_data_keys)
+            response_text += " " + self.response_obj.overviewNoDataResp(company_name, no_data_keys)
+            response_text.strip()
         return response_text, attributes, catched_keys
 
     def strategyFeature(self, strategy_data, query, comp_data,addition_needs,proactive_flag=False):
@@ -908,7 +923,7 @@ class GetFeature(object):
                 to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
                 modified_query = re.sub('[^A-Za-z0-9 ]', "",user_query)
                 desgn_query = " ".join([ i for i in modified_query.lower().split() if i not in to_remove_company.lower().split() ])
-                if redis_data['person_name']:
+                if redis_data.get('person_name',''):
                     desgn_query = re.sub(r'\b(' + redis_data['person_name'].split()[0] + r')\b', redis_data['person_name'], desgn_query)
                 result_value = self.peopleFeature(new_people_json, desgn_query, comp_data, person_name)
                 if result_value:
@@ -919,7 +934,7 @@ class GetFeature(object):
                     attributes["json_type"] = "person_profile"
                     profile_finder_call = True
                     response_text, redis_data["wait_flag"] = self.callProfileFinderActive(redis_data, user_query, session_id,channel)
-            elif dept_wise_people_exists:
+            else:
                 checked_keywords.append("key executive")
                 if query_dept:checked_keywords.extend(map(lambda x:"keyppl_"+x,query_dept))
                 modified_key_people_json = deepcopy(dept_wise_people_json)

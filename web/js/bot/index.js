@@ -411,7 +411,7 @@ function botFeedback(feedback_val){
 function urlify(text, channel) {
 
 
-  //console.log("\n urlify text = ",text);
+  // console.log("\n urlify text = ",text);
   var urlRegex = /(https?:\/\/[^<\s]+)/g;
   if ( text.indexOf("<img src=") !== -1){
       return text;
@@ -426,7 +426,8 @@ function urlify(text, channel) {
               return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
           }
           else {
-              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
+            //   return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
           }
 
       });

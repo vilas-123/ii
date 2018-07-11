@@ -140,7 +140,7 @@ class CompanyNameFinder(object):
                     # splitted_query = filter(None, splitted_query)
                     # regex_pattern = "|".join([re.escape(word) for word in splitted_query])
                     # company_variations_list = self.modified_company_db.find({"company_name":{"$regex":"\\b" + regex_pattern + "\\b", "$options":"i"}, "variations":{"$in":[query]}})
-                    company_name_list = self.modified_company_db.find({"variations":{"$in":[query]}},{"company_name":1,"_id":0})
+                    company_name_list = list(self.modified_company_db.find({"variations":{"$in":[query]}},{"company_name":1,"_id":0}))
                     company_name_list = map(lambda x: x["company_name"],company_name_list)
                     # for di in company_variations_list:
                     #     if "variations" in di and di["variations"]:

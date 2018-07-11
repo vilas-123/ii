@@ -113,7 +113,7 @@ class TataChatProcessor(object):
             channel = json_data["channel"]
             comp_search_flag = json_data["processor_data"]["comp_search_flag"]
             redis_data = json_data["processor_data"]["redis_data"]
-            user_query = json_data["processor_data"]["user_query"]
+            user_query, _, _ = self.city_comp_obj.remove_existing_city_country(json_data["processor_data"]["user_query"])
             query_id = json_data["processor_data"]["query_id"]
             user_id = json_data["processor_data"]["user_id"]
             response = json_data["processor_data"]["response"]
@@ -133,6 +133,7 @@ class TataChatProcessor(object):
             print "SHAREPOINT ===>", sharepoint_query
             print "PRODUCT ======>", product_query
             print "SFDC =========>", sfdc_query
+            addition_needs = {"channel":channel,"sfdc_authentication":redis_data["sfdc_authentication"]}
             self.checkLoginObj()
             if comp_search_flag:
                 # all_options = json.loads(self.redis_obj_comp_list.get(json_data["uId"]))
@@ -146,7 +147,6 @@ class TataChatProcessor(object):
                 if not response["response_text"]:
                     if all_options and len(all_options)>1:
                         redis_data["company_suggestion_asked"] = False
-                        # redis_data["show_not_this_company"] = True
                         redis_data["searched_company"] = all_options
                         redis_data = self.default_company_obj.setDefaultCompany([user_query], redis_data["resolved_company_names"], redis_data)
                         if not previous_company_dict or (previous_company_dict and redis_data["company_dict"] and previous_company_dict[0].get("id") != redis_data["company_dict"][0].get("id") ):
@@ -156,6 +156,7 @@ class TataChatProcessor(object):
                         redis_data["company_dict"] = all_options
                         redis_data["company_name"] = all_options[0]["company_name"]
                         redis_data["company_suggestion_asked"] = False
+                        print json.dumps(redis_data["company_dict"],indent=4)
                     else:
                         redis_data["company_suggestion_asked"] = False
                     if not current_person_name and previous_company_name and company_name and company_name != previous_company_name:
@@ -178,23 +179,8 @@ class TataChatProcessor(object):
                         redis_data["classifier_user_query"] = user_query
 
             if not json_data["selection_type"] == "proactive_question":
-                if self.checkHorizontalQuery(user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']) and not sfdc_query:
-                    response = self.getHorizontalResults(user_query, response)
-
-                if company_name and self.checkCompanyContactQuery(company_name, user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
-                    response = self.getContacts(company_name, response)
-                    redis_data["company_suggestion_asked"] = False
-                    redis_data["show_not_this_company"] = False
-                    redis_data["searched_company"] = {}
-                    # if company_name != redis_data["company_name"]:
-                    #     redis_data["company_dict"] = {}
-                    #     # redis_data["company_name"] = company_name
-                    #     redis_data["company_name"] = ""
-
-                ############ Help Section ################
                 if user_query.strip().lower() == "help":
                     response["response_text"] = "Please go through help section."
-                    # socketIO.emit('display_help', {"help_flag": True})
 
                 ############################## alice section ############################
                 alice_response = "0"
@@ -212,7 +198,28 @@ class TataChatProcessor(object):
                         redis_data = self.common_scripts.resetCompanyContext(redis_data)
                         redis_data['company_name'] = previous_company_name
                         redis_data['company_dict'] = previous_company_dict
-                    # redis_data = self.common_scripts.callLightAPI(user_query, redis_data,query_id, json_data)
+                ########################### alice section ends ############################
+
+                ##############################spell corrector############################
+                if not any([called_alice_flag,product_query,sfdc_query, response["response_text"]]):
+                    print "Spell corrector:"
+                    print "\tBefore : ",user_query
+                    current_query_companies = deepcopy(redis_data.get("resolved_company_names",[]))
+                    current_query_companies.append(redis_data["company_name"])
+                    current_query_companies.extend(resolved_comp_dict.keys())
+                    current_query_companies = " ".join(filter(None, current_query_companies))
+                    user_query = self.spell_correct.master(user_query, current_query_companies, redis_data["person_name"])
+                    print "\tAfter : ",user_query
+                #########################################################################
+
+                if self.checkHorizontalQuery(user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']) and not sfdc_query:
+                    response = self.getHorizontalResults(user_query, response)
+
+                if company_name and self.checkCompanyContactQuery(company_name, user_query) and not self.common_scripts.checkPersonTypeQuery(user_query, redis_data['person_name']):
+                    response = self.getContacts(company_name, response)
+                    redis_data["company_suggestion_asked"] = False
+                    redis_data["show_not_this_company"] = False
+                    redis_data["searched_company"] = {}
 
                 ############################ sharepoint section ##########################
                 data_for_sharepoint = deepcopy(json_data)
@@ -225,27 +232,21 @@ class TataChatProcessor(object):
                 else:
                     data_for_sharepoint["company"] = user_query
 
-                # if not called_alice_flag and sfdc_query and not product_query and not sharepoint_query:
-                #     json_data["selection_type"] = "sfdc"    #added after modifications
-                #     self.gm_client.submit_job("tata_sfdc_bot_worker", json.dumps(data_for_sharepoint), background = True)
-
                 if not called_alice_flag and (sharepoint_query or not redis_data['company_dict'] or (comp_search_flag and redis_data["company_name"].strip().lower() and (redis_data["company_name"].strip().lower() != previous_company_name.strip().lower()))) and not product_query and not sfdc_query:
                     if self.config["production_server"] :
                         self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_for_sharepoint), background = True)
                         print ":"*4,"Background call to Sharepoint..!!",":"*4
                     else: print ":"*4,"Background call to sharepoint is blocked ....!!",":"*4
 
-
-                                ########### product subsection ##########
-                # if product_query  : json_data["selection_type"] = "product"
+                ###################### product subsection #####################
                 if not response["response_text"] and not called_alice_flag and not sfdc_query and product_query:
                     json_data["selection_type"] = "product"    #added after modifications
                     data_for_sharepoint["product_name"] = redis_data["product_name"]
                     data_for_sharepoint["customer_name"] = redis_data["product_comp_name"]
-                    # data_for_sharepoint["product_proactive_questions"] = redis_data["product_proactive_questions"]
-                    # print "--------------",redis_data["product_proactive_questions"]
                     self.gm_client.submit_job(str(self.common_worker_names["product_chatworker"]), json.dumps(data_for_sharepoint), background = True)
+                ################### product subsection ends #####################
 
+                ################### SFDC subsection #####################
                 if not response["response_text"] and not called_alice_flag and not product_query and sfdc_query:
                     json_data["selection_type"] = "sfdc"    #added after modifications
                     print ":"*4,"Foreground call to SFDC...!!!"
@@ -265,21 +266,7 @@ class TataChatProcessor(object):
                             redis_data = self.common_scripts.resetCompanyContext(redis_data)
                             redis_data = self.common_scripts.resetPersonContext(redis_data)
                             redis_data["show_not_this_company"] = False
-                        # print "SFDC: ", response["response_text"]
-                    # print ":"*4,"Background call to sdfc..!!",":"*4
-
-
-                ##############################spell corrector############################
-                if not any([called_alice_flag,product_query,sfdc_query, response["response_text"]]):
-                    print "Spell corrector:"
-                    print "\tBefore : ",user_query
-                    current_query_companies = deepcopy(redis_data.get("resolved_company_names",[]))
-                    current_query_companies.append(redis_data["company_name"])
-                    current_query_companies.extend(resolved_comp_dict.keys())
-                    current_query_companies = " ".join(filter(None, current_query_companies))
-                    user_query = self.spell_correct.master(user_query, current_query_companies, redis_data["person_name"])
-                    print "\tAfter : ",user_query
-                #########################################################################
+                ################### SFDC subsection ends #####################
 
             if not called_alice_flag and redis_data["company_dict"] and not json_data.get("redirection_resp_flag",False):
                 self.update_company_dashboard(redis_data["company_dict"], redis_data["person_name"], query_id)
@@ -290,13 +277,14 @@ class TataChatProcessor(object):
                 user_query = self.common_scripts.substitutePersonContex(user_query, person_name)
             redis_data["user_query"] = user_query
 
-            redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, user_query, resolved_comp_dict)
+            redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, json_data, user_query, resolved_comp_dict)
             tmp_query_list = redis_data["classifier_user_query"].split()
-            if len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
+            if not response["response_text"] and redis_data["company_dict"] and len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
                 response["response_text"] = random.choice(["Please specify, what do you want to know about this company?","What would you like to know about " + company_name + "?", "What information regarding " + company_name + " are you looking for?"])
+                redis_data = self.proactive_obj.proactiveFeatures("overview", redis_data["company_dict"][0]["id"], redis_data["company_dict"], [], session_id, redis_data,addition_needs)
+                redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
 
             if not response["response_text"] and not redis_data['company_dict'] and (re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', user_query, flags=re.I) or self.common_scripts.checkNewsletter(user_query)) and not sharepoint_query and not product_query and not sfdc_query:
-                addition_needs = {"channel":channel,"sfdc_authentication":redis_data["sfdc_authentication"]}
                 redis_data["asked_company"] = True
                 if self.common_scripts.checkNewsletter(user_query):
                     response["response_text"] = random.choice(["Please help me with a company name","Please provide a company name"]) + " to receive newsletter in your inbox."
@@ -714,7 +702,7 @@ class TataChatProcessor(object):
         redis_data["query_context"] = user_query
         return classifier_label_list
 
-    def replaceCompanyName(self, redis_data, query, resolved_comp_dict):
+    def replaceCompanyName(self, redis_data, json_data, query, resolved_comp_dict):
         query = re.sub("\s+", " ",re.sub("[^A-Za-z0-9&\s]", " ",re.sub("\'s", " ", query))).strip()
         if not redis_data["company_suggestion_asked"]:
             company_name_list = []
@@ -729,7 +717,10 @@ class TataChatProcessor(object):
                 query = re.sub(r'\b(' + '|'.join(company_name_list) + r')\b', "company", query)
             if person:
                 query = re.sub(r'\b(' + '|'.join(person.split()) + r')\b', "person", query)
-            print "CLASSIFIER QUERY ==>>>> ", query
+        else:
+            query = redis_data["classifier_user_query"]
+        if json_data.get("comp_selected_from_list",""): query = redis_data["classifier_user_query"]
+        print "CLASSIFIER QUERY ==>>>> ", query
         return query
 
     def callAlice(self, query, topic = "unknown"):

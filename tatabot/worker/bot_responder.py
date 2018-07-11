@@ -45,7 +45,8 @@ class BotResponder(object):
 		redis_data = self.getRedisData(socket_id)
 		comp_data = redis_data["company_dict"]
 		# query_details = redis_data["query_details"]
-		print json.dumps(bot_json["query_details"],indent=4)
+		# print json.dumps(bot_json["query_details"],indent=4)
+		if not bot_json["query_details"]: print "####### ERROR ###### Not receiving query details from sender"
 		query_details = bot_json["query_details"] #getting query details in flow
 		query_details["data_json"] = bot_json["data"]
 		query_details["replica_data"] = bot_json["replica_data"]

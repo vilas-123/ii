@@ -3482,9 +3482,10 @@
 <category><pattern># VIBRATOR #</pattern>
 <template><srai>FILTER INAPPROPRIATE</srai></template>
 </category>
-<category><pattern># VIRGIN #</pattern>
+<!-- comment it to catch virgin group for tata project -->
+<!-- <category><pattern># VIRGIN #</pattern>
 <template><srai>FILTER INAPPROPRIATE</srai></template>
-</category>
+</category> -->
 <category><pattern># VIRGIN BREAKER #</pattern>
 <template><srai>FILTER INAPPROPRIATE</srai></template>
 </category>
@@ -3531,6 +3532,9 @@
 <template><srai>FILTER INAPPROPRIATE</srai></template>
 </category>
 <category><pattern># WHORE FUCKER #</pattern>
+<template><srai>FILTER INAPPROPRIATE</srai></template>
+</category>
+<category><pattern># FUCK OFF #</pattern>
 <template><srai>FILTER INAPPROPRIATE</srai></template>
 </category>
 <category><pattern># WHORE HOUSE #</pattern>

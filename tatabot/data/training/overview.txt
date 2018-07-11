@@ -22,7 +22,6 @@ information about company
 give information
 Where is company heaquaters
 What is the employee strength for company
-Tell me the geographic presence of company
 What type of class does company fall into
 What type of industry is company
 What kind of industry is company
@@ -66,10 +65,6 @@ What is the employee strength for company
 How many employees are there in company
 How many employees work in company
 Is this company private or public
-Tell me the geographic presence of company
-Where all does company have their presence
-Where all does company have branches
-How many branches does company have across the globe
 Give me the address of company
 Tell me the address of company
 What is company's address
@@ -131,3 +126,9 @@ in which year company established
 in which year company started
 how many employees are working there
 give me total number of employees working in this company
+describe about company
+i want description of company
+describe company
+when was this company formed
+when did this company start its business
+when did the company start

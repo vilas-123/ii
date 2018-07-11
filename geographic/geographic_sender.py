@@ -92,7 +92,6 @@ class GeographicSender(object):
                         sv = self.geographicConversion(sv, timestamp,sk)
                         geo_json[sk]["country_list"] = sv
                 # print "after conversion ", json.dumps(geo_json, indent = 4)
-
                 geo_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict["stored_data"], geo_json, "geographic")
                 new_geo, replica_geo = self.mergeGeography(geo_json)
 
@@ -195,7 +194,7 @@ class GeographicSender(object):
                     "query_details": data_dict.get("query_details",{})
 
         }
-        print old_geo_with_latlong
+        # print old_geo_with_latlong
         data_status = False
         if old_geo_with_latlong and any(len(val)>0 for k, val in old_geo_with_latlong.iteritems()):data_status = True
         if old_geo_with_latlong and any(len(val)>0 for k, val in old_geo_with_latlong.iteritems()) and any(data_changed):
@@ -261,7 +260,7 @@ class GeographicSender(object):
             craft_country_cities  = Count_data["company_data"].get("countryWiseCityCount", {})
             union_counties = list(set(sum([ask_country_cities.keys(),craft_country_cities.keys()],[])))
             merged_count = dict(map(lambda c: (c,len(set(filter(None,map(lambda l_c: l_c.lower(),sum([ask_country_cities.get(c,[]),craft_country_cities.get(c,[])],[])))))),union_counties))
-            print json.dumps(merged_count,indent = 4)
+            # print json.dumps(merged_count,indent = 4)
         elif ask_count:
             print "only ask count found"
             merged_count = ask_count
@@ -401,14 +400,18 @@ class GeographicSender(object):
                     down_vote = int(splitted_val[2].split(":")[-1])
                     net_result = int(splitted_val[3].split(":")[-1])
                     upvote = int(splitted_val[1].split(":")[-1])
+                    
+                    #####new functionality
+                    source_name = splitted_val[-1].split('_')[-2]
+                    ####
+
                 except:
                     continue
 
                 dct = {
                     "upvote" : upvote,
                     "downvote" : down_vote,
-                    "source_name" : "kable",
-                    "source_link" : "kable.com",
+                    "source_name" : source_name,
                     "id" : id_val ,
                     "tab_name": "geographic",
                     "net_result" : net_result
@@ -492,7 +495,7 @@ class GeographicSender(object):
                         excel_countries.append(name)
         except:
             print traceback.format_exc()
-        print excel_countries
+        # print excel_countries
         return excel_countries
 
     def getCompanyInfoIV(self, company_dict):
@@ -507,7 +510,7 @@ class GeographicSender(object):
                     if "stripped_name" in company_dict[0] and company_dict[0]["stripped_name"]:
                         company_name = company_dict[0]["stripped_name"]
                         search_result, resp_json_target = self.iv_api.getDetails(company_name)
-                        print search_result, resp_json_target
+                        # print search_result, resp_json_target
                         if "companies" in search_result:
                             for each_comp in search_result["companies"]:
 
@@ -515,7 +518,7 @@ class GeographicSender(object):
                                     company_id = each_comp["companyId"]
                                     break
 
-            print "company id: ", company_id
+            # print "company id: ", company_id
             if company_id:
                 iv_json = self.iv_api.getFamilyTree(str(company_id))
                 self.getCountryIV(iv_json)
@@ -545,7 +548,7 @@ class GeographicSender(object):
                 for comp_dict in iv_dict["children"]:
                     self.getCountryIV(comp_dict)
         except Exception as e:
-            print  "Exception in getCountryIV",e, type(iv_dict), iv_dict
+            # print  "Exception in getCountryIV",e, type(iv_dict), iv_dict
             print traceback.format_exc()
 
     def getCompaniesJSON(self):

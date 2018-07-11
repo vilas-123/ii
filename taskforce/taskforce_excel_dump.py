@@ -52,21 +52,39 @@ class TaskForceExcelDump():
                     for key in key_list: data_dict[key] = self.cleanData(selected_rows.iloc[0][key])
                     
                     if 'evolving_needs' in  selected_df_list :
-                        selected_row_df_list = sub_key_list[:]
-                        selected_row_df_list.append('evolving_needs')
-                        sub_selected_df = selected_rows[selected_row_df_list]                    
-                        evolving_needs = self.columnToList(sub_selected_df['evolving_needs'])
+                        evolving_df_list = sub_key_list[:]
+                        evolving_df_list.append('evolving_needs')
+                        evolving_selected_df = selected_rows[evolving_df_list]                    
+                        evolving_needs = self.columnToList(evolving_selected_df['evolving_needs'])
                         evolving_needs_list = []
                         for needs in evolving_needs:
                             evolving_dict = {'evolving_need': self.cleanData(needs)}                           
-                            sub_selected_rows = sub_selected_df.loc[selected_rows['evolving_needs'] == needs]
-                            for sub_key in sub_key_list:
-                                evolving_dict[sub_key] = self.cleanData(sub_selected_rows.iloc[0][sub_key])
+                            needs_selected_rows = evolving_selected_df.loc[selected_rows['evolving_needs'] == needs]
+                            # if each.strip() == 'Retailers' and needs.strip()=='Digital Retailing Models': import pdb;pdb.set_trace()                           
+                            if 'consequences' in sub_key_list:
+                                conseq_selected_df = needs_selected_rows[sub_key_list[:]]
+                                consequences = self.columnToList(conseq_selected_df['consequences'])
+                                consequences_list = []
+                                for conseq in consequences:
+                                    conseq_dict = {'consequence': self.cleanData(conseq)}
+                                    conseq_selected_rows = conseq_selected_df.loc[needs_selected_rows['consequences'] == conseq]
+                                    if 'challenges' in sub_key_list:
+                                        chall_selected_df = conseq_selected_rows[sub_key_list[1:]]
+                                        challenges = self.columnToList(chall_selected_df['challenges'])
+                                        challenges_list = []
+                                        for chall in challenges:
+                                            chall_dict = {'challenge': self.cleanData(chall)}
+                                            chall_selected_rows = chall_selected_df.loc[conseq_selected_rows['challenges'] == chall]
+                                            chall_dict = {'challenge': self.cleanData(chall)}
+                                            for sub_key in [sub_key for sub_key in sub_key_list if sub_key in ['tcl_offerings','conversation_pointers']] :
+                                                chall_dict[sub_key] = self.cleanData(chall_selected_rows.iloc[0][sub_key])
+                                            challenges_list.append(chall_dict)
+                                        conseq_dict['challenges'] = challenges_list
+                                    consequences_list.append(conseq_dict)
+                                evolving_dict['consequences'] = consequences_list     
                             evolving_needs_list.append(evolving_dict)                        
                         data_dict['evolving_needs'] = evolving_needs_list                   
-                    
-                    customer_segment_list.append(data_dict)                
-                
+                    customer_segment_list.append(data_dict)                                
                 final_dict['customer_segments']=customer_segment_list
                 
             except Exception as e:

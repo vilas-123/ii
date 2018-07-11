@@ -4,6 +4,7 @@ import itertools
 import traceback
 import codecs
 import json
+import re
 
 class CityCompResolution(object):
 
@@ -16,6 +17,7 @@ class CityCompResolution(object):
             self.mongo_obj = MongoClient()
         # self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.db = self.mongo_obj["tata_company_data"]
+        self.company_search_collection = self.db["tata_company_search"]
         self.comp_identifier_db = self.mongo_obj["tata_compname_resolution"]
         self.city_comp_collection = self.db["tata_comp_city_resolution"]
         self.mca_all_data_collection = self.comp_identifier_db["mca_companies_all"]
@@ -120,6 +122,29 @@ class CityCompResolution(object):
         print "Removing city names with preposition: ", to_remove_keys
         focus_word_dict = {k:v for k,v in focus_word_dict.items() if k not in to_remove_keys}
         return focus_word_dict
+
+    def remove_existing_city_country(self, query):
+        # to handle queries like
+        #    oracle corporation, redwood city, united states of america
+        #    ibm deutschland business services gmbh - Ehningen , Germany
+        # more efficiently
+        city, country = "", ""
+        try:
+            splitted_query = map(lambda x:x.strip().lower(), re.split(r'-|,',query))
+            if len(splitted_query) in [2,3]:
+                distinct_city = filter(None,map(lambda x:x.strip().lower(),self.company_search_collection.distinct("company_data_list.city")))
+                distinct_country = filter(None,map(lambda x:x.strip().lower(),self.company_search_collection.distinct("company_data_list.country")))
+                if set(splitted_query[1:]) < set(distinct_city + distinct_country):
+                    query = splitted_query[0]
+                    if len(splitted_query) == 2:
+                        if splitted_query[1] in distinct_city: city = splitted_query[1]
+                        if splitted_query[1] in distinct_country: country = splitted_query[1]
+                    if len(splitted_query) == 3:
+                        if splitted_query[1] in distinct_city: city = splitted_query[1]
+                        if splitted_query[2] in distinct_country: country = splitted_query[2]
+        except Exception as e:
+            print "Error in remove_existing_city_country:\n", traceback.format_exc(),e
+        return query, city, country
 
 if __name__ == '__main__':
     obj = CityCompResolution()

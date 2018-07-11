@@ -220,7 +220,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         return flag
 
     def getCompany(self, query, channel):
-        query = self.city_comp_obj.remove_existing_city_country(query)
+        query, _, _ = self.city_comp_obj.remove_existing_city_country(query)
         original_query = query
         query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
         # query = query.replace('&', ' & ').strip()
@@ -391,7 +391,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             ngrams_list = self.find_ngrams(query.split(), i)
             for _tuple in ngrams_list:
                 # # if _tuple[0] not in self.manyStopWords and _tuple[-1] not in self.manyStopWords:
-                if len(_tuple) == 1 and _tuple[0] in self.manyStopWords:
+                if len(_tuple) == 1 and _tuple[0] in self.stopwords:
                     _tuple = ""
                 if _tuple:
                     filter_gram_list.append(" ".join(_tuple))

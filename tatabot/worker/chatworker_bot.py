@@ -20,6 +20,7 @@ from tatabot.product_marketing.helpers.product_identifier import ProductIdentifi
 from tatabot.product_marketing.db.redis_handler import DBase
 from tatabot.sfdc_data.db.redis_handler import Sfdc
 from heatmap.sfdc_authentication import checkAccess
+from tatabot.sfdc_data.check_sfdc import get_flag
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 8054, transports=['websocket'])
 
@@ -50,17 +51,6 @@ class TataChatClass(object):
         self.sfdc_redis_script = Sfdc()
         self.gm_worker.register_task(str(self.config["bot_chat_worker"]), self.gearmanMain)
         self.telegram_alarm = TelegramAlarm()
-
-        key_list = ["region", "lob", "stage", "product", "asked_data"]
-        match_keyword = []
-        for each in key_list:
-            with open("./tatabot/sfdc_data/"+each+".json") as json_file:
-                json_data = json.loads(json_file.read())
-            if isinstance(json_data, dict):
-                match_keyword.extend(json_data.values())
-            else:
-                match_keyword.append(json_data)
-        self.sfdc_keywords = ["|".join(set(each)) for each in match_keyword]
 
     def userClassifiedQuery(self,user_query,label):
         try:
@@ -301,11 +291,11 @@ class TataChatClass(object):
                 sfdc_redis_data["exit_sfdc_flow"] = False
                 self.sfdc_redis_script.saveStatus(session_id, sfdc_redis_data)
                 print "Exit from sfdc flow"
-                exit_sfdc_flow = True
+                # exit_sfdc_flow = True
 
             sharepoint_query, user_query, redis_data = self.checkSharepoint(user_query, redis_data)
             product_query, user_query, redis_data = self.checkProduct(user_query, redis_data, sharepoint_query, exit_product_flow)
-            sfdc_query, user_query, redis_data = self.checkSFDC(user_query, redis_data, product_query, sharepoint_query, exit_sfdc_flow)
+            sfdc_query, user_query, redis_data = self.checkSFDC(user_query, redis_data, product_query, sharepoint_query)
 
             if product_query:
                 # json_data["selection_type"] = "product"
@@ -609,21 +599,11 @@ class TataChatClass(object):
         query = re.sub(r'(@\bsharepoint\b|#\bsharepoint\b)', "", query, flags = re.IGNORECASE)
         return report_flag, query, redis_data
 
-    def checkSFDC(self, query, redis_data, product_query, sharepoint_query, exit_sfdc_flow):
+    def checkSFDC(self, query, redis_data, product_query, sharepoint_query):
         query = re.sub(r'\s+', ' ', query)
         query = query.strip()
         report_flag = False
-        regex_pattern = [
-            '@sfdc',
-            '(closed\s?(\w?|\w+)\s?)?(won|lost|drop|duplicate)\s?(opportunit\w+)?',
-            '(account|opportunit\w+)\s?owner',
-            '(short\s?listed|(verb\w+|oral|word)\s?agree\w+|(sen\w+\s)?proposal\s?(sent)?|identif\w+)',
-            '(mrc|revenue|sell|sold)',
-            '(america(\w+)?|mecaa|europ\w+|india(\w+)?|apac|mena)',
-            '(opportunit\w+)\s?(.*)?(pipelin\w+)']
-
-        sfdc_found = re.findall(r'' + '|'.join(regex_pattern + self.sfdc_keywords), query, re.I)
-        if not exit_sfdc_flow and not product_query and not sharepoint_query and (redis_data["SFDC_context"] or len(sfdc_found) > 1):
+        if not product_query and not sharepoint_query and get_flag(query):
             report_flag = True
             redis_data["SFDC_context"] = True
             redis_data = self.common_scripts.resetPersonContext(redis_data)

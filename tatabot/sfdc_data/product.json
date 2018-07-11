@@ -34,7 +34,8 @@
     "CUG Dial OUT"
   ],
   "Cisco WebEx CCA": [
-    "Cisco WebEx CCA"
+    "Cisco WebEx CCA",
+    "webex"
   ],
   "Clearing Service": [
     "Clearing Service"
@@ -106,7 +107,9 @@
     "Global SIP Connect",
     "GSC",
     "GSIP",
-    "Global SIP"
+    "Global SIP",
+    "SIP Connect",
+    "sip"
   ],
   "Global UC Connect": [
     "Global UC Connect",

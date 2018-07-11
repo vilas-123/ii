@@ -128,16 +128,23 @@ class CityCompResolution(object):
         #    oracle corporation, redwood city, united states of america
         #    ibm deutschland business services gmbh - Ehningen , Germany
         # more efficiently
+        city, country = "", ""
         try:
-            comma_splitted_query = map(lambda x:x.strip().lower(), re.split(r'-|,',query))
-            if len(comma_splitted_query) in [2,3]:
-                comp_search_city_country = map(lambda x:x.strip().lower(), self.company_search_collection.distinct("company_data_list.city") + self.company_search_collection.distinct("company_data_list.country"))
-                comp_search_city_country = filter(None, comp_search_city_country)
-                if set(comma_splitted_query[1:]) < set(comp_search_city_country):
-                    query = comma_splitted_query[0]
+            splitted_query = map(lambda x:x.strip().lower(), re.split(r'-|,',query))
+            if len(splitted_query) in [2,3]:
+                distinct_city = filter(None,map(lambda x:x.strip().lower(),self.company_search_collection.distinct("company_data_list.city")))
+                distinct_country = filter(None,map(lambda x:x.strip().lower(),self.company_search_collection.distinct("company_data_list.country")))
+                if set(splitted_query[1:]) < set(distinct_city + distinct_country):
+                    query = splitted_query[0]
+                    if len(splitted_query) == 2:
+                        if splitted_query[1] in distinct_city: city = splitted_query[1]
+                        if splitted_query[1] in distinct_country: country = splitted_query[1]
+                    if len(splitted_query) == 3:
+                        if splitted_query[1] in distinct_city: city = splitted_query[1]
+                        if splitted_query[2] in distinct_country: country = splitted_query[2]
         except Exception as e:
             print "Error in remove_existing_city_country:\n", traceback.format_exc(),e
-        return query
+        return query, city, country
 
 if __name__ == '__main__':
     obj = CityCompResolution()

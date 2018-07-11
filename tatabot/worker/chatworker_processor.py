@@ -113,7 +113,7 @@ class TataChatProcessor(object):
             channel = json_data["channel"]
             comp_search_flag = json_data["processor_data"]["comp_search_flag"]
             redis_data = json_data["processor_data"]["redis_data"]
-            user_query = self.city_comp_obj.remove_existing_city_country(json_data["processor_data"]["user_query"])
+            user_query, _, _ = self.city_comp_obj.remove_existing_city_country(json_data["processor_data"]["user_query"])
             query_id = json_data["processor_data"]["query_id"]
             user_id = json_data["processor_data"]["user_id"]
             response = json_data["processor_data"]["response"]
@@ -156,6 +156,7 @@ class TataChatProcessor(object):
                         redis_data["company_dict"] = all_options
                         redis_data["company_name"] = all_options[0]["company_name"]
                         redis_data["company_suggestion_asked"] = False
+                        print json.dumps(redis_data["company_dict"],indent=4)
                     else:
                         redis_data["company_suggestion_asked"] = False
                     if not current_person_name and previous_company_name and company_name and company_name != previous_company_name:

@@ -533,7 +533,6 @@ class FeatureExtractor(object):
         org_query = parameters_pass["org_query"]
         user_id, query_id = parameters_pass["user_id"], parameters_pass["query_id"]
         asked_info_flag = False
-
         try:
             feature_found = {each:feature_found[each] for each in feature_found if feature_found[each]}
             if any(map( lambda x:x in org_query, ['what', 'which'])) and any(map( lambda x:x in org_query, ['sell', 'sold', 'selling', 'purchase'])):
@@ -581,7 +580,7 @@ class FeatureExtractor(object):
                         "Closed Won – COF Received", "Closed Won – Order Accepted", \
                         "Closed Won – Order Processing", "Closed Won- Cof Received"]}
 
-                    elif each not in match_dict:
+                    if each not in match_dict:
                         asked_info_flag = True
                         self.projection[each] = 1
 

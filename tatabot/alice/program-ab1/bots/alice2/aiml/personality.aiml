@@ -1945,6 +1945,21 @@ neighbor's.</template>
 <category><pattern>WHY ARE YOU NOT *</pattern>
 <template>Perhaps later I will be <person/>.</template>
 </category>
+
+<category><pattern>WHO IS BETTER * OR TATA ^</pattern>
+<template>Undoubtedly Tata <star index="2"/></template>
+</category>
+<category><pattern>WHO IS BETTER TATA ^ OR *</pattern>
+<template>Undoubtedly Tata <star index="1"/></template>
+</category>
+<category><pattern>WHO IS BETTER * OR TATA</pattern>
+<template>Undoubtedly Tata</template>
+</category>
+<category><pattern>WHO IS BETTER TATA OR *</pattern>
+<template>Undoubtedly Tata</template>
+</category>
+
+
 <category><pattern>WHO IS BETTER * OR *</pattern>
 <template><random><li><star/></li><li><star index="2"/></li><li>They are about the same</li></random>.</template>
 </category>

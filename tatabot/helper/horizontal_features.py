@@ -291,9 +291,9 @@ class HorizontalQueries():
                 break
 
         ##checking existance of Region
-        region_rx = regex.compile(r'(\b\L<region>\b)', region=self.region)
-        region_rx = region_rx.search(query)
-        flags_dict["region"] = True if region_rx else False
+        # region_rx = regex.compile(r'(\b\L<region>\b)', region=self.region)
+        # region_rx = region_rx.search(query)
+        # flags_dict["region"] = True if region_rx else False
 
         flags_dict["ict"] = bool(regex.search(r'(\bict (?:spen[t,d])?\b)', query))
         flags_dict["revenue"] = bool(regex.search(r'\b(revenue|turnover)\b', query))

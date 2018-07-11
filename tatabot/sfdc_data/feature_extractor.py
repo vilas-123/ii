@@ -26,7 +26,7 @@ class FeatureExtractor(object):
         self.date_obj = DateExtractor()
         self.remove_words = set(stopwords.words('english'))
         self.remove_words = list(set(self.remove_words) - set(['before','won',
-        'more','after', 'than', 'who', 'what', 'this', 'above', 'in', 'since']))
+        'more','after', 'than', 'who', 'what', 'this', 'above', 'since']))
 
         # if self.config["mongo_security_flag"] :
             # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
@@ -291,34 +291,32 @@ class FeatureExtractor(object):
         "seven", "eight", "nine", "ten"]
         try:
             query = query.replace('this month', "from 1st of this month till today")
-            if 'quarter' in query:
-                for ind, each in enumerate(date_var):
-                    if each in query:
-                        num = str(ind * 3)
-                        break
-                    else:
-                        num = '3'
-                query = query.replace("quarter", num+" month")
-                query = query.replace(each,"")
-            org_query = deepcopy(query)
-            date, query = self.date_obj.extract_data(query)
-
-            if not date and 'last year' in org_query:
-                query = org_query.replace("last year", "last 1 year")
+            # if 'quarter' in query:
+            #     for ind, each in enumerate(date_var):
+            #         if each in query:
+            #             num = str(ind * 3)
+            #             break
+            #         else:
+            #             num = '3'
+            #     query = query.replace("quarter", num+" month")
+            #     query = query.replace(each,"")
+            date = fiscalYearExtractor(org_query.lower())
+            if not any(map(lambda x:any(x), date)):
                 date, query = self.date_obj.extract_data(query)
 
-            if not date:
-                date = fiscalYearExtractor(query)
+            if not any(map(lambda x:any(x), date)) and 'last year' in org_query:
+                query = org_query.replace("last year", "last 1 year")
+                date, query = self.date_obj.extract_data(query)
 
             fin_date = [each_dic["fin date"].split('T')[0] for each_dic in date if each_dic["fin date"]]
             start_date = [ each_dic["start date"].split('T')[0] for each_dic in date if each_dic["start date"]]
             date = fin_date + start_date
-            if len(date) == 1:
-                if any(map(lambda x:x in ['after', 'post', 'since'], query.split())):
-                    date.append(datetime.strftime(datetime.now(), '%Y-%m-%d'))
-                if any(map(lambda x:x in ['before', 'prior', 'till'], query.split())):
-                    past_date = datetime.strptime(date[0],'%Y-%m-%d') - relativedelta(years = 2 )
-                    date.append(datetime.strftime(past_date, '%Y-%m-%d'))
+            # if len(date) == 1:
+            #     if any(map(lambda x:x in ['after', 'post', 'since'], query.split())):
+            #         date.append(datetime.strftime(datetime.now(), '%Y-%m-%d'))
+            #     if any(map(lambda x:x in ['before', 'prior', 'till'], query.split())):
+            #         past_date = datetime.strptime(date[0],'%Y-%m-%d') - relativedelta(years = 2 )
+            #         date.append(datetime.strftime(past_date, '%Y-%m-%d'))
             date.sort()
             if date:
                 date_dict["$gte"] = date[0]

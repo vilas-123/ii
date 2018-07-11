@@ -82,8 +82,13 @@ class DataAnalyzer(object):
 
                         current_data_dict[source_name][pkey] = new_list
 
-                if ctype == "geographic" and current_data and not any(element_changed):
-                    current_data_dict[source_name]["source_link"] = source_link
+                if ctype == "geographic" and current_data:
+                    if current_data_dict[source_name]["source_link"] and source_link and isinstance(current_data_dict[source_name]["source_link"],list) and isinstance(source_link,list):
+                        current_data_dict[source_name]["source_link"].extend(source_link)
+                        current_data_dict[source_name]["source_link"] = list(set(current_data_dict[source_name]["source_link"]))
+                    elif source_link and not current_data_dict[source_name]["source_link"]:
+                        current_data_dict[source_name]["source_link"] = source_link
+                    
 
         #MakeShiftJugaad, works tho! Beacuse previous code
         # import pdb; pdb.set_trace()

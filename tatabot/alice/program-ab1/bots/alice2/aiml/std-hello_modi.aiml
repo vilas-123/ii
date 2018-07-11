@@ -189,6 +189,12 @@
 	</template>
 </category>
 <category>
+	<pattern>NAMASTE</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
 	<pattern>HII</pattern>
 	<template>
 		<srai>HELLO</srai>
@@ -243,6 +249,18 @@
 	</template>
 </category>
 <category>
+	<pattern>HI ^ BOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELLO ^ BOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
 	<pattern>HI BRO</pattern>
 	<template>
 		<srai>HELLO</srai>
@@ -291,42 +309,268 @@
 		<srai>HELLO</srai>
 	</template>
 </category>
-<!--<category>
-	<pattern>HELLO LIGHTAPP ANSWERING ENGINE</pattern>
-	<template>
-		<srai>HELLO</srai>
-	</template>
-</category>-->
-<!--<category>
-	<pattern>HELLO SKILLSALFA</pattern>
+<category>
+	<pattern>HII BUDDY</pattern>
 	<template>
 		<srai>HELLO</srai>
 	</template>
 </category>
 <category>
-	<pattern>HELLO SKILLS ALFA</pattern>
+	<pattern>HIII BUDDY</pattern>
 	<template>
 		<srai>HELLO</srai>
 	</template>
 </category>
 <category>
-	<pattern>HELLO SKILLSALPHA</pattern>
+	<pattern>HAI BUDDY</pattern>
 	<template>
 		<srai>HELLO</srai>
 	</template>
 </category>
 <category>
-	<pattern>HELLO SKILLS ALPHA</pattern>
+	<pattern>HEY BUDDY</pattern>
 	<template>
 		<srai>HELLO</srai>
 	</template>
-</category>-->
-<!--<category>
-	<pattern>HELLO LIGHT</pattern>
+</category>
+<category>
+	<pattern>HAY BUDDY</pattern>
 	<template>
 		<srai>HELLO</srai>
 	</template>
-</category>-->
+</category>
+<category>
+	<pattern>HELLLLOO BUDDY</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELOOO BUDDY</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+
+
+
+<category>
+	<pattern>HELLO BRO</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HII BRO</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HIII BRO</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HAI BRO</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HEY BRO</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HAY BRO</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELLLLOO BRO</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELOOO BRO</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+
+<category>
+	<pattern>HELLO DUDE</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HI DUDE</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HII DUDE</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HIII DUDE</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HAI DUDE</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HEY DUDE</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HAY DUDE</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELLLLOO DUDE</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELOOO DUDE</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+
+
+<category>
+	<pattern>HELLO ASMI</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HI ASMI</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HII ASMI</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HIII ASMI</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HAI ASMI</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HEY ASMI</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HAY ASMI</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELLLLOO ASMI</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELOOO ASMI</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+
+
+<category>
+	<pattern>HELLO ASMIBOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HI ASMIBOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HII ASMIBOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HIII ASMIBOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HAI ASMIBOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HEY ASMIBOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HAY ASMIBOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELLLLOO ASMIBOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELOOO ASMIBOT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+
+
 <category>
 	<pattern>HAI THERE</pattern>
 	<template>
@@ -1896,47 +2140,6 @@
 		<srai>GREAT APP</srai>
 	</template>
 </category>
-
-
-<!--old not sure for why they had added.. so kept it for reviewing
-
-<category>
-<pattern>A LOT</pattern>
-<template>
-:)
-</template>
-</category>
-
-<category>
-<pattern>BUDY</pattern>
-<template>
-:)
-</template>
-</category>
-
-<category>
-<pattern>BUDDY</pattern>
-<template>
-:)
-</template>
-</category>
-
-<category>
-<pattern>VERY MUCH</pattern>
-<template>
-:)
-</template>
-</category>
-
-<category>
-<pattern>VERYMUCH</pattern>
-<template>
-:)
-</template>
-</category>
-
--->
-
 <category>
 	<pattern>YOU ARE AWESOME</pattern>
 	<template>Thanks, I know that!</template>

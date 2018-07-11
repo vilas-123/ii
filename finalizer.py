@@ -567,9 +567,37 @@ class Finalizer(object):
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
             self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
             print "<<====== Background call to all tab workers...!! ======>>"
+            if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
+                self.call_top_companies(json_data,data_to_send)
         # if found_flag and ppt_link:
         #     socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_link, sId = data_to_send["socket_id"]))
         #     print "ppt :: ", ppt_link
+    
+    def call_top_companies(self, json_data, data_to_send):
+        try:
+	    print "Geting Top 5 companies"
+            top_five_companies = []
+            if json_data.get("uId") in self.redis_obj.keys():
+                redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
+                top_five_companies = filter(lambda x:x["id"] != json_data["_id"],redis_data)[:5]
+            for company_dict in top_five_companies:
+                print "\tCalling.. ", company_dict["company_name"]
+                data_to_send["company_data"] = [company_dict]
+                self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
+                self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
+                self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
+        except Exception as e:
+            print "Error in call_top_companies:\n", traceback.format_exc(),e
 
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
@@ -604,7 +632,7 @@ class Finalizer(object):
 
     def identifyFailed(self, json_data, data):
         try:
-            if json_data["channel"].strip().lower() == "ui":
+            if json_data["channel"].strip().lower() == "ui" and json_data['uId'] != 'TESTING_COMP_SEARCH_FLOW':
                 company_dict = data.get("company_dict",[])
                 sql_data = {
                     "qid": json_data["qid"],

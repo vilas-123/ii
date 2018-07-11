@@ -10,6 +10,7 @@ import nltk
 import gearman
 import requests
 from bs4 import BeautifulSoup
+from tqdm import tqdm
 from dateutil.parser import parse
 from gensim.summarization import summarize
 
@@ -89,13 +90,13 @@ class Extractor(object):
         hostname = url.split("//")[-1].split("/")[0].split('?')[0].split(':')[0]
         if url.startswith("http:") or url.startswith("https:"):
             try:
-                response = requests.get(url, proxies=self.proxy_dict, timeout= 10 if snippet_call else 7)
+                response = requests.get(url, proxies=self.proxy_dict, timeout= 7)
             except Exception:
                 response = ""
         else:
             t1_link,t2_link  = "http://"+url,"https://"+url
             try:
-                response = requests.get(t1_link, proxies=self.proxy_dict, timeout= 10 if snippet_call else 7)
+                response = requests.get(t1_link, proxies=self.proxy_dict, timeout= 7)
             except requests.exceptions.InvalidURL:
                 hostname,snippet,response = self.requestHandler(t2_link, snippet_call)
             except requests.exceptions.Timeout:
@@ -167,7 +168,15 @@ class Extractor(object):
                         if soup_a_tags[index].get("href").split("//")[-1].split("/")[0].split('?')[0].split(':')[0].find(".") > 0:
                             news_link = soup_a_tags[index].get("href")
                         else: news_link = hostname + soup_a_tags[index].get("href")
-                        if j > 1 and not news_date:
+			try:
+                                if news_link and news_link[-4:] in [".pdf"]: 
+					news_link =""
+					continue
+                        except Exception:
+                                news_link = ""
+				continue
+
+                        if news_link and j > 1 and not news_date:
                             try:
                                 for x in range(j-2, j+3):
                                     news_date = ""
@@ -182,7 +191,7 @@ class Extractor(object):
                                             news_date = (datetime.date.today() - datetime.timedelta(days=365))
                                         break
                             except Exception:
-                                pass
+                                continue
                                 
                         if news_link and news_heading and news_date and news_date > last_crawl_date and self.classifer_obj.test(news_heading)[0] == "news" and len(str(news_date.year)) == 4:
                             _,snippet,_ = self.requestHandler(news_link.encode("utf-8"),True)
@@ -198,6 +207,8 @@ class Extractor(object):
                                 news_list.append(news_dict)
         except Exception:
                 print "\n Error in matchTextLogic : ", traceback.format_exc()
+	except :
+		print traceback.format_exc()
     
     # def getSnippet(self,link,hostname,page_url):
     #     response = ""
@@ -256,9 +267,9 @@ class Extractor(object):
         press_release_news_data = []
         unique_id = data_dict["unique_id"]
         press_release_last_crawl = data_dict[unique_id].get("press_release_last_crawl", 0)
-
         if company_dict:
             company_name = company_dict[0]["stripped_name"]
+	    print "company_name :",company_name
             stripped_comp_name = company_dict[0]['stripped_name']
             if "company_url" in company_dict[0]:
                 check_url = company_dict[0]["company_url"]
@@ -277,6 +288,12 @@ class Extractor(object):
             self.url_validator_obj.getData(company_name, check_url, stripped_check_url,url_dict)
             for url, details in url_dict.items():
                 # html, hostname = self.htmlSink(url.encode("utf-8"))
+		try:
+			if url and url.strip()[-4:] in [".pdf"]:
+				continue
+                except Exception:
+			continue
+
                 hostname,_,html = self.requestHandler(url.encode("utf-8"),False)
                 if html:
                     soup_a_tags, soup_text = self.newsPageClean(html)
@@ -299,6 +316,7 @@ class Extractor(object):
             print "ERROR in News Selection algorithm", traceback.format_exc()
         data_dict["data"] = news_list
         data_dict[unique_id]["crawled_timestamp_dict"] = {"press_release": time.time() if data_dict["data"] else press_release_last_crawl}
+	print "accumulator call sent..." 
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
         return json.dumps({})
 

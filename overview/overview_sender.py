@@ -186,7 +186,7 @@ class OverviewSender(object):
         data_status = False
         if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())) :
             data_status = True
-            if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
+            if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and acmlr_endmost_call and not skip_call:
                 # return json.dumps(old_overview_json)
 
                 if "ppt_flag" in data_dict:
@@ -194,6 +194,7 @@ class OverviewSender(object):
                     if "person_ppt_call" in data_dict:
                         bot_data_dict["person_ppt_call"] = True
                     socketIO.emit('platform_tab_data_bot', bot_data_dict)
+		    print "====> Data emitted to BOT"
             elif data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
                 # print "data", json.dumps(old_overview_json, indent=3)
                 socketIO.emit('tata_overview', {"company_data" : old_overview_json,
@@ -211,13 +212,14 @@ class OverviewSender(object):
             else:
                 print "CALL NOT RECEIVED FROM ALL THE SOURCES"
 
-        if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
+        if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and acmlr_endmost_call and not skip_call:
             # return json.dumps(old_overview_json)
             # socketIOBot = SocketIO('localhost', 8054, transports=['websocket'])
             if "ppt_flag" in data_dict:
                 if "person_ppt_call" in data_dict:
                     bot_data_dict["person_ppt_call"] = True
                 socketIO.emit('platform_tab_data_bot', bot_data_dict)
+		print "====> Data emitted to BOT"
         if acmlr_endmost_call and not skip_call:
             self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
             print 'data sent to heatmap'

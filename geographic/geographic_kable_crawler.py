@@ -2,6 +2,7 @@ import os
 import gearman
 import json 
 from common.mongo_get_store import MongoGetStore
+import traceback
 
 class GeographicKableCrawler(object):
     def __init__(self):
@@ -54,19 +55,17 @@ class GeographicKableCrawler(object):
         #         data_dic["data"]["source_link"] = record.get("source_link", "")
         #         break
         #     
-        if crawl_status:
-            data_dic["fresh_data"] = True
-            try:
-                for key, inside_key in key_mapper.items():
-                        if key in kable_json and kable_json[key]:
-                                results.extend( [addr_dict[inside_key] for addr_dict in kable_json[key] if inside_key in addr_dict and addr_dict[inside_key] ])
-            except Exception as e:
-                print "Exception in extractCountrykable", traceback.format_exc, e
-            data_dic["data"]["country_list"] = list(set(results))
-            data_dic["data"]["source_link"].append(kable_source)
-        else:
-            data_dic["data"] = data_from_mongo
+        data_dic["fresh_data"] = True
+        try:
+            for key, inside_key in key_mapper.items():
+                    if key in kable_json and kable_json[key]:
+                            results.extend( [addr_dict[inside_key] for addr_dict in kable_json[key] if inside_key in addr_dict and addr_dict[inside_key] ])
+        except Exception as e:
+            print "Exception in extractCountrykable", traceback.format_exc()
+        data_dic["data"]["country_list"] = list(set(results))
+        if kable_source : data_dic["data"]["source_link"].append(kable_source)
         self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
+        print "Accumlator ...."
         return json.dumps({})
 
 if __name__ == '__main__':

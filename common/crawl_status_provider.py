@@ -4,7 +4,7 @@ def retreiveCrawlStatus( record, source, tab_name):
     # print "source>>", source
     crawl_threshold = {
         "swot" : {"kable": 2592000,"annual_report_swot":2592000, "mbaskool": 2592000},
-        "geographic" : {"kable": 2592000, "ask": 10368000, "excel": 10368000, "craft": 10368000},
+        "geographic" : {"kable": 2592000, "ask": 2592000, "excel": 2592000, "craft": 2592000},
         "strategy" : {"sec" : 2592000,"investor_release":5260000,"annual_report_strategy":2592000},
         "overview" : { "kable": 2592000, "bloomberg": 2592000, "wikipedia": 2592000, "iv": 2592000, "ask_search": 2592000, "pivotal":86400, "zaubacorp": 2592000, "reuters": 2592000 , "economics_times":2592000},
         "recent_development" : {"kable": 86400, "bloomberg": 86400, "prnews": 86400, "agent3": 86400, "press_release" : 86400,"economics_times" : 86400,"capacity_media":86400,"telecoms":86400,"telecompaper":86400,"nojitter":86400,'money_control':86400,'hindu_news':86400},

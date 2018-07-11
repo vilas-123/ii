@@ -371,10 +371,12 @@ class FeatureExtractor(object):
         return query
 
     def extract_win_ratio(self, match_dict, asked_attribute, org_query):
+
         min_att = ["min", "minimum", "least", "worst", "lowest"]
         max_att = ["max", "maximum", "most", "biggest", "largest", "best",
         "highest"]
         query_cond = []
+        skip_del = False
         win_ratio = ""
         sum_flag = True
         final_result, result = [], []
@@ -387,6 +389,7 @@ class FeatureExtractor(object):
         cursor = self.sfdc_database.Deals.aggregate(query_cond)
         result_one = [document for document in cursor if document]
         query_id = query_id.replace("$", "")
+        if query_id in match_dict: skip_del = True
         to_query = [each_dict['_id'] for each_dict in result_one]
         match_dict[query_id] = {'$in':to_query}
         match_dict["StageName"] = {'$in':["Closed Dropped", "Closed Lost"]}
@@ -406,7 +409,8 @@ class FeatureExtractor(object):
             result = sorted(final_result, key=lambda k: k['SummedQuantity'], reverse=True)[:1]
         else:
             result = final_result
-        del match_dict["StageName"], match_dict[query_id]
+        del match_dict["StageName"]
+        if not skip_del: del match_dict[query_id]
         return result
 
     def build_agg_query(self, match_dict, asked_attribute, sum_flag, org_query):
@@ -529,6 +533,7 @@ class FeatureExtractor(object):
         org_query = parameters_pass["org_query"]
         user_id, query_id = parameters_pass["user_id"], parameters_pass["query_id"]
         asked_info_flag = False
+
         try:
             feature_found = {each:feature_found[each] for each in feature_found if feature_found[each]}
             if any(map( lambda x:x in org_query, ['what', 'which'])) and any(map( lambda x:x in org_query, ['sell', 'sold', 'selling', 'purchase'])):
@@ -576,8 +581,6 @@ class FeatureExtractor(object):
                         "Closed Won – COF Received", "Closed Won – Order Accepted", \
                         "Closed Won – Order Processing", "Closed Won- Cof Received"]}
 
-                    if each == "Win_Ratio":
-                        continue
                     elif each not in match_dict:
                         asked_info_flag = True
                         self.projection[each] = 1

@@ -56,7 +56,7 @@ class CraftCrawler(Helper):
             balancesheets = self.financeDataCheck(craft_data.get('balanceSheets', []))
                        
             if craft_data and any([geography,incomestatements,balancesheets]):
-                print('data check for geography,incomestatements,balancesheets respectively', [geography,incomestatements,balancesheets])
+                # print('data check for geography,incomestatements,balancesheets respectively', [geography,incomestatements,balancesheets])
                 document = {'company_id' : company_id,
                             'company_name':company_name ,
                             'crawled_timestamp': self.current_milli_time(),

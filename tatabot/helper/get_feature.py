@@ -319,6 +319,7 @@ class GetFeature(object):
     def financeFeature(self, finance_json, user_query, comp_data,addition_needs,proactive_flag=False):
         response_text = ""
         company_name = ""
+        user_query = user_query.strip().lower()
         # user_query = "country wise finance info"
         #if "insights" in finance_json: del finance_json["insights"]
         found_outer_keys = []
@@ -344,7 +345,7 @@ class GetFeature(object):
                 if "insights" in finance_json and "insights" in finance_json["insights"] and isinstance(finance_json["insights"]["insights"], list) and finance_json["insights"]["insights"]:
                     ptrn_dct["insights"] = random.choice(insights_pattern) +"<br>".join(finance_json["insights"]["insights"])
                     pre_fix = True
-            elif re.findall(r"(country wise|region wise|countrywise|regionwise)" , user_query):
+            elif re.findall(r"(country|region|countrywise|regionwise)" , user_query):
                 catched_keywords.append("country_pie_dict")
                 if "country_pie_dict" in finance_json and finance_json["country_pie_dict"] and isinstance(finance_json["country_pie_dict"], list):
                     country_pie_dict_format = "million" +" "+ finance_json["currency"] if crncy else ""
@@ -681,11 +682,11 @@ class GetFeature(object):
     def create_link(self, link_text):
         try:
             link_text = link_text.strip().lower()
-            website = ("https://" if self.config["production_server"] else "http://") + link_text if not link_text.startswith("http") else link_text
+            website = ("https://" if self.config["production_server"] else "http://") + link_text if not link_text.startswith("http") and link_text else link_text
             if website and requests.get(website,timeout=5).status_code == 200:
                 link_text = website
         except Exception as e:
-            print "Handled Error in create_link:\n", traceback.format_exc(), e
+            print "Handled Error in create_link:\n" , e
         return link_text
 
     def overviewFeature(self, overview_json, user_query, comp_data,addition_needs,proactive_flag= False):
@@ -933,7 +934,7 @@ class GetFeature(object):
                     attributes["json_type"] = "person_profile"
                     profile_finder_call = True
                     response_text, redis_data["wait_flag"] = self.callProfileFinderActive(redis_data, user_query, session_id,channel)
-            elif dept_wise_people_exists:
+            else:
                 checked_keywords.append("key executive")
                 if query_dept:checked_keywords.extend(map(lambda x:"keyppl_"+x,query_dept))
                 modified_key_people_json = deepcopy(dept_wise_people_json)

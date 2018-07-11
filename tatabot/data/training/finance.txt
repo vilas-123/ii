@@ -137,3 +137,6 @@ what is the current economy power of this company
 tell me country wise revenue
 tell me countrywise revenue
 show me country wise financial information
+give me country financials
+i want to know country financial data for this company
+can you give me country wise financial data for this company

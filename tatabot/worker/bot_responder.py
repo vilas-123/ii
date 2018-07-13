@@ -96,12 +96,10 @@ class BotResponder(object):
 							tab_name = query_details["attributes"]["json_type"] #tab_name might changes to person_profile
 
 					elif tab_name in ["geographic","recent_development","heatmap"]:
-						# redis_data["fetched_data"][tab_name] = data
 						response_text, query_details["attributes"], catched_keywords, query_details["data_json"] = self.common_scripts.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
 						redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 
 					else:
-						# redis_data["fetched_data"][tab_name] = data
 						response_text, query_details["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
 						redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 

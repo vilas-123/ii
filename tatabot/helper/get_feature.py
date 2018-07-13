@@ -283,7 +283,7 @@ class GetFeature(object):
                 year = str(int(now.year) - 1)
         regex_dct = {
                 "Q1" : [r"(?:1\w{2}?|first) ?(qrtr|qtr|quarterl?y?) ?"  ],
-                "Q2" : ["(?:2\w{2}?|second) ?(qrtr|qtr|quarterl?y?) ?"],
+                "Q2" : [r"(?:2\w{2}?|second) ?(qrtr|qtr|quarterl?y?) ?"],
                 "Q3" : [r"(?:3\w{2}?|third) ?(qrtr|qtr|quarterl?y?) ?"],
                 "Q4" : [r"(?:4\w{2}?|fourth) ?(qrtr|qtr|quarterl?y?) ?"]
         }
@@ -327,6 +327,7 @@ class GetFeature(object):
         ptrn_dct = {}
         catched_keywords = []
         pre_fix = False
+        all_finance_keys = ["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"]
         try:
             crncy = finance_json.get("currency", "")
             if crncy.startswith("STATEMENT") : crncy = ""
@@ -380,7 +381,7 @@ class GetFeature(object):
                 # print found_inner_keys, found_outer_keys
 
                 if not found_outer_keys and not proactive_flag: found_outer_keys.append("yearly")
-                if not found_inner_keys and not proactive_flag: found_inner_keys.extend(["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"])
+                if not found_inner_keys and not proactive_flag: found_inner_keys.extend(all_finance_keys)
                 if not year:
                     now = datetime.now()
                     year = str(now.year)
@@ -393,17 +394,30 @@ class GetFeature(object):
                                     qrtr_resp = []
                                     if year:
                                         for quarter in quarter_list:
-                                            full_key =  quarter+"'"+year
+                                            full_key = quarter+"'"+year
                                             for dct in finance_json[outer_key][inner_key]:
                                                 if full_key in dct:
                                                     qrtr_resp.append(full_key +" : " + dct[full_key]+" "+str(crncy))
 
+                                        if not qrtr_resp:
+                                            for quarter in quarter_list:
+                                                for dct in finance_json[outer_key][inner_key]:
+                                                    if dct and dct.keys()[0].startswith(quarter):
+                                                        qrtr_resp.append(dct.keys()[0] +" : " + dct[dct.keys()[0]]+" "+str(crncy))
+
                                     if qrtr_resp:
-                                        ptrn_dct[outer_key+"_"+inner_key] = inner_key +" "+ ", ".join(qrtr_resp)
+                                        ptrn_dct[outer_key+"_"+inner_key] = inner_key +" in "+ ", ".join(qrtr_resp)
+                                        if found_inner_keys != all_finance_keys:
+                                            ptrn_dct[outer_key+"_"+inner_key] = "<b>" + inner_key + "</b> in " + ", ".join(qrtr_resp)
+                                            pre_fix = True
                                 elif year:
                                     for dct in finance_json[outer_key][inner_key]:
                                         if year in dct:
-                                            ptrn_dct[outer_key+"_"+inner_key] = inner_key+ "(Yearly) : "+dct[year] +" "+str(crncy)
+                                            # ptrn_dct[outer_key+"_"+inner_key] = inner_key+ "(Yearly) : "+dct[year] +" "+str(crncy)
+                                            ptrn_dct[outer_key+"_"+inner_key] = inner_key + " in " + year + " was " + dct[year] + " " +str(crncy)
+                                            if found_inner_keys != all_finance_keys:
+                                                ptrn_dct[outer_key+"_"+inner_key] = "<b>" + inner_key + "</b> in " + year + " was " + dct[year] + " " +str(crncy)
+                                                pre_fix = True
                                             break
                                     #else:
                                         #if "text" in dct:
@@ -413,6 +427,10 @@ class GetFeature(object):
                                                 if float_val:
                                                     dct["text"] = dct["text"].replace(float_val[0], str(float_val[0])+" "+str(crncy) )
                                             ptrn_dct[outer_key+"_"+inner_key] = dct["text"]
+                                            # to bold specific sub-category
+                                            if found_inner_keys != all_finance_keys:
+                                                ptrn_dct[outer_key+"_"+inner_key] = re.sub(r'\b'+inner_key+r'\b','<b>'+inner_key+'</b>',dct["text"])
+                                                pre_fix = True
 
         except Exception as e:
             print "Exception in finace get feature: ", e

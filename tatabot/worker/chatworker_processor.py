@@ -325,8 +325,8 @@ class TataChatProcessor(object):
                             response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
                             person_name = redis_data["person_name"]
 
-            if redis_data["classifier_label"] == "recent_development" and response["response_text"] and response["response_text"] != self.no_response and not redis_data['newsletter_subscription']:
-                redis_data, response = self.common_scripts.askNewsletterSub(redis_data, response, user_id)
+            # if redis_data["classifier_label"] == "recent_development" and response["response_text"] and response["response_text"] != self.no_response and not redis_data['newsletter_subscription']:
+            #     redis_data, response = self.common_scripts.askNewsletterSub(redis_data, response, user_id)
 
             if redis_data["asked_company"] and redis_data["company_suggestion_asked"]:
                 user_query = redis_data["query_context"]
@@ -521,9 +521,9 @@ class TataChatProcessor(object):
             redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = data
             redis_data["query_details"]["replica_data"] = replica_data
-            if classifier_label in ["people"]:
-                response_text, redis_data, catched_keywords, redis_data["query_details"]["data_json"],redis_data["query_details"]["attributes"] = self.common_scripts.callFeatureFunc["people"](data, redis_data, user_query, session_id, addition_needs)
-            elif classifier_label in ["geographic","recent_development","heatmap"]:
+            if classifier_label in ["people", "recent_development"]:
+                response_text, redis_data, catched_keywords, redis_data["query_details"]["data_json"],redis_data["query_details"]["attributes"] = self.common_scripts.callFeatureFunc[classifier_label](data, redis_data, user_query, session_id, addition_needs)
+            elif classifier_label in ["geographic","heatmap"]:
                 response_text, redis_data["query_details"]["attributes"], catched_keywords,redis_data["query_details"]["data_json"] = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
             else:
                 response_text, redis_data["query_details"]["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)

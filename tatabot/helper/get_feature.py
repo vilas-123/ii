@@ -8,6 +8,7 @@ from heatmap.heatmap_tab_sender import HeatmapSender
 from tatabot.helper.feature_response import FeatureResponse
 from tatabot.helper.get_peopledata import getPersonFeatures
 from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
+from tatabot.worker import newsletter_store
 from titlecase import titlecase
 import time
 from datetime import datetime
@@ -816,13 +817,13 @@ class GetFeature(object):
                 found_topics.append(topic_name)
         return found_topics
 
-    def recentDevFeatures(self, recent_json, user_query, comp_data,addition_needs,proactive_flag=False):
+    def recentDevFeatures(self, recent_json, redis_data, user_query, session_id, addition_needs,proactive_flag=False):
         user_query = user_query.strip().lower()
         channel = addition_needs["channel"]
         recent_dev_json = deepcopy(recent_json)
         response_text = ""
         catched_keywords = []
-        company_name = comp_data[0]["company_name"] if comp_data else ""
+        company_name = redis_data["company_dict"][0]["company_name"] if redis_data.get("company_dict",[]) else ""
         attr_inner_key = []
         try:
             recent_dev_categories = dict(filter(lambda x:(x[0],x[1]), recent_dev_json.get("data",{}).items()))
@@ -840,7 +841,7 @@ class GetFeature(object):
                     specific_recent_dev = dict(filter(lambda x:x[0] in query_categories,recent_dev_categories.items()))
                     attr_inner_key.extend(specific_recent_dev.keys())
                     recent_dev_json['data'] = deepcopy(specific_recent_dev)
-                    response_text = ("These are the " + self.joinStrList(specific_recent_dev.keys()) + " details of " + company_name) if specific_recent_dev else ""
+                    response_text = ("These are the " + self.joinStrList(specific_recent_dev.keys()) + " details of " + company_name + ".") if specific_recent_dev else ""
                 elif recent_dev_categories:
                     attr_inner_key.append("recent_development")
                     response_text = random.choice(["These are the recent developments.","Showing you recent developments."])
@@ -866,10 +867,13 @@ class GetFeature(object):
         }
         no_data_keys = list(set(catched_keywords)-set(attr_inner_key))
         if no_data_keys and not proactive_flag:
-            response_text += random.choice(self.response_obj.no_data_prefix).format(self.joinStrList(no_data_keys) + random.choice([""," of this company"," of " + company_name]))
-        if "recent_development" in catched_keywords and len(catched_keywords)==1: catched_keywords.extend(self.recent_dev_keys.keys())
+            response_text += " " + random.choice(self.response_obj.no_data_prefix).format(self.joinStrList(no_data_keys) + random.choice([""," of this company"," of " + company_name]))
         recent_dev_json = dict(filter(lambda x:x[1],recent_dev_json.items()))
-        return response_text,attributes, catched_keywords, recent_dev_json
+        if "intent_data" not in catched_keywords and set(catched_keywords) - set(no_data_keys) and not proactive_flag:
+            redis_data, response_text = newsletter_store.askNewsletterSub(redis_data, response_text)
+        if "recent_development" in catched_keywords and len(catched_keywords)==1: catched_keywords.extend(self.recent_dev_keys.keys())
+        response_text = response_text.strip()
+        return response_text, redis_data, catched_keywords, recent_dev_json, attributes
 
     def getFlattenDict(self, result_json):
         new_people_json = []
@@ -911,7 +915,7 @@ class GetFeature(object):
             container_html = "<div class='keyPeopleContainer'>"
             person_name = redis_data.get("person_name","") #.get used to get catched_keywords when all other data is absent
             company_name = redis_data.get("company_name","")
-            comp_data = redis_data["company_dict"][0] if redis_data else []
+            comp_data = redis_data["company_dict"][0] if redis_data.get("company_dict",[]) else {}
             new_people_json, dept_wise_people_json = self.getFlattenDict(result_json)
             all_designations.extend(map(lambda x:x.get("title",""),new_people_json))
             all_designations = list(set(filter(None, map(lambda x:x.lower().strip(),all_designations))))

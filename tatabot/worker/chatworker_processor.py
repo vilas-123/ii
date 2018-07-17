@@ -718,6 +718,7 @@ class TataChatProcessor(object):
             person = str(redis_data["person_name"]).strip().lower()
             company_name_list.append(str(redis_data["company_name"]))
             company_name_list.extend(resolved_comp_dict.keys())
+            company_name_list.extend(sum(resolved_comp_dict.values(),[]))
             company_name_list = filter(None,list(set(map(lambda x: self.cleaner_obj.synonymsMatch(x), company_name_list))))
             if query in self.company_abbreviations:
                 query = "company"

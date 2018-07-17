@@ -702,10 +702,12 @@ class GetFeature(object):
         try:
             link_text = link_text.strip().lower()
             website = ("https://" if self.config["production_server"] else "http://") + link_text if not link_text.startswith("http") and link_text else link_text
-            if website and requests.get(website,timeout=5).status_code == 200:
-                link_text = website
+            if website:
+                resp = requests.get(website,timeout=5)
+                if resp.status_code == 200:
+                    link_text = str(resp.url).strip("/") if "url" in dir(resp) else website
         except Exception as e:
-            print "Handled Error in create_link:\n" , e
+            print "Handled Error in create_link:\n", e
         return link_text
 
     def overviewFeature(self, overview_json, user_query, comp_data,addition_needs,proactive_flag= False):
@@ -1349,9 +1351,13 @@ class GetFeature(object):
                 data["key_people"] = deepcopy(data["sfdc_key_people"])
             else:
                 data["key_people"] = deepcopy(data["tab_key_people"])
-            excel_suffix = "_" + ("key_people_sfdc" if authorized_user else "key_people")
-            data["key_people"]["excel_path"] = self.heatmap_obj.generateExcel(data["key_people"]["key_records"],comp_data[0]["id"],excel_suffix) if data["key_people"]["key_records"] else ""
-            print "excel generated.."
+
+            if data["key_people"].get("key_records",[]):
+                excel_suffix = "_" + ("key_people_sfdc" if authorized_user else "key_people")
+                data["key_people"]["excel_path"] = self.heatmap_obj.generateExcel(data["key_people"]["key_records"],comp_data[0]["id"],excel_suffix) if data["key_people"]["key_records"] else ""
+                print "excel generated.."
+            else:
+                data["key_people"] = {}
             del data["sfdc_key_people"]
             del data["tab_key_people"]
 

@@ -1,23 +1,22 @@
-import os
-import json
-import gearman
-import traceback
-from helper.cleaner import Cleaner
-# from common.mongo_get_store_new import MongoGetStoreNew
-from copy import deepcopy
-import pymongo
-from pymongo import MongoClient
-import time
-from datetime import datetime
-from common.platform_redis import PlatfromCacheDb
 import base64
+import json
 import re
-from nltk.corpus import stopwords
-import many_stop_words
-from tatabot.lsi_wmd_on_ppts.dump_ngrams import DBQuery
-from tatabot.lsi_wmd_on_ppts.bigram import Grams
-import numpy as np
+import time
+import traceback
+from copy import deepcopy
+from datetime import datetime
 
+import gearman
+import many_stop_words
+import numpy as np
+import pymongo
+from nltk.corpus import stopwords
+from pymongo import MongoClient
+
+from common.platform_redis import PlatfromCacheDb
+from helper.cleaner import Cleaner
+from tatabot.lsi_wmd_on_ppts.bigram import Grams
+from tatabot.lsi_wmd_on_ppts.dump_ngrams import DBQuery
 
 
 class UpdateFeedback(object):
@@ -29,7 +28,6 @@ class UpdateFeedback(object):
             mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
             mongo_client = MongoClient()
-        # mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.cln_obj = Cleaner()
         self.cache_db = PlatfromCacheDb()
         print "\n Inside UpdateFeedback Worker....."
@@ -37,8 +35,6 @@ class UpdateFeedback(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         with open("./common/worker_name.config", "r") as cj:
             self.worker_names_dict = json.load(cj)
-        # self.gearman_worker.register_task(str(self.worker_names["feedback"]), self.main)
-        # self.gearman_worker.register_task(self.worker_names_dict["feedback_worker"], self.run)
         self.gearman_worker.register_task("feedback_new", self.run)
         self.gearman_worker.register_task("sharepoint_feedback", self.sharepointFeedback)
         self.company_db = mongo_client["tata_company_data"]
@@ -89,13 +85,15 @@ class UpdateFeedback(object):
             if "company_data" in data_dict:
                 for key in data_dict["company_data"]:
                     if isinstance(key, dict) and dump_doc["tab_name"] == "people":
-                        if "fullName" in key and "@#@id:" + dump_doc["id"] in key["fullName"]:
+                        #if "fullName" in key and "@#@id:" + dump_doc["id"] in key["fullName"]:
+                        if "fullName" in key and str("id:" + dump_doc["id"]) in key["fullName"].split("@#@"):
                             # key["fullName"] = key["fullName"].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                             key["fullName"], dump_doc = self.updateVote(key["fullName"], dump_doc)
                             ict_update_flag = True
                             break
                     
-                    elif (isinstance(key, str) or isinstance(key, unicode)) and "@#@id:" + dump_doc["id"] in key:
+                    #elif (isinstance(key, str) or isinstance(key, unicode)) and "@#@id:" + dump_doc["id"] in key:
+                    elif (isinstance(key, str) or isinstance(key, unicode)) and str("id:" + dump_doc["id"]) in key.split('@#@'):
                         delete_key = key
                         temp_val = data_dict["company_data"][key]
                         # new_key = key.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
@@ -107,7 +105,8 @@ class UpdateFeedback(object):
                         # if temp_list:
                         key = ""
                         for recent_dict in data_dict["company_data"]["data"]:
-                            tmp_key = filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,recent_dict)
+                            #tmp_key = filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,recent_dict)
+                            tmp_key = filter(lambda k: "id:" in k  and str("id:" + dump_doc["id"]) in k.split('@#@'),recent_dict)
                             if tmp_key:
                                 key = tmp_key[0]
                                 break
@@ -144,13 +143,21 @@ class UpdateFeedback(object):
                         if "id" in value and value["id"] and "upvote" in value:
                             for key in value:
                                 if key in dump_doc:
+                                    #if key == 'source_name':
+                                    #    import pdb;pdb.set_trace()
                                     dump_doc[key] = value[key]
+                                    print("##################################")
+                                    print(dump_doc)
+                                    print("##################################")
                     if flag == "update_company_data" and "id" in dump_doc and dump_doc["id"]:
                         for key in value:
                             if isinstance(value[key], dict):
                                 tmp_dict = value[key]
+                                #if tmp_dict:
+                                #    import pdb;pdb.set_trace()
                                 for k in value[key]:
-                                    if "@#@id:" + dump_doc["id"] in k:# or "@#@id : " + dump_doc["id"] in k:
+                                    #if "@#@id:" + dump_doc["id"] in k:# or "@#@id : " + dump_doc["id"] in k:
+                                    if str("id:" + dump_doc["id"]) in k.split("@#@"):
                                         temp_val = value[key][k]
                                         # new_key = k.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                                         # value[key][new_key] = temp_val
@@ -171,13 +178,14 @@ class UpdateFeedback(object):
                                     # company_flag = False
                                         # break
                             elif isinstance(value[key], str) or isinstance(value[key], unicode):
-                                if "@#@id:" + dump_doc["id"] in value[key]:
+                                #if "@#@id:" + dump_doc["id"] in value[key]:
+                                if str("id:" + dump_doc["id"]) in value[key].split("@#@"):
                                     # value[key] = value[key].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                                     value[key], dump_doc = self.updateVote(value[key], dump_doc)
                                     self.update_flag = True
                             elif isinstance(value[key], list):
                                 for i_ind, v in enumerate(value[key]):
-                                    if (isinstance(v, str) or isinstance(v, unicode)) and "@#@id:" + dump_doc["id"] in v:
+                                    if (isinstance(v, str) or isinstance(v, unicode)) and str("id:" + dump_doc["id"]) in v.split("@#@"):
                                         # new_val = v.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                                         new_val, dump_doc = self.updateVote(v, dump_doc)
                                         value[key][value[key].index(v)] = new_val
@@ -186,7 +194,10 @@ class UpdateFeedback(object):
                                         break
                                     elif isinstance(v, dict) and dump_doc["tab_name"] == "recent_development":
                                         key_rd = ""
-                                        tmp_key_rd = filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,v)
+                                        #tmp_key_rd = filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,v)
+                                        #tmp_key_rd = filter(lambda k: "@#@id:" in k and str("id:" + dump_doc["id"]) in k.split('@#@'),v)
+                                        #tmp_key_rd = filter(lambda k: "@#@id:" in k and str("id:" + dump_doc["id"]) in k,v)
+                                        tmp_key_rd = filter(lambda k: (False, str("id:" + dump_doc["id"]) in k.split("@#@") )[bool("@#@" in k)] ,v)
                                         if tmp_key_rd: key_rd = tmp_key_rd[0]
                                         if key_rd:
                                             new_val, dump_doc = self.updateVote(key_rd, dump_doc)
@@ -240,6 +251,7 @@ class UpdateFeedback(object):
             print "\t\t Exception in updateFeedbackCollection: ", traceback.format_exc()
 
     def updateCompanyCollection(self, dump_doc):
+        #mport pdb;pdb.set_trace()
         try:
             self.update_flag = False
             ict_update_flag = False
@@ -363,6 +375,9 @@ class UpdateFeedback(object):
                     for key in data_dict["data"]:
                         if key in check_keys:
                             dump_doc[key] = data_dict["data"][key]
+                            print("*******************************")
+                            print("dump_doc: ", dump_doc)
+                            print("***********************************")
                     dump_doc["user_id"] = data_dict["user_id"]
                     dump_doc["company_id"] = data_dict["_id"]                    
                     dump_doc.update({"redis_tab_name": dump_doc["tab_name"]})

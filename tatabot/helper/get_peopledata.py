@@ -665,7 +665,7 @@ class getPersonFeatures():
 
 		if new_fields:
 			new_fields = dict(filter(lambda x:x[0] in self.syn_data, new_fields.items()))
-			json_data = {"info":new_fields}
+			json_data = {"info":new_fields, "name":redis_data["person_name"], "company":redis_data["company_name"]}
 			query = " ".join(map(lambda x:random.choice(self.syn_data[x]),new_fields.keys()))
 			response_text, _, _, _ = self.getResponse(query, redis_data, json_data, proactive_flag=True)
 		if response_text:

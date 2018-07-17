@@ -714,12 +714,15 @@ class TataChatProcessor(object):
         if not redis_data["company_suggestion_asked"]:
             company_name_list = []
             query = self.cleaner_obj.synonymsMatch(query)
+            cleaned_query = self.cleaner_obj.synonymsMatch(query,True)
             person = str(redis_data["person_name"]).strip().lower()
             company_name_list.append(str(redis_data["company_name"]))
             company_name_list.extend(resolved_comp_dict.keys())
             company_name_list = filter(None,list(set(map(lambda x: self.cleaner_obj.synonymsMatch(x), company_name_list))))
             if query in self.company_abbreviations:
                 query = "company"
+            if company_name_list and query != "company":
+                query = re.sub(r'\b(' + '|'.join(company_name_list) + r')\b', "company", cleaned_query)
             if company_name_list and query != "company":
                 query = re.sub(r'\b(' + '|'.join(company_name_list) + r')\b', "company", query)
             if person:

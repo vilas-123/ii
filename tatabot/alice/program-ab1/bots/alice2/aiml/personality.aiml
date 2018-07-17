@@ -224,6 +224,9 @@
 <category><pattern>I AM GOOD</pattern>
 <template>Glad to hear it.  What's new?</template>
 </category>
+<category><pattern>I AM WELL</pattern>
+<template>Glad to hear it.  What's new?</template>
+</category>
 <category><pattern><set>name</set> S *</pattern>
 <template><think><set var="name"><star/></set>
 <srai>SETHESHE <get var="name"/></srai>

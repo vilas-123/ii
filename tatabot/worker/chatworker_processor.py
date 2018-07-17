@@ -170,8 +170,9 @@ class TataChatProcessor(object):
             if redis_data["asked_company"] and not sfdc_query and not sharepoint_query and not product_query:
                 redis_data["asked_company"] = False
                 if redis_data["company_dict"]:
-                    user_query = redis_data["query_context"]
-                    query_id = redis_data["query_context_id"]
+                    if self.replaceCompanyName(redis_data, json_data, user_query, resolved_comp_dict) == "company":
+                        user_query = redis_data["query_context"]
+                        query_id = redis_data["query_context_id"]
                     if self.common_scripts.checkNewsletter(user_query):
                         _, response, redis_data = self.common_scripts.newsletter_subscribe_bot_flow(user_query, json_data, redis_data, response, True, "")
                     else:
@@ -279,14 +280,20 @@ class TataChatProcessor(object):
 
             redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, json_data, user_query, resolved_comp_dict)
             tmp_query_list = redis_data["classifier_user_query"].split()
-            if not response["response_text"] and redis_data["company_dict"] and len(list(set(tmp_query_list))) == 1 and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
+            if not response["response_text"] and redis_data["company_dict"] and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
                 response["response_text"] = random.choice(["Please specify, what do you want to know about this company?","What would you like to know about " + company_name + "?", "What information regarding " + company_name + " are you looking for?"])
                 redis_data = self.proactive_obj.proactiveFeatures("overview", redis_data["company_dict"][0]["id"], redis_data["company_dict"], [], session_id, redis_data,addition_needs)
                 redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
 
-            if not response["response_text"] and not redis_data['company_dict'] and (re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', user_query, flags=re.I) or self.common_scripts.checkNewsletter(user_query)) and not sharepoint_query and not product_query and not sfdc_query:
+            if not response["response_text"] and not redis_data['company_dict'] and self.feature_exists(user_query, redis_data) and not sharepoint_query and not product_query and not sfdc_query:
                 redis_data["asked_company"] = True
-                if self.common_scripts.checkNewsletter(user_query):
+                random_comp_resp = random.choice(["Please help me with a company name","Please provide a company name"])
+                if self.checkReport(user_query):
+                    if person_name and self.personReport(user_query, person_name, company_name):
+                        response["response_text"] = random_comp_resp + " to give you report of {}.".format(person_name)
+                    else:
+                        response["response_text"] = random_comp_resp + " to give you report."
+                elif self.common_scripts.checkNewsletter(user_query):
                     response["response_text"] = random.choice(["Please help me with a company name","Please provide a company name"]) + " to receive newsletter in your inbox."
                 else:
                     classifier_label,_ = self.common_scripts.preClassification(user_query)
@@ -318,8 +325,8 @@ class TataChatProcessor(object):
                             response["response_text"], redis_data = self.handleClassifiedQuery(user_query, json_data, redis_data)
                             person_name = redis_data["person_name"]
 
-            if redis_data["classifier_label"] == "recent_development" and response["response_text"] and response["response_text"] != self.no_response and not redis_data['newsletter_subscription']:
-                redis_data, response = self.common_scripts.askNewsletterSub(redis_data, response, user_id)
+            # if redis_data["classifier_label"] == "recent_development" and response["response_text"] and response["response_text"] != self.no_response and not redis_data['newsletter_subscription']:
+            #     redis_data, response = self.common_scripts.askNewsletterSub(redis_data, response, user_id)
 
             if redis_data["asked_company"] and redis_data["company_suggestion_asked"]:
                 user_query = redis_data["query_context"]
@@ -514,9 +521,9 @@ class TataChatProcessor(object):
             redis_data["query_details"]["company_id"] = company_id
             redis_data["query_details"]["data_json"] = data
             redis_data["query_details"]["replica_data"] = replica_data
-            if classifier_label in ["people"]:
-                response_text, redis_data, catched_keywords, redis_data["query_details"]["data_json"],redis_data["query_details"]["attributes"] = self.common_scripts.callFeatureFunc["people"](data, redis_data, user_query, session_id, addition_needs)
-            elif classifier_label in ["geographic","recent_development","heatmap"]:
+            if classifier_label in ["people", "recent_development"]:
+                response_text, redis_data, catched_keywords, redis_data["query_details"]["data_json"],redis_data["query_details"]["attributes"] = self.common_scripts.callFeatureFunc[classifier_label](data, redis_data, user_query, session_id, addition_needs)
+            elif classifier_label in ["geographic","heatmap"]:
                 response_text, redis_data["query_details"]["attributes"], catched_keywords,redis_data["query_details"]["data_json"] = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
             else:
                 response_text, redis_data["query_details"]["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[classifier_label](data, user_query, comp_data,addition_needs)
@@ -988,6 +995,16 @@ class TataChatProcessor(object):
                 yes_flag = True
         return yes_flag
 
+    def feature_exists(self,query, redis_data):
+        query = query.strip().lower()
+        matched_features = re.findall(r'\b(' + "|".join(map(lambda x:re.escape(x),self.feature_keywords)) + r')\b', query, flags=re.I)
+        if not matched_features and self.common_scripts.checkNewsletter(query):
+            matched_features.append("newsletter")
+        if not matched_features and self.checkReport(query):
+            matched_features.append("report")
+        if not matched_features and query == redis_data['person_name']:
+            matched_features.append("person")
+        return matched_features
 
     # def sortCompanyOptions(self, comp_options, resolved_comp_name):
     #     all_options_names = []

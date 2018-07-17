@@ -101,7 +101,7 @@ def newsletterSection(redis_data, user_id, user_query, response, json_data):
         # print json.dumps(profile_data, indent=4)
         socketIO.emit('send_profile_data', profile_data)
         response["response_text"] = random.choice(["You will receive newsletters via mail every{} at {}","You are all set to get newsletters via mail every{} at {}"]).format(resp_day,subscription_data["time"].lower())
-
+        redis_data["newsletter_subscription"] = ""
     # print "NEWSLETTER: ", response
     return redis_data, response
 
@@ -164,3 +164,18 @@ def getSubscriptions(data):
     except Exception as e:
         print "Error in getSubscriptions:\n", traceback.format_exc(),e
     return profile_data
+
+
+def askNewsletterSub(redis_data, response_text):
+    try:
+        user_id = redis_data["query_details"]["user_id"]
+        subscription_data = getUserDetails(user_id)
+        option = "Subscribe to newsletter"
+        button = '''<input class= 'company_list' comp-data= ' '''+ option + ''' ' selection-type= 'newsletter_question' comp-name= ' ''' +str(option).title() + ''' ' type="button" value = ' ''' +option+ ''' ' />'''
+        if redis_data['company_dict'] and redis_data['company_dict'][0]["id"] not in subscription_data["subscribed_company_ids"]:
+            newsltter_resp = "If you want to get recent developments in your inbox "
+            response_text = response_text + "<br><br>" + newsltter_resp + button
+            redis_data["newsletter_subscription"] = "ask_subscription",
+    except Exception as e:
+        print "Error in askNewsletterSub:\n", traceback.format_exc(), e
+    return redis_data, response_text

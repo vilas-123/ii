@@ -8,6 +8,7 @@ from heatmap.heatmap_tab_sender import HeatmapSender
 from tatabot.helper.feature_response import FeatureResponse
 from tatabot.helper.get_peopledata import getPersonFeatures
 from tatabot.helper.strategy_feature_extractor import StrategyFeatureExtractor
+from tatabot.worker import newsletter_store
 from titlecase import titlecase
 import time
 from datetime import datetime
@@ -283,7 +284,7 @@ class GetFeature(object):
                 year = str(int(now.year) - 1)
         regex_dct = {
                 "Q1" : [r"(?:1\w{2}?|first) ?(qrtr|qtr|quarterl?y?) ?"  ],
-                "Q2" : ["(?:2\w{2}?|second) ?(qrtr|qtr|quarterl?y?) ?"],
+                "Q2" : [r"(?:2\w{2}?|second) ?(qrtr|qtr|quarterl?y?) ?"],
                 "Q3" : [r"(?:3\w{2}?|third) ?(qrtr|qtr|quarterl?y?) ?"],
                 "Q4" : [r"(?:4\w{2}?|fourth) ?(qrtr|qtr|quarterl?y?) ?"]
         }
@@ -327,6 +328,7 @@ class GetFeature(object):
         ptrn_dct = {}
         catched_keywords = []
         pre_fix = False
+        all_finance_keys = ["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"]
         try:
             crncy = finance_json.get("currency", "")
             if crncy.startswith("STATEMENT") : crncy = ""
@@ -380,7 +382,7 @@ class GetFeature(object):
                 # print found_inner_keys, found_outer_keys
 
                 if not found_outer_keys and not proactive_flag: found_outer_keys.append("yearly")
-                if not found_inner_keys and not proactive_flag: found_inner_keys.extend(["Total Revenue", "Net Income","Operating Income", "Cost of Revenue", "Income After Tax", "Income Before Tax", "Gross Profit"])
+                if not found_inner_keys and not proactive_flag: found_inner_keys.extend(all_finance_keys)
                 if not year:
                     now = datetime.now()
                     year = str(now.year)
@@ -393,17 +395,30 @@ class GetFeature(object):
                                     qrtr_resp = []
                                     if year:
                                         for quarter in quarter_list:
-                                            full_key =  quarter+"'"+year
+                                            full_key = quarter+"'"+year
                                             for dct in finance_json[outer_key][inner_key]:
                                                 if full_key in dct:
                                                     qrtr_resp.append(full_key +" : " + dct[full_key]+" "+str(crncy))
 
+                                        if not qrtr_resp:
+                                            for quarter in quarter_list:
+                                                for dct in finance_json[outer_key][inner_key]:
+                                                    if dct and dct.keys()[0].startswith(quarter):
+                                                        qrtr_resp.append(dct.keys()[0] +" : " + dct[dct.keys()[0]]+" "+str(crncy))
+
                                     if qrtr_resp:
-                                        ptrn_dct[outer_key+"_"+inner_key] = inner_key +" "+ ", ".join(qrtr_resp)
+                                        ptrn_dct[outer_key+"_"+inner_key] = inner_key +" in "+ ", ".join(qrtr_resp)
+                                        if found_inner_keys != all_finance_keys:
+                                            ptrn_dct[outer_key+"_"+inner_key] = "<b>" + inner_key + "</b> in " + ", ".join(qrtr_resp)
+                                            pre_fix = True
                                 elif year:
                                     for dct in finance_json[outer_key][inner_key]:
                                         if year in dct:
-                                            ptrn_dct[outer_key+"_"+inner_key] = inner_key+ "(Yearly) : "+dct[year] +" "+str(crncy)
+                                            # ptrn_dct[outer_key+"_"+inner_key] = inner_key+ "(Yearly) : "+dct[year] +" "+str(crncy)
+                                            ptrn_dct[outer_key+"_"+inner_key] = inner_key + " in " + year + " was " + dct[year] + " " +str(crncy)
+                                            if found_inner_keys != all_finance_keys:
+                                                ptrn_dct[outer_key+"_"+inner_key] = "<b>" + inner_key + "</b> in " + year + " was " + dct[year] + " " +str(crncy)
+                                                pre_fix = True
                                             break
                                     #else:
                                         #if "text" in dct:
@@ -413,6 +428,10 @@ class GetFeature(object):
                                                 if float_val:
                                                     dct["text"] = dct["text"].replace(float_val[0], str(float_val[0])+" "+str(crncy) )
                                             ptrn_dct[outer_key+"_"+inner_key] = dct["text"]
+                                            # to bold specific sub-category
+                                            if found_inner_keys != all_finance_keys:
+                                                ptrn_dct[outer_key+"_"+inner_key] = re.sub(r'\b'+inner_key+r'\b','<b>'+inner_key+'</b>',dct["text"])
+                                                pre_fix = True
 
         except Exception as e:
             print "Exception in finace get feature: ", e
@@ -798,13 +817,13 @@ class GetFeature(object):
                 found_topics.append(topic_name)
         return found_topics
 
-    def recentDevFeatures(self, recent_json, user_query, comp_data,addition_needs,proactive_flag=False):
+    def recentDevFeatures(self, recent_json, redis_data, user_query, session_id, addition_needs,proactive_flag=False):
         user_query = user_query.strip().lower()
         channel = addition_needs["channel"]
         recent_dev_json = deepcopy(recent_json)
         response_text = ""
         catched_keywords = []
-        company_name = comp_data[0]["company_name"] if comp_data else ""
+        company_name = redis_data["company_dict"][0]["company_name"] if redis_data.get("company_dict",[]) else ""
         attr_inner_key = []
         try:
             recent_dev_categories = dict(filter(lambda x:(x[0],x[1]), recent_dev_json.get("data",{}).items()))
@@ -822,7 +841,7 @@ class GetFeature(object):
                     specific_recent_dev = dict(filter(lambda x:x[0] in query_categories,recent_dev_categories.items()))
                     attr_inner_key.extend(specific_recent_dev.keys())
                     recent_dev_json['data'] = deepcopy(specific_recent_dev)
-                    response_text = ("These are the " + self.joinStrList(specific_recent_dev.keys()) + " details of " + company_name) if specific_recent_dev else ""
+                    response_text = ("These are the " + self.joinStrList(specific_recent_dev.keys()) + " details of " + company_name + ".") if specific_recent_dev else ""
                 elif recent_dev_categories:
                     attr_inner_key.append("recent_development")
                     response_text = random.choice(["These are the recent developments.","Showing you recent developments."])
@@ -848,10 +867,13 @@ class GetFeature(object):
         }
         no_data_keys = list(set(catched_keywords)-set(attr_inner_key))
         if no_data_keys and not proactive_flag:
-            response_text += random.choice(self.response_obj.no_data_prefix).format(self.joinStrList(no_data_keys) + random.choice([""," of this company"," of " + company_name]))
-        if "recent_development" in catched_keywords and len(catched_keywords)==1: catched_keywords.extend(self.recent_dev_keys.keys())
+            response_text += " " + random.choice(self.response_obj.no_data_prefix).format(self.joinStrList(no_data_keys) + random.choice([""," of this company"," of " + company_name]))
         recent_dev_json = dict(filter(lambda x:x[1],recent_dev_json.items()))
-        return response_text,attributes, catched_keywords, recent_dev_json
+        if "intent_data" not in catched_keywords and set(catched_keywords) - set(no_data_keys) and not proactive_flag:
+            redis_data, response_text = newsletter_store.askNewsletterSub(redis_data, response_text)
+        if "recent_development" in catched_keywords and len(catched_keywords)==1: catched_keywords.extend(self.recent_dev_keys.keys())
+        response_text = response_text.strip()
+        return response_text, redis_data, catched_keywords, recent_dev_json, attributes
 
     def getFlattenDict(self, result_json):
         new_people_json = []
@@ -893,7 +915,7 @@ class GetFeature(object):
             container_html = "<div class='keyPeopleContainer'>"
             person_name = redis_data.get("person_name","") #.get used to get catched_keywords when all other data is absent
             company_name = redis_data.get("company_name","")
-            comp_data = redis_data["company_dict"][0] if redis_data else []
+            comp_data = redis_data["company_dict"][0] if redis_data.get("company_dict",[]) else {}
             new_people_json, dept_wise_people_json = self.getFlattenDict(result_json)
             all_designations.extend(map(lambda x:x.get("title",""),new_people_json))
             all_designations = list(set(filter(None, map(lambda x:x.lower().strip(),all_designations))))

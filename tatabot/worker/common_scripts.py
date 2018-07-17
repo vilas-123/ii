@@ -245,16 +245,6 @@ class CommonScripts(object):
         if filter(lambda word: word not in stop_on,word_tokenize(query.lower())):flag = False
         return flag
 
-    def askNewsletterSub(self, redis_data, response, user_id):
-        subscription_data = newsletter_store.getUserDetails(user_id)
-        option = "Subscribe to newsletter"
-        button = '''<input class= 'company_list' comp-data= ' '''+ option + ''' ' selection-type= 'newsletter_question' comp-name= ' ''' +str(option).title() + ''' ' type="button" value = ' ''' +option+ ''' ' />'''
-        if redis_data['company_dict'] and redis_data['company_dict'][0]["id"] not in subscription_data["subscribed_company_ids"]:
-            newsltter_resp = "If you want to get recent developments in your inbox "
-            response["response_text"] = response["response_text"] + "<br><br>" + newsltter_resp + button
-            redis_data["newsletter_subscription"] = "ask_subscription"
-        return redis_data, response
-
     def checkNewsletter(self, query):
         newsletter_query = False
         if re.search(r"\b(newsletters?|subscribe|subscription)\b", query, re.I):
@@ -312,7 +302,7 @@ class CommonScripts(object):
 
     def createFeatureResp(self, user_query, tab_name, addition_needs):
         catched_keywords = []
-        if tab_name in ["people"]:
+        if tab_name in ["people","recent_development"]:
             resp, _, catched_keywords, _,_ = self.callFeatureFunc[tab_name]({}, {}, user_query, "",addition_needs)
         elif tab_name in ["strategy"] or tab_name.startswith("research"):
             if tab_name.startswith("research"):
@@ -320,7 +310,7 @@ class CommonScripts(object):
                 tab_name = "research"
             else:
                 catched_keywords.append("strategy")
-        elif tab_name in ["geographic","recent_development","heatmap"]:
+        elif tab_name in ["geographic","heatmap"]:
             resp, _, catched_keywords, _ = self.callFeatureFunc[tab_name]({},user_query,[],addition_needs)
         else:
             resp, _, catched_keywords = self.callFeatureFunc[tab_name]({},user_query,[],addition_needs)

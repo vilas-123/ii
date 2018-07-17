@@ -45,7 +45,8 @@ class BotResponder(object):
 		redis_data = self.getRedisData(socket_id)
 		comp_data = redis_data["company_dict"]
 		# query_details = redis_data["query_details"]
-		print json.dumps(bot_json["query_details"],indent=4)
+		# print json.dumps(bot_json["query_details"],indent=4)
+		if not bot_json["query_details"]: print "####### ERROR ###### Not receiving query details from sender"
 		query_details = bot_json["query_details"] #getting query details in flow
 		query_details["data_json"] = bot_json["data"]
 		query_details["replica_data"] = bot_json["replica_data"]
@@ -88,19 +89,17 @@ class BotResponder(object):
 						if data.get("update_profile", False):
 							response_text, redis_data = self.common_scripts.person_feature_obj.get_updated_profile_response(bot_json, response_text, redis_data)
 						redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "",redis_data,addition_needs)
-					elif tab_name == "people":
+					elif tab_name in ["people","recent_development"]:
 						if redis_data["company_dict"]:
 							response_text, redis_data, catched_keywords, query_details["data_json"], query_details["attributes"] = self.common_scripts.callFeatureFunc[tab_name](data, redis_data, user_query, socket_id,addition_needs)
 							redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, socket_id, redis_data,addition_needs)
-							tab_name = query_details["attributes"]["json_type"] #tab_name might changes to person_profile
+							tab_name = query_details["attributes"]["json_type"] #tab_name might changes to person_profile in case of people tab
 
-					elif tab_name in ["geographic","recent_development","heatmap"]:
-						# redis_data["fetched_data"][tab_name] = data
+					elif tab_name in ["geographic","heatmap"]:
 						response_text, query_details["attributes"], catched_keywords, query_details["data_json"] = self.common_scripts.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
 						redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 
 					else:
-						# redis_data["fetched_data"][tab_name] = data
 						response_text, query_details["attributes"], catched_keywords = self.common_scripts.callFeatureFunc[tab_name](data, user_query, comp_data,addition_needs)
 						redis_data = self.proactive_obj.proactiveFeatures(tab_name, company_id, comp_data, catched_keywords, "" ,redis_data,addition_needs)
 
@@ -122,8 +121,8 @@ class BotResponder(object):
 					query_details["response_text"] = response_text
 					query_details["classifier"] = tab_name
 					query_details["tab_name"] = tab_name
-					if response_text and query_details["classifier"] == "recent_development":
-						redis_data, query_details = self.common_scripts.askNewsletterSub(redis_data, query_details, query_details["user_id"])
+					# if response_text and query_details["classifier"] == "recent_development":
+					# 	redis_data, query_details = self.common_scripts.askNewsletterSub(redis_data, query_details, query_details["user_id"])
 					# print json.dumps(query_details, indent=4)
 					print "Submitting background job to decider.."
 

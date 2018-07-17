@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <aiml>
 
-<category>		
+<category>
     <pattern>REPLY</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
@@ -400,14 +400,14 @@
 	</template>
 </category>
 
-<category>		
+<category>
     <pattern>REPLY ME</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>ANYBODY DER</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
@@ -476,266 +476,266 @@
 	</template>
 </category>
 
-<category>		
+<category>
     <pattern>ANYONE DER</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ HELLO ARE U THERE ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ HELLO ARE U DER ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ HI ARE U DER ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ HI ARE YOU DER ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ HI ARE YOU THER ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ ARE YOU LISTENING ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ ARE YOU LISTENING TO ME ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ WAITING FOR ^ REPLY ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>WAITING FOR D REPLY</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>WAITING FOR YOUR REPLY</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>I AM WAITING</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ HELLO ARE YOU THERE ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>ANYBODY THERE</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ I AM WAITING FOR ^ REPLY ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>I AM WAITING FOR D REPLY</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>I AM WAITING FOR THE REPLY</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>THERE</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>YOU THERE</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>U THERE</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ ARE YOU HERE ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ YOU STILL THERE ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ R U STILL THERE ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ R U THERE ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ YOU STILL HERE ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>ANYONE THERE</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>ARE YOU STILL HERE</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>STILL WAITING FOR ^ REPLY</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ WAITING FOR ^ REPLY</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>I NEED ANSWER</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>I NEED AN ANSWER</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>ARE YOU STILL THERE</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ YOU STILL THERE ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ U STILL THERE ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ ARE YOU STILL ONLINE ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ ARE YOU READING ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ IS ANYBODY DER ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>^ IS ANYONE DER ^</pattern>
     <template>
         <srai>ARE YOU THERE</srai>
@@ -743,7 +743,7 @@
 </category>
 
 
-<category>		
+<category>
     <pattern>* ARE YOU THERE *</pattern>
     <template>
         <random>
@@ -752,7 +752,7 @@
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>ARE YOU THERE</pattern>
     <template>
         <random>
@@ -762,11 +762,16 @@
     </template>
 </category>
 
-<category>		
+<category>
     <pattern>PLEASE ANSWER</pattern>
     <template>
             <srai>ARE YOU THERE</srai>
     </template>
+</category>
+
+<category>
+    <pattern>REALLY</pattern>
+    <template>Yes, of course. I never lie :)</template>
 </category>
 
 </aiml>

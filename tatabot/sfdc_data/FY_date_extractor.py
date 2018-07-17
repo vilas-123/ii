@@ -29,11 +29,11 @@ def yearCheck(year1):
     year_check = datetime.datetime.today()
     year_check = year_check.year
     if year_rec == year_check:
-        start_date ="1-1-"+str(year_rec)
-        end_date = datetime.now().date().strftime('%d-%m-%Y')
+        start_date =str(year_rec)+"-01-01"
+        end_date = datetime.now().date().strftime('%Y-%m-%d')
     else:
-        start_date ="1-1-"+str(year_rec)
-        end_date="31-12-"+str(year_rec)
+        start_date =str(year_rec)+"-01-01"
+        end_date=str(year_rec)+"-12-31"
         #= datetime.now().date().strftime('%d-%m-%Y')
     return start_date,end_date
 
@@ -391,6 +391,21 @@ def fiscalYearExtractor(query):
                             end_date = datetime.datetime.now().date().strftime("%Y-%m-%d")
 
 
+                    else:
+                        start_date,end_date = yearCheck(year_from_re)
+            else:
+                month = CheckifMon(query)
+                if month:
+                    if upto_words:
+                        year_of_month = datetime.datetime.today().year
+                        start_date="2016-01-01"
+                        month = int(month)-1
+                        end_date = monthrange(int(year_of_month),int(month))[1]
+                        end_date = str(year_of_month)+"-"+str(month)+"-"+str(end_date)
+                    if from_words:
+                        year_of_month = datetime.datetime.today().year
+                        start_date=str(year_of_month)+"-"+str(month)+"-"+"01"
+                        end_date = datetime.datetime.now().date().strftime("%d-%m-%Y")
         if end_date and start_date:
             date_dict["fin date"] = end_date
             date_dict["start date"] = start_date

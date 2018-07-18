@@ -12,6 +12,8 @@ from email.MIMEText import MIMEText
 from socketIO_client import SocketIO
 from email.MIMEImage import MIMEImage
 from email.MIMEMultipart import MIMEMultipart
+from email.header import Header
+from email.utils import formataddr
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 
@@ -697,6 +699,7 @@ class HtmlCreater(object):
         if newsletter:
             try:
                 msg = MIMEMultipart()
+                msg["From"] = formataddr((str(Header('ASMI', 'utf-8')), 'asmi.marketing.insights@gmail.com'))
                 msg['To'] = email_id
                 msg['Subject'] = "Asmi Accounts Newsletter Mail for " +(", ".join(company_names[:-1]) + " and " if ", ".join(company_names[:-1]) else "") + str(company_names[-1]) if company_names else "NEWSLETTER MAIL"
                 msg.attach(MIMEText(newsletter, 'html'))

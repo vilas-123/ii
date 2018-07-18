@@ -184,6 +184,8 @@ function clearHtml() {
     $('.sfdc_ratio').hide();
     $('.help_tab_content').hide();
     $('.frequent').show();
+    $('.geo_table').hide();
+    $('#geo_table').html('');
     $('.helpTabs').removeClass('active');
     $('#frequent').addClass('active');
 

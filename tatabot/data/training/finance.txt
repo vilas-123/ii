@@ -145,3 +145,6 @@ i want to know finance information
 give me financials of the company
 give me finance insights of the company
 show me financial insights of the company
+Give me company's revenue for current financial year
+Give me revenue of this company
+i want to know revenue details of this company

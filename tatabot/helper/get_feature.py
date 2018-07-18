@@ -276,8 +276,12 @@ class GetFeature(object):
         # query = "show me information of third quarter  and second quarter of 2016"
         # r"\b((one\s+?fourth)|(\s(of a year|quarter|qtr|qrtr|of year)))\b" , r"(1/4 *(?:th)\s(?:of a year|of year|qtr|qrtr|quarter))"
         match = re.search('\d{4}', query)
+        partial_match = re.search(r'\bfy\s*?(\d{2})',query)
         if match:
             year = match.group(0)
+        elif partial_match and partial_match.groups():
+            yr = partial_match.groups()[0]
+            year = '19' + yr if int('20' + yr) > now.year else '20' + yr
         else:
             if re.findall(r"((this)|(current))\s+(year)" , query):
                 year = str(now.year)
@@ -368,6 +372,8 @@ class GetFeature(object):
                 patterns,response_text = [],""
                 quarter_list, year = self.quarterYearExtractor(user_query)
                 all_keys.extend(list(set(sum(map(lambda x : finance_json[x].keys(),list(set(outer_keys).intersection(finance_json.keys()))),[]))))
+                all_keys.extend(all_finance_keys)
+                all_keys = list(set(all_keys))
                 for keyword in all_keys:
                     if bool(re.search(r'\b' + str(keyword.lower()) + r'\b', user_query.lower())):
                         found_keys.append(keyword)
@@ -455,6 +461,7 @@ class GetFeature(object):
         response_text = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',response_text.strip())
         catched_keywords.extend(list(set(found_outer_keys)) + list(set(found_inner_keys)))
         no_data_keys = list(set(catched_keywords) - set(sum(map(lambda x:x.split("_"),(ptrn_dct.keys())),[])))
+        if set(all_finance_keys) <= set(no_data_keys): no_data_keys = ["finance"]
         if no_data_keys and not response_text and not proactive_flag and self.testing_no_data_flag:
             response_text = response_text + self.response_obj.financeNoDataResp(company_name, no_data_keys)
         return response_text, attributes, catched_keywords

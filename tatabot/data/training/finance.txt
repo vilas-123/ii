@@ -143,3 +143,5 @@ can you give me country wise financial data for this company
 give me finance information of this company
 i want to know finance information
 give me financials of the company
+give me finance insights of the company
+show me financial insights of the company

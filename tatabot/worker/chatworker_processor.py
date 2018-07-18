@@ -295,6 +295,8 @@ class TataChatProcessor(object):
                         response["response_text"] = random_comp_resp + " to give you report."
                 elif self.common_scripts.checkNewsletter(user_query):
                     response["response_text"] = random.choice(["Please help me with a company name","Please provide a company name"]) + " to receive newsletter in your inbox."
+                # elif person_name:
+                #     response["response_text"] = random_comp_resp + " to give you details of {}.".format(person_name)
                 else:
                     classifier_label,_ = self.common_scripts.preClassification(user_query)
                     if not classifier_label: classifier_label = self.classifier_obj.test(user_query)[0]
@@ -736,8 +738,11 @@ class TataChatProcessor(object):
 
     def callAlice(self, query, topic = "unknown"):
         result = "0"
+        hi_words = ["hi","hii","hiii","hai","hey","hello","hay","heyy","hellllo","helllloo","helooo"]
         query = re.sub("\!", "", query)
         query = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',query.strip().lower()))
+        if re.search(r'^('+r'|'.join(hi_words)+r')\b',query) and len(query.split())<=3:
+            query = "hi"
         user_data = {'query':query, 'topic':topic}
         job_request = self.gm_client.submit_job(str(self.config["alice"]), json.dumps(user_data))
         if job_request and job_request.complete:

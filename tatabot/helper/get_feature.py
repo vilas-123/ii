@@ -92,6 +92,7 @@ class GetFeature(object):
         try:
             catched_keywords.append("geographic_all_locations")
             country_list = filter(None,sum(map(lambda (continent,countries): map(lambda cnt: cnt["actual_name"] if "actual_name" in cnt else cnt["name"],countries) if continent not in ["source_link"] else [],geography_json.items()),[]))
+            if not country_list: geography_json = {}
             country_names.extend(country_list)
             country_names = list(set(map(lambda x:x.strip().lower(),country_names)))
 
@@ -711,6 +712,7 @@ class GetFeature(object):
         return link_text
 
     def overviewFeature(self, overview_json, user_query, comp_data,addition_needs,proactive_flag= False):
+
         inner_key = []
         channel = addition_needs["channel"]
         response_text = ""
@@ -738,6 +740,7 @@ class GetFeature(object):
                                 if isinstance(data_string, int): data_string = str(data_string)
                                 ptrn_dct[word] = self.response_obj.overviewResp(company_name, word, data_string)
                                 break
+            if not catched_keys: catched_keys.append("description")
         except Exception as e:
             print "Error in overviewFeature:\n", traceback.format_exc(),e
 
@@ -1029,11 +1032,11 @@ class GetFeature(object):
                     response_text = resp
                     result_json["key_people_html_response"] = html_resp_right
 
-
             if not response_text and not proactive_flag and self.testing_no_data_flag:
                 if "key executive" in checked_keywords:
                     response_text = random.choice(self.response_obj.no_data_prefix).format(("region wise " if region_wise_flag else "")+ "key people" + random.choice([""," of this company"," of " + company_name]))
                 elif "who_type_query" in checked_keywords and query_designation and not profile_finder_call:
+                    query_designation = map(lambda x:self.desg_syn[x][0] if self.desg_syn.get(x,[]) else x,query_designation)
                     response_text = random.choice(self.response_obj.no_data_prefix).format(self.joinStrList(query_designation) + random.choice([""," of this company"," of " + company_name]))
         except Exception as e:
             print "Error in personQueries: \n", traceback.format_exc(),e

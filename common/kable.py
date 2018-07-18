@@ -9,6 +9,7 @@ from pprint import pprint
 from helper.cleaner import Cleaner
 from helper.country_abbr import nameChanger
 from common.get_proxy import GetProxyClass
+from unidecode import unidecode
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from copy import deepcopy
 
@@ -45,7 +46,14 @@ class KableLogin(object):
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
     def gramMatch(self, company_name,search_result):
-        return True
+        flag = False
+        company_name = company_name.strip().lower()
+        cleaned_company_name = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', company_name))
+        pattern = r'\b' + re.escape(company_name) + r'\b'
+        cleaned_pattern = r'\b' + re.escape(cleaned_company_name) + r'\b'
+        if re.search(pattern,search_result, re.IGNORECASE) or re.search(cleaned_pattern,re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', search_result)), re.IGNORECASE):
+            flag = True
+        return flag
 
     def transformURL(self, url):
         corrected_url = url
@@ -86,7 +94,10 @@ class KableLogin(object):
                                             if key in ["P_Linkedin","P_Twitter","P_Facebook"]:
                                                 filtered_result["social_media_links"][self.data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
                                             else:
-                                                filtered_result[self.data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
+                                                try:
+                                                    filtered_result[self.data_template[key]] = str(unidecode(company["ClientProspectorProperties"][key])).lower()
+                                                except Exception:
+                                                    filtered_result[self.data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
 
                                     if "address" in filtered_result.keys() and filtered_result['address']:
                                         for key in ["P_city","P_state","P_country"]:

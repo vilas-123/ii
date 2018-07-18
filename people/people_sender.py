@@ -471,6 +471,7 @@ class PeopleSender(object):
 	def peopleSender(self, gearman_job, job):
 		data_dict = json.loads(job.data)
 		unique_id = data_dict.get("unique_id", "")
+
 		crawled_data = data_dict.get(unique_id, {})
 		print "Call Received ----:::",crawled_data.keys()
 		fresh_data_flag = False
@@ -642,12 +643,15 @@ class PeopleSender(object):
 			print "ERROR in peopleSender", traceback.format_exc()
 		
 		data_status = False
-		if data_to_node.get('people_data',{}):
-			data_status = True
+		if data_to_node.get('people_data',{}) :
+			if filter(lambda x:x[1], data_to_node['people_data'].get('company_data',{}).items()): data_status = True
 			# print json.dumps(data_to_node['people_data'])
 			source_link_list = data_to_node['people_data'].get('source_link',[])
 			# print [[SourceLink(link) for link in link_lists] for link_lists in source_link_list]
 			if source_link_list : data_to_node['people_data']['source_link'] = [[SourceLink(link) for link in link_lists] for link_lists in source_link_list]
+			if not self.config["source_link"]:
+				print "Removing source link"
+				data_to_node['people_data']['source_link'] = []
 
 		if channel.strip().lower() == "ui":
 			if (call_from == "receiver") or (call_from == "accumulator" and is_diff) or new_company_flag:
@@ -676,11 +680,17 @@ class PeopleSender(object):
 			self.gm_client.submit_job("tata_heatmap_accumulator",json.dumps(data_for_heatmap), background= True)
 		
 		if acmlr_endmost_call and not skip_call and company_id and  channel =='ui' :
-			coverage_channel = 'ui'
-			if data_dict.get('company_coverage',False) : coverage_channel='coverage'
-			if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,'company_name': company_name,'tab':'people','data_status': data_status,'channel' : coverage_channel}), background= True)
-			if not data_dict.get('query',''):
-				print "SKIP COVERAGE"
+			# coverage_channel = 'ui'
+			# if data_dict.get('company_coverage',False) : coverage_channel='coverage'
+			# if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,'company_name': company_name,'tab':'people','data_status': data_status,'channel' : coverage_channel}), background= True)
+			# if not data_dict.get('query',''):
+			# 	print "SKIP COVERAGE"
+			
+			coverage_data = {'query':data_dict.get('query',''),'company_id': company_id,'company_name': company_name,'tab':'people','data_status': data_status,'channel' : 'ui'}
+			if data_dict.get('company_coverage',False) :
+				coverage_data['channel'] ='coverage'
+				coverage_data['source_file_name'] = data_dict.get("source_file_name","")
+			self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
 			
 		return json.dumps({})
 

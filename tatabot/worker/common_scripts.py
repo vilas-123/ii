@@ -81,6 +81,10 @@ class CommonScripts(object):
         redis_data["product_proactive_questions"] = []
         return redis_data
 
+    def resetSFDCContext(self, redis_data):
+        redis_data["SFDC_context"] = False
+        return redis_data
+
     def callRandomBot(self, query, topic = "unknown"):
         result = "0"
         query = re.sub("\!", "", query)
@@ -241,14 +245,36 @@ class CommonScripts(object):
         if filter(lambda word: word not in stop_on,word_tokenize(query.lower())):flag = False
         return flag
 
-    def askNewsletterSub(self, redis_data, response, user_id):
-        subscription_data = newsletter_store.getUserDetails(user_id)
-        option = "Subscribe to newsletter"
-        button = '''<input class= 'company_list' comp-data= ' '''+ option + ''' ' selection-type= 'newsletter_question' comp-name= ' ''' +str(option).title() + ''' ' type="button" value = ' ''' +option+ ''' ' />'''
-        if redis_data['company_dict'] and redis_data['company_dict'][0]["id"] not in subscription_data["subscribed_company_ids"]:
-            response["response_text"] = response["response_text"] + "<br>"  + button
-            redis_data["newsletter_subscription"] = "ask_subscription"
-        return redis_data, response
+    def checkNewsletter(self, query):
+        newsletter_query = False
+        if re.search(r"\b(newsletters?|subscribe|subscription)\b", query, re.I):
+            newsletter_query = True
+        return newsletter_query
+
+    def newsletter_subscribe_bot_flow(self, user_query, json_data, redis_data, response, newsletter_query, call_crore_extraction):
+        user_id = json_data["user_id"]
+        try:
+            if not json_data["selection_type"] == "proactive_question" and redis_data["company_dict"]:
+                if newsletter_query:
+                    company_id = redis_data["company_dict"][0].get('id','')
+                    subscription_data = newsletter_store.getUserDetails(user_id)
+                    if company_id not in subscription_data.get('subscribed_company_ids',[]):
+                        redis_data["newsletter_subscription"] = "ask_subscription"
+                        json_data["flag"] = "btn"
+                    else:
+                        resp_day = " " + subscription_data["day"].title() if subscription_data["type"] == "weekly" else "day"
+                        response["response_text"] = "You have already subscribed to this company. You will receive newsletters via mail every{} at {}".format(resp_day,subscription_data["time"].lower())
+
+                if redis_data["newsletter_subscription"]:
+                    if json_data.get("flag","") == "btn":
+                        call_crore_extraction = False
+                        redis_data, response = newsletter_store.newsletterSection(redis_data, user_id, user_query, response, json_data)
+                    else:
+                        redis_data["newsletter_subscription"] = ""
+                        call_crore_extraction = True
+        except Exception as e:
+            print "Error in newsletter_subscribe_bot_flow:\n", traceback.format_exc(), e
+        return call_crore_extraction, response, redis_data
 
     def preClassification(self, query):
         classifier_label = ""
@@ -276,7 +302,7 @@ class CommonScripts(object):
 
     def createFeatureResp(self, user_query, tab_name, addition_needs):
         catched_keywords = []
-        if tab_name in ["people"]:
+        if tab_name in ["people","recent_development"]:
             resp, _, catched_keywords, _,_ = self.callFeatureFunc[tab_name]({}, {}, user_query, "",addition_needs)
         elif tab_name in ["strategy"] or tab_name.startswith("research"):
             if tab_name.startswith("research"):
@@ -284,7 +310,7 @@ class CommonScripts(object):
                 tab_name = "research"
             else:
                 catched_keywords.append("strategy")
-        elif tab_name in ["geographic","recent_development","heatmap"]:
+        elif tab_name in ["geographic","heatmap"]:
             resp, _, catched_keywords, _ = self.callFeatureFunc[tab_name]({},user_query,[],addition_needs)
         else:
             resp, _, catched_keywords = self.callFeatureFunc[tab_name]({},user_query,[],addition_needs)
@@ -297,6 +323,7 @@ class CommonScripts(object):
 
         feature_words = filter(None,map(lambda x: random.choice(self.feature_obj.response_obj.feature_words_mapping.get(tab_name,{}).get(x,[0])),list(set(catched_keywords))))
         prefix = random.choice(["Please help me with a company name","Please provide a company name"]) + random.choice([" to show you "," to give you ", " so that I can show you ", " so that I can give you "])
+        if feature_words == ['Income (After tax)', 'total revenue', 'Income (Before tax)', 'Net Income', 'operating income']: feature_words = ["financial details"]
         if feature_words:
             response_text = prefix + self.feature_obj.joinStrList(feature_words)
         else:

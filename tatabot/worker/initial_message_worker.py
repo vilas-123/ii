@@ -189,16 +189,16 @@ class RandomMessage(object):
                 platform_cache = self.cache_obj.getTabData(classifier_label, comp_dict["id"])
                 if platform_cache:
                     data = platform_cache.get("company_data", {})
-                    if classifier_label == "people":
-                        data = data.get("people_data",{}).get("company_data",{})
+                    if classifier_label in ["people","recent_development"]:
+                        if classifier_label == "people": data = data.get("people_data",{}).get("company_data",{})
                         people_needed_redis_data = {"fetched_data":{},"person_name":"","company_name":"","company_dict":[comp_dict]}
-                        response_text, _, _, _, _ = self.common_scripts.callFeatureFunc[classifier_label](data, people_needed_redis_data, tab_query_mapping[classifier_label], "intial_msg_dummy_socketid",addition_needs)
+                        response_text, _, _, _, _ = self.common_scripts.callFeatureFunc[classifier_label](data, people_needed_redis_data, tab_query_mapping[classifier_label], "intial_msg_dummy_socketid",addition_needs, proactive_flag=True)
 
-                    elif classifier_label in ["geographic","recent_development","heatmap"]:
-                        response_text, _, _,_ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)
+                    elif classifier_label in ["geographic","heatmap"]:
+                        response_text, _, _,_ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs, proactive_flag=True)
 
                     else:
-                        response_text, _, _ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs)
+                        response_text, _, _ = self.common_scripts.callFeatureFunc[classifier_label](data, tab_query_mapping[classifier_label], [comp_dict], addition_needs, proactive_flag=True)
                     if response_text:
                         tab_name = classifier_label
                         print "Found data in cache: ", tab_name
@@ -222,6 +222,13 @@ class RandomMessage(object):
                     user_details.update({"user_id":user_id})
                     self.user_collection.insert_one(user_details)
                     print "user_details saved in mongo"
+                elif not self.config["production_server"]:
+                    # this case should not happen on production server.
+                    # added this to test newsletter questions flow and user profile section
+                    user_details = {"firstName":"", "lastName":"", "username":"", "type":"", "emailId":"", "userDb_existence":False}
+                    user_details.update({"user_id":user_id})
+                    self.user_collection.insert_one(user_details)
+                    print "====> BLANK USER saved in mongo <===="
         except Exception as e:
             print "Error in saveUserDetails:\n", traceback.format_exc(), e
 
@@ -241,21 +248,23 @@ class RandomMessage(object):
 
     def updateUserProfile(self, gjob, gdata):
         data = json.loads(gdata.data)
+        print "inside updateUserProfile"
+        print "-------------------",data
         return_data = {"user_id":"","removed_company_id":""}
         try:
-            if data.get("user_id",0) and data.get("subscribed_company_ids",[]):
-                return_data["user_id"] = data["user_id"]
-                user_profile = self.user_collection.find_one({"user_id":data["user_id"]},{"_id":0})
-                if user_profile and user_profile.get("newsletter_data",{}).get("subscribed_company_ids",[]):
-                    subscribed_company_ids = user_profile["newsletter_data"]["subscribed_company_ids"]
-                    updated_subcribed_ids = data["subscribed_company_ids"]
-                    removed_company_id = list(set(subscribed_company_ids) - set(updated_subcribed_ids))
-                    user_profile["newsletter_data"]["subscribed_company_ids"] = deepcopy(updated_subcribed_ids)
-                    self.user_collection.update({"user_id":data["user_id"]},user_profile)
-                    if removed_company_id:
-                        return_data["removed_company_id"] = removed_company_id[0]
+            return_data["user_id"] = data["user_id"]
+            user_profile = self.user_collection.find_one({"user_id":int(data["user_id"])},{"_id":0})
+            if user_profile:
+                subscribed_company_ids = user_profile.get("newsletter_data",{}).get("subscribed_company_ids",[])
+                updated_subcribed_ids = data["subscribed_company_ids"]
+                removed_company_id = list(set(subscribed_company_ids) - set(updated_subcribed_ids))
+                user_profile["newsletter_data"]["subscribed_company_ids"] = updated_subcribed_ids
+                self.user_collection.update({"user_id":int(data["user_id"])},user_profile)
+                if removed_company_id:
+                    return_data["removed_company_id"] = removed_company_id[0]
         except Exception as e:
             print "Error in updateUserProfile:\n", traceback.format_exc(), e
+        print "call returned from updateUserProfile", return_data
         return json.dumps(return_data)
 
 if __name__ == '__main__':

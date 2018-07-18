@@ -4,6 +4,7 @@ import datetime
 import traceback, os
 import pandas as pd
 import gearman
+import math
 # from dateutil.parser import parse
 from copy import deepcopy
 from common.mongo_get_store import MongoGetStore
@@ -81,24 +82,21 @@ class Helper(object):
         feedback_key = filter(lambda k: "@#@" in k, keys)[0]
         return feedback_key
 
-
-    def updateLinks(self,each_news):
+    def updateData(self,each_news):
         try:
             if "link" in each_news:
                 if each_news["link"].startswith("//"):
                     each_news["link"] = "http:" + each_news["link"]
                 elif each_news["link"].startswith("www") or not each_news["link"].startswith("http"):
                     each_news["link"] = "http://" + each_news["link"]
+            try:
+                if math.isnan(float(each_news["score"])): each_news["score"] = 0
+            except Exception as e:
+                each_news["score"] = 0
+                print e
         except Exception:
             print traceback.format_exc()
         return each_news
-
-
-
-
-
-
-
 
     def mergeMongoToRecent(self, recent_data, mongo_data):
         recent_comp = []
@@ -328,6 +326,8 @@ class Helper(object):
                                                             "source_name" : "kable",
                                                             "sId" : instant["socket_id"],
                                                             "company_id": diary["company_id"]})
+                    
+                    
                     print "\n\n\n---------SOCKET CALL----------","PLATFORM"
 
             elif channel not in ["SFB","sfb_online"]:
@@ -343,9 +343,15 @@ class Helper(object):
                 print 'data sent to heatmap'
                 
             if ((bypass_crawler or acmlr_endmost_call) and not skip_newsletter_call) and diary["company_id"] and  channel =='ui' :
-                coverage_channel = 'ui'
-                if instant.get('company_coverage',False) : coverage_channel='coverage'
-                if instant.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':instant.get('query',''),'company_id': diary["company_id"],"company_name": diary["company_name"],'tab':'recent_devlopment','data_status': data_status,'channel' : coverage_channel}), background= True)
+                # coverage_channel = 'ui'
+                # if instant.get('company_coverage',False) : coverage_channel='coverage'
+                # if instant.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':instant.get('query',''),'company_id': diary["company_id"],"company_name": diary["company_name"],'tab':'recent_devlopment','data_status': data_status,'channel' : coverage_channel}), background= True)
+                
+                coverage_data = {'query':instant.get('query',''),'company_id': diary["company_id"],"company_name": diary["company_name"],'tab':'recent_devlopment','data_status': data_status,'channel' : 'ui'}
+                if instant.get('company_coverage',False) :
+                    coverage_data['channel'] ='coverage'
+                    coverage_data['source_file_name'] = instant.get("source_file_name","")
+                self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
                 
         except Exception:
             print "SFB RELATED : ", traceback.format_exc()
@@ -375,8 +381,9 @@ class Helper(object):
                     "recent_development": newsletter,
                     "newsletter_id": instant["newsletter_id"],
                     "accumulate_id": instant["accumulate_id"],
-                    "newsletter_companys" : instant["newsletter_companys"],
-                    'newsletter_time' : instant['newsletter_time']
+                    # "newsletter_companys" : instant["newsletter_companys"],
+                    'newsletter_time' : instant['newsletter_time'],
+                    "emitOnSocket" : instant["emitOnSocket"]
                 }
                 self.gm_client.submit_job("tata_analyst_newsletter_accumulator", json.dumps(news_to_send), background=True)
             elif channel == "analyst_newsletter" and (bypass_crawler):
@@ -392,25 +399,33 @@ class RecentDevSender(Helper):
         super(RecentDevSender, self).__init__()
 
     def callPara2Vec(self, categories_news, news_batch, count):
-        send_to_para2vec = {
-            "newsletters_flag": True,
-            "p2v_data": {
-                "news_overview_data": {
-                    "newsletters": []
+        try:
+            send_to_para2vec = {
+                "newsletters_flag": True,
+                "p2v_data": {
+                    "news_overview_data": {
+                        "newsletters": []
+                    }
                 }
             }
-        }
-        send_to_para2vec["p2v_data"]["news_overview_data"]["newsletters"] = filter(None, map(lambda n: [n], news_batch))
-        print "no. of items before : ", len(news_batch)
-        print "request to para2vec submitted"
-        job = self.gm_client.submit_job("news_overview", json.dumps(send_to_para2vec))
-        res = json.loads(job.result)
-        res = res.get("newsletter", [])
-        print "no. of items after : ", len(res)
-        if res:
-            count = count + len(res)
-        map(lambda l: categories_news.append({"score": l[0], "category": l[2], "headline": l[1]}), res)
-        # del job,res,send_to_para2vec
+            send_to_para2vec["p2v_data"]["news_overview_data"]["newsletters"] = filter(None, map(lambda n: [n], news_batch))
+            print "no. of items before : ", len(news_batch)
+            print "request to para2vec submitted"
+            job = self.gm_client.submit_job("news_overview", json.dumps(send_to_para2vec))
+            res = json.loads(job.result)
+            res = res.get("newsletter", [])
+            print "no. of items after : ", len(res)
+            
+            for l in res:
+                try:
+                    if not math.isnan(float(l[0])):
+                        categories_news.append({"score": l[0], "category": l[2], "headline": l[1]})
+                        count += 1
+                except Exception:
+                    print traceback.format_exc()
+            # del job,res,send_to_para2vec
+        except Exception:
+            print traceback.format_exc()
         return count
 
     def p2VModule(self, diary):
@@ -453,7 +468,7 @@ class RecentDevSender(Helper):
             if not (instant.get('bypass_crawler', False) or instant.get("feedback_flag", False)):
                 self.p2VModule(diary)
             self.saveRecentData(diary,instant)
-            map(lambda each_news: diary["replica_json"].setdefault(each_news["category"],[]).append(self.updateLinks(each_news)),self.get_replica_json(diary["recent_data"]))
+            map(lambda each_news: diary["replica_json"].setdefault(each_news["category"],[]).append(self.updateData(each_news)),self.get_replica_json(diary["recent_data"]))
             self.cache_obj.storeTabData(
                 "recent_development",
                 diary["company_id"],

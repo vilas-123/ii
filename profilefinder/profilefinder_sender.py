@@ -138,7 +138,7 @@ class ProfileFinderSender(object):
             crawled_timestamp = int(time.time())
             print "---- Successfully merged old data with recently crawled data ----"
         except Exception as e:
-            print "Error in merging:\n", traceback.format_exc()
+            print "Error in merging:\n", traceback.format_exc(), e
             crawled_data = db_data
         final_data["info"] = crawled_data
         final_data["crawled_timestamp"] = crawled_timestamp
@@ -172,17 +172,15 @@ class ProfileFinderSender(object):
                 linkdin_data = crawled_data.get('profile_finder_LinkedIn', {})
                 ask_data = crawled_data.get('profile_finder_AskSearch', {})
                 old_data = data_dict.get('old_data', {})
-
                 if old_data and data_dict.get("twitter_flag",False) or data_dict.get("update_profile",False):
-                    linkdin_data = self.mergeOldData(old_data, linkdin_data)
-
+                    linkdin_data = self.mergeOldData(linkdin_data, old_data)
                 if linkdin_data.get("info",{}) and self.resultExists(linkdin_data["info"]):
                     data_to_send = deepcopy(linkdin_data)
                 else:
                     data_to_send = deepcopy(bloomberg_data)
 
                 if ask_data and data_to_send:
-                    data_to_send = self.mergeOldData(data_to_send, ask_data)
+                    data_to_send = self.mergeOldData(ask_data, data_to_send)
 
                 if old_data and data_to_send.get('info',{}):
                     old_news = []
@@ -196,7 +194,7 @@ class ProfileFinderSender(object):
                 if not data_dict.get('twitter_flag',False):
                     data_to_send.update({"crawled_timestamp":int(time.time()),"news_crawled_timestamp":int(time.time())})
                 else:
-                    if old_data:c_timestamp = old_data['crawled_timestamp']
+                    if old_data.get("crawled_timestamp",0):c_timestamp = old_data['crawled_timestamp']
                     else:c_timestamp = int(time.time())
                     data_to_send.update({"crawled_timestamp":c_timestamp,"news_crawled_timestamp":int(time.time())})
 
@@ -221,7 +219,7 @@ class ProfileFinderSender(object):
                 self.redis_obj.setex(redis_key, self.ttl, json.dumps(data_to_send))
                 print "====> Saved in redis"
         except Exception as e:
-                print "Exception in tata_profile_finder sender", e
+                print "Exception in tata_profile_finder sender",traceback.format_exc(), e
                 self.telegramAlert(e)
 
         if "_id" in data_to_send.keys():del data_to_send['_id']

@@ -113,6 +113,7 @@ class CompanyNameFinder(object):
         return mod_query.lower().strip()
 
     def main(self, query):
+        matched_abbr_flag = False
         query = self.comp_var_obj.cleaner(query)
         query = self.cleaner_obj.synonymsMatch(query)
         print "input: ", query
@@ -122,12 +123,17 @@ class CompanyNameFinder(object):
         #     company_name_list.append(query)
         lemmatize_query = self.lemmatization(query)
         if not set(lemmatize_query.lower().split()) <= set(self.blacklist) and not set(query.lower().split()) <= set(self.all_cities):
-            match = self.modified_company_db.find({"company_name":query.strip().lower()})
-            if match.count():
+            if self.modified_company_db.find_one({"company_name":query.strip().lower()}):
                 company_name_list.append(query)
-        if not company_name_list:
+            elif query in self.company_abbreviations:
+                abbr_query = self.company_abbreviations[query].strip().lower()
+                if self.modified_company_db.find_one({"company_name":abbr_query}):
+                    company_name_list.append(abbr_query)
+                    matched_abbr_flag = True
+        
+        if not company_name_list or matched_abbr_flag:
             # query = self.lemmatization(query)
-            query = self.modifyQuery(query)
+            query = self.modifyQuery(query) if not matched_abbr_flag else query
             # if type(query) == list:
             #     query = " ".join(query)
             print "-mod-: ", query
@@ -140,8 +146,8 @@ class CompanyNameFinder(object):
                     # splitted_query = filter(None, splitted_query)
                     # regex_pattern = "|".join([re.escape(word) for word in splitted_query])
                     # company_variations_list = self.modified_company_db.find({"company_name":{"$regex":"\\b" + regex_pattern + "\\b", "$options":"i"}, "variations":{"$in":[query]}})
-                    company_name_list = self.modified_company_db.find({"variations":{"$in":[query]}},{"company_name":1,"_id":0})
-                    company_name_list = map(lambda x: x["company_name"],company_name_list)
+                    matched_company_names = list(self.modified_company_db.find({"variations":{"$in":[query]}},{"company_name":1,"_id":0}))
+                    company_name_list.extend(map(lambda x: x["company_name"],matched_company_names))
                     # for di in company_variations_list:
                     #     if "variations" in di and di["variations"]:
                     #         # shortest_variation = di["variations"][0]

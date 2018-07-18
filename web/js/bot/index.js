@@ -272,8 +272,8 @@ if(data.removed_company_id){
     $('.subscribed_comp table').remove();
   }  
 }
-
 });
+
 
 function setProfile (data){
   console.log('data',data);
@@ -291,7 +291,7 @@ function setProfile (data){
     }
     html+= '</tbody></table></div>';
   }else{
-     html += '<p>No company subscribed for newsletter</p>';
+     html += '<div class="subscribed_comp scrollbox3"><table class="table"><tbody><tr class="no_comp"><td><p>No company subscribed for newsletter</p></tr></td></tbody></table></div>';
    }
   html += '</div>';
 }
@@ -411,7 +411,7 @@ function botFeedback(feedback_val){
 function urlify(text, channel) {
 
 
-  //console.log("\n urlify text = ",text);
+  // console.log("\n urlify text = ",text);
   var urlRegex = /(https?:\/\/[^<\s]+)/g;
   if ( text.indexOf("<img src=") !== -1){
       return text;
@@ -426,7 +426,8 @@ function urlify(text, channel) {
               return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
           }
           else {
-              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
+              return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + url.trim() + '</a>';
+            //   return '<a href="' + url.trim() + '" target="_blank" style="color:blue;">' + 'Click Here' + '</a>';
           }
 
       });

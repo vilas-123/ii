@@ -16,7 +16,7 @@ $(document).ready(function(){
   // }
   $('#newsletter_form').formValidation("destroy").find('[name="company"]')
             .change(function (e) {
-              console.log("changed");
+              //console.log("changed");
                 $('#newsletter_form').formValidation('revalidateField', 'company');
             })
             .end().find('[name="users"]')
@@ -82,16 +82,15 @@ $(document).ready(function(){
           users: {
               message: 'The users is not valid',
               validators: {
-                  notEmpty: {
-                      message: 'The user is required and can\'t be empty'
-                  }
-
-              }
+                 notEmpty: {
+                     message: 'The email is required and can\'t be empty'
+                 }
+             }
           }
       }
   }).on('success.form.fv',function(e){
     e.preventDefault();
-    console.log("===================ffffff");
+    //console.log("===================ffffff");
    // Get the form instance
    var $form = $(e.target);
    // and the FormValidation instance
@@ -147,8 +146,8 @@ $(document).ready(function(){
             news_image: {
                validators: {
                    file: {
-                       extension: 'jpeg,png',
-                       type: 'image/jpeg,image/png',
+                       extension: 'jpeg,png,jpg',
+                       type: 'image/jpeg,image/png,image/jpg',
                        maxSize: 2048 * 1024,
                        message: 'The selected file is not valid'
                    }

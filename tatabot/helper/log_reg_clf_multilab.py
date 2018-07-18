@@ -1,18 +1,13 @@
 import re
 import os
-import sys
-import glob
-import json
 import string
-import gearman
-import numpy as np
 import nltk
+import traceback
 from sklearn.multiclass import OneVsRestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
 from many_stop_words import get_stop_words
 from nltk.tokenize import wordpunct_tokenize
-from pprint import pprint
 """
 Class to perform pickle operations
 """
@@ -21,6 +16,7 @@ class LogisticClassifier():
         self.labels = filter(lambda x: not (x.endswith("~") or x.startswith("client")), os.listdir("tatabot/data/training/"))
         self.vectorizer = TfidfVectorizer( max_features = None, strip_accents = 'unicode',
                             analyzer = "word", ngram_range=(1,1), use_idf = 1, smooth_idf = 1, tokenizer=self.tokenize, stop_words='english')
+        self.train()
 
     def tokenize(self, text):
         text = text.lower()
@@ -50,10 +46,8 @@ class LogisticClassifier():
                 for i in tmpdata:
                     xdata.append(i)
                     ydata.append(self.labels.index(ifile))
-        except:
-            import traceback
-            print traceback.format_exc()
-
+        except Exception as e:
+            print "Error in getData:\n", traceback.format_exc(),e
         return xdata, ydata
 
     """
@@ -89,7 +83,6 @@ class LogisticClassifier():
             "research_technology.txt":"research_technology",
             "heatmap.txt":"heatmap"
         }
-        self.train()
         classifier_result = []
         vectors_test = self.vectorizer.transform([query])
         pred = self.classifier.predict(vectors_test)

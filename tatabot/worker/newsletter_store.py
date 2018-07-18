@@ -5,9 +5,14 @@ import random
 from pymongo import MongoClient
 from datetime import datetime
 import pytz
+import base64
+import traceback
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 with open("./web/config.json","r") as config_file:
     config = json.load(config_file)
+
 if config["mongo_security_flag"]:
     client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
 else:
@@ -25,7 +30,7 @@ def getUserDetails(user_id):
         "day":"",
         "type":"",
         "timezone":"",
-        "time_diff":0,
+        "time_diff":"0",
         "utc_time":"",
         "utc_day":""
     }
@@ -43,7 +48,7 @@ def newsletterSection(redis_data, user_id, user_query, response, json_data):
     sub_type = subscription_data.get("type","")
     sub_time = subscription_data.get("time","")
     if redis_data["newsletter_subscription"] == "ask_subscription":
-        subscription_data["subscribed_company_ids"].append(redis_data["company_dict"][0]["id"])
+        # subscription_data["subscribed_company_ids"].append(redis_data["company_dict"][0]["id"])
         # if not subscription_data.get("user_id",""):
         #     subscription_data["user_id"] = user_id
         #     fetch_query = "SELECT emailId FROM userDb WHERE id = " + str(user_id)
@@ -85,12 +90,18 @@ def newsletterSection(redis_data, user_id, user_query, response, json_data):
         subscription_data["time"] = user_query.strip().lower()
         subscription_data = modifyTime(subscription_data)
         redis_data["newsletter_subscription"] = ""
+    updateUserDetails(user_id,subscription_data)
 
     if all(map(lambda x: bool(subscription_data[x]),["type","day","time"])) or (sub_type == "daily" and subscription_data["time"]):
+        subscription_data["subscribed_company_ids"].append(redis_data["company_dict"][0]["id"])
+        updateUserDetails(user_id,subscription_data)
         resp_day = " "+ subscription_data["day"].title() if sub_type == "weekly" else "day"
+        # profile_data = {"user_id":user_id,"add_company_id": redis_data["company_dict"][0]["id"] ,"add_company_name": str(base64.b64decode(redis_data["company_dict"][0]["id"])).split("_")[0] }
+        profile_data = getSubscriptions({"user_id":user_id})
+        # print json.dumps(profile_data, indent=4)
+        socketIO.emit('send_profile_data', profile_data)
         response["response_text"] = random.choice(["You will receive newsletters via mail every{} at {}","You are all set to get newsletters via mail every{} at {}"]).format(resp_day,subscription_data["time"].lower())
-
-    updateUserDetails(user_id,subscription_data)
+        redis_data["newsletter_subscription"] = ""
     # print "NEWSLETTER: ", response
     return redis_data, response
 
@@ -140,3 +151,31 @@ def getTimezoneDiff(timezone_name):
         print "setting Asia/Kolkata as default timezone.."
         timezone_name = "Asia/Kolkata"
     return time_diff, timezone_name
+
+def getSubscriptions(data):
+    profile_data = {}
+    try:
+        user_profile = user_details_collection.find_one({"user_id":data["user_id"]})
+        if user_profile:
+            profile_data["name"] = " ".join(filter(None,[user_profile["firstName"], user_profile["lastName"]])).strip().title()
+            profile_data["userId"] = data["user_id"]
+            profile_data["profileImg"] = "web/images/icon-person1.png"
+            profile_data["subs_comp"] = {comp_id: base64.b64decode(comp_id).split("_")[0] for comp_id in user_profile.get("newsletter_data",{}).get("subscribed_company_ids",[])}
+    except Exception as e:
+        print "Error in getSubscriptions:\n", traceback.format_exc(),e
+    return profile_data
+
+
+def askNewsletterSub(redis_data, response_text):
+    try:
+        user_id = redis_data["query_details"]["user_id"]
+        subscription_data = getUserDetails(user_id)
+        option = "Subscribe to newsletter"
+        button = '''<input class= 'company_list' comp-data= ' '''+ option + ''' ' selection-type= 'newsletter_question' comp-name= ' ''' +str(option).title() + ''' ' type="button" value = ' ''' +option+ ''' ' />'''
+        if redis_data['company_dict'] and redis_data['company_dict'][0]["id"] not in subscription_data["subscribed_company_ids"]:
+            newsltter_resp = "If you want to get recent developments in your inbox "
+            response_text = response_text + "<br><br>" + newsltter_resp + button
+            redis_data["newsletter_subscription"] = "ask_subscription",
+    except Exception as e:
+        print "Error in askNewsletterSub:\n", traceback.format_exc(), e
+    return redis_data, response_text

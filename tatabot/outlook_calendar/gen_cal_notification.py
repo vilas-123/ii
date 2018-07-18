@@ -10,7 +10,9 @@ from common.mongo_get_store import MongoGetStore
 import gearman
 import pickle
 import redis
-import dateutil.parser
+# import dateutil.parser
+from dateutil.parser import parse
+
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class CronCalendarNotification(object):
@@ -134,7 +136,8 @@ class CronCalendarNotification(object):
                         data_dict = {"timestamp" : str(time.time()), "company_name": company_name , "city" : attendee_dict.get("city","") , "country": attendee_dict.get("country","") ,"channel": channel, "query" : query, "uId": mapped_email,  "data_present_flag" : data_present_flag}
                         created = attendee_dict.get('created',"")
                         if created:
-                            timezone = dateutil.parser.parse(created)
+                            # timezone = dateutil.parser.parse(created)
+                            timezone = parse(created)
                             if timezone: timezone =" ("+ str(timezone.tzname()) +")"
                         else : timezone= ""
                         if company_name and company_id :

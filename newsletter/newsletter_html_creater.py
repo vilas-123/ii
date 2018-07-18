@@ -295,8 +295,6 @@ class HtmlCreater(object):
                     </html>
         """
         asmi_logo = self.server_path +"images/asmi-logo.jpg"
-        print asmi_logo, ">"
-        # tata_logo = 'https://logo.clearbit.com/tatacommunication.com'
         tata_logo = self.server_path+"images/logo.png"
         html_head = '''
         <!doctype html>
@@ -622,7 +620,14 @@ class HtmlCreater(object):
                         link = each_value["link"]
                         if link and link.startswith("//") and len(link)>1:
                             link = link[2:]
-                        image_link =  (self.server_path + str(each_value["company_domain"])) if each_value["company_domain"] else "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
+                        # image_link =  (self.server_path + str(each_value["company_domain"])) if each_value["company_domain"] else "https://logo.clearbit.com/"+each_value["news_related_to"].split()[0]+".com"
+                        
+                        if each_value["company_domain"]:
+                            image_link =  self.server_path + str(each_value["company_domain"])
+                            
+                        else:
+                            image_link = self.server_path + "images/newsletter/news.jpg"
+                        
                         if value and image_link : news_flag = True; html_flag = True
                         if each_value.get("company_id","") not in link_list :
                             link_div = link_div_old.format(each_value.get("news_related_to", ""), each_value.get("company_id",""))
@@ -679,6 +684,12 @@ class HtmlCreater(object):
             print("No News To Send..........")
             html=""
         return html
+    
+    
+    def notifyAnalystHtml(self,analyst_news):
+        recipients = analyst_news["recipient_id"]
+        response  = "You have 15 minutes to create newsletter otherwise we will miss to notify " + ( (", ".join(recipients[:-1]) + " and " if ", ".join(recipients[:-1]) else "") + str(recipients[-1]) if recipients else "registered recipients")
+        return response
 
 
     def mailStructure(self,email_id,newsletter,company_names):
@@ -687,7 +698,7 @@ class HtmlCreater(object):
             try:
                 msg = MIMEMultipart()
                 msg['To'] = email_id
-                msg['Subject'] = "Asmi Accounts Newsletter Mail for " +", ".join(company_names[:-1]) + " and "+ str(company_names[-1]) if company_names else "NEWSLETTER MAIL"
+                msg['Subject'] = "Asmi Accounts Newsletter Mail for " +(", ".join(company_names[:-1]) + " and " if ", ".join(company_names[:-1]) else "") + str(company_names[-1]) if company_names else "NEWSLETTER MAIL"
                 msg.attach(MIMEText(newsletter, 'html'))
                 text = msg.as_string()
             except Exception:
@@ -702,12 +713,16 @@ class HtmlCreater(object):
                 print "Notified to : ",email_id
                 self.reLoginStatus()
                 self.server.sendmail(self.fromaddr, email_id, text)
+                if email_id not in ["vishwvir@lightinfosys.com"]:
+                    print "-----Copy To :", ["vishwvir@lightinfosys.com"]
+                    self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", text)
             else:
-                print "Skipped to : ",email_id
-                text = "MAIL NOT SENT TO :"+ str(email_id)
+                print "Skipped : ",email_id
+                self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", self.mailStructure(email_id,"MAIL NOT SENT TO :"+ str(email_id),[]))
                 status = True
         except Exception as e :
             status = True
+            print traceback.format_exc()
             self.telegramAlert(str(traceback.format_exc()))
         return status
 
@@ -745,20 +760,31 @@ class HtmlCreater(object):
 
     def analystInterface(self,g_j,g_d):
         analyst_news = json.loads(g_d.data)
+        # import pdb; pdb.set_trace()
         print "ANALYST NEWSLETTER REQUEST.........."
-        recipients = analyst_news["recipient_id"]
-        newsletter = analyst_news["company_news"]
+        if "operation" in analyst_news and analyst_news["operation"] in ["preview_last_newsletter"]:
+            recipients = analyst_news["last_sent_newsletter"]["recipient_id"]
+            newsletter = analyst_news["last_sent_newsletter"]["newsletter"]
+            
+        elif "operation" in analyst_news and analyst_news["operation"] in ["notify_analyst"]:
+            recipients = analyst_news["analyst_id"]
+            newsletter = []
+        else:
+            recipients = analyst_news["recipient_id"]
+            newsletter = analyst_news["company_news"]
         miss_newsletter = []
         newsletter,company_names = self.changeStructure(newsletter)
-        html_newsletter = self.createHtml(newsletter,company_names)
+        
+        if "operation" in analyst_news and analyst_news["operation"] in ["notify_analyst"]:
+            html_newsletter =  self.notifyAnalystHtml(analyst_news)
+        else: 
+            html_newsletter = self.createHtml(newsletter,company_names)
         if "preview" in analyst_news.get("operation",""):
             analyst_news["preview_newsletter"] = html_newsletter
-            # self.login()
-            # miss_newsletter = filter(None,map(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients))
             socketIO.emit('send_newslist', analyst_news)
         else:
             self.login()
-            miss_newsletter = filter(None,map(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients))
+            miss_newsletter = filter(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,company_names)),recipients)
             self.logout()
         if miss_newsletter or not newsletter:
             print "MISSED TO NOTIFY :",json.dumps(miss_newsletter,indent = 4)

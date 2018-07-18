@@ -1,0 +1,23 @@
+{
+  "Lost": [
+    "Closed Dropped",
+    "Closed Lost"
+  ],
+  "Duplicate": [
+    "Closed Duplicate"
+  ],
+  "Won": [
+    "Closed Won - Order Accepted",
+    "Closed Won – COF Received",
+    "Closed Won – Order Accepted",
+    "Closed Won – Order Processing",
+    "Closed Won- Cof Received"
+  ],
+  "Opportunity pipeline": [
+    "Identified Opportunity",
+    "Proposal Sent",
+    "Qualified Opportunity",
+    "Short listed",
+    "Verbal Agreement"
+  ]
+}

@@ -4,14 +4,10 @@ from tatabot.extract_person_name.person_name_classifier_query import ClassifierQ
 import itertools
 from nltk import pos_tag, word_tokenize
 from copy import deepcopy
-import time
-import json
-import re
 #testing
-import traceback
 from tatabot.extractor.company_identifier import CompanyIdentifier
-from pymongo import MongoClient
 # sentence = "Exl Pvt Ltd this Year Analysis"
+
 class Organisation(object):
     def __init__(self, comp_identifier):
         self.stm = PorterStemmer()
@@ -109,6 +105,7 @@ class Organisation(object):
         return name_list, org_mapping
 
     def getCompNameToRemove(self, query, name_found, company_name):
+        query = query.strip().lower()
         temp_remove_list = []
         if len(company_name) > 1:
             for val in company_name:

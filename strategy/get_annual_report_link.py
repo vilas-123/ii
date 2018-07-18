@@ -83,7 +83,7 @@ class GetLink(object):
                     title_link = each.find('a', {'class' : 'PartialSearchResults-item-title-link result-link'})
                     if key and val and title_link:
                         key_text = key.text
-                        print key_text
+                        # print key_text
                         title_text= title_link.text
                         val_text=  val.text.strip().lower()
                         tmp_company_dict[key_text] = {}
@@ -91,7 +91,7 @@ class GetLink(object):
                         tmp_company_dict[key_text]["key_title"] = title_text.lower().encode('ascii','ignore')
         except Exception as e:
                 print "Error: ", e, traceback.format_exc()
-        print tmp_company_dict
+        # print tmp_company_dict
         return tmp_company_dict
 
     def cleaner(self, line):
@@ -165,7 +165,7 @@ class GetLink(object):
         return output_dict
 
     def keyWordChecker(self, link_dict, company):
-        print link_dict
+        # print link_dict
         current_year = datetime.now().year
         # raw_input("\ninside key checker")
         if datetime.now().month < 4:
@@ -182,7 +182,7 @@ class GetLink(object):
         matched_percent = 100/len(search_keywords)
 
         link_dict_new = {each: link_dict[each] for each in link_dict if each.endswith('.pdf')}
-        print link_dict_new,"\n","++++=====++++"*5
+        # print link_dict_new,"\n","++++=====++++"*5
         for key_link , value_details in link_dict_new.items():
             if any(map(lambda x:x in str(key_link).lower(), self.key_list_all_check)):
                 if not any(map(lambda x:x in self.cleaner(key_link), self.remove_words)):
@@ -191,7 +191,7 @@ class GetLink(object):
             if any(map(lambda x: x in str(key_link).lower(), company.lower().split())):
                 new_dict[key_link] = value_details
 
-        print "\n\n", new_dict, "\n\n"
+        # print "\n\n", new_dict, "\n\n"
         for key_link, value_details in new_dict.items():
             score = 0
             for each_word in search_keywords:
@@ -207,15 +207,15 @@ class GetLink(object):
         max_score = score_dict[max(score_dict, key=score_dict.get)]
         most_suitable_links = [k for k, v in score_dict.items() if v == max_score]
 
-        print "\n\n score dict :: ",score_dict
-        print "\n\n", most_suitable_links, "\n\n"
+        # print "\n\n score dict :: ",score_dict
+        # print "\n\n", most_suitable_links, "\n\n"
 
         final_dict = {}
 
         for each in most_suitable_links:
             final_dict[each] = new_dict[each]
         #
-        print json.dumps(final_dict, indent =4)
+        # print json.dumps(final_dict, indent =4)
         return final_dict
 
     def cleanStrippedUrl(self, company_stripped_url):
@@ -324,6 +324,10 @@ class GetLink(object):
         valid_flag = False
         year_found = False
         report_found = False
+        download_flag = False
+        link = ""
+        path = ""
+        report = ""
         try:
             if not os.path.exists("companyPdfs"):
                 os.mkdir("companyPdfs")
@@ -332,14 +336,13 @@ class GetLink(object):
             # link = links.keys()
             download_flag = False
             download_failed_retry = False
-            path = ""
+
             try:
                 report = requests.get(str(received_dict["pdf"]), stream=True, proxies = self.proxy_dict)
             except Exception as e:
                 print e
                 download_failed_retry = True
-            print "link---->   ", received_dict["pdf"], "\n status code: ", report.status_code
-            if report.status_code == 200:
+            if report and report.status_code == 200:
                 path = "companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf"
                 try:
                     with open("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf", 'wb') as fr:
@@ -381,44 +384,46 @@ class GetLink(object):
             # link = links.keys()
             download_flag = False
             download_failed_retry = False
+            path = ""
+            links = ""
             for each in sorted(links, key = len):
-                path = ""
                 try:
-                    report = requests.get("http://" + str(each), stream=True, proxies = self.proxy_dict)
-                except Exception as e:
-                    print e
-                    download_failed_retry = True
-                    continue
-
-                print "link---->   ", each, "\n status code: ", report.status_code
-                if report.status_code == 200:
-                    path = "companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf"
-
+                    path = ""
+                    report = ""
                     try:
-                        with open("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf", 'wb') as fr:
-                            fr.write(report.content)
+                        report = requests.get("http://" + str(each), stream=True, proxies = self.proxy_dict)
                     except Exception as e:
                         print e
                         download_failed_retry = True
                         continue
-
-                    download_flag = True
-                    download_failed_retry = False
-                    link = each
-                    # save link in mongo
-                    print "downloaded...!!!"
-                    valid_flag, year_found, report_found  = self.validateAnnualReport(company_name, company_url, company_id)
-                    if valid_flag:
-                        self.storePdfLinks(filepath, link, company_id, valid_flag)
-                        break
-                    else:
-                        print "Entering second validation check"
-                        valid_flag = self.validationSecondCheck(company_name, company_id, year_found, report_found)
+                    if report and report.status_code == 200:
+                        path = "companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf"
+                        try:
+                            with open("companyPdfs/" + company_id + "_" + "_".join(company_name.split()) +"/"+ "_".join(company_name.split())+ "_annualreport.pdf", 'wb') as fr:
+                                fr.write(report.content)
+                        except Exception as e:
+                            print e
+                            download_failed_retry = True
+                            continue
+                        download_flag = True
+                        download_failed_retry = False
+                        link = each
+                        # save link in mongo
+                        print "downloaded...!!!"
+                        valid_flag, year_found, report_found  = self.validateAnnualReport(company_name, company_url, company_id)
                         if valid_flag:
+                            self.storePdfLinks(filepath, link, company_id, valid_flag)
                             break
                         else:
-                            subprocess.call(['rm', '-r' , path])
-                        print "annual report deleted for ",company_name,"due to false validity"
+                            print "Entering second validation check"
+                            valid_flag = self.validationSecondCheck(company_name, company_id, year_found, report_found)
+                            if valid_flag:
+                                break
+                            else:
+                                subprocess.call(['rm', '-r' , path])
+                            print "annual report deleted for ",company_name,"due to false validity"
+                except Exception:
+                    print traceback.format_exc()
 
             print("Completed.......................!!")
         except Exception as e:
@@ -469,7 +474,7 @@ class GetLink(object):
                         t_dict = {each: tempr_dict[each] for each in tempr_dict if " " + company + " " in " " + self.cleaner(each) + " "  or " " + stripped_comp_name + " " in " " + self.cleaner(each) + " " }
                         if t_dict:
                             tempr_dict = t_dict
-                    print "\n\n\nAfter Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
+                    # print "\n\n\nAfter Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
                     if not tempr_dict:
                         annual_report_url = self.money_control_obj.anualReportData(stripped_comp_name)
                         print "company_url", annual_report_url

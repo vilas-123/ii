@@ -16,7 +16,7 @@ class KeyPeopleAgent3(object):
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["people_agent3"]),self.start)
-    
+
     def hitPeopleApi(self, session, agent3id):
         # "https://tata.agent3.net/api/executives/Y_byEKHHW0CNWs-c3BIPcQ"
         people_data = []
@@ -207,7 +207,8 @@ class KeyPeopleAgent3(object):
                 "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
-                "company_dict" : company_dict
+                "company_dict" : company_dict,
+                "query_details": gearman_data.get("query_details",{})
             }
         except Exception:
             print "ERROR in start() : \n",traceback.format_exc()
@@ -230,12 +231,14 @@ class KeyPeopleAgent3(object):
                 "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
-                "company_dict" : company_dict
-            } 
-            
-        data_to_send['query'] = gearman_data.get("query","")                       
-        if "company_coverage" in data_dict:
+                "company_dict" : company_dict,
+                "query_details": gearman_data.get("query_details",{})
+            }
+
+        data_to_send['query'] = gearman_data.get("query","")
+        if "company_coverage" in gearman_data:
             data_to_send['company_coverage'] = gearman_data.get('company_coverage',False)
+            data_to_send['source_file_name'] = gearman_data.get("source_file_name","")
         print "call sent to people_accumulator ...\n"
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})

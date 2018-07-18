@@ -14,6 +14,18 @@ class GeographicExcelCrawler(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic_excel"]), self.extractCountryExcel )
+        self.companies_dict = self.getCompaniesJSON()
+        self.country_mapper = {
+                        "presence_in_us" : "USA",
+                        "presence_in_uk" : "UK",
+                        "presence_in_china" : "China",
+                        "presence_in_france" : "France",
+                        "presence_in_africa" : "Africa",
+                        "presence_in_se_asia" : "SE Asia",
+                        "presence_in_germany" : "Germany",
+                        "presence_in_me" : "ME",
+                        "presence_in_india" : "India"
+        }
         
     
     def getCompaniesJSON(self):
@@ -35,18 +47,18 @@ class GeographicExcelCrawler(object):
     def extractCountryExcel(self, gjob, gdata):
         
         excel_countries = []
-        country_mapper = {
-                        "presence_in_us" : "USA",
-                        "presence_in_uk" : "UK",
-                        "presence_in_china" : "China",
-                        "presence_in_france" : "France",
-                        "presence_in_africa" : "Africa",
-                        "presence_in_se_asia" : "SE Asia",
-                        "presence_in_germany" : "Germany",
-                        "presence_in_me" : "ME",
-                        "presence_in_india" : "India"
-        }
-        companies_dict = self.getCompaniesJSON()
+        # country_mapper = {
+        #                 "presence_in_us" : "USA",
+        #                 "presence_in_uk" : "UK",
+        #                 "presence_in_china" : "China",
+        #                 "presence_in_france" : "France",
+        #                 "presence_in_africa" : "Africa",
+        #                 "presence_in_se_asia" : "SE Asia",
+        #                 "presence_in_germany" : "Germany",
+        #                 "presence_in_me" : "ME",
+        #                 "presence_in_india" : "India"
+        # }
+        # companies_dict = self.getCompaniesJSON()
         data_dic = json.loads(gdata.data)
         data_dic["data"] = { "source_link" : [], "country_list": []}
         data_dic["crawler_type"] = "geographic"
@@ -73,24 +85,22 @@ class GeographicExcelCrawler(object):
         #         data_dic["data"]["source_link"] = record.get("source_link", "")
         #         break
             
-        if crawl_status:
-            data_dic["fresh_data"] = True
+        data_dic["fresh_data"] = True
+        
+        try:
+            if company_name in self.companies_dict:
+                company_dict = self.companies_dict[company_name]
+                for presence, name in self.country_mapper.iteritems():
+                    if presence in company_dict and company_dict[presence] in ["Yes"]:
+                        excel_countries.append(name)
             
-            try:
-                if company_name in companies_dict:
-                    company_dict = companies_dict[company_name]
-                    for presence, name in country_mapper.iteritems():
-                        if presence in company_dict and company_dict[presence] in ["Yes"]:
-                            excel_countries.append(name)
-                
-            except:
-                print traceback.format_exc()
-            data_dic["data"]["country_list"] = list(set(excel_countries))
-            data_dic["data"]["source_link"].append("excel")
-        else:
-            data_dic["data"] = data_from_mongo
-        # print excel_countries
+        except:
+            print traceback.format_exc()
+        data_dic["data"]["country_list"] = list(set(excel_countries))
+        data_dic["data"]["source_link"].append("excel")
+        
         self.gm_client.submit_job(str(self.worker_names["geographic_accumulator"]), json.dumps(data_dic), background= True)
+        print "Accumulator...."
         return json.dumps({})
 
 if __name__ == '__main__':

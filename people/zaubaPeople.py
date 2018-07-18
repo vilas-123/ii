@@ -12,14 +12,14 @@ from common.get_proxy import GetProxyClass
 from helper.cleaner import Cleaner
 
 class KeyPeopleZauba():
-    
+
     def __init__(self):
         self.source_name = "zaubacorp"
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-            
+
         self.mongo_obj = MongoGetStore()
         self.details = ['company details','share capital & number of employees','listing and annual compliance details','contact details','director details']
         self.name_checker = GetCompany()
@@ -28,7 +28,7 @@ class KeyPeopleZauba():
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["people_zauba"]),self.searchZauba)
-    
+
     def searchZauba(self, gearman_job, job):
         print "call received"
         gearman_data = json.loads(job.data)
@@ -44,7 +44,7 @@ class KeyPeopleZauba():
                 "company_id": company_dict[0]["id"],
                 "source_name" : self.source_name,
                 "company_name" : company_name,
-                "source_link" : [ 
+                "source_link" : [
                     "https://www.zaubacorp.com"
                 ],
                 "company_data" : [],
@@ -66,7 +66,7 @@ class KeyPeopleZauba():
                 if time_diff <= 15:
                     crawl_flag = False
                     print " not going to crawl...\n"
-                
+
             if crawl_flag:
                 print "getting data.."
                 try:
@@ -93,7 +93,7 @@ class KeyPeopleZauba():
                     if search_results:
                         for each_div in search_results:
                             company = {}
-                            company["site_link"] = "https://www.zaubacorp.com/"+each_div["id"] 
+                            company["site_link"] = "https://www.zaubacorp.com/"+each_div["id"]
                             company["company_name"] = str(each_div.text).strip()
                             company_info_list.append(company)
                         print json.dumps(company_info_list,indent=4)
@@ -115,7 +115,7 @@ class KeyPeopleZauba():
                 except Exception:
                     print "ERROR in crawl",traceback.format_exc()
             # print "Output From Zauba ===>\n", output
-            
+
             output["collection_name"] = self.config["people_collection"]
             print json.dumps(output, indent=4)
             # self.mongo_obj.storeCompanyDataWithSource(output)
@@ -130,7 +130,8 @@ class KeyPeopleZauba():
                 "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
-                "company_dict" : company_dict
+                "company_dict" : company_dict,
+                "query_details": gearman_data.get("query_details",{})
             }
         except Exception:
             print "Error in searchZauba\n", traceback.format_exc()
@@ -153,17 +154,19 @@ class KeyPeopleZauba():
                 "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
-                "company_dict" : company_dict
+                "company_dict" : company_dict,
+                "query_details": gearman_data.get("query_details",{})
             }
-            
-        data_to_send['query'] = gearman_data.get("query","")                       
-        if "company_coverage" in data_dict:
+
+        data_to_send['query'] = gearman_data.get("query","")
+        if "company_coverage" in gearman_data:
             data_to_send['company_coverage'] = gearman_data.get('company_coverage',False)
+            data_to_send['source_file_name'] = gearman_data.get("source_file_name","")
         print "call sent to people_accumulator ...\n"
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
-    
+
         return json.dumps({})
-    
+
     def replaceIdByPersonId(self, flatten_data):
         try:
             for emp in flatten_data:
@@ -172,7 +175,7 @@ class KeyPeopleZauba():
         except Exception:
             print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
         return flatten_data
-    
+
     def covertToFormat(self, result):
         emp_details = result["director details"]
         output = []
@@ -220,7 +223,7 @@ class KeyPeopleZauba():
                 company_root["city"] = str(result["company details"]["roc"]).strip("roc-").title()
         if "contact details" in result and  result["contact details"]["address"]:
             company_root["address"] = str(result["contact details"]["address"]).title()
-            
+
         company_root["image_url"] = "images/company1.jpg"
         del company_root["id"]
         company_root["root"] = True
@@ -238,7 +241,7 @@ class KeyPeopleZauba():
             return soup_obj.next_sibling.text
         else:
             return "N/A"
-    
+
     def cleaner(self,json_obj):
         clean = re.compile(r'^-$|login.*|click here.*')
         for key in json_obj:
@@ -250,7 +253,7 @@ class KeyPeopleZauba():
                     for keyz in val:
                         val[keyz] = re.sub(r'^-$|login.*|click here.*', '',val[keyz])
         return json_obj
-            
+
     def extractInfoZ(self,link):
         description = []
         result = {}
@@ -294,7 +297,7 @@ class KeyPeopleZauba():
                 result[head_name]["email id"] = matches[0][0].strip()
                 result[head_name]["website"] = matches[0][1].strip()
                 result[head_name]["address"] = matches[0][2].strip()
-            
+
             elif head_name == 'director details':
                 result[head_name] = []
                 table = tag.find_next('table')
@@ -307,7 +310,7 @@ class KeyPeopleZauba():
                         for i,head in enumerate(headings):
                             row_data[head] = data[i].text
                         result[head_name].append(row_data)
-            
+
         result = self.cleaner(result)
         # print json.dumps(result, indent=4)
         result = self.covertToFormat(result)

@@ -256,10 +256,9 @@ class profileCrawlerLinkedin(object):
                     self.profile_counter += 1
                     linkedin_data = self.getlinkedin_obj.searchPerson(name, self.session, self.csrf_token, self.user_agent, self.go_on_linkedin, company, comp_strip_name)
                     print "After finding linkedin URL ==>", json.dumps(linkedin_data,indent=4)
-                    if "linkedin" in linkedin_data:
-                        link = linkedin_data["linkedin"]
-                    if "twitter" in linkedin_data:
-                        data_to_send["info"]["contact"]["twitter_id"] = linkedin_data["twitter"]
+                    link = linkedin_data.get("linkedin","")
+                    if linkedin_data.get("twitter","") and linkedin_data["twitter"] not in data_to_send["info"]["contact"]["twitter_id"]:
+                        data_to_send["info"]["contact"]["twitter_id"].append(linkedin_data["twitter"])
 
                     if link.strip():
                         data_to_send, linkedin_data_found = self.hitLinkedin(name, company, self.go_on_linkedin, {
@@ -295,8 +294,11 @@ class profileCrawlerLinkedin(object):
                 if not twitter_link: twitter_link = self.obj_twitter_search.search_person(name, company)
                 if not twitter_link: twitter_link = data_to_send["info"].get("wikidata",{}).get("infobox",{}).get("twitter_username","")
                 if twitter_link:
+                    # temp fix
+                    if isinstance(twitter_link,list):twitter_link = twitter_link[0]
+                    if not isinstance(data_to_send["info"]["contact"]["twitter_id"],list): data_to_send["info"]["contact"]["twitter_id"] = [str(data_to_send["info"]["contact"]["twitter_id"])]
+                    if twitter_link not in data_to_send["info"]["contact"]["twitter_id"]: data_to_send["info"]["contact"]["twitter_id"].append(twitter_link)
                     print "Found twitter_link: ", twitter_link
-                    data_to_send["info"]["contact"]["twitter_id"] = twitter_link
                     data_to_send['info'].update({'twitter_details':self.obj_twitter.get_all_tweets(twitter_link, name, company_id)})
 
                 data_to_send['info'].update({'news':self.news_obj.main(company, name)})

@@ -1,35 +1,33 @@
-import os
 import json
-import gearman
-import traceback
-from helper.cleaner import Cleaner
-# from common.mongo_get_store_new import MongoGetStoreNew
-from copy import deepcopy
-import pymongo
-from pymongo import MongoClient
-import time
-from datetime import datetime
-from common.platform_redis import PlatfromCacheDb
-import base64
 import re
-from nltk.corpus import stopwords
+import time
+import traceback
+from copy import deepcopy
+from datetime import datetime
+import gearman
+import base64
 import many_stop_words
-from tatabot.lsi_wmd_on_ppts.dump_ngrams import DBQuery
-from tatabot.lsi_wmd_on_ppts.bigram import Grams
 import numpy as np
-
-
+from nltk.corpus import stopwords
+from pymongo import MongoClient
+from common.platform_redis import PlatfromCacheDb
+from helper.cleaner import Cleaner
+from tatabot.lsi_wmd_on_ppts.bigram import Grams
+from tatabot.lsi_wmd_on_ppts.dump_ngrams import DBQuery
+import redis
+import pickle
 
 class UpdateFeedback(object):
 
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
+        with open("tatabot/worker_name.config","r") as config_file:
+            self.bot_worker_name_config = json.load(config_file)
         if self.config["mongo_security_flag"]:
             mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
             mongo_client = MongoClient()
-        # mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.cln_obj = Cleaner()
         self.cache_db = PlatfromCacheDb()
         print "\n Inside UpdateFeedback Worker....."
@@ -37,8 +35,6 @@ class UpdateFeedback(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         with open("./common/worker_name.config", "r") as cj:
             self.worker_names_dict = json.load(cj)
-        # self.gearman_worker.register_task(str(self.worker_names["feedback"]), self.main)
-        # self.gearman_worker.register_task(self.worker_names_dict["feedback_worker"], self.run)
         self.gearman_worker.register_task("feedback_new", self.run)
         self.gearman_worker.register_task("sharepoint_feedback", self.sharepointFeedback)
         self.company_db = mongo_client["tata_company_data"]
@@ -54,6 +50,7 @@ class UpdateFeedback(object):
         "strategy" : "tata_strategy_collection", "people" : "tata_people_collection", "geographic" : "tata_geographic_collection", "recent_development" : "tata_recent_development_collection",
         "finance" : "tata_finance_collection",
         "vendor" : "tata_vendor_collection", "research" : "tata_research_collection"}
+        print "LOADED"
 
     def updateVote(self, key, dump_doc):
         try:
@@ -89,13 +86,14 @@ class UpdateFeedback(object):
             if "company_data" in data_dict:
                 for key in data_dict["company_data"]:
                     if isinstance(key, dict) and dump_doc["tab_name"] == "people":
-                        if "fullName" in key and "@#@id:" + dump_doc["id"] in key["fullName"]:
+                        #if "fullName" in key and "@#@id:" + dump_doc["id"] in key["fullName"]:
+                        if "fullName" in key and str("id:" + dump_doc["id"]) in key["fullName"].split("@#@"):
                             # key["fullName"] = key["fullName"].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                             key["fullName"], dump_doc = self.updateVote(key["fullName"], dump_doc)
                             ict_update_flag = True
-                            break
-                    
-                    elif (isinstance(key, str) or isinstance(key, unicode)) and "@#@id:" + dump_doc["id"] in key:
+                            break  
+                    #elif (isinstance(key, str) or isinstance(key, unicode)) and "@#@id:" + dump_doc["id"] in key:
+                    elif (isinstance(key, str) or isinstance(key, unicode)) and str("id:" + dump_doc["id"]) in key.split('@#@'):
                         delete_key = key
                         temp_val = data_dict["company_data"][key]
                         # new_key = key.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
@@ -107,7 +105,8 @@ class UpdateFeedback(object):
                         # if temp_list:
                         key = ""
                         for recent_dict in data_dict["company_data"]["data"]:
-                            tmp_key = filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,recent_dict)
+                            #tmp_key = filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,recent_dict)
+                            tmp_key = filter(lambda k: "id:" in k  and str("id:" + dump_doc["id"]) in k.split('@#@'),recent_dict)
                             if tmp_key:
                                 key = tmp_key[0]
                                 break
@@ -115,15 +114,15 @@ class UpdateFeedback(object):
                             new_key, dump_doc = self.updateVote(key, dump_doc)
                             # ict_update_flag = True
                             break
-                    
+
                 if ict_update_flag and dump_doc["tab_name"] in ["ict", "research"]:
                     if new_key not in data_dict["company_data"]:
                         data_dict["company_data"][new_key] = temp_val
                     if delete_key in data_dict["company_data"]:
                         del data_dict["company_data"][delete_key]
-            print "\n in special case : " + "ict_update_flag : " + str(ict_update_flag)
+            # print "\n in special case : " + "ict_update_flag : " + str(ict_update_flag)
         except Exception as e:
-            print "\n Error in in Special Case : ", traceback.format_exc()
+            print "\n Error in in Special Case : ", traceback.format_exc(), e
         return data_dict, ict_update_flag, dump_doc
 
     def flatten_items(self, items, dump_doc, flag, sep, prefix):
@@ -144,13 +143,21 @@ class UpdateFeedback(object):
                         if "id" in value and value["id"] and "upvote" in value:
                             for key in value:
                                 if key in dump_doc:
+                                    #if key == 'source_name':
+                                    #    import pdb;pdb.set_trace()
                                     dump_doc[key] = value[key]
+                                    print("##################################")
+                                    print(dump_doc)
+                                    print("##################################")
                     if flag == "update_company_data" and "id" in dump_doc and dump_doc["id"]:
                         for key in value:
                             if isinstance(value[key], dict):
                                 tmp_dict = value[key]
+                                #if tmp_dict:
+                                #    import pdb;pdb.set_trace()
                                 for k in value[key]:
-                                    if "@#@id:" + dump_doc["id"] in k:# or "@#@id : " + dump_doc["id"] in k:
+                                    #if "@#@id:" + dump_doc["id"] in k:# or "@#@id : " + dump_doc["id"] in k:
+                                    if str("id:" + dump_doc["id"]) in k.split("@#@"):
                                         temp_val = value[key][k]
                                         # new_key = k.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                                         # value[key][new_key] = temp_val
@@ -171,13 +178,14 @@ class UpdateFeedback(object):
                                     # company_flag = False
                                         # break
                             elif isinstance(value[key], str) or isinstance(value[key], unicode):
-                                if "@#@id:" + dump_doc["id"] in value[key]:
+                                #if "@#@id:" + dump_doc["id"] in value[key]:
+                                if str("id:" + dump_doc["id"]) in value[key].split("@#@"):
                                     # value[key] = value[key].split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                                     value[key], dump_doc = self.updateVote(value[key], dump_doc)
                                     self.update_flag = True
                             elif isinstance(value[key], list):
                                 for i_ind, v in enumerate(value[key]):
-                                    if (isinstance(v, str) or isinstance(v, unicode)) and "@#@id:" + dump_doc["id"] in v:
+                                    if (isinstance(v, str) or isinstance(v, unicode)) and str("id:" + dump_doc["id"]) in v.split("@#@"):
                                         # new_val = v.split("@#@")[0] + "@#@upvote:" + str(int(dump_doc["upvote"])) + "@#@downvote:" + str(int(dump_doc["downvote"])) + "@#@net_result:" + str(int(dump_doc["net_result"])) + "@#@id:" + str(dump_doc["id"])
                                         new_val, dump_doc = self.updateVote(v, dump_doc)
                                         value[key][value[key].index(v)] = new_val
@@ -186,7 +194,10 @@ class UpdateFeedback(object):
                                         break
                                     elif isinstance(v, dict) and dump_doc["tab_name"] == "recent_development":
                                         key_rd = ""
-                                        tmp_key_rd = filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,v)
+                                        #tmp_key_rd = filter(lambda k: "@#@id:" in k  and "@#@id:" + dump_doc["id"] in k ,v)
+                                        #tmp_key_rd = filter(lambda k: "@#@id:" in k and str("id:" + dump_doc["id"]) in k.split('@#@'),v)
+                                        #tmp_key_rd = filter(lambda k: "@#@id:" in k and str("id:" + dump_doc["id"]) in k,v)
+                                        tmp_key_rd = filter(lambda k: (False, str("id:" + dump_doc["id"]) in k.split("@#@") )[bool("@#@" in k)] ,v)
                                         if tmp_key_rd: key_rd = tmp_key_rd[0]
                                         if key_rd:
                                             new_val, dump_doc = self.updateVote(key_rd, dump_doc)
@@ -202,8 +213,8 @@ class UpdateFeedback(object):
                                             break
                                             # company_flag = False
                                         # break
-                                        
-                                    
+
+
                     _items.extend(self.flatten_items(value.items(),dump_doc, flag, sep=sep,prefix=_prefix+sep))
                 else:
                     _items.append((_prefix, value))
@@ -240,6 +251,7 @@ class UpdateFeedback(object):
             print "\t\t Exception in updateFeedbackCollection: ", traceback.format_exc()
 
     def updateCompanyCollection(self, dump_doc):
+        #mport pdb;pdb.set_trace()
         try:
             self.update_flag = False
             ict_update_flag = False
@@ -250,13 +262,13 @@ class UpdateFeedback(object):
                     ref_id  = data_dict["_id"]
                     del data_dict["_id"]
                 data_dict, ict_update_flag, dump_doc = self.SpecialCase(data_dict, dump_doc, ict_update_flag)
-                print "\n ict, research update_flag : ", ict_update_flag
+                # print "\n ict, research update_flag : ", ict_update_flag
                 if not ict_update_flag:
-                    print "\n inside update flag other than ict and people : "
+                    # print "\n inside update flag other than ict and people : "
                     flatten_dict , dump_doc = self.flatten_dict(data_dict, dump_doc, "update_company_data", "#")
-                print "dump_doc : ",dump_doc
-                print "update_flag : ", self.update_flag
-                
+                # print "dump_doc : ",dump_doc
+                # print "update_flag : ", self.update_flag
+
             # print "data : ", data
                 if self.update_flag or ict_update_flag:
                     self.company_db[self.mapping_dict[dump_doc["tab_name"].lower().strip()]].update({"_id" : ref_id}, data_dict)
@@ -266,7 +278,7 @@ class UpdateFeedback(object):
             #dump_doc is the next element of a list if exist else blank dict
 
         except Exception as e:
-            print "\n Error in updateCompanyCollection : ", traceback.format_exc()
+            print "\n Error in updateCompanyCollection : ", traceback.format_exc(), e
         return dump_doc
 
     def botFormatChanger(self, data_dict):
@@ -314,10 +326,8 @@ class UpdateFeedback(object):
             if data_dict["tab_name"] in ["recent_development"]:
                 dump_doc["id"] = data_dict["id"]
         except Exception as e:
-            print "\n Error in botFormatChanger : ", traceback.format_exc()
+            print "\n Error in botFormatChanger : ", traceback.format_exc(), e
         return dump_doc
-
-
 
     def run(self, gearman_job, gearman_data):
         try:
@@ -325,7 +335,7 @@ class UpdateFeedback(object):
             collection_name = ""
             flatten_dict = {}
             data_dict = json.loads(gearman_data.data)
-            
+
             if "flag" not in data_dict:
                 if "channel" in data_dict and data_dict["channel"] == "ui":
                     dump_doc = {
@@ -358,19 +368,22 @@ class UpdateFeedback(object):
                                     }
                     check_keys = ["company_name", "feedback_text", "key_points", "source"]
                     flatten_dict, dump_doc = self.flatten_dict(data_dict["data"], dump_doc, "get_flatten_dict", "#")
-                    
+
                     dump_doc["net_result"] = int(dump_doc["upvote"]) - int(dump_doc["downvote"])
                     for key in data_dict["data"]:
                         if key in check_keys:
                             dump_doc[key] = data_dict["data"][key]
+                            print("*******************************")
+                            print("dump_doc: ", dump_doc)
+                            print("***********************************")
                     dump_doc["user_id"] = data_dict["user_id"]
-                    dump_doc["company_id"] = data_dict["_id"]                    
+                    dump_doc["company_id"] = data_dict["_id"]
                     dump_doc.update({"redis_tab_name": dump_doc["tab_name"]})
                     if dump_doc["redis_tab_name"] =='research':
                         sub_tab = dump_doc.get('id','').split('_')[-1]
                         if sub_tab == "plantlocations" : sub_tab = 'locations'
                         if sub_tab == "financial" : sub_tab = 'financial_analysis'
-                        if sub_tab in ["shareholdings","products"] : sub_tab = sub_tab[:len(sub_tab)-1]                        
+                        if sub_tab in ["shareholdings","products"] : sub_tab = sub_tab[:len(sub_tab)-1]
                         dump_doc.update({"redis_tab_name": dump_doc["redis_tab_name"]+'_'+ sub_tab})
                     self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["redis_tab_name"])
                     del dump_doc["redis_tab_name"]
@@ -385,16 +398,16 @@ class UpdateFeedback(object):
                         sub_tab = dump_doc.get('id','').split('_')[-1]
                         if sub_tab == "plantlocations" : sub_tab = 'locations'
                         if sub_tab == "financial" : sub_tab = 'financial_analysis'
-                        if sub_tab in ["shareholdings","products"] : sub_tab = sub_tab[:len(sub_tab)-1]                        
+                        if sub_tab in ["shareholdings","products"] : sub_tab = sub_tab[:len(sub_tab)-1]
                         dump_doc.update({"redis_tab_name": dump_doc["redis_tab_name"]+'_'+ sub_tab})
                     self.cache_db.deleteTabData(dump_doc["company_id"], dump_doc["tab_name"])
                     del dump_doc["redis_tab_name"]
                     dump_doc = self.updateCompanyCollection(dump_doc)
-
-
                 self.updateFeedbackCollection(dump_doc)
                 print "\n feedback dump: ", dump_doc
 
+                # commented this call because we are receiving multiple calls from each tab's sender in bot
+                # self.callWorker(dump_doc,data_dict)
             else:
                 dump_doc = {
                                 "company_name" : "",
@@ -407,15 +420,10 @@ class UpdateFeedback(object):
                                 "key_points": "",
                                 "source": ""
                             }
-                #
-                # {"company_name" : "", "tab_name" : "", "feedback_text": "", "flag" : "",  "socket_id" : ""}
                 print "\n received data for tab feedback functionality : ", json.dumps(data_dict, indent = 4)
                 if "tab_name" in data_dict and data_dict["tab_name"]:
                     data_dict["tab_name"] = data_dict["tab_name"].lower().strip()
                     data_dict["tab_name"] = "_".join(data_dict["tab_name"].split())
-
-                # if "company_name" in data_dict and data_dict["company_name"]: #<@#@
-                #     data_dict["company_name"] = self.cln_obj.synonymsMatch(data_dict["company_name"], True)
 
                 for key in dump_doc:
                     if key in data_dict:
@@ -424,11 +432,11 @@ class UpdateFeedback(object):
                     dump_doc["user_id"] = int(data_dict["user_id"])
 
                 print "\n data to dump for send feedback button : ", json.dumps(dump_doc, indent = 4)
-                self.feedback_collection.insert_one(dump_tab_doc)
-                print "\n inserted data successfully in mongo for company : " + dump_tab_doc["company_name"] + " for tab name : " + dump_tab_doc["tab_name"].lower().strip()
+                self.feedback_collection.insert_one(dump_doc)
+                print "\n inserted data successfully in mongo for company : " + dump_doc["company_name"] + " for tab name : " + dump_doc["tab_name"].lower().strip()
 
         except Exception as e:
-            print "\n Error in run : ", traceback.format_exc()
+            print "\n Error in run : ", traceback.format_exc(), e
         return "1"
 
     def updateSharpointFdkColl(self, dump_doc):
@@ -505,6 +513,53 @@ class UpdateFeedback(object):
         else: print "NOTHING TO PROCEED"
         return json.dumps({})
 
+    def callWorker(self, feedback_dict, data_object):
+        try:
+            socket_id = data_object.get("socket_id","")
+            tab_name = feedback_dict.get("tab_name","")
+            comp_data = []
+            login_obj = {}
+            query_details = {}
+            timestamp = 0
+            bot_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=11)
+            platform_redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
+            if socket_id and tab_name and tab_name in self.mapping_dict and int(data_object.get('sentiment',1)) == -1:
+                if socket_id in bot_redis_obj.keys():
+                    redis_data = json.loads(bot_redis_obj.get(socket_id))
+                    comp_data = redis_data.get('company_dict',[])
+                    query_details = redis_data.get('query_details',{})
+                    timestamp = query_details.get('timestamp',0)
+                if "LOGIN_REQ_OBJECTS" in platform_redis_obj.keys():
+                    login_obj = json.loads(platform_redis_obj.get("LOGIN_REQ_OBJECTS"))
+                req_obj_discover = pickle.loads(self.getPickleDumpsVal(login_obj.get("discover","")))
+                req_obj_iv = pickle.loads(self.getPickleDumpsVal(login_obj.get("iv","")))
+                req_obj_kable = pickle.loads(self.getPickleDumpsVal(login_obj.get("kable","")))
+                req_obj_agent3 = pickle.loads(self.getPickleDumpsVal(login_obj.get("agent3","")))
+                data_to_send = {
+                    "company_data" : comp_data,
+                    "req_obj_kable" : pickle.dumps(req_obj_kable), "req_obj_iv" : pickle.dumps(req_obj_iv),
+                    "req_obj_discover" : pickle.dumps(req_obj_discover),
+                    "req_obj_agent3" : pickle.dumps(req_obj_agent3),
+                    "socket_id" : socket_id,
+                    "channel":"SFB",
+                    "classifier":tab_name,
+                    "query":"downvote_feedback_call",
+                    "timestamp": timestamp,
+                    "ppt_flag": True,
+                    "query_details": query_details
+                }
+                print "calling " + tab_name +" worker..."
+                worker_name = str(self.bot_worker_name_config[tab_name])
+                if tab_name in ["research_expansion","research_finance","research_locations","research_product","research_shareholding","research_technology"]:
+                    worker_name = "tata_research_tab_reciever"
+                self.gm_client.submit_job(worker_name, json.dumps(data_to_send), background = True)
+        except Exception, e:
+            print "Error in callWorker:\n", traceback.format_exc(), e
+
+    def getPickleDumpsVal(self, value):
+        if not value:
+            value = pickle.dumps("")
+        return value
 
 if __name__ == '__main__':
     obj = UpdateFeedback()

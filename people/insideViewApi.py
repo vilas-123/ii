@@ -17,10 +17,10 @@ class InsideViewApi(object):
         self.url = "https://api.insideview.com/api/v1/target/contacts"
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-            
+
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-        
+
         self.dept_mapping = {
                                 1:"Sales",
                                 2:"Marketing",
@@ -109,14 +109,14 @@ class InsideViewApi(object):
                 output.append(temp)
         company_name = ""
         return output
-    
+
     def extractAddress(self, address):
         address = ""
         keys = ["state", "city", "country"]
         if all(map(lambda x: x in address and address[x], keys)):
             address = ", ".join([address["city"],address["state"],address["country"]])
         return address
-    
+
     def hitApi(self, company_name, dept_id, cxo_data, increase_data = False):
         output = []
         job_levels = [1,2,3,4]
@@ -125,7 +125,7 @@ class InsideViewApi(object):
             pass
             # print "hitting API again !!!"
             # job_levels = [1,2,3,4]
-        
+
         params = {
                 "companyName" : company_name,
                 "jobFunctions" : dept_id,
@@ -149,7 +149,7 @@ class InsideViewApi(object):
                         each_emp.update({"cxo": True})
                         break
         return output
-    
+
     def replaceIdByPersonId(self, flatten_data):
         try:
             for emp in flatten_data:
@@ -158,7 +158,7 @@ class InsideViewApi(object):
         except Exception:
             print "ERROR in replaceIdByPersonId\n", traceback.format_exc()
         return flatten_data
-    
+
     def run(self, gearman_job, job):
         print "call received"
         gearman_data = json.loads(job.data)
@@ -174,13 +174,13 @@ class InsideViewApi(object):
                 "company_id": company_dict[0]["id"],
                 "source_name" : self.source_name,
                 "company_name" : company_name,
-                "source_link" : [ 
+                "source_link" : [
                     "https://www.insideview.com"
                 ],
                 "company_data" : [],
                 "crawled_timestamp" : int(datetime.datetime.utcnow().strftime("%s")),
                 "worker_data" : gearman_data.get("worker_data", {})
-                
+
             }
             db_data = []
             if "db_data" in gearman_data and self.source_name in gearman_data["db_data"]:
@@ -196,7 +196,7 @@ class InsideViewApi(object):
                 if time_diff <= 15:
                     crawl_flag = False
                     print " not going to crawl...\n"
-                    
+
             if crawl_flag:
                 print "getting data.."
                 company_data = []
@@ -223,7 +223,8 @@ class InsideViewApi(object):
                 "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
-                "company_dict" : company_dict
+                "company_dict" : company_dict,
+                "query_details": gearman_data.get("query_details",{})
             }
         except Exception:
             print "ERROR in run()", traceback.format_exc()
@@ -246,12 +247,14 @@ class InsideViewApi(object):
                 "ppt_found" : ppt_found_flag,
                 "ppt_flag": ppt_flag,
                 "fresh_data" : crawl_flag,
-                "company_dict" : company_dict
+                "company_dict" : company_dict,
+                "query_details": gearman_data.get("query_details",{})
             }
-            
-        data_to_send['query'] = gearman_data.get("query","")                       
-        if "company_coverage" in data_dict:
+
+        data_to_send['query'] = gearman_data.get("query","")
+        if "company_coverage" in gearman_data:
             data_to_send['company_coverage'] = gearman_data.get('company_coverage',False)
+            data_to_send['source_file_name'] = gearman_data.get("source_file_name","")
         print "call sent to people_accumulator ...\n"
         self.gm_client.submit_job(str(self.worker_names["people_accumulator"]), json.dumps(data_to_send), background = True)
         return json.dumps({})
@@ -271,7 +274,7 @@ class InsideViewApi(object):
             if "contacts" in data:
                 cxo_data = data["contacts"]
         return cxo_data
-        
+
 
     def getDeptData(self, company_name, dept_id, cxo_data):
         output = []
@@ -291,7 +294,7 @@ class InsideViewApi(object):
 if __name__ == '__main__':
     print "waiting for call..."
     InsideViewApi().gm_worker.work()
-    
+
 # """
 # ======================
 # Job Level           ID
@@ -314,5 +317,5 @@ if __name__ == '__main__':
 # Operations & Administration     6
 # IT                              7
 # Other                           8
-# 
+#
 # """

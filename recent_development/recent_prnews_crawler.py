@@ -5,7 +5,7 @@ import json
 import re
 import gearman
 import time
-import dateutil
+from dateutil import parser
 from common.get_proxy import GetProxyClass
 import datetime
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
@@ -137,7 +137,7 @@ class PrnewsCrawler(object):
 
         for n_dict in news_list:
             try:
-                n_date = dateutil.parser.parse(n_dict["date"]).date() if "date" in n_dict and n_dict["date"] else today
+                n_date = parser.parse(n_dict["date"]).date() if "date" in n_dict and n_dict["date"] else today
             except Exception:
                 n_date = today
 

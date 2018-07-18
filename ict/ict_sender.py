@@ -236,6 +236,10 @@ class IctSender(object):
             # print json.dumps(data_Visualize_dict)
             source_link_list = data_Visualize_dict.get('source_link',[])
             if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]
+            
+            if not self.config["source_link"]:
+                print "Removing source link"
+                data_Visualize_dict['source_link'] = []
 
             update_flag = False
             if data_changed:
@@ -327,13 +331,20 @@ class IctSender(object):
                         "query_details": json_data.get("query_details",{})
 
             }
+            
             self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
             print "Called Heatmap Accumulator........."
             
-            if comp_id and json_data["channel"]=='ui' :
-                coverage_channel = 'ui'
-                if json_data.get('company_coverage',False) : coverage_channel='coverage'
-                if json_data.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':json_data.get('query',''),'company_id': comp_id,"company_name" : original_company_name,'tab':'ict','data_status': data_status,'channel' : coverage_channel}), background= True)
+            if comp_id and json_data["channel"]=='ui':
+                # coverage_channel = 'ui'
+                # if json_data.get('company_coverage',False) : coverage_channel='coverage'
+                # if json_data.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':json_data.get('query',''),'company_id': comp_id,"company_name" : original_company_name,'tab':'ict','data_status': data_status,'channel' : coverage_channel}), background= True)
+            
+                coverage_data= {'query':json_data.get('query',''),'company_id': comp_id,"company_name" : original_company_name,'tab':'ict','data_status': data_status,'channel' : 'ui'}
+                if json_data.get('company_coverage',False) :
+                    coverage_data['channel'] ='coverage'
+                    coverage_data['source_file_name'] = json_data.get("source_file_name","")
+                self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
             
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()

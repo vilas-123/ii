@@ -311,7 +311,7 @@ $(document).ready(function() {
   });
 
     $(document).on("click", ".profile", function(){
-      $('.profileInfo_container').show();
+      $('.profileInfo_container').toggle();
     });
 
     $(document).on("mouseup", function(e){

@@ -56,11 +56,11 @@ class FinanceSender(object):
                         revenue_dict = {year:revenue*1000 for year,revenue in revenue_dict.items()}
                     if diary["finance_data"]['format'] == "THOUSANDS":
                         revenue_dict = {year:revenue/1000 for year,revenue in revenue_dict.items()}
-                if revenue_dict:
-                    print "Updating Excel Collection" 
-                    self.mongo_obj.FinanceExcelUpdate(
-                        {"customer_names" : diary["customer_names"],
-                        "revenue_dict" : revenue_dict
+                    if revenue_dict:
+                        print "Updating Excel Collection" 
+                        self.mongo_obj.FinanceExcelUpdate(
+                            {"customer_names" : diary["customer_names"],
+                            "revenue_dict" : revenue_dict
                         })
         except Exception :
             print traceback.format_exc()
@@ -119,6 +119,7 @@ class FinanceSender(object):
               
             diary["finance_data"]["country_pie_dict"] = diary["finance_data"]["country_pie_dict"].get("country_pie_dict",[])
             diary["finance_data"]["source_link"] = filter(None,list(diary["finance_data"]["source_link"]))
+            
             
             if "source_link" in diary["finance_replica"]:
                 del diary["finance_replica"]["source_link"]
@@ -209,11 +210,17 @@ class FinanceSender(object):
                 socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': instant["socket_id"] })
                 print "Socket Emitted On Platfrom ..."
                 
-            if ((diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui' :
-                coverage_channel = 'ui'
-                if instant.get('company_coverage',False) : coverage_channel='coverage'
-                if instant.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : coverage_channel,'company_name' : diary["company_name"]}), background= True)
-
+            if ((diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui':
+                # coverage_channel = 'ui'
+                # if instant.get('company_coverage',False) : coverage_channel='coverage'
+                # if instant.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : coverage_channel,'company_name' : diary["company_name"]}), background= True)
+                
+                coverage_data = {'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : 'ui','company_name' : diary["company_name"]}
+                if instant.get('company_coverage',False) :
+                    coverage_data['channel'] ='coverage'
+                    coverage_data['source_file_name'] = instant.get("source_file_name","")
+                self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True )
+                
     def interface(self,_,g_obj):
         print "call received ......"
         instant =  json.loads(g_obj.data)
@@ -239,7 +246,7 @@ class FinanceSender(object):
             if not diary["receiver_to_sender"]:
                 diary["stored_data"] = instant.get("stored_data",[])
                 diary["data_changed"],diary["source_crawled_status"]= self.finance_analyser_obj.financial_analyzer(diary)
-            if diary["accumulator_endmost"] and diary["data_changed"]:
+            if diary["accumulator_endmost"]:
                 self.storeInMongo(diary)
             if diary["accumulator_endmost"] and diary["source_crawled_status"]:
                 self.storeBlankInMongo(diary)
@@ -249,6 +256,11 @@ class FinanceSender(object):
             diary["finance_data"] = instant["platform_redis_data"]["company_data"]
             diary["finance_replica"] = instant["platform_redis_data"]["replica"]
         diary["data_exists"] = bool(diary["finance_data"].get("yearly",False) or diary["finance_data"].get("quarterly",False) or diary["finance_data"].get("country_pie_dict",False))
+        
+        if not self.config["source_link"]:
+            print "Removing source link"
+            diary["finance_data"]["source_link"] = []
+            
         self.responder(instant,diary)
         # from pprint import pprint 
         # pprint(diary["finance_data"])

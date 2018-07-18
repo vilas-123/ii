@@ -273,6 +273,7 @@ class getPersonFeatures():
 	def synMatch(self, query, key, keyz, flatten_data):
 		to_send = ""
 		people_id = "not_found"
+		previous_to_send = ""
 		button_htm = self.feedback_btn.format(tab_name="people", data_key=people_id, data_type=people_id)
 		try:
 			for check_key in keyz:
@@ -400,9 +401,10 @@ class getPersonFeatures():
 						to_send += str(unidecode(flatten_data[key])) + '<br>'
 					if img_url_div:
 						to_send = img_url_div + "<br>" + to_send
-					if to_send:
+					if to_send and previous_to_send != to_send:
 						to_send = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',to_send.strip())
 						to_send = '<div class="answer-div">' + to_send + button_htm + "</div>"
+						previous_to_send = to_send
 		except Exception:
 			print "Exception in synMatch", traceback.format_exc()
 		return to_send
@@ -663,15 +665,15 @@ class getPersonFeatures():
 
 		if new_fields:
 			new_fields = dict(filter(lambda x:x[0] in self.syn_data, new_fields.items()))
-			json_data = {"info":new_fields}
+			json_data = {"info":new_fields, "name":redis_data["person_name"], "company":redis_data["company_name"]}
 			query = " ".join(map(lambda x:random.choice(self.syn_data[x]),new_fields.keys()))
 			response_text, _, _, _ = self.getResponse(query, redis_data, json_data, proactive_flag=True)
-
 		if response_text:
 			response_text = "Following details has been updated for {}<br>".format(redis_data["person_name"]) + response_text
 			flag = True
 		else:
-			response_text = "Tried to update profile of {} but nothing new information found.".format(redis_data["person_name"])
+			# response_text = "Tried to update profile of {} but nothing new information found.".format(redis_data["person_name"])
+			response_text = "DONT_SEND_TO_DECIDER"
 		return response_text, flag
 
 if __name__ == '__main__':

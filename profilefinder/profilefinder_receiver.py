@@ -27,9 +27,9 @@ class ProfileFinder(object):
         self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
         self.cln_obj = Cleaner()
         self.mongo_obj = DBQuery()
-        self.twitter_threshold = 172800   #total seconds in 2 days
-        self.blank_profile_threshold = 1036800   #total seconds in 6 days
-        self.profile_crawl_threshold = 1296000   #total seconds in 15 days
+        self.twitter_threshold = 432000   #total seconds in 2 days
+        self.blank_profile_threshold = 1296000   #total seconds in 15 days
+        self.profile_crawl_threshold = 2592000   #total seconds in 30 days
         self.workers = self.config["profile_sources"]
         print "Inside Reciever"
 
@@ -145,6 +145,8 @@ class ProfileFinder(object):
                         data_dict["bypass_crawler"] = False
                         data_dict['update_profile'] = True
                     if not data_dict['bypass_crawler']:
+                        #temp fix
+                        if not isinstance(data_to_send["info"]["contact"]["twitter_id"],list): data_to_send["info"]["contact"]["twitter_id"] = [str(data_to_send["info"]["contact"]["twitter_id"])]
                         data_dict.update({"old_data":deepcopy(data_to_send)})
                         # if call_from_tatabot: data_dict["update_profile"] = True
                     else:

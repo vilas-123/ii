@@ -10,7 +10,6 @@ from fuzzywuzzy.fuzz import ratio as similarity_ratio
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from nltk import word_tokenize
-# from tatabot.extractor.company_identifier import CompanyIdentifier
 
 class PersonFinder():
 
@@ -36,6 +35,8 @@ class PersonFinder():
 		self.billionaires_db = self.mongo_client["tata_company_data"]
 		self.people_collection = self.mongo_db["tata_people_profile"]
 		self.billionaires_collection = self.billionaires_db["tata_billionaires_collection"]
+		self.sfdc_database = self.mongo_client["tata_sfdc_data"]
+		self.deals_collection = self.sfdc_database["Deals"]
 		self.person_keywords = ["education", "educational","qualification","study","studied","graduation","graduate", "graduated","bachelors","bachelor","masters","master","position","desg","designation","membership","members","member","skills","skill","talent","talents","email","mail","experience","worked","working","publication","publications","honor","honors","award","awards","interest","interests","biography", "achievements", "social media"]
 		self.pronouns = ["who", "whom", "whose", "he", "his", "him", "himself", "she", "her", "hers", "herself"]
 
@@ -85,10 +86,19 @@ class PersonFinder():
 				people_cursor = self.people_collection.find({"name":{"$regex":"\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"name":1})
 				person_name = self.matchPersonName(chain(billionaires_cursor, people_cursor), query_grams, cleaned_query)
 
+			if query_grams and not person_name:
+				manager_cursor = list(self.deals_collection.find({"Account_Owner__c":{"$regex": "\\b("+"|".join(splitted_query)+")\\b", "$options":"i"}},{"Account_Owner__c":1, "Opportunity_Owner_Name__c":1}))
+				result = [[record["Account_Owner__c"], record["Opportunity_Owner_Name__c"]] for record in manager_cursor if record.get("Account_Owner__c", "")]
+				if result:
+					account_owners, opportunity_owners = zip(*result)
+					sfdc_names = [{"name": each} for each in set(account_owners + opportunity_owners)]
+					person_name = self.matchPersonName(sfdc_names, query_grams, cleaned_query)
+
 			if not person_name:
-				key_peoples = [ each.lower().strip() for each in self.key_people_list if each.strip()]
-				celebrities = [ each["name"].lower().strip() for each in self.celebrities if "name" in each and each["name"].strip() ]
-				people_names = list(set( key_peoples + celebrities ))
+				filter_words = list(set(cleaned_query.split() + query.split()))
+				key_peoples = [each.lower().strip() for each in self.key_people_list if each.strip() and re.search(r'|'.join(filter_words), each.lower().strip())]
+				celebrities = [each["name"].lower().strip() for each in self.celebrities if "name" in each and each["name"].strip() and re.search(r'|'.join(filter_words), each["name"].lower().strip())]
+				people_names = list(set(key_peoples + celebrities))
 				for each in people_names:
 					clened_person_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',each))
 					if each and re.findall(r'\b(' + re.escape(each) + r')\b',query):
@@ -99,16 +109,15 @@ class PersonFinder():
 						break
 
 		except Exception, e:
-			print "Error in getPersonName:\n", traceback.format_exc()
+			print "Error in getPersonName:\n", traceback.format_exc(), e
 		return person_name
 
 	def matchPersonName(self, names_dict, query_grams, cleaned_query, match_levenshtein=False):
 		person_name = ""
 		names_to_check = {}
 		partial_match_names = []
-
 		for each in names_dict:
-			if "name" in each and each["name"]:
+			if each.get("name",""):
 				db_name = each["name"]
 				db_name = db_name.strip().lower()
 				cleaned_db_name = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',db_name))

@@ -18,17 +18,19 @@ class Responder(object):
         self.gm_worker.register_task(str(self.worker_names["product_responder"]), self.interface)
         self.sources = ["product_playbook","product_sharepoint","product_customer"]
         print "Waiting for requests on {} ........".format(str(self.worker_names["product_responder"]))
-    
-#################################################################   
+
+#################################################################
     def prefix(self,instant,response):
-        # import pdb; pdb.set_trace()
-        prefix = ""
-        if "product_industry" in instant["response_text"] and instant["response_text"]:
-            prefix = "<b> Please select an Industry : </b><br>"
-        elif instant["response_text"]:
-            prefix = "<b>Look At These :</b><br>"
-        if instant["response_text"] : instant["response_text"] = prefix + instant["response_text"]
-        
+       # import pdb; pdb.set_trace()
+       prefix = ""
+       if "product_industry" in instant["response_text"] and instant["response_text"]:
+           prefix = "<b> Please select an Industry : </b><br>"
+       elif instant["response_text"].startswith("<b>Please select a playbook :</b><br>") and instant["response_text"]:
+           prefix = ""
+       elif instant["response_text"]:
+           prefix = "<b>Look At These :</b><br>"
+       if instant["response_text"] : instant["response_text"] = prefix + instant["response_text"]
+
     def merchant(self,instant,response):
         # import pdb; pdb.set_trace()
         replica = instant["replica"]
@@ -69,8 +71,8 @@ class Responder(object):
         # print "*+*"*100
         # print json.dumps(replica, indent=4)
         return json.dumps({})
-    
-#################################################################            
+
+#################################################################
     def askUserToSee(self,instant,source_response,source_name):
         try:
             chat_panel = "<b>Click to see more from :</b><br>" + '''<input class= 'company_list'  id= ' ''' +instant["query"]+ ''' ' comp-data= ' ''' +instant["query"]+ ''' ' selection-type= 'show_product_customer'  comp-name= ' ''' +instant["query"]+ ''' ' type="button" value = ' ''' +"Customer Reference"+ ''' ' /><br>'''
@@ -78,15 +80,15 @@ class Responder(object):
         except Exception:
             print "EXCEPTION IN ASK USER TO SEE MORE ",traceback.format_exc()
         return chat_panel
-        
+
     def organise(self,instant,response,sources_response,source_name,need_to_ask):
         # import pdb; pdb.set_trace()
         if sources_response[source_name]["panel"]:
-            response["panel"] = sources_response[source_name]["panel"] 
+            response["panel"] = sources_response[source_name]["panel"]
         if sources_response[source_name]["chat_panel"]:
             response["chat_panel"] += (str(sources_response[source_name]["chat_panel"]),self.askUserToSee(instant,sources_response,source_name))[bool(need_to_ask)] + "<br>"
 
-#################################################################          
+#################################################################
     def rules(self,instant):
         response = {}.fromkeys(["chat_panel","panel","prefix"],"")
         selected_sources = []
@@ -94,31 +96,31 @@ class Responder(object):
         sources_response = dict(map(lambda r: (r["source_name"],r["response"]), product_response))
         rule_one = lambda x: sources_response.get(x,{}).get("panel","") or sources_response.get(x,{}).get("chat_panel","")
         source_with_response = filter(rule_one,sources_response)
-        
+
         if "product_sharepoint" in source_with_response:
             self.organise(instant,response,sources_response,"product_sharepoint",False)
-        
+
         if "product_chatworker" in source_with_response:
             self.organise(instant,response,sources_response,"product_chatworker",False)
-        
+
         if "product_playbook" in source_with_response:
             self.organise(instant,response,sources_response,"product_playbook",False)
-        
+
         if "product_customer" in source_with_response:
             if "product_playbook" not in source_with_response:
                 self.organise(instant,response,sources_response,"product_customer",False)
             else:
                 self.organise(instant,response,sources_response,"product_customer",True)
         return response
-    
+
     def decisionMaking(self,instant):
         # import pdb; pdb.set_trace()
         product_response = instant["product_response"]
         sources_response = dict(map(lambda r: (r["source_name"],r["response"]), product_response))
         combine_response = self.rules(instant)
         return combine_response
-        
- #################################################################       
+
+ #################################################################
     def updateReplica(self,instant,sources_response):
         try:# print "REPLICA BEFORE :", json.dumps(instant["replica"],indent=4)
             map(lambda (k,v): instant["replica"].update(v["redis_changes"]) if bool("redis_changes" in v) else "",sources_response.items())
@@ -126,7 +128,7 @@ class Responder(object):
         except Exception:
             print "EXCEPTION IN UPDATEREPLICA :", traceback.format_exc()
 
-#################################################################   
+#################################################################
     def interface(self,g_j,g_d):
         merchant_response = {}.fromkeys(["chat_panel","panel","prefix"],"")
         try:
@@ -143,10 +145,10 @@ class Responder(object):
             print "EXCEPTION IN INTERFACE : ",traceback.format_exc()
         self.merchant(instant,merchant_response)
         return ""
-    
+
 #***************************************************************************************************************#
-    
+
 if __name__ == '__main__':
     Responder().gm_worker.work()
-    
+
 #***************************************************************************************************************#

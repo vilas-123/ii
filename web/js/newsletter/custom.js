@@ -37,9 +37,13 @@ var timezone_option = '';
       }
 
   });
+ 
+  
   userData.initialize();
   $('#autoComplete_user').tagsinput({
-
+    confirmKeys: [/*tab:*/9, /*space:*/32, /*left arrow:*/37, /*comma:*/188],
+    pattern: "email",
+    
     // itemValue: 'emailid',
   // itemText: 'emailid',
   typeaheadjs: {
@@ -53,7 +57,7 @@ var timezone_option = '';
     freeInput: true
   });
 
-  $('#autoComplete_Company').tagsinput({
+  $('#autoComplete_Company').tagsinput({    
     itemValue: 'id',
     itemText: 'company_name',
     typeaheadjs: {
@@ -250,7 +254,14 @@ $(document).ready(function(){
       }
     }    
   });
-
+  
+    $(document).on('click','.publish', function(e){
+        $(this).find('.news_update_no').html('').hide();
+        var dataToSend = {};
+        dataToSend['news_id']= $(this).attr('data-id');
+        socket.emit('setfreshcount_newsletter', dataToSend);
+        
+    });
 
   localStorage.removeItem("news_list");
 
@@ -282,21 +293,21 @@ $('#news_view').on('show.bs.modal', function (e) {
 });
 
 
+
 $(document).on('change','.switchCheck', function (event, state) {
     // alert('asdf');
     var newsletterId = $(this).attr('data-attr');
-    var datatosend = {"newsletter_id":newsletterId};
+    var datatosend = {"newsletter_id":parseInt(newsletterId)};
     if($(this).is(':checked')) {
       // console.log('checked');
       $(this).parents('tr').removeClass('disabled-btn');      
       datatosend['status']= 'active';
-      // console.log('activeDeactive_newsletter', datatosend);
       socket.emit('activeDeactive_newsletter', datatosend);
     }else {
       // console.log('un_checked');
       $(this).parents('tr').addClass('disabled-btn');      
-      datatosend['status']= 'deactive';
-      // console.log('activeDeactive_newsletter', datatosend);
+      datatosend['status']= 'disable';
+       //console.log('activeDeactive_newsletter', datatosend);
       socket.emit('activeDeactive_newsletter', datatosend);
     }
 });  
@@ -314,9 +325,13 @@ $(document).on('mouseup', function(e){
 
 $(document).on('click', '.moveToCategory',function(){
   dataToSend = {};
+  //var newsId = $(this).parents('.news_content').find('h3').attr('id');
+  //newsId = newsId.replace('heading_', ''); 
+  dataToSend['newsletter_id'] = parseInt($('h4.newsletterHeading').attr('data-newsletterid'));
   dataToSend['categoryName'] = $(this).attr('data-name');
-  dataToSend['newsId'] = $(this).parents('.news_content').find('h3').attr('id');
-  console.log('moveNews', dataToSend);
+  dataToSend['newsId'] = $(this).parents('.news_content').find('h3').attr('id').replace('heading_', '');
+  dataToSend['socket_id']= socket.id;
+  //console.log('moveNews', dataToSend);
   socket.emit('moveNewsToCategory', dataToSend);
   $('.category_dropdown_move').hide();  
   $(this).parents('.news').remove();
@@ -413,10 +428,8 @@ if (host && port) {
   // TODO: add error msg here
 }
 try {
-
-    // socket = io.connect(host + ":" + port ,{transports:['websocket']});
-    socket = io.connect('http://35.230.19.148:8054' ,{transports:['websocket']});
-
+     socket = io.connect(host + ":" + port ,{transports:['websocket']});
+    //socket = io.connect('http://35.230.19.148:8054' ,{transports:['websocket']});
 } catch (e) {
   // TODO: handle error;
 }
@@ -456,7 +469,6 @@ $(document).on('click','.next_btn' ,function(e){
 
 $(document).on('click','.next' ,function(e){
   e.preventDefault();
-  console.log("offset");
   callForNewsletterList();
 });
 
@@ -561,7 +573,8 @@ $(document).on('submit','#news_form', function(e){
 
       }
     } else {
-        var image_url = default_image;
+        //var image_url = default_image;
+        var image_url = $('#news_img').prop("src");
         // console.log("===============",{heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: newsletter_id, category: category, image_url:image_url});
         socket.emit("save_news", {heading : heading, description:description, id:id, link:link, "operation" : "add_edit_news", newsletter_id: parseInt(newsletter_id), category: category, image_url:image_url});
         resetNewsForm();
@@ -606,7 +619,7 @@ $(document).on("click","#news_cancel", function(){
 
 $(document).on('submit','#newsletter_form', function(e){
   e.preventDefault();
-  console.log("submitted");
+  //console.log("submitted");
   var id =  $('.newsletter-submit').attr("data-id");
   var title = $("#title").val();
   var time = $("#time").val();
@@ -616,8 +629,6 @@ $(document).on('submit','#newsletter_form', function(e){
   var frqncy_date = $("#frequency_date").val();
   var company_list = $("#autoComplete_Company").tagsinput('items');
   var user_list = $("#autoComplete_user").tagsinput('items');
-  // console.log($("#autoComplete_user").tagsinput('items'));
-  // console.log(timeZoneID);
   if (title && time && company_list && user_list && timeZone && frequency  && checkObject(company_list) && checkObject(user_list)) {
     // console.log("0000000000000000");
 
@@ -631,8 +642,10 @@ $(document).on('submit','#newsletter_form', function(e){
       if (id) {
         send_data['flag'] = "update";
         send_data['id'] = parseInt(id);
+        //console.log('+++++++++++++++++++++++++', send_data);
         socket.emit("update_newsletter", send_data);
       } else {
+        //console.log('_______________________', send_data);
         socket.emit("set_newsletter", send_data);
       }
       // console.log('send_data:', send_data);
@@ -646,7 +659,7 @@ $(document).on('click','.delete', function(e){
     // console.log($(this).attr('data-id'));
     var id = $(this).attr('data-id');
     if (id) {
-      socket.emit("update_newsletter", {"flag":"delete", "id":id});
+      socket.emit("update_newsletter", {"flag":"delete", "id":parseInt(id)});
     }
 });
 
@@ -693,7 +706,6 @@ $(document).on('click',".selectNews input[type='checkbox']",function(e){
       if($(this).prop('checked') == true){
           setSelectedNews(id);
       } else {
-          console.log("----------------");
           removeSelectedNews(id);
       }
       showSelectedCount();
@@ -759,7 +771,6 @@ $(document).on('click',".selectNews input[type='checkbox']",function(e){
     });
 
   $(document).on('click',".edit",function(e){
-      // console.log("her rererer");
       e.preventDefault();
       $("#newsletter_form").formValidation('resetForm', true);
       var id = $(this).attr('data-id');
@@ -775,16 +786,17 @@ $(document).on('click',".selectNews input[type='checkbox']",function(e){
       callForNewsList()
   });
 
-  // $(document).on('click',".publish",function(e){
-  //     console.log($(this).hasClass("disabled-btn"));
-  //     if ($(this).hasClass("disabled-btn")) {
-  //         // e.preventDefault();
-  //         e.stopPropagation();
-  //         return;
-  //     } else {
-  //         $('#news_view').modal("show");
-  //     }
-  // });
+
+    $(document).on('click',".fetchNews",function(e){
+      e.preventDefault();
+      var title = $('.newsletterHeading').html();
+      var send_data ={};
+      send_data['newsletter_id'] = parseInt($('h4.newsletterHeading').attr('data-newsletterid'));
+      send_data['operation'] = 'create_update_newsletter';
+      //console.log('+++++++++++++++++',send_data);
+      socket.emit('get_newslist_refresh', send_data);
+      $('.loader').show();
+  });
 
   $(document).on('click',"#preview_submit",function(e){
       e.preventDefault();
@@ -804,17 +816,25 @@ $(document).on('click',".selectNews input[type='checkbox']",function(e){
   });
   socket.on("newsletter_status", function(data){
       var id = data.newsletter_id;
-      // console.log("=============status",data);
+       //console.log("=============status",data);
       $("#manage_content_"+id).removeClass("disabled-btn");
+      $("#manage_content_"+id).attr("title","click to manage content");
       // TODO: add news letter name here in msg
       showAlert("content is avalable to newsletter", "success", "info_news_lists")
+      if(data.news_letter_status.fresh_news_count){
+        $('#manage_content_'+id).find('.news_update_no').show();
+        $('#manage_content_'+id).find('.news_update_no').html(data.news_letter_status.fresh_news_count);
+      }else{
+        $('#manage_content_'+id).find('.news_update_no').hide();
+      }
+      
   });
   socket.on("newsletter_list", function(data){
-    // console.log("lllllllll",data);
+     //console.log("lllllllll",data);
      createTable(data);
   });
+
   socket.on("news_list", function(data){
-    // console.log("++++++++++++++", JSON.stringify(data));
     // hide loader on data
     manageLoader("news_view", "hide");
     manageLoader("preview_modal", 'hide');
@@ -825,25 +845,35 @@ $(document).on('click',".selectNews input[type='checkbox']",function(e){
       var totalNews_html = 'Total news (0)';
       $('#total_news').html(totalNews_html);
     }       
-    if (checkObject(data.compani_list)) {     
-      createCompanyList(data.compani_list);
+
+    if (checkObject(data.company_count)) {     
+      createCompanyList(data.company_count);
+    }else{
+        $('.companies_info').html('');
     }    
 
-    if (checkObject(data.category_list)) {  
-      console.log('WWWWWWWWWWWWWW',data.news_data);      
-      createCategoryList(data.category_list);      
-      localStorage.setItem('category_list', JSON.stringify(data.category_list));   
+    if (checkObject(data.category_count)) {  
+      //console.log('WWWWWWWWWWWWWW',data.category_count);      
+      createCategoryList(data.category_count);      
+      localStorage.setItem('category_list', JSON.stringify(data.category_count));   
+    }else{
+        if (!checkObject(data.news_data) && !data.search_by){
+            $('.category_container').html('');
+        }      
     }
 
     if (checkObject(data.news_data)) {
-      var news_data = {"data":data.news_data, "count": data.count };
-      console.log('TTTTTTTTTTTTTTTtt',data.news_data);
+      var news_data = {"data":data.news_data, "count": data.count, "crawled_timestamp": data.crawled_timestamp, "total_count":data.total_count};
+      //console.log('TTTTTTTTTTTTTTTtt',news_data);
       createNewsList(news_data);
         $('#news_msg').html("");
         showSelectedCount();
+        $('.loader').hide();
     } else {
         $('#news_list_container_div').html('<span id="news_msg" style="padding:0px; margin: 0px; min-height: 1px"></span>');
         showAlert("No news found.", "info", "news_msg");
+        $('.loader').hide();
+        $('#last_crawl').html('');
     }
 
     if (data.preview_newsletter) {
@@ -974,7 +1004,6 @@ $(document).on('click',".selectNews input[type='checkbox']",function(e){
 */
   function callForNewsletterList(){
     //console.log("called")
-     console.log('offset::::', offset);
       var search_txt = $("#search_chat_txt").val() ? $("#search_chat_txt").val() : "";
        socket.emit('get_newsletter',{ "name":search_txt,'limit':limit, 'offset':offset, timezone:getTimeZone()});
       
@@ -1109,26 +1138,201 @@ $(document).on('click',".selectNews input[type='checkbox']",function(e){
        return dte;
     }
 
-  function usersEmailIds(data){
-    var uEmail = '';
-    var i =0;
-    if(checkObject(data)){
-      for(var row in data){
-        if(i == 0){
-          if(data[row].emailid){
-          uEmail += data[row].emailid+'<br/>';
-        }
-        }else if(i>0){
-          if(data[row].emailid){
-          uEmail += data[row].emailid+'<br/>';
-        }
-        }
 
-        i++;
-      }
+  function usersEmailIds(data, flag){    
+    if(flag == 'user'){
+        
+        var uEmail = '';
+        var i =0;
+        if(checkObject(data)){
+          for(var row in data){
+            if(i == 0){
+              if(data[row].emailid){
+              uEmail += data[row].emailid+'<br/>';
+            }
+            }else if(i>0){
+              if(data[row].emailid){
+              uEmail += data[row].emailid+'<br/>';
+            }
+            }
+    
+            i++;
+          }
+        }
+    
+        return uEmail;
+
+    }else if(flag == 'company'){
+        var uComapany = '';
+        var i =0;
+        if(checkObject(data)){
+          for(var row in data){
+            if(i == 0){
+              if(data[row].company_name){
+              uComapany += data[row].company_name+'<br/>';
+            }
+            }else if(i>0){
+              if(data[row].company_name){
+              uComapany += data[row].company_name+'<br/>';
+            }
+            }
+    
+            i++;
+          }
+        }
+    
+        return uComapany;    
     }
+    
+    
+  }
 
-    return uEmail;
+
+
+// function paginationNumber(totalNewsletter){
+//  var count = totalNewsletter/10;
+//  var new_count = count.toString();
+//  var ecllipseLI = '';
+//  if(new_count.indexOf('.') !== -1){
+//   // console.log('count:', count );
+//   count = count+1;
+
+//   if(count >3){
+//     ecllipseLI = '<li><a class="btn">...</a></li>';
+//     count = 3;
+//   }
+//  }else{
+
+//  }
+
+// var i = 0;
+// $('ul.newsList').html('');
+//  for(i=0; i<count; i++){
+//   var f = i+1;
+//   $('ul.newsList').append('<li><a href="javascript:void(0)" class="pagination_btn" dataNumber="'+f+'">'+f+'</a></li>');
+//  }
+
+//  if(ecllipseLI !== ''){
+//     $('ul.newsList').append(ecllipseLI);
+//   }
+
+//  $('ul.newsList').append('<li><a href="#" class="next_btn"><i class="fa fa-caret-right"></i></a></li>');
+//  $('ul.newsList').prepend('<li><a href="#" class="prev_btn"><i class="fa fa-caret-left"></i></a></li>');
+  
+//   var offsetNumber = offset /10;
+//   // console.log('offset:', offset, 'offsetNumber: ', offsetNumber);
+//   $('.pagination_btn').removeClass('active');
+//   $('.pagination_btn[datanumber="'+offsetNumber+'"]').addClass('active'); 
+// }
+
+
+
+function paginationNumber(totalNewsletter){
+ var count = totalNewsletter/10;
+ var new_count = count.toString();
+ var ecllipseLI = '';
+ if(new_count.indexOf('.') !== -1){
+  // console.log('count:', count );
+  count = count+1;
+
+  // if(count >3){
+  //   ecllipseLI = '<li><a class="btn">...</a></li>';
+  //   count = 3;
+  // }
+ }else{
+
+ }
+
+var i = 0;
+$('ul.newsList').html('');
+ // for(i=0; i<count; i++){
+ //  var f = i+1;
+ //  $('ul.newsList').append('<li><a href="javascript:void(0)" class="pagination_btn" dataNumber="'+f+'">'+f+'</a></li>');
+ // }
+
+ // if(ecllipseLI !== ''){
+ //    $('ul.newsList').append(ecllipseLI);
+ //  }
+
+ $('ul.newsList').append('<li><a href="#" class="next_btn"><i class="fa fa-caret-right"></i></a></li>');
+ $('ul.newsList').prepend('<li><a href="#" class="prev_btn"><i class="fa fa-caret-left"></i></a></li>');
+  
+  var offsetNumber = offset /10;
+  // console.log('offset:', offset, 'offsetNumber: ', offsetNumber);
+  // $('.pagination_btn').removeClass('active');
+  // $('.pagination_btn[datanumber="'+offsetNumber+'"]').addClass('active'); 
+}
+
+
+
+  function checkFrequency(frequency){
+    var html = '';
+    if(frequency.indexOf('_') !== -1){
+      var frequencyInfo = frequency.split('_');
+      if(frequencyInfo[0] == 'monthly'){
+        var monthDate = frequencyInfo[1];
+        // console.log('monthDate: ', monthDate);      
+        switch(monthDate) {
+          case '1':
+              html = frequencyInfo[1]+ 'st of every month';
+              break;
+          case '2':
+              html = frequencyInfo[1]+ 'nd of every month';
+              break;
+          case '3':
+              html = frequencyInfo[1]+ 'rd of every month';
+              break;
+          case '21':
+              html = frequencyInfo[1]+ 'st of every month';
+              break;
+          case '22':
+              html = frequencyInfo[1]+ 'nd of every month';
+              break;
+          case '23':
+              html = frequencyInfo[1]+ 'rd of every month';
+              break;
+          case '31':
+              html = frequencyInfo[1]+ 'st of every month';
+              break;
+          default:
+               html = frequencyInfo[1]+ 'th of every month';
+        }
+      }else{
+        html = frequencyInfo[1]+' of every week';
+      }
+
+    }else{
+      if(frequency == 'daily'){
+      html = 'Daily';    
+    }else{
+      html = 'One time'; 
+    }
+  }
+    return html;
+  }
+
+  /*
+  *convert timestamp to date month year format
+  */
+  function getdateFormat(timestamp, flag){
+    var timestamp = parseInt(timestamp);
+    var date = new Date(timestamp);        
+    var minutes = date.getMinutes();
+    var hours = date.getHours();
+    var html = '';
+   
+    if(flag == 'lastCrawl'){
+      html += hours+':'+ minutes+' ';
+    }
+    var dateName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    html += date.getDate(); 
+    html += ' ';      
+    html += dateName[date.getDay()];
+    html += ' ';
+    html += date.getFullYear();
+       
+    //console.log('++dateConverted: ',html);
+    return html;    
   }
 
 
@@ -1278,7 +1482,6 @@ $('ul.newsList').html('');
     */
 
     function createTable(data){
-      // console.log('data', data);    
       if (checkObject(data) && checkObject(data.data)) {
         // console.log("Newsletter_data", data);
         var sr_no = offset + 1;
@@ -1313,6 +1516,12 @@ $('ul.newsList').html('');
                 var status = '';
                 var newsletter_status = '';
                 var title = "click to manage content";
+                var toggle_status = '';
+                if(data.data[i].activeStatus == 'N'){
+                    toggle_status = 'disabled-btn';
+                }else{
+                    toggle_status = '';
+                }
                 if (data.data[i].status == "N") {
                     status = 'disabled-btn';                    
                     title = 'news crawling is in progress';
@@ -1321,11 +1530,17 @@ $('ul.newsList').html('');
                   newsletter_status = 'disabled-btn';
                 }      
 
-                html += '<tr class="'+newsletter_status+'">';
+
+                html += '<tr class="'+newsletter_status+ toggle_status+'">';
                 html += '<td>'+sr_no+'</td>';                
                 html += '<td>'+data.data[i].name+'</td>';
-                html += '<td>05 June, 18 <span class="letterPreview" id="letterPreview"><i class="fa fa-eye"></i></span></td>';                
-                //html += '<td>'+getdateFormat(data.data[i].last_sent)+'<span class="letterPreview" id="letterPreview"><i class="fa fa-eye"></i></span></td>';
+                
+                if(data.data[i].last_notified_time){
+                  html += '<td>'+getdateFormat(data.data[i].last_notified_time, 'last_sent')+'<span class="letterPreview" id="letterPreview"><i class="fa fa-eye"></i></span></td>';
+                  }else{
+                  html += '<td> - </td>';
+                }                
+
                 if(data.data[i].frequency){
                   frequency = data.data[i].frequency;
                   html += '<td>'+data.data[i].time+'<br/>'+checkFrequency(frequency)+'</td>';
@@ -1334,27 +1549,29 @@ $('ul.newsList').html('');
                 }
                              
                 if(checkObject(data.data[i].udata)){
-                  html += '<td style="text-align:center;"><div class="DataHolder"><div class="noOFdata '+status+'">'+data.data[i].udata.length+'</div><div class="dataIcon"><i class="fa fa-user"></i></div><div class="dataContainer">'+usersEmailIds(data.data[i].udata)+'</div></div></td>'                
+                  html += '<td style="text-align:center;"><div class="DataHolder"><div class="noOFdata">'+data.data[i].udata.length+'</div><div class="dataIcon"><i class="fa fa-user"></i></div><div class="dataContainer">'+usersEmailIds(data.data[i].udata, 'user')+'</div></div></td>'                
                 }
 
-                // if(checkObject(data.data[i].cdata)){
-                //   html += '<td style="text-align:center;"><div class="DataHolder"><div class="noOFdata">3</div><div class="dataIcon"><i class="fa fa-building"></i></div><div class="dataContainer">'+usersEmailIds(data.data[i].cdata)+'</div></div></td>'                
-                // }                                  
+                 if(checkObject(data.data[i].cdata)){
+                   html += '<td style="text-align:center;"><div class="DataHolder"><div class="noOFdata">'+data.data[i].cdata.length+'</div><div class="dataIcon"><i class="fa fa-building"></i></div><div class="dataContainer">'+usersEmailIds(data.data[i].cdata, 'company')+'</div></div></td>'                
+                 }                                  
                                 
-                html += '<td style="text-align:center;"><div class="DataHolder"><div class="noOFdata '+status+'">3</div><div class="dataIcon"><i class="fa fa-building"></i></div><div class="dataContainer"></div></div></td>'                
+                //html += '<td style="text-align:center;"><div class="DataHolder"><div class="noOFdata '+status+'">3</div><div class="dataIcon"><i class="fa fa-building"></i></div><div class="dataContainer"></div></div></td>'                
                 $('.hiddenDiv').html('');
                 html += '<td style="text-align:center;"><ul class="survey_action">';
-                          
-                html += '<li><label class="switch" ><input type="checkbox"  data-attr="'+data.data[i].id+'" class="switchCheck"><span class="slider round"></span></label></li>';
+                if(data.data[i].activeStatus == 'Y'){
+                    html += '<li><label class="switch" ><input type="checkbox"  data-attr="'+data.data[i].id+'" class="switchCheck" checked><span class="slider round"></span></label></li>';
+                }else {
+                    html += '<li><label class="switch" ><input type="checkbox"  data-attr="'+data.data[i].id+'" class="switchCheck"><span class="slider round"></span></label></li>';
+                }                          
                 html += '<li><a class="btn delete" data-id='+data.data[i].id+' data-toggle="confirmation" ><i class="fa fa-trash"></i></a></li>';
                 html += '<li><a class="btn edit" data-id="'+data.data[i].id+'" ><i class="fa fa-cog"></i></a></li>';
-                if(data.data[i].updated_news_no){
-                  html += '<li><a data-toggle="modal"  data-keyboard="false" data-id="'+data.data[i].id+'" title="'+title+'"  data-name="'+data.data[i].name+'" id="manage_content_'+data.data[i].id+'" data-target="#news_view" class="btn publish '+status+'"><span>Content</span><span class="news_update_no">3</span></a></li>';
+                if(data.data[i].fresh_news_count){
+                  html += '<li><a data-toggle="modal"  data-keyboard="false" data-id="'+data.data[i].id+'" title="'+title+'"  data-name="'+data.data[i].name+'" id="manage_content_'+data.data[i].id+'" data-target="#news_view" class="btn publish '+status+'"><span>Content</span><span class="news_update_no">'+data.data[i].fresh_news_count+'</span></a></li>';
                 }else{
-                  html += '<li><a data-toggle="modal"  data-keyboard="false" data-id="'+data.data[i].id+'" title="'+title+'"  data-name="'+data.data[i].name+'" id="manage_content_'+data.data[i].id+'" data-target="#news_view" class="btn publish '+status+'"><span>Content</span></a></li>';
+                  html += '<li><a data-toggle="modal"  data-keyboard="false" data-id="'+data.data[i].id+'" title="'+title+'"  data-name="'+data.data[i].name+'" id="manage_content_'+data.data[i].id+'" data-target="#news_view" class="btn publish '+status+'"><span>Content</span><span class="news_update_no" style="display:none"></span></a></li>';
                 }
                 
-
                 html += '</ul></td>';
             html += '</tr>';
             sr_no = sr_no +1;
@@ -1405,7 +1622,7 @@ $('ul.newsList').html('');
     function createNewsList(data){
       var html = "";
       if (checkObject(data)) {
-        // console.log(",,,,,,,,,,,,,,,",typeof data.count);
+         //console.log(",,,,,,,,,,,,,,,",typeof data);
         // hide loader
         manageLoader("news_view", "hide");
         news_prev_offset = news_offset;
@@ -1466,13 +1683,24 @@ $('ul.newsList').html('');
     }
 
     function createCategoryList(data){
-      // console.log('++++++++');
       var html = "";
       if (checkObject(data)) {
         // console.log("============", data);
         html += '<ul class="list-group">';
         var class_name = "";
-        for (var i = 0; i < data.length; i++) {
+        //for (var i = 0; i < data.length; i++) {
+        //    if (i==0) {
+        //        class_name = "selected";
+        //    } else {
+        //        class_name = "";
+        //    }
+        //    html += '<li class="list-group-item"><a class="'+class_name+' category_btn" data-name="'+data[i].comp_name+'" ><span class="category_name">'+data[i].comp_name+'</span><span class="category_no" style="float:right;">('+data[i].comp_news_count+')</span></a></li>';
+        //    //html += '<li class="list-group-item"><a class="'+class_name+' category_btn" data-name="'+data[i]+'" ><span class="category_name">'+data[i]+'</span><span class="category_no" style="float:right;">(3)</span></a></li>';
+        //}
+        
+        var i = 0;
+        for (var row in data) {
+          class_name = "";
             if (i==0) {
                 class_name = "selected";
             } else {
@@ -1483,6 +1711,7 @@ $('ul.newsList').html('');
         }        
         html += '</ul>';       
         $(".category_container").html(html);
+
       }
     }
 
@@ -1507,6 +1736,7 @@ $('ul.newsList').html('');
                 class_name = "";
             }
             html += '<li class=""><a class="'+class_name+' moveToCategory" data-name="'+data[i]+'" href="javascript:void(0)">'+data[i]+'</a></li>';
+
         }        
         html += '</ul>';       
         $(".category_dropdown_move").html(html);

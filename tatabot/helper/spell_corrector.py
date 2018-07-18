@@ -65,15 +65,15 @@ class SpellCorrector():
             if bing_request.state == "COMPLETE" : bing_query = bing_request.result
             if not bing_query:
                 word_list = query.split()
-                word_list = map(lambda word: self.normalizer_keys[word.lower()] if word.lower() in self.normalizer_keys and self.normalizer_keys[word.lower()] else word, word_list)
+                word_list = map(lambda word: self.normalizer_keys[word.lower()] if not re.search(r'\b'+word+r'\b',company_name,re.I) and self.normalizer_keys.get(word.lower(),"") else word, word_list)
                 query = " ".join(word_list)
                 self.identifier.set_text(query)
                 misspelled = map(lambda x : x.word, self.identifier)
                 misspelled = self.swapper(misspelled,company_name,person_name)
                 print misspelled
                 suggested_list = map(lambda word: self.map_keyword(word),misspelled) if misspelled else []
-                if suggested_list :
-                    corct_query = map(lambda word: filter(lambda words_tuple: word == words_tuple[0],suggested_list)[0][-1] if word in misspelled else word , word_list)
+                if suggested_list:
+                    corct_query = map(lambda word: filter(lambda words_tuple: word == words_tuple[0],suggested_list)[0][-1] if word in misspelled else word, word_list)
                     query = " ".join(corct_query)
             else:
                 print "------corrected by bing------"

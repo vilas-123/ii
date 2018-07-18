@@ -146,6 +146,17 @@ $(document).ready(function() {
       }
   });
 
+    $(document).on("click", ".profile", function(){
+      $('.profileInfo_container').show();
+    });
+
+    $(document).on("mouseup", function(e){
+      var container = $('.profile');
+      if(!container.is(e.target) && container.has(e.target).length === 0){
+        $('.profileInfo_container').hide();
+      }
+    });    
+
 
       $(".chat-window").height(Height - 30);
       $(".right_sec").height(WindowHeight - 60);
@@ -370,7 +381,7 @@ $(document).ready(function() {
         readMore = 1;
       }else if(readMore == 1){
         $(this).text('Read more..');
-        $(this).parents('.bot-chat').find('.well').css({'height':'200px'});
+        $(this).parents('.bot-chat').find('.well').css({'height':'320px'});
         readMore = 0;
       }
 

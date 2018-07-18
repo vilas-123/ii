@@ -172,7 +172,8 @@ function scrollToDiv(){
 function getCurrentTime(){
   var date = new Date();
    var timestamp = date.toLocaleString('en-US', { hour: 'numeric',minute:'numeric', hour12: true });
-   return timestamp;
+   console.log('timestamp+++++++++++', timestamp);
+   return timestamp;   
 }
 
 function buildAppend(message, type, flag) {

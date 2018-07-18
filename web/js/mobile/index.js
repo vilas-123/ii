@@ -374,6 +374,46 @@ function checkObject(object){
   }
 
 
+socket.on('profile_status',function(data){
+  // console.log('asdfasdfasdfa', data);
+if(data.removed_company_id){
+  $('.subscribed_comp').find('[com-id="'+data.removed_company_id+'"]').remove();
+}else{
+  if($('.subscribed_comp table tbody').children('tr').length == 1){
+    // console.log('++++++++++++');
+    $('.subscribed_comp table').remove();
+  }
+  
+}
+
+});
+
+function setProfile (data){
+  console.log('data',data);
+  var html = '';
+  if(checkObject(data)){
+
+  html = '<div class="profileInfo_container">';
+
+  html += '<div class="clear"></div>';
+
+  if(checkObject(data.subs_comp)){
+    html+= '<h5>Newsletter Subscriptions</h5><div class="subscribed_comp scrollbox3"><table class="table"><tbody>';
+
+
+    for(var row in data.subs_comp){
+      html += '<tr com-id="'+row+'"><td>'+data.subs_comp[row]+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:12px;"><a href="javascript:void(0)" com-id="'+row+'" user-id ="'+data.userId+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';
+    }
+
+    html+= '</tbody></table></div>';
+  }
+
+  html += '</div>';
+}
+  $('#profile').html(html);
+}  
+
+
 
     function converPercentageFormat(data_to_convert) {
         if (data_to_convert instanceof Array){
@@ -877,8 +917,6 @@ function create_PDF_cart(data){
    var html = '';
    // data = JSON.parse(data);
   if(checkObject(data)) {
-    console.log("PPTdata exist..............");
-
     html += '<div class="pdfContaier">';
     var key;
     for(var row in data){
@@ -886,7 +924,7 @@ function create_PDF_cart(data){
         key = Object.keys(data[row]);
         //html += '<ul>';
         for(var sub_row in key) {
-          console.log("data[row][key[sub_row]] :", data[row][key[sub_row]]);
+          // console.log("data[row][key[sub_row]] :", data[row][key[sub_row]]);
 
           if(checkObject(data[row][key[sub_row]])){
             $('#pdfIcon').show();
@@ -894,12 +932,12 @@ function create_PDF_cart(data){
             html +=  '<ul><li class="pdfName">'+file_name[file_name.length -1].split("#")[0]+'</li>';
             html +=  '<li class="selectedPageNo">'+data[row][key[sub_row]].join(', ')+'</li><li class="pdfPagesActions" data-path="'+key[sub_row]+'"><a href="javascript:void(0)" class="clearPages">Clear</a></li></ul>';
           }else{
-            console.log("PPTdata key  does notexist..............");
+            // console.log("PPTdata key  does notexist..............");
             $('#pdfIcon').hide();
           }
         }
       }else{
-        console.log("PPTdata ROW does notexist..............");
+        // console.log("PPTdata ROW does notexist..............");
         $('#pdfIcon').hide();
         $('.pdfCartContainer').hide();
       }
@@ -909,7 +947,7 @@ function create_PDF_cart(data){
     html +=  '</div><div class="trngle_01"></div><div class="trngle_02"></div>';
 
   }else{
-    console.log("PPTdata does notexist..............");
+    // console.log("PPTdata does notexist..............");
     $('#pdfIcon').hide();
     $('.pdfCartContainer').hide();
   }
@@ -1017,7 +1055,7 @@ function selectDeselectPage(dataPath, pageNumber){
             }
 
     } else {
-      console.log("Out");
+      // console.log("Out");
         $('.sel-ppt-btn').html('Select');
     }
 
@@ -1042,8 +1080,8 @@ function getCurrentTimeInMilliseconds(){
 var items = Array("<h1>Did you know</h1><p>You can select different pages across PowerPoint presentations and download them as one file.</p>", "<h1>Did you know</h1><p>You can use @sharepoint followed by your query to view the knowledge base of insights. Eg. @sharepoint Oracle.</p>", "<h1>Did you know</h1><p>You can use @product followed by the product name to get information regarding that product. Eg. @product Cisco Spark</p>");
 
 function showingFlashMsgs(){
-
-  setInterval(function(){
+  
+  // setInterval(function(){
     // console.log("timeCounter: ", timeCounter , "flashMsgDisplayed: ", flashMsgDisplayed, "________________________");
     var html = '';
     var currentTime = getCurrentTimeInMilliseconds();
@@ -1064,7 +1102,7 @@ function showingFlashMsgs(){
 
     }
 
-  }, 1);
+  // }, 1);
 
 }
 
@@ -1090,11 +1128,18 @@ $(document).ready(function () {
       $(this).remove();
     });
 
-  timeCounter = getCurrentTimeInMilliseconds();
+
+// showingFlashMsgs();
+var FlashMsgCalling = setInterval(showingFlashMsgs, 1);
+
+timeCounter = getCurrentTimeInMilliseconds();
   $(document).on('click', '.close_flashMsg',function(){
     $('.flashMsges').hide();
     flashMsgDisplayed = false;
     timeCounter = getCurrentTimeInMilliseconds();
+    if($('#doNotShowFlashMsg').prop('checked') == true){
+      clearInterval(FlashMsgCalling);
+    }
   });
 
 $(document).on('change', '.doNotShowFlashMsg',function(){
@@ -1105,6 +1150,7 @@ $(document).on('change', '.doNotShowFlashMsg',function(){
 
 
 showingFlashMsgs();
+
 
 $(document).on('click','.remove_subscribed_comp', function(e){
   e.preventDefault();
@@ -1155,7 +1201,6 @@ $(window).on('click', function(){
 
       if (checkObject(ppt)) {
           socket.emit("download_selected_ppt",ppt);
-          console.log("downloaded PPT: ", ppt)
           localStorage.removeItem("ppt_data");
       }
 
@@ -1203,18 +1248,17 @@ $(window).on('click', function(){
     var ppt_data = localStorage.getItem("ppt_data");
     // $(this).parent('li').siblings('li.selectedPageNo').html('-');
     // $(this).parents('ul').remove();
-    console.log("selected_file: ", selected_file);
+    // console.log("selected_file: ", selected_file);
     try {
     if (ppt_data) {
 
             ppt_data = JSON.parse(ppt_data);
             if (checkObject(ppt_data)) {
-              console.log('pptData Exist: ', ppt_data);
+              // console.log('pptData Exist: ', ppt_data);
                 for (var i = 0; i < ppt_data.length; i++) {
-                  console.log('For loop', ppt_data[i][selected_file]);
-
-                  if (checkObject(ppt_data[i][selected_file])) {
-                    console.log('__________', ppt_data[i][selected_file]);
+                  // console.log('For loop', ppt_data[i][selected_file]);
+                  if (checkObject(ppt_data[i][selected_file])) {                      
+                    // console.log('__________', ppt_data[i][selected_file]);
                     // ppt_data[i][selected_file] = [];
                     // console.log("cleared: ", ppt_data[i][selected_file]);
                     delete ppt_data[i][selected_file];
@@ -1407,9 +1451,9 @@ $(window).on('click', function(){
     // console.log('hiddenHeight' , HiddenDivHeight);
 
     var msgHtml = ''
-    if(HiddenDivHeight > 200) {
+    if(HiddenDivHeight > 320) {
         if (message.text.trim()) {
-            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';
+            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 320px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';
             // if(owner === 'Bot'){
             // msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
@@ -1770,7 +1814,7 @@ $(window).on('click', function(){
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
           load_btn_number = 0;
-          console.log('$$$$$$$$$$$$$$$', load_btn_number);
+          // console.log('$$$$$$$$$$$$$$$', load_btn_number);
           $(".loade_more_btns").attr('disabled', true).addClass('disabled');
         }
     }

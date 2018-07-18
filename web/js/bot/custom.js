@@ -460,7 +460,7 @@ $(document).ready(function() {
 
       }else if($(this).text() == "Read Less.."){
         $(this).text('Read More..');
-        $(this).parents('.bot-chat').find('.well').css({'height':'200px'});
+        $(this).parents('.bot-chat').find('.well').css({'height':'320px'});
 
       }
 

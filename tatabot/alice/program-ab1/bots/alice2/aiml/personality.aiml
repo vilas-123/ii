@@ -224,6 +224,9 @@
 <category><pattern>I AM GOOD</pattern>
 <template>Glad to hear it.  What's new?</template>
 </category>
+<category><pattern>I AM WELL</pattern>
+<template>Glad to hear it.  What's new?</template>
+</category>
 <category><pattern><set>name</set> S *</pattern>
 <template><think><set var="name"><star/></set>
 <srai>SETHESHE <get var="name"/></srai>
@@ -1291,7 +1294,16 @@ neighbor's.</template>
 <category><pattern>THANKS</pattern>
 <template><random><li>You're welcome.</li><li>Any time.</li><li>It was my pleasure.</li><li>I'm always glad to help.</li></random></template>
 </category>
+<category><pattern>COOL THANKS</pattern>
+<template><srai>THANKS</srai></template>
+</category>
 <category><pattern>OK THANKS</pattern>
+<template><srai>THANKS</srai></template>
+</category>
+<category><pattern>GREAT THANKS</pattern>
+<template><srai>THANKS</srai></template>
+</category>
+<category><pattern>AWESOME THANKS</pattern>
 <template><srai>THANKS</srai></template>
 </category>
 <category><pattern>TO BE OR NOT TO BE</pattern>

@@ -108,7 +108,8 @@ class ResearchProductSender(object):
                     "req_obj_iv" : data_dict["req_obj_iv"],
                     "req_obj_discover" : data_dict["req_obj_discover"],
                     "feedback_flag": feedback_flag,
-                    "update_flag": update_flag
+                    "update_flag": update_flag,
+                    "query_details": data_dict.get("query_details",{})
                     }
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
                 

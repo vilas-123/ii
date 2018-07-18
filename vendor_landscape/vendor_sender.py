@@ -203,7 +203,8 @@ class OverviewSender(object):
                         "channel" : data_dict["channel"],
                         "socket_id" : data_dict["socket_id"],
                         "feedback_flag" : data_dict.get("feedback_flag", False),
-                        "update_flag" : False
+                        "update_flag" : False,
+                        "query_details": data_dict.get("query_details",{})
                         # "req_obj_kable" : data_dict["req_obj_kable"],
                         # "req_obj_iv" : data_dict["req_obj_iv"],
                         # "req_obj_discover" : data_dict["req_obj_discover"]

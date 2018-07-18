@@ -145,6 +145,8 @@ class ProfileFinder(object):
                         data_dict["bypass_crawler"] = False
                         data_dict['update_profile'] = True
                     if not data_dict['bypass_crawler']:
+                        #temp fix
+                        if not isinstance(data_to_send["info"]["contact"]["twitter_id"],list): data_to_send["info"]["contact"]["twitter_id"] = [str(data_to_send["info"]["contact"]["twitter_id"])]
                         data_dict.update({"old_data":deepcopy(data_to_send)})
                         # if call_from_tatabot: data_dict["update_profile"] = True
                     else:

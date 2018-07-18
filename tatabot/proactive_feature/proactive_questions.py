@@ -79,10 +79,10 @@ class SuggestQuest(object):
                             variation = variation.lower().strip()
                             if domain_name in ["person_profile"] and person_name:
                                 answer_text, catched_keywords2, attributes, _ = self.domain_mapper[domain_name](variation, redis_data_bot, domain_data[domain_name]["json_data"], proactive_flag=True)
-                            elif domain_name in ["people"]:
+                            elif domain_name in ["people", "recent_development"]:
                                 answer_text, _, catched_keywords2, domain_data[domain_name]["json_data"], attributes = self.domain_mapper[domain_name](domain_json_data, redis_data_bot, variation, session_id,addition_needs,proactive_flag=True)
 
-                            elif domain_name in ["geographic","recent_development","heatmap"]:
+                            elif domain_name in ["geographic","heatmap"]:
                                 answer_text, attributes, catched_keywords2, domain_data[domain_name]["json_data"] = self.domain_mapper[domain_name](domain_json_data, variation, comp_data,addition_needs, proactive_flag=True)
 
                             else:

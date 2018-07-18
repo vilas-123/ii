@@ -146,7 +146,6 @@ class TataChatClass(object):
             # if json_data["selection_type"] == "product_question":
             #     redis_data["product_proactive_questions"].append(user_query.strip().lower())
             #     user_query = "@product " + user_query.strip()
-
             if json_data["selection_type"] == "proactive_question":
                 redis_data["show_not_this_company"] = False
                 user_query = user_query.strip()
@@ -158,7 +157,6 @@ class TataChatClass(object):
                         redis_data["proactive_selected_person"].append(user_query)
                     elif user_query not in redis_data["proactive_selected"]:
                         redis_data["proactive_selected"].append(user_query)
-
                     response["response_text"] = redis_data["proactive_questions"][user_query]["answer_text"]
                     response["selection_type"] = "proactive_question"
                     redis_data["query_details"]["attributes"] = redis_data["proactive_questions"][user_query]["attributes"]
@@ -167,6 +165,8 @@ class TataChatClass(object):
                     if redis_data["company_dict"]:
                         catched_keywords = redis_data["proactive_questions"][user_query].get("catched_keywords",[])
                         addition_needs = {"channel":channel,"sfdc_authentication":sfdc_authentication}
+                        if "recent_development" in redis_data["proactive_questions"][user_query].get('attributes',{}).get('attributes_data',{}).get("inner_keys",[]):
+                            redis_data, response["response_text"] = newsletter_store.askNewsletterSub(redis_data, response["response_text"])
                         redis_data = self.proactive_obj.proactiveFeatures("", redis_data["company_dict"][0].get("id",""), redis_data["company_dict"], catched_keywords, "", redis_data, addition_needs)
                     redis_data["classifier_label"] = redis_data["query_details"]["attributes"].get("json_type","")
                 else:
@@ -255,7 +255,7 @@ class TataChatClass(object):
                 if label in self.common_scripts.callFeatureFunc:
                     redis_data["classifier_label"] = label
                 else:
-                    user_query = label
+                    user_query = json_data["query"]
                     redis_data["classifier_user_query"] = user_query
                     redis_data["classifier_label"] = ""
                     call_crore_extraction = True

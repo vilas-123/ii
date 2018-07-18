@@ -316,27 +316,18 @@ function checkObject(object){
 
 
   function callYearly(data, tab_data) {
-        if(data.quarterly && !$.isEmptyObject(data.quarterly)){
-            var div_class = "col-xs-12";
-        } else {
-            var div_class = "col-xs-12";
-        }
-        createHtmlForFinancial('Annual Reports', tab_data.yearly, 'anual_financial', 'annual', div_class);
-        createFinancialData(tab_data.yearly, "annual", tab_data.currency,  tab_data.format);
+        var div_class = "col-xs-12";
+        if(tab_data.yearly && !$.isEmptyObject(tab_data.yearly)){
+            createHtmlForFinancial('Annual Reports', tab_data.yearly, 'anual_financial', 'annual', div_class);
+            createFinancialData(tab_data.yearly, "annual", tab_data.currency,  tab_data.format);
   }
 
   function callQuarterly(data, tab_data) {
-        if(data.yearly && !$.isEmptyObject(data.yearly)){
-            var div_class = "col-xs-12";
-        } else {
-            var div_class = "col-xs-12";
-        }
-        createHtmlForFinancial('Quarterly Reports', tab_data.yearly, 'quarterly', 'quarterly', div_class);
-        createFinancialData(tab_data.quarterly, "quarterly", tab_data.currency, tab_data.format);
+        var div_class = "col-xs-12";
+        if(tab_data.quarterly && !$.isEmptyObject(tab_data.quarterly)){
+            createHtmlForFinancial('Quarterly Reports', tab_data.quarterly, 'quarterly', 'quarterly', div_class);
+            createFinancialData(tab_data.quarterly, "quarterly", tab_data.currency, tab_data.format);
   }
-
-
-
 
     function converPercentageFormat(data_to_convert) {
         if (data_to_convert instanceof Array){

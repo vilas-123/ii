@@ -85,7 +85,8 @@ class TaskForce():
                     "channel" : channel,
                     "socket_id" : socket_id,
                     "feedback_flag" : data_dict.get("feedback_flag", False),
-                    "update_flag" : False
+                    "update_flag" : False,
+                    "query_details": data_dict.get("query_details",{})
                     }
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
                 

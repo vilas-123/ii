@@ -73,7 +73,7 @@ class HeatmapSender(object):
             company_id = company_data[0]["id"]
 
             if not data_dict.get("sfdc_flag", False):
-                company_name = ""
+                #company_name = ""
                 data_changed = []
                 channel = data_dict["channel"]
 
@@ -240,7 +240,8 @@ class HeatmapSender(object):
                     "req_obj_iv" : data_dict.get("req_obj_iv", ''),
                     "req_obj_discover" : data_dict.get("req_obj_discover", ''),
                     "feedback_flag" :  data_dict.get("feedback_flag", False),
-                    "update_flag": update_flag
+                    "update_flag": update_flag,
+                    "query_details": data_dict.get("query_details",{})
                 }                              
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
                 print ("++++++++++++++++++++++++++++++++++ CALL SENT TO PPT ++++++++++++++++++++++++++++++++++ ")

@@ -304,7 +304,8 @@ class Helper(object):
                     "req_obj_iv" : instant["req_obj_iv"],
                     "req_obj_discover" : instant["req_obj_discover"],
                     "feedback_flag": feedback_flag,
-                    "update_flag": update_flag
+                    "update_flag": update_flag,
+                    "query_details": instant.get("query_details",{})
                     }
 
                 self.intentChart(diary["intent_data"].get("intent_data_graph",{}), diary["company_id"], diary["company_name"])

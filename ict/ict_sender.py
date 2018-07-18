@@ -279,7 +279,8 @@ class IctSender(object):
                             "req_obj_iv" : json_data["req_obj_iv"],
                             "req_obj_discover" : json_data["req_obj_discover"],
                             "feedback_flag": feedback_flag,
-                            "update_flag": update_flag
+                            "update_flag": update_flag,
+                            "query_details": json_data.get("query_details",{})
                             }
                 self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
 

@@ -622,7 +622,9 @@ class TataChatProcessor(object):
                             "req_obj_discover" : pickle.dumps(self.req_obj_discover),
                             "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
                             "socket_id" : json_data["uId"],
-                            "channel": channel, "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
+                            "channel": channel, "classifier": "", "timestamp" : json_data["timestamp"],
+			    "query": query,
+                            "query_details": redis_data["query_details"]
             }
             # if flag:
             #     mod_company_id = company_id.replace("/","@FORWARD@")

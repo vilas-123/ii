@@ -526,7 +526,8 @@ class PeopleSender(object):
 								"channel" : channel,
 								"socket_id" : socket_id,
 								"ppt_found" : ppt_flag,
-								"ppt_flag": ppt_flag_bot
+								"ppt_flag": ppt_flag_bot,
+                                                                "query_details": data_dict.get("query_details",{})
 							}
 
 

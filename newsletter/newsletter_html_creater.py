@@ -12,6 +12,8 @@ from email.MIMEText import MIMEText
 from socketIO_client import SocketIO
 from email.MIMEImage import MIMEImage
 from email.MIMEMultipart import MIMEMultipart
+from email.header import Header
+from email.utils import formataddr
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 
@@ -28,7 +30,10 @@ class HtmlCreater(object):
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("newsletter_html_worker", self.nlInterface)
         self.gm_worker.register_task("tata_analyst_newsletter_html", self.analystInterface)
+        # Switch fromaddr on Tata Server
         self.fromaddr = "asmi.marketing.insights@gmail.com"
+        # self.fromaddr = "no-reply@tatacommunications.com"
+        
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
         print "Waiting For Requests............"
 
@@ -42,6 +47,8 @@ class HtmlCreater(object):
 
     def login(self):
         try:
+            # Switch SMTP relay on Tata Server
+            # self.server = smtplib.SMTP('p44relay.vsnl.co.in', 25)
             self.server = smtplib.SMTP_SSL('smtp.googlemail.com', 465)
             self.server.login(self.fromaddr, "TAta12#$")
             print "LOGGED IN"
@@ -697,6 +704,7 @@ class HtmlCreater(object):
         if newsletter:
             try:
                 msg = MIMEMultipart()
+                msg["From"] = formataddr((str(Header('ASMI', 'utf-8')), self.fromaddr))
                 msg['To'] = email_id
                 msg['Subject'] = "Asmi Accounts Newsletter Mail for " +(", ".join(company_names[:-1]) + " and " if ", ".join(company_names[:-1]) else "") + str(company_names[-1]) if company_names else "NEWSLETTER MAIL"
                 msg.attach(MIMEText(newsletter, 'html'))

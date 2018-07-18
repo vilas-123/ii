@@ -23,6 +23,9 @@ var timestamp = 0;
 var scroll_flag = false;
 var productionServer = 1;
 var filterYearChange = false;
+var timeCounter;
+var currentTime;
+var flashMsgDisplayed = false;
 $.ajax({
     type: 'GET',
     url: '../../ui_config_bot.json',
@@ -256,48 +259,45 @@ function changeStats(stats) {
 
 
 socket.on('profile_status',function(data){
-  console.log('asdfasdfasdfa', data);
+  // console.log('asdfasdfasdfa', data);
 if(data.removed_company_id){
   $('.subscribed_comp').find('[com-id="'+data.removed_company_id+'"]').remove();
+  if($('.subscribed_comp table tbody').children('tr').length == 0){
+    html += '<div class="profileInfo_container"><div class="clear"></div><p>No company subscribed for newsletter</p></div>';
+  }
+
 }else{
   if($('.subscribed_comp table tbody').children('tr').length == 1){
     console.log('++++++++++++');
     $('.subscribed_comp table').remove();
-  }
-  
+  }  
 }
 
 });
 
 function setProfile (data){
+  console.log('data',data);
   var html = '';
   if(checkObject(data)){
 
-  html = '<div class="profileInfo_container"><div class="prfl_triangle"><img src="images/bot/triangle.png"></div>';
-
-  if(data.name && data.userId){
-    html += '<div class="profilename" user-id ="'+data.userId+'">'+data.name+'</div>';
-  }else{
-    html += '<div class="profilename">-</div>';
-  }
+  html = '<div class="profileInfo_container">';
 
   html += '<div class="clear"></div>';
 
   if(checkObject(data.subs_comp)){
     html+= '<h5>Newsletter Subscriptions</h5><div class="subscribed_comp scrollbox3"><table class="table"><tbody>';
-
-
     for(var row in data.subs_comp){
-      html += '<tr com-id="'+row+'"><td>'+data.subs_comp[row]+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:30px"><a href="javascript:void(0)" com-id="'+row+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';
+      html += '<tr com-id="'+row+'"><td>'+data.subs_comp[row]+'<div class="profile_loader"><img src="images/bot/heatLoader.gif"></div></td><td style="width:12px;"><a href="javascript:void(0)" com-id="'+row+'" user-id ="'+data.userId+'" class="remove_subscribed_comp"><i class="fa fa-times"></i></a></td></tr>';
     }
-
     html+= '</tbody></table></div>';
-  }
-
+  }else{
+     html += '<p>No company subscribed for newsletter</p>';
+   }
   html += '</div>';
 }
   $('#profile').html(html);
-}
+} 
+
 
 function checkObject(object){
       if(object){
@@ -980,6 +980,46 @@ function selectDeselectPage(dataPath, pageNumber){
 }
 
 
+/*
+ * get current time for
+ * flash message
+ * display
+ */
+function getCurrentTimeInMilliseconds(){
+  var date = new Date();
+   var timestamp = date.getTime();
+   return timestamp;
+}
+
+var items = Array("<h1>Did you know</h1><p>You can select different pages across PowerPoint presentations and download them as one file.</p>", "<h1>Did you know</h1><p>You can use @sharepoint followed by your query to view the knowledge base of insights. Eg. @sharepoint Oracle.</p>", "<h1>Did you know</h1><p>You can use @product followed by the product name to get information regarding that product. Eg. @product Cisco Spark</p>");
+
+function showingFlashMsgs(){
+  
+  // setInterval(function(){
+    // console.log("timeCounter: ", timeCounter , "flashMsgDisplayed: ", flashMsgDisplayed, "________________________");
+    var html = '';
+    var currentTime = getCurrentTimeInMilliseconds();
+    if(currentTime - timeCounter > 60000 && flashMsgDisplayed == false){
+      $('.flashMsges').show();
+      flashMsgDisplayed = true;
+      var item = items[Math.floor(Math.random()*items.length)];
+      html += item;
+      html += '<div class="checkbox"><label style="color:#8c8c8c;"><input type="checkbox" value="" id="doNotShowFlashMsg">Do not show me again</label></div>';
+      $('.flash_content').html(html);
+
+      setTimeout(function(){
+        // console.log("setTimeOut called..............................");
+        $('.flashMsges').hide();
+        flashMsgDisplayed = false;
+        timeCounter = getCurrentTimeInMilliseconds();
+      }, 30000);
+
+    }
+
+  // }, 1);
+
+}
+
 
 
 var count_f = 0;
@@ -992,6 +1032,26 @@ $(document).ready(function () {
       }
       $(this).remove();
     });
+
+// showingFlashMsgs();
+var FlashMsgCalling = setInterval(showingFlashMsgs, 1);
+
+timeCounter = getCurrentTimeInMilliseconds();
+$(document).on('click', '.close_flashMsg',function(){
+    $('.flashMsges').hide();
+    flashMsgDisplayed = false;
+    timeCounter = getCurrentTimeInMilliseconds();
+    if($('#doNotShowFlashMsg').prop('checked') == true){
+      clearInterval(FlashMsgCalling);
+    }
+});
+
+// $(document).on('change', '#doNotShowFlashMsg',function(){
+//   if($('#doNotShowFlashMsg').prop('checked') == true){
+//     clearInterval(FlashMsgCalling);
+//     $('.flashMsges').hide();
+//   }
+// });     
 
 // var profileData = {
 //   'name': 'Sanjeev Nair2',
@@ -1017,11 +1077,13 @@ $(document).on('click','.remove_subscribed_comp', function(e){
   });
 
   var data_to_Send = {};
-  data_to_Send['user_id'] = $('.profilename').attr('user-id');
+  data_to_Send['user_id'] = $(this).attr('user-id');
   data_to_Send['subscribed_company_ids'] = subscirbed_comps;
   console.log('removedArray', data_to_Send);
   socket.emit('updated_subscribed_companies', data_to_Send);
 });
+
+
 
 
 
@@ -1126,18 +1188,18 @@ $(document).on('click','.remove_subscribed_comp', function(e){
     var ppt_data = localStorage.getItem("ppt_data");
     // $(this).parent('li').siblings('li.selectedPageNo').html('-');
     // $(this).parents('ul').remove();
-    console.log("selected_file: ", selected_file);
+    // console.log("selected_file: ", selected_file);
     try {
     if (ppt_data) {
 
             ppt_data = JSON.parse(ppt_data);
             if (checkObject(ppt_data)) {
-              console.log('pptData Exist: ', ppt_data);
+              // console.log('pptData Exist: ', ppt_data);
                 for (var i = 0; i < ppt_data.length; i++) {
-                  console.log('For loop', ppt_data[i][selected_file]);
+                  // console.log('For loop', ppt_data[i][selected_file]);
 
                   if (checkObject(ppt_data[i][selected_file])) {
-                    console.log('__________', ppt_data[i][selected_file]);
+                    // console.log('__________', ppt_data[i][selected_file]);
                     // ppt_data[i][selected_file] = [];
                     // console.log("cleared: ", ppt_data[i][selected_file]);
                     delete ppt_data[i][selected_file];
@@ -1167,7 +1229,7 @@ $(document).on('click','.remove_subscribed_comp', function(e){
     var selected_file = $(this).attr("data-path");
     var selected_page = parseInt($(this).attr("data-page-no"));
     var ppt_data = localStorage.getItem("ppt_data");
-    console.log('ppt_data+++++++', ppt_data);
+    // console.log('ppt_data+++++++', ppt_data);
     try {
     if (ppt_data) {
 
@@ -1276,7 +1338,7 @@ $(document).on('click','.remove_subscribed_comp', function(e){
 
       }
   socket.on('initial_msg', function(initial_msg){
-      console.log("\n initial_msg = ", initial_msg);
+      // console.log("\n initial_msg = ", initial_msg);
 
       messenger.recieve(initial_msg.response_text);
 
@@ -1330,9 +1392,9 @@ $(document).on('click','.remove_subscribed_comp', function(e){
     // console.log('hiddenHeight' , HiddenDivHeight);
 
     var msgHtml = ''
-    if(HiddenDivHeight > 200) {
+    if(HiddenDivHeight > 320) {
         if (message.text.trim()) {
-            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 200px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';
+            msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat" style="height: 320px; overflow:hidden">' + message.text + '</div><a href="" class="readMoreBtn">Read More..</a></div>';
             // if(owner === 'Bot'){
             // msgHtml = '<div class="bot-chat"><div class="well inner-bot-chat">' + msgText + '<span class="time-stamp">' + time_stamp + '</span></div></div>';
             // }
@@ -1441,7 +1503,7 @@ $(document).on('click','.remove_subscribed_comp', function(e){
 
 
   // console.log('splitArray', html);
-  console.log("loadbtn_number", load_btn_number);
+  // console.log("loadbtn_number", load_btn_number);
   return btn_html;
 }
 
@@ -1789,7 +1851,7 @@ $(document).on('click','.remove_subscribed_comp', function(e){
 
           $(".filter-wrap").append('<div class="btn-flat2" id="comp_btn_out" ><span>'+company_name+'</span><span  id="comp_btn_inner" data-value="'+sid+'" class="close"><a href="javascript:void(0);">&#215;</a></span></div>');
           load_btn_number = 0;
-          console.log('$$$$$$$$$$$$$$$', load_btn_number);
+          // console.log('$$$$$$$$$$$$$$$', load_btn_number);
           $(".loade_more_btns").attr('disabled', true).addClass('disabled');
         }
     }

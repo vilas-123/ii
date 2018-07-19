@@ -92,6 +92,7 @@ class GetFeature(object):
         try:
             catched_keywords.append("geographic_all_locations")
             country_list = filter(None,sum(map(lambda (continent,countries): map(lambda cnt: cnt["actual_name"] if "actual_name" in cnt else cnt["name"],countries) if continent not in ["source_link"] else [],geography_json.items()),[]))
+            if not country_list: geography_json = {}
             country_names.extend(country_list)
             country_names = list(set(map(lambda x:x.strip().lower(),country_names)))
 
@@ -275,8 +276,12 @@ class GetFeature(object):
         # query = "show me information of third quarter  and second quarter of 2016"
         # r"\b((one\s+?fourth)|(\s(of a year|quarter|qtr|qrtr|of year)))\b" , r"(1/4 *(?:th)\s(?:of a year|of year|qtr|qrtr|quarter))"
         match = re.search('\d{4}', query)
+        partial_match = re.search(r'\bfy\s*?(\d{2})',query)
         if match:
             year = match.group(0)
+        elif partial_match and partial_match.groups():
+            yr = partial_match.groups()[0]
+            year = '19' + yr if int('20' + yr) > now.year else '20' + yr
         else:
             if re.findall(r"((this)|(current))\s+(year)" , query):
                 year = str(now.year)
@@ -367,6 +372,8 @@ class GetFeature(object):
                 patterns,response_text = [],""
                 quarter_list, year = self.quarterYearExtractor(user_query)
                 all_keys.extend(list(set(sum(map(lambda x : finance_json[x].keys(),list(set(outer_keys).intersection(finance_json.keys()))),[]))))
+                all_keys.extend(all_finance_keys)
+                all_keys = list(set(all_keys))
                 for keyword in all_keys:
                     if bool(re.search(r'\b' + str(keyword.lower()) + r'\b', user_query.lower())):
                         found_keys.append(keyword)
@@ -454,6 +461,7 @@ class GetFeature(object):
         response_text = re.sub(r'^(?:\<br\/?\>){1,}|(?:\<br\/?\>){1,}$','',response_text.strip())
         catched_keywords.extend(list(set(found_outer_keys)) + list(set(found_inner_keys)))
         no_data_keys = list(set(catched_keywords) - set(sum(map(lambda x:x.split("_"),(ptrn_dct.keys())),[])))
+        if set(all_finance_keys) <= set(no_data_keys): no_data_keys = ["finance"]
         if no_data_keys and not response_text and not proactive_flag and self.testing_no_data_flag:
             response_text = response_text + self.response_obj.financeNoDataResp(company_name, no_data_keys)
         return response_text, attributes, catched_keywords
@@ -702,13 +710,16 @@ class GetFeature(object):
         try:
             link_text = link_text.strip().lower()
             website = ("https://" if self.config["production_server"] else "http://") + link_text if not link_text.startswith("http") and link_text else link_text
-            if website and requests.get(website,timeout=5).status_code == 200:
-                link_text = website
+            if website:
+                resp = requests.get(website,timeout=5)
+                if resp.status_code == 200:
+                    link_text = str(resp.url).strip("/") if "url" in dir(resp) else website
         except Exception as e:
-            print "Handled Error in create_link:\n" , e
+            print "Handled Error in create_link:\n", e
         return link_text
 
     def overviewFeature(self, overview_json, user_query, comp_data,addition_needs,proactive_flag= False):
+
         inner_key = []
         channel = addition_needs["channel"]
         response_text = ""
@@ -736,6 +747,7 @@ class GetFeature(object):
                                 if isinstance(data_string, int): data_string = str(data_string)
                                 ptrn_dct[word] = self.response_obj.overviewResp(company_name, word, data_string)
                                 break
+            if not catched_keys: catched_keys.append("description")
         except Exception as e:
             print "Error in overviewFeature:\n", traceback.format_exc(),e
 
@@ -1027,11 +1039,11 @@ class GetFeature(object):
                     response_text = resp
                     result_json["key_people_html_response"] = html_resp_right
 
-
             if not response_text and not proactive_flag and self.testing_no_data_flag:
                 if "key executive" in checked_keywords:
                     response_text = random.choice(self.response_obj.no_data_prefix).format(("region wise " if region_wise_flag else "")+ "key people" + random.choice([""," of this company"," of " + company_name]))
                 elif "who_type_query" in checked_keywords and query_designation and not profile_finder_call:
+                    query_designation = map(lambda x:self.desg_syn[x][0] if self.desg_syn.get(x,[]) else x,query_designation)
                     response_text = random.choice(self.response_obj.no_data_prefix).format(self.joinStrList(query_designation) + random.choice([""," of this company"," of " + company_name]))
         except Exception as e:
             print "Error in personQueries: \n", traceback.format_exc(),e
@@ -1349,9 +1361,13 @@ class GetFeature(object):
                 data["key_people"] = deepcopy(data["sfdc_key_people"])
             else:
                 data["key_people"] = deepcopy(data["tab_key_people"])
-            excel_suffix = "_" + ("key_people_sfdc" if authorized_user else "key_people")
-            data["key_people"]["excel_path"] = self.heatmap_obj.generateExcel(data["key_people"]["key_records"],comp_data[0]["id"],excel_suffix) if data["key_people"]["key_records"] else ""
-            print "excel generated.."
+
+            if data["key_people"].get("key_records",[]):
+                excel_suffix = "_" + ("key_people_sfdc" if authorized_user else "key_people")
+                data["key_people"]["excel_path"] = self.heatmap_obj.generateExcel(data["key_people"]["key_records"],comp_data[0]["id"],excel_suffix) if data["key_people"]["key_records"] else ""
+                print "excel generated.."
+            else:
+                data["key_people"] = {}
             del data["sfdc_key_people"]
             del data["tab_key_people"]
 

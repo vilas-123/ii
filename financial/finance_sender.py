@@ -179,7 +179,8 @@ class FinanceSender(object):
                     "channel" : instant["channel"],
                     "socket_id" : instant["socket_id"],
                     "feedback_flag":diary["feedback"],
-                    "update_flag": diary["data_changed"]
+                    "update_flag": diary["data_changed"],
+                    "query_details": diary.get("query_details",{})
                     }
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
                 print "Called PPT Worker ......"

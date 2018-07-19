@@ -506,7 +506,8 @@ class LsiWmd(Helper, Model):
                         "req_obj_iv" : data.get("req_obj_iv", ''),
                         "req_obj_discover" : data.get("req_obj_discover", ''),
                         "feedback_flag" :  data.get("feedback_flag", False),
-                        "update_flag": update_flag
+                        "update_flag": update_flag,
+                        "query_details": data.get("query_details",{})
             }
             # with open('/home/nisha/Desktop/sharepoint_ppt_json/'+str(data['company_data'][0]['company_name']).replace(' ','_')+'.json', 'w') as fp:
             #     json.dump(data_for_ppt, fp)

@@ -29,7 +29,8 @@ class FeatureResponse():
                 "Income Before Tax": ["Income (Before tax)"],
                 "Operating Income": ["operating income"],
                 "Net Income": ["Net Income"],
-                "Total Revenue": ["total revenue"]
+                "Total Revenue": ["total revenue"],
+                "finance": ["Finance details"]
                 },
             "swot": {
                 "strengths": ["strengths"],

@@ -1,29 +1,36 @@
 from bs4 import BeautifulSoup
-from common.get_proxy import GetProxyClass
+
 from fuzzywuzzy import fuzz
 import traceback
-import requests
 import json
 import re
 from helper.cleaner import Cleaner
 from common.shortform_url import ShortFormChecker
+from common.network_IO_requests import Helper
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import itertools
 
-class AskReport(object):
+
+class AskReport(Helper):
     def __init__(self):
+        super(AskReport, self).__init__()
         self.short_form_obj = ShortFormChecker()
         self.clean_obj = Cleaner()
         with open("extract_company_name/tata_n_abbr_comp.json", "r") as comp_file:
             self.dict_comp = json.load(comp_file)
         self.key_list_all_check = ["services","service", "about", "companyinformation", "profileinside","information", "about us", "corporate", "profile", "overview", "corporate profile",  "aboutus" , "companyprofile"]
         self.key_list_all_check.extend(["info" , "who we are"])
-        self.proxy_dict = GetProxyClass().getProxy()
-        self.remove_words = ["topics", "pdf", "files", "directors", "members", "reports", "policy", "careers", "article", "faq", "business", "phonenumbers", "feedback", "support", "online",       "contact", "locations","facts", "offices", "location","legal", "stock information"]
+        self.remove_words = ["topics", "pdf", "files", "directors", "members",\
+        "reports", "policy", "careers", "article", "faq", "business", "phonenumbers", \
+        "feedback", "support", "online", "contact", "locations","facts", "offices", \
+        "location","legal", "stock information", "investor" , "research" , \
+        "shareholders" , "principle" ,  "facilities","docx" ,"downloads", \
+        "download" , "security", "privacy" , "page", "contactus", "conditions",\
+        "customercare" , "java", "citizenship", "management", "tools", "storage",\
+        "products overview"]
 
-        self.remove_words.extend(["investor" , "research" , "shareholders" , "principle" ,  "facilities","docx" ,"downloads", "download" ,"security", "privacy" ,"page","contactus", "conditions",  "customercare" , "java", "citizenship", "management","tools", "storage", "products overview"])
-
-        self.key_title_words = ["story", "about", "company information", "our story", "home", "profile",
-                    "overview", "information"]
-        self.key_title_words.extend([])
+        self.key_title_words = ["story", "about", "company information", \
+        "our story", "home", "profile", "overview", "information"]
 
     def getFullName(self ,company):
         try:
@@ -38,31 +45,47 @@ class AskReport(object):
             print "Error: ", e, traceback.format_exc()
         return abbr_name
 
+    def scrapeData(self, company_url, company, word, tmp_company_dict):
+        try:
+
+            if company_url:
+                url = "http://www.ask.com/web?q=" + company_url +" "+ word
+            else:
+                url = "http://www.ask.com/web?q=" + company +" "+ word
+
+            _, status_code, response_from_ask = self.requestHandler("ask", url)
+
+            soup = BeautifulSoup(response_from_ask, 'lxml')
+            main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
+            req_div = main_div.find_all('div', {'class' : 'PartialSearchResults-item'})
+            for each in req_div:
+                key =  each.find('p', {'class' : 'PartialSearchResults-item-url'})
+                val = each.find('p', {'class' : 'PartialSearchResults-item-abstract'})
+                title_link = each.find('a', {'class' : 'PartialSearchResults-item-title-link result-link'})
+                if key and val and title_link:
+                    key_text = key.text.lower()
+                    title_text= title_link.text
+                    val_text=  val.text.strip().lower()
+                    tmp_company_dict[key_text] = {}
+                    tmp_company_dict[key_text]["summary"] = val_text.lower().encode('ascii','ignore')
+                    tmp_company_dict[key_text]["snip"] = title_text.lower().encode('ascii','ignore')
+        except Exception:
+            print "error in scrapeData"
+        return tmp_company_dict
+
     def getData(self, company ,company_url ,company_stripped_url):
         # key_word_to_hit = ["About Us","company information" , "company overview" , "Information" , "overview" , "Company profile"]
         tmp_company_dict={}
         key_word_to_hit  = ["details", "company details", "company information"]
         try:
-            for word in key_word_to_hit:
-                if company_url:
-                    url = "http://www.ask.com/web?q=" + company_url +" "+ word
-                else:
-                    url = "http://www.ask.com/web?q=" + company +" "+ word
-                response_from_ask = requests.get(url, proxies = self.proxy_dict, timeout = 20)
-                soup = BeautifulSoup(response_from_ask.content, 'lxml')
-                main_div = soup.find('div', {'class' : 'PartialSearchResults-body'})
-                req_div = main_div.find_all('div', {'class' : 'PartialSearchResults-item'})
-                for each in req_div:
-                    key =  each.find('p', {'class' : 'PartialSearchResults-item-url'})
-                    val = each.find('p', {'class' : 'PartialSearchResults-item-abstract'})
-                    title_link = each.find('a', {'class' : 'PartialSearchResults-item-title-link result-link'})
-                    if key and val and title_link:
-                        key_text = key.text.lower()
-                        title_text= title_link.text
-                        val_text=  val.text.strip().lower()
-                        tmp_company_dict[key_text] = {}
-                        tmp_company_dict[key_text]["summary"] = val_text.lower().encode('ascii','ignore')
-                        tmp_company_dict[key_text]["snip"] = title_text.lower().encode('ascii','ignore')
+            with ThreadPoolExecutor(20) as pool:
+                futures = [pool.submit(self.scrapeData, company_url, company, word, tmp_company_dict) for word in key_word_to_hit]
+                tmp_company_dict = [r.result() for r in as_completed(futures)]
+                tmp_company_dict = tmp_company_dict[0]
+            # for word in key_word_to_hit:
+            #     self.scrapeData(company_url, company, word, tmp_company_dict)
+            # tmp_company_dict = list(itertools.chain.from_iterable(tmp_company_dict))
+
         except Exception as e:
                 print "Error: ", e, traceback.format_exc()
         return tmp_company_dict

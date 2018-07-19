@@ -295,6 +295,8 @@ class TataChatProcessor(object):
                         response["response_text"] = random_comp_resp + " to give you report."
                 elif self.common_scripts.checkNewsletter(user_query):
                     response["response_text"] = random.choice(["Please help me with a company name","Please provide a company name"]) + " to receive newsletter in your inbox."
+                # elif person_name:
+                #     response["response_text"] = random_comp_resp + " to give you details of {}.".format(person_name)
                 else:
                     classifier_label,_ = self.common_scripts.preClassification(user_query)
                     if not classifier_label: classifier_label = self.classifier_obj.test(user_query)[0]
@@ -622,7 +624,9 @@ class TataChatProcessor(object):
                             "req_obj_discover" : pickle.dumps(self.req_obj_discover),
                             "req_obj_agent3" : pickle.dumps(self.req_obj_agent3),
                             "socket_id" : json_data["uId"],
-                            "channel": channel, "classifier": "", "timestamp" : json_data["timestamp"], "query" : ""
+                            "channel": channel, "classifier": "", "timestamp" : json_data["timestamp"],
+			    "query": query,
+                            "query_details": redis_data["query_details"]
             }
             # if flag:
             #     mod_company_id = company_id.replace("/","@FORWARD@")
@@ -714,12 +718,16 @@ class TataChatProcessor(object):
         if not redis_data["company_suggestion_asked"]:
             company_name_list = []
             query = self.cleaner_obj.synonymsMatch(query)
+            cleaned_query = self.cleaner_obj.synonymsMatch(query,True)
             person = str(redis_data["person_name"]).strip().lower()
             company_name_list.append(str(redis_data["company_name"]))
             company_name_list.extend(resolved_comp_dict.keys())
+            company_name_list.extend(sum(resolved_comp_dict.values(),[]))
             company_name_list = filter(None,list(set(map(lambda x: self.cleaner_obj.synonymsMatch(x), company_name_list))))
             if query in self.company_abbreviations:
                 query = "company"
+            if company_name_list and query != "company":
+                query = re.sub(r'\b(' + '|'.join(company_name_list) + r')\b', "company", cleaned_query)
             if company_name_list and query != "company":
                 query = re.sub(r'\b(' + '|'.join(company_name_list) + r')\b', "company", query)
             if person:
@@ -732,8 +740,11 @@ class TataChatProcessor(object):
 
     def callAlice(self, query, topic = "unknown"):
         result = "0"
+        hi_words = ["hi","hii","hiii","hai","hey","hello","hay","heyy","hellllo","helllloo","helooo"]
         query = re.sub("\!", "", query)
         query = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]',' ',query.strip().lower()))
+        if re.search(r'^('+r'|'.join(hi_words)+r')\b',query) and len(query.split())<=3:
+            query = "hi"
         user_data = {'query':query, 'topic':topic}
         job_request = self.gm_client.submit_job(str(self.config["alice"]), json.dumps(user_data))
         if job_request and job_request.complete:

@@ -1,129 +1,127 @@
 import json
-import pdb
-import sys
-import pickle
-import re
+import time
 import gearman
-from copy import deepcopy
-from bs4 import BeautifulSoup as bs
-from common.get_proxy import GetProxyClass
-from common.mongo_get_store import MongoGetStore
 import traceback
 from preprocess.summarization_gensim import Summarize
+from common.mongo_get_store import MongoGetStore
+from common.network_IO_requests import Helper
 
-
-class OverviewKableCrawler(object):
+class OverviewKableCrawler(Helper):
 
     def __init__(self ):
-        self.proxy_dict = GetProxyClass().getProxy()
+        super(OverviewKableCrawler, self).__init__()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
-        self.mongo_obj = MongoGetStore()
         self.summarize_obj = Summarize()
+        self.mongo_obj = MongoGetStore()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["overview_kable"]), self.overviewKableCrawler )
+        self.gm_worker.register_task("tata_overview_kable", self.overviewKableCrawler )
 
+    def summarize(self, description):
+        try:
+            ratio = 0.5
+            if len(description.split(".")) > 2:
+                ratio = 0.2
+            description = self.summarize_obj.run(description, ratio)
+        except Exception:
+            print traceback.format_exc()
+        return description
+
+    def dumpJson(self,diary, response_json):
+        try:
+            response_json["company_name"] = diary["company_name"]
+            response_json["company_id"] = diary["company_id"]
+            response_json["source_name"] = "kable"
+            response_json["crawled_timestamp"] = self.current_milli_time()
+            self.mongo_obj.storeFinanceData(response_json, "kable_crawl_data")
+        except Exception:
+            print traceback.format_exc()
+
+    def receptionist(self, instant, diary):
+        instant["module_name"] = "overview"
+        instant["crawler_name"] = "kable"
+        diary.update({
+            "data" : {
+                "overview" : {},
+                "source_link" : []
+            },
+            "company_name" : instant["company_data"][0]["company_name"],
+            "company_id" : instant["company_data"][0]["id"],
+            "source_link" :  ("","https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(instant["company_data"][0]["company_name"])+"&n="+str(instant["company_data"][0]["pid"]))[bool(instant["company_data"][0]["site_link"].get("kable", ""))],
+            "url" : ("","https://technology.globaldata.com/ict-client-prospector/Summary?Id="+str(instant["company_data"][0]["site_link"].get("kable", "")))[bool(instant["company_data"][0]["site_link"].get("kable", ""))]
+        })
+
+    def overviewScrap(self, instant, diary, response_json):
+        try:
+            overview_mapper = { "CompanyWebsiteUrl": ["overview", "website"],
+                                "Overview": ["overview", "description"],
+                                "Revenue": ["key_financials", "revenue"],
+                                "FiscalYearEnd": ["key_financials", "fiscal_year_end"],
+                                "TotalEmployees": ["overview", "employees"],
+                                "BusinessSegment": ["segments"],
+                                "Locations": ["overview", "geographic_presence"]}
+
+            with open("./overview/overview.json", "r") as overview_file:
+                    diary["data"] = json.load(overview_file)
+
+            for k, v in overview_mapper.items():
+                if k in response_json:
+                    self.nestedSet(diary["data"], v, response_json[k])
+
+            address_keys = ["AddressLine1", "AddressLine2", "AddressLine3", "City", "Country", "ZipCode"]
+            address_list = []
+
+            for a_key in address_keys:
+                if a_key in response_json and response_json[a_key]:
+                    address_list.append(response_json[a_key])
+
+            diary["data"]["overview"]["address"] = ", ".join(address_list)
+            if isinstance(diary["data"]["overview"]["founder"], list):
+                diary["data"]["overview"]["founder"] = ", ".join(diary["data"]["overview"]["founder"])
+
+            country_list = sorted(list(set([location["Country"] for location in diary["data"]["overview"]["geographic_presence"]])))
+
+            address_keys = ["City", "Country"]
+            address_list = []
+            string = ""
+
+            for loc in diary["data"]["overview"]["geographic_presence"]:
+                if "IsHeadOffice" in loc and loc["IsHeadOffice"]:
+                    for a_key in address_keys:
+                        if a_key in loc and loc[a_key]: address_list.append(loc[a_key])
+                    break
+
+            if address_list: diary["data"]["overview"]["headquarter"] = ", ".join(address_list)
+            if country_list : string = "Located in " + ", ".join(country_list)
+            diary["data"]["overview"]["geographic_presence"] = string
+
+            for overview_k, overview_val in diary["data"]["overview"].iteritems():
+                if isinstance(overview_val, unicode):
+                     overview_val = overview_val.encode('ascii', 'ignore')
+                if isinstance(overview_val, str) or isinstance(overview_val, unicode) and overview_k in ["headquarter", "address"]:
+                    diary["data"]["overview"][overview_k] = str(overview_val).strip().title()
+            if "description" in diary["data"]["overview"] and diary["data"]["overview"]["description"]:
+                diary["data"]["overview"]["description"] = diary["data"]["overview"]["description"].replace('"', '&quot;')
+                diary["data"]["overview"]["summarized_description"] = self.summarize_obj.run(diary["data"]["overview"]["description"])
+
+        except Exception:
+            print traceback.format_exc()
 
     def overviewKableCrawler(self, gjob, gdata):
         print "call received"
-        data_dict = json.loads(gdata.data)
-        data_dict["data"] = {}
-        data_dict["crawler_type"] = "overview"
-        data_dict["crawler_name"] = "kable"
-        data_dict["fresh_data"] = False
-        company_name = ""
-        company_id = ""
-        unique_id = data_dict["unique_id"]
-        data_from_mongo = data_dict[unique_id].get("kable", {})
-        crawl_status = data_dict[unique_id].get("kable_crawl_status", True)
-        # kable_source = data_dict["kable_source"]
-        # summary_response = data_dict["kable_json"]
-        # summary_link = data_dict["summary_link"]
-        summary_link, kable_source, summary_response = "", "", {}
-        try:
-            job_request = self.gm_client.submit_job(str(self.worker_names["kable_source_caller"]), json.dumps(data_dict),poll_timeout=30)
-            if job_request.complete and job_request.result:
-                sc_resp = json.loads(job_request.result)
-                kable_source = sc_resp["kable_source"]
-                summary_response = sc_resp["kable_json"]
-                summary_link = sc_resp["summary_link"]
-        except Exception:
-            print "EXCEPTION DURING VARIABLE INITIALISATION : ",traceback.format_exc()
+        instant = json.loads(gdata.data)
+        diary = {}
+        self.receptionist(instant, diary)
+        hostname, response_status, response_json = self.requestHandler("kable",diary["url"],15,{},True,True) if  diary["url"] else ("",500,{})
+        self.overviewScrap(instant,diary,response_json)
 
-        company_dict = data_dict["company_data"]
-
-        if company_dict:
-            company_name = company_dict[0]["company_name"]
-            company_id = company_dict[0]["id"]
-
-        if crawl_status:
-            data_dict["fresh_data"] = True
-            overview_json = json.load(open("./overview/overview.json", "r"))
-            try:
-                overview_mapper = {   "CompanyWebsiteUrl" : [ "overview", "website" ],
-                                        # "KeyEmployees" : ["key_people"], "Products" : ["products"],
-                                        "Overview" : ["overview", "description"],
-                                        "Revenue" : ["key_financials", "revenue"],
-                                        "FiscalYearEnd" : ["key_financials", "fiscal_year_end"],
-                                        "TotalEmployees" : ["overview", "employees"],
-                                        "BusinessSegment" : ["segments"],
-                                        "Locations" : ["overview", "geographic_presence"]
-                                    }
-                for k, v in overview_mapper.items():
-                    if k in summary_response:
-                        self.nestedSet(overview_json, v, summary_response[k])
-
-                address_keys = ["AddressLine1", "AddressLine2", "AddressLine3", "City", "Country", "ZipCode"]
-                address_list = []
-                for a_key in address_keys:
-                    if a_key in summary_response and summary_response[a_key]:
-                        address_list.append(summary_response[a_key])
-
-                overview_json["overview"]["address"] = ", ".join(address_list)
-                if isinstance(overview_json["overview"]["founder"], list):
-                    overview_json["overview"]["founder"] = ", ".join(overview_json["overview"]["founder"])
-                overview_json["source_link"].append(kable_source)
-            except:
-                print traceback.format_exc()
-
-            try:
-                country_list = sorted(list(set([location["Country"] for location in overview_json["overview"]["geographic_presence"]])))
-
-                address_keys = ["City", "Country"]
-                address_list = []
-                string = ""
-
-                for loc in overview_json["overview"]["geographic_presence"]:
-                    if "IsHeadOffice" in loc and loc["IsHeadOffice"]:
-                        for a_key in address_keys:
-                            if a_key in loc and loc[a_key]: address_list.append(loc[a_key])
-                        break
-
-                if address_list: overview_json["overview"]["headquarter"] = ", ".join(address_list)
-                if country_list : string = "Located in " + ", ".join(country_list)
-                overview_json["overview"]["geographic_presence"] = string
-
-                for overview_k, overview_val in overview_json["overview"].iteritems():
-                    if isinstance(overview_val, str) or isinstance(overview_val, unicode) and overview_k in ["headquarter", "address"]:
-                        if isinstance(overview_val, unicode):
-                             overview_val = overview_val.encode('ascii', 'ignore')
-                        overview_json["overview"][overview_k] = str(overview_val).strip().title()
-                if "description" in overview_json["overview"] and overview_json["overview"]["description"]:
-                    overview_json["overview"]["description"] = overview_json["overview"]["description"].replace('"', '&quot;')
-                    overview_json["overview"]["summarized_description"] = self.summarize_obj.run(overview_json["overview"]["description"])
-            except:
-                print traceback.format_exc()
-            data_dict["data"] = overview_json
-            #print json.dumps(data_dict["data"], indent = 3)
-        else:
-            data_dict["data"] = data_from_mongo
-        print "call to accumulator"
-        self.gm_client.submit_job(str(self.worker_names["overview_accumulator"]), json.dumps(data_dict), background= True)
-
-        return json.dumps({})
+        if diary["data"]["overview"]:
+            self.dumpJson(diary, response_json)
+            diary["data"]["source_link"] = [diary["source_link"]]
+        instant["data"] = diary["data"]
+        self.gm_client.submit_job("tata_overview_accumulator", json.dumps(instant), background= True)
+        return ""
 
     def nestedSet(self, dic, keys, value):
         try:
@@ -138,18 +136,6 @@ class OverviewKableCrawler(object):
         except:
             print traceback.format_exc()
 
-    def addData(self, kable_json, iv_json):
-        for iv_key, iv_val in iv_json.iteritems():
-            if isinstance(iv_val, dict):
-                for iv_inner_key , iv_inner_val in iv_val.iteritems():
-                     if iv_inner_val and not kable_json[iv_key][iv_inner_key]:
-                            kable_json[iv_key][iv_inner_key] = iv_inner_val
-            else:
-                if iv_val and not kable_json[iv_key]:
-                    kable_json[iv_key] = iv_val
-                elif iv_key == 'sources':
-                    kable_json[iv_key].extend(iv_val)
-        return kable_json
 
 if __name__ == '__main__':
     OverviewKableCrawler().gm_worker.work()

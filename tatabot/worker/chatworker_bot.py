@@ -255,7 +255,7 @@ class TataChatClass(object):
                 if label in self.common_scripts.callFeatureFunc:
                     redis_data["classifier_label"] = label
                 else:
-                    user_query = label
+                    user_query = json_data["query"]
                     redis_data["classifier_user_query"] = user_query
                     redis_data["classifier_label"] = ""
                     call_crore_extraction = True

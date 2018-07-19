@@ -15,17 +15,8 @@
         "duns" : "",
         "cuid" : ""
     },
-   
-    "segments" : [ ],
-    "key_financials" : {
-        "revenue" : "",
-        "gross_profit" : "",
-        "net_income" : "",
-        "fiscal_year_end" : "",
-        "operating_income" : "",
-        "total_assets" : ""
-    },
     "clients" : [ ],
+    "key_financials":{},
     "partners" : [ ],
     "key_insights" : "",
     "products" : [ ],

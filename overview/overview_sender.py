@@ -1,15 +1,8 @@
 import json
-import pdb
-import sys
-import pickle
 import re
-import  gearman
-import redis
+import gearman
 from copy import deepcopy
-from bs4 import BeautifulSoup as bs
 from common.mongo_get_store import MongoGetStore
-from common.get_proxy import GetProxyClass
-from common.crawl_status_provider import cleanData
 import traceback
 from socketIO_client import SocketIO
 from common.data_analyzer import DataAnalyzer
@@ -18,360 +11,287 @@ from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
-
 class OverviewSender(object):
 
-    def __init__(self ):
-        self.proxy_dict = GetProxyClass().getProxy()
+    def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
-
         self.threshold = -5
         self.cache_obj = PlatfromCacheDb()
-        self.data_analyzer_obj = DataAnalyzer()
         self.mongo_obj = MongoGetStore()
-        self.proxy_dict = GetProxyClass().getProxy()
-        self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
-        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["overview_sender"]), self.overviewSender )
+        self.data_analyzer_obj = DataAnalyzer()
+        self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"])+":"+str(self.config["gearmanport"])])
+        self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"])+":" + str(self.config["gearmanport"])])
+        self.gm_worker.register_task("tata_overview_sender", self.overviewSender)
         self.telegram_alarm = TelegramAlarm()
+        self.overview_json_format = json.load(open("./overview/overview.json", "r"))
 
-    def telegramAlert(self,error):
-        error_dict = {"worker_name" : str(self.worker_names["overview_sender"]), "error_desc" : str(error)}
-        if self.config["production_server"] :  self.telegram_alarm.telegramAlert(error_dict)
+    def telegramAlert(self, error):
+        error_dict = {"worker_name": "tata_overview_sender", "error_desc": str(error)}
+        if self.config["production_server"]:
+            self.telegram_alarm.telegramAlert(error_dict)
 
     def overviewSender(self, gjob, gdata):
         print "call received ..."
-        data_dict = json.loads(gdata.data)
-        unique_id = data_dict["unique_id"]
-        timestamp = data_dict["timestamp"]
-        skip_call = data_dict.get("skip_call", False)
-        overview_dict = deepcopy(data_dict[unique_id])
-        print "SOURCES : ",filter(lambda source : source in self.config["overview_sources"] ,overview_dict.keys())
-        fresh_data_keys = deepcopy(data_dict[unique_id]["fresh_data_keys"])
-        print "FRESH KEYS : ",fresh_data_keys
-        data_dict = cleanData(data_dict, unique_id)
-        ppt_found_flag = data_dict.get("ppt_found", False)
-        acmlr_endmost_call = data_dict.get("endmost", True)
-        company_dict = data_dict["company_data"]
-        socket_id = data_dict["socket_id"]
-        company_name , company_id = "" , ""
-        feedback_flag = data_dict.get("feedback_flag", False)
+        instant = json.loads(gdata.data)
+        timestamp = instant["timestamp"]
+        skip_receiver_to_sender = instant.get("skip_receiver_to_sender", False)
+        overview_dict = deepcopy(instant["overview"]["data"])
+        bypass_crawler = instant.get("receiver_to_sender", False)
+        data_status = False
+        ppt_found_flag = instant.get("ppt_found", False)
+        acmlr_endmost_call = instant.get("endmost", False)
+        company_data = instant["company_data"]
+        socket_id = instant["socket_id"]
+        company_name, company_id = "", ""
+        crawled_timestamp_dict, source_crawled_status = {}, {}
+        feedback_flag = instant.get("feedback_flag", False)
         update_flag = False
-        data_changed = []
-        if feedback_flag: ppt_found_flag = False
-        crawled_timestamp_dict = {}
-        if company_dict:
-            company_name = company_dict[0]["company_name"]
-            company_id = company_dict[0]["id"]
+        overview_json = {}
+        if feedback_flag:
+            ppt_found_flag = False
+        if company_data:
+            company_name = company_data[0]["company_name"]
+            company_id = company_data[0]["id"]
 
         try:
-            if not data_dict["platform_redis_data"]:
+            if not instant["overview"]["redis_data"]:
                 try:
+                    #need change for timestamp
                     crawled_timestamp_dict, overview_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
+                    # add condition for mongo data
+                    if not skip_receiver_to_sender:
+                        overview_dict = self.data_conversion_overview(overview_dict, company_name, timestamp)
+                        overview_dict, source_crawled_status = self.data_analyzer_obj.overviewAnalyzer(instant["overview"]["stored_data"], overview_dict)
+                    overview_json, replica_json, mongo_json = self.merge_overview(overview_dict)
+                    if acmlr_endmost_call:
+                        for data_key, data_val in mongo_json.items():
+                            crawled_timestamp_dict[data_key] = timestamp
+                            self.mongo_obj.storeCompanyData({"crawled_timestamp": timestamp, "collection_name": self.config["overview_collection"],
+                                                             "company_name": company_name, "company_id": company_id,
+                                                             "company_data": data_val, "source_name": data_key})
 
-                    if fresh_data_keys:
-                        overview_dict = self.dataConversionOverview(overview_dict, company_name, timestamp, fresh_data_keys)
-
-                    overview_dict, data_changed = self.data_analyzer_obj.overviewAnalyzer(data_dict["stored_data"], overview_dict)
-                    old_overview_json, final_merged, total_data, replica_json = self.mergeOverview(overview_dict)
-
-                    if fresh_data_keys:
-                        for data_key, data_val in overview_dict.items():
-                            if data_key in fresh_data_keys:
-                                crawled_timestamp_dict[data_key] = timestamp
-                            # if data_key in fresh_data_keys and "overview" in data_val and (data_val["overview"] and any(value for value in data_val["overview"].values())):
-                                self.mongo_obj.storeCompanyData({ "crawled_timestamp": timestamp, "collection_name": self.config["overview_collection"],
-                                                                 "company_name": company_name, "company_id": company_id,
-                                                                 "company_data": data_val, "source_name" : data_key})
-
-                    self.cache_obj.storeTabData("overview", company_id, old_overview_json, replica_json, crawled_timestamp_dict)
+                    self.cache_obj.storeTabData("overview", company_id, overview_json, replica_json, crawled_timestamp_dict)
                 except Exception as er1:
                     print "Exception in overview merging", er1
                     self.telegramAlert(er1)
 
             else:
-                old_overview_json = data_dict["platform_redis_data"]["company_data"]
-                replica_json = data_dict["platform_redis_data"]["replica"]
-                company_id = data_dict["platform_redis_data"]["company_id"]
+                overview_json = instant["overview"]["redis_data"]["company_data"]
+                replica_json = instant["overview"]["redis_data"]["replica"]
+                company_id = instant["overview"]["redis_data"]["company_id"]
 
         except Exception as e:
             print "Exception in overview sender", e
             self.telegramAlert(e)
+        source_link_list = overview_json.get('source_link', [])
+        if source_link_list:
+            overview_json['source_link'] = [SourceLink(link) for link in source_link_list]
 
-        # print json.dumps(old_overview_json)
-        source_link_list = old_overview_json.get('source_link',[])
-        if source_link_list : old_overview_json['source_link'] = [SourceLink(link) for link in source_link_list]
-
-        #print old_overview_json["overview"]["summarized_description"]
-        
-        
-        
         if not self.config["source_link"]:
             print "Removing source link"
-            old_overview_json['source_link'] = []
-        
-        
-
+            overview_json['source_link'] = []
         try:
-            modifing_old_overview_json = old_overview_json
-            if "overview" in modifing_old_overview_json and "description" in modifing_old_overview_json["overview"] and modifing_old_overview_json["overview"]["description"]:
-                tag_overview = modifing_old_overview_json["overview"]["description"]
-                modifing_old_overview_json["overview"]["description"] = re.sub('<br>', '', tag_overview)
-                #print old_overview_json["overview"]["description"]
-                if "summarized_description" in modifing_old_overview_json["overview"]:
-                    tag_description = modifing_old_overview_json["overview"]["summarized_description"]
-                    modifing_old_overview_json["overview"]["summarized_description"] = re.sub('<br>', '', tag_description)
-                old_overview_json = modifing_old_overview_json
-        #print old_overview_json["overview"]["summarized_description"]
+            if "overview" in overview_json and "description" in overview_json["overview"] and overview_json["overview"]["description"]:
+                tag_overview = overview_json["overview"]["description"]
+                overview_json["overview"]["description"] = re.sub('<br>', '', tag_overview)
+
+                if "summarized_description" in overview_json["overview"]:
+                    tag_description = overview_json["overview"]["summarized_description"]
+                    overview_json["overview"]["summarized_description"] = re.sub('<br>', '', tag_description)
+
         except Exception as e:
             print "Exception in overview_tag", e
 
-        if any(data_changed): update_flag = True
+        data_for_ppt = {"company_data": company_data,
+                        "ppt_name": instant["timestamp"],
+                        "tab_label": "overview",
+                        "channel": instant["channel"],
+                        "socket_id": instant["socket_id"],
+                        "feedback_flag": feedback_flag,
+                        "update_flag": update_flag}
 
-        if "bypass_crawler" in data_dict and data_dict["bypass_crawler"]:
-            data_changed = [ True ]
+        if (not ppt_found_flag and "ppt_flag" not in instant) and acmlr_endmost_call:
+            overview_to_ppt = deepcopy(overview_json)
+            if not ("overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values()))):
+                overview_to_ppt = {}
+            data_for_ppt["data"] = overview_to_ppt
+            self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background=True)
 
-        if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call:
+        bot_instant = {"timestamp": instant["timestamp"],
+                       "socket_id": instant["socket_id"],
+                       "query": instant["query"],
+                       "company_name": company_name,
+                       "data": overview_json,
+                       "replica_data": replica_json,
+                       "company_id": company_id,
+                       "tab_name": "overview",
+                       "company_dict": company_data,
+                       "channel": instant["channel"],
+                       "query_details": instant.get("query_details", {})}
 
-            overviewToPpt = deepcopy(old_overview_json)
+        new_instant = {"company_data": overview_json,
+                       "replica": {"company_data": replica_json,
+                                   "company_name": company_name},
+                       "company_name": company_name,
+                       "crawled_timestamp": timestamp,
+                       "source_name": "kable",
+                       "sId": socket_id,
+                       "company_id": company_id}
 
-            if not ("overview" in old_overview_json and (old_overview_json["overview"] and any(value  for value in old_overview_json["overview"].values()))):
-                overviewToPpt = {}
+        instant["company_data"][0]["company_name"] = company_name
 
-            data_for_ppt = {
-                        "data" : overviewToPpt,
-                        "company_data": company_dict,
-                        "ppt_name" : data_dict["timestamp"],
-                        "tab_label" : "overview",
-                        "channel" : data_dict["channel"],
-                        "socket_id" : data_dict["socket_id"],
-                        "req_obj_kable" : data_dict["req_obj_kable"],
-                        "req_obj_iv" : data_dict["req_obj_iv"],
-                        "req_obj_discover" : data_dict["req_obj_discover"],
-                        "feedback_flag" : feedback_flag,
-                        "update_flag": update_flag,
-			"query_details": data_dict.get("query_details",{})
+        heatmap_dict = {"timestamp": instant["timestamp"],
+                        "socket_id": instant["socket_id"],
+                        "query": instant["query"],
+                        "data": overview_json,
+                        "company_id": company_id,
+                        "unique_id": instant["socket_id"]+"_"+str(instant["timestamp"]),
+                        "tab_name": "overview",
+                        "crawler_name": "overview",
+                        "company_data": instant["company_data"],
+                        "channel": instant["channel"],
+                        "query_details": instant.get("query_details", {})
                         }
-            self.gm_client.submit_job(str(self.worker_names["tata_ppt"]), json.dumps(data_for_ppt), background= True)
-
-        bot_data_dict = {"timestamp": data_dict["timestamp"],
-                    "socket_id": data_dict["socket_id"],
-                    "query": data_dict["query"],
-                    "company_name": company_name,
-                    "data": old_overview_json,
-                    "replica_data": replica_json,
-                    "company_id": company_id,
-                    "tab_name": "overview",
-                    "company_dict": company_dict,
-                    "channel" :data_dict["channel"],
-                    "query_details": data_dict.get("query_details",{})}
-        data_dict["company_data"][0]["company_name"] = company_name
-
-        heatmap_dict = {"timestamp": data_dict["timestamp"],
-                    "socket_id": data_dict["socket_id"],
-                    "query": data_dict["query"],
-                    "data": old_overview_json,
-                    "company_id": company_id,
-                    "unique_id":data_dict["socket_id"]+"_"+str(data_dict["timestamp"]),
-                    "tab_name": "overview",
-                    "crawler_name": "overview",
-                    "company_data": data_dict["company_data"],
-                    "channel" :data_dict["channel"],
-                    "query_details": data_dict.get("query_details",{})
-        }
-
-        data_status = False
-        if "overview" in old_overview_json and (old_overview_json["overview"] and any(value for value in old_overview_json["overview"].values())) :
+        if "overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values())):
             data_status = True
-            if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
-                # return json.dumps(old_overview_json)
+        if instant["channel"] in ["SFB", "sfb_online"] and "classifier" in instant and instant["classifier"] in ["overview"]:
+            if "ppt_flag" in instant:
+                if "person_ppt_call" in instant:
+                    bot_instant["person_ppt_call"] = True
+                socketIO.emit('platform_tab_data_bot', bot_instant)
 
-                if "ppt_flag" in data_dict:
-
-                    if "person_ppt_call" in data_dict:
-                        bot_data_dict["person_ppt_call"] = True
-                    socketIO.emit('platform_tab_data_bot', bot_data_dict)
-            elif data_dict["channel"] not in ["SFB","sfb_online"] and any(data_changed):
-                # print "data", json.dumps(old_overview_json, indent=3)
-                socketIO.emit('tata_overview', {"company_data" : old_overview_json,
-                                                "replica" : {"company_data": replica_json, "company_name" : company_name } ,
-                                                "company_name": company_name,
-                                                "crawled_timestamp" : timestamp,
-                                                "source_name" : "kable",
-                                                "sId" : socket_id,
-                                                "company_id" : company_id})
-
-        elif data_dict["channel"] not in ["SFB","sfb_online"]:
-            # if not filter(lambda source : source not in data_dict[unique_id] ,self.config["overview_sources"]):
-            if acmlr_endmost_call and not skip_call:
-                socketIO.emit('tata_overview', {"company_data" : {}, "sId" : socket_id,"company_id" : company_id})
+        elif instant["channel"] not in ["SFB", "sfb_online"]:
+            if (acmlr_endmost_call or bypass_crawler) and not skip_receiver_to_sender:
+                socketIO.emit('tata_overview', new_instant)
             else:
                 print "CALL NOT RECEIVED FROM ALL THE SOURCES"
 
-        if data_dict["channel"] in ["SFB","sfb_online"] and "classifier" in data_dict and data_dict["classifier"] in ["overview"] and any(data_changed):
-            # return json.dumps(old_overview_json)
-            # socketIOBot = SocketIO('localhost', 8054, transports=['websocket'])
-            if "ppt_flag" in data_dict:
-                if "person_ppt_call" in data_dict:
-                    bot_data_dict["person_ppt_call"] = True
-                socketIO.emit('platform_tab_data_bot', bot_data_dict)
-        if acmlr_endmost_call and not skip_call:
-            self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
+        if acmlr_endmost_call and not skip_receiver_to_sender:
+            self.gm_client.submit_job('tata_heatmap_accumulator', json.dumps(heatmap_dict), background=True)
             print 'data sent to heatmap'
-        
-        if acmlr_endmost_call and not skip_call and company_id and data_dict["channel"]=='ui':
-            # coverage_channel = 'ui'
-            # if data_dict.get('company_coverage',False) : coverage_channel='coverage'
-            # if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'overview','data_status': data_status,'channel' : coverage_channel}), background= True)
-            
-            coverage_data= {'query':data_dict.get('query',''),'company_id': company_id,"company_name": company_name,'tab':'overview','data_status': data_status,'channel' : 'ui'}
-            if data_dict.get('company_coverage',False) :
-                coverage_data['channel'] ='coverage'
-                coverage_data['source_file_name'] = data_dict.get("source_file_name","")
-            self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
-            
+            if source_crawled_status:
+                self.storeBlankInMongo(instant, source_crawled_status)
+
+            if company_id and instant["channel"] == 'ui':
+                coverage_data = {'query': instant.get('query', ''), 'company_id': company_id, "company_name": company_name, 'tab': 'overview', 'data_status': data_status, 'channel': 'ui'}
+                if instant.get('company_coverage', False):
+                    coverage_data['channel'] = 'coverage'
+                    coverage_data['source_file_name'] = instant.get("source_file_name", "")
+                self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
+
         return json.dumps({})
 
     def getCrawledTimestamp(self, overview_dict, crawled_timestamp_dict):
+        return_dict = deepcopy(overview_dict)
         for source, source_val in overview_dict.items():
-            if "_crawled_timestamp" in source:
-                temp_source = source.split("_crawled_timestamp")[0]
-                crawled_timestamp_dict[temp_source] = source_val
+            if "crawled_timestamp" in source_val:
+                # temp_source = source.split("_crawled_timestamp")[0]
+                crawled_timestamp_dict[source] = source_val["crawled_timestamp"]
 
-        for k, v in overview_dict.items():
-            if "_crawled_timestamp" in k:
-                del overview_dict[k]
+        for k in overview_dict:
+            if "crawled_timestamp" in overview_dict[k]:
+                del return_dict[k]["crawled_timestamp"]
+        return crawled_timestamp_dict, return_dict
 
-
-        return crawled_timestamp_dict, overview_dict
-
-    def dataConversionOverview(self, total_data, mongo_company_name, timestamp, fresh_data_keys ):
-        # total_data = {}
-        # total_data["kable"] = data["kable"]
-        # total_data["iv"] = data["iv"]
-        # total_data["wikipedia"] = data["wiki"]
-        # total_data["bloomberg"] = data["bloomberg"]
+    def data_conversion_overview(self, total_data, mongo_company_name, timestamp):
         i = 0
         for data_key, old_data in total_data.items():
-            if "overview" in total_data[data_key] and data_key in fresh_data_keys:
-                for k, v in total_data[data_key]["overview"].items():
-                    i+=1
-                    del total_data[data_key]["overview"][k]
+            if old_data and isinstance(old_data, dict):
+                for k, v in old_data['overview'].items():
+                    i += 1
+                    del old_data['overview'][k]
                     k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(data_key)+"_"+str(i)
-                    total_data[data_key]["overview"][k] = v
+                    total_data[data_key]['overview'][k] = v
         return total_data
 
+    def merge_overview(self, total_data):
+        overview_json, replica_json, return_dict = {}, {}, {}
+        mongo_json = {}
+        overview_json = deepcopy(self.overview_json_format)
+        replica_json = deepcopy(self.overview_json_format)
 
-    def mergeOverview(self, total_data):
-        overview_json_format = json.load(open("./overview/overview.json", "r"))
-        overview_json_format["overview"]["founder"] = ""
-        overview_json_format["overview"]["geographic_presence"] = ""
-        overview_json = deepcopy(overview_json_format)
-        old_overview_json = deepcopy(overview_json_format)
-        replica_json = deepcopy(overview_json_format)
+        sort_dict = {}
+        for key, value in total_data.items():
+            mongo_json[key] = deepcopy(self.overview_json_format)
+            found_keys = []
+            sort_dict[key] = {}
+            if value.get('overview', {}):
+                fixed_keys = value['overview'].keys()
+                cleaned_keys = [re.sub(r"@#@upvote.*$", "", each) for each in fixed_keys]
+                if set(cleaned_keys) & set(overview_json["overview"]):
+                    found_keys = list(set(cleaned_keys) & set(overview_json["overview"]))
 
+                for each_key in found_keys:
+                    val_key = fixed_keys[cleaned_keys.index(each_key)]
+                    if value['overview'][val_key]:
+                        sort_dict[key][val_key] = value['overview'][val_key]
+            for each in list(set(mongo_json[key]) & set(value)):
+                mongo_json[key][each] = value[each]
 
-        for k, v in overview_json_format["overview"].items():
+        return_dict = self.sort_overview(sort_dict)
 
-            if k in ["summarized_description"]:
-                continue
+        overview_json["source_link"] = []
+        replica_json["source_link"] = []
+        for info_key, info in return_dict.items():
+            if info:
+                if info["source"] == "ask":
+                    info["source"] = "ask_search"
+                    info["element_dict"]["source_name"] = "ask_search"
+                overview_json["overview"][info_key] = sort_dict[info["source"]][info["key"]]
+                replica_json["overview"][info_key] = info["element_dict"]
+                if not (set(total_data[info["source"]]["source_link"]) & set(overview_json["source_link"])):
+                    overview_json["source_link"].extend(total_data[info["source"]]["source_link"])
+                    replica_json["source_link"].extend(total_data[info["source"]]["source_link"])
 
-            sort_dict = {}
-            for data_key, data in total_data.items():
-                sort_dict[data_key] = {}
-                if data_key in self.config["overview_sources"] and "overview" in data:
-                    for inner_k, inner_v in data["overview"].items():
+        return overview_json, replica_json, mongo_json
 
-                        if k == re.sub(r"@#@upvote.*$", "", inner_k) and inner_v:
-                            sort_dict[data_key][inner_k] = inner_v
-                            break
-
-            # print "before", sort_dict
-
-            best_score_key, source_name, id_val, down_vote, upvote, net_result = self.sortOverview(sort_dict)
-
-
-            source_link = ""
-            # print "\nbest_score_key: ", best_score_key, "source_name", source_name
-            element_dict = {  "id" : id_val,
-                            "downvote": down_vote,
-                            "net_result" : net_result,
-                            "upvote": upvote,
-                            "tab_name": "overview",
-                            "source_name": source_name,
-                            "source_link": source_link
-                        }
-
-            if best_score_key:
-                del overview_json["overview"][k]
-                overview_json["overview"][best_score_key] = sort_dict[source_name][best_score_key]
-                old_overview_json["overview"][k] = sort_dict[source_name][best_score_key]
-                source_link = "".join(total_data[source_name]["source_link"])
-                if source_link: element_dict["source_link"] =  source_link
-                if re.sub(r"@#@upvote.*$", "", best_score_key) == "description":
-                    summ_des_key = "summarized_description"
-                    summ_des_key_list = filter(lambda key : summ_des_key == re.sub(r"@#@upvote.*$", "", key) , total_data[source_name]["overview"].keys())
-                    select_summ_des_key = summ_des_key_list[0] if summ_des_key_list else ""
-                    if select_summ_des_key:
-                        overview_json["overview"][select_summ_des_key] = total_data[source_name]["overview"][select_summ_des_key]
-                        old_overview_json["overview"][summ_des_key] = total_data[source_name]["overview"][select_summ_des_key]
-                        replica_json["overview"][summ_des_key] = element_dict
-
-            replica_json["overview"][k] = element_dict
-
-
-
-        for data_key, data in total_data.items():
-            if data_key in self.config["overview_sources"] and "source_link" in data and data["source_link"]:
-                all_links = filter(None,data["source_link"])
-                overview_json["source_link"].extend(all_links)
-                old_overview_json["source_link"].extend(all_links)
-                replica_json["source_link"].extend(all_links)
-
-        return old_overview_json, overview_json, total_data, replica_json
-
-    def sortOverview(self, sort_dict):
-
-        all_keys = []
-        source_name = ""
-        for key_name in sort_dict :
-            all_keys.extend(sort_dict[key_name].keys())
-
+    def sort_overview(self, sort_dict):
+        source_priority = ['zaubacorp', 'wikipedia', 'ask', 'reuters', 'bloomberg', 'pivotal', 'iv', 'kable']
+        source_dict = {}
         tmp_dct = {}
+        return_dict = {}
         return_key = ""
-
-
-        for k in all_keys:
-            try:
-                net_result = k.split("@#@")[3].split(":")[-1]
-                if net_result not in tmp_dct :
-                    tmp_dct[net_result] = [k]
-                else:
-                    tmp_dct[net_result].append(k)
-            except Exception:
-                continue
-
-        if tmp_dct:
-            highest_score = max(tmp_dct.keys(), key=int)
-            if int(highest_score) > self.threshold:
-                return_key = tmp_dct[highest_score][0]
-                for key_name, key_val in sort_dict.items():
-                    if return_key in key_val:
-                        source_name = key_name
-                        break
+        source_name = ""
         id_val = ""
         down_vote = ""
         net_result = ""
         upvote = ""
 
-        if return_key:
-            id_val, down_vote, net_result, upvote = self.getParameter(return_key)
+        for each_source in sort_dict:
+            source_dict[each_source] = sort_dict[each_source].keys()
 
-        return return_key, source_name, id_val, down_vote, upvote, net_result
+        for each_source in source_dict:
+            for k in source_dict[each_source]:
+                try:
+                    net_result = k.split("@#@")[3].split(":")[-1]
+                    key_feature = k.split("@#@")[0]
+                    if key_feature not in tmp_dct:
+                        tmp_dct[key_feature] = [k]
+                    else:
+                        tmp_dct[key_feature].append(k)
+                except Exception:
+                    print traceback.format_exc()
+
+        if tmp_dct:
+            for each in tmp_dct:
+                return_dict[each] = {}
+                return_key = sorted(tmp_dct[each], key=lambda x:(x.split("@#@")[3].split(":")[-1], source_priority.index(x.split("@#@")[4].split("_")[1])), reverse= True)[0]
+                if return_key:
+                    id_val, down_vote, net_result, upvote, source = self.getParameter(return_key)
+                    if net_result > self.threshold:
+                        element_dict = {  "id" : id_val,
+                                        "downvote": down_vote,
+                                        "net_result" : net_result,
+                                        "upvote": upvote,
+                                        "tab_name": "overview",
+                                        "source_name": source,
+                                        "source_link": ""
+                                    }
+                        return_dict[each]["key"] = return_key
+                        return_dict[each]["element_dict"] = element_dict
+                        return_dict[each]["source"] = source
+        return return_dict
 
     def getParameter(self, return_key):
 
@@ -385,9 +305,22 @@ class OverviewSender(object):
             down_vote = int(splitted_val[2].split(":")[-1])
             net_result = int(splitted_val[3].split(":")[-1])
             upvote = int(splitted_val[1].split(":")[-1])
+            source = id_val.split('_')[1]
         except Exception:
-            print "ERROR in getParameter : ",traceback.format_exc()
-        return id_val, down_vote, net_result, upvote
+            print "ERROR in getParameter : ", traceback.format_exc()
+        return id_val, down_vote, net_result, upvote, source
+
+    def storeBlankInMongo(self, instant, source_crawled_status):
+        for source_name, miss_value in source_crawled_status.items():
+            self.mongo_obj.storeFinanceData({
+                "tab_name": "overview",
+                "company_id": instant["company_data"][0]['id'],
+                "company_name": instant["company_data"][0]['company_name'],
+                "missing_fields": miss_value,
+                "source_name": source_name,
+                "crawled_timestamp": str(instant["timestamp"])},
+                "tata_crawler_failed_status")
+
 
 if __name__ == '__main__':
     OverviewSender().gm_worker.work()

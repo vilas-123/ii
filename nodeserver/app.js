@@ -1858,18 +1858,19 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
           var date = new Date();
           var input_timestamp = date.getTime();
           var is_query = true;
-          if (data.button_click) {
-              if (data.button_click == 'classifier' && data.channel === "sharepointbot") {
-                is_query = true;
-              } else {
-                is_query = false;
-              }
-          }
 
-          //added for radio buttons do not create qid
+        // This commented section is not being used as per the current flow (19 july 2018)
+        //   if (data.button_click) {
+        //       if (data.button_click == 'classifier' && data.channel === "sharepointbot") {
+        //         is_query = true;
+        //       } else {
+        //         is_query = false;
+        //       }
+        //   }
+
           if (data.radio_options) {
-              is_query = false;
-              data['query'] = data.radio_options;
+            //   is_query = false;   // made changes to log every query in mysql db 
+              data['query'] = JSON.stringify(data.radio_options);
               data['flag'] = 'radio';
           }
 
@@ -2919,20 +2920,20 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
         }
     });
  });
- 
- 
+
+
  socket.on('setfreshcount_newsletter', function(data){
     var param = {};
     param['id'] = data.news_id;
     getStore.newsletterDb.updateNewsletterFreshCount(param, function(err, udata){
          if (err) {
             console.log("error in set Fresh Count Newsletter", err);
-        } 
+        }
     });
-  
+
  });
- 
- 
+
+
  socket.on("get_news_by_id",function(data){
    var param = {name:"", id: data.id};
    var final_data = {};
@@ -3106,7 +3107,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
     param['id'] = data.newsletter_id;
     param['status'] = data.status == 'active' ? 'Y' : 'N';
     getStore.newsletterDb.updateNewsletterStatus(param, function(err, udata){
-        
+
          if (err) {
             console.log("error in set Newsletter", err);
             io.to(socket.id).emit("status_msg", {"type": "update", "status": false});
@@ -3115,11 +3116,11 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
             saveNews(data_to_send);
           io.to(socket.id).emit("status_msg", {"type": "update", "status": true});
         }
-        
+
     });
-   
+
  });
- 
+
  socket.on("preview_last_newsletter", function(data){
    var data_to_send = {"operation":"preview_last_newsletter", "newsletter_id":data.newsletter_id, socket_id: socket.id};
    saveNews(data_to_send);
@@ -3129,7 +3130,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
    saveNews(data_to_send);
  });
   socket.on("moveNewsToCategory", function(data){
-    
+
     var data_to_send = {"operation":"move_news", "newsletter_id":data.newsletter_id, "news_id":data.newsId, category : data.categoryName, socket_id: socket.id};
     saveNews(data_to_send);
   });

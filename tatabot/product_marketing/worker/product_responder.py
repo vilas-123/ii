@@ -27,7 +27,7 @@ class Responder(object):
            prefix = "<b> Please select an Industry : </b><br>"
        elif instant["response_text"].startswith("<b>Please select a playbook :</b><br>") and instant["response_text"]:
            prefix = ""
-       elif instant["response_text"]:
+       elif instant["response_text"] and not instant["response_text"].startswith("<b>Look At These"):
            prefix = "<b>Look At These :</b><br>"
        if instant["response_text"] : instant["response_text"] = prefix + instant["response_text"]
 
@@ -48,6 +48,7 @@ class Responder(object):
             attributes["json_type"] = "product"
             instant["attributes"] = attributes
             instant["data_json"] = {"product_html_response": response["panel"]}
+
         instant["response_text"] = response["chat_panel"] if response["chat_panel"] else "<b>Look At These :</b><br>" if response["panel"] else ""
         self.prefix(instant,response)
         if not instant["response_text"]:

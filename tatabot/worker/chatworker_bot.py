@@ -232,9 +232,10 @@ class TataChatClass(object):
                     self.default_company_obj.saveCompanySuggestions(redis_data["resolved_company_names"], redis_data["company_dict"][0], user_id)
             elif redis_data["asked_city_comp_question"]:
                 call_crore_extraction = True
+                redis_data["asked_city_comp_question"] = False
                 if json_data.get("flag","") == "radio":
+                    json_data["query"] = json.loads(json_data["query"])
                     city_comp_resp = json_data["query"]
-                    redis_data["asked_city_comp_question"] = False
                     user_query = redis_data["query_context"]
                     query_id = redis_data["query_context_id"]
                     redis_data["classifier_user_query"] = user_query

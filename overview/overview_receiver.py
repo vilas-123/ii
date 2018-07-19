@@ -55,6 +55,7 @@ class OverviewReceiver():
 
     def mongo_interface(self, instant, diary, module):
         try:
+            instant[module]["data"] = {}
             instant[module]["redis_data"] = {}
             instant[module]["stored_data"] = self.mongo_obj.getCompanyData({"collection_name": self.config[module+"_collection"],  "company_id": diary["company_id"] })
             diary["crawl_sources"].extend(list(set(self.source_names).difference(set(map(lambda d: d["source_name"],instant[module]["stored_data"])))))
@@ -65,7 +66,6 @@ class OverviewReceiver():
 
     def sender_format(self,instant,diary,module,record):
         source = record["source_name"]
-        instant[module]["data"] = {}
         instant[module]["data"][source] = record["company_data"]
         instant[module]["data"][source]["crawled_timestamp"] = record["crawled_timestamp"]
         diary["crawl_status_list"].append(retreiveCrawlStatus(record, source, module))

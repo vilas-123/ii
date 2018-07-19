@@ -243,7 +243,7 @@ class OverviewSender(object):
                 if not (set(total_data[info["source"]]["source_link"]) & set(overview_json["source_link"])):
                     overview_json["source_link"].extend(total_data[info["source"]]["source_link"])
                     replica_json["source_link"].extend(total_data[info["source"]]["source_link"])
-
+        overview_json["overview"] = {k:v for k, v in overview_json["overview"].items() if v}
         return overview_json, replica_json, mongo_json
 
     def sort_overview(self, sort_dict):

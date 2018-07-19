@@ -238,6 +238,10 @@ class OverviewSender(object):
                 if info["source"] == "ask":
                     info["source"] = "ask_search"
                     info["element_dict"]["source_name"] = "ask_search"
+                if info["source"] == "economics":
+                    info["source"] == "economics_times"
+                    info["element_dict"]["source_name"] = "economics_times"
+
                 overview_json["overview"][info_key] = sort_dict[info["source"]][info["key"]]
                 replica_json["overview"][info_key] = info["element_dict"]
                 if not (set(total_data[info["source"]]["source_link"]) & set(overview_json["source_link"])):
@@ -247,7 +251,8 @@ class OverviewSender(object):
         return overview_json, replica_json, mongo_json
 
     def sort_overview(self, sort_dict):
-        source_priority = ['zaubacorp', 'wikipedia', 'ask', 'reuters', 'bloomberg', 'pivotal', 'iv', 'kable']
+        source_priority = ['zaubacorp', 'wikipedia', 'ask', 'reuters',
+        'bloomberg', 'economics', 'pivotal', 'iv', 'kable']
         source_dict = {}
         tmp_dct = {}
         return_dict = {}

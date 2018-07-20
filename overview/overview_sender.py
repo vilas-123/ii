@@ -226,6 +226,7 @@ class OverviewSender(object):
         replica_json = deepcopy(self.overview_json_format)
 
         sort_dict = {}
+
         for key, value in total_data.items():
             mongo_json[key] = deepcopy(self.overview_json_format)
             found_keys = []
@@ -247,14 +248,19 @@ class OverviewSender(object):
 
         overview_json["source_link"] = []
         replica_json["source_link"] = []
+
         for info_key, info in return_dict.items():
-            if info:
+            if info and info_key not in ["summarized_description"]:
                 if info["source"] == "ask":
                     info["source"] = "ask_search"
                     info["element_dict"]["source_name"] = "ask_search"
                 if info["source"] == "economics":
                     info["source"] == "economics_times"
                     info["element_dict"]["source_name"] = "economics_times"
+                if info_key == "description":
+                    for each in sort_dict[info["source"]]:
+                        if "summarized_description" in each:
+                            overview_json["overview"]["summarized_description"] = sort_dict[info["source"]][each]
 
                 overview_json["overview"][info_key] = sort_dict[info["source"]][info["key"]]
                 replica_json["overview"][info_key] = info["element_dict"]

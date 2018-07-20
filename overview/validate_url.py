@@ -203,12 +203,10 @@ class AskReport(Helper):
                     check_url = url.split("/")[0]
                     if company_stripped_url and " " + self.cleaner(stripped_url) + " " in " " + self.cleaner(check_url) + " ":
                         tempr_dict[url] = details
-                print "\n\n\nBefore Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
                 tempr_dict = self.keyWordChecker(tempr_dict)
             elif not company_url:
                 print "inside name checker"
                 tempr_dict = self.intitialFilterLinks(link_data_dict, company)
-            print "\n\n\nAfter Keyword Checker------>>  ", json.dumps(tempr_dict, indent = 4)
         except Exception as e:
             print "Error: ", e, traceback.format_exc()
         # print  "\nlast validated links\n",   json.dumps(tempr_dict, indent = 4)

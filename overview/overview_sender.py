@@ -173,6 +173,7 @@ class OverviewSender(object):
                 # if instant.get("receiver_to_accumulator",False):
                 #     data_for_ppt["update_flag"] = False
                 data_for_ppt["data"] = overview_to_ppt
+                print "call sent on ppt worker ....."
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background=True)
 
             if instant["channel"] in ["SFB", "sfb_online"] and "classifier" in instant and instant["classifier"] in ["overview"] and not instant.get("receiver_to_accumulator",False):
@@ -266,8 +267,7 @@ class OverviewSender(object):
         return overview_json, replica_json, mongo_json
 
     def sort_overview(self, sort_dict):
-        source_priority = ['pivotal', 'zaubacorp', 'wikipedia', 'ask_search', 'reuters',
-        'bloomberg', 'economics_times', 'iv', 'kable']
+        source_priority = ['pivotal', 'economics_times', 'iv', 'ask_search', 'bloomberg', 'reuters', 'zaubacorp', 'wikipedia', 'kable']
         source_dict = {}
         tmp_dct = {}
         return_dict = {}
@@ -296,7 +296,7 @@ class OverviewSender(object):
         if tmp_dct:
             for each in tmp_dct:
                 return_dict[each] = {}
-                return_key = sorted(tmp_dct[each], key=lambda x:(x[0].split("@#@")[3].split(":")[-1], source_priority.index(x[1])), reverse= True)[0][0]
+                return_key = sorted(tmp_dct[each], key=lambda x:(x[0].split("@#@")[3].split(":")[-1], source_priority.index(x[1])), reverse= True)[0]
                 if return_key:
                     id_val, down_vote, net_result, upvote, source = self.getParameter(return_key)
                     if net_result > self.threshold:
@@ -308,24 +308,24 @@ class OverviewSender(object):
                                         "source_name": source,
                                         "source_link": ""
                                     }
-                        return_dict[each]["key"] = return_key
+                        return_dict[each]["key"] = return_key[0]
                         return_dict[each]["element_dict"] = element_dict
                         return_dict[each]["source"] = source
         return return_dict
 
     def getParameter(self, return_key):
-
         id_val = ""
         down_vote = ""
         net_result = ""
         upvote = ""
+        source = return_key[1]
+        return_key = return_key[0]
         try:
             splitted_val = return_key.split("@#@")
             id_val = splitted_val[4].split(":")[-1]
             down_vote = int(splitted_val[2].split(":")[-1])
             net_result = int(splitted_val[3].split(":")[-1])
             upvote = int(splitted_val[1].split(":")[-1])
-            source = id_val.split('_')[1]
         except Exception:
             print "ERROR in getParameter : ", traceback.format_exc()
         return id_val, down_vote, net_result, upvote, source

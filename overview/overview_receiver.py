@@ -102,12 +102,12 @@ class OverviewReceiver():
 
     def accumulator_interface(self,instant,diary):
         instant["crawler_name"] = "receiver"
+        diary["skip_receiver_to_sender"] = True
         self.gm_client.submit_job("tata_overview_accumulator", json.dumps(instant), background= True)
         print ":::-----CALL TO ACCUMULATOR------::::"
 
     def sender_interface(self,instant,diary):
         instant["receiver_to_sender"] = True
-        # instant["bypass_crawler"] = True
         instant["skip_receiver_to_sender"] = diary.get("skip_receiver_to_sender",False)
         if "overview" in diary["receiver_to_sender_source"]:
             instant.update({
@@ -137,7 +137,7 @@ class OverviewReceiver():
         else:
             diary["receiver_to_sender_source"] = []
 
-        if (any(diary["crawl_status_list"]) or diary["crawl_sources"]):
+        if (any(diary["crawl_status_list"]) or diary["crawl_sources"]) and not instant.get("feedback_flag", False):
             if self.confirm_crawl_status(instant, diary):
                 self.crawler_interface(instant, diary)
                 self.set_crawl_status(instant, diary)

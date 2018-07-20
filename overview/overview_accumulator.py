@@ -45,6 +45,8 @@ class OverviewAccumulator(object):
         key_in_redis = instant["company_data"][0]["id"]
         crawler_name = instant["crawler_name"]
         unique_id = instant["unique_id"]
+        if instant["crawler_name"] in ["receiver"]:
+            instant["receiver_to_accumulator"] = True
         response_to = self.getSetCall(key_in_redis, unique_id, instant)
         redis_data = self.getStoredData(key_in_redis)
         print unique_id, " : received for ", crawler_name
@@ -65,8 +67,8 @@ class OverviewAccumulator(object):
                 if rule_ping and rule_overview_all:
                     queued_instant["endmost"] = True
                     self.overviewSender(queued_instant,redis_data)
-                    redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
                     print "---------------ALL----------------"
+                if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
             if rule_overview_all:
                 self.redis_obj.delete(key_in_redis+self.call_link)
         instant = {}

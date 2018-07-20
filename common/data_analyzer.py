@@ -11,10 +11,14 @@ class DataAnalyzer(object):
         }
 
     def blank_field(self,source_name,source_crawled_status, miss_keys):
+        
+        if isinstance(miss_keys,str) or isinstance(miss_keys,unicode):
+            miss_keys = [miss_keys]
+
         if source_name not in source_crawled_status:
             source_crawled_status[source_name] = list(miss_keys)
         else:
-            source_crawled_status[source_name].append(miss_keys)
+            source_crawled_status[source_name].extend(miss_keys)
 
     def overviewAnalyzer(self, stored_data_list, current_data_dict):
         data_changed = []
@@ -51,7 +55,7 @@ class DataAnalyzer(object):
 
         except Exception as e:
             print traceback.format_exc()
-        return current_data_dict, source_crawled_status
+        return current_data_dict, source_crawled_status,data_changed
 
     def recentDevAnalyzer(self, stored_data_list, current_data_list, ctype):
         update_flag = False

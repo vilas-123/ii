@@ -70,9 +70,9 @@ class OverviewSender(object):
                         overview_dict = self.data_conversion_overview(overview_dict, company_name, timestamp)
                         overview_dict, source_crawled_status,data_change = self.data_analyzer_obj.overviewAnalyzer(instant["overview"]["stored_data"], overview_dict)
                         if any(data_change):update_flag = True
-                    
+
                     overview_json, replica_json, mongo_json = self.merge_overview(overview_dict)
-                    
+
                     if acmlr_endmost_call and not skip_receiver_to_sender and not instant.get("receiver_to_accumulator",False):
                         for data_key, data_val in mongo_json.items():
                             crawled_timestamp_dict[data_key] = timestamp
@@ -112,7 +112,7 @@ class OverviewSender(object):
         except Exception as e:
             print "Exception in overview_tag", e
 
-            
+
         if (acmlr_endmost_call or bypass_crawler) and instant["channel"] in ["ui"]:
             new_instant = {
                 "company_data": overview_json,
@@ -126,7 +126,7 @@ class OverviewSender(object):
                 }
             print "call sent on platform ........"
             socketIO.emit('tata_overview', new_instant)
-            
+
         if (acmlr_endmost_call or bypass_crawler) and not skip_receiver_to_sender:
             data_for_ppt = {
                 "company_data": company_data,
@@ -137,7 +137,7 @@ class OverviewSender(object):
                 "feedback_flag": feedback_flag,
                 "update_flag": update_flag
                 }
-            
+
             bot_instant = {
                 "timestamp": instant["timestamp"],
                 "socket_id": instant["socket_id"],
@@ -165,7 +165,7 @@ class OverviewSender(object):
                 "channel": instant["channel"],
                 "query_details": instant.get("query_details", {})
                 }
-            
+
             if (not ppt_found_flag and "ppt_flag" not in instant):
                 overview_to_ppt = deepcopy(overview_json)
                 if not ("overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values()))):
@@ -174,13 +174,13 @@ class OverviewSender(object):
                 #     data_for_ppt["update_flag"] = False
                 data_for_ppt["data"] = overview_to_ppt
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background=True)
-            
+
             if instant["channel"] in ["SFB", "sfb_online"] and "classifier" in instant and instant["classifier"] in ["overview"] and not instant.get("receiver_to_accumulator",False):
                 if "ppt_flag" in instant:
                     if "person_ppt_call" in instant: bot_instant["person_ppt_call"] = True
                     print "call sent on bot ........"
                     socketIO.emit('platform_tab_data_bot', bot_instant)
-            
+
             if instant["channel"] in ["ui"] and not instant.get("receiver_to_accumulator",False):
                 if "overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values())):
                     data_status = True
@@ -189,7 +189,7 @@ class OverviewSender(object):
                     coverage_data['channel'] = 'coverage'
                     coverage_data['source_file_name'] = instant.get("source_file_name", "")
                 self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
-            
+
             self.gm_client.submit_job('tata_heatmap_accumulator', json.dumps(heatmap_dict), background=True)
             print 'data sent to heatmap'
             if source_crawled_status and not instant.get("receiver_to_accumulator",False) : self.storeBlankInMongo(instant, source_crawled_status)
@@ -251,12 +251,7 @@ class OverviewSender(object):
 
         for info_key, info in return_dict.items():
             if info and info_key not in ["summarized_description"]:
-                if info["source"] == "ask":
-                    info["source"] = "ask_search"
-                    info["element_dict"]["source_name"] = "ask_search"
-                if info["source"] == "economics":
-                    info["source"] == "economics_times"
-                    info["element_dict"]["source_name"] = "economics_times"
+
                 if info_key == "description":
                     for each in sort_dict[info["source"]]:
                         if "summarized_description" in each:
@@ -271,8 +266,8 @@ class OverviewSender(object):
         return overview_json, replica_json, mongo_json
 
     def sort_overview(self, sort_dict):
-        source_priority = ['pivotal', 'zaubacorp', 'wikipedia', 'ask', 'reuters',
-        'bloomberg', 'economics', 'iv', 'kable']
+        source_priority = ['pivotal', 'zaubacorp', 'wikipedia', 'ask_search', 'reuters',
+        'bloomberg', 'economics_times', 'iv', 'kable']
         source_dict = {}
         tmp_dct = {}
         return_dict = {}
@@ -292,16 +287,16 @@ class OverviewSender(object):
                     net_result = k.split("@#@")[3].split(":")[-1]
                     key_feature = k.split("@#@")[0]
                     if key_feature not in tmp_dct:
-                        tmp_dct[key_feature] = [k]
+                        tmp_dct[key_feature] = [(k, each_source)]
                     else:
-                        tmp_dct[key_feature].append(k)
+                        tmp_dct[key_feature].append((k, each_source))
                 except Exception:
                     print traceback.format_exc()
 
         if tmp_dct:
             for each in tmp_dct:
                 return_dict[each] = {}
-                return_key = sorted(tmp_dct[each], key=lambda x:(x.split("@#@")[3].split(":")[-1], source_priority.index(x.split("@#@")[4].split("_")[1])), reverse= True)[0]
+                return_key = sorted(tmp_dct[each], key=lambda x:(x[0].split("@#@")[3].split(":")[-1], source_priority.index(x[1])), reverse= True)[0][0]
                 if return_key:
                     id_val, down_vote, net_result, upvote, source = self.getParameter(return_key)
                     if net_result > self.threshold:

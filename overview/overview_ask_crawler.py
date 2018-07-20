@@ -263,7 +263,7 @@ class ScrapOverview(Helper):
                 overview_json["overview"]["founder"] = ", ".join(overview_json["overview"]["founder"])
 
             geo_string = ""
-            if overview_json["overview"]["geographic_presence"]:
+            if any([True for each in overview_json["overview"]["geographic_presence"] if each]):
                 geo_string = "Located in " + ", ".join(overview_json["overview"]["geographic_presence"])
             overview_json["overview"]["geographic_presence"] = geo_string
         except Exception:

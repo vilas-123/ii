@@ -72,8 +72,8 @@ class OverviewScrapper(object):
                     break
 
             if address_list: overview_json["overview"]["headquarter"] = ", ".join(address_list)
-            if country_list : string = "Located in " + ", ".join(country_list)
-
+            if any([True for each in country_list if each]):
+                string = "Located in " + ", ".join(country_list)
 
             overview_json["overview"]["geographic_presence"] = string
 

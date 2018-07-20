@@ -48,7 +48,7 @@ class OverviewKableCrawler(Helper):
             },
             "company_name" : instant["company_data"][0]["company_name"],
             "company_id" : instant["company_data"][0]["id"],
-            "source_link" :  ("","https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(instant["company_data"][0]["company_name"])+"&n="+str(instant["company_data"][0]["pid"]))[bool(instant["company_data"][0]["site_link"].get("kable", ""))],
+            "source_link" :  ("","https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(instant["company_data"][0]["company_name"])+"&n="+str(instant["company_data"][0].get("pid", "")))[bool(instant["company_data"][0]["site_link"].get("kable", ""))],
             "url" : ("","https://technology.globaldata.com/ict-client-prospector/Summary?Id="+str(instant["company_data"][0]["site_link"].get("kable", "")))[bool(instant["company_data"][0]["site_link"].get("kable", ""))]
         })
 
@@ -93,7 +93,8 @@ class OverviewKableCrawler(Helper):
                     break
 
             if address_list: diary["data"]["overview"]["headquarter"] = ", ".join(address_list)
-            if country_list : string = "Located in " + ", ".join(country_list)
+            if any([True for each in country_list if each]):
+                string = "Located in " + ", ".join(country_list)
             diary["data"]["overview"]["geographic_presence"] = string
 
             for overview_k, overview_val in diary["data"]["overview"].iteritems():

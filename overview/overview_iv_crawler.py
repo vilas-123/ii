@@ -116,9 +116,9 @@ class OverviewIVCrawler(Helper):
                         for a_key in address_keys:
                             if a_key in loc and loc[a_key]: address_list.append(loc[a_key])
                         break
-
                 if address_list: sample_overview["overview"]["headquarter"] = ", ".join(address_list)
-                if country_list : string = "Located in " + ", ".join(country_list)
+                if any([True for each in country_list if each]):
+                    string = "Located in " + ", ".join(country_list)
                 sample_overview["overview"]["geographic_presence"] = string
             except Exception as e:
                 print "Exception in iv", e

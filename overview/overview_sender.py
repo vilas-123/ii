@@ -251,8 +251,8 @@ class OverviewSender(object):
         return overview_json, replica_json, mongo_json
 
     def sort_overview(self, sort_dict):
-        source_priority = ['zaubacorp', 'wikipedia', 'ask', 'reuters',
-        'bloomberg', 'economics', 'pivotal', 'iv', 'kable']
+        source_priority = ['pivotal', 'zaubacorp', 'wikipedia', 'ask', 'reuters',
+        'bloomberg', 'economics', 'iv', 'kable']
         source_dict = {}
         tmp_dct = {}
         return_dict = {}

@@ -70,9 +70,9 @@ class SourceLogins():
                     "User-Agent":"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:53.0) Gecko/20100101 Firefox/53.0"
                     }
         auth = {
-            "pwd":"evs@1234",
+            "pwd":"tata@123",
             "rme":"true",
-            "uid":"Smriti.singh@tatacommunications.com"
+            "uid":"Raunaq.bathija@tatacommunications.com"
             }
         req_obj = requests.Session()
         try:
@@ -98,7 +98,7 @@ class SourceLogins():
         req_obj = requests.Session()
         auth = {
         "username":"neeraj.jain@tatacommunications.com",
-        "password":"Dorg@123",
+        "password":"Discover@2",
         "_spring_security_remember_me":True,
         "submit":"Login"
         }

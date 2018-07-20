@@ -57,8 +57,8 @@ class Accumulator(object):
             if redis_data["threads"] == threads:
                 print "--- RECEIVED ALL ----"
                 instant[accumulate_id] = redis_data
-                self.redis_obj.delete(key_in_redis)
                 self.saveNewsletter(instant)
+                self.redis_obj.delete(key_in_redis)
             else:self.redis_obj.setex(key_in_redis, self.ttl, json.dumps(redis_data))
             del instant
         except Exception:
@@ -139,20 +139,20 @@ class Accumulator(object):
                 self.gm_client.submit_job("tata_analyst_newsletter",json.dumps(instant),background = True)
                 print "newsletter receiver call sent.... "
                 
-            if news_letter_status["fresh_news_count"]:
-                receiver_instant = {
-                            "operation" : "panel_notification",
-                            "notification_raw" : [
-                                    {
-                                    "type" : "new_crawl_news",
-                                    "recipient_id": mongo_data["recipient_id"],
-                                    "newsletter_id" : mongo_data["newsletter_id"],
-                                    "fresh_news_count" : news_letter_status["fresh_news_count"]
-                                    }
-                            ]
-                        }
-                self.gm_client.submit_job("tata_analyst_newsletter",json.dumps(receiver_instant),background = True)
-                print "Notification call Sent ..."
+            # if news_letter_status["fresh_news_count"]:
+            #     receiver_instant = {
+            #                 "operation" : "panel_notification",
+            #                 "notification_raw" : [
+            #                         {
+            #                         "type" : "new_crawl_news",
+            #                         "recipient_id": mongo_data["recipient_id"],
+            #                         "newsletter_id" : mongo_data["newsletter_id"],
+            #                         "fresh_news_count" : news_letter_status["fresh_news_count"]
+            #                         }
+            #                 ]
+            #             }
+            #     self.gm_client.submit_job("tata_analyst_newsletter",json.dumps(receiver_instant),background = True)
+            #     print "Notification call Sent ..."
 
             
             

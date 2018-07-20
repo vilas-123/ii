@@ -65,7 +65,7 @@ class Extractor(object):
         hostname = url.split("//")[-1].split("/")[0].split('?')[0].split(':')[0]
         if url.startswith("http:") or url.startswith("https:"):
             try:
-                response = requests.get(url, proxies=self.proxy_dict, timeout= 20 if not snippet_call else 7)
+                response = requests.get(url, proxies=self.proxy_dict, timeout= 20 if not snippet_call else 10)
             except requests.exceptions.Timeout:
                 print "REQUEST TIMEOUT"
                 response = ""
@@ -74,7 +74,7 @@ class Extractor(object):
         else:
             t1_link,t2_link  = "http://"+url,"https://"+url
             try:
-                response = requests.get(t1_link, proxies=self.proxy_dict, timeout= 20 if not snippet_call else 7)
+                response = requests.get(t1_link, proxies=self.proxy_dict, timeout= 20 if not snippet_call else 10)
             except requests.exceptions.InvalidURL:
                 hostname,snippet,response = self.requestHandler(t2_link, snippet_call)
             except requests.exceptions.Timeout:

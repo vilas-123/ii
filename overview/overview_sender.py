@@ -210,14 +210,20 @@ class OverviewSender(object):
         return crawled_timestamp_dict, return_dict
 
     def data_conversion_overview(self, total_data, mongo_company_name, timestamp):
-        i = 0
-        for data_key, old_data in total_data.items():
-            if old_data and isinstance(old_data, dict):
-                for k, v in old_data['overview'].items():
-                    i += 1
-                    del old_data['overview'][k]
-                    k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(data_key)+"_"+str(i)
-                    total_data[data_key]['overview'][k] = v
+        try:
+            if "." in str(timestamp) :
+                timestamp = "_".join(str(timestamp).split("."))
+            
+            i = 0
+            for data_key, old_data in total_data.items():
+                if old_data and isinstance(old_data, dict):
+                    for k, v in old_data['overview'].items():
+                        i += 1
+                        del old_data['overview'][k]
+                        k = k+"@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+str(timestamp)+"_"+str(data_key)+"_"+str(i)
+                        total_data[data_key]['overview'][k] = v
+        except Exception:
+            print traceback.format_exc()
         return total_data
 
     def merge_overview(self, total_data):

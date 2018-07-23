@@ -176,13 +176,13 @@ class OverviewSender(object):
                 print "call sent on ppt worker ....."
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background=True)
 
-            if instant["channel"] in ["SFB", "sfb_online"] and "classifier" in instant and instant["classifier"] in ["overview"] and not instant.get("receiver_to_accumulator",False):
+            if instant["channel"] in ["SFB", "sfb_online"] and "classifier" in instant and instant["classifier"] in ["overview"] :#and not instant.get("receiver_to_accumulator",False):
                 if "ppt_flag" in instant:
                     if "person_ppt_call" in instant: bot_instant["person_ppt_call"] = True
                     print "call sent on bot ........"
                     socketIO.emit('platform_tab_data_bot', bot_instant)
 
-            if instant["channel"] in ["ui"] and not instant.get("receiver_to_accumulator",False):
+            if instant["channel"] in ["ui"] :#and not instant.get("receiver_to_accumulator",False):
                 if "overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values())):
                     data_status = True
                 coverage_data = {'query': instant.get('query', ''), 'company_id': company_id, "company_name": company_name, 'tab': 'overview', 'data_status': data_status, 'channel': 'ui'}

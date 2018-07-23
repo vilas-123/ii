@@ -647,7 +647,7 @@ module.exports = function(connection) {
                 var from_ts = moment.utc(data.fromDate, "D/M/YYYY").unix();
                 //get the timestamp till the day
                 var to_ts = moment.utc(data.toDate + " 11.59 PM", "D/M/YYYY h.m a").unix();
-                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName) as name, queryDb.query as query, queryDb.channel as channel, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id  AND queryDb.flag = \'Y\' AND queryDb.createdOn BETWEEN ? AND ?  ORDER BY qid DESC LIMIT ? OFFSET ?';
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName) as name, queryDb.query as query, queryDb.channel as channel, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND NOT queryDb.userId = 4 AND queryDb.flag = \'Y\' AND queryDb.createdOn BETWEEN ? AND ?  ORDER BY qid DESC LIMIT ? OFFSET ?';
 
                 var params = [
                       //data.type,
@@ -657,7 +657,7 @@ module.exports = function(connection) {
                       data.offset
                 ];
               } else {
-                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName) as name, queryDb.query as query, queryDb.channel as channel, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ORDER BY qid DESC LIMIT ? OFFSET ?';
+                var sql = 'SELECT queryDb.id as qid,CONCAT(userDb.firstName) as name, queryDb.query as query, queryDb.channel as channel, queryDb.createdOn as time FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND NOT queryDb.userId = 4 AND queryDb.flag = \'Y\' ORDER BY qid DESC LIMIT ? OFFSET ?';
 
                 var params = [
                       //data.type,
@@ -667,7 +667,7 @@ module.exports = function(connection) {
               }
 
             } else {
-              var sql = 'SELECT count(queryDb.id) as count, sum(case when queryDb.channel = "bot" then 1 else 0 end) bot, sum(case when queryDb.channel = "platform" then 1 else 0 end) platform FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND queryDb.flag = \'Y\' ';
+              var sql = 'SELECT count(queryDb.id) as count, sum(case when queryDb.channel = "bot" then 1 else 0 end) bot, sum(case when queryDb.channel = "platform" then 1 else 0 end) platform FROM queryDb, userDb WHERE queryDb.userId = userDb.id AND NOT queryDb.userId = 4 AND queryDb.flag = \'Y\' ';
 
               var params = [
                     //data.type,
@@ -722,7 +722,7 @@ console.log(sql);
 
            getTotalFailedQuery : function(type, flag, cb) {
               if (flag == 'Y') {
-                   var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE flag = ?  and createdOn >= ? AND createdOn <= ?';
+                   var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE NOT userId = 4 AND flag = ?  and createdOn >= ? AND createdOn <= ?';
                    var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
                  //get the timestamp till the day
                  var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();
@@ -732,7 +732,7 @@ console.log(sql);
                        to_ts
                  ];
               } else {
-                    var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE createdOn >= ? AND createdOn <= ?';
+                    var sql = 'SELECT COUNT(id) as cnt FROM `queryDb` WHERE NOT userId = 4 AND createdOn >= ? AND createdOn <= ?';
                     var from_ts = moment.utc(moment().utc().startOf('month').format("D/M/YYYY"), "D/M/YYYY").unix();
                   //get the timestamp till the day
                   var to_ts = moment.utc(moment().utc().endOf('month').format("D/M/YYYY") + " 11.59 PM", "D/M/YYYY h.m a").unix();

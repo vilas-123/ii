@@ -60,7 +60,7 @@ class OverviewAccumulator(object):
 
         rule_primary = bool(redis_data["crawler_call"])
         rule_overview_all = bool(len(list(set(instant["sources"])-set(redis_data['crawler_call']))) == 0)
-        print "waiting for:: ", set(instant["sources"])-set(redis_data['crawler_call'])
+        #print "waiting for:: ", set(instant["sources"])-set(redis_data['crawler_call'])
         if rule_primary:
             for unique_id, queued_instant in response_to.items():
                 rule_ping = bool(set(redis_data["crawler_call"]).difference(set(redis_data["notified_to_with"][unique_id])))

@@ -676,7 +676,7 @@ class MongoGetStore(object):
         return mongo_data
     
     def notifyNewsletter(self,event_data):
-        notifyNewsletter = []
+        notify_newsletter = []
         try:
             notify_newsletter = list(self.source_db["tata_newsletter_panel"].aggregate([
                             {'$match':{'$and':[

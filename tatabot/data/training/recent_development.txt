@@ -100,3 +100,4 @@ give me recent news about investments of company
 give me key executive updates of company
 give me key people updates of company
 give me product launches
+give me all press releases of this company

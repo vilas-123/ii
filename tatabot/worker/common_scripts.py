@@ -245,16 +245,6 @@ class CommonScripts(object):
         if filter(lambda word: word not in stop_on,word_tokenize(query.lower())):flag = False
         return flag
 
-    def askNewsletterSub(self, redis_data, response, user_id):
-        subscription_data = newsletter_store.getUserDetails(user_id)
-        option = "Subscribe to newsletter"
-        button = '''<input class= 'company_list' comp-data= ' '''+ option + ''' ' selection-type= 'newsletter_question' comp-name= ' ''' +str(option).title() + ''' ' type="button" value = ' ''' +option+ ''' ' />'''
-        if redis_data['company_dict'] and redis_data['company_dict'][0]["id"] not in subscription_data["subscribed_company_ids"]:
-            newsltter_resp = "If you want to get recent developments in your inbox "
-            response["response_text"] = response["response_text"] + "<br><br>" + newsltter_resp + button
-            redis_data["newsletter_subscription"] = "ask_subscription"
-        return redis_data, response
-
     def checkNewsletter(self, query):
         newsletter_query = False
         if re.search(r"\b(newsletters?|subscribe|subscription)\b", query, re.I):
@@ -312,7 +302,7 @@ class CommonScripts(object):
 
     def createFeatureResp(self, user_query, tab_name, addition_needs):
         catched_keywords = []
-        if tab_name in ["people"]:
+        if tab_name in ["people","recent_development"]:
             resp, _, catched_keywords, _,_ = self.callFeatureFunc[tab_name]({}, {}, user_query, "",addition_needs)
         elif tab_name in ["strategy"] or tab_name.startswith("research"):
             if tab_name.startswith("research"):
@@ -320,7 +310,7 @@ class CommonScripts(object):
                 tab_name = "research"
             else:
                 catched_keywords.append("strategy")
-        elif tab_name in ["geographic","recent_development","heatmap"]:
+        elif tab_name in ["geographic","heatmap"]:
             resp, _, catched_keywords, _ = self.callFeatureFunc[tab_name]({},user_query,[],addition_needs)
         else:
             resp, _, catched_keywords = self.callFeatureFunc[tab_name]({},user_query,[],addition_needs)
@@ -338,11 +328,18 @@ class CommonScripts(object):
             response_text = prefix + self.feature_obj.joinStrList(feature_words)
         else:
             feature_keyword = tab_name
-            if tab_name == "people": feature_keyword = random.choice(["key people","key executives"])
+            if tab_name == "people":
+                all_designations = sum(map(lambda x:list(set(x[1]+[x[0]])),self.feature_obj.desg_syn.items()),[])
+                catched_desg = set(catched_keywords).intersection(all_designations)
+                if "who_type_query" in catched_keywords and catched_desg:
+                    feature_keyword = self.feature_obj.joinStrList(catched_desg)
+                else:
+                    feature_keyword = random.choice(["key people","key executives"])
             if tab_name == "recent_development": feature_keyword = random.choice(["recent developments","recent news"])
             if tab_name == "geographic": feature_keyword = "geographical presence"
             response_text = prefix + feature_keyword + (random.choice([" information."," details."]) if tab_name not in ["people","recent_development","geographic"] else ".")
             feature_words.append(feature_keyword)
+        print "FEATURE WORDS ==> ", feature_words
         return response_text, self.feature_obj.joinStrList(feature_words)
 
 if __name__ == '__main__':

@@ -571,6 +571,64 @@
 </category>
 
 
+
+<category>
+	<pattern>HELLO BAAT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HI BAAT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HII BAAT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HIII BAAT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HAI BAAT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HEY BAAT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HAY BAAT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELLLLOO BAAT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+<category>
+	<pattern>HELOOO BAAT</pattern>
+	<template>
+		<srai>HELLO</srai>
+	</template>
+</category>
+
+
+
 <category>
 	<pattern>HAI THERE</pattern>
 	<template>
@@ -2155,6 +2213,35 @@
 <category>
 	<pattern>YOU R AWESOME</pattern>
 	<template>Thanks, I know that!</template>
+</category>
+
+<category>
+    <pattern>I APPRECIATE THIS</pattern>
+    <template><srai>GREAT APP</srai></template>
+</category>
+<category>
+    <pattern>I APPRECIATE YOU</pattern>
+    <template><srai>GREAT APP</srai></template>
+</category>
+<category>
+    <pattern>I APPRECIATE IT</pattern>
+    <template><srai>GREAT APP</srai></template>
+</category>
+<category>
+    <pattern>I APPRECIATE YOUR ^</pattern>
+    <template><srai>GREAT APP</srai></template>
+</category>
+<category>
+    <pattern>I APPRECIATE UR ^</pattern>
+    <template><srai>GREAT APP</srai></template>
+</category>
+<category>
+    <pattern>I APPRECIATE U</pattern>
+    <template><srai>GREAT APP</srai></template>
+</category>
+<category>
+    <pattern>I APPRECIATE</pattern>
+    <template><srai>GREAT APP</srai></template>
 </category>
 
 </aiml>

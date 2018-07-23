@@ -1,5 +1,5 @@
-import pymongo
 from pymongo import MongoClient
+from pymongo import DESCENDING
 import traceback
 import json, time
 import re
@@ -557,11 +557,12 @@ class MongoGetStore(object):
                     },
                     True
                 )
+                
+            else:
+                news_letter_status["fresh_news_count"] = len(mongo_data["company_news"])
+                
             source_collection.update(
                 {"newsletter_id" : mongo_data["newsletter_id"]},
-                # {'$pushAll': {
-                #         "company_news": mongo_data["company_news"]
-                #     },
                 {"$push": { "company_news": { "$each": mongo_data["company_news"] } },
                   '$set': {
                         "selected_news":  [],
@@ -879,6 +880,7 @@ class MongoGetStore(object):
             set_by = {
                         "notified":"yes" ,
                         "selected_news" :[],
+                        "new_crawl_news" : []
             }
             if event_data["company_news"]:
                 set_by["last_notified_time"] = event_data['last_notified_time']
@@ -900,7 +902,6 @@ class MongoGetStore(object):
                         },
                                               
                     '$set': set_by
-                    
                 }
             )
         except Exception:
@@ -920,3 +921,30 @@ class MongoGetStore(object):
                         upsert = False)
         except Exception:
             print traceback.format_exc()
+            
+    def getSetAnnualReport(self,event_data):
+        response = {}
+        try:
+            if dairy["operation"] in ["read"]:
+                response = self.source_db["annual_report_links"].find_one({"company_id": event_data["company_id"]})
+                if not response: response = {}
+                del response["_id"]
+                
+            # if event_data["operation"] in ["delete"]:
+            #     self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
+            
+        except Exception:
+            print traceback.format_exc()
+        return response
+    
+    def getSecPdfLink(self,event_data):
+        try:
+            cursor = self.source_db["sec_data"].find(event_data).sort(
+                    [
+                        ("year", DESCENDING),
+                        ("quarter", DESCENDING)
+                    ]
+                )
+        except Exception:
+            cursor = ""
+        return cursor

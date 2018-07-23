@@ -1,5 +1,7 @@
 import re
 import json
+import traceback
+
 class DataAnalyzer(object):
 
     def __init__(self):
@@ -8,33 +10,54 @@ class DataAnalyzer(object):
             "data" : self.dic_list
         }
 
+    def blank_field(self,source_name,source_crawled_status, miss_keys):
+        
+        if isinstance(miss_keys,str) or isinstance(miss_keys,unicode):
+            miss_keys = [miss_keys]
+
+        if source_name not in source_crawled_status:
+            source_crawled_status[source_name] = list(miss_keys)
+        else:
+            source_crawled_status[source_name].extend(miss_keys)
+
     def overviewAnalyzer(self, stored_data_list, current_data_dict):
         data_changed = []
-        for past_data_dict in stored_data_list:
-            past_data = past_data_dict["company_data"]
-            source_name = past_data_dict.get("source_name", "")
-            if source_name and source_name in current_data_dict:
-                current_data = current_data_dict[source_name]
-                element_changed = []
-                for pkey, pval in past_data.get("overview", {}).items():
-                    temp_pkey = re.sub(r"@#@upvote.*$", "", pkey)
-                    for ckey, cval in current_data.get("overview", {}).items():
-                        temp_ckey = re.sub(r"@#@upvote.*$", "", ckey)
-                        if temp_pkey == temp_ckey:
-                            if not cval:
-                                del current_data_dict[source_name]["overview"][ckey]
-                                current_data_dict[source_name]["overview"][pkey] = pval
-                            elif cval != pval:
-                                data_changed.append(True)
-                                element_changed.append(True)
-                if current_data and not any(element_changed):
-                    current_data_dict[source_name]["source_link"] = past_data.get("source_link", [])
-        if not stored_data_list:
-            data_changed.append(True)
-        return current_data_dict, data_changed
-    
+        source_crawled_status = {}
+        try:
+            for past_data_dict in stored_data_list:
+                past_data = past_data_dict["company_data"]
+                source_name = past_data_dict.get("source_name", "")
+                if source_name and source_name in current_data_dict and current_data_dict[source_name]:
+                    current_data = current_data_dict[source_name]
+                    element_changed = []
+                    crawled_source_key = set(map(lambda k : re.sub(r"@#@upvote.*$", "", k),current_data))
+                    stored_source_key = set(map(lambda k : re.sub(r"@#@upvote.*$", "", k),past_data))
+
+                    if stored_source_key.difference(crawled_source_key):
+                        self.blank_field(source_name, source_crawled_status, stored_source_key.difference(crawled_source_key))
+
+                    for pkey, pval in past_data.get("overview", {}).items():
+                        temp_pkey = re.sub(r"@#@upvote.*$", "", pkey)
+                        for ckey, cval in current_data.get("overview", {}).items():
+                            temp_ckey = re.sub(r"@#@upvote.*$", "", ckey)
+                            if temp_pkey == temp_ckey:
+                                if not cval:
+                                    self.blank_field(source_name, source_crawled_status, temp_ckey)
+                                    del current_data_dict[source_name]["overview"][ckey]
+                                    current_data_dict[source_name]["overview"][pkey] = pval
+                                elif cval != pval:
+                                    data_changed.append(True)
+                                    element_changed.append(True)
+                    if current_data and not any(element_changed):
+                        current_data_dict[source_name]["source_link"] = past_data.get("source_link", [])
+            if not stored_data_list:
+                data_changed.append(True)
+
+        except Exception as e:
+            print traceback.format_exc()
+        return current_data_dict, source_crawled_status,data_changed
+
     def recentDevAnalyzer(self, stored_data_list, current_data_list, ctype):
-        # import pdb; pdb.set_trace()
         update_flag = False
         data_changed = []
         stored_data_links = []
@@ -88,10 +111,9 @@ class DataAnalyzer(object):
                         current_data_dict[source_name]["source_link"] = list(set(current_data_dict[source_name]["source_link"]))
                     elif source_link and not current_data_dict[source_name]["source_link"]:
                         current_data_dict[source_name]["source_link"] = source_link
-                    
+
 
         #MakeShiftJugaad, works tho! Beacuse previous code
-        # import pdb; pdb.set_trace()
         if "craft" in current_data_dict.keys() and (len(stored_data_list) == 4 or len(stored_data_list) == 3):
             data_changed.append(True)
 

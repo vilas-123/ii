@@ -38,6 +38,8 @@ import random
 class GenPPT(object):
 
     def __init__(self):
+        with open("tatabot/worker_name.config","r") as config_file:
+            self.tatabot_worker_name_config = json.load(config_file)
         self.dir_path = "./web/docs"
         self.all_dir = "./web/docs/All/"
         self.path = "/docs/All/"
@@ -96,13 +98,15 @@ class GenPPT(object):
         return generate_ppt
 
     def run(self, gearman_job, job):
+        
         try :
             start_time = datetime.datetime.now()
             map(lambda x : self.make_all_dir(x), self.dir_list)
             out = None
             json_data  = json.loads(job.data)
             socket_id = json_data.get("socket_id", "")
-            print "tab_label : ", json_data.get("tab_label", "key_not_found")
+            print "\ntab_label : ", json_data.get("tab_label", "key_not_found")
+            #print "Q ==> ", json_data.get('query_details',"===ERROR===\n\n\n\n")
             if json_data.get("selected_tab_flag",False):
                 return Selected_Tab_Ppt().main(json_data)
             else :
@@ -162,7 +166,8 @@ class GenPPT(object):
                         existing_labels  = json.loads(existing_labels.result)
                         existing_labels  = existing_labels["result"]
                         
-                        print existing_labels.keys(),len(existing_labels.keys()), list(set(self.tab_names)-set(existing_labels.keys()))
+                        # print existing_labels.keys(),len(existing_labels.keys()), list(set(self.tab_names)-set(existing_labels.keys()))
+                        print "Remaining: ", list(set(self.tab_names)-set(existing_labels.keys()))
                         if len(existing_labels.keys()) == self.max_calls :
 
                             generate_ppt = False
@@ -194,12 +199,18 @@ class GenPPT(object):
                                 del socketIO
                             elif channel == "SFB" :
                                 print "emitting", response
-                                socketIO = SocketIO('localhost', 9054, transports=['websocket'])
+                                # socketIO = SocketIO('localhost', 9054, transports=['websocket'])
                                 if not os.path.exists("web" + ppt_path):
                                     response['response_text'] = random.choice(["Unable to generate powerpoint because no data found for the company","Sorry. I won't be able to generate report as I am unable to find data for this company."])
-                                socketIO.emit("ppt_created",json.dumps(response))
-                                socketIO.disconnect()
-                                del socketIO
+                                data_to_decider = json_data["query_details"]
+                                data_to_decider["company_id"] = json_data['company_data'][0]["id"]
+                                #data_to_decider["send_to_ui"] = True
+                                data_to_decider["response_text"] = response["response_text"]
+                                print "\n====> Submitting background job to decider.."
+                                self.gm_client.submit_job(str(self.tatabot_worker_name_config["decider"]), json.dumps(data_to_decider), background = True)
+                                # socketIO.emit("ppt_created",json.dumps(response))
+                                # socketIO.disconnect()
+                                # del socketIO
                             print "call returned from fullPptCreator..."
                             self.gm_client.submit_job(str(self.worker_names['tata_ppt_redis']), json.dumps({"worker_function" : "deleteRedisData", "company_id" : company_id}))
             time_diff = relativedelta(datetime.datetime.now(), start_time)

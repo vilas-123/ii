@@ -64,16 +64,15 @@ class HeatmapSender(object):
             print "\n inside heatmapSender : "
             data_dict = json.loads(gearman_data.data)
             user_id = data_dict.get('user_id', 1)
-            unique_id = data_dict["unique_id"]
+
             company_data = data_dict.get("company_data", [])
             # company_data = data_dict.get("company_data", {})
             socket_id = data_dict["socket_id"]
-
-            company_name = company_data[0]["company_name"]
-            company_id = company_data[0]["id"]
-
+            company_name = company_data[0]["company_name"] if company_data else ""
+            company_id = company_data[0]["id"] if company_data else ""
+            update_flag = False
             if not data_dict.get("sfdc_flag", False):
-                company_name = ""
+                unique_id = data_dict["unique_id"]
                 data_changed = []
                 channel = data_dict["channel"]
 
@@ -97,10 +96,10 @@ class HeatmapSender(object):
                         ict_data = crawler_data.get('ict', {})
                     if 'heatmap_receiver' in crawler_data:
                         heatmap_json = crawler_data.get('heatmap_receiver', {})
-    
+
                     data = data_dict[unique_id].get("data", [])
                     # excel_data = data.get("excel_data",[])
-                 
+
     #                    company_data = data_dict.get("company_data", {})
                     crawled_timestamp_dict = {}
                     try:
@@ -108,7 +107,7 @@ class HeatmapSender(object):
                         heatmap_json = self.addKeyPeople(heatmap_json, excel_data, sfdc_data,key_people_data, company_id, channel)
                         heatmap_json = self.addNews(heatmap_json, recent_data)
                         heatmap_json = self.checkGeneralKeys(heatmap_json, overview_data,ict_data, geography_data)
-                    
+
                     except Exception as e:
                         print "Exception in Heatmap sender : ", traceback.format_exc()
 
@@ -135,9 +134,9 @@ class HeatmapSender(object):
                         except Exception:
                             print "Error in product_customer gearman call:\n", traceback.format_exc()
                         print "received response from product_customer"
-                        
+
                         if not data_dict.get('receiver_to_sender', False):
-                                
+
                             if heatmap_json and not "icp_products" in heatmap_json or not heatmap_json["icp_products"]:
                                 data_to_icp = {"heatmap_data": heatmap_json, "region_wise_spread": geography_data}
                                 try:
@@ -167,8 +166,8 @@ class HeatmapSender(object):
                     print traceback.format_exc()
                     print "Exception in heatmap", e
                     self.telegramAlert(e)
-                update_flag = False
-                
+
+
                 bot_data_dict = {"timestamp": data_dict["timestamp"],
                     "socket_id": data_dict["socket_id"],
                     "query": data_dict.get("query",""),
@@ -181,7 +180,7 @@ class HeatmapSender(object):
                     "final_flag": data_dict.get("endmost",True),
                     "query_details": data_dict.get("query_details",{})}
                 # print bot_data_dict
-     
+
                 if data_dict["channel"] in ["SFB","sfb_online"]:
                     if "ppt_flag" in data_dict:
                         socketIO.emit('platform_tab_data_bot', bot_data_dict)
@@ -194,20 +193,20 @@ class HeatmapSender(object):
                         socketIO.emit('tata_heatmap', bot_data_dict)
                         # self.heatmap_dict = {}
                         print "Final Data sent to ui","\n","*"*20
-                        
+
                     elif data_dict.get("endmost", False) and data_dict.get('redis_call', False):
                         # data = bot_data_dict.get('data', {})
                         bot_data_dict["data"] = heatmap_json
                         socketIO.emit('tata_heatmap', bot_data_dict)
                         # self.heatmap_dict = {}
                         print "Reids Data sent to ui","\n","*"*20
-                    
+
                     elif not data_dict.get('redis_call', False):
                         # data = bot_data_dict.get('data', {})
                         if isinstance(heatmap_json.get("icp_products", []), list):
                             heatmap_json["icp_products"] = {}
                         bot_data_dict["data"] = {k:v for k,v in heatmap_json.items() if v}
-                        
+
                         socketIO.emit('tata_heatmap', bot_data_dict)
                         print "Data sent to ui"
                     # self.gm_client.submit_job('main_category_change',json.dumps({"selected_val":"Closed Lost"}))
@@ -223,11 +222,12 @@ class HeatmapSender(object):
                     socketIO.emit('tata_heatmap', bot_data_dict)
                 else:
                     socketIO.emit('send_heatmap_filterdata', bot_data_dict)
-            
+                print "---> Data sent to UI"
+
             ppt_found_flag = data_dict.get("ppt_found", False)
-            feedback_flag = data_dict.get("feedback_flag", False)        
+            feedback_flag = data_dict.get("feedback_flag", False)
             if feedback_flag: ppt_found_flag = False
-            if data_dict.get("endmost", True) and not ppt_found_flag and not "ppt_flag" in data_dict:
+            if data_dict.get("endmost", True) and not ppt_found_flag and not "ppt_flag" in data_dict and not data_dict.get("sfdc_flag",False):
             # if data_dict.get("endmost", True) and not ppt_found_flag and not "ppt_flag" in data_dict:
                 data_for_ppt = {
                     "data" : heatmap_json,
@@ -240,31 +240,32 @@ class HeatmapSender(object):
                     "req_obj_iv" : data_dict.get("req_obj_iv", ''),
                     "req_obj_discover" : data_dict.get("req_obj_discover", ''),
                     "feedback_flag" :  data_dict.get("feedback_flag", False),
-                    "update_flag": update_flag
+                    "update_flag": update_flag,
+                    "query_details": data_dict.get("query_details",{})
                 }                              
+
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
                 print ("++++++++++++++++++++++++++++++++++ CALL SENT TO PPT ++++++++++++++++++++++++++++++++++ ")
             # import pdb; pdb.set_trace()
-
-            # if data_dict.get("endmost", False):import pdb;pdb.set_trace()  
+            # if data_dict.get("endmost", False):import pdb;pdb.set_trace()
             if data_dict.get("endmost", False) and company_id and  channel =='ui' :
                 data_status=False
                 data_status_check = {k:v for k,v in heatmap_json.items() if v}
                 if len(data_status_check)== 1 and 'key_people' in data_status_check:
                     data_status_check = {k:v for k,v in self.data_status_check['key_people'].items() if v}
-                if data_status_check : data_status = True 
+                if data_status_check : data_status = True
                 # coverage_channel = 'ui'
                 # if data_dict.get('company_coverage',False) : coverage_channel='coverage'
                 # if data_dict.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':data_dict.get('query',''),'company_id': data_dict.get("company_id",""),'company_name': company_name,'tab':'heatmap','data_status': data_status,'channel' : coverage_channel}), background= True)
-                
+
                 coverage_data= {'query':data_dict.get('query',''),'company_id': company_id,'company_name': company_name,'tab':'heatmap','data_status': data_status,'channel' :'ui'}
                 if data_dict.get('company_coverage',False) :
                     coverage_data['channel'] ='coverage'
                     coverage_data['source_file_name'] = data_dict.get("source_file_name","")
                 self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
-            
+
 #            if data_dict.get("endmost", False) : self.heatmap_dict = {}
-                        
+
         except Exception as e:
             print "\n Error in heatmap main : ", traceback.format_exc()
             self.telegramAlert(e)
@@ -305,14 +306,14 @@ class HeatmapSender(object):
                 ict_spent_list = ict_data.get('byFunction', [])
                 for each in ict_spent_list:
                     total_ict = total_ict + float(str(each.get('y','0')).replace(',',""))
-    
+
                 if total_ict > 1900:
                     heatmap_json['tier'] = "Tier 1"
                 else:
                     heatmap_json['tier'] = "Tier 2/3"
             elif not ict_data:
                 heatmap_json['tier'] = ""
-                
+
 
         if geography_data:
             # client_sites = geography_data["total_count"]
@@ -428,7 +429,7 @@ class HeatmapSender(object):
 
     def addNews(self, heatmap_json, recent_data):
         news_list = []
-            
+
         for each_category in self.priority:
             if len(news_list) <= 3 and recent_data and each_category in recent_data.get("news",{}):
                 news_list.extend(recent_data["news"][each_category])

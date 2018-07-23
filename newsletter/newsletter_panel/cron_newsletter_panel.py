@@ -72,9 +72,16 @@ class Notifier(object):
             if sent_status["company_news"]:
                 sent_status['recent_sent_news'] = map(lambda d: d["news_id"], sent_status["company_news"])
                 self.gm_client.submit_job("get_set_mysql",json.dumps(sent_status),background = True)
-                print "call sent to update mysql for newsletter_id : " ,sent_status["newsletter_id"]
+                print "call sent to update last_notified_time in mysql for newsletter_id : " ,sent_status["newsletter_id"]
+
+            ###null fresh_news_count:
+            sent_status['fresh_news_count'] = 0
+            self.gm_client.submit_job("get_set_mysql",json.dumps(sent_status),background = True)
+            print "call sent to update fresh_news_count in mysql for newsletter_id : " ,sent_status["newsletter_id"]
+            
             self.mongo_obj.newsletterSentStatus(sent_status)
-            print "call sent to update mongo for newsletter_id : " ,sent_status["newsletter_id"]
+            print "call sent to update newsletterSentStatus in mongo for newsletter_id : " ,sent_status["newsletter_id"]
+            del sent_status['fresh_news_count']
             del sent_status["last_notified_time"]
             del sent_status["operation"]
             del sent_status['recent_sent_news']
@@ -125,23 +132,23 @@ class Notifier(object):
             
             
             ##### notification on panel
-            try:
-                map(lambda d:
-                    notification_raw.append({
-                        "type" : "no_newsletter",
-                        "recipient_id": d["recipient_id"],
-                        "newsletter_id" : d["newsletter_id"]})
-                    ,to_analyst
-                )
-                
-                if notification_raw:
-                    receiver_instant = {
-                        "operation" : "panel_notification",
-                        "notification_raw" : notification_raw
-                    }
-                    self.gm_client.submit_job("tata_analyst_newsletter",json.dumps(receiver_instant),background = True)
-            except Exception:
-                print traceback.format_exc()
+            # try:
+            #     map(lambda d:
+            #         notification_raw.append({
+            #             "type" : "no_newsletter",
+            #             "recipient_id": d["recipient_id"],
+            #             "newsletter_id" : d["newsletter_id"]})
+            #         ,to_analyst
+            #     )
+            #     
+            #     if notification_raw:
+            #         receiver_instant = {
+            #             "operation" : "panel_notification",
+            #             "notification_raw" : notification_raw
+            #         }
+            #         self.gm_client.submit_job("tata_analyst_newsletter",json.dumps(receiver_instant),background = True)
+            # except Exception:
+            #     print traceback.format_exc()
 
             
             

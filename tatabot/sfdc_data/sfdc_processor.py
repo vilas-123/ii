@@ -160,7 +160,7 @@ class Sfdc_Processor(object):
 
             if resp_text:
                 access_flag = checkAccess(user_id)
-                access_flag = True
+                # access_flag = True
                 if access_flag:
                     resp_text = resp_text.split()[0].title()+" " +" ".join(resp_text.split()[1:])
                     # pro_resp_text = self.proactive_obj.interface(data_dict, redis_json, proactive_json)

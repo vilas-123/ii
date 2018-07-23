@@ -23,7 +23,7 @@ var serverUrl = "http://" + serverIp + ":" + serverPort;
 
 
 
-var socket = io.connect(serverUrl,{transports:['websocket']});
+var socket = io.connect("",{transports:['websocket']});
 
 var stats = {status: true, nlpbot: 0, bot: 0};
 var myId = '';
@@ -1427,7 +1427,7 @@ socket.on("tata_recent_development_data_to_ui", function(recent_dev){
 socket.on("tata_client_relation_socket_to_ui", function(client_relation){
     // console.log("tata_client_relation_socket_to_ui .data::: ", client_relation);
     var company_to_show = getCurrentCompany();
-    if (checkObject(client_relation) && checkObject(client_relation.client_relation_data) && recent_dev["company_id"]) {
+    if (checkObject(client_relation) && checkObject(client_relation.client_relation_data) && client_relation.client_relation_data["company_id"]) {
         if (!checkDataStatus(company_to_show, client_relation.client_relation_data["company_id"])) {
             return;
         }

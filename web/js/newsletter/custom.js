@@ -117,8 +117,8 @@ function resetForm_newsletter_form(){
   $('#date_container').hide();
   $("#frequency_day").val("weekly_Monday");
   $("#frequency_date").val("monthly_1");
-  // $('#autoComplete_Company').tagsinput('removeAll');
-  // $('#autoComplete_user').tagsinput('removeAll');
+  $('#autoComplete_Company').tagsinput('removeAll');
+  $('#autoComplete_user').tagsinput('removeAll');
 }
 
 /*
@@ -430,7 +430,7 @@ if (host && port) {
 }
 try {
 
-     socket = io.connect(host + ":" + port ,{transports:['websocket']});
+     socket = io.connect("" ,{transports:['websocket']});
     //socket = io.connect('http://35.230.19.148:8054' ,{transports:['websocket']});
 
 } catch (e) {

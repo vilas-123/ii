@@ -2369,7 +2369,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
   // event for get data for to account searches pages
   socket.on('get_topaccount_dashboard', function(filter){
     // console.log("filter",filter);
-    common.getTopAccountSearch(filter.type, getStore,filter.limit,filter.offset,filter.fromDate,filter.toDate,"account", function(err,data){
+    common.getTopAccountSearch(filter.type, "bot", getStore,filter.limit,filter.offset,filter.fromDate,filter.toDate,"account", function(err,data){
         if (err) {
             console.log("error",err);
         } else{

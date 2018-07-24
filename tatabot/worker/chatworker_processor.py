@@ -426,11 +426,11 @@ class TataChatProcessor(object):
         query = query.strip()
         report_flag = False
 
-        regex_pattern = [ ".* (report|ppt|presentation) (?:on|of|for|about) .*", ".* (detailed report|report)$",
+        regex_pattern = [ ".* (report|ppt|presentation|slides?) (?:on|of|for|about) .*", ".* (detailed report|report)$",
                          ".* (ppt presentation on|ppt on|presentation on|detailed report|complete information|complete report|complete info|detailed information|detailed info|detailed document|documentation|downloadable) .*",
                          ".*(?:give me|gimme).*(report).*",
-                         "report"]
-        if re.search(r'' + '|'.join(regex_pattern), query):
+                         "(reports?|ppts?|presentations?|slides?)"]
+        if re.search(r'\b(' + '|'.join(regex_pattern)+r')\b', query):
             report_flag = True
         return report_flag
 

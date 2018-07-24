@@ -238,10 +238,7 @@ class LinkedinRequests():
 			person["exec_summary"] = self.createSummary(summary)
 		if "headline" in profile_section and profile_section["headline"]:
 			person["position"] = profile_section["headline"]
-		if "pictureInfo" in profile_section and profile_section["pictureInfo"]:
-			img = profile_section["pictureInfo"]
-			if "masterImage" in img and img["masterImage"]:
-				person["img_url"] = str(self.fixed_image_url) + str(img["masterImage"])
+		person["img_url"] = self.get_image_link(profile_section.get('miniProfile',{}).get('picture',{}))
 		user_info["profile"] = person
 
 		user_info["contact"]["address_dict"]["locality"] = profile_section.get("locationName","")
@@ -266,8 +263,7 @@ class LinkedinRequests():
 				}
 				if "timePeriod" in each and each["timePeriod"]:
 					edu["year"] = self.parsePeriod(each["timePeriod"])
-				if each.get("school",{}).get("logo",{}).get("com.linkedin.voyager.common.MediaProcessorImage",{}).get("id",""):
-					edu["institute_logo"] = str(self.fixed_image_url) + str(each["school"]["logo"]["com.linkedin.voyager.common.MediaProcessorImage"]["id"])
+				edu["institute_logo"] = self.get_image_link(each.get("school",{}).get("logo",{}))
 				edu_info.append(edu)
 		except Exception as e:
 			print "Error in getEducation:\n",traceback.format_exc()
@@ -293,8 +289,7 @@ class LinkedinRequests():
 				if "timePeriod" in each and each["timePeriod"]:
 					exp["year"] = self.parsePeriod(each["timePeriod"])
 					exp["period"] = self.getPeriodDiff(each["timePeriod"])
-				if each.get("company",{}).get("miniCompany",{}).get("logo",{}).get("com.linkedin.voyager.common.MediaProcessorImage",{}).get("id",""):
-					exp["company_logo"] = str(self.fixed_image_url) + str(each["company"]["miniCompany"]["logo"]["com.linkedin.voyager.common.MediaProcessorImage"]["id"])
+				exp["company_logo"] = self.get_image_link(each.get("company",{}).get("miniCompany",{}).get("logo",{}))
 				if each.get("company",{}).get("industries",[]):
 					exp["company_industry"] = ", ".join(each["company"]["industries"])
 				if exp['year']:  #as of now, we can't display exp without year. Ex. genpact india - amit chandra
@@ -440,9 +435,7 @@ class LinkedinRequests():
 							if "publicIdentifier" in each and each["publicIdentifier"]:
 								id = each["publicIdentifier"]
 								interest["link"] = int_details["pattern"].format(id)
-							logo_url = each.get("picture",{}).get("com.linkedin.voyager.common.MediaProcessorImage",{}).get("id","")
-							if logo_url:
-								interest["img_url"] = str(self.fixed_image_url) + str(logo_url)
+							interest["img_url"] = self.get_image_link(each.get("picture",{}))
 						else:
 							if int_details["req_key"] in each and each[int_details["req_key"]]:
 								interest["name"] = each[int_details["req_key"]]
@@ -451,9 +444,7 @@ class LinkedinRequests():
 								if match:
 									id = match[0]
 									interest["link"] = int_details["pattern"].format(id)
-							logo_url = each.get("logo",{}).get("com.linkedin.voyager.common.MediaProcessorImage",{}).get("id","")
-							if logo_url:
-								interest["img_url"] = str(self.fixed_image_url) + str(logo_url)
+							interest["img_url"] = self.get_image_link(each.get("logo",{}))
 						if interest["name"]:
 							int_info.append(interest)
 				interest_details[ key ] = int_info
@@ -663,8 +654,7 @@ class LinkedinRequests():
 				if "timePeriod" in each and each["timePeriod"]:
 					vol_exp["year"] = self.parsePeriod(each["timePeriod"])
 					vol_exp["period"] = self.getPeriodDiff(each["timePeriod"])
-				if each.get("company",{}).get("miniCompany",{}).get("logo",{}).get("com.linkedin.voyager.common.MediaProcessorImage",{}).get("id",""):
-					vol_exp["company_logo"] = str(self.fixed_image_url) + str(each["company"]["miniCompany"]["logo"]["com.linkedin.voyager.common.MediaProcessorImage"]["id"])
+				vol_exp["company_logo"] = self.get_image_link(each.get("company",{}).get("miniCompany",{}).get("logo",{}))
 				vol_exp_info.append(vol_exp)
 		except Exception as e:
 			print "Error in getVolunteerExperience:\n", traceback.format_exc()
@@ -682,12 +672,10 @@ class LinkedinRequests():
 					"authority": unidecode(each.get("authority","")),
 					"authority_logo":"",
 				}
-				logo_url = each.get("company",{}).get("logo",{}).get("com.linkedin.voyager.common.MediaProcessorImage",{}).get("id","")
-				if logo_url:
-					certificate["authority_logo"] = str(self.fixed_image_url) + str(logo_url)
+				certificate["authority_logo"] = self.get_image_link(each.get("company",{}).get("logo",{}))
 				certificate_info.append(certificate)
 		except Exception as e:
-			print "Error in getCertifications:\n", traceback.format_exc()
+			print "Error in getCertifications:\n", traceback.format_exc(), e
 		user_info["certifications"] = certificate_info
 		return user_info
 
@@ -813,6 +801,20 @@ class LinkedinRequests():
 		language_section = self.getAllFields("languages", person_api_id, language_details)
 		user_info["languages"] = map(lambda x: x["name"], language_section)
 		return user_info
+
+	def get_image_link(self,image_dict):
+		link = ""
+		try:
+			if image_dict.get("com.linkedin.common.VectorImage",{}):
+				main_section = image_dict["com.linkedin.common.VectorImage"]
+				if main_section.get("artifacts",[]) and main_section.get("rootUrl",""):
+					max_width = max(map(lambda x:x.get("width",0), main_section["artifacts"]))
+					url_list = filter(lambda x:x.get('width',0) == max_width,main_section["artifacts"])
+					if url_list and url_list[0].get("fileIdentifyingUrlPathSegment",""):
+						link = str(main_section['rootUrl'] + url_list[0]["fileIdentifyingUrlPathSegment"])
+		except Exception as e:
+			print "Error in get_image_link:\n",traceback.format_exc(),e
+		return link
 
 if __name__ == '__main__':
 	obj = LinkedinRequests()

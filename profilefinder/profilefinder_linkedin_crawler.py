@@ -1,18 +1,21 @@
+import re
+import sys
 import time
 import json
+import signal
+import random
 import gearman
+import requests
 import traceback
-import requests,random, re
-from people.mongodb_query import DBQuery
-from people.get_linkedin import GetHandles
-# from people.linkedin import Linkedin
-from people.linkedin_requests import LinkedinRequests
 from people.news import News
+from bs4 import BeautifulSoup
 from people.twitter import Twitter
+from people.mongodb_query import DBQuery
+from common.get_proxy import GetProxyClass
+from people.get_linkedin import GetHandles
 from people.get_twitter import TwitterSearch
 from common.mongo_get_store import MongoGetStore
-from common.get_proxy import GetProxyClass
-from bs4 import BeautifulSoup
+from people.linkedin_requests import LinkedinRequests
 
 class profileCrawlerLinkedin(object):
 
@@ -313,7 +316,17 @@ class profileCrawlerLinkedin(object):
         self.gm_client.submit_job("tata_profile_finder_accumulator", json.dumps(data_dict) , background= True)
         return ""
 
-
+    def end_process(self, signum,frame):
+        print "got exit call from supervisor"
+        self.linkedinLogout()
+        print "stopping worker..."
+        sys.exit()
 
 if __name__ == '__main__':
-    profileCrawlerLinkedin().gm_worker.work()
+    obj = profileCrawlerLinkedin()
+    print "waiting for call..."
+    signal.signal(signal.SIGTERM, obj.end_process)
+    try:
+        obj.gm_worker.work()
+    except KeyboardInterrupt:
+        obj.linkedinLogout()

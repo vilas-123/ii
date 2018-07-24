@@ -925,10 +925,13 @@ class GetFeature(object):
         contact_list_flag = False
         region_wise_flag = False
         profile_finder_call = False
+        current_query_person = False
         try:
             container_html = "<div class='keyPeopleContainer'>"
             person_name = redis_data.get("person_name","") #.get used to get catched_keywords when all other data is absent
             company_name = redis_data.get("company_name","")
+            clean_person_name = re.sub("\s+", " ",re.sub("[^A-Za-z0-9&\s]", " ",re.sub("\'s", " ", person_name))).strip()
+            current_query_person = bool(re.search(r'\b('+re.escape(clean_person_name)+r')\b', user_query, flags=re.I)) if clean_person_name else False
             comp_data = redis_data["company_dict"][0] if redis_data.get("company_dict",[]) else {}
             new_people_json, dept_wise_people_json = self.getFlattenDict(result_json)
             all_designations.extend(map(lambda x:x.get("title",""),new_people_json))
@@ -937,7 +940,11 @@ class GetFeature(object):
             dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
             dept_wise_people_exists = any(map(lambda x: x, dept_wise_people_json.values()))
 
-            query_dept = [dept for dept,variations in dept_mapping.items() if re.search(r'\b'+r'\b|\b'.join(variations)+r'\b',user_query)]
+            query_dept = [dept for dept,variations in dept_mapping.items() if re.search(r'\b'+r'\b|\b'.join(variations)+r'\b',user_query, flags=re.I)]
+            if re.search(r'\bIT\b',user_query) or re.search(r'\bit\b\s(dept|department)\b',user_query,flags=re.I):
+                query_dept.append("information_technology")
+                query_dept = list(set(query_dept))
+
             query_region = re.findall(r'\b'+r'\b|\b'.join(region_mapping.keys())+r'\b',user_query.strip().lower())
             query_region = list(set(itertools.chain.from_iterable([reg_var_list for region,reg_var_list in region_mapping.items() if region in query_region])))
 
@@ -953,7 +960,7 @@ class GetFeature(object):
                 contact_list_flag = True
                 checked_keywords.append("keyppl_contact")
 
-            if self.checkWho(user_query) or query_designation:
+            if (self.checkWho(user_query) and current_query_person) or query_designation:
                 checked_keywords.append("who_type_query")
                 checked_keywords.extend(query_designation)
                 to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)

@@ -89,6 +89,7 @@ class GetFeature(object):
         }
         final_answer = ""
         no_specific_answer_flag = False
+        country_count_exists = False
         try:
             catched_keywords.append("geographic_all_locations")
             country_list = filter(None,sum(map(lambda (continent,countries): map(lambda cnt: cnt["actual_name"] if "actual_name" in cnt else cnt["name"],countries) if continent not in ["source_link"] else [],geography_json.items()),[]))
@@ -184,9 +185,10 @@ class GetFeature(object):
                         final_answer += '<div class="answer-div">' + c + btn_htm + "</div>"
 
             if no_specific_answer_flag and final_answer: final_answer += " But here is the overall presence of the company."
-            if final_answer:
+            country_count_exists = any(map(lambda x:x.get('count', False) if isinstance(x,dict) else False,sum(geography_json.values(),[])))
+            if final_answer and country_count_exists:
                 final_answer += "<br>Click on the country name for more detailed information."
-            elif not proactive_flag and self.testing_no_data_flag:
+            if not final_answer and not proactive_flag and self.testing_no_data_flag:
                 final_answer = random.choice(self.response_obj.no_data_prefix).format("location details" + random.choice([""," of this company"," of "+company_name]))
         except Exception as e:
             print "Exception in geography feature", e, traceback.format_exc()
@@ -653,7 +655,7 @@ class GetFeature(object):
             for each_valz in designations:
                 each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.strip().lower()))
                 cleaned_user_query = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', user_query.strip().lower()))
-                if each_valz and re.findall(r'\b('+each_valz+r')\b', cleaned_user_query):
+                if each_valz and re.findall(r'\b('+each_valz+r')\b', cleaned_user_query) and not re.search(r'\b('+re.escape(person_name_in_query)+r')\b',user_query):
                     finalize_designation_list.append([each_valz,each])
                     break
         # print "###################", finalize_designation_list

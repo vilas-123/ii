@@ -999,7 +999,7 @@ class GetFeature(object):
 
                 dept_region_ordered_list = modified_key_people_json.keys() if region_wise_flag else dept_order_list
                 for dept_region in dept_region_ordered_list:
-                    if dept_region in modified_key_people_json:
+                    if dept_region in modified_key_people_json and dept_wise_people_exists:
                         emp_list = modified_key_people_json[dept_region]
 
                         dept_region_show = ""

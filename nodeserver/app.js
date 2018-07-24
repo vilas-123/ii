@@ -107,6 +107,11 @@ var strategy =new AzureAdOAuth2Strategy({
   resource: outlook_config.resourceURL,
   tenant: 'tatacommunications.onmicrosoft.com',
   passReqToCallback:true
+  //,
+  //proxy : {
+  //  host : "http://10.160.0.1",
+  //  port : "8080"
+  //}
 },
 function ( req, accessToken, refresh_token, params, profile, done) {
   // currently we can't find a way to exchange access token by user info (see userProfile implementation), so

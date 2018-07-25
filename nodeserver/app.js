@@ -107,6 +107,11 @@ var strategy =new AzureAdOAuth2Strategy({
   resource: outlook_config.resourceURL,
   tenant: 'tatacommunications.onmicrosoft.com',
   passReqToCallback:true
+  //,
+  //proxy : {
+  //  host : "http://10.160.0.1",
+  //  port : "8080"
+  //}
 },
 function ( req, accessToken, refresh_token, params, profile, done) {
   // currently we can't find a way to exchange access token by user info (see userProfile implementation), so
@@ -2370,7 +2375,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
   // event for get data for to account searches pages
   socket.on('get_topaccount_dashboard', function(filter){
     // console.log("filter",filter);
-    common.getTopAccountSearch(filter.type, getStore,filter.limit,filter.offset,filter.fromDate,filter.toDate,"account", function(err,data){
+    common.getTopAccountSearch(filter.type, "bot", getStore,filter.limit,filter.offset,filter.fromDate,filter.toDate,"account", function(err,data){
         if (err) {
             console.log("error",err);
         } else{

@@ -361,14 +361,7 @@ class TataChatClass(object):
         to_remove_city = json_data.get("remove_city_names",[])
         person_name_list, company_name_dict, redis_data = self.orgPersonIdentifier(user_query, redis_data)
         print "Name extraction completed"
-
-        # if redis_data["fetched_data"]["key_people_dict"]:
-        #     match_name_list = self.getMatchedNames(redis_data, user_query)
-        #     if match_name_list:
-        #         person_name_list = match_name_list
-        #         company_name = redis_data['company_name']
-
-        print "To remove city ==>", to_remove_city
+        # print "To remove city ==>", to_remove_city
         company_name_list = list(set(itertools.chain.from_iterable(company_name_dict.values())) - set(to_remove_city))
         results = []
         if person_name_list:
@@ -379,6 +372,8 @@ class TataChatClass(object):
                 current_query_person = results[0]["name"]
                 redis_data = self.common_scripts.resetPersonContext(redis_data)
                 redis_data['person_name'] = results[0]["name"]
+                user_query = self.person_finder_obj.replace_catched_person(user_query, redis_data)
+
                 # person_name = redis_data['person_name']
                 # redis_data["classification"] = False
                 if redis_data["fetched_data"]['key_people_dict'] and current_query_person:
@@ -632,6 +627,8 @@ class TataChatClass(object):
         if re.search(r"(no|nope|nay|naa|na|nah|naaa)(s*)(\s|$)", query, re.I):
                 exit_flag = True
         return exit_flag
+
+
 
 if __name__ == '__main__':
     obj = TataChatClass()

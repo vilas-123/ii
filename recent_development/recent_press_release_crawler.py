@@ -10,6 +10,7 @@ import nltk
 import gearman
 import requests
 from bs4 import BeautifulSoup
+from tqdm import tqdm
 from dateutil.parser import parse
 from gensim.summarization import summarize
 from multiprocessing import Process,Manager
@@ -128,7 +129,6 @@ class Extractor(object):
     # ----------------Matching a and text lines------------------------------
     
     def matchTextLogic(self, url,news_list,last_crawl_date):
-        print url
         hostname,_,html = self.requestHandler(url.encode("utf-8"),False)
         if html:
             soup_a_tags, soup_text = self.newsPageClean(html)
@@ -183,7 +183,6 @@ class Extractor(object):
             except Exception:
                     print "\n Error in matchTextLogic : ", traceback.format_exc()
 
-
     def run(self, gjob, gdata):
         print "call received ....."
         url_dict = {}
@@ -197,9 +196,9 @@ class Extractor(object):
         press_release_news_data = []
         unique_id = data_dict["unique_id"]
         press_release_last_crawl = data_dict[unique_id].get("press_release_last_crawl", 0)
-
         if company_dict:
             company_name = company_dict[0]["stripped_name"]
+            print "company_name :",company_name
             stripped_comp_name = company_dict[0]['stripped_name']
             if "company_url" in company_dict[0]:
                 check_url = company_dict[0]["company_url"]
@@ -217,12 +216,7 @@ class Extractor(object):
             data_dict["fresh_data"] = True
             self.url_validator_obj.getData(company_name, check_url, stripped_check_url,url_dict)
             for url, details in url_dict.items():
-                # html, hostname = self.htmlSink(url.encode("utf-8"))
-                    # soup_a_tags, soup_text = self.newsPageClean(html)
-                    # if soup_a_tags and soup_text:
-                        # self.matchTextLogic(soup_a_tags, soup_text, url, hostname,news_list,last_crawl_date,html)
                 self.processCreater( url,news_list,last_crawl_date)
-
         except Exception:
             print "\n Error in recent dev from company website crawling : "
             print traceback.format_exc()
@@ -239,6 +233,7 @@ class Extractor(object):
             print "ERROR in News Selection algorithm", traceback.format_exc()
         data_dict["data"] = list(news_list)
         data_dict[unique_id]["crawled_timestamp_dict"] = {"press_release": time.time() if data_dict["data"] else press_release_last_crawl}
+        print "accumulator call sent..." 
         self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
         return json.dumps({})
     

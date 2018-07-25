@@ -434,11 +434,15 @@ class FeatureExtractor(object):
                 if m_dict:
                     query_cond.append({"$match": m_dict})
 
+            if "Account_Owner__c" in self.projection:
+                mongo_query["$group"]["_id"] = "$Account_Owner__c"
+            if "AccountId" in self.projection:
+                mongo_query["$group"]["_id"] = "$AccountId"
+            if "Product_Type" in self.projection:
+                mongo_query["$group"]["_id"] = "$Product_Type"
+
             for each in self.projection:
-                if each in ["Account_Owner__c", "Opportunity_Owner_Name__c",
-                "Product_Type","AccountOwnerRegion__c", "AccountId",
-                "Product_Line_of_Business", "Name"]\
-                and "_id" not in mongo_query["$group"] :
+                if each in ["Opportunity_Owner_Name__c", "AccountOwnerRegion__c", "Product_Line_of_Business", "Name"]  and "_id" not in mongo_query["$group"] :
                     mongo_query["$group"]["_id"] = "$"+ each
 
             if set(self.projection) & set(["Total_MRC__c"]) and not sum_flag:

@@ -51,6 +51,15 @@ class PersonFinder():
 			result = self.getCompany(person_name)
 		return result
 
+	def get_req_grams(self, query):
+		query_grams = []
+		try:
+			query_tokens = [i.strip() for i in re.split(r'\b(' + "|".join(self.modified_stopwords)+r')\b',query) if len(i.split())>1 and i.strip() not in self.modified_stopwords]
+			query_grams = list(chain.from_iterable([self.getQueryGrams(substring,2,len(substring.split())) for substring in query_tokens]))
+		except Exception as e:
+			print "Error in get_req_grams:\n",traceback.format_exc(), e
+		return query_grams
+
 	def getPersonName(self, query, redis_data):
 		print "inside getPersonName"
 		query = re.sub(r'\s+',' ',query.lower().strip())
@@ -59,18 +68,16 @@ class PersonFinder():
 		try:
 			if redis_data.get("current_comp_found",[]):
 				company_name.extend(redis_data["current_comp_found"])
-			if not company_name and redis_data.get("company_dict",[]):
+			if redis_data.get("company_dict",[]):
 				company_name.append(redis_data["company_dict"][0]["company_name"])
-			print "\tCompany Name: ", company_name
+			# print "\tCompany Name: ", company_name
 
 			cleaned_query = re.sub(r'\s+',' ',re.sub('[^a-z0-9 ]',' ',query.strip().lower()))
 			splitted_query = [re.escape(i.lower()) for i in query.split()]
 
-			query_tokens = [i.strip() for i in re.split(r'\b(' + "|".join(self.modified_stopwords)+r')\b',query) if len(i.split())>1 and i.strip() not in self.modified_stopwords]
-			query_grams = list(chain.from_iterable([self.getQueryGrams(substring,2,len(substring.split())) for substring in query_tokens]))
+			query_grams = self.get_req_grams(query)
 
 			# print "\tperson query grams: ", query_grams
-
 			if query_grams and redis_data.get("company_dict",[]) and redis_data.get("fetched_data",{}).get("key_people_dict",{}):
 				comp_key_peoples = list(itertools.chain.from_iterable(redis_data["fetched_data"]["key_people_dict"].values()))
 				key_ppl_names = [{"name":each["fullName"].strip().lower()} for each in comp_key_peoples if "fullName" in each and each["fullName"]]
@@ -274,6 +281,29 @@ class PersonFinder():
 		filter_gram_list = list(set(sorted(filter_gram_list)))
 		filter_gram_list.sort(key=lambda x:len(x.split()), reverse= True)
 		return filter_gram_list
+
+	def replace_catched_person(self, query, redis_data):
+		"""Added this to modify user_query when we catch person name from query by matching partially or by using Levenshtein distance."""
+		redis_person = redis_data['person_name']
+		partial_match_name = ""
+		try:
+			if redis_person and not re.search(r'\b' + redis_person + r'\b',query, flags=re.I):
+				query_grams = self.get_req_grams(query)
+				for each_gram in query_grams:
+					diff_len = len(set(redis_person.split()) - set(each_gram.split()))
+					partial_token_sort_ratio = similarity_ratio(each_gram, redis_person)
+					if set(each_gram.split()) <= set(redis_person.split()) and diff_len <=1 and redis_person.startswith(each_gram.split()[0]):
+						partial_match_name = redis_person
+					elif partial_token_sort_ratio > 90:
+						str_distance = Levenshtein.distance(str(each_gram), str(redis_person))
+						if str_distance <= 2 and redis_person.startswith(each_gram[:2]):
+							partial_match_name = redis_person
+			if partial_match_name:
+				query = re.sub(r'\b' + each_gram + r'\b', redis_person, query, flags=re.I)
+				print "\t### User query modified.. bcoz person name catched partially"
+		except Exception as e:
+			print "Error in replace_catched_person:\n", traceback.format_exc(), e
+		return query
 
 if __name__ == '__main__':
 	obj = PersonFinder("a")

@@ -48,10 +48,10 @@ def get_flag(query):
             r"(accounts?).+?(of|by)",
             r"opportunit(y|ies).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
             r"(products?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
-            r"(mrc|revenue|opportunit(y|ies)|accounts?|accounts? managers?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(in|for)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),region + ["all"]))+r")\b",
+            r"\b(mrc|usd|\$|dollars?|millions?|opportunit(y|ies)|accounts?|accounts? managers?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(in|for)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),region + ["all","any","region"]))+r")\b",
             r"(won|open|lost|most|identified)\s?opportunit(y|ies)\b",
             r"(mrc|revenue|sell|sold|opportunit(y|ies))\s(in|for|of|by)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),products))+r")\b",
-            r"\b("+r'|'.join(all_keywords)+r")\b.+?\b(months?|years?|quarters?|q\s?[1-4]|20[0-1][0-9])\b"
+            r"\b("+r'|'.join(all_keywords + ["usd","million","\$","millions","dollar","dollars"])+r")\b.+?\b(months?|years?|quarters?|q\s?[1-4]|20[0-1][0-9])\b"
         ]
         matched_dict = map(lambda pattern: re.search(pattern,query,flags=re.I),re_patterns)
         if keywords_found or any(matched_dict):

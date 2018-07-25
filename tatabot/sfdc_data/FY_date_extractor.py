@@ -29,11 +29,11 @@ def yearCheck(year1):
     year_check = datetime.datetime.today()
     year_check = year_check.year
     if year_rec == year_check:
-        start_date =str(year_rec)+"-01-01"
-        end_date = datetime.now().date().strftime('%Y-%m-%d')
+        start_date ="1-1-"+str(year_rec)
+        end_date = datetime.now().date().strftime('%d-%m-%Y')
     else:
-        start_date =str(year_rec)+"-01-01"
-        end_date=str(year_rec)+"-12-31"
+        start_date ="1-1-"+str(year_rec)
+        end_date="31-12-"+str(year_rec)
         #= datetime.now().date().strftime('%d-%m-%Y')
     return start_date,end_date
 
@@ -247,7 +247,32 @@ def fiscalYearExtractor(query):
 
                 if int(quarter.replace('quarter','')) == quarter_running:
                     end_date = datetime.now().date().strftime("%Y-%m-%d")
-
+       
+        if not start_date and not end_date:
+            monthss=''
+            if (any(x in ["month","months"] for x in query.split())):
+                num_months  = re.search(r'(last|previous|past)\s?\d+',query)
+                if num_months:
+                    monthss = num_months.group()
+                mon_prev = [x for x in prev if x in query]
+                mon_present = [x for x in present if x in query]
+                if mon_prev:
+                    if not monthss:
+                        present_m = datetime.datetime.now().month
+                        present_y = datetime.datetime.now().year
+                        start_date = str(present_y)+"-"+str(int(present_m)-1)+"-"+"1"
+                        end_date = monthrange(int(present_y),int(present_m-1))[1]
+                        end_date = str(present_y)+"-"+str(int(present_m-1))+"-"+str(end_date)
+                    else:      
+                        end_date = datetime.datetime.now().date().strftime("%Y-%m-%d")
+                    #pandas.Timestamp(end_date).to_datetime()
+                        d = datetime.datetime.strptime(end_date, "%Y-%m-%d")
+                        d2 = d - dateutil.relativedelta.relativedelta(months=int(monthss))
+                        start_date = d2.strftime("%Y-%m-%d")  
+                    
+                if mon_present:
+                    end_date = datetime.datetime.now().date().strftime("%Y-%m-%d")
+                    start_date = datetime.datetime.today().replace(day=1).date().strftime("%Y-%m-%d") 
 
         if not start_date and not end_date:
             month = CheckifMon(query)
@@ -319,12 +344,12 @@ def fiscalYearExtractor(query):
 
             if not start_date and not end_date:
                 blacklist_words = ["greater","more","less","than","having","equal","USD","INR","lesser","value","with"]
-                match_date = re.search(r'\d{4}',query)
+                match_date = re.search(r'(?<!than) \d{4} ?(?!USD|INR|dollar\w?\.[0-9])',query,flags=re.I)
                 year_from_re = ""
                 if match_date:
                     year_from_re = match_date.group()
                 if not year_from_re:
-                    match_date = re.search(r'\d{2}',query)
+                    match_date = re.search(r'(?<!than) \d{2} ?(?!USD|INR|dollar\w?\.[0-9])',query,flags=re.I)
                     if match_date:
                         year_from_re = match_date.group()
                         year_from_re = "20"+year_from_re

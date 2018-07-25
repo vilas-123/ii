@@ -94,7 +94,7 @@ class Runner(object):
         self.checkLoginObj()
         print "in chat_worker run"
         json_data =  json.loads(job.data)
-        print json_data
+        #print json_data
         socket_ID = json_data["uId"]
         company_suggestions = json_data.get("company_suggestions",False)
         self.writeChatLog(json_data)

@@ -34,13 +34,16 @@ class CompTesting():
                 self.completed_keys = json.load(f)
         except IOError:
             self.completed_keys = []
+	print "LOADED"
 
     def main(self):
         try:
+	    self.all_search_terms = [unidecode.unidecode(key) if isinstance(key,unicode) else key for key in self.all_search_terms]
             all_search_terms = list(set(self.all_search_terms) - set(self.completed_keys))
             for index, key in enumerate(tqdm(all_search_terms[:1500])):
-                print index, key
-                key = unidecode.unidecode(key)
+                #print index, key
+                if isinstance(key,unicode): key = unidecode.unidecode(key)
+		print index, key
                 # if True:
                 self.completed_keys.append(key)
                 #     mongodata = self.comp_coverage.find({"query": re.compile(key, re.IGNORECASE)})
@@ -54,7 +57,7 @@ class CompTesting():
                     "timestamp": str(int(time.time()))
                 }
                 self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background=True)
-                time.sleep(120)      
+                time.sleep(150)      
                 with open(self.completed_keys_file, 'w') as f:
                     json.dump(self.completed_keys, f, indent=4)
 

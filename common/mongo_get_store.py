@@ -2,6 +2,7 @@ from pymongo import MongoClient
 from pymongo import DESCENDING
 import traceback
 import json, time
+from copy import deepcopy
 import re
 from sshtunnel import SSHTunnelForwarder
 
@@ -23,9 +24,9 @@ class MongoGetStore(object):
                 'removed_news': self.removeActionNewsletter,
                 'newsletter_sent_status': self.newsletterSentStatus,
                 'newsletter_status' : self.newsletterStatus,
-                'set_new_crawl_news' : self.newsletterNewNews,
-                'move_news' : self.newsletterMoveNews
+                'set_new_crawl_news' : self.newsletterNewNews
         }
+        self.current_milli_time = lambda: int(round(time.time() * 1000))
 
     def getCompanyData(self, req_obj):
         result = []
@@ -676,7 +677,7 @@ class MongoGetStore(object):
         return mongo_data
     
     def notifyNewsletter(self,event_data):
-        notifyNewsletter = []
+        notify_newsletter = []
         try:
             notify_newsletter = list(self.source_db["tata_newsletter_panel"].aggregate([
                             {'$match':{'$and':[
@@ -805,18 +806,72 @@ class MongoGetStore(object):
                 {'newsletter_id': newsletter_id},
                 # {'$addToSet': {'selected_news': {'$each': news_ids}}}
                 {'$set': {'selected_news':  news_ids}}
-
         )
         
+    def newsletterActionDB(self,company_new):
+        try:
+            if "basic" in company_new and company_new["basic"]:
+                self.client["tata_action"]["tata_newsletter_panel_action"].update(
+                    {
+                        "news_id" : company_new["news_id"],
+                        "newsletter_id" : company_new["newsletter_id"],
+                        "basic" : True
+                    },
+                    {"$setOnInsert":{
+                        "company_news":company_new["company_news"],
+                        'action': company_new["action"],
+                        "timestamp":company_new["timestamp"]
+                        }
+                    # "$addToSet": { "modified": company_new["timestamp"] }
+                    },
+                    True
+                )
+            else:
+                self.client["tata_action"]["tata_newsletter_panel_action"].insert_one(company_new) 
+        except Exception:
+            print traceback.format_exc()
+            
     def newsletterMoveNews(self,event_data):
-        self.source_db["tata_newsletter_panel"].update(
-                   {'newsletter_id': event_data['newsletter_id'] ,
-                     "company_news.news_id" : event_data['news_id']},
-                   {'$set': {
-                       "company_news.$.category" : event_data['new_category']
-                    }}
-           )
-        
+        company_new = {}
+        action_db = {
+            "newsletter_id" : event_data["newsletter_id"],
+            "timestamp" : self.current_milli_time(),
+            'news_id': event_data['news_id'],
+            'action': event_data["operation"]
+        }
+        try:
+            company_new = list(self.source_db["tata_newsletter_panel"].aggregate([
+                {'$match':{'newsletter_id': event_data['newsletter_id']}},
+                {'$project': {
+                    'previous': {'$filter': {
+                        'input': '$company_news',
+                        'as': 'company_new',
+                        'cond': {'$eq': ['$$company_new.news_id', event_data['news_id']]}
+                    }},
+                    '_id': 0
+                }}
+              ]))[0]['previous'][0]
+            if company_new:
+                action_db["basic"] = True
+                action_db["company_news"] = company_new
+                self.newsletterActionDB(action_db)
+                action_db["company_news"].update({"category":event_data['new_category']})
+                action_db["basic"] = False
+                self.newsletterActionDB(action_db)
+                del action_db
+        except Exception:
+            print traceback.format_exc()
+        try:
+            self.source_db["tata_newsletter_panel"].update(
+                       {'newsletter_id': event_data['newsletter_id'] ,
+                         "company_news.news_id" : event_data['news_id']},
+                       {'$set': {
+                           "company_news.$.category" : event_data['new_category']
+                        }}
+               )
+        except Exception:
+            print traceback.format_exc()
+
     def readNewNewsletter(self,search_by):
         news = {}
         try:
@@ -893,7 +948,8 @@ class MongoGetStore(object):
                             "notified_time" : event_data['last_notified_time'],
                             "newsletter" : event_data["company_news"],
                             "recipient_id" : event_data["recipient_id"],
-                            "company_id" : event_data["company_id"]
+                            "company_id" : event_data["company_id"],
+                            "selected_news" : True if event_data["selected_news"] else False
                             }
                         },
                    
@@ -925,13 +981,17 @@ class MongoGetStore(object):
     def getSetAnnualReport(self,event_data):
         response = {}
         try:
-            if dairy["operation"] in ["read"]:
+            if event_data["operation"] in ["read"]:
                 response = self.source_db["annual_report_links"].find_one({"company_id": event_data["company_id"]})
                 if not response: response = {}
-                del response["_id"]
+                if "_id" in response : del response["_id"]
                 
-            # if event_data["operation"] in ["delete"]:
-            #     self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
+            elif event_data["operation"] in ["write"]:
+                del event_data["operation"]
+                self.source_db["annual_report_links"].update({"company_id": event_data["company_id"]}, event_data, upsert = True)
+                
+            elif event_data["operation"] in ["delete"]:
+                self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
             
         except Exception:
             print traceback.format_exc()

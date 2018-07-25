@@ -128,6 +128,7 @@ class Helper(object):
         return recent_unique
     
     def readEditNews(self,instant,news):
+        response = {}
         try:
             set_by = {
                     "newsletter_id" : instant["newsletter_id"],
@@ -139,6 +140,7 @@ class Helper(object):
                 map(lambda (k,v) : news.update({k:v}) if k not in news else {},response.items())
         except Exception:
             print traceback.format_exc()
+        return response
             
     def highlightNews(self,response,mongo_data):
         try:
@@ -159,3 +161,13 @@ class Helper(object):
             self.mongo_obj.newsletterPanelActions(set_by)
         except Exception:
             print traceback.format_exc()
+            
+    def actionDbBasicStructure(self,instant,news):
+        action_db = {
+                    "newsletter_id" : instant["newsletter_id"],
+                    "timestamp" : self.current_milli_time(),
+                    'news_id': news['news_id'],
+                }
+        return action_db
+            
+        

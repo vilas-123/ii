@@ -302,7 +302,7 @@ class PersonFinder():
 				query = re.sub(r'\b' + each_gram + r'\b', redis_person, query, flags=re.I)
 				print "\t### User query modified.. bcoz person name catched partially"
 		except Exception as e:
-			print "Error in replace_catched_person:\n", traceback.format_exec(), e
+			print "Error in replace_catched_person:\n", traceback.format_exc(), e
 		return query
 
 if __name__ == '__main__':

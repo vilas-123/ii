@@ -117,7 +117,7 @@ class ClassifierQueryPerson(object):
                             tmpstr += each[0] + " "
                             to_check_comp += each[0] + " "
                     elif tmpstr:
-                        vz = filter(lambda x: x in tmpstr, names_found)
+                        vz = filter(lambda x: x.lower() in tmpstr.lower(), names_found)
                         if vz:
                             return_value.append(tmpstr.strip().lower())
                             tmpstr = ""

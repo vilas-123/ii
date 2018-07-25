@@ -99,7 +99,7 @@ class CityCompResolution(object):
                 else:
                     print "\t" + query + ": major company"
         except Exception as e:
-            print "Error in removeSmallComp:\n", traceback.format_exec()
+            print "Error in removeSmallComp:\n", traceback.format_exc()
         return company_name_list
 
     def filterCities(self, spacy_query, focus_word_dict):

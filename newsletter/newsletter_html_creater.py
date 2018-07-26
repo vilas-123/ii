@@ -30,13 +30,13 @@ class HtmlCreater(object):
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("newsletter_html_worker", self.nlInterface)
         self.gm_worker.register_task("tata_analyst_newsletter_html", self.analystInterface)
+        self.gm_worker.register_task("alert_about_issues", self.alertInterface)
         # Switch fromaddr on Tata Server
         self.fromaddr = "asmi.marketing.insights@gmail.com"
         # self.fromaddr = "no-reply@tatacommunications.com"
         
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
         print "Waiting For Requests............"
-
 
     def telegramAlert(self,error):
         try:
@@ -706,7 +706,10 @@ class HtmlCreater(object):
                 msg = MIMEMultipart()
                 msg["From"] = formataddr((str(Header('ASMI', 'utf-8')), self.fromaddr))
                 msg['To'] = email_id
-                msg['Subject'] = "Asmi Accounts Newsletter Mail for " +(", ".join(company_names[:-1]) + " and " if ", ".join(company_names[:-1]) else "") + str(company_names[-1]) if company_names else "NEWSLETTER MAIL"
+                if company_names and (isinstance(company_names,str) or isinstance(company_names,unicode)) and company_names in ["alert_about_issues"]:
+                    msg['Subject'] = "ASMI ISSUE ALERT"
+                else:
+                    msg['Subject'] = "Asmi Accounts Newsletter Mail for " +(", ".join(company_names[:-1]) + " and " if ", ".join(company_names[:-1]) else "") + str(company_names[-1]) if company_names else "NEWSLETTER MAIL"
                 msg.attach(MIMEText(newsletter, 'html'))
                 text = msg.as_string()
             except Exception:
@@ -721,7 +724,7 @@ class HtmlCreater(object):
                 print "Notified to : ",email_id
                 self.reLoginStatus()
                 self.server.sendmail(self.fromaddr, email_id, text)
-                if email_id not in ["vishwvir@lightinfosys.com"]:
+                if email_id not in ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com"]:
                     print "-----Copy To :", ["vishwvir@lightinfosys.com"]
                     self.server.sendmail(self.fromaddr, "vishwvir@lightinfosys.com", text)
             else:
@@ -796,6 +799,19 @@ class HtmlCreater(object):
             self.logout()
         if miss_newsletter or not newsletter:
             print "MISSED TO NOTIFY :",json.dumps(miss_newsletter,indent = 4)
+        return ""
+
+    def alertInterface(self,_,g_d):
+        alert_about_issues = json.loads(g_d.data)
+        # import pdb; pdb.set_trace()
+        print "ALERT REQUEST.........."
+        recipients = alert_about_issues["recipients"]
+        html_newsletter = alert_about_issues["alert"].strip()
+        self.login()
+        miss_newsletter = filter(lambda email_id: self.mailNewsletter(email_id,self.mailStructure(email_id,html_newsletter,"alert_about_issues")),recipients)
+        self.logout()
+        if miss_newsletter or not html_newsletter:
+            print "MISSED TO ALERT :",json.dumps(miss_newsletter,indent = 4)
         return ""
 
 

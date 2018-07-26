@@ -760,6 +760,7 @@ class GetFeature(object):
                 ptrn_dct["description"] = self.response_obj.overviewResp(company_name, "description", data_string)
 
         no_data_keys = list(set(catched_keys) - set(ptrn_dct.keys()))
+        if 'description' in ptrn_dct.keys(): catched_keys.extend(self.overview_keys.keys())
         if channel in ["SFB"]:
             response_text = ""
             if "description" in ptrn_dct:
@@ -1097,8 +1098,8 @@ class GetFeature(object):
                     response_text = random.choice(["Search ongoing for {} of {}. <br>Please wait for sometime.","Sit back and relax while I search for {} of {}."]).format(person_name.title(),company_name.title())
                     wait_flag = True
                 elif person_info_res.get("update_profile",False):
-                    response_text = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
-                    wait_flag = True
+                    response_text = "Trying to fetch latest details of " + person_name.title() + "<br>I will give you latest information once I get any updates."
+                    # wait_flag = True
                 else:
                     response_text = "DONT_SEND_TO_DECIDER"
             else:

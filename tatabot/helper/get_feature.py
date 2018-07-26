@@ -760,6 +760,7 @@ class GetFeature(object):
                 ptrn_dct["description"] = self.response_obj.overviewResp(company_name, "description", data_string)
 
         no_data_keys = list(set(catched_keys) - set(ptrn_dct.keys()))
+        if 'description' in ptrn_dct.keys(): catched_keys.extend(self.overview_keys.keys())
         if channel in ["SFB"]:
             response_text = ""
             if "description" in ptrn_dct:

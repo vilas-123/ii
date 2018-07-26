@@ -150,7 +150,7 @@ class getPersonFeatures():
 
 			if (query.startswith('who') or re.search(r''+'|'.join(who_list), query)):
 				self.catched_keys.append("position")
-				if json_data and 'info' in json_data and json_data['info']['profile']["position"]:
+				if json_data.get("info",{}) and json_data['info']['profile']["position"]:
 					position = json_data['info']['profile']["position"]
 					if re.findall(r'(.+)(?: at |,| of )',position):
 						position = re.findall(r'(.+)(?: at |,| of )',position)[0]

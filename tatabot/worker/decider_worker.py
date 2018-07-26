@@ -479,8 +479,8 @@ class Decider():
                     mapping_text = ""
                     for q_num, each_ques in all_question_mapping.items():
                         if q_num in self.proactive_json["all_questions"]["person_profile"]:
-                            each_ques["key"] = each_ques["key"].format(person_name)
-                            each_ques["key_var"] = map(lambda x:x.format(person_name), each_ques["key_var"])
+                            each_ques["key"] = each_ques["key"].format(person_name.title())
+                            each_ques["key_var"] = map(lambda x:x.format(person_name.title()), each_ques["key_var"])
                         if question.strip().lower() == each_ques["key"].strip().lower():
                             mapping_text = each_ques["key_var"][0]
                             break

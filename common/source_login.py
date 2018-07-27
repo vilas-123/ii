@@ -100,8 +100,8 @@ class Helper(object):
             data["kable"] = self.getSession("kable")
             time.sleep(1)
             data["agent3"] = self.getSession("agent3")
-            # time.sleep(1)
-            # data["discover"] = self.getSession("discover")
+            time.sleep(1)
+            data["discover"] = self.getSession("discover")
             # time.sleep(1)
             # data["iv"] = self.getSession("iv")
             self.redis_obj.setex("LOGIN_REQ_OBJECTS", self.ttl, json.dumps(data))
@@ -201,12 +201,12 @@ class SourceLogins(Helper):
         attemps = int(self.get_set_attemps(source_name,"GET",1))
         auth = {
             "username":"neeraj.jain@tatacommunications.com",
-            "password":"Discover@2",
+            "password":"Intent@2018",
             "_spring_security_remember_me":True,
             "submit":"Login"
         }
         try:
-            if attemps>-1 and False:
+            if attemps>-1:
                 session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict,timeout=60)
                 status_valid = self.reqObjVerifier(session,source_name)
         except Exception as e:

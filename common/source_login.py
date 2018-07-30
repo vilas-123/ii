@@ -51,14 +51,14 @@ class Helper(object):
             session = ""
         self.setRedisSession(session,source_name)
         return session
-        
+
     def get_set_attemps(self,source_name,job_type,count):
         if job_type == "SET":
             self.redis_obj.setex("LOGIN_REQ_COUNT_"+str(source_name.upper()), self.ttl, count)
         elif self.redis_obj.exists("LOGIN_REQ_COUNT_"+str(source_name.upper())):
             count = json.loads(self.redis_obj.get("LOGIN_REQ_COUNT_"+str(source_name.upper())))
         return count
-    
+
     def reqObjVerifier(self,req_obj,source_name):
         status_valid = False
         try:
@@ -70,7 +70,7 @@ class Helper(object):
         except Exception:
             print "failed for :",source_name
         return status_valid
-    
+
     def getSession(self, source_name):
         print "in getSession for ",source_name
         session = pickle.dumps("")
@@ -88,7 +88,7 @@ class Helper(object):
             print traceback.format_exc()
         print "Done for ",source_name
         return session
-    
+
     def loginAllSources(self):
         try:
             data = {
@@ -100,8 +100,8 @@ class Helper(object):
             data["kable"] = self.getSession("kable")
             time.sleep(1)
             data["agent3"] = self.getSession("agent3")
-            # time.sleep(1)
-            # data["discover"] = self.getSession("discover")
+            time.sleep(1)
+            data["discover"] = self.getSession("discover")
             # time.sleep(1)
             # data["iv"] = self.getSession("iv")
             self.redis_obj.setex("LOGIN_REQ_OBJECTS", self.ttl, json.dumps(data))
@@ -114,7 +114,7 @@ class Helper(object):
             "recipients" : ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com"]
         }
         self.gm_client.submit_job("alert_about_issues", json.dumps(alert), background=True)
-        
+
 class SourceLogins(Helper):
     def __init__(self):
         super(SourceLogins,self).__init__()
@@ -129,7 +129,7 @@ class SourceLogins(Helper):
             "discover": "https://go.discoverydb.com/eui/api/rest/companies/5424"
         }
         self.loginAllSources()
-          
+
     def login_Kable(self):
         session = requests.Session()
         status_valid = False
@@ -150,7 +150,7 @@ class SourceLogins(Helper):
             print traceback.format_exc()
         session = self.loginStatus(source_name,status_valid,attemps,session)
         return session
-    
+
     def agent3Login(self):
         session = requests.Session()
         status_valid = False
@@ -193,27 +193,37 @@ class SourceLogins(Helper):
             print "ERROR in Agent 3 Login : ", traceback.format_exc()
         session = self.loginStatus(source_name,status_valid,attemps,session)
         return session
-    
+
     def login_discover(self):
         session = requests.Session()
         status_valid = False
         source_name = "discover"
         attemps = int(self.get_set_attemps(source_name,"GET",1))
+        dennisNerdy_cookie = {"chrome":"18dc47414f8bc1332ddff39b4ca9ce07","firefox":"4ea71f26522bb7eedfe1e200a19f37fa"}
+        headers = {
+            "accept-encoding":"gzip, deflate, br",
+            "accept-language":"en-GB,en-US;q=0.9,en;q=0.8",
+            "content-type":"application/x-www-form-urlencoded; charset=UTF-8",
+            "origin":"https://go.discoverydb.com",
+            "referer":"https://go.discoverydb.com/eui/",
+            "cookie":"_dennisNedry={}".format(dennisNerdy_cookie["chrome"]),
+            "user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.108 Safari/537.36"
+            }
         auth = {
             "username":"neeraj.jain@tatacommunications.com",
             "password":"Intent@2018",
-            "_spring_security_remember_me":True,
+            "_spring_security_remember_me":False,
             "submit":"Login"
-        }
+            }
         try:
             if attemps>-1:
-                session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict,timeout=60)
+                session.post("https://go.discoverydb.com/eui/api/authentication", headers=headers, params = auth, proxies = self.proxy_dict,timeout=60)
                 status_valid = self.reqObjVerifier(session,source_name)
         except Exception as e:
-            print traceback.format_exc()
+            print "Error in login_discover:\n", traceback.format_exc(), e
         session = self.loginStatus(source_name,status_valid,attemps,session)
         return session
-        
+
     def login_iv(self):
         session = requests.Session()
         try:
@@ -243,6 +253,6 @@ class SourceLogins(Helper):
         except Exception:
             print traceback.format_exc()
         return json.dumps(source_session)
-    
+
 if __name__ == '__main__':
     SourceLogins().gm_worker.work()

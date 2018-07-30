@@ -100,8 +100,8 @@ class Helper(object):
             data["kable"] = self.getSession("kable")
             time.sleep(1)
             data["agent3"] = self.getSession("agent3")
-            time.sleep(1)
-            data["discover"] = self.getSession("discover")
+            # time.sleep(1)
+            # data["discover"] = self.getSession("discover")
             # time.sleep(1)
             # data["iv"] = self.getSession("iv")
             self.redis_obj.setex("LOGIN_REQ_OBJECTS", self.ttl, json.dumps(data))
@@ -136,7 +136,7 @@ class SourceLogins(Helper):
         try:
             params = {
                 "pwd":"tata@123",
-                "rme":"true",
+                "rme":False,
                 "uid":"Raunaq.bathija@tatacommunications.com"
             }
             url = "https://technology.globaldata.com/Account/GetBillingWithLogin/"
@@ -144,7 +144,7 @@ class SourceLogins(Helper):
             source_name = "kable"
             timeout = 30
             if attemps>-1:
-                session.get(url, params = params, proxies = self.proxy_dict,timeout=60)
+                session.post(url, params = params, proxies = self.proxy_dict,timeout=60)
                 status_valid = self.reqObjVerifier(session,source_name)
         except Exception:
             print traceback.format_exc()

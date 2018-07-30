@@ -145,6 +145,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         # query_grams = self.stripQueryGrams(query_grams)
         query_grams = sorted(query_grams, key=lambda x: len(x.split()), reverse=True)
         comp_res_dict = {}
+
         for focus_word, variations in focus_word_dict.iteritems():
             comp_res_dict[focus_word] = []
             abbr = "".join(focus_word.split()) if all(map(lambda x: len(x)==1, focus_word.split())) else focus_word
@@ -156,7 +157,9 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
                 if any(map(lambda x: bool(re.search(r'^' + ngram + r'\b', x)), variations)):
                     comp_res_dict[focus_word].append(ngram)
                     break
+            comp_res_dict[focus_word].extend(list(set(self.company_abbreviations.values()).intersection(variations)))
         for each in comp_res_dict.keys():
+            comp_res_dict[each] = list(set(comp_res_dict[each]))
             if not comp_res_dict[each]:
                 del comp_res_dict[each]
         return comp_res_dict
@@ -226,7 +229,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         # query = query.replace('&', ' & ').strip()
         matched_company_dict = {}
         lemmatize_query = [ self.lemmatizer.lemmatize(i) for i in query.lower().split() ]
-        if set(lemmatize_query) <= set(self.blacklist) or " ".join(lemmatize_query) in self.blacklist:
+        if (set(lemmatize_query) <= set(self.blacklist) or " ".join(lemmatize_query) in self.blacklist) and channel != "ui":
             query = ""
 
         print "Query for company identification: ", query
@@ -247,6 +250,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 
         matched_company_dict = self.modifyMatchedDict(matched_company_dict, query)
         print "Resolved Company ==>", matched_company_dict
+
         if channel == "ui":
             return list(itertools.chain.from_iterable(matched_company_dict.values()))
         else:

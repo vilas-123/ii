@@ -1,3 +1,4 @@
+import re
 import json
 import time
 import pymongo
@@ -147,8 +148,8 @@ class DBQuery(object):
         profile = {}
         # flag = False
         cursor = self.mongo_db[self.collection_blank].find({
-                                        "name" : {'$regex': name,"$options":'i'},
-                                        "company" : {'$regex': company,"$options":'i'}
+                                        "name" : {'$regex': '^' + re.escape(name) + '$',"$options":'i'},
+                                        "company" : {'$regex': '^' + re.escape(company) + '$',"$options":'i'}
                                     })
         count = cursor.count()
         if count:

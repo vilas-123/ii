@@ -4,18 +4,25 @@ import re
 import traceback
 import time
 import random
-from helper.cleaner import Cleaner
-from common.get_proxy import GetProxyClass
-from bs4 import BeautifulSoup
 from copy import deepcopy
+from bs4 import BeautifulSoup
+from pymongo import MongoClient
 from unidecode import unidecode
 from datetime import datetime, timedelta
+from common.get_proxy import GetProxyClass
 from dateutil.relativedelta import relativedelta
 from people.get_personal_characteristics import GetPersonalCharacteristics
 
 class LinkedinRequests():
 
 	def __init__(self):
+		with open("./web/config.json") as filename:
+			self.config = json.load(filename)
+		if self.config["mongo_security_flag"]:
+			self.mongo_client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+		else:
+			self.mongo_client = MongoClient()
+		self.linkedin_raw_collection = self.mongo_client["tata_comm"]["linkedin_data"]
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.session = requests.session()
 		# self.login()
@@ -152,6 +159,7 @@ class LinkedinRequests():
 				else:
 					print "Linkedin profile fetch failed ", resp.status_code, resp.content
 			if data:
+				self.save_linkedin_raw_data(name,company,linkedin_id,data)
 				person_api_id = ""
 				if "entityUrn" in data and data["entityUrn"]:
 					match = re.findall(r':([^:]+)$',data["entityUrn"])
@@ -815,6 +823,20 @@ class LinkedinRequests():
 		except Exception as e:
 			print "Error in get_image_link:\n",traceback.format_exc(),e
 		return link
+
+	def save_linkedin_raw_data(self,name,company,linkedin_id,data):
+		try:
+			data_to_save = {
+				"name": name.strip().lower(),
+				"company":company.strip().lower(),
+				"linkedin_id":linkedin_id,
+				"raw_data":json.dumps(data),
+				"note":"raw_data is stored using json.dumps as MongoDb doesn't support '.' and '$' in key name"
+			}
+			self.linkedin_raw_collection.update({"linkedin_id": linkedin_id}, data_to_save, upsert=True)
+			print "===> Linkedin raw data saved..!!",
+		except Exception as e:
+			print "Error in save_linkedin_raw_data:\n", traceback.format_exc(),e
 
 if __name__ == '__main__':
 	obj = LinkedinRequests()

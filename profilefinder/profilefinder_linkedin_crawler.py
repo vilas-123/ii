@@ -308,7 +308,7 @@ class profileCrawlerLinkedin(object):
                 data_to_send["news_crawled_timestamp"] = int(time.time())
         except Exception as e:
             data_to_send = {'info': default_output,'twitter_flag': twitter_flag}
-            print "Error in crawlLinkedin() function: ", traceback.format_exec()
+            print "Error in crawlLinkedin() function: ", traceback.format_exc(), e
 
         data_dict["data"] = data_to_send
         if "default_output" in data_dict: del data_dict["default_output"]

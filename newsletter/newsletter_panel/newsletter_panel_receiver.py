@@ -4,6 +4,7 @@ import pickle
 import datetime
 import traceback
 from socketIO_client import SocketIO
+from copy import deepcopy
 from newsletter.newsletter_panel.receiver_helper import Helper
 from newsletter.newsletter_panel.panel_notification import Notification
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
@@ -28,7 +29,6 @@ class NewsletterPanel(Helper,Notification):
         }
         print "Loaded NewsletterPanel"
 
-    
     def panelNotification(self,instant):
         try:
             search_by = {
@@ -43,8 +43,7 @@ class NewsletterPanel(Helper,Notification):
            notifications = self.notifyInterface(instant)
            print "notifications :", json.dumps(notifications,indent = 4)
            socketIO.emit('panel_notification', notifications)
-           
-        
+                   
     def createNewsletter(self,instant):
         self.checkLoginObj()
         company_details = self.mongo_obj.getcompanyDict(instant["company_ids"])
@@ -191,19 +190,32 @@ class NewsletterPanel(Helper,Notification):
                         instant.setdefault("news_ids",[]).append(gen_id)
                         c_news["news_id"] = gen_id
                         c_news["company_name"] = "analyst"
+                        action_db = self.actionDbBasicStructure(instant,c_news)
+                        action_db['action'] = "add"
+                        action_db['basic'] = True
+                        action_db['company_news'] = c_news
+                        self.mongo_obj.newsletterActionDB(action_db)
+                        c_news["date"] = datetime.datetime.today().strftime("%d/%m/%Y")
                     else:
                         instant.setdefault("news_ids",[]).append(c_news["news_id"])
-                        self.readEditNews(instant,c_news)
-                    c_news["date"] = datetime.datetime.today().strftime("%d/%m/%Y")
+                        action_db = self.actionDbBasicStructure(instant,c_news)
+                        action_db['action'] = "edit"
+                        action_db['basic'] = True
+                        action_db['company_news'] = self.readEditNews(instant,c_news)
+                        self.mongo_obj.newsletterActionDB(action_db)
+                        action_db['basic'] = False
+                        c_news["date"] = datetime.datetime.today().strftime("%d/%m/%Y")
+                        action_db['company_news'] = c_news
+                        self.mongo_obj.newsletterActionDB(action_db)
+                    del action_db
                     instant["company_news"][index] = c_news
-            
             if instant["operation"] in ["newsletter_status"]:
                 set_by = {
                 "newsletter_id" : instant["newsletter_id"],
                 "newsletter_status" : instant["status"],
                 "operation" : instant["operation"]
                 }
-                
+                self.mongo_obj.newsletterPanelActions(set_by)
             elif instant["operation"] in ["move_news"]:
                 set_by = {
                     "newsletter_id" : instant["newsletter_id"],
@@ -211,7 +223,7 @@ class NewsletterPanel(Helper,Notification):
                     "new_category" : instant["category"],
                     "operation" : instant["operation"]
                 }
-                
+                self.mongo_obj.newsletterMoveNews(set_by)
             else:
                 set_by = {
                     "newsletter_id" : instant["newsletter_id"],
@@ -219,9 +231,7 @@ class NewsletterPanel(Helper,Notification):
                     "company_news" : instant.get("company_news",[]),
                     "operation" : instant["operation"]
                 }
-            
-            self.mongo_obj.newsletterPanelActions(set_by)
-            
+                self.mongo_obj.newsletterPanelActions(set_by)
             if instant["operation"] in ["removed_news","move_news"]:
                 instant["category"] = ""
                 self.fetchNewsletter(instant)

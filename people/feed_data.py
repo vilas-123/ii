@@ -1,5 +1,4 @@
 import logging
-import pickle
 import os
 import sys
 import json
@@ -25,7 +24,6 @@ except IOError:
 
 
 client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-# client = MongoClient()
 
 db = client.tata_comm
 profile_collection = db.tata_people_profile
@@ -48,7 +46,6 @@ def checkPersonExists(name, company):
             name = '' if not name else [word for word in name.split() if len(word) > 1][0]
             company = '' if not company else ' '.join([word for word in company.split() if word.lower() not in synonyms])
 
-            # The following check important else mongo will return all the collections in the db
             if not name and not company:
                 data = []
                 count = 0
@@ -95,8 +92,8 @@ def feed_data(gearman_worker, gearman_job):
             db_data_score_list.append(score_profiles(profile))
         profile = None if not db_data_score_list else max(db_data_score_list, key=lambda x: x[0])[1]
         if profile:
-            job_req = gm_client.submit_job('hobby_extract', pickle.dumps(profile))
-            res_dict = pickle.loads(job_req.result)
+            job_req = gm_client.submit_job('hobby_extract', json.dumps(profile))
+            res_dict = json.loads(job_req.result)
             if res_dict:
                 hobbies = res_dict['hobbies']
             else:

@@ -18,18 +18,18 @@ class FinanceReceiver(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finance"]), self.run )
-            
+
     def getCompanyJson(self,company_dict):
         company_json  = {
-            
+
             'ticker' : company_dict[0]["ticker"].split(",") if "ticker" in company_dict[0] and company_dict[0]["ticker"] else [],
             "company_name" : company_dict[0]["company_name"],
             "pid" : company_dict[0]["pid"] if "pid" in company_dict[0] and company_dict[0]["pid"] else "",
             'kable_url' : company_dict[0]["site_link"]["kable"]  if "kable" in company_dict[0]["site_link"] and company_dict[0]["site_link"]["kable"] else ""
         }
-        
+
         return company_json
-    
+
     def run(self, gearman_job, gearman_data):
         try:
             print "call Received ... "
@@ -42,13 +42,13 @@ class FinanceReceiver(object):
             crawl_status_list = []
             skip_receiver_to_sender = False
             data_dict["finance_sources"] = ["pivotal","craft","yahoo","kable"]
-            
+
             if company_dict:
                 company_id = company_dict[0]["id"]
                 data_dict['duns'] = company_dict[0].get("duns", "")
                 data_dict["company_json"] = self.getCompanyJson(company_dict)
 
-                data_dict["platform_redis_data"] = self.cache_obj.getTabData("finance", company_id)    
+                data_dict["platform_redis_data"] = self.cache_obj.getTabData("finance", company_id)
                 if data_dict["platform_redis_data"]:
                     print "redis data found"
                     crawl_status_list.append(any(data_dict["platform_redis_data"]["crawled_timestamp_dict"].values()))
@@ -71,8 +71,8 @@ class FinanceReceiver(object):
                             crawl_status = retreiveCrawlStatus(record, source, "finance")
                             data_dict[unique_id][source+"_crawl_status"] = crawl_status
                             crawl_status_list.append(crawl_status)
-                            
-                
+
+
                 if (any(crawl_status_list) or not crawl_status_list or crawl_sources) and not data_dict.get("feedback_flag", False):
                     data_dict_crawler = deepcopy(data_dict)
                     skip_receiver_to_sender = True
@@ -82,7 +82,7 @@ class FinanceReceiver(object):
                     self.gm_client.submit_job("finance_craftCrawl", json.dumps(data_dict_crawler), background= True)
                     del data_dict_crawler
                     print ":::-----CALL TO CRAWLERS------::::"
-                    
+
                 if data_dict[unique_id] or data_dict["platform_redis_data"]:
                     data_dict_sender = deepcopy(data_dict)
                     data_dict_sender["skip_receiver_to_sender"] = skip_receiver_to_sender
@@ -92,12 +92,12 @@ class FinanceReceiver(object):
                     print ":::-----CALL TO SENDER------::::"
                     del data_dict_sender
                 del data_dict
-            
-            
+
+
         except Exception as e:
             print "Exception in financial worker run : ", traceback.format_exc()
         return ""
-        
+
 if __name__=='__main__':
     try:
         obj = FinanceReceiver().gm_worker.work()

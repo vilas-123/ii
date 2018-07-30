@@ -239,7 +239,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             if self.comp_resolution_collection.find({"company_name":direct_match_query}).count():
                 matched_company_dict[direct_match_query] = [direct_match_query]
                 print "Direct match Tata_all_companies: ", direct_match_query
-            if not matched_company_dict and self.decider_obj.main(query):
+            if not matched_company_dict:
                 matched_company_dict = self.run(query)
             if not matched_company_dict and channel == "ui":
                 var_match = self.main(query)

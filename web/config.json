@@ -1,5 +1,6 @@
 {
 	"production_server":0,
+	"source_link":1,
 	"mongo_security_flag": 1,
 	"chat_worker":"tata_chat_worker",
 	"gearmanip":"localhost",
@@ -46,7 +47,7 @@
 	"bot_responder" : "tatacomm_bot_responder",
 	"swot_sources": ["kable","annual_report_swot", "mbaskool"],
 	"recent_sources": ["bloomberg", "kable", "prnews", "agent3","press_release","capacity_media","telecoms","telecompaper","nojitter","money_control","hindu_news"],
-	"overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal", "zaubacorp", "reuters", "economics_times" ],
+	"overview_sources": ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal", "zaubacorp", "reuters"],
 	"geographic_sources": ["kable", "excel", "ask", "craft"],
 	"strategy_sources": ["sec","investor_release","annual_report_strategy"],
 	"vendor_sources" : ["pivotal"],

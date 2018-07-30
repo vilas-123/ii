@@ -3,14 +3,16 @@ import re
 import redis
 import gearman
 import pickle
+import traceback
 from common.get_proxy import GetProxyClass
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
-import traceback
 from common.mongo_get_store import MongoGetStore
+from common.network_IO_requests import Helper
 
-class SourceCaller():
+class SourceCaller(Helper):
 
     def __init__(self):
+        super(SourceCaller, self).__init__()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
 
@@ -43,30 +45,30 @@ class SourceCaller():
     def sourceCaller(self, gjob, gdata):
         data_dict =  json.loads(gdata.data)
         req_obj_kable = pickle.loads(data_dict["req_obj_kable"])
-        company_dict = data_dict["company_data"]
+        company_data_list = data_dict["company_data"]
+        company_dict = company_data_list[0] if company_data_list else {}
         company_id = data_dict["company_data"][0]["id"]
         unique_id = data_dict["unique_id"]
         summary_link, kable_source, summary_dict = "", "", {}
         redis_aquire = self.redisTrustee(unique_id)
         print company_id, "Fresh : ",data_dict["company_data"] and not redis_aquire
+
         if data_dict["company_data"] and not redis_aquire and company_id:
-            node_name = company_dict[0]["site_link"].get("kable", "")
+            node_name = company_dict["site_link"].get("kable", "")
             if node_name:
                 summary_link = "https://technology.globaldata.com/ict-client-prospector/Summary?Id="+ str(node_name)
-                kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict[0]["company_name"])+"&n="+str(company_dict[0]["pid"])
+                kable_source = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+str(company_dict["company_name"])+"&n="+str(company_dict["pid"])
                 try:
-                    resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
+                    _, status_code, resp = self.requestHandler('kable', summary_link, type_json=True,session_obj_needed=True, timeout=30)
+                    # resp = req_obj_kable.get(summary_link, proxies = self.proxy_dict, timeout=15)
                     if resp:
-                        summary_dict = resp.json()
+                        summary_dict = resp
                 except Exception as e:
                     print "Exception during extraction : : ", e
                     self.telegramAlert(e)
                 redis_aquire = {"summary_link":summary_link,"kable_source":kable_source,"kable_json":summary_dict}
                 self.redisAccmtor(unique_id,redis_aquire)
 
-                # data_dict["summary_link"] = summary_link
-                # data_dict["kable_source"] = kable_source
-                # data_dict["kable_json"] = summary_dict
         if not redis_aquire:
             redis_aquire = {"summary_link":"","kable_source":"","kable_json":{}}
         return json.dumps(redis_aquire)

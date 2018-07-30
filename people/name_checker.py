@@ -7,7 +7,7 @@ class GetCompany(object):
 	def __init__(self):
 		self.cleanobj = Cleaner()
 		self.comp_list = []
-	
+
 	def getCompName(self, query, result):
 		matched_name = ""
 		if len(query.split()) <= 3:
@@ -29,31 +29,33 @@ class GetCompany(object):
 			else:
 				matched_name = output[0][0]
 		return matched_name
-	
+
 	def getName(self, company_list, query):
 		company_name = query.lower()
 		temp_list = []
 		temp_dict = {}
-		
-		for name in company_list:
-			temp_list.append(name.lower())
+		name_list = []
+		# for name in company_list:
+		# 	temp_list.append(name.lower())
+		temp_list = [ name.lower() for name in company_list ]
 		if company_name in temp_list:
 			return query
-		
-		for name in company_list:
-			temp_dict[name] = self.cleanobj.synonymsMatch(name.lower())
+
+		# for name in company_list:
+		# 	temp_dict[name] = self.cleanobj.synonymsMatch(name.lower())
+		temp_dict = { name:self.cleanobj.synonymsMatch(name.lower()) for name in company_list }
 		mod_company_name = self.cleanobj.synonymsMatch(company_name)
-		
-		for name in temp_dict:
-			if mod_company_name == temp_dict[name]:
-				return name
-		
+
+		if temp_dict:
+			name_list = list(set(mod_company_name) & set(temp_dict.values()))
+		if name_list:
+			return name_list[0]
+		# for name in temp_dict:
+		# 	if mod_company_name == temp_dict[name]:
+		# 		return name
+
 		result1 = self.ngramMatch(company_name, temp_dict)
 		result2 = self.fromNgramPackage(mod_company_name, temp_dict)
-		# print "*"*50
-		# print result1
-		# print result2
-		# print "*"*50
 		matched_name = self.getCompName(query, result1)
 		if not matched_name:
 			matched_name = self.getCompName(query, result2)
@@ -68,32 +70,33 @@ class GetCompany(object):
 		company_name_split = company_name.strip().lower().split()
 		matched_name_split = matched_name.strip().lower().split()
 		to_check_index = 0
-		for word in company_name_split:
-			if word in matched_name_split:
-				word_index = matched_name_split.index( word )
-				if word_index >= to_check_index:
-					to_check_index = word_index
-				else:
-					incorrect_match = True
-					break
+		# for word in company_name_split:
+		# 	if word in matched_name_split:
+		if set(matched_name_split) & set(company_name_split):
+			word_index = matched_name_split.index(list(set(matched_name_split) & set(company_name_split))[0])
+			if word_index >= to_check_index:
+				to_check_index = word_index
+			else:
+				incorrect_match = True
+					# break
 		if incorrect_match:
 			matched_name = ""
 		return matched_name
-		
+
 	def ngramMatch(self, company_name, comp_dict):
 		query_ngrams = {}
 		suggestion_ngrams = {}
 		query_ngrams[company_name] = self.gramSaver(self.cleanobj.synonymsMatch(company_name, True))
-		for key in comp_dict:
-			suggestion_ngrams[key] = self.gramSaver(self.cleanobj.synonymsMatch(key, True))
+
+		suggestion_ngrams = { key:self.gramSaver(self.cleanobj.synonymsMatch(key, True)) for key in comp_dict }
 		max_val = []
-		for key in query_ngrams[company_name].keys():
-			max_val.append(int(key.split('_')[0]))
+		max_val = [ int(key.split('_')[0]) for key in query_ngrams[company_name].keys()]
 
 		for key in suggestion_ngrams:
 			if len(suggestion_ngrams[key].keys()) == len(query_ngrams[company_name].keys()):
 				if query_ngrams[company_name][str(max(max_val))+'_gram'] == suggestion_ngrams[key][str(max(max_val))+'_gram']:
 					return {key:1}
+
 		score_dict = {}
 		reduced_suggestion = filter(lambda x: len(suggestion_ngrams[x].keys()) >= len(query_ngrams[company_name].keys())  ,suggestion_ngrams.keys())
 		for key in reduced_suggestion:
@@ -108,15 +111,8 @@ class GetCompany(object):
 					score_dict[key] = threshold
 				elif threshold > score_dict[key] :
 					score_dict[key] = threshold
-		# print "from ngrams",score_dict,"\n"
 		return score_dict
-		# if score_dict:
-			
-			# temp_name = max(score_dict, key = score_dict.get)
-			# return [score_dict[temp_name], temp_name]
-		# else:
-		# 	print "no company found"
-					
+
 	def fromNgramPackage(self, company_name, comp_dict):
 		limit = len(company_name.split())
 		score = 0.0
@@ -125,15 +121,9 @@ class GetCompany(object):
 		for val in comp_dict:
 			score = ngram.NGram.compare(company_name, comp_dict[val], N=limit)
 			package_score_dict[val] = score
-		# print "from package:",package_score_dict
 		return package_score_dict
-		# if package_score_dict:
-		# 	temp_name = max(package_score_dict, key = package_score_dict.get)
-		# if temp_name:
-		# 	return [package_score_dict[temp_name], temp_name]
-		# else:
-		# 	print "no company found"
-		
+
+
 	def gramSaver(self, value):
 		ngrams = {}
 		limit = len(value.split())
@@ -142,13 +132,13 @@ class GetCompany(object):
 			val = self.find_ngrams(value, i)
 			ngrams[key] = val
 		return ngrams
-			
+
 	def find_ngrams(self, comp_name, n):
 		input_list = comp_name.split()
 		ngram_list = zip(*[input_list[i:] for i in range(n)])
 		ngram_list = [' '.join(i) for i in ngram_list]
 		return ngram_list
-	
+
 if __name__ == '__main__':
 	obj = GetCompany()
 	result = obj.getName( [ "MDA Information Systems","Mainline Information Systems","light information system",

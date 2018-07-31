@@ -648,6 +648,7 @@ class FeatureExtractor(object):
         format_asked = []
         asked_info_flag = False
         account_name_map = []
+        no_record_win_ratio = False
         m_dict = {}
 
         op_dict = { '$gte':[-1], '$gt':[-1, 0], '$lt':[0, 1], '$lte':[1],

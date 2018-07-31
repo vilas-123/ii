@@ -393,7 +393,7 @@ class FeatureExtractor(object):
         max_att = ["max", "maximum", "most", "biggest", "largest", "best",
         "highest"]
         query_cond = []
-        skip_del = False
+        skip_del, no_record_win_ratio = False, False
         win_ratio = ""
         win_rat = 0
         sum_flag = True
@@ -424,11 +424,14 @@ class FeatureExtractor(object):
                 sum_two = sum_two + each["SummedQuantity"]
             final_result = [{"SummedQuantity": float(sum_one)/float(sum_two)}]
         else:
-            for each_one in result_one:
-                for each_two in result_two:
-                    if each_one['_id'] == each_two['_id']:
-                        final_result.append({"_id": each_one['_id'], "SummedQuantity":
-                        (float(each_one['SummedQuantity'])/float(each_two['SummedQuantity']))})
+            if result_one and result_two:
+                for each_one in result_one:
+                    for each_two in result_two:
+                        if each_one['_id'] == each_two['_id']:
+                            final_result.append({"_id": each_one['_id'], "SummedQuantity":
+                            (float(each_one['SummedQuantity'])/float(each_two['SummedQuantity']))})
+            else:
+                no_record_win_ratio = True
 
         if set(org_query.split()) & set(min_att):
             result = sorted(final_result, key=lambda k: k['SummedQuantity'])[:1]
@@ -438,7 +441,7 @@ class FeatureExtractor(object):
             result = final_result
         del match_dict_copy["StageName"]
         if not skip_del: del match_dict_copy[query_id]
-        return result
+        return result, no_record_win_ratio
 
     def build_agg_query(self, match_dict, asked_attribute, sum_flag, org_query):
 
@@ -676,9 +679,9 @@ class FeatureExtractor(object):
                 if 'Total_MRC__c' in self.projection:
                     del self.projection['Total_MRC__c']
                 if industry_flag:
-                    result = self.extract_win_ratio(m_dict, asked_attribute, org_query, industry_flag)
+                    result, no_record_win_ratio = self.extract_win_ratio(m_dict, asked_attribute, org_query, industry_flag)
                 else:
-                    result = self.extract_win_ratio(match_dict, asked_attribute, org_query, industry_flag)
+                    result, no_record_win_ratio = self.extract_win_ratio(match_dict, asked_attribute, org_query, industry_flag)
 
                 win_ratio_flag = True
 
@@ -728,6 +731,7 @@ class FeatureExtractor(object):
             parameters_pass["asked_info_flag"] = asked_info_flag
             parameters_pass["win_ratio_flag"] = win_ratio_flag
             parameters_pass["industry_flag"] = industry_flag
+            parameters_pass["no_record_win_ratio"] = no_record_win_ratio
 
             self.projection = {"_id" : 0}
             resp_text, feature_found = self.frame_response(parameters_pass, match_dict, feature_found)
@@ -875,11 +879,11 @@ class FeatureExtractor(object):
                                 elif each['_id'][key]:
                                     ind_dict[str(each['_id'][key]).encode('utf-8')] = {"sum": each['SummedQuantity'], "acv": each['AccQuantity']}
                             else:
-                                if each['userinfo'][0][key] and str(each['userinfo'][0][key].encode('utf-8')) in ind_dict:
+                                if each['userinfo'] and each['userinfo'][0][key] and str(each['userinfo'][0][key]).encode('utf-8') in ind_dict:
                                     dict_key = str(each['userinfo'][0][key]).encode('utf-8')
                                     ind_dict[dict_key]["sum"] += each["SummedQuantity"]
                                     ind_dict[dict_key]["acv"] += each["AccQuantity"]
-                                elif each['userinfo'][0][key]:
+                                elif each['userinfo'] and each['userinfo'][0][key]:
                                     ind_dict[str(each['userinfo'][0][key]).encode('utf-8')] = {"sum": each['SummedQuantity'], "acv": each['AccQuantity']}
 
                         for each in ind_dict:
@@ -932,7 +936,7 @@ class FeatureExtractor(object):
                     #@sfdc what is a rtm status of ashok leyland
                     name_list = "<br>".join([str(ind+1)+". "+str(each['_id'][key]).encode('utf-8') \
                     if (isinstance(each["_id"], dict) and key in each["_id"]) else str(ind+1)+". "+ str(each['userinfo'][0][key]).encode('utf-8')+": " for ind, each in enumerate(result)])
-                    resp_text += "<br><b>"+map_dict[key]+"</b><br>"+name_list+"<br>"
+                    resp_text += "<br><b>"+map_dict[key]+" :</b><br>"+name_list+"<br>"
                 else:
                     resp_text += "<br>Sorry. I did not find data matching these requirements. "
 
@@ -957,7 +961,7 @@ class FeatureExtractor(object):
                 elif result:
                     name_list = "<br>".join([str(ind+1)+". "+str(each['_id']).encode('utf-8') \
                     if '_id' in each else str(ind+1)+". "+ each[key].encode('utf-8') for ind, each in enumerate(result)])
-                    resp_text += "<br><b>"+map_dict[key]+"</b><br>"+name_list+"<br>"
+                    resp_text += "<br><b>"+map_dict[key]+": </b><br>"+name_list+"<br>"
                 else:
                     resp_text += "<br>Sorry. I did not find data matching these requirements. "
         except Exception as e:
@@ -1070,6 +1074,7 @@ class FeatureExtractor(object):
             asked_info = parameters_pass["asked_data"]
             asked_info_flag = parameters_pass["asked_info_flag"]
             company_name = parameters_pass["company_name"]
+            no_record_win_ratio = parameters_pass["no_record_win_ratio"]
             feature_list = ['Product_Type', 'Opportunity_Owner_Name__c', 'Industry',
             'Product_Line_of_Business', 'AccountOwnerRegion__c', 'Name', 'Account_RTM__c']
             if not asked_info_flag and match_dict:
@@ -1081,6 +1086,9 @@ class FeatureExtractor(object):
 
                 if "count" in format_asked:
                     resp_text, excel_path = self.create_count_response(parameters_pass, asked_info, match_dict, result)
+
+                elif no_record_win_ratio:
+                    resp_text += "<br>Sorry. I did not find data for average win ratio."
 
                 elif set(asked_info) & set(feature_list):
                     for each in feature_list:
@@ -1227,7 +1235,7 @@ class FeatureExtractor(object):
             query = " ".join([each for each in query.lower().split() if each not in self.remove_words])
 
             class_methods = [self.extractRegion, self.extractOpportuntyStage,
-            self.extractProduct, self.extractIndustry, self.extractLoB,
+            self.extractProduct, self.extractLoB, self.extractIndustry,
             self.extractOpportuntyType, self.extract_revenue, self.extractRTM,
             self.extractDate, self.extractAccountInfo]
 

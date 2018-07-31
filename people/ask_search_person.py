@@ -30,14 +30,16 @@ class GetAskData(Helper):
         self.current_year = datetime.now().year
 
     def getSearchData(self, name,company):
-        link_dict = self.getLinks(name,company)
         try:
+            link_dict = self.getLinks(name,company)
             if "news_blog" in link_dict and link_dict["news_blog"]:
                 link_dict["news_blog"] = self.getData(name, company, link_dict["news_blog"])
                 print "Fetching Data from ASK completed...!!"
                 person_sents = self.extract_personal_sents(name, link_dict["news_blog"])
                 user_info = self.extractAwards(person_sents, user_info)
+                # user_info["triplets"] = self.triplet_obj.main_other(name, company, link_dict["news_blog"])
                 user_info["info"]["hobbies"] = self.hobbies_obj.getHobbies(person_sents)
+                #user_info["interests"]["techInterest"] = self.fetchCentroidTechInterets()
             user_info["info"]["ask_search_data"] = deepcopy(link_dict)
             if "wikipedia" in link_dict and link_dict["wikipedia"]:
                 wikidata = self.getWikiData(link_dict["wikipedia"])

@@ -64,7 +64,7 @@
 	"mbaskool_login": "mbaskool_login",
 	"sfdc_login":"sfdc_login",
 	"craft_login":"craft_login",
-	"heatmap_sources":["heatmap_excel", "heatmap_sfdc", "recent_development", "key_people", "ict", "geographic", "overview"],
+	"heatmap_sources":["heatmap_excel", "heatmap_sfdc", "recent_development", "key_people", "ict", "geographic", "overview", "heatmap_receiver"],
 	"chatworker_processor": "tata_chatworker_processor",
 	"yahoo_finance_login": "tata_yahoo_finance_login",
     "research_financial_analysis_sources": ["financetabs_data"],

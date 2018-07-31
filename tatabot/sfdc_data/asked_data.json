@@ -1,5 +1,5 @@
-{"Account_Owner__c":["account manager", "manager",
-        "account owner"], "AccountId":["account id", "id account",
+{"Opportunity_Owner_Name__c":["account manager", "manager",
+        "account owner", "opportunity owner"], "AccountId":["account id", "id account",
         "account number", "company", "accounts", "business"],
         "Account_RTM__c":["rtm", "rtm status", "status account"],
         "Product_Line_of_Business":["lob",

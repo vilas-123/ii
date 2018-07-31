@@ -31,8 +31,12 @@ with open("tatabot/sfdc_data/asked_data.json") as f:
     asked_data = json.load(f)
     asked_data = filter(None,map(lambda x:x.strip().lower(),sum(asked_data.values(),[])))
 
+with open("tatabot/sfdc_data/account_rtm.json") as f:
+    account_rtm = json.load(f)
+    account_rtm = filter(None,map(lambda x:x.strip().lower(),sum(account_rtm.values(),[])))
+
 restricted_keywords = filter(None,map(lambda x:x.strip().lower(), lob + stage))
-all_keywords = filter(None,map(lambda x:x.strip().lower(), lob + stage + products + asked_data + region))
+all_keywords = filter(None,map(lambda x:x.strip().lower(), lob + stage + products + asked_data + region + account_rtm))
 
 def get_flag(query):
     query = query.strip().lower()

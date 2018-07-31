@@ -1,31 +1,21 @@
-import json, time, re
-import requests
-from bs4 import BeautifulSoup
+import json, re
 import traceback
+from bs4 import BeautifulSoup
 from helper.cleaner import Cleaner
 from common.get_proxy import GetProxyClass
 from copy import deepcopy
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
-# from selenium import webdriver
-# from selenium.webdriver.common.keys import Keys
-# from selenium.webdriver.common.by import By
-# from selenium.webdriver.support.ui import WebDriverWait
-# from selenium.webdriver.support import expected_conditions as EC
-# from selenium.common.exceptions import NoSuchElementException
-# from selenium.webdriver.chrome.options import Options
-# from selenium.webdriver import Chrome
+from common.network_IO_requests import Helper
 
-class Bloomberg(object):
-	
+class Bloomberg(Helper):
+
 	def __init__(self):
+		super(Bloomberg, self).__init__()
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.cleaner_obj = Cleaner()
 		self.month_dict = {"1":"Jan","2":"Feb","3":"Mar","4":"Apr","5":"May","6":"Jun","7":"Jul","8":"Aug","9":"Sep","10":"Oct","11":"Nov","12":"Dec"}
-		# self.url = "https://www.bloomberg.com/asia"
-		# self.chrome_options = Options()
-		# self.chrome_options.add_argument('--dns-prefetch-disable')
-		# self.driver = Chrome()
+
 
 	def getInfoByID(self, id):
 		output = {}
@@ -68,12 +58,13 @@ class Bloomberg(object):
 			"query":name,
 		}
 		try:
-			res = requests.get(bloomberg_url, params = payload, proxies = self.proxy_dict)
+			# res = requests.get(bloomberg_url, params = payload, proxies = self.proxy_dict)
+			_, status_code, search_res = self.requestHandler("bloomberg", bloomberg_url, type_json=True)
 			# print dir(res)
-			if "json" in dir(res):
-				search_res = res.json()
-				if search_res:
-					user_link = self.validateResult(name, company, search_res)
+			# if "json" in dir(res):
+				# search_res = res.json()
+			if search_res:
+				user_link = self.validateResult(name, company, search_res)
 			if user_link:
 				print "Getting..", user_link
 				user_info = self.get_info(user_link, user_info)
@@ -105,64 +96,10 @@ class Bloomberg(object):
 					break
 		return link
 
-	# def start(self, name,company, driver, sample_output):
-	# 	user_info = sample_output
-	# 	output = {}
-	# 	query = name
-	# 	# self.driver = driver
-	# 	main_window = self.driver.current_window_handle
-	# 	
-	# 	# self.driver.maximize_window()
-	# 	# self.driver.get(self.url)
-	# 	try:
-	# 		self.driver.execute_script('''window.open("{}","_blank");'''.format(self.url))
-	# 		self.driver.set_page_load_timeout(50)
-	# 		print "loading bloomberg.."
-	# 		print "after new tab: ",self.driver.window_handles
-	# 		self.driver.switch_to_window(self.driver.window_handles[1])
-	# 		try:
-	# 			if self.check_exists_by_id("closeChromeTout"):
-	# 				self.driver.find_element_by_id('closeChromeTout').click()
-	# 		except Exception:
-	# 			print "pop-up is absent"
-	# 
-	# 		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/span')))
-	# 		search = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/span')
-	# 		search.click()
-	# 		# search.send_keys(Keys.ENTER)
-	# 		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/div[5]/form/input')))
-	# 		searchbox = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/form/input')
-	# 		searchbox.send_keys(name[:-1])
-	# 		time.sleep(1)
-	# 		searchbox.send_keys(Keys.SPACE)
-	# 		time.sleep(1)
-	# 		searchbox.send_keys(Keys.BACKSPACE)
-	# 		searchbox.send_keys(name[-1])
-	# 		time.sleep(2)
-	# 		# suggestion = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section')
-	# 		WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH,'//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')))		
-	# 		if self.check_exists_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]'):
-	# 			people_section = self.driver.find_element_by_xpath('//*[@id="bb-nav"]/div[1]/div/div[5]/div/div/bb-search-suggestions/section/div/section[3]')
-	# 			if people_section.find_element_by_tag_name("ul"):
-	# 				person_list = people_section.find_elements_by_tag_name("li")
-	# 				for each in person_list:
-	# 					# if each.text.strip().lower().strip() == name.lower().strip():
-	# 					link = each.find_element_by_tag_name("a").get_attribute("href")
-	# 					user_info = self.get_info(link, user_info)
-	# 		
-	# 		if self.resultExists(user_info):
-	# 			output['name'] = name
-	# 			output['company'] = company
-	# 			output['info'] = user_info
-	# 	except Exception:
-	# 		print "ERROR in bloomberg: \n", traceback.format_exc()
-	# 	self.driver.close()
-	# 	self.driver.switch_to_window(main_window)
-	# 	return output
-
 	def get_info(self, link, user_info):
-		res = requests.get(link, proxies = self.proxy_dict)
-		html = res.content
+		# res = requests.get(link, proxies = self.proxy_dict)
+		_, status_code, html = self.requestHandler('bloomberg', link)
+		# html = res.content
 		soup = BeautifulSoup(html, 'lxml')
 		profile = soup.find("div",{"class":"header"})
 		experience = soup.find("div",{"class":"markets_module bio_career"})
@@ -198,9 +135,9 @@ class Bloomberg(object):
 		person = user_info["profile"]
 		if profile.find("h1") and profile.find("h1").text.strip():
 			person["name"] =  profile.find("h1").text.strip()
-		if profile.find("h2") and profile.find("h2").text.strip():	
+		if profile.find("h2") and profile.find("h2").text.strip():
 			person["position"] = profile.find("h2").text.strip()
-		if profile.find("a") and profile.find("a").text.strip():	
+		if profile.find("a") and profile.find("a").text.strip():
 			person["company"] = profile.find("a").text.strip()
 		user_info["profile"] = person
 		return user_info
@@ -360,7 +297,7 @@ class Bloomberg(object):
 		except NoSuchElementException:
 			return False
 		return True
-	
+
 	def check_exists_by_xpath(self, xpath):
 		try:
 			self.driver.find_element_by_xpath(xpath)
@@ -374,7 +311,7 @@ class Bloomberg(object):
 		except NoSuchElementException:
 			return False
 		return True
-	
+
 	def resultExists(self, final_result):
 		result = deepcopy(final_result)
 		result["profile"] = {key: result["profile"][key] for key in result["profile"] if key in ["exec_summary"]}

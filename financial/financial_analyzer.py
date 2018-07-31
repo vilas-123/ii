@@ -4,10 +4,10 @@ import itertools
 import traceback
 
 class FinancialAnalyser():
-    
+
     def __init__(self):
         pass
-    
+
     def dic_diff(self,stored_value,target_value,is_diff,source_is_diff):
         temp_diff = False
         return_dic = {}
@@ -34,7 +34,7 @@ class FinancialAnalyser():
         #     "change_key" : change_key
         # }
         return return_dic,is_diff,source_is_diff,change_key
-    
+
     def str_list(self,stored_list,crawled_list,is_diff,source_is_diff):
         return_value = crawled_list
         change_key = False
@@ -49,8 +49,8 @@ class FinancialAnalyser():
         #     "change_key" : change_key
         # }
         return return_value,is_diff,source_is_diff,change_key
-    
-    
+
+
     def blank_field(self,source_name,source_crawled_status,key,miss_keys):
         if source_name not in source_crawled_status:
             source_crawled_status[source_name] = {key : miss_keys}
@@ -67,7 +67,7 @@ class FinancialAnalyser():
         try:
             for stored_dict in stored_list:
                 source_name = stored_dict.get("source_name","")
-                source_name = source_name if source_name else ""
+                # source_name = source_name if source_name else ""
                 stored_data = stored_dict.get("company_data",{})
                 if source_name and stored_data and source_name in target_dic and target_dic[source_name]:
                     target_data = target_dic[source_name]
@@ -77,7 +77,7 @@ class FinancialAnalyser():
                             crawled_source_key = set(map(lambda k : re.sub(r"@#@upvote.*$", "", k),target_dic[source_name][key]))
                             stored_source_key = set(map(lambda k : re.sub(r"@#@upvote.*$", "", k),stored_data[key]))
                             if stored_source_key.difference(crawled_source_key):
-                                self.blank_field(source_name,source_crawled_status,key,stored_source_key.difference(crawled_source_key))    
+                                self.blank_field(source_name,source_crawled_status,key,stored_source_key.difference(crawled_source_key))
                             is_diff,source_is_diff = (True,True) if crawled_source_key.difference(stored_source_key) else (is_diff,source_is_diff)
                             for stored_fk in stored_data[key]:
                                 has_fk = False
@@ -114,14 +114,14 @@ class FinancialAnalyser():
             print traceback.format_exc()
         diary["finance_raw"] = target_dic
         return is_diff,source_crawled_status
-                
+
 # if __name__ == '__main__':
 #     diary = {}
 #     diary["stored_data"] = [{
-#         "source_name" :  
+#         "source_name" :
 #             "yahoo"
 #         ,
-#         "source_link" : [ 
+#         "source_link" : [
 #             "https://in.finance.yahoo.com/quote/g/financials?p=g"
 #         ],
 #         "company_id" : "Z2VucGFjdCBsaW1pdGVkX2hhbWlsdG9uX2Jlcm11ZGE=",
@@ -129,7 +129,7 @@ class FinancialAnalyser():
 #         "collection_name" : "tata_finance_collection",
 #         "company_data" : {
 #             "yearly" : {
-#                 
+#
 #                 "Income After Tax@#@upvote:0@#@downvote:5@#@net_result:0@#@id:1502886134_11 AAAAAAAAAAAAA" : {
 #                     "2015" : "239817",
 #                     "2014" : "192171",
@@ -210,36 +210,36 @@ class FinancialAnalyser():
 #                 "Q4'2016" : "94139"
 #             }
 #         },
-#             "source_name" : [ 
+#             "source_name" : [
 #                 "yahoo"
 #             ],
 #             "format" : "THOUSANDS",
-#             "source_link" : [ 
+#             "source_link" : [
 #                 "https://in.finance.yahoo.com/quote/g/financials?p=g"
 #             ],
 #             "currency" : "",
 #             "company_name" : "genpact limited",
-#             
+#
 #             "crawled_timestamp" : "1502886134.6",
 #             "insights" : {
-#                 "insights@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1502886134_117" : [ 
-#                     "Net income applicable to common shares for the Q1'2017 quarter was 53338 thousands.", 
-#                     "Net income from continuing ops is 48780 thousands for Q1'2017.", 
-#                     "Net income applicable to common shares was 269684 thousands in year 2016", 
-#                     "Selling general and administrative for the company for the Q1'2017 quarter was 153320 thousands.", 
-#                     "Selling general and administrative in 2016 was 648089 thousands", 
-#                     "Net income from continuing ops was 261986 thousands in year 2016", 
-#                     "Earnings before interest and taxes 2016 was 329645 thousands", 
-#                     "Income tax expense was 62098 thousands in year 2016", 
-#                     "Income tax expense for the company for the Q1'2017 quarter was 12245 thousands.", 
+#                 "insights@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1502886134_117" : [
+#                     "Net income applicable to common shares for the Q1'2017 quarter was 53338 thousands.",
+#                     "Net income from continuing ops is 48780 thousands for Q1'2017.",
+#                     "Net income applicable to common shares was 269684 thousands in year 2016",
+#                     "Selling general and administrative for the company for the Q1'2017 quarter was 153320 thousands.",
+#                     "Selling general and administrative in 2016 was 648089 thousands",
+#                     "Net income from continuing ops was 261986 thousands in year 2016",
+#                     "Earnings before interest and taxes 2016 was 329645 thousands",
+#                     "Income tax expense was 62098 thousands in year 2016",
+#                     "Income tax expense for the company for the Q1'2017 quarter was 12245 thousands.",
 #                     "Earnings before interest and taxes for the Q1'2017 and Q2'2016 quarter was decreased by 15059 thousands."
 #                 ]
 #             }
 #         },
 #         "crawled_timestamp" : "1502886134.6"
 #     }]
-#     
-#     
+#
+#
 #     diary["finance_raw"] = {
 #         "yahoo" : {
 #         "yearly" : {
@@ -322,31 +322,31 @@ class FinancialAnalyser():
 #                 "Q4'2016" : "94139"
 #             }
 #         },
-#         "source_name" : 
+#         "source_name" :
 #             "yahoo",
 #         "format" : "THOUSANDS",
-#         "source_link" : [ 
+#         "source_link" : [
 #             "https://in.finance.yahoo.com/quote/g/financials?p=g"
 #         ],
 #         "currency" : "",
 #         "company_name" : "genpact limited",
-#         
+#
 #         "crawled_timestamp" : "1502886134.6",
 #         "insights" : {
-#             "insights@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1502886134_6" : [ 
-#                 "Net income applicable to common shares for the Q1'2017 quarter was 53338 thousands.", 
-#                 "Net income from continuing ops is 48780 thousands for Q1'2017.", 
-#                 "Net income applicable to common shares was 269684 thousands in year 2016", 
-#                 "Selling general and administrative for the company for the Q1'2017 quarter was 153320 thousands.", 
-#                 "Selling general and administrative in 2016 was 648089 thousands", 
-#                 "Net income from continuing ops was 261986 thousands in year 2016", 
-#                 "Earnings before interest and taxes 2016 was 329645 thousands", 
-#                 "Income tax expense was 62098 thousands in year 2016", 
-#                 "Income tax expense for the company for the Q1'2017 quarter was 12245 thousands.", 
+#             "insights@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1502886134_6" : [
+#                 "Net income applicable to common shares for the Q1'2017 quarter was 53338 thousands.",
+#                 "Net income from continuing ops is 48780 thousands for Q1'2017.",
+#                 "Net income applicable to common shares was 269684 thousands in year 2016",
+#                 "Selling general and administrative for the company for the Q1'2017 quarter was 153320 thousands.",
+#                 "Selling general and administrative in 2016 was 648089 thousands",
+#                 "Net income from continuing ops was 261986 thousands in year 2016",
+#                 "Earnings before interest and taxes 2016 was 329645 thousands",
+#                 "Income tax expense was 62098 thousands in year 2016",
+#                 "Income tax expense for the company for the Q1'2017 quarter was 12245 thousands.",
 #                 "Earnings before interest and taxes for the Q1'2017 and Q2'2016 quarter was decreased by 15059 thousands."
 #             ]
 #         }
 #     }
 #     }
-#     
+#
 #     FinancialAnalyser().financial_analyzer(diary)

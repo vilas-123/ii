@@ -15,7 +15,7 @@ from financial.finance_formater import FinanceFormater
 
 class FinancialYahoo(Helper):
     def __init__(self):
-        
+
         super(FinancialYahoo,self).__init__()
         self.i = 0
         self.cleaner_obj = Cleaner()

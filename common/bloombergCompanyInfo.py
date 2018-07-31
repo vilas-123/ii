@@ -33,7 +33,7 @@ class BloombergCrawl(object):
         company_overview = {}
         rsp_json = {}
         link = "https://www.bloomberg.com/markets/api/profile/" + ticker.strip() + "%3A" + country_code + "?locale=en"
-        response = requests.get(link)
+        response = requests.get(link, proxies=self.proxy_dict)
         # import pdb; pdb.set_trace()
 
         try:

@@ -6,9 +6,14 @@ import redis
 import subprocess
 import os, requests, random, re, base64
 from socketIO_client import SocketIO
-
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from sshtunnel import SSHTunnelForwarder
 from helper.cleaner import Cleaner
 from people.get_linkedin import GetHandles
+# from people.linkedin import Linkedin
 from people.linkedin_requests import LinkedinRequests
 from people.ask_search_person import GetAskData
 from people.mongodb_query import DBQuery
@@ -16,11 +21,10 @@ from people.bloomberg import Bloomberg
 from people.news import News
 from people.twitter import Twitter
 from people.get_twitter import TwitterSearch
+from common.mongo_get_store import MongoGetStore
 from ppt.profile_ppt import PersonProfile
 from ppt.tcsppt import GenPPT
 from common.get_proxy import GetProxyClass
-from common.network_IO_requests import Helper
-
 from pyvirtualdisplay import Display
 from bs4 import BeautifulSoup
 from copy import deepcopy
@@ -42,12 +46,12 @@ class SocketConnection(object):
 
 
 
-class ProfileFinder(Helper):
+class ProfileFinder(object):
     def __init__(self):
-        super(ProfileFinder, self).__init__()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-
+        with open("./common/worker_name.config") as filename:
+            self.worker_config = json.load(filename)
         with open("./people/linkedin_twitter_login.json") as filename:
             self.linkedin_config = json.load(filename)
         self.session = requests.session()
@@ -56,6 +60,7 @@ class ProfileFinder(Helper):
         self.server_flag = self.serverMongoCheck()
         self.cln_obj = Cleaner()
         self.ppt_obj = PersonProfile()
+        self.overview_obj = MongoGetStore()
         # self.linkedin_obj = Linkedin()
         self.linkedin_req_obj = LinkedinRequests()
         self.mongo_obj = DBQuery()
@@ -71,8 +76,9 @@ class ProfileFinder(Helper):
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=5)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([str(self.config['gearmanip']) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task("tata_person_active", self.getPerson)
+        self.gm_worker.register_task(str(self.worker_config["person_2"]), self.getPerson)
         self.new_update_flag_count = 2
+        # self.gm_worker.register_task(str(self.worker_config["person_3"]), self.personRunner)
 
 
         print "wait logging in LinkedIn"
@@ -247,8 +253,7 @@ class ProfileFinder(Helper):
                 'Connection':'close',
                 "User-Agent": self.user_agent
                 }
-            # html = self.session.get(HOMEPAGE_URL, headers=headers, proxies = self.proxy_dict).content
-            _, status_code, html = self.requestHandler('', HOMEPAGE_URL, headers=headers)
+            html = self.session.get(HOMEPAGE_URL, headers=headers, proxies = self.proxy_dict).content
             soup = BeautifulSoup(html,'lxml')
             csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
             code = soup.find("code", {"id":"__pageContext__"})
@@ -268,11 +273,11 @@ class ProfileFinder(Helper):
             }
             print "Login CSRF ==> ", csrf_login_token
             print "sending request"
-            # res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
-            _, status_code, res = self.requestHandler('', LOGIN_URL, params=login_information, headers=headers)
+            res = self.session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
+
 
             #for captcha and restricted account
-            if "CaptchaV2ChallengeForm" in res:
+            if "CaptchaV2ChallengeForm" in res.content:
                 print "Error in Login"
                 print "********** Captcha...!!!"
                 # soupCaptcha = BeautifulSoup(res.content,'lxml')
@@ -320,9 +325,8 @@ class ProfileFinder(Helper):
                 "session_redirect":"/voyager/loginRedirect.html"
             }
             logout_url = "https://www.linkedin.com/uas/logout"
-            _, status_code, res = self.requestHandler('', logout_url, params=params, headers=headers)
-            # res = self.session.post(logout_url,data = params, headers=headers, proxies = self.proxy_dict)
-            if status_code == 200:
+            res = self.session.post(logout_url,data = params, headers=headers, proxies = self.proxy_dict)
+            if res.status_code == 200:
                 self.loggedin_flag = False
                 print "Logged out successfully :)"
             else:

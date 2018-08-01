@@ -280,7 +280,7 @@ class FeatureExtractor(object):
                     found_vals, found_key = [], ""
                     stemmed_query = " ".join([self.stemmer.stem(token) for token in query.split()])
                     stemmed_val = [" ".join([self.stemmer.stem(token) for token in each.decode('utf-8').split()]) for each in value]
-                    found_vals = [value[ind] for ind, val in enumerate(stemmed_val) if val in stemmed_query]
+                    found_vals = [value[ind] for ind, val in enumerate(stemmed_val) if set(val.split()) & set(stemmed_query.split()) and len(set(val.split()) & set(stemmed_query.split())) == len(val.split())]
                     found_key = key if " ".join([self.stemmer.stem(each) for each in key.split()]) in stemmed_query else ""
 
                     if found_vals:

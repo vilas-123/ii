@@ -11,6 +11,8 @@ else:
     mongo_obj = MongoClient()
 
 sfdc_collection = mongo_obj["tata_sfdc_data"]["Deals"]
+sfaccounts_collection = mongo_obj["tata_sfdc_data"]["SFAccounts"]
+
 account_owners = filter(None,sfdc_collection.distinct("Account_Owner__c"))
 with open("tatabot/sfdc_data/product.json") as f:
     products = json.load(f)
@@ -35,8 +37,13 @@ with open("tatabot/sfdc_data/account_rtm.json") as f:
     account_rtm = json.load(f)
     account_rtm = filter(None,map(lambda x:x.strip().lower(),sum(account_rtm.values(),[])))
 
+with open("tatabot/sfdc_data/industry.json") as f:
+    industry = json.load(f)
+    industry = sum(filter(None,map(lambda x:sum(industry[x].values(),[]),map(lambda x:x,industry.keys()))),[])
+    industry = list(set(industry))
+
 restricted_keywords = filter(None,map(lambda x:x.strip().lower(), lob + stage))
-all_keywords = filter(None,map(lambda x:x.strip().lower(), lob + stage + products + asked_data + region + account_rtm))
+all_keywords = filter(None,map(lambda x:x.strip().lower(), lob + stage + products + region + account_rtm + industry))
 
 def get_flag(query):
     query = query.strip().lower()
@@ -48,16 +55,20 @@ def get_flag(query):
             r"closed?\s(won|lost|duplicates?|dropped|drop)",
             r"(win|wining|winning|average|avg)\s?(ratio|rate)",
             r"(account|opportunit(?:y|ies))\s?owners?",
-            r"opportunit(y|ies).+?(won|lost|duplicates?|dropped|drop)",
+            r"opportunit(y|ies).+?(won|lost|duplicates?|dropped|drop|identif\w+)",
             r"(accounts?).+?(of|by)",
             r"opportunit(y|ies).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
             r"(products?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
+            r"\b(products?|company|companies)\b\s?.*(sold|sell|purchased?)|\b((mrc\s?\w*?\s?generated?)|(generated?\s?\w*?\s?mrc))\b|(handles?|operates?d?|manages?d?|generates?d?)\s(\w+)?\s?(accounts?|industry|industries)"
             r"\b(mrc|usd|\$|dollars?|millions?|opportunit(y|ies)|accounts?|accounts? managers?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(in|for)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),region + ["all","any","region"]))+r")\b",
             r"(won|open|lost|most|identified)\s?opportunit(y|ies)\b",
-            r"(mrc|revenue|sell|sold|opportunit(y|ies))\s(in|for|of|by)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),products))+r")\b",
-            r"\b("+r'|'.join(all_keywords + ["usd","million","\$","millions","dollar","dollars"])+r")\b.+?\b(months?|years?|quarters?|q\s?[1-4]|20[0-1][0-9])\b"
+            r"\b(accounts?\s?(owners?|managers?)?|products?)\b\s?.*\s?\b("+r'|'.join(map(lambda x:re.escape(x),industry))+r")\b|("+r'|'.join(map(lambda x:re.escape(x),products))+r")\b",
+            r"\b(mrc|revenue|sell|sold|opportunit(y|ies))\b\s(in|for|of|by)?\s?\w*?\s?\b("+r"|".join(map(lambda x:re.escape(x),products))+r")\b",
+            r"\b("+'|'.join(asked_data)+r")\b(handles?|operates?d?|manages?d?|generates?d?|sell(\w+)?|sold)?\s?(\w+)?(of|for|by|belong(\w+)?|to|hav(\w+)|by)\s?\b("+'|'.join(all_keywords)+r")\b",
+            r"\b(mrc)\b"
+
         ]
-        matched_dict = map(lambda pattern: re.search(pattern,query,flags=re.I),re_patterns)
+        matched_dict = [re.search(pattern,query,flags=re.I) for pattern in re_patterns]
         if keywords_found or any(matched_dict):
             flag = True
     except Exception as e:

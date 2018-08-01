@@ -261,12 +261,12 @@ class TataChatProcessor(object):
                         print "-------"*10
                         sfdc_query = False  #need to remove all sfdc flags below this code
                         json_data["selection_type"] = ""
-                        if not response["response_text"]:
-                            redis_data["SFDC_context"] = True
-                        else:
-                            redis_data = self.common_scripts.resetCompanyContext(redis_data)
-                            redis_data = self.common_scripts.resetPersonContext(redis_data)
-                            redis_data["show_not_this_company"] = False
+                        # if not response["response_text"]:
+                        #     redis_data["SFDC_context"] = True
+                        # else:
+                        #     redis_data = self.common_scripts.resetCompanyContext(redis_data)
+                        #     redis_data = self.common_scripts.resetPersonContext(redis_data)
+                        #     redis_data["show_not_this_company"] = False
                 ################### SFDC subsection ends #####################
 
             if not called_alice_flag and redis_data["company_dict"] and not json_data.get("redirection_resp_flag",False):
@@ -329,7 +329,6 @@ class TataChatProcessor(object):
 
             # if redis_data["classifier_label"] == "recent_development" and response["response_text"] and response["response_text"] != self.no_response and not redis_data['newsletter_subscription']:
             #     redis_data, response = self.common_scripts.askNewsletterSub(redis_data, response, user_id)
-
             if redis_data["asked_company"] and redis_data["company_suggestion_asked"]:
                 user_query = redis_data["query_context"]
                 query_id = redis_data["query_context_id"]

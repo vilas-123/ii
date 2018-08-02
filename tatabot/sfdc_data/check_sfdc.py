@@ -55,7 +55,7 @@ def get_flag(query):
             r"closed?\s(won|lost|duplicates?|dropped|drop)",
             r"(win|wining|winning|average|avg)\s?(ratio|rate)",
             r"(account|opportunit(?:y|ies))\s?owners?",
-            r"opportunit(y|ies).+?(won|lost|duplicates?|dropped|drop|identif\w+|created?|pipeline(\w+)?)",
+            r"opportunit(y|ies).+?(won|lost|duplicates?|dropped|drop|identif\w+|created?|pipeline(\w+)?|name)",
             r"(accounts?).+?(of|by)",
             r"opportunit(y|ies).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
             r"(products?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
@@ -65,7 +65,7 @@ def get_flag(query):
             r"\b(accounts?\s?(owners?|managers?)?|products?)\b\s?.*\s?\b("+r'|'.join(map(lambda x:re.escape(x),industry))+r")\b|("+r'|'.join(map(lambda x:re.escape(x),products))+r")\b",
             r"\b(mrc|revenue|sell|sold|opportunit(y|ies))\b\s(in|for|of|by)?\s?\w*?\s?\b("+r"|".join(map(lambda x:re.escape(x),products))+r")\b",
             r"\b("+'|'.join(asked_data)+r")\b\s?(handles?|operates?d?|manages?d?|generates?d?|sell(\w+)?|sold)?\s?(\w+)?(of|for|by|belong(\w+)?|to|hav(\w+)|by)\s?\b("+'|'.join(all_keywords)+r")\b",
-            r"\b(mrc)\b"
+            r"\b(mrc|rtm|(account|opportunity)\s?owners?|line\s?of\s?business|lob|win(\w+)\s?(rate|ratio))\b"
 
         ]
         matched_dict = [re.search(pattern,query,flags=re.I) for pattern in re_patterns]

@@ -30,7 +30,9 @@ class FeatureResponse():
                 "Operating Income": ["operating income"],
                 "Net Income": ["Net Income"],
                 "Total Revenue": ["total revenue"],
-                "finance": ["Finance details"]
+                "finance": ["Finance details"],
+                "Cost of Revenue": ["cost of revenue"],
+                "Gross Profit": ["Gross Profit"]
                 },
             "swot": {
                 "strengths": ["strengths"],

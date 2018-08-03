@@ -54,7 +54,7 @@ def getDateUptowords(upto_words,month="",year_from_re="",year_end=False,prev=Fal
     else:
         end_date = datetime.datetime.now().date().strftime("%Y-%m-%d")
     if year_end:
-        end_date = str(year)+"-12-31"    
+        end_date = str(year)+"-12-31"
     return start_date,end_date
 
 
@@ -69,11 +69,11 @@ def getDateFromWords(from_words,month="",year_from_re="",year_end=False,prev=Fal
             start_date = str(year1)+"-"+month+"-"+str(day)
         else:
             start_date=str(year1)+"-"+month+"-"+ "01"
-    
-    
+
+
     else:
         start_date = str(year1)+"-01-01"
-    
+
     end_date = datetime.datetime.now().date().strftime("%Y-%m-%d")
     return start_date,end_date
 
@@ -86,7 +86,7 @@ def getQueryDate(month="",year_from_re="",year_end=False,prev=False):
         start_date=str(year_of_month)+"-"+month+"-"+"01"
         end_date = monthrange(int(year_of_month),int(month))[1]
         end_date = str(year_of_month)+ "-"+ month+"-"+str(end_date)
-        
+
     return start_date,end_date
 
 def CheckifMon(query1,from_upto_words=False):
@@ -94,22 +94,22 @@ def CheckifMon(query1,from_upto_words=False):
     mon_number = ""
     query_split = query1.split()
     mon_number = ""
-    
+
     for each in query_split:
         if each.title() in abbr_month_list or each.title() in full_month_list:
             month = each
     if not month:
         month = re.search(r'\s?((jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(\w+)?)\s?',query1.lower())
         if month:
-            month = month.group().strip()    
+            month = month.group().strip()
             month = re.sub(r'[\d\s]','',month)
-    
+
     if month:
         if len(month)>3:
             mon_number = full_month_dict[month.title()]
         else:
             mon_number = abbr_month_dict[month.title()]
-   
+
     mon_number = "0"+str(mon_number) if len(str(mon_number))==1 else str(mon_number)
     day = ""
     day = re.search(r'(\d+){1,2}\s?(th|rd|st|nd|of)(\s?(|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(\w+)?)\s?',query1.lower())
@@ -124,22 +124,22 @@ def CheckifMon(query1,from_upto_words=False):
 def getOnlyStartDate(from_words,query_from):
         month,year,day = "","",""
         day,month,m_name = CheckifMon(query_from,True)
-        
+
         if m_name:
             re_pattern = m_name+'?(19|20|20k|20k)?\s?(\d+)'
         else:
             re_pattern = from_words[0]+'\s?(\w+)?\s?(19|20|20k|20k)?\s?(\d+)'
-    
+
         year = re.search(re_pattern,query_from).group().strip()
         year_from_re = re.search(r'(\d+)',year).group()
         if len(year_from_re)==2:
             year_from_re="20"+str(year_from_re)
-        
+
         if month and year_from_re and day:
             start_date,end_date = getDateFromWords(from_words,month,year_from_re,False,False,True,day)
         elif month and day:
             start_date,end_date = getDateFromWords(from_words,month,"",False,False,True,day)
-        
+
         elif month and year_from_re:
             start_date,end_date = getDateFromWords(from_words,month,year_from_re,False)
         elif month:
@@ -159,13 +159,13 @@ def CheckDayEndDate(day,month):
             year_from_re = int(year_from_re) - 1
     elif (day=="1" or day=="01") and int(month) in [5,7,10,12]:
         day = "30"
-        month = int(month)-1 
+        month = int(month)-1
     elif (day=="1" or day=="01") and int(month) == 3:
         if (int(year_from_re)%4==0):
             day = "29"
         else:
             day = "28"
-            month = int(month)-1 
+            month = int(month)-1
     return day,month
 def getOnlyEndDate(upto_words,query_upto):
         month,year,day = "","",""
@@ -174,12 +174,12 @@ def getOnlyEndDate(upto_words,query_upto):
             re_pattern = m_name+'?(19|20|20k|20k)?\s?(\d+)'
         else:
             re_pattern = upto_words[0]+'\s?(\w+)?\s?(19|20|20k|20k)?\s?(\d+)'
-    
+
         year = re.search(re_pattern,query_upto).group().strip()
         year_from_re = re.search(r'(\d+)',year).group()
         if len(year_from_re)==2:
             year_from_re="20"+str(year_from_re)
-      
+
         if month and year_from_re and day:
             start_date,end_date = getDateUptowords(upto_words,month,year_from_re,False,False,True,day)
         elif month and day:
@@ -207,17 +207,17 @@ def extract_multiple_dates(upto_words=[],from_words=[],query=""):
         match_from = re.search(re_pattern_from,query)
         if not match_from:
             empty_from = True
-    
-    if upto_words:        
+
+    if upto_words:
         re_pattern_upto = upto_words[0]+'\s?(\w+)?\s?(19|20|20k|20k)?\s?(\d+)'
         match_upto = re.search(re_pattern_upto,query)
         if not match_upto:
             empty_upto = True
-    
+
     if match_from and match_upto:
         start_date = getOnlyStartDate(from_words,query_from)
         end_date = getOnlyEndDate(upto_words,query_upto)
-    
+
     return start_date, end_date , empty_from  , empty_upto
 
 def getQuarterDetails(quarter_words,query,prev,prev_2,present,present_2,quarter_mapping,from_words,upto_words,start_date,end_date,replace_words):
@@ -366,8 +366,8 @@ def lastFirst(start_words,end_words,query):
         else:
             if 'half' in jump_month:
                 jump_month_num  = '6'
-                
-    return start,end,jump_month_num 
+
+    return start,end,jump_month_num
 
 def daylimitCheck(day,month):
     if month in ["01","03","05","07","08","10","12"] and int(day)>31:
@@ -398,25 +398,25 @@ def DateOfFinancialYear(query,fiscal_words,prev,present,words_start,words_end,re
             year = datetime.datetime.today().year
 
         if (any(x in present for x in indicative_words)):
-            year = datetime.datetime.today().year+1      
+            year = datetime.datetime.today().year+1
     if not year:
         re_pattern = str(fiscal_words[0])+'\s?(\d+)\-(\d+)\s?'
         match = re.search(re_pattern,query)
         if match:
             after_word_year = match.group().split("-")[-1]
-        
+
         if not after_word_year:
             re_pattern = str(fiscal_words[0])+'\s?(\d+)+(\s\d+)\s?'
             match = re.search(re_pattern,query)
             if match:
                 after_word_year = match.group().split()[-1]
-        
-        if not after_word_year:                
+
+        if not after_word_year:
             re_pattern = str(fiscal_words[0])+'(\s?(\w+)?\s?(\d{4}))'
             match = re.search(re_pattern,query)
             if match:
                 after_word_year = re.search(r'\d{4}',match.group()).group()
-        
+
         if not after_word_year:
             re_pattern = str(fiscal_words[0])+'\s?\d{2}'
             match = re.search(r'\d{2}',query)
@@ -424,7 +424,6 @@ def DateOfFinancialYear(query,fiscal_words,prev,present,words_start,words_end,re
                 after_word_year = re.search(r'\d{2}',match.group()).group()
 
         if after_word_year:
-            
             if len(after_word_year)==4:
                 year = after_word_year
             if len(after_word_year)==2:
@@ -436,12 +435,12 @@ def DateOfFinancialYear(query,fiscal_words,prev,present,words_start,words_end,re
     else:
         start_date =str(int(year)-1)+"-04-01"
         end_date = str(year)+"-03-31"
-    start_date_last = False    
+    start_date_last = False
     query_mod = re.sub(r'\d+[nd]+',"second",query)
     query_mod = re.sub(r'\d+[st]+',"first",query)
     start_words = [x for x in words_start if x in query_mod.split()]
     end_words = [x for x in words_end if x in query_mod.split()]
-    
+
     if start_date and end_date and(start_words or end_words):
         start,end,jump_month_num = lastFirst(start_words,end_words,query_mod)
         if start and jump_month_num:
@@ -457,7 +456,7 @@ def DateOfFinancialYear(query,fiscal_words,prev,present,words_start,words_end,re
             d2 = d - dateutil.relativedelta.relativedelta(months=int(jump_month_num))
             d2 = d2 + datetime.timedelta(days=1)
             start_date = d2.strftime("%Y-%m-%d")
-            
+
     return start_date,end_date,start_date_last,replace_words
 
 
@@ -489,36 +488,36 @@ def fiscalYearExtractor(query):
         upto_words = [x for x in prev_2 if x in query.split()]
         from_words = [x for x in present_2 if x in query.split()]
         quarter_words = [x for x in quarter_list if x in query.split()]
-        
+
         r_words = [x for x in l_word_to_num if x in query.split()]
         if r_words:
             for each in r_words:
                 if each in l_word_to_num:
                     index = l_word_to_num.index(each)
                     query = query.replace(each,str(index))
-        
+
         if from_words and upto_words:
             start_date,end_date,empty_from,empty_upto = extract_multiple_dates(upto_words,from_words,query)
         elif from_words:
             start_date,end_date,empty_from,empty_upto = extract_multiple_dates(upto_words,from_words,query)
         elif upto_words:
             start_date,end_date,empty_from,empty_upto = extract_multiple_dates(upto_words,from_words,query)
-        
+
         if empty_from:from_words=[]
         if empty_upto:upto_words=[]
-        
+
         if not start_date and not end_date:
             if fiscal_words:
                 replace_words.extend(fiscal_words)
                 start_date,end_date,start_date_end,replace_words = DateOfFinancialYear(query,fiscal_words,prev,present,words_start,words_end,replace_words)
-        
+
         if quarter_words:
             replace_words.extend(quarter_words)
-            if start_date and end_date and not(start_date_end):   
+            if start_date and end_date and not(start_date_end):
                 start_date,end_date,replace_words = getQuarterDetails(quarter_words,query,prev,prev_2,present,present_2,quarter_mapping,from_words,upto_words,start_date,end_date,replace_words)
             elif not start_date and not end_date:
                 start_date,end_date,replace_words = getQuarterDetails(quarter_words,query,prev,prev_2,present,present_2,quarter_mapping,from_words,upto_words,start_date,end_date,replace_words)
-                
+
 
         if not start_date and not end_date:
             month = CheckifMon(query)
@@ -527,16 +526,16 @@ def fiscalYearExtractor(query):
                 if upto_words:
                     start_date,end_date = getDateUptowords(upto_words,month,"",False,True)
                 elif from_words:
-                    start_date,end_date = getDateFromWords(from_words,month,"",False,True)   
+                    start_date,end_date = getDateFromWords(from_words,month,"",False,True)
                 elif not from_words and not upto_words:
                     start_date,end_date =  getQueryDate(month,"",False,True)
-                    
+
             if len(no_fin_year_prev)>=1 and not month:
                 if upto_words:
                     start_date,end_date = getDateUptowords(upto_words,"","",True,True)
                 if from_words:
                     start_date,end_date = getDateFromWords(from_words,"","",False,True)
-                        
+
         if not start_date and not end_date:
             no_fin_year_present = [x for x in present if x in query]
             if len(no_fin_year_present)>=1 and month:
@@ -553,8 +552,8 @@ def fiscalYearExtractor(query):
                     start_date,end_date = getDateUptowords(upto_words,"","",False)
                 elif from_words:
                     start_date,end_date = getDateFromWords(from_words,"","",False)
-    
-        
+
+
         if not start_date and not end_date:
                 blacklist_words = ["greater","more","less","than","having","equal","USD","INR","lesser","value","with"]
                 match_date = re.search(r'(?<!than) \d{4} ?(?!USD|INR|dollar\w?\.[0-9])',query,flags=re.I)
@@ -563,7 +562,7 @@ def fiscalYearExtractor(query):
                     year_from_re = match_date.group().strip()
                 if not year_from_re:
                     match_date = re.search(r'(?<!than) \d{2} ?(?!USD|INR|dollar\w?\.[0-9])',query,flags=re.I)
-                    
+
                     if match_date:
                         year_from_re = match_date.group().strip()
                         year_from_re = "20"+year_from_re
@@ -582,57 +581,57 @@ def fiscalYearExtractor(query):
                         end_date = d2.strftime("%Y-%m-%d")
                         day,month = CheckDayEndDate("1",end_date.split("-")[1])
                         end_date = str(year_from_re)+"-"+str(month)+"-"+str(day)
-                            
+
                     if end and jump_month_num:
                         end_date = str(year_from_re)+"-12-31"
                         d = datetime.datetime.strptime(end_date, "%Y-%m-%d")
                         d2 = d - dateutil.relativedelta.relativedelta(months=int(jump_month_num))
                         d2 = d2 + datetime.timedelta(days=1)
                         start_date = d2.strftime("%Y-%m-%d")
-                            
+
                     if not start_date and not end_date:
                         day,month,m_n = CheckifMon(query,True)
                         if month:
                             if day:
                                 day = daylimitCheck(day,month)
-                                replace_words.append(day,m_n)
+                                replace_words.append([day,m_n])
                             if upto_words and day:
                                 start_date,end_date = getDateUptowords(upto_words,month,year_from_re,False,False,True,day)
                             elif upto_words:
                                 start_date,end_date = getDateUptowords(upto_words,month,year_from_re,False)
-                            
+
                             if from_words and day:
                                 start_date,end_date = getDateFromWords(from_words,month,year_from_re,False,False,True,day)
                             elif from_words:
-                                start_date,end_date = getDateFromWords(from_words,month,year_from_re,False)  
-    
+                                start_date,end_date = getDateFromWords(from_words,month,year_from_re,False)
+
                             if not upto_words and not from_words:
                                 start_date,end_date =  getQueryDate(month,year_from_re,False,False)
                         else:
                             start_date,end_date = yearCheck(year_from_re)
-                        
+
                 else:
                     day,month,m_n = CheckifMon(query,True)
                     if month:
                         if day:
                             day = daylimitCheck(day,month)
-                            replace_words.append(day,m_n)
+                            replace_words.append([day,m_n])
                         if upto_words and day:
                             start_date,end_date = getDateUptowords(upto_words,month,"",False,False,True,day)
                         elif upto_words:
                             start_date,end_date = getDateUptowords(upto_words,month,"",False)
-                        
+
                         if from_words and day:
                             start_date,end_date = getDateFromWords(from_words,month,"",False,False,True,day)
                         elif from_words:
                             start_date,end_date = getDateFromWords(from_words,month,"",False)
-                                      
-        if not start_date and not end_date:    
-            months_to_jump,num_months = '',''
+
+        if not start_date and not end_date:
+            months_to_jump,num_months = [],''
             if (any(x in ["month","months"] for x in query.split())):
                 num_months  = re.search(r'(last|previous|past)\s?\d+',query)
             if num_months:
-                months_to_jump = [each for each in num_months.group().split() if each.isdigit()][0]      
+                months_to_jump = [each for each in num_months.group().split() if each.isdigit()][0]
             mon_prev = [x for x in prev if x in query]
             mon_present = [x for x in present if x in query]
             if mon_prev:
@@ -643,22 +642,22 @@ def fiscalYearExtractor(query):
                     end_date = monthrange(int(present_y),int(present_m-1))[1]
                     end_date = str(present_y)+"-"+str(int(present_m-1))+"-"+str(end_date)
                 else:
-                    replace_words.append(months_to_jump)
+                    replace_words.extend(months_to_jump)
                     end_date = datetime.datetime.now().date().strftime("%Y-%m-%d")
                     d = datetime.datetime.strptime(end_date, "%Y-%m-%d")
                     d2 = d - dateutil.relativedelta.relativedelta(months=int(months_to_jump))
                     start_date = d2.strftime("%Y-%m-%d")
             if mon_present:
                 end_date = datetime.datetime.now().date().strftime("%Y-%m-%d")
-                start_date = datetime.datetime.today().replace(day=1).date().strftime("%Y-%m-%d")       
-   
+                start_date = datetime.datetime.today().replace(day=1).date().strftime("%Y-%m-%d")
+
         if end_date and start_date:
             date_dict["fin date"] = end_date
             date_dict["start date"] = start_date
-    
+
         if date_dict:
             return_element = [date_dict]
-    
+
         if replace_words:
             for each in replace_words:
                 query = query.replace(each,"")

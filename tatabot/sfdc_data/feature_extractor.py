@@ -77,7 +77,7 @@ class FeatureExtractor(object):
         try:
             for k, v in asked_info.items():
                 n_grams = []
-                
+
                 if k == "AccountOwnerRegion__c" and feature_found.get("region", ""):
                     continue
                 for i in range(limit, 0, -1):
@@ -321,13 +321,14 @@ class FeatureExtractor(object):
             #     query = query.replace("quarter", num+" month")
             #     query = query.replace(each,"")
             print org_query.lower(),">>>>>>>>"
-            date,query = fiscalYearExtractor(org_query.lower())
+            date, query = fiscalYearExtractor(org_query.lower())
             if not any(map(lambda x:any(x), date)):
                 date, query = self.date_obj.extract_data(query)
 
             if not any(map(lambda x:any(x), date)) and 'last year' in org_query:
                 query = org_query.replace("last year", "last 1 year")
                 date, query = self.date_obj.extract_data(query)
+
             fin_date = [each_dic["fin date"].split('T')[0] for each_dic in date if each_dic["fin date"]]
             start_date = [ each_dic["start date"].split('T')[0] for each_dic in date if each_dic["start date"]]
             date = fin_date + start_date
@@ -561,6 +562,7 @@ class FeatureExtractor(object):
 
             if apply_projection:
                 if project_present:
+                    if self.projection.get('Industry', []): val = 0
                     ind_ = [ind for ind, dic in enumerate(query_cond) if '$project' in dic][0]
                     query_cond[ind_]['$project']['comp'] = {'$cmp':["$SummedQuantity", val]}
                     query_cond[ind_]['$project']['SummedQuantity'] = 1
@@ -619,7 +621,7 @@ class FeatureExtractor(object):
 
             if "asked_info" in feature_found and feature_found["asked_info"]:
                 for each in set(feature_found["asked_info"]):
-                    if (each == "Total_MRC__c" or feature_found.get("Total_MRC__c", ""))and not feature_found.get('stage_name', {}):
+                    if (each == "Total_MRC__c" or match_dict.get("Total_MRC__c",[])) and not feature_found.get('stage_name', {}):
                         match_dict['StageName'] = {'$in':["Closed Won - Order Accepted", \
                         "Closed Won – COF Received", "Closed Won – Order Accepted", \
                         "Closed Won – Order Processing", "Closed Won- Cof Received"]}
@@ -743,7 +745,7 @@ class FeatureExtractor(object):
                     for key in each:
                         if each[key] == None:
                             each[key] = 'None'
-                if operator:
+                if operator and "Industry" not in self.projection:
                     result = [doc for doc in result if 'comp' in doc and doc['comp'] not in op_dict[operator]]
 
             asked_data = deepcopy(self.projection)
@@ -871,8 +873,9 @@ class FeatureExtractor(object):
             traceback.format_exc()
         return new_resp, data_to_excel
 
-    def asked_info_response(self, key, parameters_pass):
+    def asked_info_response(self, key, parameters_pass, match_dict):
         resp_text = ""
+        compare_flag = False
         result_cleaned = []
         excel_path = ""
         map_dict = {'Total_MRC__c': 'MRC Value', 'AccountOwnerRegion__c': 'Region',\
@@ -882,6 +885,8 @@ class FeatureExtractor(object):
         'Account_RTM__c':'RTM Status', "Industry": "Industry"}
 
         try:
+            op_dict = { '$gte': ">=", '$gt':">", '$lt':"<", '$lte':"<=",
+                  '$eq': "=="}
             result = parameters_pass["result"]
             asked_info = parameters_pass["asked_data"]
             user_id = parameters_pass["user_id"]
@@ -890,6 +895,9 @@ class FeatureExtractor(object):
             industry_flag = parameters_pass["industry_flag"]
             if key in ["Industry"]:
                 if result and (asked_info.get('Total_MRC__c', "") or win_ratio_flag):
+                    if "comp" in result[0]:
+                        compare_flag = True
+
                     if not win_ratio_flag:
                         total_acv, total_mrc = 0, 0
                         ind_dict = {}
@@ -910,8 +918,15 @@ class FeatureExtractor(object):
                                 elif each['userinfo'] and each['userinfo'][0][key]:
                                     ind_dict[str(each['userinfo'][0][key].encode('utf-8'))] = {"sum": each['SummedQuantity'], "acv": each['AccQuantity']}
 
+                        val_compare = match_dict.get("Total_MRC__c", ["", 0])[1]
+                        operator = match_dict.get("Total_MRC__c", ["", 0])[0]
                         for each in ind_dict:
-                            result_cleaned.append({"Industry":each, "SummedQuantity":ind_dict[each]['sum'], "AccQuantity": ind_dict[each]['acv']})
+                            if compare_flag and operator:
+                                if eval(str(ind_dict[each]['sum'])+op_dict[operator]+str(val_compare)):
+                                    result_cleaned.append({"Industry":each, "SummedQuantity":ind_dict[each]['sum'], "AccQuantity": ind_dict[each]['acv']})
+                            else:
+                                result_cleaned.append({"Industry":each, "SummedQuantity":ind_dict[each]['sum'], "AccQuantity": ind_dict[each]['acv']})
+
                         result = result_cleaned
                         if len(result) > 5:
                             result_cleaned = result_cleaned[:5]
@@ -1118,7 +1133,7 @@ class FeatureExtractor(object):
                     for each in feature_list:
                         if each in asked_info:
                             resp_text, excel_path = self.asked_info_response(each,
-                            parameters_pass)
+                            parameters_pass, match_dict)
                             break
 
                 elif asked_info.get('AccountId',''):

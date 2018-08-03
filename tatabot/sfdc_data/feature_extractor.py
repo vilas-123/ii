@@ -90,6 +90,7 @@ class FeatureExtractor(object):
                         if k not in feature_found:
                             feature_found["asked_info"].append(k)
                         break
+
             if org_query.split()[0] == "who" and 'AccountId' not in feature_found["asked_info"]:
                 if "Account_Owner__c" not in feature_found["asked_info"]:
                     feature_found["asked_info"].append('Opportunity_Owner_Name__c')
@@ -360,7 +361,7 @@ class FeatureExtractor(object):
         }
 
         try:
-            num_rx = regex.compile(r'(\d+)\s?(million|mill?|billion|bil?|dollar|USD|\$)|US(D|\$)?\s?\d+\s?(million|mill?|billion|bil?|dollar)?')
+            num_rx = regex.compile(r'(\d+)\s?(million|mill?|billion|bil?|thousands?|dollar|USD|\$)|US(D|\$)?\s?\d+\s?(million|mill?|billion|bil?|dollar)?')
             op_rx = regex.compile(r'\b\L<ops>\b', ops=self.op_word_mapping.keys())
 
             def cal_back(match):
@@ -372,6 +373,9 @@ class FeatureExtractor(object):
                         num *= 1000000000
                     if bil_mil in ['million', 'mil']:
                         num *= 1000000
+                    if bil_mil in ['thousand', 'thousands']:
+                        num *= 1000
+
                     op_list.append((self.op_word_mapping[match.group()], match.span(), num))
                 return match.group(0)
             query = op_rx.sub(cal_back, query)
@@ -573,7 +577,6 @@ class FeatureExtractor(object):
     def create_map_dict(self, parameters_pass, match_dict, feature_found):
         asked_attribute = parameters_pass["asked_attribute"]
         org_query = parameters_pass["org_query"]
-        company_in_query = parameters_pass["company_in_query"]
         user_id, query_id = parameters_pass["user_id"], parameters_pass["query_id"]
         asked_info_flag = False
         try:
@@ -624,12 +627,14 @@ class FeatureExtractor(object):
                     # if each in ["Opportunity_Owner_Name__c", "Account_Owner__c"] and feature_found.get('person_name', ""):
                     #     if not re.search(r"\b"+str(feature_found["person_name"])+r"\b", org_query, flags=re.I):
                     #         del match_dict["Opportunity_Owner_Name__c"]
-                    # if each in ["AccountId"] and not company_in_query:
-                    #     del match_dict[each]
 
-                    if each not in match_dict:
+                    if  each not in match_dict:
                         asked_info_flag = True
                         self.projection[each] = 1
+
+            if "AccountId" in match_dict and len(self.projection)<=1:
+                asked_info_flag = True
+                self.projection["AccountId"] = 1
 
             if asked_info_flag and not match_dict.get('CreatedDate', {}):
                 cursor = self.sfdc_database.Deals.aggregate([ { "$group": {
@@ -1160,9 +1165,9 @@ class FeatureExtractor(object):
                 elif asked_info.get('Total_MRC__c', "") and \
                 (match_dict.get('Opportunity_Owner_Name__c','') or match_dict.get('Product_Type', []) \
                 or match_dict.get('AccountOwnerRegion__c', {}) or match_dict.get('StageName', []) \
-                or match_dict.get('Product_Line_of_Business', "") or match_dict.get('AccountId',[])\
+                or match_dict.get('Product_Line_of_Business', "") or match_dict.get('AccountId',[]) or match_dict.get('Industry', [])\
                 or match_dict.get("CreatedDate", {})):
-                    if match_dict.get('AccountId',''):
+                    if match_dict.get('AccountId','') or match_dict.get('Industry', []):
                         resp_text = self.calculate_revenue(result)
 
                     elif set(["Opportunity_Owner_Name__c", "Product_Type", "AccountOwnerRegion__c", "StageName", "Product_Line_of_Business", "CreatedDate"]) & set(match_dict.keys()):
@@ -1279,8 +1284,7 @@ class FeatureExtractor(object):
             "org_query": org_query,
             "user_id": user_id,
             "query_id": query_id,
-            "company_name": company_name,
-            "company_in_query": company_in_query
+            "company_name": company_name
             }
             resp_text, feature_found = self.build_mongo_query(feature_found, parameters_pass)
 

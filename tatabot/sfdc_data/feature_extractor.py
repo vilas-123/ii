@@ -77,7 +77,7 @@ class FeatureExtractor(object):
         try:
             for k, v in asked_info.items():
                 n_grams = []
-
+                
                 if k == "AccountOwnerRegion__c" and feature_found.get("region", ""):
                     continue
                 for i in range(limit, 0, -1):
@@ -321,14 +321,13 @@ class FeatureExtractor(object):
             #     query = query.replace("quarter", num+" month")
             #     query = query.replace(each,"")
             print org_query.lower(),">>>>>>>>"
-            date = fiscalYearExtractor(org_query.lower())
+            date,query = fiscalYearExtractor(org_query.lower())
             if not any(map(lambda x:any(x), date)):
                 date, query = self.date_obj.extract_data(query)
 
             if not any(map(lambda x:any(x), date)) and 'last year' in org_query:
                 query = org_query.replace("last year", "last 1 year")
                 date, query = self.date_obj.extract_data(query)
-
             fin_date = [each_dic["fin date"].split('T')[0] for each_dic in date if each_dic["fin date"]]
             start_date = [ each_dic["start date"].split('T')[0] for each_dic in date if each_dic["start date"]]
             date = fin_date + start_date
@@ -620,7 +619,7 @@ class FeatureExtractor(object):
 
             if "asked_info" in feature_found and feature_found["asked_info"]:
                 for each in set(feature_found["asked_info"]):
-                    if each == "Total_MRC__c" and not feature_found.get('stage_name', {}):
+                    if (each == "Total_MRC__c" or feature_found.get("Total_MRC__c", ""))and not feature_found.get('stage_name', {}):
                         match_dict['StageName'] = {'$in':["Closed Won - Order Accepted", \
                         "Closed Won – COF Received", "Closed Won – Order Accepted", \
                         "Closed Won – Order Processing", "Closed Won- Cof Received"]}

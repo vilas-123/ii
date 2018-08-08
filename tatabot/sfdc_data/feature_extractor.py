@@ -77,7 +77,6 @@ class FeatureExtractor(object):
         try:
             for k, v in asked_info.items():
                 n_grams = []
-
                 if k == "AccountOwnerRegion__c" and feature_found.get("region", ""):
                     continue
                 for i in range(limit, 0, -1):
@@ -90,13 +89,13 @@ class FeatureExtractor(object):
                         if k not in feature_found:
                             feature_found["asked_info"].append(k)
                         break
-
             if org_query.split()[0] == "who" and 'AccountId' not in feature_found["asked_info"]:
                 if "Account_Owner__c" not in feature_found["asked_info"]:
                     feature_found["asked_info"].append('Opportunity_Owner_Name__c')
 
-            if not feature_found["asked_info"] and any(map(lambda x:x in org_query.lower(), ["opportunit", "funnel", "pipeline"])):
-                feature_found["asked_info"].append('Name')
+            if not feature_found["asked_info"] or (len(feature_found["asked_info"]) == 1 and "Total_MRC__c" in feature_found["asked_info"]):
+                if any(map(lambda x:x in org_query.lower(), ["opportunit", "funnel", "pipeline"])):
+                    feature_found["asked_info"].append('Name')
 
             if "stage_name" in feature_found or ("top" in org_query and not feature_found.get('account_rtm', '')):
                 feature_found["asked_info"].append('Total_MRC__c')
@@ -148,7 +147,6 @@ class FeatureExtractor(object):
                 for each_word in replace_words:
                     if each_word in query:
                         query = query.replace(each_word.lower(), "")
-
         except Exception:
             print traceback.format_exc(), "error in extractLoB"
         return query
@@ -191,17 +189,6 @@ class FeatureExtractor(object):
                     if key not in feature_found["product_type"]:
                         feature_found["product_type"].append(key)
                         replace_words.extend(found_product)
-
-                    # if " "+each.lower()+" " in " "+query+" ":
-                        # if key not in feature_found["product_type"]:
-                        #     feature_found["product_type"].append(key)
-                        #     replace_words.append(each.lower())
-                # else:
-                #     matched_words = list(set(each.lower().split()) & set(query.split()))
-                #     if matched_words:
-                #         if float(len(matched_words))/ float(len(each.lower().split())) > 0.6:
-                #             feature_found["product_type"].append(each)
-                #             replace_words.extend(matched_words)
 
             if feature_found.get("product_type", []):
                 for each_word in replace_words:
@@ -306,22 +293,16 @@ class FeatureExtractor(object):
 
     def extractDate(self, query, org_query, feature_found):
         num = ""
+        replace_words = []
         date_dict = {}
         date_var = ["***", "one", "two", "three", "four", "five", "six", \
         "seven", "eight", "nine", "ten"]
         try:
             query = query.replace('this month', "from 1st of this month till today")
-            # if 'quarter' in query:
-            #     for ind, each in enumerate(date_var):
-            #         if each in query:
-            #             num = str(ind * 3)
-            #             break
-            #         else:
-            #             num = '3'
-            #     query = query.replace("quarter", num+" month")
-            #     query = query.replace(each,"")
-            print org_query.lower(),">>>>>>>>"
-            date, query = fiscalYearExtractor(org_query.lower())
+            date, replace_words = fiscalYearExtractor(org_query.lower())
+            for each in replace_words:
+                if each in query:
+                    query = query.replace(each, "")
             if not any(map(lambda x:any(x), date)):
                 date, query = self.date_obj.extract_data(query)
 
@@ -429,7 +410,11 @@ class FeatureExtractor(object):
                 sum_one = sum_one + each["SummedQuantity"]
             for each in result_two:
                 sum_two = sum_two + each["SummedQuantity"]
-            final_result = [{"SummedQuantity": float(sum_one)/float(sum_two)}]
+            # final_result = [{"SummedQuantity": float(sum_one)/float(sum_two)}]
+            if sum_two:
+                final_result = [{"SummedQuantity": float(sum_one)/float(sum_two)}]
+            else:
+                no_record_win_ratio = True
         else:
             if result_one and result_two:
                 for each_one in result_one:
@@ -846,7 +831,7 @@ class FeatureExtractor(object):
                 elif each == "CreatedDate":
                     from_date = match_dict[each].get('$gte', '')
                     to_date = match_dict[each].get('$lte', '')
-                    new_resp += "<b>Duration: </b> "+ str(from_date)+" <b>-</b> "+str(to_date) +"<br>"
+                    new_resp += "<b>Created between: </b> "+ str(from_date)+" <b>-</b> "+str(to_date) +"<br>"
                     data_to_excel["Duration"] = str(from_date)+" to "+str(to_date)
 
                 elif each == "Total_MRC__c":
@@ -881,7 +866,7 @@ class FeatureExtractor(object):
         map_dict = {'Total_MRC__c': 'MRC Value', 'AccountOwnerRegion__c': 'Region',\
         'Product_Type': 'Product', 'Product_Line_of_Business': 'Line Of Business', \
         'Opportunity_Owner_Name__c': 'Opportunity Owner',"Account_Owner__c": "Account Owner", 'Opportunity_Owner_Name__c': 'Opportunity Owner',\
-        'StageName': 'Opportunity Stage', 'CreatedDate': 'Duration', 'Name': 'Opportunity',
+        'StageName': 'Opportunity Stage', 'CreatedDate': 'Created between', 'Name': 'Opportunity',
         'Account_RTM__c':'RTM Status', "Industry": "Industry"}
 
         try:
@@ -940,6 +925,8 @@ class FeatureExtractor(object):
                 column_name = {}
                 if '_id' in result[0]:
                     column_name['_id'] = key
+                if "AccountId" in result[0]:
+                    column_name["AccountId"] = "Account Name"
                 if 'SummedQuantity' in result[0]:
                     if not win_ratio_flag:
                         if set(['Total_MRC__c']) & set(asked_info):
@@ -1156,7 +1143,10 @@ class FeatureExtractor(object):
                     if len(result) > 5:
                         column_name = {}
                         if '_id' in result[0]:
-                            column_name['_id'] = 'Name Of Account'
+                            column_name['_id'] = 'Account Name'
+                        if 'AccountId' in result[0]:
+                            column_name['AccountId'] = 'Account Name'
+
                         if 'SummedQuantity' in result[0]:
                             column_name['SummedQuantity'] = 'Total_MRC__c'
                         excel_path = self.generateExcel(parameters_pass, column_name)
@@ -1278,9 +1268,9 @@ class FeatureExtractor(object):
             query = " ".join([each for each in query.lower().split() if each not in self.remove_words])
 
             class_methods = [self.extractRegion, self.extractOpportuntyStage,
-            self.extractProduct, self.extractLoB, self.extractIndustry,
-            self.extractOpportuntyType, self.extract_revenue, self.extractRTM,
-            self.extractDate, self.extractAccountInfo]
+            self.extractProduct, self.extractLoB, self.extractDate,
+            self.extractIndustry, self.extractOpportuntyType,
+            self.extract_revenue, self.extractRTM, self.extractAccountInfo]
 
             for each_method in class_methods:
                 query = each_method(query, org_query, feature_found)

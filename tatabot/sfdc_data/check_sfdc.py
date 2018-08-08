@@ -57,6 +57,8 @@ def get_flag(query):
             r"(account|opportunit(?:y|ies))\s?owners?",
             r"opportunit(y|ies).+?(won|lost|duplicates?|dropped|drop|identif\w+|created?|pipeline(\w+)?|name)",
             r"(accounts?).+?(of|by)",
+            r"(operates?|function(\w+)?|handl(\w+)?).+?("+r'|'.join(map(lambda x:re.escape(x),industry))+r")\b",
+            r"(accounts?|compan(\w+)?).+?(in)\s?("+r'|'.join(map(lambda x:re.escape(x),region))+r")\b",
             r"opportunit(y|ies).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
             r"(products?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
             r"\b(products?|company|companies)\b\s?.*(sold|sell|purchased?)|\b((mrc\s?\w*?\s?generated?)|(generated?\s?\w*?\s?mrc))\b|(handles?|operates?d?|manages?d?|generates?d?)\s(\w+)?\s?(accounts?|industry|industries)"

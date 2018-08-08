@@ -332,6 +332,7 @@ class FeatureExtractor(object):
     def extract_revenue(self, query, org_query, feature_found):
         op_list = []
         cond_list = []
+        replace_words = []
         operator, val_compare = "", 0
         op_type = {
                 'and_greater': '$gt',
@@ -348,6 +349,7 @@ class FeatureExtractor(object):
             def cal_back(match):
                 _num = num_rx.search(query[match.span()[1]:])
                 if _num:
+                    replace_words.extend(list(filter(None, _num.groups())))
                     num = int(_num.groups()[0])
                     bil_mil = str(_num.groups()[1])
                     if bil_mil in ['billion', 'bil']:
@@ -356,11 +358,10 @@ class FeatureExtractor(object):
                         num *= 1000000
                     if bil_mil in ['thousand', 'thousands']:
                         num *= 1000
-
                     op_list.append((self.op_word_mapping[match.group()], match.span(), num))
                 return match.group(0)
             query = op_rx.sub(cal_back, query)
-
+            print replace_words
             op_list.sort(key=lambda x: x[1][0])
             if op_list:
                 for each in op_list:
@@ -369,8 +370,11 @@ class FeatureExtractor(object):
                     query = query.replace(str(val_compare), "")
                     if operator and val_compare:
                         feature_found["Total_MRC__c"] = [operator, val_compare]
-                    # if any(map(lambda x:x in span, ['opportunities', 'opportunity'])):
-                    #     feature_found["Total_MRC__c"] = [operator, val_compare]
+
+            for each in replace_words:
+                if each in query:
+                    query = query.replace(each, "")
+
         except Exception:
             print traceback.format_exc()
         return query
@@ -1253,6 +1257,7 @@ class FeatureExtractor(object):
         'total', 'highest', 'top']
 
         try:
+            query = query.lower()
             if person_name:
                 feature_found["person_name"] = person_name
                 # if re.search(r"\b"+str(person_name)+r"\b", query, flags=re.I):
@@ -1271,9 +1276,9 @@ class FeatureExtractor(object):
             query = " ".join([each for each in query.lower().split() if each not in self.remove_words])
 
             class_methods = [self.extractRegion, self.extractOpportuntyStage,
-            self.extractProduct, self.extractLoB, self.extractDate,
+            self.extractProduct, self.extractLoB, self.extract_revenue, self.extractDate,
             self.extractIndustry, self.extractOpportuntyType,
-            self.extract_revenue, self.extractRTM, self.extractAccountInfo]
+            self.extractRTM, self.extractAccountInfo]
 
             for each_method in class_methods:
                 query = each_method(query, org_query, feature_found)

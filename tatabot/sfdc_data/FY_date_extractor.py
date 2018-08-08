@@ -718,7 +718,7 @@ def fiscalYearExtractor(query):
                         if month:
                             if day:
                                 day = daylimitCheck(day,month)
-                                replace_words.append([day,m_n])
+                                replace_words.extend([day,m_n])
                             if upto_words and day:
                                 start_date,end_date = getDateUptowords(upto_words,month,year_from_re,False,False,True,day)
                             elif upto_words:
@@ -739,7 +739,7 @@ def fiscalYearExtractor(query):
                     if month:
                         if day:
                             day = daylimitCheck(day,month)
-                            replace_words.append([day,m_n])
+                            replace_words.extend([day,m_n])
                         if upto_words and day:
                             start_date,end_date = getDateUptowords(upto_words,month,"",False,False,True,day)
                         elif upto_words:

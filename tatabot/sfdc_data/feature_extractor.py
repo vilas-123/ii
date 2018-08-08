@@ -918,7 +918,10 @@ class FeatureExtractor(object):
                         name_list = "<br>".join([str(ind+1)+". "+ str(each["Industry"])+ " :<br> MRC : "
                         +str(round(float(each['SummedQuantity']/1000),5))+"<br> ACV: "+
                         str(round(float(each['AccQuantity']/1000),5)) for ind, each in enumerate(result_cleaned)])
-                        resp_text =  "<br><b>"+map_dict[key]+" with MRC and ACV values in USD(K): </b><br>"+name_list+"<br>"
+                        if result:
+                            resp_text =  "<br><b>"+map_dict[key]+" with MRC and ACV values in USD(K): </b><br>"+name_list+"<br>"
+                        else:
+                            resp_text = "<br>Sorry. I did not find data matching these requirements."
                         parameters_pass["result"] = result
 
             if len(result) > 5:
@@ -965,7 +968,7 @@ class FeatureExtractor(object):
                     else str(ind+1)+". "+str(each['userinfo'][0]["Name"].encode('utf-8')) + ": "+str(each['userinfo'][0][key]) for ind, each in enumerate(result)])
                     resp_text += "<br><b>Accounts with "+map_dict[key]+" :</b><br>"+name_list+"<br>"
                 else:
-                    resp_text += "<br>Sorry. I did not find data matching these requirements. "
+                    resp_text += "<br>Sorry. I did not find data matching these requirements."
 
             elif not resp_text:
                 if result and (asked_info.get('Total_MRC__c', "") or win_ratio_flag):

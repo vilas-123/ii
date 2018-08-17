@@ -515,27 +515,106 @@ class MongoGetStore(object):
     def storeNewsletterPanel(self,mongo_data,news_letter_status):
         source_collection = self.source_db["tata_newsletter_panel"]
         try:
+            # resp = list(source_collection.aggregate([
+            #             {"$match" : { "newsletter_id" : mongo_data["newsletter_id"]}},
+            #             { "$project": {
+            #                 "news_exists": 
+            #                     {"$setIntersection": [
+            #                             { "$map":
+            #                                 {
+            #                                    "input": "$company_news",
+            #                                    "as": "cnews",
+            #                                    "in":  "$$cnews.news_id"
+            #                                 }
+            #                             },
+            #                             map(lambda d: d["news_id"],mongo_data["company_news"])
+            #                         ]
+            #                     },
+            #                 "_id":0,
+            #                 "sent_news": 1,
+            #                 "last_notified_time":1,
+            #                 "status":1,
+            #                 "deleted_news":1,
+            #                 "new_crawl_news":1
+            #                 }
+            # 
+            #             }])
+            #         )
             resp = list(source_collection.aggregate([
                         {"$match" : { "newsletter_id" : mongo_data["newsletter_id"]}},
-                        { "$project": { "news_exists": 
-                                        {"$setIntersection": [{ "$map": {
-                                            "input": "$company_news",
-                                            "as": "cnews",
-                                            "in":  "$$cnews.news_id"
-                                        }} ,map(lambda d: d["news_id"],mongo_data["company_news"])]},
-                                        "_id":0, "sent_news": 1,"last_notified_time":1,"status":1,"deleted_news":1,"new_crawl_news":1}
-
-                        }]))
+                        { "$project":
+                            {
+                                "news_exists_raw": {
+                                       "$concatArrays": [ 
+                                            {
+                                                "$map":
+                                                    {
+                                                       "input": "$company_news",
+                                                       "as": "cnews",
+                                                       "in":  {"$toLower":"$$cnews.headline"}
+                                                    }
+                                            },
+                                            {
+                                                "$map":
+                                                    {
+                                                       "input": "$company_news",
+                                                       "as": "cnews",
+                                                       "in":  "$$cnews.news_id"
+                                                    }
+                                            },
+                                            {
+                                                "$map":
+                                                    {
+                                                       "input": "$company_news",
+                                                       "as": "cnews",
+                                                       "in":  "$$cnews.link"
+                                                    }
+                                            }
+                                        ]
+                                },
+                                "sent_news": 1,
+                                "last_notified_time":1,
+                                "status":1,
+                                "deleted_news":1,
+                                "new_crawl_news":1
+                            }
+                        },
+                        { "$project" :
+                            {
+                                "company_news": {
+                                    "$filter" : {
+                                        "input": mongo_data["company_news"],
+                                        "as": "new_news",
+                                        "cond": {
+                                            "$and": [
+                                                {"$not": [{ "$setIsSubset" : [["$$new_news.news_id"], "$news_exists_raw"]}]},
+                                                {"$not": [{"$setIsSubset": [[{"$toLower":"$$new_news.headline"}],"$news_exists_raw"]}]},
+                                                {"$not": [{"$setIsSubset": [[{"$toLower":"$$new_news.link"}],"$news_exists_raw"]}]}
+                                            ],
+                                        }
+                                    }
+                                },
+                                "_id":0,
+                                "sent_news": 1,
+                                "last_notified_time":1,
+                                "status":1,
+                                "deleted_news":1,
+                                "new_crawl_news":1
+                            }
+                        }
+                        ])
+                    )
         
             if resp :
                 print "before crawled_news : ", len(mongo_data["company_news"])
                 mongo_data["sent_news"] = resp[0]["sent_news"]
-                if resp[0]["news_exists"] : mongo_data["company_news"] = filter(lambda d: d["news_id"] not in resp[0]["news_exists"], mongo_data["company_news"])
+                if resp[0]["company_news"] : mongo_data["company_news"] = resp[0]["company_news"]
+                else :mongo_data["company_news"] = []
                 print "after crawled_news : ", len(mongo_data["company_news"])
                 mongo_data["new_crawl_news"] = map(lambda x: x["news_id"],mongo_data["company_news"])
                 news_letter_status["fresh_news_count"] = len(mongo_data["company_news"])
                 
-                if resp[0].get("last_notified_time"):     #new key added not in old mongo data
+                if resp[0].get("last_notified_time"):     #new key added and it was not in old mongo data
                     news_letter_status["last_notified_time"] = resp[0]["last_notified_time"]
                 
                 if resp[0].get("status"):
@@ -558,7 +637,6 @@ class MongoGetStore(object):
                     },
                     True
                 )
-                
             else:
                 news_letter_status["fresh_news_count"] = len(mongo_data["company_news"])
                 

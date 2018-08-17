@@ -116,12 +116,9 @@ class Helper(object):
         print "RA-B>>>>>>>" ,len(recent_data)
         for n_dict in recent_data:
             try:
-                # if n_dict["headline"].lower() not in recent_comp and n_dict["link"].lower() not in recent_comp:
-                #     recent_unique.append(n_dict)
-                # recent_comp.extend([n_dict["headline"].lower(),n_dict["link"].lower()])
-                if n_dict["headline"].lower() not in recent_comp:
+                if (n_dict["headline"].lower() not in recent_comp and n_dict["link"].lower() not in recent_comp) or str(n_dict["news_id"]).startswith("analyst") :
                     recent_unique.append(n_dict)
-                recent_comp.extend([n_dict["headline"].lower()])
+                recent_comp.extend([n_dict["headline"].lower(),n_dict["link"].lower()])
             except Exception as e:
                 print e
         print "RA-A>>>>>>>", len(recent_unique)

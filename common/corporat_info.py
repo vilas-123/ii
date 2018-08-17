@@ -88,7 +88,7 @@ class CompanyData(object):
                         details["stripped_country"] = nameChanger(details["country"])
                         without_bracket_name = splitted_name[0].strip().lower()
                     details["company_name"] = without_bracket_name.strip().lower()
-                    details["stripped_name"] = self.cln_obj.synonymsMatch(each["company_name"], True)
+                    details["stripped_name"] = self.cln_obj.synonymsMatch(details["company_name"], True)
                     details["search_term"] = company_name
                     details["ticker"] = ", ".join(ticker_names).strip().lower()
                     corporate_link = each["site_link"]

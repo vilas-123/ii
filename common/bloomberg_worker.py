@@ -10,11 +10,11 @@ class bloomBurger():
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("bloomberg_request",self.bloomer)
         self.telegram_alarm = TelegramAlarm()
-    
+
     def telegramAlert(self,error):
         error_dict = {"worker_name" : "bloomberg_request", "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def bloomer(self, job, gm_job):
         print "in bloomer call"
         try:

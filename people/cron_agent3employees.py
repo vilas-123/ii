@@ -1,13 +1,11 @@
-import json, traceback
-import pymongo, os
-
+import traceback
+import os
 from common.agent3_script import Agent3Functions
-
 
 class DataCollector(object):
     def __init__(self):
         self.agent3_obj = Agent3Functions()
-    
+
     def cleanLastLog(self):
         try:
             filepath = "people/cron_agent3employees_log.txt"
@@ -16,7 +14,7 @@ class DataCollector(object):
                     f.write("")
         except Exception:
             print "ERROR in cleanLastLog",traceback.format_exc()
-    
+
     def run(self):
         try:
             self.cleanLastLog()
@@ -29,5 +27,3 @@ class DataCollector(object):
 if __name__ == '__main__':
     obj = DataCollector()
     obj.run()
-    
-    

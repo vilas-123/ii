@@ -26,7 +26,7 @@ class FeatureExtractor(object):
         self.date_obj = DateExtractor()
         self.remove_words = set(stopwords.words('english'))
         self.remove_words = list(set(self.remove_words) - set(['before','won',
-        'more','after', 'than', 'who', 'what', 'this', 'above', 'since']))
+        'more','after', 'than', 'who', 'what', 'this', 'above', 'since', 'between', "it"]))
 
         # if self.config["mongo_security_flag"] :
             # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
@@ -86,16 +86,18 @@ class FeatureExtractor(object):
                 for each in n_grams:
                     if set(each) & set(stemmed_val):
                         stemmed_query = stemmed_query.replace(list(set(each) & set(stemmed_val))[0], "")
-                        feature_found["asked_info"].append(k)
+                        if k not in feature_found:
+                            feature_found["asked_info"].append(k)
                         break
+            if org_query.split()[0] == "who" and 'AccountId' not in feature_found["asked_info"]:
+                if "Account_Owner__c" not in feature_found["asked_info"]:
+                    feature_found["asked_info"].append('Opportunity_Owner_Name__c')
 
-            if org_query.split()[0] == "who":
-                feature_found["asked_info"].append('Account_Owner__c')
+            if not feature_found["asked_info"] or (len(feature_found["asked_info"]) == 1 and "Total_MRC__c" in feature_found["asked_info"]):
+                if any(map(lambda x:x in org_query.lower(), ["opportunit", "funnel", "pipeline"])):
+                    feature_found["asked_info"].append('Name')
 
-            if not feature_found["asked_info"] and any(map(lambda x:x in org_query, ["opportunit", "funnel", "pipeline"])):
-                feature_found["asked_info"].append('Name')
-
-            if "stage_name" in feature_found:
+            if "stage_name" in feature_found or ("top" in org_query and not feature_found.get('account_rtm', '')):
                 feature_found["asked_info"].append('Total_MRC__c')
 
         except Exception:
@@ -103,7 +105,9 @@ class FeatureExtractor(object):
         return query
 
     def extractRTM(self, query, org_query, feature_found):
-        account_rtm = ["Partner","Direct","MES","MECAA","New Logo","Top X"]
+        replace_words = []
+        with open("./tatabot/sfdc_data/account_rtm.json") as rtm_file:
+            account_rtm = json.loads(rtm_file.read())
         try:
             if 'mecaa' in org_query.lower():
                 ind = org_query.lower().split().index("mecaa")
@@ -111,17 +115,16 @@ class FeatureExtractor(object):
                     if set(["rtm", "accountrtm", "status"]) & set(org_query.split()[ind-1:ind+2]):
                         del feature_found["region"]
                         feature_found["account_rtm"] = "mecaa"
-            reg = "|".join(account_rtm)
-            found_rtm =  re.findall(r'\b({})\b'.format(reg), query, flags=re.I)
-            if found_rtm:
-                feature_found["account_rtm"] = found_rtm[0]
 
-            # for each in account_rtm:
-            #     if " "+each.lower()+" " in " "+query+ " ":
-            #         feature_found["account_rtm"] = each
-            #         break
+            for key, val in account_rtm.items():
+                if any(map(lambda x:x in query, val)):
+                    feature_found["account_rtm"] = key
+                    replace_words.extend(list(set(query.split()) & set(val)))
+                    break
+
             if feature_found.get("account_rtm",""):
-                query = query.replace(feature_found["account_rtm"].lower(), "")
+                for each in replace_words:
+                    query = query.replace(each.lower(), "")
         except Exception:
             print traceback.format_exc(), " error in extractRTM"
 
@@ -144,7 +147,6 @@ class FeatureExtractor(object):
                 for each_word in replace_words:
                     if each_word in query:
                         query = query.replace(each_word.lower(), "")
-
         except Exception:
             print traceback.format_exc(), "error in extractLoB"
         return query
@@ -188,17 +190,6 @@ class FeatureExtractor(object):
                         feature_found["product_type"].append(key)
                         replace_words.extend(found_product)
 
-                    # if " "+each.lower()+" " in " "+query+" ":
-                        # if key not in feature_found["product_type"]:
-                        #     feature_found["product_type"].append(key)
-                        #     replace_words.append(each.lower())
-                # else:
-                #     matched_words = list(set(each.lower().split()) & set(query.split()))
-                #     if matched_words:
-                #         if float(len(matched_words))/ float(len(each.lower().split())) > 0.6:
-                #             feature_found["product_type"].append(each)
-                #             replace_words.extend(matched_words)
-
             if feature_found.get("product_type", []):
                 for each_word in replace_words:
                     if each_word in query:
@@ -214,27 +205,43 @@ class FeatureExtractor(object):
         try:
             for each in opportunity_type:
                 if " " + each.lower() + " " in " " + query + " ":
-                    feature_found["opportunity_type"] = each
+                    feature_found["Opportunity_Type_Category__c"] = each
                     break
 
-            if feature_found.get("opportunity_type", ""):
-                query = query.replace(feature_found["opportunity_type"].lower(), "")
+            if feature_found.get("Opportunity_Type_Category__c", ""):
+                query = query.replace(feature_found["Opportunity_Type_Category__c"].lower(), "")
 
         except Exception:
             print traceback.format_exc(), "error in extractOpportuntyType"
         return query
-    #
-    # def extractIndustry(self, query, org_query, feature_found):
-    #     return query
+
+    def extractIndustry(self, query, org_query, feature_found):
+
+        try:
+            with open('./tatabot/sfdc_data/industry.json') as industry_file:
+                industry_type = json.loads(industry_file.read())
+
+            for key, val in industry_type.items():
+                val_list = list(set(reduce(lambda x,y: x+y, val.values())))
+
+                if " "+key+" " in " "+query+" ":
+                    if not key in val:
+                        feature_found["Industry"] = val_list
+                    else:
+                        feature_found["Industry"] = industry_type[key][key]
+                elif any(map(lambda x:" "+x+" " in " "+query+" ", val)):
+                    feature_found["Industry"] = industry_type[key][filter(lambda x:x in query, val)[0]]
+
+        except Exception as e:
+            print traceback.format_exc()
+        return query
 
     def extractOpportuntyStage(self, query, org_query, feature_found):
         alternatives = {'open opportunit': "Opportunity pipeline",
         'funnel opportunit': "Opportunity pipeline",
         'funnel': "Opportunity pipeline", "pipeline": "Opportunity pipeline",
         'opportunity funnel': "Opportunity pipeline", 'closed':"won"}
-        #
-        # with open("./tatabot/sfdc_data/stage.json") as stage_file:
-        #     stage_name = json.loads(stage_file.read())
+
         stage_name = { "Lost": [ "Closed Dropped", "Closed Lost"], "Duplicate":
         ["Closed Duplicate"], "Won": ["Closed Won - Order Accepted", "Closed Won – COF Received",
         "Closed Won – Order Accepted", "Closed Won – Order Processing", "Closed Won- Cof Received"
@@ -263,12 +270,12 @@ class FeatureExtractor(object):
                     found_vals, found_key = [], ""
                     stemmed_query = " ".join([self.stemmer.stem(token) for token in query.split()])
                     stemmed_val = [" ".join([self.stemmer.stem(token) for token in each.decode('utf-8').split()]) for each in value]
-                    found_vals = [value[ind] for ind, val in enumerate(stemmed_val) if val in stemmed_query]
+                    found_vals = [value[ind] for ind, val in enumerate(stemmed_val) if set(val.split()) & set(stemmed_query.split()) and len(set(val.split()) & set(stemmed_query.split())) == len(val.split())]
                     found_key = key if " ".join([self.stemmer.stem(each) for each in key.split()]) in stemmed_query else ""
 
                     if found_vals:
                         feature_found["stage_name"] = {'$in': found_vals}
-                        replace_words.append(found_vals)
+                        replace_words.extend(found_vals)
                     elif found_key:
                         feature_found["stage_name"] = {'$in': value}
                         replace_words.append(found_key)
@@ -286,21 +293,16 @@ class FeatureExtractor(object):
 
     def extractDate(self, query, org_query, feature_found):
         num = ""
+        replace_words = []
         date_dict = {}
         date_var = ["***", "one", "two", "three", "four", "five", "six", \
         "seven", "eight", "nine", "ten"]
         try:
             query = query.replace('this month', "from 1st of this month till today")
-            # if 'quarter' in query:
-            #     for ind, each in enumerate(date_var):
-            #         if each in query:
-            #             num = str(ind * 3)
-            #             break
-            #         else:
-            #             num = '3'
-            #     query = query.replace("quarter", num+" month")
-            #     query = query.replace(each,"")
-            date = fiscalYearExtractor(org_query.lower())
+            date, replace_words = fiscalYearExtractor(org_query.lower())
+            for each in replace_words:
+                if each in query:
+                    query = query.replace(each, "")
             if not any(map(lambda x:any(x), date)):
                 date, query = self.date_obj.extract_data(query)
 
@@ -330,6 +332,7 @@ class FeatureExtractor(object):
     def extract_revenue(self, query, org_query, feature_found):
         op_list = []
         cond_list = []
+        replace_words = []
         operator, val_compare = "", 0
         op_type = {
                 'and_greater': '$gt',
@@ -340,22 +343,25 @@ class FeatureExtractor(object):
         }
 
         try:
-            num_rx = regex.compile(r'(\d+)\s?(million|mill?|billion|bil?|dollar|USD|\$)|US(D|\$)?\s?\d+\s?(million|mill?|billion|bil?|dollar)?')
+            num_rx = regex.compile(r'(\d+)\s?(million|mill?|billion|bil?|thousands?|dollar|USD|\$)|US(D|\$)?\s?\d+\s?(million|mill?|billion|bil?|dollar)?')
             op_rx = regex.compile(r'\b\L<ops>\b', ops=self.op_word_mapping.keys())
 
             def cal_back(match):
                 _num = num_rx.search(query[match.span()[1]:])
                 if _num:
+                    replace_words.extend(list(filter(None, _num.groups())))
                     num = int(_num.groups()[0])
                     bil_mil = str(_num.groups()[1])
                     if bil_mil in ['billion', 'bil']:
                         num *= 1000000000
                     if bil_mil in ['million', 'mil']:
                         num *= 1000000
+                    if bil_mil in ['thousand', 'thousands']:
+                        num *= 1000
                     op_list.append((self.op_word_mapping[match.group()], match.span(), num))
                 return match.group(0)
             query = op_rx.sub(cal_back, query)
-
+            print replace_words
             op_list.sort(key=lambda x: x[1][0])
             if op_list:
                 for each in op_list:
@@ -363,58 +369,79 @@ class FeatureExtractor(object):
                     val_compare = each[2]
                     query = query.replace(str(val_compare), "")
                     if operator and val_compare:
-                        feature_found['revenue'] = [operator, val_compare]
-                    # if any(map(lambda x:x in span, ['opportunities', 'opportunity'])):
-                    #     feature_found['revenue'] = [operator, val_compare]
+                        feature_found["Total_MRC__c"] = [operator, val_compare]
+
+            for each in replace_words:
+                if each in query:
+                    query = query.replace(each, "")
+
         except Exception:
             print traceback.format_exc()
         return query
 
-    def extract_win_ratio(self, match_dict, asked_attribute, org_query):
+    def extract_win_ratio(self, match_dict, asked_attribute, org_query, industry_flag):
 
         min_att = ["min", "minimum", "least", "worst", "lowest"]
         max_att = ["max", "maximum", "most", "biggest", "largest", "best",
         "highest"]
         query_cond = []
-        skip_del = False
+        skip_del, no_record_win_ratio = False, False
         win_ratio = ""
+        win_rat = 0
         sum_flag = True
         final_result, result = [], []
+        match_dict_copy = deepcopy(match_dict)
 
-        match_dict["StageName"] = {'$in':["Closed Won - Order Accepted",
+        match_dict_copy["StageName"] = {'$in':["Closed Won - Order Accepted",
         "Closed Won – COF Received", "Closed Won – Order Accepted",
         "Closed Won – Order Processing", "Closed Won- Cof Received"]}
-
-        query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
+        query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict_copy, asked_attribute, sum_flag, org_query)
         cursor = self.sfdc_database.Deals.aggregate(query_cond)
         result_one = [document for document in cursor if document]
         query_id = query_id.replace("$", "")
-        if query_id in match_dict: skip_del = True
+        if query_id in match_dict_copy: skip_del = True
         to_query = [each_dict['_id'] for each_dict in result_one]
-        match_dict[query_id] = {'$in':to_query}
-        match_dict["StageName"] = {'$in':["Closed Dropped", "Closed Lost"]}
+        match_dict_copy[query_id] = {'$in':to_query}
+        match_dict_copy["StageName"] = {'$in':["Closed Dropped", "Closed Lost"]}
 
-        query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
+        query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict_copy, asked_attribute, sum_flag, org_query)
         query_id = query_id.replace("$", "")
         cursor = self.sfdc_database.Deals.aggregate(query_cond)
         result_two = [document for document in cursor if document]
-        for each_one in result_one:
-            for each_two in result_two:
-                if each_one['_id'] == each_two['_id']:
-                    final_result.append({"_id": each_one['_id'], "SummedQuantity":
-                    (float(each_one['SummedQuantity'])/float(each_two['SummedQuantity']))})
+        if industry_flag:
+            sum_one, sum_two = 0, 0
+            for each in result_one:
+                sum_one = sum_one + each["SummedQuantity"]
+            for each in result_two:
+                sum_two = sum_two + each["SummedQuantity"]
+            # final_result = [{"SummedQuantity": float(sum_one)/float(sum_two)}]
+            if sum_two:
+                final_result = [{"SummedQuantity": float(sum_one)/float(sum_two)}]
+            else:
+                no_record_win_ratio = True
+        else:
+            if result_one and result_two:
+                for each_one in result_one:
+                    for each_two in result_two:
+                        if each_one['_id'] == each_two['_id']:
+                            final_result.append({"_id": each_one['_id'], "SummedQuantity":
+                            (float(each_one['SummedQuantity'])/float(each_two['SummedQuantity']))})
+            else:
+                no_record_win_ratio = True
+
         if set(org_query.split()) & set(min_att):
             result = sorted(final_result, key=lambda k: k['SummedQuantity'])[:1]
         elif set(org_query.split()) & set(max_att):
             result = sorted(final_result, key=lambda k: k['SummedQuantity'], reverse=True)[:1]
         else:
             result = final_result
-        del match_dict["StageName"]
-        if not skip_del: del match_dict[query_id]
-        return result
+        del match_dict_copy["StageName"]
+        if not skip_del: del match_dict_copy[query_id]
+        return result, no_record_win_ratio
 
     def build_agg_query(self, match_dict, asked_attribute, sum_flag, org_query):
         query_cond = []
+        id_list = []
         apply_projection = False
         project_present = False
         operator = ""
@@ -427,23 +454,32 @@ class FeatureExtractor(object):
                     del m_dict['Total_MRC__c']
                     self.projection['Total_MRC__c'] = 1
                     self.projection['Total_ACV__c'] = 1
-                if match_dict.get('AccountId', ''):
-                    del m_dict['AccountId']
+                if match_dict.get('Industry', ''):
+                    del m_dict['Industry']
                 if match_dict.get('Account_RTM__c', ''):
                     del m_dict['Account_RTM__c']
                 if m_dict:
                     query_cond.append({"$match": m_dict})
 
-            if "Account_Owner__c" in self.projection:
+            if "Opportunity_Owner_Name__c" in self.projection:
+                mongo_query["$group"]["_id"] = "$Opportunity_Owner_Name__c"
+
+            if "Account_Owner__c" in self.projection and "_id" not in mongo_query["$group"]:
                 mongo_query["$group"]["_id"] = "$Account_Owner__c"
+
             if "AccountId" in self.projection:
                 mongo_query["$group"]["_id"] = "$AccountId"
+
             if "Product_Type" in self.projection:
                 mongo_query["$group"]["_id"] = "$Product_Type"
 
-            for each in self.projection:
-                if each in ["Opportunity_Owner_Name__c", "AccountOwnerRegion__c", "Product_Line_of_Business", "Name"]  and "_id" not in mongo_query["$group"] :
-                    mongo_query["$group"]["_id"] = "$"+ each
+            if "Industry" in self.projection:
+                mongo_query["$group"]["_id"] = "$Industry"
+
+            if "_id" not in mongo_query["$group"]:
+                for each in self.projection:
+                    if each in ["Opportunity_Owner_Name__c","Account_Owner__c", "AccountOwnerRegion__c", "Product_Line_of_Business", "Name", "Industry", "Account_RTM__c"]:
+                        mongo_query["$group"]["_id"] = "$"+ each
 
             if set(self.projection) & set(["Total_MRC__c"]) and not sum_flag:
                 mongo_query["$group"]["SummedQuantity"] = {"$sum":"$Total_MRC__c"}
@@ -456,15 +492,16 @@ class FeatureExtractor(object):
             else:
                 mongo_query["$group"]["SummedQuantity"] = {"$sum":1}
 
-            if set(["Account_Owner__c", "Opportunity_Owner_Name__c", "Product_Type", "AccountOwnerRegion__c", "StageName", "Product_Line_of_Business", "AccountId"]) & set(match_dict.keys())\
+            if set(["Opportunity_Owner_Name__c", "Opportunity_Owner_Name__c", "Product_Type", "AccountOwnerRegion__c", "Product_Line_of_Business", "AccountId"]) & set(match_dict.keys())\
             and "_id" not in mongo_query["$group"]:
-                mongo_query["$group"]["_id"] = "$"+ list(set(["Account_Owner__c", \
+
+                mongo_query["$group"]["_id"] = "$"+ list(set(["Opportunity_Owner_Name__c", \
                 "Opportunity_Owner_Name__c", "Product_Type", "AccountOwnerRegion__c",
-                "StageName", "Product_Line_of_Business", "AccountId"]) & set(match_dict.keys()))[0]
+                "Product_Line_of_Business", "AccountId"]) & set(match_dict.keys()))[0]
 
             elif "_id" not in mongo_query["$group"]:
                 mongo_query["$group"]["_id"] = None
-                if 'Total_MRC__c' in self.projection or mongo_query["$group"]["_id"] in ["$Account_Owner__c"] :
+                if 'Total_MRC__c' in self.projection:
                     mongo_query["$group"]["SummedQuantity"] = {"$sum":"$Total_MRC__c"}
                     mongo_query["$group"]["AccQuantity"] = {'$sum': '$Total_ACV__c'}
                 else:
@@ -473,35 +510,30 @@ class FeatureExtractor(object):
             if mongo_query:
                 query_cond.append(mongo_query)
 
-            if mongo_query["$group"]["_id"] in ["$AccountId", "$Account_RTM__c", "$Name"]:
+            if mongo_query["$group"]["_id"] in ["$AccountId", "$Account_RTM__c", "$Industry"]:
                 localField = "_id"
-                if mongo_query["$group"]["_id"] == "$Name":
-                    mongo_query["$group"]["_id"] = {'Name':'$Name','AccountId':'$AccountId'}
+                mongo_query["$group"]["_id"] = "$AccountId"
+                if mongo_query["$group"]["_id"] in ["$Name", "$Industry"]:
+                    mongo_query["$group"]["_id"] = {"AccountId":'$AccountId'}
                     localField = "_id.AccountId"
-                if "Total_MRC__c" in self.projection:
-                    query_cond.extend([{"$lookup": { "from": "SFAccounts",
-                    "localField": localField,"foreignField": "Id","as": "userinfo"}},
-                    {'$project': {'userinfo.Name':1, 'userinfo.Account_RTM__c':1,
-                    'SummedQuantity':1, "AccQuantity":1}}])
-                else:
-                    query_cond.extend([{"$lookup": { "from": "SFAccounts",
-                    "localField": localField,"foreignField": "Id","as": "userinfo"}},
-                    {'$project': {'userinfo.Name':1, 'userinfo.Account_RTM__c':1}}])
+
+                query_cond.extend([{"$lookup": { "from": "SFAccounts",
+                "localField": localField,"foreignField": "Id","as": "userinfo"}},
+                {'$project': {'userinfo.Name':1, 'userinfo.Account_RTM__c':1,
+                "userinfo.Industry":1, 'SummedQuantity':1, "AccQuantity":1}}])
 
                 project_present = True
                 if match_dict.get('Account_RTM__c', ''):
                     query_cond.append({"$match":{"userinfo.Account_RTM__c":{'$regex':
                      match_dict.get('Account_RTM__c', ''), '$options': 'i'}}})
 
-                if match_dict.get('AccountId', ''):
-                    query_cond.append({"$match":{"userinfo.AccountId":{'$regex':
-                     match_dict.get('AccountId', ''), '$options': 'i'}}})
-
             if any(map(lambda x:x in asked_attribute, ["max", "maximum",
             "most", "biggest", "largest", "best", "highest", 'top'])) and not sum_flag:
                 not_count_format = True
                 if 'top' in org_query:
-                    if not re.findall(r'top\s?(\d+)', org_query):
+                    count = re.findall(r'top\s?(\d+)', org_query)
+
+                    if not count:
                         query_cond.append({"$sort":{"SummedQuantity": -1}})
                         query_cond.append({"$limit":5})
                     else:
@@ -519,20 +551,20 @@ class FeatureExtractor(object):
 
             if apply_projection:
                 if project_present:
+                    if self.projection.get('Industry', []): val = 0
                     ind_ = [ind for ind, dic in enumerate(query_cond) if '$project' in dic][0]
                     query_cond[ind_]['$project']['comp'] = {'$cmp':["$SummedQuantity", val]}
                     query_cond[ind_]['$project']['SummedQuantity'] = 1
                 else:
                     query_cond.append({'$project': {'comp':{'$cmp':["$SummedQuantity", val]},'SummedQuantity':1}})
 
-            print query_cond, "obatained mongo query"
+            print query_cond, "obatained match_dict"
         except Exception:
             print traceback.format_exc(), "error in build_agg_query"
 
         return query_cond, operator, mongo_query["$group"]["_id"], not_count_format
 
     def create_map_dict(self, parameters_pass, match_dict, feature_found):
-        agg_flag = parameters_pass["agg_flag"]
         asked_attribute = parameters_pass["asked_attribute"]
         org_query = parameters_pass["org_query"]
         user_id, query_id = parameters_pass["user_id"], parameters_pass["query_id"]
@@ -543,17 +575,14 @@ class FeatureExtractor(object):
                 if not feature_found.get("product_type", []):
                     feature_found["asked_info"].append('Product_Type')
 
-            if len(set(feature_found.keys()) - set(["asked_info"])) == 1:
-                agg_flag = True
-
             if "region" in feature_found and feature_found["region"]:
                 match_dict["AccountOwnerRegion__c"] = feature_found["region"]
 
             if "stage_name" in feature_found and feature_found["stage_name"]:
                 match_dict["StageName"] = feature_found["stage_name"]
 
-            if "opportunity_type" in feature_found and feature_found["opportunity_type"]:
-                match_dict['Opportunity_Type_Category__c'] = feature_found["opportunity_type"]
+            if "Opportunity_Type_Category__c" in feature_found and feature_found["Opportunity_Type_Category__c"]:
+                match_dict['Opportunity_Type_Category__c'] = feature_found["Opportunity_Type_Category__c"]
 
             if "line_of_business" in feature_found and feature_found["line_of_business"]:
                 match_dict["Product_Line_of_Business"] = feature_found["line_of_business"]
@@ -562,47 +591,56 @@ class FeatureExtractor(object):
                 match_dict["Product_Type"] = {'$in':feature_found["product_type"]}
 
             if "person_name" in feature_found and feature_found["person_name"]:
-                match_dict["Account_Owner__c"] = {"$regex": feature_found["person_name"], "$options": 'i'}
+                match_dict["Opportunity_Owner_Name__c"] = {"$regex": feature_found["person_name"], "$options": 'i'}
 
             if "date" in feature_found and feature_found['date']:
-                match_dict['LastModifiedDate'] = feature_found['date']
+                match_dict['CreatedDate'] = feature_found['date']
 
-            if "revenue" in feature_found and feature_found["revenue"]:
-                agg_flag = True
-                match_dict["Total_MRC__c"] = feature_found["revenue"]
+            if "Total_MRC__c" in feature_found and feature_found["Total_MRC__c"]:
+                match_dict["Total_MRC__c"] = feature_found["Total_MRC__c"]
 
             if "account_rtm" in feature_found and feature_found["account_rtm"]:
                 match_dict["Account_RTM__c"] = feature_found["account_rtm"]
 
-            if "account_id" in feature_found and feature_found["account_id"]:
-                match_dict["AccountId"] = feature_found["account_id"]
+            if "AccountId" in feature_found and feature_found["AccountId"]:
+                match_dict["AccountId"] = feature_found["AccountId"]
+
+            if "Industry" in feature_found and feature_found["Industry"]:
+                match_dict["Industry"] = feature_found["Industry"]
 
             if "asked_info" in feature_found and feature_found["asked_info"]:
                 for each in set(feature_found["asked_info"]):
-                    if each == "Total_MRC__c" and not feature_found.get('stage_name', {}):
+                    if (each == "Total_MRC__c" or match_dict.get("Total_MRC__c",[])) and not feature_found.get('stage_name', {}):
                         match_dict['StageName'] = {'$in':["Closed Won - Order Accepted", \
                         "Closed Won – COF Received", "Closed Won – Order Accepted", \
                         "Closed Won – Order Processing", "Closed Won- Cof Received"]}
+                    # if each in ["Opportunity_Owner_Name__c", "Account_Owner__c"] and feature_found.get('person_name', ""):
+                    #     if not re.search(r"\b"+str(feature_found["person_name"])+r"\b", org_query, flags=re.I):
+                    #         del match_dict["Opportunity_Owner_Name__c"]
 
-                    if each not in match_dict:
+                    if  each not in match_dict:
                         asked_info_flag = True
                         self.projection[each] = 1
 
-            if asked_info_flag and not match_dict.get('LastModifiedDate', {}):
+            if "AccountId" in match_dict and len(self.projection)<=1:
+                asked_info_flag = True
+                self.projection["AccountId"] = 1
+
+            if asked_info_flag and not match_dict.get('CreatedDate', {}):
                 cursor = self.sfdc_database.Deals.aggregate([ { "$group": {
                 "_id": None,
-                "fin date": { "$max": "$LastModifiedDate" },
-                "start date": { "$min": "$LastModifiedDate" }
+                "fin date": { "$max": "$CreatedDate" },
+                "start date": { "$min": "$CreatedDate" }
                 }}])
                 date = [doc for doc in cursor]
                 fin_date = [each_dic["fin date"].split('T')[0] for each_dic in date if each_dic["fin date"]]
                 start_date = [ each_dic["start date"].split('T')[0] for each_dic in date if each_dic["start date"]]
                 date = fin_date + start_date
-                match_dict['LastModifiedDate'] = {"$gte": date[1], "$lte": date[0]}
+                match_dict['CreatedDate'] = {"$gte": date[1], "$lte": date[0]}
 
         except Exception as e:
             print traceback.format_exc()
-        return asked_info_flag, agg_flag
+        return asked_info_flag
 
     def build_mongo_query(self, feature_found, parameters_pass):
         result, result_cleaned = [], []
@@ -610,80 +648,103 @@ class FeatureExtractor(object):
         not_count_format = False
         operator, resp_text = "", ""
         match_dict = {}
+        industry_flag = False
         sum_flag = False
         projection_dict = {}
         format_asked = []
         asked_info_flag = False
-
+        account_name_map = []
+        no_record_win_ratio = False
+        m_dict = {}
         op_dict = { '$gte':[-1], '$gt':[-1, 0], '$lt':[0, 1], '$lte':[1],
               '$eq': [-1, 1]}
         try:
-            agg_flag = parameters_pass["agg_flag"]
             asked_attribute = parameters_pass["asked_attribute"]
             org_query = parameters_pass["org_query"]
             user_id, query_id = parameters_pass["user_id"], parameters_pass["query_id"]
+            asked_info_flag = self.create_map_dict(parameters_pass, match_dict, feature_found)
+            if set(["Industry"]) & set(match_dict.keys()):
+                industry_flag = True
 
-            asked_info_flag, agg_flag = self.create_map_dict(parameters_pass, match_dict, feature_found)
+            if industry_flag:
+                sf_key = {"Account_RTM__c":"Account_RTM__c"}
+                m_dict["Industry"] = {"$regex":"|".join(match_dict["Industry"]), "$options": "i"}
+                for each in sf_key:
+                    if match_dict.get(each, ""):
+                        m_dict[sf_key[each]] = match_dict[each]
+
+                cursor = self.sfdc_database.SFAccounts.find(m_dict)
+                account_list = [doc["Id"] for doc in cursor]
+                m_dict = deepcopy(match_dict)
+
+                if "AccountId" in match_dict:
+                    matched_id = list(set([match_dict["AccountId"]]) & set(account_list))
+                    if matched_id:
+                        m_dict["AccountId"] = {"$in":matched_id}
+                    else:
+                        parameters_pass["company_name"] = ""
+                        m_dict["AccountId"] = {"$in":account_list}
+                else:
+                    m_dict["AccountId"] = {"$in":account_list}
+                del m_dict["Industry"]
 
             if "Win_Ratio" in feature_found["asked_info"]:
                 if 'Total_MRC__c' in self.projection:
                     del self.projection['Total_MRC__c']
-                result = self.extract_win_ratio(match_dict, asked_attribute, org_query)
+                if industry_flag:
+                    result, no_record_win_ratio = self.extract_win_ratio(m_dict, asked_attribute, org_query, industry_flag)
+                else:
+                    result, no_record_win_ratio = self.extract_win_ratio(match_dict, asked_attribute, org_query, industry_flag)
+
                 win_ratio_flag = True
 
             if not win_ratio_flag:
-                if any([True if each in ['Account_Owner__c', 'Product_Type',
-                'StageName', 'Product_Line_of_Business',
-                'AccountOwnerRegion__c', 'AccountId'] else False
-                for each in match_dict]) :#and set(['Total_MRC__c', 'AccountId']) & set(self.projection):
-                    agg_flag = True
-
-                if set(match_dict.keys()) & set(['Account_Owner__c']) and set(org_query.split()) & set(['many', 'number', " count"]) and not set(self.projection) & set(['Product_Type', 'Product_Line_of_Business']) :
-                    self.projection['Total_MRC__c'] = 1
-                    self.projection['Total_ACV__c'] = 1
-                    cursor = self.sfdc_database.Deals.find(match_dict, self.projection)
+                if set(['many', 'count', 'number']) & set(org_query.split()):
                     format_asked.append("count")
-                    result = [document for document in cursor if document]
-
-                if not agg_flag  and match_dict:
-                    self.projection['Total_MRC__c'] = 1
-                    self.projection['Total_ACV__c'] = 1
-                    cursor = self.sfdc_database.Deals.find(match_dict, self.projection)
-                    result = [document for document in cursor if document]
-
-                elif agg_flag:
-                    if set(['many', 'count', 'number']) & set(org_query.split())\
-                    or (set(match_dict.keys()) & set(['StageName']) and set(self.projection) & set(['Name'])):
-                        format_asked.append("count")
-                    query_cond = []
+                query_cond = []
+                if industry_flag:
+                    query_cond, operator, query_id, not_count_format = self.build_agg_query(m_dict, asked_attribute, sum_flag, org_query)
+                else:
                     query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
-                    cursor = self.sfdc_database.Deals.aggregate(query_cond)
 
-                    result = [document for document in cursor if document]
+                cursor = self.sfdc_database.Deals.aggregate(query_cond)
+                result = [document for document in cursor if document]
 
                 if not_count_format:
                     format_asked = []
 
-                if not result and match_dict.get("Account_Owner__c", ""):
-                    del match_dict["Account_Owner__c"]
-                    match_dict["Opportunity_Owner_Name__c"] = feature_found["person_name"]
+                if not result and match_dict.get("Opportunity_Owner_Name__c", ""):
+                    del match_dict["Opportunity_Owner_Name__c"]
+                    match_dict["Account_Owner__c"] = {"$regex": feature_found["person_name"], "$options": 'i'}
                     self.projection['Total_MRC__c'] = 1
                     self.projection['Total_ACV__c'] = 1
                     cursor = self.sfdc_database.Deals.find(match_dict, self.projection)
                     result = [document for document in cursor if document]
+
+                if not result and match_dict.get("AccountId", "") and not (set(self.projection) - set(["Account_RTM__c", "Industry", "_id"])):
+                    sfdc_projection = {"Account_RTM__c":1, "Industry":1, "_id":0, "Name":1}
+                    cursor = self.sfdc_database.SFAccounts.find({"Id":match_dict["AccountId"]}, sfdc_projection)
+                    result = [document for document in cursor if document]
+                    key = list(set(self.projection) & set(["Account_RTM__c", "Industry", "_id"]))[0]
+                    for each in result:
+                        result_cleaned.append({"_id":each[key], "userinfo":[each]})
+                    result = result_cleaned
 
                 for each in result:
                     for key in each:
                         if each[key] == None:
                             each[key] = 'None'
-                if operator:
+                if operator and "Industry" not in self.projection:
                     result = [doc for doc in result if 'comp' in doc and doc['comp'] not in op_dict[operator]]
+
             asked_data = deepcopy(self.projection)
             parameters_pass["result"] = result
             parameters_pass["format_asked"] = format_asked
             parameters_pass["asked_data"] = asked_data
             parameters_pass["asked_info_flag"] = asked_info_flag
             parameters_pass["win_ratio_flag"] = win_ratio_flag
+            parameters_pass["industry_flag"] = industry_flag
+            parameters_pass["no_record_win_ratio"] = no_record_win_ratio
 
             self.projection = {"_id" : 0}
             resp_text, feature_found = self.frame_response(parameters_pass, match_dict, feature_found)
@@ -703,13 +764,8 @@ class FeatureExtractor(object):
             prefix = "https://" if self.config["production_server"] else "http://"
             df = pd.DataFrame.from_dict(result)
             df2 = pd.DataFrame.from_dict(description.items())
-            # df2[""] = ""
-
-            # df.append(df2)
-            # df.insert(0, df2)
             if column_name:
                 df = df.rename(columns=column_name)
-            # df = pd.concat([df2, df], ignore_index=True)
 
             if os.path.exists("./web/docs/sfdc") and not os.path.exists("./web/docs/sfdc/proactive"):
                 os.makedirs("./web/docs/sfdc/proactive")
@@ -737,8 +793,9 @@ class FeatureExtractor(object):
         '$lt': 'less than'}
 
         map_dict = {'Total_MRC__c': 'MRC Value', 'Opportunity_Owner_Name__c':
-        'Opportunity Owner', "Account_RTM__c": 'RTM Status', 'Name':
-        'Opportunity'}
+        'Opportunity Owner', "Account_Owner__c":"Account Owner",
+        "Account_RTM__c": 'RTM Status', 'Name': 'Opportunity', "Industry":"Industry"}
+
         try:
             for each in match_dict:
                 if each == "Product_Type":
@@ -749,15 +806,20 @@ class FeatureExtractor(object):
 
                 elif each == "Product_Line_of_Business":
                     lob = match_dict.get('Product_Line_of_Business', "")
-                    new_resp += "<b>Line of Business:</b> "+  lob + "<br>"
+                    new_resp += "<b>Line of Business:</b> "+ lob + "<br>"
                     data_to_excel["Line of Business"] = lob
 
                 elif each == "AccountOwnerRegion__c":
                     regions = match_dict.get('AccountOwnerRegion__c', []).get('$regex', '').split("|")
                     regions = list(set(regions))
-                    region_ = ", ".join(regions[:-1]) and regions[-1] if len(regions) > 1 else regions[0]
+                    region_ = ", ".join(regions[:-1]) + " and " + regions[-1] if len(regions) > 1 else regions[0]
                     new_resp += "<b>Region:</b> "+  region_ + "<br>"
                     data_to_excel["Region"] = region_
+
+                elif each == "Opportunity_Owner_Name__c":
+                    person_name = match_dict.get('Opportunity_Owner_Name__c','').get('$regex', '')
+                    new_resp += "<b>Opportunity Owner:</b> "+  person_name.encode('utf-8').title() + "<br>"
+                    data_to_excel["Opportunity Owner"] = person_name.encode('utf-8').title()
 
                 elif each == "Account_Owner__c":
                     person_name = match_dict.get('Account_Owner__c','').get('$regex', '')
@@ -770,10 +832,10 @@ class FeatureExtractor(object):
                    new_resp += "<b>Stage Name:</b> "+  stage_.decode('utf-8')+ "<br>"
                    data_to_excel["Stage Name"] = stage_
 
-                elif each == "LastModifiedDate":
+                elif each == "CreatedDate":
                     from_date = match_dict[each].get('$gte', '')
                     to_date = match_dict[each].get('$lte', '')
-                    new_resp += "<b>Duration: </b> "+ str(from_date)+" <b>-</b> "+str(to_date) +"<br>"
+                    new_resp += "<b>Created between: </b> "+ str(from_date)+" <b>-</b> "+str(to_date) +"<br>"
                     data_to_excel["Duration"] = str(from_date)+" to "+str(to_date)
 
                 elif each == "Total_MRC__c":
@@ -783,8 +845,14 @@ class FeatureExtractor(object):
                     data_to_excel["Revenue"] = str(comparison_type) + " " + str(val)
 
                 elif each == "AccountId":
-                    new_resp += "<b>Company Name: </b> " + str(company_name) + "<br>"
-                    data_to_excel["Company Name"] = str(company_name)
+                    if company_name:
+                        new_resp += "<b>Company Name: </b> " + str(company_name) + "<br>"
+                        data_to_excel["Company Name"] = str(company_name)
+                elif each == "Industry":
+                    ind_list = match_dict.get('Industry','')
+                    ind_ = ", ".join(ind_list[:-1])+" and " + ind_list[-1] if len(ind_list) > 1 else ind_list[0]
+                    new_resp += "<b>Industry:</b> "+  ind_.decode('utf-8')+ "<br>"
+                    data_to_excel["Industry"] = ind_
 
                 else:
                     new_resp += "<b>"+str(map_dict[each])+"</b>"+": "+match_dict[each]+"<br>"
@@ -794,24 +862,78 @@ class FeatureExtractor(object):
             traceback.format_exc()
         return new_resp, data_to_excel
 
-    def asked_info_response(self, key, parameters_pass):
+    def asked_info_response(self, key, parameters_pass, match_dict):
         resp_text = ""
+        compare_flag = False
+        result_cleaned = []
         excel_path = ""
         map_dict = {'Total_MRC__c': 'MRC Value', 'AccountOwnerRegion__c': 'Region',\
         'Product_Type': 'Product', 'Product_Line_of_Business': 'Line Of Business', \
-        'Opportunity_Owner_Name__c': 'Opportunity Owner', 'Account_Owner__c': 'Account Owner',\
-        'StageName': 'Opportunity Stage', 'LastModifiedDate': 'Duration', 'Name': 'Opportunity'}
+        'Opportunity_Owner_Name__c': 'Opportunity Owner',"Account_Owner__c": "Account Owner", 'Opportunity_Owner_Name__c': 'Opportunity Owner',\
+        'StageName': 'Opportunity Stage', 'CreatedDate': 'Created between', 'Name': 'Opportunity',
+        'Account_RTM__c':'RTM Status', "Industry": "Industry"}
 
         try:
+            op_dict = { '$gte': ">=", '$gt':">", '$lt':"<", '$lte':"<=",
+                  '$eq': "=="}
             result = parameters_pass["result"]
             asked_info = parameters_pass["asked_data"]
             user_id = parameters_pass["user_id"]
             query_id = parameters_pass["query_id"]
             win_ratio_flag = parameters_pass["win_ratio_flag"]
+            industry_flag = parameters_pass["industry_flag"]
+            if key in ["Industry"]:
+                if result and (asked_info.get('Total_MRC__c', "") or win_ratio_flag):
+                    if "comp" in result[0]:
+                        compare_flag = True
+
+                    if not win_ratio_flag:
+                        total_acv, total_mrc = 0, 0
+                        ind_dict = {}
+                        new_dict = {}
+                        for each in result:
+                            if (isinstance(each["_id"], dict) and key in each["_id"]):
+                                if each['_id'][key] and str(each['_id'][key].encode('utf-8')) in ind_dict:
+                                    dict_key = str(each['_id'][key].encode('utf-8'))
+                                    ind_dict[dict_key]["sum"] += each["SummedQuantity"]
+                                    ind_dict[dict_key]["acv"] += each["AccQuantity"]
+                                elif each['_id'][key]:
+                                    ind_dict[str(each['_id'][key].encode('utf-8'))] = {"sum": each['SummedQuantity'], "acv": each['AccQuantity']}
+                            else:
+                                if each['userinfo'] and each['userinfo'][0][key] and str(each['userinfo'][0][key].encode('utf-8')) in ind_dict:
+                                    dict_key = str(each['userinfo'][0][key].encode('utf-8'))
+                                    ind_dict[dict_key]["sum"] += each["SummedQuantity"]
+                                    ind_dict[dict_key]["acv"] += each["AccQuantity"]
+                                elif each['userinfo'] and each['userinfo'][0][key]:
+                                    ind_dict[str(each['userinfo'][0][key].encode('utf-8'))] = {"sum": each['SummedQuantity'], "acv": each['AccQuantity']}
+
+                        val_compare = match_dict.get("Total_MRC__c", ["", 0])[1]
+                        operator = match_dict.get("Total_MRC__c", ["", 0])[0]
+                        for each in ind_dict:
+                            if compare_flag and operator:
+                                if eval(str(ind_dict[each]['sum'])+op_dict[operator]+str(val_compare)):
+                                    result_cleaned.append({"Industry":each, "SummedQuantity":ind_dict[each]['sum'], "AccQuantity": ind_dict[each]['acv']})
+                            else:
+                                result_cleaned.append({"Industry":each, "SummedQuantity":ind_dict[each]['sum'], "AccQuantity": ind_dict[each]['acv']})
+
+                        result = result_cleaned
+                        if len(result) > 5:
+                            result_cleaned = result_cleaned[:5]
+                        name_list = "<br>".join([str(ind+1)+". "+ str(each["Industry"])+ " :<br> MRC : "
+                        +str(round(float(each['SummedQuantity']/1000),5))+"<br> ACV: "+
+                        str(round(float(each['AccQuantity']/1000),5)) for ind, each in enumerate(result_cleaned)])
+                        if result:
+                            resp_text =  "<br><b>"+map_dict[key]+" with MRC and ACV values in USD(K): </b><br>"+name_list+"<br>"
+                        else:
+                            resp_text = "<br>Sorry. I did not find data matching these requirements."
+                        parameters_pass["result"] = result
+
             if len(result) > 5:
                 column_name = {}
                 if '_id' in result[0]:
                     column_name['_id'] = key
+                if "AccountId" in result[0]:
+                    column_name["AccountId"] = "Account Name"
                 if 'SummedQuantity' in result[0]:
                     if not win_ratio_flag:
                         if set(['Total_MRC__c']) & set(asked_info):
@@ -824,44 +946,47 @@ class FeatureExtractor(object):
                 excel_path = self.generateExcel(parameters_pass, column_name)
                 result = result[:5]
 
-            if key == 'Name':
+            if key in ['Account_RTM__c']:
                 if result and (asked_info.get('Total_MRC__c', "") or win_ratio_flag):
                     if not win_ratio_flag:
-                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id']['Name'].encode('utf-8')\
-                        +" : ")+str(round(float(each['SummedQuantity']/1000),5)) \
-                        if '_id' in each else str(ind+1)+". "+\
-                        each[key].encode('utf-8')+": "+\
-                        str(round(float(each['Total_MRC__c']/1000),5))
+                        #what is mrc generated by ashok leyland in last 1 year
+                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id'][key])\
+                        +" : "+str(round(float(each['SummedQuantity']/1000),5)) \
+                        if (isinstance(each["_id"], dict) and key in each["_id"]) else str(ind+1)+". "+\
+                        str(each['userinfo'][0][key])+": "+\
+                        str(round(float(each['SummedQuantity']/1000),5))
                         for ind, each in enumerate(result) if ( key in each or '_id' in each)])
                         resp_text += "<br><b>"+map_dict[key]+" with MRC Value (USD K): </b><br>"+name_list+"<br>"
                     else:
-                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id']['Name'].encode('utf-8')\
-                        +" : ")+str(round(float(each['SummedQuantity']),5)) if '_id' in
-                        each else str(ind+1)+". "+each[key].encode('utf-8')+": "+
-                        str(round(float(each['Total_MRC__c']),5))
+                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id'][key])\
+                        +" : "+str(round(float(each['SummedQuantity']),5))
+                        if (isinstance(each["_id"], dict) and key in each["_id"]) else str(ind+1)+". "+str(each['userinfo'][0][key])+": "+
+                        str(round(float(each['SummedQuantity']),5))
                         for ind, each in enumerate(result) if (key in each or '_id' in each)])
                         resp_text += "<br><b>"+map_dict[key]+" with average win ratio: </b><br>"+name_list+"<br>"
 
                 elif result:
-                    name_list = "<br>".join([str(ind+1)+". "+str(each['_id']['Name'].encode('utf-8')) \
-                    if '_id' in each else str(ind+1)+". "+ each[key].encode('utf-8') for ind, each in enumerate(result)])
-                    resp_text += "<br><b>"+map_dict[key]+"</b><br>"+name_list+"<br>"
+                    #@sfdc what is a rtm status of ashok leyland
+                    name_list = "<br>".join([str(ind+1)+". "+str(each['_id'][key]) \
+                    if (isinstance(each["_id"], dict) and key in each["_id"]) \
+                    else str(ind+1)+". "+str(each['userinfo'][0]["Name"].encode('utf-8')) + ": "+str(each['userinfo'][0][key]) for ind, each in enumerate(result)])
+                    resp_text += "<br><b>Accounts with "+map_dict[key]+" :</b><br>"+name_list+"<br>"
                 else:
-                    resp_text += "<br>Sorry. I did not find data matching these requirements. "
+                    resp_text += "<br>Sorry. I did not find data matching these requirements."
 
-            else:
+            elif not resp_text:
                 if result and (asked_info.get('Total_MRC__c', "") or win_ratio_flag):
                     if not win_ratio_flag:
-                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                        +" : ")+str(round(float(each['SummedQuantity']/1000),5)) \
+                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8'))\
+                        +" : "+str(round(float(each['SummedQuantity']/1000),5)) \
                         if '_id' in each else str(ind+1)+". "+\
                         each[key].encode('utf-8')+": "+\
                         str(round(float(each['Total_MRC__c']/1000),5))
                         for ind, each in enumerate(result) if ( key in each or '_id' in each)])
                         resp_text += "<br><b>"+map_dict[key]+" with MRC Value (USD K): </b><br>"+name_list+"<br>"
                     else:
-                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                        +" : ")+str(round(float(each['SummedQuantity']),5)) if '_id' in
+                        name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8'))\
+                        +" : "+str(round(float(each['SummedQuantity']),5)) if '_id' in
                         each else str(ind+1)+". "+each[key].encode('utf-8')+": "+
                         str(round(float(each['Total_MRC__c']),5))
                         for ind, each in enumerate(result) if (key in each or '_id' in each)])
@@ -870,7 +995,7 @@ class FeatureExtractor(object):
                 elif result:
                     name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')) \
                     if '_id' in each else str(ind+1)+". "+ each[key].encode('utf-8') for ind, each in enumerate(result)])
-                    resp_text += "<br><b>"+map_dict[key]+"</b><br>"+name_list+"<br>"
+                    resp_text += "<br><b>"+map_dict[key]+": </b><br>"+name_list+"<br>"
                 else:
                     resp_text += "<br>Sorry. I did not find data matching these requirements. "
         except Exception as e:
@@ -888,8 +1013,8 @@ class FeatureExtractor(object):
 
                 resp_text += "<br>Product wise Opportunities: <b><br>"+name_list+" </b><br>"
 
-            elif asked_info.get('Account_Owner__c'):
-                resp_text += "<br>Number of Account Owners: <b>"+str(len(result_count))+" </b><br>"
+            elif asked_info.get('Opportunity_Owner_Name__c'):
+                resp_text += "<br>Number of Opportunity Owners: <b>"+str(len(result_count))+" </b><br>"
 
             elif asked_info.get('AccountId'):
                 resp_text += "<br>Number of Accounts: <b>"+str(len(result_count))+" </b><br>"
@@ -902,7 +1027,7 @@ class FeatureExtractor(object):
                         if isinstance(each["_id"], dict):
                             resp_list.append({'OpportunityName': each["_id"]["Name"],
                             "SummedQuantity": each["SummedQuantity"],
-                            "AccQuantity": each["AccQuantity"],"Company Name":each["userinfo"][0]["Name"]})
+                            "AccQuantity": each["AccQuantity"],"Company Name":each["userinfo"][0]["Name"] if each["userinfo"][0]["Name"] else "None"})
 
                         total_mrc = total_mrc + each['SummedQuantity']
                         total_acv = total_acv + each['AccQuantity']
@@ -935,6 +1060,41 @@ class FeatureExtractor(object):
             print traceback.format_exc()
         return resp_text, excel_path
 
+    def calculate_revenue(self, result):
+        total_val, acv_val = 0, 0
+        resp_text = ""
+        for each in result:
+            total_val = total_val + each['SummedQuantity']
+            acv_val = acv_val + each['AccQuantity']
+        resp_text += "<br><b>MRC Value (USD K): </b><br>" + str(round(float(total_val/1000),5))+" <br>"
+        resp_text += "<b>ACV Value (USD K): </b>" +str(round(float(acv_val/1000),5))+" <br>"
+        return resp_text
+
+    def calculate_name_list (self, result, key):
+
+        resp_text = ""
+        if key == "StageName":
+            if result:
+                name_list = "<br>".join([str(round(float(each['SummedQuantity']/1000),5)) \
+                if '_id' in each else str(round(float(each['Total_MRC__c']/1000),5)) for ind, each in enumerate(result)])
+                resp_text += "<br><b>MRC Value (USD K): </b> "+name_list+"<br>"
+            else:
+                resp_text += "<br>Sorry. I did not find data matching these requirements."
+        else:
+            if result:
+                name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8'))\
+                +" : "+str(round(float(each['SummedQuantity']/1000),5)) \
+                if ('_id' in each and each["_id"]) else str(ind+1)+". "+\
+                each[key].encode('utf-8')+": "+\
+                str(round(float(each['Total_MRC__c']/1000),5))
+                for ind, each in enumerate(result) if (key in each or '_id' in each)])
+
+                resp_text += "<br><b>MRC Value(USD K): </b><br>" +name_list+" <br>"
+
+            else:
+                resp_text += "<br><b>MRC Value (USD K): </b>" +str(0)+" <br>"
+        return resp_text
+
     def frame_response(self, parameters_pass, match_dict, feature_found):
         data_to_excel = {}
         excel_link = ""
@@ -947,6 +1107,9 @@ class FeatureExtractor(object):
             asked_info = parameters_pass["asked_data"]
             asked_info_flag = parameters_pass["asked_info_flag"]
             company_name = parameters_pass["company_name"]
+            no_record_win_ratio = parameters_pass["no_record_win_ratio"]
+            feature_list = ['Product_Type', 'Opportunity_Owner_Name__c', 'Industry',
+            'Product_Line_of_Business', 'AccountOwnerRegion__c', "Account_Owner__c", 'Name', 'Account_RTM__c']
             if not asked_info_flag and match_dict:
                 resp_text = "I did not understand. Kindly rephrase your query."
 
@@ -957,52 +1120,46 @@ class FeatureExtractor(object):
                 if "count" in format_asked:
                     resp_text, excel_path = self.create_count_response(parameters_pass, asked_info, match_dict, result)
 
-                elif asked_info.get('Product_Type', ""):
-                    resp_text, excel_path = self.asked_info_response('Product_Type',
-                    parameters_pass)
+                elif no_record_win_ratio:
+                    resp_text += "<br>Sorry. I did not find data for average win ratio."
 
-                elif asked_info.get('Account_Owner__c', ""):
-                    resp_text, excel_path = self.asked_info_response('Account_Owner__c',
-                     parameters_pass)
-
-                elif asked_info.get('Product_Line_of_Business', ""):
-                    resp_text, excel_path = self.asked_info_response('Product_Line_of_Business',
-                    parameters_pass)
-
-                elif asked_info.get('AccountOwnerRegion__c',''):
-                    resp_text, excel_path = self.asked_info_response('AccountOwnerRegion__c',
-                    parameters_pass)
-
-                elif asked_info.get('Name',''):
-                    resp_text, excel_path = self.asked_info_response('Name',
-                    parameters_pass)
+                elif set(asked_info) & set(feature_list):
+                    for each in feature_list:
+                        if each in asked_info:
+                            resp_text, excel_path = self.asked_info_response(each,
+                            parameters_pass, match_dict)
+                            break
 
                 elif asked_info.get('AccountId',''):
-
                     if result:
                         if asked_info.get("Total_MRC__c", 0):
                             result = [{"AccountId": each['userinfo'][0]['Name'],
                             "RTM Status": each['userinfo'][0]['Account_RTM__c'],
                             "SummedQuantity": each['SummedQuantity'],
-                            'AccQuantity': each['AccQuantity']}
+                            'AccQuantity': each['AccQuantity'],
+                            "Industry":each['userinfo'][0]['Industry']}
                             for each in result if each['userinfo']]
                             parameters_pass["result"] = result
                         else:
                             result = [{"AccountId": each['userinfo'][0]['Name'],
-                            "RTM Status": each['userinfo'][0]['Account_RTM__c']}
+                            "RTM Status": each['userinfo'][0]['Account_RTM__c'],
+                            "Industry":each['userinfo'][0]['Industry']}
                             for each in result if each['userinfo']]
                             parameters_pass["result"] = result
 
                     if len(result) > 5:
                         column_name = {}
                         if '_id' in result[0]:
-                            column_name['_id'] = 'Name Of Account'
+                            column_name['_id'] = 'Account Name'
+                        if 'AccountId' in result[0]:
+                            column_name['AccountId'] = 'Account Name'
+
                         if 'SummedQuantity' in result[0]:
                             column_name['SummedQuantity'] = 'Total_MRC__c'
                         excel_path = self.generateExcel(parameters_pass, column_name)
                         result = result[:5]
                     if result and asked_info.get("Total_MRC__c", 0):
-                        name_list = "<br>".join([str(ind+1) + ". " + str(each['AccountId'].encode('utf-8'))\
+                        name_list = "<br>".join([str(ind+1) + ". " + each['AccountId'].encode('utf-8')\
                         +": <br> MRC Value: "+str(each['SummedQuantity'])\
                         + ": <br> ACV Value: "+str(each['AccQuantity'])\
                         for ind, each in enumerate(result)])
@@ -1010,121 +1167,26 @@ class FeatureExtractor(object):
 
                     elif result:
                         name_list = "<br>".join([str(ind+1) + ". " + str(each['AccountId'].encode('utf-8'))\
-                        +": "+str(each['RTM Status'])\
                         for ind, each in enumerate(result)])
-                        resp_text += "<br><b>Accounts with RTM Status: </b><br>"+name_list+"<br>"
+                        resp_text += "<br><b>Accounts: </b><br>"+name_list+"<br>"
 
                     else:
                         resp_text += "<br>Sorry. I did not find data matching these requirements."
 
                 elif asked_info.get('Total_MRC__c', "") and \
-                (match_dict.get('Account_Owner__c','') or match_dict.get('Product_Type', []) \
-                or match_dict.get('AccountOwnerRegion__c', []) or match_dict.get('StageName', [])) \
-                or match_dict.get('Product_Line_of_Business', ""):
+                (match_dict.get('Opportunity_Owner_Name__c','') or match_dict.get('Product_Type', []) \
+                or match_dict.get('AccountOwnerRegion__c', {}) or match_dict.get('StageName', []) \
+                or match_dict.get('Product_Line_of_Business', "") or match_dict.get('AccountId',[]) or match_dict.get('Industry', [])\
+                or match_dict.get("CreatedDate", {})):
+                    if match_dict.get('AccountId','') or match_dict.get('Industry', []):
+                        resp_text = self.calculate_revenue(result)
 
-                    if match_dict.get('Account_Owner__c',''):
-                        person_name = match_dict.get('Account_Owner__c','').get('$regex', '')
-
-                        if result:
-                            if asked_info.get('AccountId', ''):
-                                name_list = "<br>".join([str(ind+1)+". "+str(each['userinfo'][0]['Name'].encode('utf-8')\
-                                +" : ")+str(round(float(each['SummedQuantity']/1000),5)) \
-                                if '_id' in each else str(ind+1)+". "+\
-                                each['AccountId'].encode('utf-8')+" : "\
-                                +str(round(float(each['Total_MRC__c']/1000),5)) for ind, each in enumerate(result)])
-
-                                resp_text += "<br><b>Accounts with revenue (USD K): </b>"+name_list+"<br>"
-
-                            elif asked_info.get('Total_MRC__c', ''):
-                                total_val = 0
-                                for each in result:
-                                    total_val = total_val + each['SummedQuantity']
-                                resp_text += "<br><b>MRC Value (USD K): </b><br>" + str(round(float(total_val/1000),5))+" <br>"
-                                resp_text += "<b>ACV Value (USD K): </b>" +str(round(float(result[0]['AccQuantity']/1000),5))+" <br>"
-
-                        else:
-                            resp_text += "<br><b>MRC Value (USD K):</b> "+str(0)+" <br>"
-
-                    elif match_dict.get('Product_Type', []):
-                        if result:
-                            if len(result) > 1:
-                                name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                                +" : ")+str(round(float(each['SummedQuantity']/1000),5)) \
-                                if '_id' in each else str(ind+1)+". "+\
-                                each["Product_Type"].encode('utf-8')+": "+\
-                                str(round(float(each['Total_MRC__c']/1000),5))
-                                for ind, each in enumerate(result) if ("Product_Type" in each or '_id' in each)])
-
-                                resp_text += "<br><b>MRC Value per Product (USD K): </b><br>" +name_list+" <br>"
-                            else:
-                                resp_text += "<br><b>MRC Value (USD K): </b>" +str(round(float(result[0]['SummedQuantity']/1000),5))+" <br>"
-                                resp_text += "<b>ACV Value (USD K): </b>" +str(round(float(result[0]['AccQuantity']/1000),5))+" <br>"
-
-                        else:
-                            resp_text += "<br><b>MRC Value (USD K): </b>" +str(0)+" <br>"
-
-                    elif match_dict.get('AccountOwnerRegion__c', []):
-
-                        if result:
-                            if asked_info.get('AccountId', ''):
-                                name_list = "<br>".join([str(ind+1)+". "+str(each['userinfo']['Name'].encode('utf-8')\
-                                +" : ")+str(round(float(each['SummedQuantity']/1000),5)) \
-                                if '_id' in each else str(ind+1)+". "+\
-                                each['Name'].encode('utf-8')+" : "\
-                                +str(round(float(each['Total_MRC__c']/1000),5)) for ind, each in enumerate(result)])
-                                resp_text += "<b>Accounts with MRC Value (USD K): </b><br>"+name_list
-                            elif asked_info.get("Total_MRC__c", ""):
-                                name_list = "<br>".join([str(round(float(each['SummedQuantity']/1000),5)) \
-                                if '_id' in each else str(round(float(each['Total_MRC__c']/1000),5)) for ind, each in enumerate(result)])
-                                resp_text += "<br><b>MRC Value (USD K): </b>"+name_list+"<br>"
-
-                            else:
-                                name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                                +" : ")+str(round(float(each['SummedQuantity']/1000),5)) \
-                                if '_id' in each else str(ind+1)+". "+\
-                                each['AccountOwnerRegion__c'].encode('utf-8')+" : "\
-                                +str(round(float(each['Total_MRC__c']/1000),5)) for ind, each in enumerate(result)])
-                                resp_text += "<br><b>Region with MRC Value (USD K): </b> "+name_list+"<br>"
-                            # resp_text += "It is  : <b>"+str(result[0]['_id'].encode('utf-8'))+"</b> with revenue <b>Thousand USD "+str(round(float(result[0]['SummedQuantity']))/1000)+"</b>"
-                        else:
-                            resp_text += "<br>Sorry. I did not find data matching these requirements."
-
-                    elif match_dict.get('StageName', []):
-
-                        if result:
-                            name_list = "<br>".join([str(ind+1)+". "+str(each['_id'].encode('utf-8')\
-                            +" : ")+str(round(float(each['SummedQuantity']/1000),5)) \
-                            if '_id' in each else str(ind+1)+". "+\
-                            each['StageName'].encode('utf-8')+" : "\
-                            +str(round(float(each['Total_MRC__c']/1000),5)) for ind, each in enumerate(result)])
-                            resp_text += "<br><b>Stage Name with MRC Value (USD K): </b> "+name_list+"<br>"
-                            # resp_text += "It is  : <b>"+str(result[0]['_id'].encode('utf-8'))+"</b> with revenue <b>Thousand USD "+str(round(float(result[0]['SummedQuantity']))/1000)+"</b>"
-                        else:
-                            resp_text += "<br>Sorry. I did not find data matching these requirements."
-
-                    elif match_dict.get('Product_Line_of_Business', ""):
-
-                        if result:
-                            name_list = "<br>".join([str(round(float(each['SummedQuantity']/1000),5)) \
-                            if '_id' in each else str(round(float(each['Total_MRC__c']/1000),5)) for ind, each in enumerate(result)])
-
-                            resp_text += "<br><b>Line of Business with MRC Value (USD K): </b> "+name_list+"<br>"
-                            # resp_text += "It is  : <b>"+str(result[0]['_id'].encode('utf-8'))+"</b> with revenue <b>Thousand USD "+str(round(float(result[0]['SummedQuantity']))/1000)+"</b>"
-                        else:
-                            resp_text += "<br>Sorry. I did not find data matching these requirements."
-
-                elif asked_info.get('Total_MRC__c','') and match_dict.get('LastModifiedDate',{}):
-                    if result:
-                        name_list = "<br>".join([str(round(float(each['SummedQuantity']/1000), 2))\
-                        if '_id' in each else str(round(float(each['Total_MRC__c']/1000), 2))\
-                        for ind, each in enumerate(result)])
-                        resp_text += "<b><br>MRC Value (USD K): </b>"+name_list+"<br>"
-
-                    else:
-                        resp_text += "<br>Sorry. I did not find data matching these requirements."
+                    elif set(["Opportunity_Owner_Name__c", "Product_Type", "AccountOwnerRegion__c", "StageName", "Product_Line_of_Business", "CreatedDate"]) & set(match_dict.keys()):
+                        key = list(set(["Opportunity_Owner_Name__c", "Product_Type", "AccountOwnerRegion__c", "StageName", "Product_Line_of_Business", "CreatedDate"]) & set(match_dict.keys()))[0]
+                        resp_text = self.calculate_name_list(result, key)
 
                 elif parameters_pass.get('win_ratio_flag', False):
-                    name_list = "<br>".join([str(each["_id"])+ ": "+ str(each["SummedQuantity"]) for each in result])
+                    name_list = "<br>".join([str(each["_id"])+ ": "+ str(each["SummedQuantity"]) if "_id" in each else str(each["SummedQuantity"]) for each in result])
                     resp_text += "<b><br>Average Win Ratio: </b><br>"+name_list+"<br>"
 
             if resp_text:
@@ -1159,9 +1221,16 @@ class FeatureExtractor(object):
 
     def get_account_id(self, company_name):
         account_id = ""
+        cleaner_words = ["power", "holdings", "india", "corporation", "cooperation", "industrial", "limited"]
         cleaned_name = self.clean_obj.synonymsMatch(company_name)
         cursor = self.sfdc_database.SFAccounts.find({"Name": {'$regex': cleaned_name, '$options': "i"}})
         found_data = [doc for doc in cursor]
+        if not found_data:
+            cleaned_name = self.clean_obj.synonymsMatch(company_name, True)
+            cleaned_name = " ".join([each for each in cleaned_name.split() if each.lower() not in cleaner_words])
+            cursor = self.sfdc_database.SFAccounts.find({"Name": {'$regex': cleaned_name, '$options': "i"}})
+            found_data = [doc for doc in cursor]
+
         found_comp = [each for each in found_data if each["Name"].lower() == cleaned_name.lower()]
         if not found_comp:
             found_comp = [each for each in found_data if self.clean_obj.synonymsMatch(each["Name"], True).lower() == cleaned_name.lower()]
@@ -1175,40 +1244,45 @@ class FeatureExtractor(object):
     def feature_executor(self, query, person_name, company_name, user_id, query_id):
         feature_found = {}
         parameters_pass = {}
-        map_dict = {'Total_MRC__c': 'revenue', 'AccountOwnerRegion__c': 'region',\
+        resp_text = ""
+        map_dict = {'Total_MRC__c': "Total_MRC__c", 'AccountOwnerRegion__c': 'region',\
         'Product_Type': 'product_type', 'Product_Line_of_Business': 'line_of_business', \
-        'Opportunity_Owner_Name__c': 'person_name', 'Account_Owner__c': 'person_name',\
+        'Opportunity_Owner_Name__c': 'person_name', 'Opportunity_Owner_Name__c': 'person_name',\
         'StageName': 'stage_name'}
 
         org_query = deepcopy(query)
-        agg_flag, comparison_flag = False, False
+        comparison_flag = False
         aggregation_words = ["min", "max", "most", "much", "largest", "maximum",
         "minimum", "many", "number of", "count", "biggest", 'best', 'list',
         'total', 'highest', 'top']
 
         try:
+            query = query.lower()
             if person_name:
                 feature_found["person_name"] = person_name
+                # if re.search(r"\b"+str(person_name)+r"\b", query, flags=re.I):
                 query = query.replace(person_name.lower(), "")
 
             if company_name:
-                feature_found["account_id"] = self.get_account_id(company_name)
-
+                feature_found["AccountId"] = self.get_account_id(company_name)
+                for each in company_name.split():
+                    query = query.lower().replace(each.lower(), "")
+                #match company name in sfdc db. if no match found, empty company name to avaoid filter in response
+                if not feature_found["AccountId"]:
+                    company_name = ""
             asked_attribute = list(set(aggregation_words) & set(query.split()))
-            if asked_attribute:
-                agg_flag = True
+
             query = str(query).translate(None, string.punctuation)
             query = " ".join([each for each in query.lower().split() if each not in self.remove_words])
 
             class_methods = [self.extractRegion, self.extractOpportuntyStage,
-            self.extractProduct, self.extractLoB, self.extractOpportuntyType,
-            self.extract_revenue, self.extractRTM, self.extractDate,
-            self.extractAccountInfo]
+            self.extractProduct, self.extractLoB, self.extract_revenue, self.extractDate,
+            self.extractIndustry, self.extractOpportuntyType,
+            self.extractRTM, self.extractAccountInfo]
 
             for each_method in class_methods:
                 query = each_method(query, org_query, feature_found)
 
-            #
             # if redis_json:
             #     if len(feature_found["asked_info"]) > 1:
             #         found_list = self.find_association(query)
@@ -1218,7 +1292,6 @@ class FeatureExtractor(object):
             #             feature_found[map_dict[each]] = redis_json[map_dict[each]]
             #             feature_found["asked_info"].remove(each)
             parameters_pass = {
-            "agg_flag": agg_flag,
             "asked_attribute": asked_attribute,
             "org_query": org_query,
             "user_id": user_id,

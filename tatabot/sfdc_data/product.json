@@ -35,6 +35,8 @@
   ],
   "Cisco WebEx CCA": [
     "Cisco WebEx CCA",
+    "Cisco WebExCCA",
+    "Cisco WebEx",
     "webex"
   ],
   "Clearing Service": [
@@ -301,7 +303,8 @@
   ],
   "National Dedicated Ethernet": [
     "National Dedicated Ethernet",
-    "Dedicated Ethernet"
+    "Dedicated Ethernet",
+    "NDE"
   ],
   "Neotel Service": [
     "Neotel Service"

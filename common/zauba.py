@@ -99,9 +99,10 @@ class companySearchResultsZauba():
     def searchResult(self, result, company_name):
         output = []
         try:
-            small_companies = list(self.mca_companies_collection.find({"COMPANY_NAME":{"$regex":"\\b" + company_name + "\\b","$options":"i"},"Authorized Capital Rs":{"$lte":100000}},{"COMPANY_NAME":1,"_id":0}))
-            small_companies = map(lambda x: self.cln_obj.synonymsMatch(x['COMPANY_NAME'],True), small_companies)
-            result = filter(lambda x:self.cln_obj.synonymsMatch(x['company_name'],True) not in small_companies, result)
+            if len(result)>20:
+                small_companies = list(self.mca_companies_collection.find({"COMPANY_NAME":{"$regex":"\\b" + company_name + "\\b","$options":"i"},"Authorized Capital Rs":{"$lte":100000}},{"COMPANY_NAME":1,"_id":0}))
+                small_companies = map(lambda x: self.cln_obj.synonymsMatch(x['COMPANY_NAME'],True), small_companies)
+                result = filter(lambda x:self.cln_obj.synonymsMatch(x['company_name'],True) not in small_companies, result)
             for each in result:
                 details = deepcopy(self.empty_comp_dict)
                 details["company_name"] = each["company_name"].lower()

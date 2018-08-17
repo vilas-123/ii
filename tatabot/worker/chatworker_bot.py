@@ -602,8 +602,8 @@ class TataChatClass(object):
         if not product_query and not sharepoint_query and get_flag(query):
             report_flag = True
             redis_data["SFDC_context"] = True
-            redis_data = self.common_scripts.resetPersonContext(redis_data)
-            redis_data = self.common_scripts.resetCompanyContext(redis_data)
+            # redis_data = self.common_scripts.resetPersonContext(redis_data)
+            # redis_data = self.common_scripts.resetCompanyContext(redis_data)
         query = re.sub(r'^@sfdc\b', "", query, flags=re.IGNORECASE)
         return report_flag, query, redis_data
 

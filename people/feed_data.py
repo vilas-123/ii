@@ -1,14 +1,16 @@
 import logging
-import pickle
 import os
 import sys
 import json
+import pickle
 # from pprint import pformat
 
 import gearman
 from pymongo import MongoClient
 from people.mongodb_query import DBQuery
 
+with open("web/config.json","r") as f:
+    config_file = json.load(f)
 
 logging.basicConfig(format='%(pathname)s : %(levelname)s : %(lineno)s : %(message)s', level=logging.CRITICAL)
 
@@ -23,9 +25,10 @@ except IOError:
     logging.warn("File Not Found: people/sysnonyms.json")
     synonyms = []
 
-
-client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-# client = MongoClient()
+if config_file["mongo_security_flag"]:
+    client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+else:
+    client = MongoClient()
 
 db = client.tata_comm
 profile_collection = db.tata_people_profile
@@ -48,7 +51,6 @@ def checkPersonExists(name, company):
             name = '' if not name else [word for word in name.split() if len(word) > 1][0]
             company = '' if not company else ' '.join([word for word in company.split() if word.lower() not in synonyms])
 
-            # The following check important else mongo will return all the collections in the db
             if not name and not company:
                 data = []
                 count = 0

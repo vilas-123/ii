@@ -140,7 +140,7 @@ class PersonFinder():
 
 		for db_name in sorted_check_names_list:
 			for each_gram in query_grams:
-				diff_len = len(set(db_name.split()) - set(each_gram.split()))
+				diff_len = sum(map(lambda x:len(x),set(db_name.split()) - set(each_gram.split())))
 				if each_gram == db_name:
 					person_name = names_to_check[db_name]
 				elif set(each_gram.split()) <= set(db_name.split()) and diff_len <=1 and db_name.startswith(each_gram.split()[0]):

@@ -1,0 +1,105 @@
+{
+  "bfsi":{"banking":["banking", "banking & financial services"],
+  "banking and financial":["banking", "banking & financial services", "financial", "financial services"],
+  "financial":["banking & financial services", "financial", "financial services"],
+  "insurance":["insurance", "health insurance"],
+  "financial services":["financial services", "banking & financial services", "financial", "banking"],
+  "health insurance":["insurance", "health insurance"]
+},
+
+"service":{
+  "services":["services", "professional services", "legal services"],
+  "serviced offices":["serviced offices"],
+  "professional services":["professional services"],
+  "legal services":["legal services"]
+},
+
+"it services":{
+  "information technology":["information technology", "informationtechnology", "technology"],
+  "informationtechnology":["informationtechnology", "information technology", "technology"],
+  "technology":["informationtechnology", "information technology", "technology"],
+  "computer software":["computer software"],
+  "managed service provider":["managed service provider"],
+  "it consultant":["it consultant"],
+  "it services":["it services", "it enabled services", "ites", "it/ites/telecom", "it enabled services (ites)"],
+  "it enabled services":["it services", "it enabled services", "ites", "it/ites/telecom", "it enabled services (ites)"],
+  "it enabled services (ites)":["it services", "it enabled services", "ites", "it/ites/telecom", "it enabled services (ites)"],
+  "ites":["it services", "it enabled services", "ites", "it/ites/telecom", "it enabled services (ites)"],
+  "it":["it services", "it enabled services", "ites", "it/ites/telecom", "it enabled services (ites)"],
+  "telecom":["telecom", "telecommunications", "communications", "telecom / communication services"],
+  "telecommunications":["telecom", "telecommunications", "communications", "telecom / communication services"],
+  "communications": ["telecom", "telecommunications", "communications", "telecom / communication services"],
+  "telecom and communication":["telecom", "telecommunications", "communications", "telecom / communication services"]
+},
+
+"manufacturing":{
+  "manufacturing":["manufacturing"],
+  "durables":["manufacturing - durables"],
+  "non-durables":["manufacturing - non-durables"],
+  "machinery":["machinery"]
+},
+
+"transport":{
+  "transport and logistics":["transport and logistics", "logistics / transportation", "transportation & logistics", "transportation"],
+  "logistics":["transport and logistics", "logistics / transportation", "transportation & logistics", "transportation"],
+  "transportation & logistics":["transport and logistics", "logistics / transportation", "transportation & logistics", "transportation"],
+  "transportation":["transport and logistics", "logistics / transportation", "transportation & logistics", "transportation"]}
+,
+
+"trade":{
+  "leisure trade":["wholesale, retail and leisure trade", "trade", "retail", "consumer products", "wholesale"],
+  "trade":["wholesale, retail and leisure trade", "trade", "retail", "consumer products", "wholesale"],
+  "retail":["wholesale, retail and leisure trade", "trade", "retail", "consumer products", "wholesale"],
+  "consumer products":["wholesale, retail and leisure trade", "trade", "retail", "consumer products", "wholesale"],
+  "wholesale":["wholesale, retail and leisure trade", "trade", "retail", "consumer products", "wholesale"]
+},
+
+"media":{
+  "media & entertainment":["media & entertainment", "media and entertainment services", "media"],
+  "media and entertainment":["media & entertainment", "media and entertainment services", "media"],
+  "media":["media & entertainment", "media and entertainment services", "media"]
+},
+
+"government":{
+  "government service":["government"]
+},
+
+"ecommerce": {"e-commerce":["ecommerce"]},
+"professional": {"professional":["professional"]},
+"education": {"educational":["education"]},
+"network provider": {"networking":["network provider"]},
+"mining":{
+  "mining":["mining", "minerals & mining"],
+  "minerals":["mining", "minerals & mining"]
+},
+"construction and engineering":{
+  "construction":["construction", "construction / engineering", "engineering"],
+  "construction and engineering":["construction", "construction / engineering", "engineering"],
+  "engineering":["construction", "construction / engineering", "engineering"]
+},
+
+"agriculture and forestry":{
+  "agriculture":["agriculture", "agriculture & forestry"],
+  "forestry":["agriculture", "agriculture & forestry"]
+},
+
+"energy and utilities":
+{
+"oil":["oil & gas", "energy / utilities", "utility"],
+"energy":["oil & gas", "energy / utilities", "utility"],
+"gas":["oil & gas", "energy / utilities", "utility"],
+"utility":["oil & gas", "energy / utilities", "utility"]
+},
+
+"chemicals":{"chemical":["chemicals"]},
+"health care":{
+  "pharmaceuticals":["pharmaceuticals"],
+  "medical devices":["medical devices"],
+  "hospitals":["hospitals / health care"]
+},
+"lodging":{"lodging":["lodging"]},
+"mes":{"mes":["mes"]},
+"conglomerate":{"conglomerative":["conglomerate"]},
+"systems integrator": {"systems integrator":["systems integrator"], "system integration":["systems integrator"]},
+"consulting":{"consultation":["consulting"]}
+}

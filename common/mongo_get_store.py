@@ -26,8 +26,18 @@ class MongoGetStore(object):
                 'newsletter_status' : self.newsletterStatus,
                 'set_new_crawl_news' : self.newsletterNewNews
         }
-        self.current_milli_time = lambda: int(round(time.time() * 1000))
-
+	self.current_milli_time = lambda: int(round(time.time() * 1000))
+        
+    def getCountryCityRegion(self,search_key,country_code=''):
+        if country_code : search_key=search_key+'.'+country_code
+        try:
+            source_collection = self.source_db["country_city_region"]
+            records = source_collection.find_one({"id":"1"},{"_id":0,search_key:1})
+        except:
+            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+            records={}
+        return records
+    
     def getCompanyData(self, req_obj):
         result = []
         company_id = req_obj["company_id"]

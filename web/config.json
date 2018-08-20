@@ -7,6 +7,8 @@
 	"gearmanport":"4730",
 	"person_linkedin_ip":"52.35.148.13",
 	"serverip":"localhost",
+                      "user_name" : "google_staging",
+                      "user_ip" : "azureuser@35.230.19.148",
 	"serverport":"7054",
 	"gearmanip_selenium":"localhost",
 	"gearmanport_selenium":"4730",

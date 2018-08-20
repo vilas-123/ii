@@ -22,7 +22,8 @@ class FinanceSender(object):
         with open("./web/config.json") as filename: self.config = json.load(filename)
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker.register_task("finance_sender", self.interface )
+        self.gm_worker.register_task("finance_sender",self.interface )
+  
 
     def storeInMongo(self,diary):
         for each in diary["finance_raw"].values():
@@ -47,6 +48,12 @@ class FinanceSender(object):
                     "crawled_timestamp":diary["timestamp"]
                     },"tata_crawler_failed_status")
 
+    
+    def sender_format(self,instant,diary,record):
+        source = record["source_name"]
+        instant["data"][source] = record["company_data"]
+        instant["data"][source]["source_link"] = record["source_link"]
+    
     def storeInExcel(self,diary):
         try: 
             if diary["customer_names"]:
@@ -161,16 +168,16 @@ class FinanceSender(object):
         print json.dumps({"Account Name":diary["company_name"],
             "Account Id":diary["company_id"],
             "Skip_receiver_to_sender": diary["skip_receiver_to_sender"],
-            "Accumulator_endmost": diary["accumulator_endmost"],
+            "endmost": diary["endmost"],
             "Data changed":diary["data_changed"],
             "Data exists":diary["data_exists"],
             "Receiver_to_sender":diary["receiver_to_sender"]},indent =4)
-        if ((diary["accumulator_endmost"] or diary["receiver_to_sender"])) or (diary["data_changed"] and diary["data_exists"] and not diary["receiver_to_sender"]):
-            
-            if (diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]:
+        
+        if ((diary["endmost"] or diary["receiver_to_sender"])) or (diary["data_changed"] and diary["data_exists"] and not diary["receiver_to_sender"]):      
+            if (diary["endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]:
                 self.storeInExcel(diary)
 
-            if (not diary["generate_ppt"] and not diary["bot_ppt"]) and ((diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]): 
+            if (not diary["generate_ppt"] and not diary["bot_ppt"]) and ((diary["endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]): 
                 data_for_ppt = {
                     "data" : diary["finance_data"] if diary["data_exists"]  else {},
                     "company_data": instant["company_data"],
@@ -180,96 +187,101 @@ class FinanceSender(object):
                     "socket_id" : instant["socket_id"],
                     "feedback_flag":diary["feedback"],
                     "update_flag": diary["data_changed"],
-                    "query_details": diary.get("query_details",{})
+                    "query_details": diary.get("query_details",{}),
+                    "grouped_socket_id":diary.get('grouped_socket_id',{})
                     }
                 self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
                 print "Called PPT Worker ......"
-                
+            if (diary["endmost"] or diary["receiver_to_sender"]):
+                for each_socket_id,socket_data in diary['grouped_socket_id'].items():
+                    print "Socket ID :",each_socket_id
+                    channel = socket_data.get('channel','')
+                   
+                    if channel in ["SFB","sfb_online"] and ((diary["endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]):
+                        bot_data_dict = {
+                        "timestamp": diary["timestamp"],
+                        "socket_id": each_socket_id,
+                        "query": socket_data["query"],
+                        "company_name": diary["company_name"],
+                        "tab_name": "finance",
+                        "data" : diary["finance_data"] if diary["data_exists"]  else {},
+                        "replica_data": {"company_data": diary["finance_replica"]},
+                        "company_id": diary["company_id"],
+                        "company_dict": instant["company_data"],
+                        "channel" : channel,
+                        "query_details": socket_data.get("query_details",{})}
+                        socketIO.emit('platform_tab_data_bot', bot_data_dict)
+                        print "Socket Emitted On Bot ...."   
             
-            if instant["channel"] in ["SFB","sfb_online"] and diary["bot_ppt"] and (diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]:
-                bot_data_dict = {
-                    "timestamp": instant["timestamp"],
-                    "socket_id": instant["socket_id"],
-                    "query": instant["query"],
-                    "company_name": diary["company_name"],
-                    "tab_name": "finance",
-                    "data" : diary["finance_data"] if diary["data_exists"]  else {},
-                    "replica_data": {"company_data": diary["finance_replica"]},
-                    "company_id": diary["company_id"],
-                    "company_dict": instant["company_data"],
-                    "channel" : instant["channel"],
-                    "query_details": instant.get("query_details",{})}
-                socketIO.emit('platform_tab_data_bot', bot_data_dict)
-                print "Socket Emitted On Bot ...."   
-            
-            elif instant["channel"] in ["ui"]:
-                dataToSend = {
-                "company_data": diary["finance_data"] if diary["data_exists"]  else {},
-                "replica": {"company_data": diary["finance_replica"]},
-                "company_id" : diary["company_id"],
-                "company_name": diary["company_name"]}
-                socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': instant["socket_id"] })
-                print "Socket Emitted On Platfrom ..."
+                    elif channel in ["ui"]:
+                        dataToSend = {
+                        "company_data": diary["finance_data"] if diary["data_exists"]  else {},
+                        "replica": {"company_data": diary["finance_replica"]},
+                        "company_id" : diary["company_id"],
+                        "company_name": diary["company_name"]}
+                        socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': each_socket_id })
+                        print "Socket Emitted On Platfrom ..."
                 
-            if ((diary["accumulator_endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui':
-                # coverage_channel = 'ui'
-                # if instant.get('company_coverage',False) : coverage_channel='coverage'
-                # if instant.get('query','') : self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps({'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : coverage_channel,'company_name' : diary["company_name"]}), background= True)
-                
+            if ((diary["endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui':
                 coverage_data = {'query':instant.get('query',''),'company_id': diary["company_id"],'tab':'finance','data_status': diary["data_exists"],'channel' : 'ui','company_name' : diary["company_name"]}
                 if instant.get('company_coverage',False) :
                     coverage_data['channel'] ='coverage'
                     coverage_data['source_file_name'] = instant.get("source_file_name","")
                 self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True )
-                
+                print"coverage operation call..."
     def interface(self,_,g_obj):
         print "call received ......"
         instant =  json.loads(g_obj.data)
         diary = {}
-        unique_id = instant["unique_id"]
-        diary["timestamp"] = instant["timestamp"]
-        diary["accumulator_endmost"] = instant.get('endmost', False)
-        diary["receiver_to_sender"] = instant.get('bypass_crawler', False)
+        module = 'finance'
+        timestamp = instant["timestamp"]
+        unique_id = instant["socket_id"]+"_"+str(timestamp)
+        socket_id = instant.get("socket_id","")        
+        grouped_socket_id = instant.get('grouped_socket_id',{socket_id:instant})
+        
+        diary["timestamp"] = timestamp
+        diary["endmost"] = instant.get('endmost', False)
+        diary["receiver_to_sender"] = instant.get('receiver_to_sender', False)
         diary["skip_receiver_to_sender"] = instant.get('skip_receiver_to_sender', False)
         diary["generate_ppt"] = instant.get("ppt_found", False)
         diary["bot_ppt"] = instant.get("ppt_flag",False)
         diary["feedback"] = instant.get("feedback_flag", False)
-        diary["reverse_priority"] = instant["finance_sources"]
+        diary["reverse_priority"] = instant["sources"]
         diary["data_changed"] = False
+        diary["grouped_socket_id"]  = grouped_socket_id
+        
         if instant["company_data"]:
             diary["company_name"] = instant["company_data"][0]["company_name"]
             diary["company_id"] = instant["company_data"][0]["id"]
             diary["customer_names"] = instant["company_data"][0]['site_link'].get('sfdc',{}).get('customer_names','')
         else:
             diary["company_name"],diary["company_id"],diary["customer_names"]= "","",""
-        if not instant["platform_redis_data"]:
-            diary["finance_raw"] = instant[unique_id]["data"]
+        
+        if not instant["redis_data"]:
+            diary["finance_raw"] = instant["data"]
             if not diary["receiver_to_sender"]:
                 diary["stored_data"] = instant.get("stored_data",[])
-                diary["data_changed"],diary["source_crawled_status"]= self.finance_analyser_obj.financial_analyzer(diary)
-            if diary["accumulator_endmost"]:
+                diary["data_changed"],diary["source_crawled_status"]= self.finance_analyser_obj.financial_analyzer(diary)            
+            if diary["endmost"]:
                 self.storeInMongo(diary)
-            if diary["accumulator_endmost"] and diary["source_crawled_status"]:
+            if diary["endmost"] and diary["source_crawled_status"]:
                 self.storeBlankInMongo(diary)
             self.selectOnScore(diary)
-            self.storeInRedis(diary)
+            if not diary["skip_receiver_to_sender"]:self.storeInRedis(diary)
         else:
-            diary["finance_data"] = instant["platform_redis_data"]["company_data"]
-            diary["finance_replica"] = instant["platform_redis_data"]["replica"]
-        diary["data_exists"] = bool(diary["finance_data"].get("yearly",False) or diary["finance_data"].get("quarterly",False) or diary["finance_data"].get("country_pie_dict",False))
+            diary["finance_data"] = instant["redis_data"]["company_data"]
+            diary["finance_replica"] = instant["redis_data"]["replica"]
         
+        diary["data_exists"] = bool(diary["finance_data"].get("yearly",False) or diary["finance_data"].get("quarterly",False) or diary["finance_data"].get("country_pie_dict",False))
         if not self.config["source_link"]:
             print "Removing source link"
             diary["finance_data"]["source_link"] = []
-            
+       
         self.responder(instant,diary)
-        # from pprint import pprint 
-        # pprint(diary["finance_data"])
-        # pprint(diary["finance_replica"])
+        
         del instant
         del diary
         return ""
-    
 
 if __name__=='__main__':
     try:

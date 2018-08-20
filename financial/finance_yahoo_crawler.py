@@ -2,10 +2,8 @@ import json
 import re
 import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
-
 import gearman
 from bs4 import BeautifulSoup
-
 from helper.cleaner import Cleaner
 from common.mongo_get_store import MongoGetStore
 from common.network_IO_requests import Helper
@@ -15,13 +13,14 @@ from financial.finance_formater import FinanceFormater
 
 class FinancialYahoo(Helper):
     def __init__(self):
-
+        
         super(FinancialYahoo,self).__init__()
         self.i = 0
         self.cleaner_obj = Cleaner()
         self.mongo_obj = MongoGetStore()
         self.referencer = FinanceFormater()
         self.yahoo_path = "yahoo_finance_data"
+        with open("./web/config.json") as filename:self.config = json.load(filename)
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("finance_yahooCrawl", self.run)
@@ -251,6 +250,7 @@ class FinancialYahoo(Helper):
         data_dict = json.loads(gearman_data.data)
         data_dict["crawler_type"] = "finance"
         data_dict["crawler_name"] = "yahoo"
+        data_dict["module_name"] = "finance"
         company_json = data_dict["company_json"]
         company_name = company_id = ""
         company_dict = data_dict["company_data"]
@@ -258,8 +258,6 @@ class FinancialYahoo(Helper):
             company_id = company_dict[0]["id"]
             company_name = company_dict[0]["company_name"]
         data_dict["data"] = self.getYahooData(company_json, company_name, company_id)
-        # from pprint import pprint
-        # pprint(data_dict["data"])
         del company_dict
         del company_json
         print "call sent to accumulator... "

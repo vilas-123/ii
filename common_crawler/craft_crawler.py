@@ -56,7 +56,7 @@ class CraftCrawler(Helper):
             balancesheets = self.financeDataCheck(craft_data.get('balanceSheets', []))
                        
             if craft_data and any([geography,incomestatements,balancesheets]):
-                # print('data check for geography,incomestatements,balancesheets respectively', [geography,incomestatements,balancesheets])
+                #print('data check for geography,incomestatements,balancesheets respectively', [geography,incomestatements,balancesheets])
                 document = {'company_id' : company_id,
                             'company_name':company_name ,
                             'crawled_timestamp': self.current_milli_time(),
@@ -102,7 +102,7 @@ class CraftCrawler(Helper):
         return True if not empty_dict_flag else False
     
     def run(self, gearman_job, gearman_data):
-        print "in craft crawler run"
+        print "Waiting for request..."
         data_dict =  json.loads(gearman_data.data)
         data_dict["crawler_name"] = "craft"
         company_data = data_dict.get('company_data',[])
@@ -124,15 +124,20 @@ class CraftCrawler(Helper):
                 crawled_timestamp = mongo_response.get('crawled_timestamp',0)
                 crawl_flag = True
         
-        if crawl_flag and search_company_name and company_name and company_id : result = self.craftMongoUpdate(search_company_name, company_id, company_name)
-        else : result = self.craft_mongo_collection.find_one({"company_id": company_id},{'_id':0})
+        if crawl_flag and search_company_name and company_name and company_id :
+            result = self.craftMongoUpdate(search_company_name, company_id, company_name)
+            print ":::----- From Craft------::::"
+        else :
+            result = self.craft_mongo_collection.find_one({"company_id": company_id},{'_id':0})
+            print ":::----- From Mongo------::::"
         
+        #print result
+        print ":::-----Data Sent------::::"
         return json.dumps(result)
 
 if __name__ == "__main__":
     try:
         obj = CraftCrawler()
-        print "waiting..."
         obj.gm_worker.work()
     except Exception as e:
         print e

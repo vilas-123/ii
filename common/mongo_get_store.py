@@ -1086,3 +1086,24 @@ class MongoGetStore(object):
         except Exception:
             cursor = ""
         return cursor
+    
+    def updateTimestamp(self,resp_obj):
+        company_id = resp_obj["company_id"]
+        collection_name = resp_obj["collection_name"]
+        source_collection = self.source_db[str(collection_name)]
+        query_dict = {"source_name": resp_obj["source_name"], "company_id": resp_obj["company_id"]}
+        try:
+            source_collection.update_one(query_dict,{'$set':{"crawled_timestamp":resp_obj["crawled_timestamp"]}},upsert=False)
+            print resp_obj["company_id"], ":==>> Timestamp Updated"
+        except:
+            print "\t\t Exception in updateTimestamp: ", traceback.format_exc()
+            
+    def getCountryCityRegion(self,search_key,country_code=''):
+       if country_code : search_key=search_key+'.'+country_code
+       try:
+           source_collection = self.source_db["country_city_region"]
+           records = source_collection.find_one({"id":"1"},{"_id":0,search_key:1})
+       except:
+           print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+           records={}
+       return records

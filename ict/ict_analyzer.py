@@ -31,9 +31,12 @@ class IctAnalyzer():
                 
                 
     def analyzer(self, stored_list, target_dict):
+        no_compr  = True if not stored_list else False
         data_diff = True if not stored_list else False
         selected_dict = {}
         target_key_map = {}
+        diff_keys  = []
+        dict_blank = {}
         
         # new_target_dict = {}
         # for key,value in target_dict.iteritems():
@@ -54,10 +57,11 @@ class IctAnalyzer():
             if data_key:
                 data_key = data_key[0]
                 source_stored_data = company_data[data_key]
-                if source_name and source_name in target_key_map and target_key_map[source_name] in target_dict[source_name]:
+                if source_name and source_name in target_key_map and source_name in target_dict and target_key_map[source_name] in target_dict[source_name]:
                     source_crawled_data = target_dict[source_name][target_key_map[source_name]]
                     diff_keys = (list(set(source_stored_data.keys()).difference(set(source_crawled_data.keys()))))
                     if diff_keys:
+                        dict_blank[source_name] = diff_keys
                         data_diff = True
                         temp_is_diff = True
                         if self.debug :print "::::------>>>> 1"
@@ -90,7 +94,6 @@ class IctAnalyzer():
                                             temp_is_diff = True
                                             if self.debug :print "::::------>>>> 5"
                                             break
-                
                             else :
                                 data_diff = True
                                 temp_is_diff = True
@@ -99,17 +102,19 @@ class IctAnalyzer():
                             del target_dict[source_name][target_key_map[source_name]]
                             target_dict[source_name][data_key] = source_crawled_data
                 elif source_stored_data:
+                    if source_name not in target_dict: target_dict[source_name] = {}
                     target_dict[source_name][data_key] = source_stored_data
+                    # dict_blank[source_name] = source_stored_data.keys()
                     data_diff = False
                     if self.debug :print "::::------>>>> 6",source_name
     
         if self.debug :print ":::::-----------is diff ------->>>>>", data_diff
-        return target_dict,[data_diff]
+        return target_dict,[data_diff],no_compr,dict_blank
                     
                     
 if __name__ == '__main__':
     target_dict = {
-    "ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:1505221740219_kable": {
+    "kable1": {"ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:pavan_kable": {
         "byFunction": [
             {
                 "y": "12.09", 
@@ -344,6 +349,7 @@ if __name__ == '__main__':
         "source_link": [
             "http://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=oracle corporation&n=782"
         ]
+    }
     }
 }
      

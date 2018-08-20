@@ -110,7 +110,7 @@ class Helper(object):
 
     def alert(self,source_name,error):
         alert = {
-            "alert":"ALERT ::: IP ::" + self.config["user_ip"] +"@"+ self.config["user_name"] +"::::: Please check login credentials and login flow for {0}.\nERROR : {1}.".format(source_name,error),
+            "alert":"ALERT ::: Please check login credentials and login flow for {0}.\nERROR : {1}.".format(source_name,error),
             "recipients" : ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com"]
         }
         self.gm_client.submit_job("alert_about_issues", json.dumps(alert), background=True)

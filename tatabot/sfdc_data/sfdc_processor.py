@@ -115,13 +115,21 @@ class Sfdc_Processor(object):
             result, format_asked, match_dict, asked_info = [], [], {}, {}
             resp_text = ""
             redis_json = {}
+            sfdc_comp_dict = {}
             sql_list = []
             data_dict = json.loads(gearman_data.data)
             redis_data = data_dict["processor_data"]["redis_data"]
             user_query = data_dict["processor_data"]["user_query"]
-            person_name = data_dict["person_name"]
-            company_name = data_dict["company_name"]
-            company_name = ""
+            person_name = redis_data["person_name"]
+            print "Person: ", person_name
+            if redis_data["company_dict"]:
+                sfdc_comp_dict = redis_data["company_dict"][0].get("site_link", {}).get('sfdc', {})
+            company_dict = filter(None,filter(lambda x:x.lower() in user_query.lower(), sfdc_comp_dict.values()))
+            if company_dict:
+                company_name = company_dict[0]
+            else:
+                company_name = data_dict["company_name"]
+            # company_name = ""
             access_flag = False
             print "person_name: ", person_name
             print "company_name: ", company_name

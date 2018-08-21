@@ -59,11 +59,13 @@ class Helper(object):
             diary["recent_data"].sort(key=lambda x: datetime.datetime.strptime(x["date"], "%d/%m/%Y").date(), reverse=True)
         except Exception as e:
             print "BLACK LIST MODULE : ", e
-
+    
     def removeAmbiguity(self, recent_data):
         recent_comp = []
         recent_unique = []
+        source_priority = ["kable", "agent3", "bloomberg", "prnews","money_control", "hindu_news", "telecoms", "telecompaper", "nojitter","press_release","capacity_media"]
         print "RA-B>>>>>>>" ,len(recent_data)
+        recent_data.sort(key=lambda x: (datetime.datetime.strptime(x["date"], "%d/%m/%Y").date(), source_priority.index(self.getParameter(x)[5])), reverse=True)
         for n_dict in recent_data:
             try:
                 headline = n_dict[self.headlineKey(n_dict.keys())]
@@ -75,8 +77,9 @@ class Helper(object):
                 print e
                 continue
         print "RA-A>>>>>>>", len(recent_unique)
-        recent_unique.sort(key=lambda x: datetime.datetime.strptime(x["date"], "%d/%m/%Y").date(), reverse=True)
+        # recent_unique.sort(key=lambda x: (datetime.datetime.strptime(x["date"], "%d/%m/%Y").date(), source_priority.index(self.getParameter(x)[5])), reverse=True)
         return recent_unique
+
 
     def headlineKey(self, keys):
         feedback_key = filter(lambda k: "@#@" in k, keys)[0]

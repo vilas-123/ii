@@ -1,12 +1,16 @@
 import re
 import json
+import redis
 import gearman
+import time
+import pickle
 import traceback
 from bs4 import BeautifulSoup
 from common.mongo_get_store import MongoGetStore
 from common.network_IO_requests import Helper
 from financial.finance_formater import FinanceFormater
 from pandas import read_html
+from common.get_proxy import GetProxyClass
 
 class FinancialDetailsKable(Helper):
     
@@ -16,6 +20,7 @@ class FinancialDetailsKable(Helper):
         self.kable_collection = "kable_finance_data"
         self.finance_formater = FinanceFormater()
         self.mongo_obj = MongoGetStore()
+        with open("./web/config.json") as filename:self.config = json.load(filename)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("finance_kableCrawl", self.run)
@@ -197,14 +202,13 @@ class FinancialDetailsKable(Helper):
         company_json = data_dict["company_json"]
         company_name = company_id = ""
         company_dict = data_dict["company_data"]
+        data_dict["module_name"] = "finance"
         if company_dict:
             company_id = company_dict[0]["id"]
             company_name = company_dict[0]["company_name"]
         data_dict["data"] = self.getKableData(company_json,company_name,company_id)
         del company_dict
         del company_json
-        # from pprint import pprint
-        # pprint(data_dict["data"])
         print "call sent to accumulator... "
         self.gm_client.submit_job("finance_accumulator", data=json.dumps(data_dict), background = True, wait_until_complete=False)
         return ""

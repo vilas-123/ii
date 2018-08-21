@@ -15,6 +15,7 @@ class FinancePivotal(Helper):
             'cache-control': "no-cache"
             }
         self.mongo_obj = MongoGetStore()
+        with open("./web/config.json") as filename:self.config = json.load(filename)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("finance_pivotalCrawl", self.run )
@@ -22,7 +23,6 @@ class FinancePivotal(Helper):
 
     def dumpJson(self, company_financial_json , collection_name):
         temp_dict = {}
-        # print "company_financial_json \n\n", company_financial_json
         for key, value in company_financial_json.items():
             key = key.replace(".","")
             temp_dict[key] = {}
@@ -32,7 +32,6 @@ class FinancePivotal(Helper):
                     temp_dict[key][k] = v
             else:
                 temp_dict[key] = value
-        # print "cleaned : : \n", temp_dict
         self.mongo_obj.storeFinanceData(temp_dict, collection_name)
 
     # def getCountrySummary(self, duns_id):
@@ -105,6 +104,7 @@ class FinancePivotal(Helper):
         data_dict["crawler_type"] = "finance"
         data_dict["crawler_name"] = "pivotal"
         data_dict["fresh_data"] = True
+        data_dict["module_name"] = "finance"
         duns_id = ""
         try:
             company_name = data_dict["company_data"][0]["stripped_name"]
@@ -116,8 +116,6 @@ class FinancePivotal(Helper):
             data_dict["data"] = pivotal_data
         except Exception:
             print "ERROR in run",traceback.format_exc()
-        # from pprint import pprint
-        # pprint(data_dict["data"])
         print "call sent to accumulator... "
         self.gm_client.submit_job("finance_accumulator", data=json.dumps(data_dict), background = True, wait_until_complete=False)
         return ""

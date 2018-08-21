@@ -1,6 +1,9 @@
-from people.focus_word_awards import FocusWord
-# from people.triplet.maker import TripletDataMaker
-from people.hobbies_exraction.getHobbies import HobbiesExtraction
+import itertools
+import traceback
+import wptools
+import json
+import re
+
 from nltk.tokenize import sent_tokenize
 from bs4 import BeautifulSoup, Comment
 from helper.cleaner import Cleaner
@@ -8,31 +11,27 @@ from gearman import GearmanClient
 from unidecode import unidecode
 from datetime import datetime
 from copy import deepcopy
-import itertools
-import traceback
-import wptools
-import requests
-import json
-import re
 
-class GetAskData():
+from people.focus_word_awards import FocusWord
+from people.hobbies_exraction.getHobbies import HobbiesExtraction
+from common.network_IO_requests import Helper
+
+class GetAskData(Helper):
     def __init__(self):
+        super(GetAskData, self).__init__()
         self.ask_url = "https://www.ask.com/web?q="
-        self.ask_session = requests.session()
         self.cleaner_obj = Cleaner()
         self.awards_focus_obj = FocusWord()
         self.hobbies_obj = HobbiesExtraction()
-        # self.triplet_obj = TripletDataMaker()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("common/worker_name.config","r") as config_file:
-            self.worker_name_config = json.load(config_file)
+
         self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.current_year = datetime.now().year
 
     def getSearchData(self, name,company):
-        link_dict = self.getLinks(name,company)
         try:
+            link_dict = self.getLinks(name,company)
             if "news_blog" in link_dict and link_dict["news_blog"]:
                 link_dict["news_blog"] = self.getData(name, company, link_dict["news_blog"])
                 print "Fetching Data from ASK completed...!!"
@@ -56,7 +55,6 @@ class GetAskData():
             if "news_blog" in link_dict and link_dict["news_blog"]:
                 link_dict["news_blog"] = self.getData(name, company, link_dict["news_blog"])
                 print "Fetching Data from ASK completed...!!"
-                
         except:
               print "Error in getSearchData:\n", traceback.format_exc()
         return link_dict
@@ -82,7 +80,7 @@ class GetAskData():
             person_sents = filter(lambda each_sent: filter(lambda keyword: keyword in each_sent, award_keywords), person_sents)
             for query in person_sents:
                 table_data  = [["text", "dep_", "head", "tag_", "i"]]
-                gjob = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query), "table_headings": table_data}))
+                gjob = self.gm_client.submit_job("tata_spacy_worker", json.dumps({"query" : unicode(query), "table_headings": table_data}))
                 gdata = json.loads(gjob.result)
                 table_data = gdata["output"]
                 table_data[0] = ["Word", "Dep", "Head", "Pos", "WordIndex"]
@@ -118,9 +116,10 @@ class GetAskData():
             query = query.format(name, company)
             print "sending request..", query
             try:
-                res = self.ask_session.get(self.ask_url + query, timeout=5)
-                if res.status_code ==200:
-                    soup = BeautifulSoup(res.content,'lxml')
+                _, status_code, res = self.requestHandler('ask',self.ask_url,timeout=5)
+                # res = self.ask_session.get(self.ask_url + query, timeout=5)
+                if status_code ==200:
+                    soup = BeautifulSoup(res,'lxml')
                     search_res = soup.find_all("div",{"class":"PartialSearchResults-item"})
                     for each_result in search_res:
                         res_dict = {"heading":"","link":"","summary":""}
@@ -141,6 +140,7 @@ class GetAskData():
                                 link_dict["wikipedia"].append(res_dict)
                             elif res_dict["link"] not in all_links:
                                 link_dict["news_blog"].append(res_dict)
+
             except Exception as e:
                 print "Error in getLinks",e
         if not any(map(lambda x: bool(link_dict[x]),link_dict)):
@@ -154,9 +154,10 @@ class GetAskData():
             # each_link_details["link"] = "https://www.slideshare.net/CIOEvent/niit-technologies-outsourcing-services-for-middle-east"
             print "Getting..", each_link_details["link"]
             try:
-                resp = requests.get(each_link_details["link"], timeout=2)
-                if resp.status_code == 200:
-                    soup = BeautifulSoup(resp.content,'lxml')
+                # resp = requests.get(each_link_details["link"], timeout=2)
+                _, status_code, resp = self.requestHandler('slideshare', each_link_details["link"], timeout=2)
+                if status_code == 200:
+                    soup = BeautifulSoup(resp,'lxml')
                     soup = self.cleaner(soup)
                     each_link_details.update({"title":[],"data":[],"type":""})
                     each_link_details["type"] = self.detectType(soup)
@@ -196,7 +197,6 @@ class GetAskData():
                     final_results.append(each_link_details)
             except Exception as e:
                 print "\tError: ",e
-        # print json.dumps(final_results,indent=4)
         return final_results
 
     def removeDup(self, each_link_details):
@@ -238,27 +238,22 @@ class GetAskData():
         matched_type = map(lambda x: x if re.search(r'\b'+x+r'\b',body_text) else '',to_check_types)
         detected_type = ", ".join(filter(None, matched_type))
         return detected_type
-    
+
     def fetchCentroidTechInterets(self):
-        # gm_client = gearman.GearmanClient(['localhost:4730'])
         cursor = db["ask_data"].find({})
         for document in cursor:
             news_blog_data = document.get("info", {"ask_search_data":""}).get("ask_search_data", "").get("news_blog", [])
-            # print news_blog_data, "\n\n"
             if news_blog_data:
                 for each_news in news_blog_data:
-                    # print each_news, type(each_news)
                     if each_news.get("data", []):
                         article = ""
                         for values_dict in each_news.get("data", ""):
                             if not "h" in "".join(values_dict.keys()) or not "address" in "".join(values_dict.keys()) or not "figcaption" in "".join(values_dict.keys()):
                                 article = article + " ".join(values_dict.values())
                         gearman_submit_job_data = {"article":article, "exec_name":document["name"], "company_name":document["company"]}
-                        # import pdb; pdb.set_trace()
                         completed_job_req =  self.gm_client.submit_job("hobbiesCentroidWorker", json.dumps(gearman_submit_job_data))
-                        # print json.loads(completed_job_req)
                         print type(completed_job_req)
-                        
+
 
     def modifyOutput(self,each_link_details):
         try:
@@ -295,7 +290,6 @@ class GetAskData():
                 elif index == len(final)-1:
                     res["title"] = each.values()[0]
                     super_final.append(res)
-
             each_link_details["data"] = super_final
 
         except Exception:

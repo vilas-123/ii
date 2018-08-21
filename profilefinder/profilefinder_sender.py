@@ -180,7 +180,7 @@ class ProfileFinderSender(object):
                     data_to_send = deepcopy(bloomberg_data)
 
                 if ask_data and data_to_send:
-                    data_to_send = self.mergeOldData(ask_data, data_to_send)
+                    data_to_send = self.mergeOldData(data_to_send, ask_data)
 
                 if old_data and data_to_send.get('info',{}):
                     old_news = []

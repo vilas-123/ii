@@ -9,7 +9,6 @@ from common.mongo_get_store import MongoGetStore
 import os
 import pickle
 from ict.dataToDisplay import DisplayData
-from common.get_proxy import GetProxyClass
 import re
 import time
 from copy import deepcopy
@@ -21,14 +20,11 @@ class IctPivotalCrawler(object):
         self.mongo_obj = MongoGetStore()
         self.ict_data_transformation = IctDataTransformation()
         self.display_data = DisplayData()
-        self.proxy_dict = GetProxyClass().getProxy()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["ict_pivotal"]), self.ictPivotalCrawler)
+        self.gm_worker.register_task("ict_pivotal", self.ictPivotalCrawler)
         self.headers = {
            'authorization': "Basic Y2xpZW50dGF0YTE6VGF0YUNvbW1zKiE=",
            'cache-control': "no-cache"
@@ -88,8 +84,6 @@ class IctPivotalCrawler(object):
             "int" : "Internal",
             "name": "ORACLE CORPORATION"
         }
-
-
 
 
     def arbiter(self, duns_id, recrawler_status):
@@ -243,71 +237,56 @@ class IctPivotalCrawler(object):
         # pass
 
     def ictPivotalCrawler(self,  job, gearman_job):
-        try:
-            print "\n inside ictPivotalCrawler......"
-            json_data = json.loads(gearman_job.data)
-            
-            bySegement = {}
-            by_function = []
-            country_list = []
-            company_data = {}
-            data_Visualize_dict = {}
-            dump_mongo_list = []
-            duns_id = ""
-
-            json_data["crawler_type"] = "ict"
-            json_data["crawler_name"] = "pivotal"
-            json_data["fresh_data"] = False
-            timestamp = json_data["timestamp"]
-            company_dict = json_data["company_data"]
-            unique_id = json_data["unique_id"]
-            data_from_mongo = json_data[unique_id].get("pivotal", {})
-            crawl_status = json_data[unique_id].get("pivotal_crawl_status", True)
-            recrawler_status =  json_data[unique_id].get("pivotal_crawl_status", False)
-            json_data["data"] = data_from_mongo
-            ppt_found_flag = json_data.get("ppt_found", False)
-            crawler_data = {"crawled_timestamp": timestamp, "source_name" : "", "collection_name" : self.config["ict_collection"],"company_id" : "","company_name" : "", "company_data" : {}}
-            collection_name = "tata_ict_collection"
-            company_name , company_id = "" , ""
-            timestamp = json_data["timestamp"]
-            source_link = ""
-            if crawl_status:
-                if "company_data" in json_data and json_data["company_data"] and "duns" in json_data["company_data"][0]:
-                    duns_id = json_data["company_data"][0]["duns"]
-                    spend_data,spend_country_data = self.arbiter(duns_id,recrawler_status)
-                    # spend_data = self.spendView(duns_id)
-                    if spend_data:
-                        bySegement, by_function = self.processICT(spend_data)
-                        source_link = "https://client-beta.pivotal.iq/#/company/" + str(duns_id) + "/spendview"
-                        # country
-                        country_list , dump_mongo_list = self.processCountryITC(duns_id, timestamp,spend_country_data)
-                        # if dump_mongo_list:
-                            #call dump mongo
-                    if any([by_function, bySegement, dump_mongo_list]):
-                        company_data = {
-                            "ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_pivotal" : {
-                                "byFunction":by_function,
-                                "bySegment":bySegement,
-                                "byChannel":[],
-                                "source_link": [source_link] if source_link else [],
-                                "country_segment_list": dump_mongo_list
-                                }
+        print "\n inside ictPivotalCrawler......"
+        json_data = json.loads(gearman_job.data)
+        bySegement = {}
+        by_function = []
+        country_list = []
+        company_data = {}
+        data_Visualize_dict = {}
+        dump_mongo_list = []
+        duns_id = ""
+        json_data["crawler_type"] = "ict"
+        json_data["crawler_name"] = "pivotal"
+        json_data["fresh_data"] = False
+        json_data["module_name"] = "ict"
+        timestamp = json_data["timestamp"]
+        company_dict = json_data["company_data"]
+        recrawler_status =  json_data['ict']['data'].get("pivotal_crawl_status", False)
+        json_data["data"] = {}
+        ppt_found_flag = json_data.get("ppt_found", False)
+        crawler_data = {"crawled_timestamp": timestamp, "source_name" : "", "collection_name" : self.config["ict_collection"],"company_id" : "","company_name" : "", "company_data" : {}}
+        collection_name = "tata_ict_collection"
+        company_name , company_id = "" , ""
+        timestamp = json_data["timestamp"]
+        source_link = ""
+        try:   
+            if "company_data" in json_data and json_data["company_data"] and "duns" in json_data["company_data"][0]:
+                duns_id = json_data["company_data"][0]["duns"]
+                spend_data,spend_country_data = self.arbiter(duns_id,recrawler_status)
+                if spend_data:
+                    bySegement, by_function = self.processICT(spend_data)
+                    source_link = "https://client-beta.pivotal.iq/#/company/" + str(duns_id) + "/spendview"
+                    country_list , dump_mongo_list = self.processCountryITC(duns_id, timestamp,spend_country_data)
+                if any([by_function, bySegement, dump_mongo_list]):
+                    company_data = {
+                        "ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_pivotal" : {
+                            "byFunction":by_function,
+                            "bySegment":bySegement,
+                            "byChannel":[],
+                            "source_link": [source_link] if source_link else [],
+                            "country_segment_list": dump_mongo_list
                             }
-                
-                if json_data["company_data"]:
-                    if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
-                    if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
-                    crawler_data = {"crawled_timestamp": timestamp, "source_name" : "pivotal", "collection_name" : self.config["ict_collection"],"company_id" : comp_id,"company_name" : original_company_name, "company_data" : company_data}
-                    json_data["data"] = crawler_data["company_data"]
-                    self.mongo_obj.storeCompanyData(deepcopy(crawler_data))
-            else:
-            #     if any([data_from_mongo.get("byFunction", {}), data_from_mongo.get("bySegment", {}), data_from_mongo.get("country_segment_list", [])]):
-                json_data["data"] = data_from_mongo
+                        }
+            if json_data["company_data"]:
+                if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
+                if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
+                crawler_data = {"crawled_timestamp": timestamp, "source_name" : "pivotal", "collection_name" : self.config["ict_collection"],"company_id" : comp_id,"company_name" : original_company_name, "company_data" : company_data}
+                json_data["data"] = crawler_data["company_data"]
         except Exception as e:
             print "\n Error in ictPivotalCrawler : ", traceback.format_exc()
-            json_data["data"] = crawler_data["company_data"]
-        # print "\n pivotal data : ", crawler_data
-        self.gm_client.submit_job(str(self.worker_names["ict_accumulator"]), json.dumps(json_data), background= True)
+        self.gm_client.submit_job("ict_accumulator", json.dumps(json_data), background= True)
+        print "Data to Accumulator----->"
         return json.dumps({})
 
 if __name__ == "__main__":

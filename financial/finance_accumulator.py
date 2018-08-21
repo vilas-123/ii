@@ -1,50 +1,89 @@
 import json
 import redis
 import gearman
-import sys
 from copy import deepcopy
-import traceback
-    
 class FinanceAccumulator(object):
     def __init__(self):
-        self.ttl = 80000
-        with open("./web/config.json") as filename: self.config = json.load(filename)
+        self.ttl = 800000
+        with open("./web/config.json") as filename:self.config = json.load(filename)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
-        self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"])+":" + str(self.config["gearmanport"])])
+        self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"])+":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("finance_accumulator", self.financeAccumulator )
-    
-    def getRedisData(self, key_in_redis):
-        redis_data = {}
-        if self.redis_obj.exists(key_in_redis+"_tata_finance"):
-            redis_data = json.loads(self.redis_obj.get(key_in_redis+"_tata_finance"))
+        self.crawl_link = "_tata_finance"
+        self.call_link = "_tata_finance_calls"
+
+    def getStoredData(self, key_in_redis):
+        redis_data = {
+            "finance": {},
+            "crawler_call" : [],
+            "notified_to_with" : {}
+        }
+        if self.redis_obj.exists(key_in_redis+ self.crawl_link):
+            redis_data = json.loads(self.redis_obj.get(key_in_redis+self.crawl_link))
         return redis_data
-            
+
+    def getSetCall(self, key_in_redis, unique_id, instant):
+        redis_data = {}
+        if self.redis_obj.exists(key_in_redis+self.call_link):
+            redis_data = json.loads(self.redis_obj.get(key_in_redis+self.call_link))
+        redis_data[unique_id] = instant
+        self.redis_obj.setex(key_in_redis+self.call_link, self.ttl, json.dumps(redis_data))
+        return redis_data
+
+    def financeSender(self, queued_instant):
+        print "------------Call to Sender------------"
+        self.gm_client.submit_job("finance_sender", json.dumps(queued_instant), background= True)
+
     def financeAccumulator(self, gjob, gdata):
         print "inside financeAccumulator"
         instant = json.loads(gdata.data)
-        data = instant["data"]
+        key_in_redis = instant["company_data"][0]["id"]
         crawler_name = instant["crawler_name"]
         unique_id = instant["unique_id"]
-        redis_data = self.getRedisData(unique_id)
-        redis_data[crawler_name] = data
-        instant[unique_id]["data"] = redis_data
-        total_sources = instant["finance_sources"]
-        print "unique_id : ",unique_id, " :: Crawler Name : ",crawler_name
-        if len(list(set(total_sources)-set(redis_data.keys()))) == 0:
-            instant["endmost"] = True
-            self.gm_client.submit_job("finance_sender", json.dumps(instant), background= True)
-            print ":::-------ALL-------->>>"
-            self.redis_obj.delete(unique_id+"_tata_finance")
-        else:
-            instant["endmost"] = False
-            self.gm_client.submit_job("finance_sender", json.dumps(instant), background= True)
-            print ":::------------------>>>"
-            self.redis_obj.setex(unique_id+"_tata_finance", self.ttl, json.dumps(redis_data))
-            
-        return ""
-        
-    
+        module_name ="finance"
+        if instant["crawler_name"] in ["receiver"]:
+            instant["receiver_to_accumulator"] = True
+        response_to = self.getSetCall(key_in_redis, unique_id, instant)
+        redis_data = self.getStoredData(key_in_redis)
+        print unique_id, " : received for ", crawler_name
+        endmost = False
+        try:
+            if instant["crawler_name"] not in ["receiver"]:
+                redis_data["finance"].update({crawler_name : instant["data"]})
+                redis_data["crawler_call"].append(crawler_name)
+
+            if unique_id not in redis_data["notified_to_with"]:
+                redis_data["notified_to_with"][unique_id] = []
+
+            rule_primary = bool(redis_data["crawler_call"])
+            rule_all = bool(len(list(set(instant["sources"])-set(redis_data['crawler_call']))) == 0)
+            if rule_primary:
+                crawled_all_data_flag = {}                           
+                for unique_id,queued_instant in response_to.items():
+                    rule_ping = bool(set(redis_data["crawler_call"]).difference(set(redis_data["notified_to_with"].get(unique_id,[]))))
+                    crawled_all_data_flag[str(queued_instant['socket_id'])] = deepcopy({k:v for k,v in queued_instant.items() if k not in ['redis_data','module_data','stored_data','finance']})           
+                    if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
+                    if rule_ping and rule_all: endmost = True
+                if endmost:
+                    queued_instant["endmost"] = endmost
+                    queued_instant["redis_data"] = deepcopy(queued_instant[module_name]["redis_data"])
+                    queued_instant["stored_data"] = deepcopy(queued_instant[module_name]["stored_data"])
+                    queued_instant["data"] = deepcopy(redis_data[module_name])
+                    queued_instant[module_name] = {}
+                    queued_instant["grouped_socket_id"] = crawled_all_data_flag
+                    self.financeSender(queued_instant)
+                               
+                if rule_all:self.redis_obj.delete(key_in_redis+self.call_link)
+                instant = {}
+                self.redis_obj.setex(key_in_redis+ self.crawl_link, self.ttl, json.dumps(redis_data))
+                print "DONE WITH JOB"
+                if queued_instant.get("endmost",False):print "---------------ALL----------------"
+        except Exception as e :
+            print "Error in Finance Accumulator", traceback.format_exc()
+        return json.dumps({})
+
+
 
 if __name__ == '__main__':
     print "working ....."

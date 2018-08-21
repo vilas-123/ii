@@ -1,5 +1,6 @@
-{"Account_Owner__c":["account manager", "manager",
-        "account owner"], "AccountId":["account id", "id account",
+{"Opportunity_Owner_Name__c":["opportunity manager", "opportunity owner"],
+  "Account_Owner__c": ["account manager", "account managers", "manager",
+    "account owner"], "AccountId":["account id", "id account",
         "account number", "company", "accounts", "business"],
         "Account_RTM__c":["rtm", "rtm status", "status account"],
         "Product_Line_of_Business":["lob",
@@ -8,4 +9,5 @@
         "purchase", "profit", "deal size"], "Product_Type":["product"],
         "AccountOwnerRegion__c": ["region"], "Win_Ratio":
         ["winning ratio", "ratio", "average ratio", "win ratio",
-        "win rate", "winning rate", "avg ratio"], "Name": ["deal"]}
+        "win rate", "winning rate", "avg ratio"], "Name": ["deal"],
+        "Industry": ["industry", "industry name", "domain", "sector"]}

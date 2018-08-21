@@ -1,92 +1,146 @@
-import requests
 import json
-import sys
-import pprint
 import gearman
 import traceback
-from ict.ict_data_transformation import IctDataTransformation
 from common.mongo_get_store import MongoGetStore
-import os
-import pickle
-from ict.dataToDisplay import DisplayData
-from common.get_proxy import GetProxyClass
-import re
-import time
-from copy import deepcopy
-from common.mongo_get_store import MongoGetStore
-from common.platform_redis import PlatfromCacheDb
 from common.crawl_status_provider import retreiveCrawlStatus
+from common.platform_redis import PlatfromCacheDb
 
-class IctReceiver(object):
-
+class ICTReceiver():
     def __init__(self):
-        print "\nInside ICT Main Worker....."
-        with open("./web/config.json") as filename:
-            self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
+
+        with open("./web/config.json") as filename:self.config = json.load(filename)
         self.mongo_obj = MongoGetStore()
         self.cache_obj = PlatfromCacheDb()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_worker.register_task(str(self.worker_names["ict"]), self.ictReceiver )
+        self.gm_worker.register_task("tata_ict", self.ictReceiver )
         self.source_names = self.config["ict_sources"]
 
-    def ictReceiver(self, job, gearman_job):
-        print "call received ..."
-        data_dict = json.loads(gearman_job.data)
+    def receptionist(self,instant,diary):
+        try:
+            if "req_obj_kable" in instant:instant["req_obj_kable"] = ""
+            if "req_obj_iv" in instant: instant["req_obj_iv"] = ""
+            if "req_obj_discover" in instant: instant["req_obj_discover"] = ""
+            if "req_obj_agent3" in instant: instant["req_obj_agent3"] = ""
+            instant["sources"] = self.source_names
+            diary.update({
+                "module_name" : "ict",
+                "crawl_status_list" : [],
+                "crawl_sources" : [],
+                "redis_data_status_list":[],
+                'operation': 'redis_crawl_status',
+                "receiver_to_sender_source":[]
+            })
+            diary["company_id"] = instant["company_data"][0]["id"]
+            diary["company_name"] = instant["company_data"][0]["company_name"]
+            print "Request : ", diary["company_name"]
+        except Exception:
+            print traceback.format_exc()
+
+    def redis_interface(self, instant, diary, module):
+        try:
+            instant[module] = {}
+            instant[module] = {
+                "redis_data" : self.cache_obj.getTabData(module, diary["company_id"]),
+                "stored_data" : {},
+                "data" : {}
+            }
+            if instant[module]["redis_data"]:
+                diary["crawl_status_list"].extend(instant[module]["redis_data"]["crawled_timestamp_dict"].values())
+            else:diary["crawl_status_list"].append(True)
+
+        except Exception:
+            print traceback.format_exc()
+
+    def mongo_interface(self, instant, diary, module):
+        try:
+            instant["data_from_mongo"] = False
+            instant[module]["data"] = {}
+            instant[module]["redis_data"] = {}
+            instant[module]["stored_data"] = {}
+            result = []
+            result = self.mongo_obj.getCompanyData({"collection_name": self.config[module+"_collection"],  "company_id": diary["company_id"] })
+            diary["crawl_sources"].extend(list(set(self.source_names).difference(set(map(lambda d: d["source_name"],result)))))
+            if result:
+                instant["data_from_mongo"] = True
+                for records in result:
+                    source = records["source_name"]
+                    diary["crawl_status_list"].append(retreiveCrawlStatus(records, source, module))
+        except Exception:
+            print traceback.format_exc()
+
+    def crawler_interface(self, instant, diary):
+        diary["skip_receiver_to_sender"] = True
+        self.gm_client.submit_job("ict_kable", json.dumps(instant), background= True)
+        self.gm_client.submit_job("ict_pivotal", json.dumps(instant), background= True)
+        print ":::-----CALL TO CRAWLER------::::"
+
+    def confirm_crawl_status(self,instant,diary):
+        crawl = True
+        try:
+            crawl = json.loads(self.gm_client.submit_job('redis_handler', json.dumps(diary)).result)
+        except Exception:
+            print traceback.format_exc()
+            crawl = True
+        return crawl
+
+    def set_crawl_status(self,instant,diary):
+        diary["sub_write_operation"] = True
+        try:
+            self.gm_client.submit_job('redis_handler', json.dumps(diary),background = True)
+            del diary["sub_write_operation"]
+        except Exception:
+            print traceback.format_exc()
+
+    def accumulator_interface(self,instant,diary):
+        instant["crawler_name"] = "receiver"
+        diary["skip_receiver_to_sender"] = True
+        self.gm_client.submit_job("ict_accumulator", json.dumps(instant), background= True)
+        print ":::-----CALL TO ACCUMULATOR------::::"
+
+    def sender_interface(self,instant,diary):
+        instant["receiver_to_sender"] = True
+        instant["skip_receiver_to_sender"] = diary.get("skip_receiver_to_sender",False)
+        if "ict" in diary["receiver_to_sender_source"]:
+            instant.update({
+                    "redis_data": instant["ict"]["redis_data"],
+                    "data": instant["ict"]["data"],
+                    "stored_data": instant["ict"]["stored_data"]
+                    })
+            self.gm_client.submit_job("ict_sender", json.dumps(instant), background= True)
+        print ":::-----CALL TO SENDER------::::"
+
+    def ictReceiver(self, gjob, gdata):
+        instant = json.loads(gdata.data)
+        diary = {}
+        module = "ict"
+        unique_id = instant["socket_id"] + "_" + str(instant["timestamp"])
+        instant["unique_id"] = unique_id
         company_id = ""
-        company_dict = data_dict["company_data"]
-        timestamp = data_dict["timestamp"]
-        socket_id = data_dict["socket_id"]
-        unique_id = socket_id + "_" + str(timestamp)
-        data_dict["unique_id"] = unique_id
-        data_dict[unique_id] = {}
-        data_dict["stored_data"] = []
-        crawl_status_list = []
-        if company_dict:
-            company_id = company_dict[0]["id"]
-            duns_id = company_dict[0].get("duns", "")
-        try:
-            data_dict["platform_redis_data"] = self.cache_obj.getTabData("ict", company_id)
-            if data_dict["platform_redis_data"]:
-                crawl_status_list = data_dict["platform_redis_data"]["crawled_timestamp_dict"].values()
-            if not data_dict["platform_redis_data"] or any(crawl_status_list):
-                req_obj = { "collection_name": self.config["ict_collection"],  "company_id": company_id }
-                records = self.mongo_obj.getCompanyData(req_obj)
+        self.receptionist(instant,diary)
+        self.redis_interface(instant, diary, module)
 
-                data_dict["stored_data"] = records
-                for source in self.source_names:
-                    for record in records:
-                        if source in record.get("source_name", ""):
-                            data_dict[unique_id][source] = record["company_data"]
-                            data_dict[unique_id][source+"_crawled_timestamp"] = record["crawled_timestamp"]
-                            crawl_status = retreiveCrawlStatus(record, source, "ict")
-                            data_dict[unique_id][source+"_crawl_status"] = crawl_status
-                            crawl_status_list.append(crawl_status)
-                            break
-                    else:
-                        crawl_status_list.append(True)
-        except Exception as e:
-            print "Exception in ict receiver", e
+        if any(diary["crawl_status_list"]):
+            diary["crawl_status_list"] = []
+            self.mongo_interface(instant, diary, module)
+            
+        if (instant[module]["redis_data"] or instant["data_from_mongo"]):
+            diary["receiver_to_sender_source"].append(module)
+        else:
+            diary["receiver_to_sender_source"] = []
 
-        # print "\n inside ictReceiver ........",json.dumps(data_dict, indent = 4)
-        try:
-            if any(crawl_status_list) or not crawl_status_list:
-                data_dict_crawler = deepcopy(data_dict)
-                data_dict_crawler["platform_redis_data"] = {}
-                self.gm_client.submit_job(str(self.worker_names["ict_kable"]), json.dumps(data_dict_crawler), background= True)
-                self.gm_client.submit_job(str(self.worker_names["ict_pivotal"]), json.dumps(data_dict_crawler), background= True)
+        if (any(diary["crawl_status_list"]) or diary["crawl_sources"]) and not instant.get("feedback_flag", False):
+            if self.confirm_crawl_status(instant, diary):
+                self.crawler_interface(instant, diary)
+                self.set_crawl_status(instant, diary)
+            else:
+                self.accumulator_interface(instant,diary)
 
-            if data_dict[unique_id] or data_dict["platform_redis_data"]:
-                data_dict_sender = deepcopy(data_dict)
-                data_dict_sender[unique_id]["fresh_data_keys"] = []
-                data_dict_sender["bypass_crawler"] = True
-                self.gm_client.submit_job(str(self.worker_names["ict_sender"]), json.dumps(data_dict_sender), background= True)
+        if diary["receiver_to_sender_source"]:
+            self.sender_interface(instant,diary)
 
+        return ""
 
-        except Exception as e:
-            print "\n Error in ICT worker main : ", traceback.format_exc()
-        return json.dumps({})
-if __name__ == "__main__":
-    IctReceiver().gm_worker.work()
+if __name__ == '__main__':
+    print "ICT Receiver"
+    ICTReceiver().gm_worker.work()

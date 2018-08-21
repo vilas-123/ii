@@ -116,18 +116,16 @@ class Helper(object):
         print "RA-B>>>>>>>" ,len(recent_data)
         for n_dict in recent_data:
             try:
-                # if n_dict["headline"].lower() not in recent_comp and n_dict["link"].lower() not in recent_comp:
-                #     recent_unique.append(n_dict)
-                # recent_comp.extend([n_dict["headline"].lower(),n_dict["link"].lower()])
-                if n_dict["headline"].lower() not in recent_comp:
+                if (n_dict["headline"].lower() not in recent_comp and n_dict["link"].lower() not in recent_comp) or str(n_dict["news_id"]).startswith("analyst") :
                     recent_unique.append(n_dict)
-                recent_comp.extend([n_dict["headline"].lower()])
+                recent_comp.extend([n_dict["headline"].lower(),n_dict["link"].lower()])
             except Exception as e:
                 print e
         print "RA-A>>>>>>>", len(recent_unique)
         return recent_unique
     
     def readEditNews(self,instant,news):
+        response = {}
         try:
             set_by = {
                     "newsletter_id" : instant["newsletter_id"],
@@ -139,6 +137,7 @@ class Helper(object):
                 map(lambda (k,v) : news.update({k:v}) if k not in news else {},response.items())
         except Exception:
             print traceback.format_exc()
+        return response
             
     def highlightNews(self,response,mongo_data):
         try:
@@ -159,3 +158,13 @@ class Helper(object):
             self.mongo_obj.newsletterPanelActions(set_by)
         except Exception:
             print traceback.format_exc()
+            
+    def actionDbBasicStructure(self,instant,news):
+        action_db = {
+                    "newsletter_id" : instant["newsletter_id"],
+                    "timestamp" : self.current_milli_time(),
+                    'news_id': news['news_id'],
+                }
+        return action_db
+            
+        

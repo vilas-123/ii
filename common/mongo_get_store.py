@@ -2,6 +2,7 @@ from pymongo import MongoClient
 from pymongo import DESCENDING
 import traceback
 import json, time
+from copy import deepcopy
 import re
 from sshtunnel import SSHTunnelForwarder
 
@@ -23,10 +24,20 @@ class MongoGetStore(object):
                 'removed_news': self.removeActionNewsletter,
                 'newsletter_sent_status': self.newsletterSentStatus,
                 'newsletter_status' : self.newsletterStatus,
-                'set_new_crawl_news' : self.newsletterNewNews,
-                'move_news' : self.newsletterMoveNews
+                'set_new_crawl_news' : self.newsletterNewNews
         }
-
+	self.current_milli_time = lambda: int(round(time.time() * 1000))
+        
+    def getCountryCityRegion(self,search_key,country_code=''):
+        if country_code : search_key=search_key+'.'+country_code
+        try:
+            source_collection = self.source_db["country_city_region"]
+            records = source_collection.find_one({"id":"1"},{"_id":0,search_key:1})
+        except:
+            print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+            records={}
+        return records
+    
     def getCompanyData(self, req_obj):
         result = []
         company_id = req_obj["company_id"]
@@ -514,27 +525,106 @@ class MongoGetStore(object):
     def storeNewsletterPanel(self,mongo_data,news_letter_status):
         source_collection = self.source_db["tata_newsletter_panel"]
         try:
+            # resp = list(source_collection.aggregate([
+            #             {"$match" : { "newsletter_id" : mongo_data["newsletter_id"]}},
+            #             { "$project": {
+            #                 "news_exists": 
+            #                     {"$setIntersection": [
+            #                             { "$map":
+            #                                 {
+            #                                    "input": "$company_news",
+            #                                    "as": "cnews",
+            #                                    "in":  "$$cnews.news_id"
+            #                                 }
+            #                             },
+            #                             map(lambda d: d["news_id"],mongo_data["company_news"])
+            #                         ]
+            #                     },
+            #                 "_id":0,
+            #                 "sent_news": 1,
+            #                 "last_notified_time":1,
+            #                 "status":1,
+            #                 "deleted_news":1,
+            #                 "new_crawl_news":1
+            #                 }
+            # 
+            #             }])
+            #         )
             resp = list(source_collection.aggregate([
                         {"$match" : { "newsletter_id" : mongo_data["newsletter_id"]}},
-                        { "$project": { "news_exists": 
-                                        {"$setIntersection": [{ "$map": {
-                                            "input": "$company_news",
-                                            "as": "cnews",
-                                            "in":  "$$cnews.news_id"
-                                        }} ,map(lambda d: d["news_id"],mongo_data["company_news"])]},
-                                        "_id":0, "sent_news": 1,"last_notified_time":1,"status":1,"deleted_news":1,"new_crawl_news":1}
-
-                        }]))
+                        { "$project":
+                            {
+                                "news_exists_raw": {
+                                       "$concatArrays": [ 
+                                            {
+                                                "$map":
+                                                    {
+                                                       "input": "$company_news",
+                                                       "as": "cnews",
+                                                       "in":  {"$toLower":"$$cnews.headline"}
+                                                    }
+                                            },
+                                            {
+                                                "$map":
+                                                    {
+                                                       "input": "$company_news",
+                                                       "as": "cnews",
+                                                       "in":  "$$cnews.news_id"
+                                                    }
+                                            },
+                                            {
+                                                "$map":
+                                                    {
+                                                       "input": "$company_news",
+                                                       "as": "cnews",
+                                                       "in":  "$$cnews.link"
+                                                    }
+                                            }
+                                        ]
+                                },
+                                "sent_news": 1,
+                                "last_notified_time":1,
+                                "status":1,
+                                "deleted_news":1,
+                                "new_crawl_news":1
+                            }
+                        },
+                        { "$project" :
+                            {
+                                "company_news": {
+                                    "$filter" : {
+                                        "input": mongo_data["company_news"],
+                                        "as": "new_news",
+                                        "cond": {
+                                            "$and": [
+                                                {"$not": [{ "$setIsSubset" : [["$$new_news.news_id"], "$news_exists_raw"]}]},
+                                                {"$not": [{"$setIsSubset": [[{"$toLower":"$$new_news.headline"}],"$news_exists_raw"]}]},
+                                                {"$not": [{"$setIsSubset": [[{"$toLower":"$$new_news.link"}],"$news_exists_raw"]}]}
+                                            ],
+                                        }
+                                    }
+                                },
+                                "_id":0,
+                                "sent_news": 1,
+                                "last_notified_time":1,
+                                "status":1,
+                                "deleted_news":1,
+                                "new_crawl_news":1
+                            }
+                        }
+                        ])
+                    )
         
             if resp :
                 print "before crawled_news : ", len(mongo_data["company_news"])
                 mongo_data["sent_news"] = resp[0]["sent_news"]
-                if resp[0]["news_exists"] : mongo_data["company_news"] = filter(lambda d: d["news_id"] not in resp[0]["news_exists"], mongo_data["company_news"])
+                if resp[0]["company_news"] : mongo_data["company_news"] = resp[0]["company_news"]
+                else :mongo_data["company_news"] = []
                 print "after crawled_news : ", len(mongo_data["company_news"])
                 mongo_data["new_crawl_news"] = map(lambda x: x["news_id"],mongo_data["company_news"])
                 news_letter_status["fresh_news_count"] = len(mongo_data["company_news"])
                 
-                if resp[0].get("last_notified_time"):     #new key added not in old mongo data
+                if resp[0].get("last_notified_time"):     #new key added and it was not in old mongo data
                     news_letter_status["last_notified_time"] = resp[0]["last_notified_time"]
                 
                 if resp[0].get("status"):
@@ -557,7 +647,6 @@ class MongoGetStore(object):
                     },
                     True
                 )
-                
             else:
                 news_letter_status["fresh_news_count"] = len(mongo_data["company_news"])
                 
@@ -805,18 +894,72 @@ class MongoGetStore(object):
                 {'newsletter_id': newsletter_id},
                 # {'$addToSet': {'selected_news': {'$each': news_ids}}}
                 {'$set': {'selected_news':  news_ids}}
-
         )
         
+    def newsletterActionDB(self,company_new):
+        try:
+            if "basic" in company_new and company_new["basic"]:
+                self.client["tata_action"]["tata_newsletter_panel_action"].update(
+                    {
+                        "news_id" : company_new["news_id"],
+                        "newsletter_id" : company_new["newsletter_id"],
+                        "basic" : True
+                    },
+                    {"$setOnInsert":{
+                        "company_news":company_new["company_news"],
+                        'action': company_new["action"],
+                        "timestamp":company_new["timestamp"]
+                        }
+                    # "$addToSet": { "modified": company_new["timestamp"] }
+                    },
+                    True
+                )
+            else:
+                self.client["tata_action"]["tata_newsletter_panel_action"].insert_one(company_new) 
+        except Exception:
+            print traceback.format_exc()
+            
     def newsletterMoveNews(self,event_data):
-        self.source_db["tata_newsletter_panel"].update(
-                   {'newsletter_id': event_data['newsletter_id'] ,
-                     "company_news.news_id" : event_data['news_id']},
-                   {'$set': {
-                       "company_news.$.category" : event_data['new_category']
-                    }}
-           )
-        
+        company_new = {}
+        action_db = {
+            "newsletter_id" : event_data["newsletter_id"],
+            "timestamp" : self.current_milli_time(),
+            'news_id': event_data['news_id'],
+            'action': event_data["operation"]
+        }
+        try:
+            company_new = list(self.source_db["tata_newsletter_panel"].aggregate([
+                {'$match':{'newsletter_id': event_data['newsletter_id']}},
+                {'$project': {
+                    'previous': {'$filter': {
+                        'input': '$company_news',
+                        'as': 'company_new',
+                        'cond': {'$eq': ['$$company_new.news_id', event_data['news_id']]}
+                    }},
+                    '_id': 0
+                }}
+              ]))[0]['previous'][0]
+            if company_new:
+                action_db["basic"] = True
+                action_db["company_news"] = company_new
+                self.newsletterActionDB(action_db)
+                action_db["company_news"].update({"category":event_data['new_category']})
+                action_db["basic"] = False
+                self.newsletterActionDB(action_db)
+                del action_db
+        except Exception:
+            print traceback.format_exc()
+        try:
+            self.source_db["tata_newsletter_panel"].update(
+                       {'newsletter_id': event_data['newsletter_id'] ,
+                         "company_news.news_id" : event_data['news_id']},
+                       {'$set': {
+                           "company_news.$.category" : event_data['new_category']
+                        }}
+               )
+        except Exception:
+            print traceback.format_exc()
+
     def readNewNewsletter(self,search_by):
         news = {}
         try:
@@ -893,7 +1036,8 @@ class MongoGetStore(object):
                             "notified_time" : event_data['last_notified_time'],
                             "newsletter" : event_data["company_news"],
                             "recipient_id" : event_data["recipient_id"],
-                            "company_id" : event_data["company_id"]
+                            "company_id" : event_data["company_id"],
+                            "selected_news" : True if event_data["selected_news"] else False
                             }
                         },
                    
@@ -925,13 +1069,17 @@ class MongoGetStore(object):
     def getSetAnnualReport(self,event_data):
         response = {}
         try:
-            if dairy["operation"] in ["read"]:
+            if event_data["operation"] in ["read"]:
                 response = self.source_db["annual_report_links"].find_one({"company_id": event_data["company_id"]})
                 if not response: response = {}
-                del response["_id"]
+                if "_id" in response : del response["_id"]
                 
-            # if event_data["operation"] in ["delete"]:
-            #     self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
+            elif event_data["operation"] in ["write"]:
+                del event_data["operation"]
+                self.source_db["annual_report_links"].update({"company_id": event_data["company_id"]}, event_data, upsert = True)
+                
+            elif event_data["operation"] in ["delete"]:
+                self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
             
         except Exception:
             print traceback.format_exc()
@@ -948,3 +1096,24 @@ class MongoGetStore(object):
         except Exception:
             cursor = ""
         return cursor
+    
+    def updateTimestamp(self,resp_obj):
+        company_id = resp_obj["company_id"]
+        collection_name = resp_obj["collection_name"]
+        source_collection = self.source_db[str(collection_name)]
+        query_dict = {"source_name": resp_obj["source_name"], "company_id": resp_obj["company_id"]}
+        try:
+            source_collection.update_one(query_dict,{'$set':{"crawled_timestamp":resp_obj["crawled_timestamp"]}},upsert=False)
+            print resp_obj["company_id"], ":==>> Timestamp Updated"
+        except:
+            print "\t\t Exception in updateTimestamp: ", traceback.format_exc()
+            
+    def getCountryCityRegion(self,search_key,country_code=''):
+       if country_code : search_key=search_key+'.'+country_code
+       try:
+           source_collection = self.source_db["country_city_region"]
+           records = source_collection.find_one({"id":"1"},{"_id":0,search_key:1})
+       except:
+           print "\t\t Exception in getCompanyData: ", traceback.format_exc()
+           records={}
+       return records

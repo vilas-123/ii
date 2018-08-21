@@ -11,9 +11,11 @@ from copy import deepcopy
 from fuzzywuzzy import fuzz
 from collections import OrderedDict
 from helper.cleaner import Cleaner
+from common.network_IO_requests import Helper
 
-class Agent3Functions(object):
+class Agent3Functions(Helper):
     def __init__(self):
+        super(Agent3Functions, self).__init__()
         self.username = "tanvi.anand@tatacommunications.com"
         self.passwd = "Coldplay2017"
         self.proxy_dict = GetProxyClass().getProxy()
@@ -657,21 +659,23 @@ class Agent3Functions(object):
             print "ERROR in frameSentencesForTrending", traceback.format_exc()
         return output
 
-    def callApiCompaniesMapping(self, session):
+    def callApiCompaniesMapping(self):
         company_map = []
         try:
             url = "https://tata.agent3.net/api/accounts/all"
-            res = session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 10)
-            if "json" in dir(res):
-                company_map = res.json()
-                company_map = company_map.get("results", [])
+            _, status_code, company_map = self.requestHandler('agent3', url, timeout=10, headers=self.headers, type_json=True, session_obj_needed=True)
+            # res = session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 10)
+            # if "json" in dir(res):
+            #     import pdb; pdb.set_trace()
+            #     company_map = res.json()
+            company_map = company_map.get("results", [])
         except Exception:
             print "\nError in getCompaniesMapping\n",traceback.format_exc()
         return company_map
 
     def saveCompaniesMapping(self, session):
         try:
-            companies_map = self.callApiCompaniesMapping(session)
+            companies_map = self.callApiCompaniesMapping()
             if companies_map:
                 [i.update({"crawled_time" : int(time.time())}) for i in companies_map]
                 bulk_op = self.mongo_db["agent3CompaniesMap"].initialize_ordered_bulk_op()
@@ -754,7 +758,6 @@ class Agent3Functions(object):
         try:
             self.updateCompanyMapp(session)
             matched_id = ""
-            # cursor = self.mongo_db["agent3CompaniesMap"].find()
             comp_id_list = []
             first_name = stripped_comp_name.strip().split()
             if first_name:
@@ -766,7 +769,6 @@ class Agent3Functions(object):
 
                     curr_dict["name"] = self.cleanString(item["name"])
                     curr_dict["stripped_name"] = self.cleaner_obj.synonymsMatch(curr_dict["name"],True)
-
                     comp_id_list.append(curr_dict)
             print "matching with stripped name"
             matched_dict = self.matchName(stripped_comp_name, comp_id_list)

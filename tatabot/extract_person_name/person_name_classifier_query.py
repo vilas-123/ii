@@ -1,14 +1,10 @@
 from pymongo import MongoClient
-from nltk import word_tokenize, pos_tag
 import traceback
 import json
-import nltk
 from nltk.corpus import stopwords
-from collections import Counter
 from tatabot.extract_person_name.get_person import PersonFinder
 # from tatabot.extractor.company_identifier import CompanyIdentifier
 import many_stop_words
-import time
 import re
 
 class ClassifierQueryPerson(object):
@@ -107,11 +103,9 @@ class ClassifierQueryPerson(object):
             to_check_comp = ""
             remove_person_flag = False
             pos_tag_query = self.getSpacyTags(query)
-            # query_tokens = [tok for tok in nltk.word_tokenize(query.lower()) if tok not in self.manyStopWords]
             query_tokens = [tok[0].lower() for tok in pos_tag_query if tok[0].lower() not in self.manyStopWords and tok[1].startswith("NN")]
             names_found = filter(lambda x: x in query_tokens, set_of_names)
             if names_found:
-                # pos_tag_query = nltk.pos_tag(query.split())
                 tmpstr = ""
                 for each in pos_tag_query:
                     if each[1].startswith("NN") or each[1].startswith("JJ"):
@@ -123,7 +117,7 @@ class ClassifierQueryPerson(object):
                             tmpstr += each[0] + " "
                             to_check_comp += each[0] + " "
                     elif tmpstr:
-                        vz = filter(lambda x: x in tmpstr, names_found)
+                        vz = filter(lambda x: x.lower() in tmpstr.lower(), names_found)
                         if vz:
                             return_value.append(tmpstr.strip().lower())
                             tmpstr = ""

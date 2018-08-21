@@ -27,6 +27,7 @@ class GetCraftData(Helper):
                     }
         self.referencer = FinanceFormater()
         self.mongo_obj = MongoGetStore()
+        with open("./web/config.json") as filename:self.config = json.load(filename)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("finance_craftCrawl", self.run )
@@ -142,13 +143,12 @@ class GetCraftData(Helper):
         data_dict =  json.loads(gearman_data.data)
         data_dict["crawler_type"] = "finance"
         data_dict["crawler_name"] = "craft"
+        data_dict["module_name"] = "finance"
         company_name = data_dict["company_data"][0]["stripped_name"]
         company_id = data_dict["company_data"][0]["id"]
         search_company_name = data_dict["company_data"][0]["site_link"]["craft"]["slug"] if "craft" in data_dict["company_data"][0]["site_link"] and "slug" in data_dict["company_data"][0]["site_link"]["craft"] else ""
         data_dict["data"] = {}
         data_dict["data"] = self.getFinancialdata(search_company_name, company_id, company_name)
-        # from pprint import pprint
-        # pprint(data_dict["data"])
         print "call sent to accumulator... "
         self.gm_client.submit_job("finance_accumulator", data=json.dumps(data_dict), background = True, wait_until_complete=False)
         return ""

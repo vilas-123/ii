@@ -36,7 +36,6 @@ class Notifier(object):
                 "notify_analyst" : notify_analyst
             }
             print json.dumps(rule_notify,indent =4)
-
         except Exception:
             print traceback.format_exc()
         return rule_notify
@@ -73,12 +72,10 @@ class Notifier(object):
                 sent_status['recent_sent_news'] = map(lambda d: d["news_id"], sent_status["company_news"])
                 self.gm_client.submit_job("get_set_mysql",json.dumps(sent_status),background = True)
                 print "call sent to update last_notified_time in mysql for newsletter_id : " ,sent_status["newsletter_id"]
-
             ###null fresh_news_count:
             sent_status['fresh_news_count'] = 0
             self.gm_client.submit_job("get_set_mysql",json.dumps(sent_status),background = True)
             print "call sent to update fresh_news_count in mysql for newsletter_id : " ,sent_status["newsletter_id"]
-            
             self.mongo_obj.newsletterSentStatus(sent_status)
             print "call sent to update newsletterSentStatus in mongo for newsletter_id : " ,sent_status["newsletter_id"]
             del sent_status['fresh_news_count']
@@ -88,12 +85,11 @@ class Notifier(object):
         except Exception:
             print traceback.format_exc()
         return sent_status
-            
-   
+
     def pingHTML(self,dataToHTML):
         print "-------- To Analyst Newsletter HTML ----------->\n"#,json.dumps(dataToHTML,indent = 4)
         self.gm_client.submit_job("tata_analyst_newsletter_html", json.dumps(dataToHTML), background= True)
-        
+
     def mongoAssistent(self):
         notify_newsletter = []
         notify_analyst = []
@@ -106,12 +102,11 @@ class Notifier(object):
         except Exception as e:
             print "EXCEPTION IN SUBSCRIBERS : ",e
         return notify_newsletter,notify_analyst
-        
+
     def nlNotifier(self):
         notification_raw = []
         try:
             to_notify,to_analyst = self.mongoAssistent()
-            
             ##### send newsletter
             map(lambda e:
                 self.pingHTML(e),
@@ -129,8 +124,6 @@ class Notifier(object):
                     )[0]
                     ,to_notify)
             )
-            
-            
             ##### notification on panel
             # try:
             #     map(lambda d:
@@ -149,9 +142,6 @@ class Notifier(object):
             #         self.gm_client.submit_job("tata_analyst_newsletter",json.dumps(receiver_instant),background = True)
             # except Exception:
             #     print traceback.format_exc()
-
-            
-            
         except Exception as e:
            print "Exception while Notifing : ",e
         return ""    

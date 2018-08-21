@@ -2,27 +2,22 @@ import json
 import random
 import traceback
 import requests
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.common.desired_capabilities import DesiredCapabilities
 from helper.cleaner import Cleaner
 from people.agent3 import Agent3
 import time
 import re
-from bs4 import BeautifulSoup
 from common.get_proxy import GetProxyClass
 
 class GetHandles(object):
-	
+
 	def __init__(self):
 		self.cln_obj = Cleaner()
 		self.agent3_obj = Agent3()
 		self.proxy_dict = GetProxyClass().getProxy()
 		self.user_key = "01dd73bcbbdfb9ae76af99f0e0a7a677"
 		self.url = "https://api.crunchbase.com/v/3/odm-people"
+		with open("tatabot/extractor/company_abbreviations.json") as f:
+			self.company_abbreviations = json.load(f)
 
 	# def loginLinkedin(self):
 	# 	print "-----"*20
@@ -32,7 +27,7 @@ class GetHandles(object):
 	# 	LOGIN_URL = 'https://www.linkedin.com/uas/login-submit'
 	# 	print "getting content"
 	# 	html = linkedin_session.get(HOMEPAGE_URL, proxies = self.proxy_dict).content
-	# 
+	#
 	# 	soup = BeautifulSoup(html,'lxml')
 	# 	csrf_login_token = soup.find(id="loginCsrfParam-login")['value']
 	# 	print "got content"
@@ -49,7 +44,7 @@ class GetHandles(object):
 	# 		}
 	# 	print "sending request"
 	# 	res = linkedin_session.post(LOGIN_URL, data=login_information, headers=headers, proxies = self.proxy_dict)
-	# 	
+	#
 	# 	#for captcha and restricted account
 	# 	if "CaptchaV2ChallengeForm" in res.content:
 	# 		print "Login failed: Captcha"
@@ -57,7 +52,7 @@ class GetHandles(object):
 	# 	elif "account-restricted" in res.content:
 	# 		print "Login failed: Restricted"
 	# 		# raw_input("********** Account restricted..!!")
-	# 
+	#
 	# 	code = soup.find("code", {"id":"__pageContext__"})
 	# 	csrf_token = ""
 	# 	if code.contents:
@@ -81,9 +76,8 @@ class GetHandles(object):
 				}
 		discover_session.post("https://go.discoverydb.com/eui/api/authentication", params = auth, proxies = self.proxy_dict)
 		return discover_session
-		
+
 	def discoverSearch(self, output, name, company=""):
-		# import pdb;pdb.set_trace()
 		name = name.encode('utf-8')
 		company = company.encode('utf-8')
 		output["source"] = "discoverorg"
@@ -111,10 +105,10 @@ class GetHandles(object):
 		flag = False
 		company_list = company.split()
 		company_list = [i.strip().lower() for i in company_list]
-		
+
 		db_company_list = discover_company.split()
 		db_company_list = [i.strip().lower() for i in db_company_list]
-		
+
 		if company_list and company_list[0] in db_company_list or db_company_list[0] in company_list:
 			flag = True
 		return flag
@@ -126,7 +120,7 @@ class GetHandles(object):
 				split_name = disp_name.split(" - ")
 				db_name = split_name[0].lower().strip()
 				db_company = ""
-				
+
 				company_flag = False
 				if len(split_name)>0:
 					db_company = split_name[1].lower().strip()
@@ -152,7 +146,7 @@ class GetHandles(object):
 							output["twitter"] = res["twitterHandle"]
 						break
 		return output
-		
+
 	def crunchbase(self, output, name, company=""):
 		output["source"] = "crunchbase"
 		try:
@@ -199,19 +193,12 @@ class GetHandles(object):
 		print "Twitter ==> ", output["twitter"]
 		return output
 
-	def matchPerson(self, results, name):
-		company = self.comp_strip_name
-		company = company.split()
-		company = [i.strip().lower() for i in company]
+	def matchPerson(self, results, name, company_var_dict, compname_type):
 		name = name.split()
 		name = [i.strip().lower() for i in name]
 		link = ""
 		for each in results:
 			name_flag = False
-			company_flag = False
-			# if each["name_match"]:
-			# 	name_flag = True
-			# else:
 			l_name = each["first_name"] + " " + each["last_name"]
 			l_name = l_name.strip()
 			l_name = self.nameCleaner(l_name)
@@ -224,34 +211,49 @@ class GetHandles(object):
 				name_flag = True
 			elif len(name) >= 2 and name[0] in l_name and name[-1] in l_name:
 				name_flag = True
-			
+
 			l_company = each["occupation"]
-			l_company = l_company.split()
 			if each["heading_type"] != "PAST_POSITION" and each["heading"]:
-				l_company += each["heading"].split()
-			if l_company:
-				l_company = [i.strip().lower() for i in l_company]
-			if company:
-				if set(company) < set(l_company):
-					company_flag = True
-				if not company_flag and set(self.company_clean_name.split()) < set(l_company):
-					company_flag = True
-				elif not company_flag:
-					l_company = " ".join(l_company)
-					l_company = re.sub(r'[^A-Za-z0-9 ]', " ", l_company)
-					l_company = re.sub(r'\s+', " ", l_company)
-					l_company = l_company.split()
-					l_company = [i.strip().lower() for i in l_company ]
-					if set(company) < set(l_company):
-						company_flag = True
-					if not company_flag and set(self.company_clean_name.split()) < set(l_company):
-						company_flag = True
+				l_company = l_company + ' ' + each["heading"]
+
+			company_flag = self.match_company(company_var_dict, l_company, compname_type)
 			if name_flag and company_flag:
 				link = each["linkedin_id"]
 				if link:
 					break
 		print "LINK ==>", link
 		return link
+
+	def match_company(self, company_var_dict, snippet, compname_type):
+		company_found = False
+		try:
+			abbr = company_var_dict.get('abbreviation')
+			company_variations = filter(None, list(set([v if k!='abbreviation' else '' for k,v in company_var_dict.items()])))
+			if compname_type == "abbreviation" and abbr and abbr not in company_variations:
+				company_variations.append(abbr)
+			cleaned_snippet = re.sub(r'\s+', " ",  re.sub(r'[^A-Za-z0-9 ]', " ", snippet))
+			# cleaned_splitted_snippet = filter(None, map(lambda x:x.strip().lower(), cleaned_snippet.split()))
+			# splitted_snippet = filter(None, map(lambda x:x.strip().lower(), snippet.split()))
+			for company in company_variations:
+				if re.search(r'\b' + company + r'\b', snippet, flags=re.I) or re.search(r'\b' + company + r'\b', cleaned_snippet, flags=re.I):
+					company_found = True
+
+				# if set(company) < set(splitted_snippet):
+				# 	company_flag = True
+				# if not company_flag and set(self.company_clean_name.split()) < set(splitted_snippet):
+				# 	company_flag = True
+				# elif not company_flag:
+				# 	splitted_snippet = filter(None, map(lambda x:x.strip().lower(), snippet.split()))
+				# 	if set(company) < set(cleaned_splitted_snippet):
+				# 		company_found = True
+				# 	if not company_flag and set(self.company_clean_name.split()) < set(cleaned_splitted_snippet):
+				# 		company_found = True
+
+				if company_found:
+					break
+		except Exception as e:
+			print "Error in match_company:\n", traceback.format_exc(), e
+		return company_found
 
 	def nameCleaner(self, name):
 		name = re.sub(r'[^A-Za-z0-9 ]', " ", name)
@@ -263,33 +265,24 @@ class GetHandles(object):
 			name = " ".join(split_name)
 		return name
 
-	def linkedinSearch(self, output, name, company, linkedin_session, csrf_token, user_agent):
-		# self.loginLinkedin()
+	def linkedinSearch(self, output, name, company_var_dict, linkedin_session, csrf_token, user_agent):
+		search_order = ["original_name","cleaned_name","stripped_name","abbreviation"]
 		output["source"] = "linkedin"
+		previous_search_phrase = ""
 		try:
 			name = self.nameCleaner(name)
-			search_phrase = name + ' ' + company
-			search_phrase = search_phrase.strip()
-			search_list = [ name + ' ' + self.company_clean_name, name + ' ' + self.comp_strip_name ]
-			print "Search Phrases: ", search_list, search_phrase
-			print " LinkedIn search phrase >>>>",search_phrase
-			results = self.getSearchResults(search_phrase, linkedin_session, csrf_token, user_agent)
-			# print json.dumps(results, indent=4)
-			if results:
-				output["linkedin"] = self.matchPerson(results, name)
-			elif not all(map(lambda x: x == search_phrase, search_list)):
-				print "No result found"
-				output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent, 1)
-				if "linkedin" in output and not output["linkedin"] and not self.company_clean_name == self.comp_strip_name:
-					output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent)
-
-			if results and "linkedin" in output and not output["linkedin"] and not all(map(lambda x: x == search_phrase, search_list)):
-				print "Results found but No match"
-				output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent, 1)
-				if "linkedin" in output and not output["linkedin"] and not self.company_clean_name == self.comp_strip_name:
-					output = self.repeatLinkedinSearch(name, output, linkedin_session, csrf_token, user_agent)
+			for ntype in search_order:
+				search_phrase = name + ' ' + company_var_dict.get(ntype,"")
+				if company_var_dict.get(ntype,"") and search_phrase != previous_search_phrase:
+					print "\tSearch phrase -", ntype,": ", search_phrase
+					previous_search_phrase = search_phrase
+					results = self.getSearchResults(search_phrase, linkedin_session, csrf_token, user_agent)
+					if results:
+						output["linkedin"] = self.matchPerson(results, name, company_var_dict, ntype)
+					if output["linkedin"]:
+						break
 		except Exception,e:
-			print "Error in linkedinSearch: \n", traceback.format_exc()
+			print "Error in linkedinSearch: \n", traceback.format_exc(), e
 		return output
 
 	def getSearchResults(self, search_phrase, linkedin_session, csrf_token, user_agent):
@@ -324,7 +317,7 @@ class GetHandles(object):
 			}
 			if "nameMatch" in each and each["nameMatch"]:
 				person["name_match"] = True
-			
+
 			if "miniProfile" in each and each["miniProfile"]:
 				if "firstName" in each["miniProfile"] and each["miniProfile"]["firstName"]:
 					person["first_name"] = each["miniProfile"]["firstName"]
@@ -335,7 +328,7 @@ class GetHandles(object):
 				if "publicIdentifier" in each["miniProfile"] and each["miniProfile"]["publicIdentifier"]:
 					if each["miniProfile"]["publicIdentifier"] != "UNKNOWN":
 						person["linkedin_id"] = each["miniProfile"]["publicIdentifier"]
-			
+
 			if "snippets" in each and each["snippets"]:
 				snippet_info = each["snippets"][0]
 				if "fieldType" in snippet_info and snippet_info["fieldType"]:
@@ -352,24 +345,12 @@ class GetHandles(object):
 				search_results.append(person)
 		# print json.dumps(search_results, indent=4)
 		return search_results
-	
+
 	def getCompanyCleanName(self, company):
 		company_clean_name = re.sub(r'[^A-Za-z0-9 ]', ' ', company)
 		company_clean_name = re.sub(r'\s+',' ', company_clean_name)
 		company_clean_name = self.cln_obj.synonymsMatch(company_clean_name, True)
 		return company_clean_name
-
-	def repeatLinkedinSearch(self, name, output, linkedin_session, csrf_token, user_agent, first_call = 0):
-		if first_call:
-			search_phrase = name + ' ' + self.company_clean_name
-			print " LinkedIn search phrase 2 (company_clean_name) >>>>",search_phrase
-		else:
-			search_phrase = name + ' ' + self.comp_strip_name
-			print " LinkedIn search phrase 2 (comp_strip_name) >>>>",search_phrase
-		results = self.getSearchResults(search_phrase, linkedin_session, csrf_token, user_agent)
-		if results:
-			output["linkedin"] = self.matchPerson(results, name)
-		return output
 
 	def searchPerson(self, name, linkedin_session, csrf_token, user_agent, go_on_linkedin, company, comp_strip_name):
 		# linkedin_session, csrf_token, user_agent = self.loginLinkedin()
@@ -377,17 +358,24 @@ class GetHandles(object):
 		if not go_on_linkedin:
 			return result
 
-		self.comp_strip_name = comp_strip_name.lower().strip()
-		self.company_clean_name = self.getCompanyCleanName(company).lower().strip()
-		
+		# self.comp_strip_name = comp_strip_name.lower().strip()
+		# self.company_clean_name = self.getCompanyCleanName(company).lower().strip()
+		company_var_dict = {
+			"original_name": company,
+			"cleaned_name": self.getCompanyCleanName(company).lower().strip(),
+			"stripped_name": comp_strip_name.lower().strip(),
+		}
+		abbr = list(set(company_var_dict.values()).intersection(self.company_abbreviations.values()))
+		abbr_match = [k for k,v in self.company_abbreviations.items() if v == abbr[0]] if abbr else []
+		company_var_dict["abbreviation"] = abbr_match[0] if abbr_match else ""
 		output = {
 			"name": name.title(),
 			"company": company.title(),
-			"twitter": "", 
+			"twitter": "",
 			"linkedin": "",
 			"source": ""
 		}
-		
+
 		print "searching in agent3"
 		result = self.agent3_obj.getAgent3Profile(output, name, company, comp_strip_name)
 		if ("linkedin" not in result) or (not result["linkedin"]):
@@ -398,7 +386,7 @@ class GetHandles(object):
 			result = self.discoverSearch(output, name, company)
 		if ("linkedin" not in result) or (not result["linkedin"]):
 			print "searching in LinkedIn ..."
-			result = self.linkedinSearch(output, name, company, linkedin_session, csrf_token, user_agent)
+			result = self.linkedinSearch(output, name, company_var_dict, linkedin_session, csrf_token, user_agent)
 		# if not result["linkedin"]:
 		# 	result = {}
 		return result
@@ -407,7 +395,7 @@ class GetHandles(object):
 		wait_time = random.uniform(1,4)
 		print "wait time : ",wait_time
 		time.sleep(wait_time)
-		
+
 if __name__ == '__main__':
 	obj = GetHandles()
 	name ="sachin bansal"
@@ -419,6 +407,6 @@ if __name__ == '__main__':
 	# company = raw_input("Company: ")
 	res = obj.searchPerson(name, session, csrf, user_agent, go_on_linkedin, company, comp_strip_name)
 	print json.dumps(res,indent=4)
-	# 
+	#
 	# permalink = "mark-zuckerberg"
 	# obj.getNews(permalink)

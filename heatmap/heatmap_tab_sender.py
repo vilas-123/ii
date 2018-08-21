@@ -276,7 +276,9 @@ class HeatmapSender(object):
         hq = ""
 
         if not heatmap_json.get('hq_region',"") and overview_data:
-            hq = overview_data['overview']['headquarter']
+            # hq = overview_data['overview']['headquarter']
+            hq = overview_data['overview'].get('headquarter', "")
+
             if hq: hq = hq.split(",")[-1]
             elif overview_data['overview'].get("address",""):
                 hq = overview_data['overview']["address"].split(",")[-1].split()[-1]

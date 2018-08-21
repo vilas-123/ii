@@ -89,6 +89,7 @@ class GetFeature(object):
         }
         final_answer = ""
         no_specific_answer_flag = False
+        country_count_exists = False
         try:
             catched_keywords.append("geographic_all_locations")
             country_list = filter(None,sum(map(lambda (continent,countries): map(lambda cnt: cnt["actual_name"] if "actual_name" in cnt else cnt["name"],countries) if continent not in ["source_link"] else [],geography_json.items()),[]))
@@ -184,9 +185,10 @@ class GetFeature(object):
                         final_answer += '<div class="answer-div">' + c + btn_htm + "</div>"
 
             if no_specific_answer_flag and final_answer: final_answer += " But here is the overall presence of the company."
-            if final_answer:
+            country_count_exists = any(map(lambda x:x.get('count', False) if isinstance(x,dict) else False,sum(geography_json.values(),[])))
+            if final_answer and country_count_exists:
                 final_answer += "<br>Click on the country name for more detailed information."
-            elif not proactive_flag and self.testing_no_data_flag:
+            if not final_answer and not proactive_flag and self.testing_no_data_flag:
                 final_answer = random.choice(self.response_obj.no_data_prefix).format("location details" + random.choice([""," of this company"," of "+company_name]))
         except Exception as e:
             print "Exception in geography feature", e, traceback.format_exc()
@@ -627,7 +629,7 @@ class GetFeature(object):
                 response_text = random.choice(self.response_obj.no_data_prefix).format("ICT spending details" + random.choice([""," of this company"," of " + company_name]))
         return response_text, attributes, catched_keywords
 
-    def peopleFeature(self, people_json, user_query, comp_data, person_name_in_query):
+    def peopleFeature(self, people_json, user_query, comp_data, redis_person, current_query_person):
         conj_list = ["&","and",","]
         returnvalue = {}
         finalize_designation_list = []
@@ -653,7 +655,7 @@ class GetFeature(object):
             for each_valz in designations:
                 each_valz = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', each_valz.strip().lower()))
                 cleaned_user_query = re.sub('\s+',' ',re.sub('[^a-z0-9 ]', ' ', user_query.strip().lower()))
-                if each_valz and re.findall(r'\b('+each_valz+r')\b', cleaned_user_query):
+                if each_valz and re.findall(r'\b('+each_valz+r')\b', cleaned_user_query) and not current_query_person:
                     finalize_designation_list.append([each_valz,each])
                     break
         # print "###################", finalize_designation_list
@@ -668,10 +670,10 @@ class GetFeature(object):
         # for each in people_json:
         #     if str(each["fullName"].encode("utf-8")).lower().split()[0] in user_query.lower():
         #         return each
-        if person_name_in_query:
+        if current_query_person:
             print "person_name_in_query"
             for each in people_json:
-                if not list(set(person_name_in_query.lower().split()) - set(each["fullName"].lower().split())):
+                if not list(set(redis_person.lower().split()) - set(each["fullName"].lower().split())):
                     return each
         # for each in people_json:
         #     if filter(lambda x:x in user_query.lower() and len(x)>2, str(each["fullName"].encode("utf-8")).lower().split()):
@@ -758,6 +760,7 @@ class GetFeature(object):
                 ptrn_dct["description"] = self.response_obj.overviewResp(company_name, "description", data_string)
 
         no_data_keys = list(set(catched_keys) - set(ptrn_dct.keys()))
+        if 'description' in ptrn_dct.keys(): catched_keys.extend(self.overview_keys.keys())
         if channel in ["SFB"]:
             response_text = ""
             if "description" in ptrn_dct:
@@ -923,19 +926,26 @@ class GetFeature(object):
         contact_list_flag = False
         region_wise_flag = False
         profile_finder_call = False
+        current_query_person = False
         try:
             container_html = "<div class='keyPeopleContainer'>"
             person_name = redis_data.get("person_name","") #.get used to get catched_keywords when all other data is absent
             company_name = redis_data.get("company_name","")
+            clean_person_name = re.sub("\s+", " ",re.sub("[^A-Za-z0-9&\s]", " ",re.sub("\'s", " ", person_name))).strip()
+            current_query_person = bool(re.search(r'\b('+re.escape(clean_person_name)+r')\b', user_query, flags=re.I)) if clean_person_name else False
             comp_data = redis_data["company_dict"][0] if redis_data.get("company_dict",[]) else {}
+
             new_people_json, dept_wise_people_json = self.getFlattenDict(result_json)
             all_designations.extend(map(lambda x:x.get("title",""),new_people_json))
             all_designations = list(set(filter(None, map(lambda x:x.lower().strip(),all_designations))))
             if redis_data: redis_data["fetched_data"]["key_people_dict"] = dept_wise_people_json
             dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
             dept_wise_people_exists = any(map(lambda x: x, dept_wise_people_json.values()))
+            query_dept = [dept for dept,variations in dept_mapping.items() if re.search(r'\b'+r'\b|\b'.join(variations)+r'\b',user_query, flags=re.I)]
+            if re.search(r'\bIT\b',user_query) or re.search(r'\bit\b\s(dept|department)\b',user_query,flags=re.I):
+                query_dept.append("information_technology")
+                query_dept = list(set(query_dept))
 
-            query_dept = [dept for dept,variations in dept_mapping.items() if re.search(r'\b'+r'\b|\b'.join(variations)+r'\b',user_query)]
             query_region = re.findall(r'\b'+r'\b|\b'.join(region_mapping.keys())+r'\b',user_query.strip().lower())
             query_region = list(set(itertools.chain.from_iterable([reg_var_list for region,reg_var_list in region_mapping.items() if region in query_region])))
 
@@ -951,7 +961,7 @@ class GetFeature(object):
                 contact_list_flag = True
                 checked_keywords.append("keyppl_contact")
 
-            if self.checkWho(user_query) or query_designation:
+            if (self.checkWho(user_query) and current_query_person) or query_designation:
                 checked_keywords.append("who_type_query")
                 checked_keywords.extend(query_designation)
                 to_remove_company = re.sub('[^A-Za-z0-9 ]', "",company_name)
@@ -959,12 +969,12 @@ class GetFeature(object):
                 desgn_query = " ".join([ i for i in modified_query.lower().split() if i not in to_remove_company.lower().split() ])
                 if redis_data.get('person_name',''):
                     desgn_query = re.sub(r'\b(' + redis_data['person_name'].split()[0] + r')\b', redis_data['person_name'], desgn_query)
-                result_value = self.peopleFeature(new_people_json, desgn_query, comp_data, person_name)
+                result_value = self.peopleFeature(new_people_json, desgn_query, comp_data, person_name, current_query_person)
                 if result_value:
                     response_text = result_value["fullName"] + " is the " + result_value["title"] + ' of ' + comp_data['company_name'] + "&nbsp;&nbsp;&nbsp;" + result_value["button_html"]
                     if redis_data['person_name'].strip().lower() != result_value['fullName'].strip().lower() and result_value['fullName'].strip().lower() in [each['fullName'].strip().lower() for each in new_people_json]:
                         redis_data['person_name'] = result_value['fullName'].strip().lower()
-                elif person_name and company_name and session_id:
+                elif current_query_person and company_name and session_id:
                     attributes["json_type"] = "person_profile"
                     profile_finder_call = True
                     response_text, redis_data["wait_flag"] = self.callProfileFinderActive(redis_data, user_query, session_id,channel)
@@ -1088,8 +1098,8 @@ class GetFeature(object):
                     response_text = random.choice(["Search ongoing for {} of {}. <br>Please wait for sometime.","Sit back and relax while I search for {} of {}."]).format(person_name.title(),company_name.title())
                     wait_flag = True
                 elif person_info_res.get("update_profile",False):
-                    response_text = "Trying to fetch latest details of " + person_name.title() + "<br>Please wait for sometime."
-                    wait_flag = True
+                    response_text = "Trying to fetch latest details of " + person_name.title() + "<br>I will give you latest information once I get any updates."
+                    # wait_flag = True
                 else:
                     response_text = "DONT_SEND_TO_DECIDER"
             else:

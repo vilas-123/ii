@@ -74,7 +74,54 @@ class DataAnalyzer(object):
             update_flag = True
         return update_flag
 
-    def recentGeoAnalyzer(self, stored_data_list, current_data_dict, ctype):
+    def recentGeoAnalyzer(self, stored_data, current_data_dict, ctype):
+        data_changed = {}
+        for crawler,data in current_data_dict.items():
+            if stored_data.get(crawler,{}) :
+                data_changed[crawler] = False
+                new_country_codes = []        
+                crawler_stored_data = stored_data.get(crawler,{})
+                crawler_current_data = current_data_dict.get(crawler,{})
+                
+                cwcc,ccwc = {},{}
+                cwcc_stored_data = crawler_stored_data.get("location_info",[]).get("countryWiseCityCount",{})
+                cwcc_current_data = crawler_current_data.get("location_info",[]).get("countryWiseCityCount",{})
+                if cwcc_stored_data and cwcc_current_data:
+                    for code,city_list in cwcc_current_data.items():
+                        if code not in cwcc_stored_data:
+                            cwcc[code] = city_list
+                            new_country_codes.append(code)
+                        else:
+                            stored_cities = cwcc_stored_data.get(code,[])
+                            city_list = [each.lower() for each in city_list if each.lower() not in [x.lower() for x in stored_cities]]
+                            if city_list:
+                                city_list.extend(stored_cities)
+                                cwcc[code] = city_list
+                                                     
+                if cwcc :
+                    data_changed[crawler] = True
+                    print 'stored_data :::::::::',json.dumps(cwcc_stored_data)
+                    print 'crawled_data :::::::::',json.dumps(cwcc)
+                    cwcc_stored_data.update(cwcc)
+                    cwcc = cwcc_stored_data
+                    ccwc = {key: len(value) for (key, value) in cwcc.items() if len(value) > 0}
+                    
+                    source_link = [each for each in crawler_current_data.get("source_link",[]) if each not in crawler_stored_data.get("source_link",[])]
+                    if source_link :
+                        source_link.extend(crawler_stored_data.get("source_link",[]))
+                    else : source_link =  crawler_stored_data.get("source_link",[])
+                    
+                    current_data_dict[crawler]= {
+                        'location_info' : {'CountryCodeWiseCount': ccwc,'countryWiseCityCount':cwcc},
+                        'country_list' : crawler_stored_data.get('country_list',[]),
+                        'new_country_list' : new_country_codes,
+                        'source_link' : source_link
+                    }
+  
+            else :data_changed[crawler] = True  
+        return current_data_dict, data_changed
+    
+    def recentGeoAnalyzer_old(self, stored_data_list, current_data_dict, ctype):
         data_changed = []
         for past_data_dict in stored_data_list:
             past_data = past_data_dict["company_data"]
@@ -105,13 +152,8 @@ class DataAnalyzer(object):
 
                         current_data_dict[source_name][pkey] = new_list
 
-                if ctype == "geographic" and current_data:
-                    if current_data_dict[source_name]["source_link"] and source_link and isinstance(current_data_dict[source_name]["source_link"],list) and isinstance(source_link,list):
-                        current_data_dict[source_name]["source_link"].extend(source_link)
-                        current_data_dict[source_name]["source_link"] = list(set(current_data_dict[source_name]["source_link"]))
-                    elif source_link and not current_data_dict[source_name]["source_link"]:
-                        current_data_dict[source_name]["source_link"] = source_link
-
+                if ctype == "geographic" and current_data and not any(element_changed):
+                    current_data_dict[source_name]["source_link"] = source_link
 
         #MakeShiftJugaad, works tho! Beacuse previous code
         if "craft" in current_data_dict.keys() and (len(stored_data_list) == 4 or len(stored_data_list) == 3):

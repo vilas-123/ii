@@ -347,13 +347,14 @@ def getQuarterDetails(quarter_words,query,prev,prev_2,present,present_2,quarter_
                         for k,v in quarter_mapping.iteritems():
                             if str(quarter_num_asking) in v:
                                     quarter = k
-                    if (any(x in present for x in indicative_words)):
-                        today  = datetime.datetime.now().date()
-                        quarter_running = pandas.Timestamp(today).quarter - 1
-                        quarter_num = quarter_running
-                        for k,v in quarter_mapping.iteritems():
-                                if str(quarter_num) in v:
-                                    quarter = k
+                                    
+                if (any(x in present for x in indicative_words)):
+                    today  = datetime.datetime.now().date()
+                    quarter_running = pandas.Timestamp(today).quarter - 1
+                    quarter_num = quarter_running
+                    for k,v in quarter_mapping.iteritems():
+                            if str(quarter_num) in v:
+                                quarter = k
                 query_list = query.partition(quarter_words[0])
                 before_part = [x for x in quarter_before if x in query_list[0].split()]
                 after_part = [x for x in quarter_after if x in query_list[2].split()]
@@ -678,14 +679,14 @@ def fiscalYearExtractor(query):
 
 
         if not start_date and not end_date:
-                blacklist_words = ["greater","more","less","than","having","equal","USD","INR","lesser","value","with"]
-                match_date = re.search(r'(?<!than) \d{4} ?(?!USD|INR|dollar\w?\.[0-9])',query,flags=re.I)
+                #match_date = re.search(r'(?<!than) \d{4} ?(?!USD|INR|dollar\w?\.[0-9])',query,flags=re.I)
+                match_date = re.search(r'\b(?!(max[\w+]?|min[\w+]?|than)\b)\s?\d{4}?(?!USD|INR|dollar|m|million[\w+]?|billion[\w+]?|b\w?\.[0-9])',query,flags=re.I)
                 year_from_re = ""
                 if match_date:
                     year_from_re = match_date.group().strip()
                 if not year_from_re:
-                    match_date = re.search(r'(?<!than) \d{2} ?(?!USD|INR|dollar\w?\.[0-9])',query,flags=re.I)
-
+                    #match_date = re.search(r'(?<!than) \d{2} ?(?!USD|INR|dollar|million|millions|billion|billions|m|b\w?\.[0-9])',query,flags=re.I)
+                    match_date = re.search(r'\b(?!(max[\w+]?|min[\w+]?|than)\b)\s?\d{2}?(?!USD|INR|dollar|m|million[\w+]?|billion[\w+]?|b\w?\.[0-9])',query,flags=re.I)
                     if match_date:
                         year_from_re = match_date.group().strip()
                         year_from_re = "20"+year_from_re

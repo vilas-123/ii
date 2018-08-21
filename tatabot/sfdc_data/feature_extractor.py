@@ -2,9 +2,9 @@
 import json
 import os
 import re
-import time
 import traceback
 import string
+import datetime
 import pandas as pd
 import regex
 from dateutil.relativedelta import relativedelta
@@ -12,7 +12,7 @@ from nltk import PorterStemmer, ngrams
 from nltk.corpus import stopwords
 from pymongo import MongoClient
 from copy import deepcopy
-from datetime import datetime
+# from datetime import datetime
 from itertools import compress
 from date_extractor import DateExtractor
 from FY_date_extractor import *
@@ -25,8 +25,9 @@ class FeatureExtractor(object):
             self.config = json.load(filename)
         self.date_obj = DateExtractor()
         self.remove_words = set(stopwords.words('english'))
-        self.remove_words = list(set(self.remove_words) - set(['before','won',
-        'more','after', 'than', 'who', 'what', 'this', 'above', 'since', 'between', "it"]))
+        self.remove_words = list(set(self.remove_words) - set(['before','won', "at",
+        'more','after', 'than', 'who', 'what', 'this', 'above', 'since',
+        'between', "it", "not", "no"]))
 
         # if self.config["mongo_security_flag"] :
             # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
@@ -39,12 +40,12 @@ class FeatureExtractor(object):
                 'minimum', 'minimum of', 'min', 'min of', 'grtr', 'greater',
                 'and greater', 'greater than', 'greater thn', 'hghr', 'higher',
                 'higher thn', 'higher than', 'more than', 'more thn', 'above',
-                'abov', 'at least', 'atleast'],
+                'abov'],
 
             'or_greater': [
                 'or greater', 'or more', 'or above', 'or abov', 'or higher',
                 'not below', 'not lesser than', 'not less than',
-                "more than equal"],
+                "more than equal", 'at least', 'atleast'],
 
             'and_lesser': [
                 'within', 'less than', 'lower', 'lower thn', 'under',
@@ -56,7 +57,7 @@ class FeatureExtractor(object):
                 'not grtr than', 'not grtr thn', 'not higher than',
                 'not greater than', 'not greater thn', 'maximum', 'max',
                 'below', "less than equal", 'upto', 'up to'],
-            'equal_to': ['equal to']
+            'equal_to': ['equal']
         }
         self.stemmer = PorterStemmer()
         _dict = {}
@@ -218,6 +219,7 @@ class FeatureExtractor(object):
     def extractIndustry(self, query, org_query, feature_found):
 
         try:
+            tmp = []
             with open('./tatabot/sfdc_data/industry.json') as industry_file:
                 industry_type = json.loads(industry_file.read())
 
@@ -226,12 +228,13 @@ class FeatureExtractor(object):
 
                 if " "+key+" " in " "+query+" ":
                     if not key in val:
-                        feature_found["Industry"] = val_list
+                        tmp.extend(val_list)
                     else:
-                        feature_found["Industry"] = industry_type[key][key]
+                        tmp.extend(industry_type[key][key])
                 elif any(map(lambda x:" "+x+" " in " "+query+" ", val)):
-                    feature_found["Industry"] = industry_type[key][filter(lambda x:x in query, val)[0]]
-
+                    tmp.extend(industry_type[key][filter(lambda x:x in query, val)[0]])
+            if tmp:
+                feature_found["Industry"] = tmp
         except Exception as e:
             print traceback.format_exc()
         return query
@@ -244,6 +247,8 @@ class FeatureExtractor(object):
 
         stage_name = { "Lost": [ "Closed Dropped", "Closed Lost"], "Duplicate":
         ["Closed Duplicate"], "Won": ["Closed Won - Order Accepted", "Closed Won – COF Received",
+        "Closed Won – Order Accepted", "Closed Won – Order Processing", "Closed Won- Cof Received"
+        ], "Win": ["Closed Won - Order Accepted", "Closed Won – COF Received",
         "Closed Won – Order Accepted", "Closed Won – Order Processing", "Closed Won- Cof Received"
         ], "Opportunity pipeline": ["Identified Opportunity", "Proposal Sent",
         "Qualified Opportunity", "Short listed", "Verbal Agreement"]}
@@ -313,12 +318,6 @@ class FeatureExtractor(object):
             fin_date = [each_dic["fin date"].split('T')[0] for each_dic in date if each_dic["fin date"]]
             start_date = [ each_dic["start date"].split('T')[0] for each_dic in date if each_dic["start date"]]
             date = fin_date + start_date
-            # if len(date) == 1:
-            #     if any(map(lambda x:x in ['after', 'post', 'since'], query.split())):
-            #         date.append(datetime.strftime(datetime.now(), '%Y-%m-%d'))
-            #     if any(map(lambda x:x in ['before', 'prior', 'till'], query.split())):
-            #         past_date = datetime.strptime(date[0],'%Y-%m-%d') - relativedelta(years = 2 )
-            #         date.append(datetime.strftime(past_date, '%Y-%m-%d'))
             date.sort()
             if date:
                 date_dict["$gte"] = date[0]
@@ -331,9 +330,9 @@ class FeatureExtractor(object):
 
     def extract_revenue(self, query, org_query, feature_found):
         op_list = []
-        cond_list = []
         replace_words = []
         operator, val_compare = "", 0
+        tmp_dict = {}
         op_type = {
                 'and_greater': '$gt',
                 'or_greater': '$gte',
@@ -341,39 +340,90 @@ class FeatureExtractor(object):
                 'or_lesser': '$lte',
                 'equal_to': '$eq'
         }
+        neg_dict = {
+            '$lte': '$gt',
+            '$lt': '$gte',
+            '$gte': '$lt',
+            '$gt': '$lte',
+            '$ne': '$eq'
+        }
 
         try:
-            num_rx = regex.compile(r'(\d+)\s?(million|mill?|billion|bil?|thousands?|dollar|USD|\$)|US(D|\$)?\s?\d+\s?(million|mill?|billion|bil?|dollar)?')
-            op_rx = regex.compile(r'\b\L<ops>\b', ops=self.op_word_mapping.keys())
+            num_rx = regex.compile(r"(mrc|revenue)\s?(is|of)?\s?(\d+)|(\d+)\s?(millions?|mill?|billion|bil?|thousands?|dollars?|USD|\$|(m|k|b)\b)|us(d|\$)?\s?\d+\s?(millions?|mill?|billion|thousands?|bil?|(m|k|b)\b)")
+            op_rx = regex.compile(r'\b(\L<ops>)\b', ops=self.op_word_mapping.keys())
+            while True:
+                tmp_list = []
+                _num = num_rx.search(query)
+                _op = op_rx.search(query)
 
-            def cal_back(match):
-                _num = num_rx.search(query[match.span()[1]:])
-                if _num:
+                if _op and _num:
                     replace_words.extend(list(filter(None, _num.groups())))
-                    num = int(_num.groups()[0])
-                    bil_mil = str(_num.groups()[1])
-                    if bil_mil in ['billion', 'bil']:
+                    num = int(_num.groups()[3])
+                    bil_mil = str(_num.groups()[4])
+                    if bil_mil in ['billion', 'bil', 'b']:
                         num *= 1000000000
-                    if bil_mil in ['million', 'mil']:
+                    if bil_mil in ['million', 'mil', 'm']:
                         num *= 1000000
-                    if bil_mil in ['thousand', 'thousands']:
+                    if bil_mil in ['thousand', 'thousands', 'k']:
                         num *= 1000
-                    op_list.append((self.op_word_mapping[match.group()], match.span(), num))
-                return match.group(0)
-            query = op_rx.sub(cal_back, query)
-            print replace_words
-            op_list.sort(key=lambda x: x[1][0])
-            if op_list:
-                for each in op_list:
-                    operator = op_type[each[0]]
-                    val_compare = each[2]
-                    query = query.replace(str(val_compare), "")
-                    if operator and val_compare:
-                        feature_found["Total_MRC__c"] = [operator, val_compare]
+                    tmp_list.append(num)
 
-            for each in replace_words:
-                if each in query:
-                    query = query.replace(each, "")
+                    replace_words.extend(list(filter(None, _op.groups())))
+                    op = _op.groups()[0]
+                    operator = self.op_word_mapping[op]
+                    tmp_list.append(operator)
+
+                elif _num:
+                    replace_words.extend(list(filter(None, _num.groups())))
+                    num = int(_num.groups()[3])
+                    bil_mil = str(_num.groups()[4])
+                    if bil_mil in ['billion', 'bil', 'b']:
+                        num *= 1000000000
+                    if bil_mil in ['million', 'mil', 'm']:
+                        num *= 1000000
+                    if bil_mil in ['thousand', 'thousands', 'k']:
+                        num *= 1000
+                    tmp_list.append(num)
+
+                if tmp_list:
+                    op_list.append(tmp_list)
+                    for each in replace_words:
+                        query = query.replace(each, "", 1)
+                else:
+                    break
+
+            zero_rx = regex.compile(r'\b(zero|0|no|not)\b.*(mrc|revenue|sales?|profit)')
+            non_zero_rx = regex.compile(r'((not|non)\s?\b(zero|0)\b).*(mrc|revenue|sales?|profit)')
+
+            negation = regex.compile(r'^(?=.*(not|no))(?=.*(mrc|revenue|sales?|profit))(?=.*('+"|".join(set(replace_words))+r')).*$', re.M)
+            neg = negation.search(query)
+
+            if op_list:
+                if len(op_list) > 1 and all(map(lambda x:len(x)==1, op_list)):
+                    sorted(op_list)
+                    tmp_dict['$gte'] = op_list[0][0]
+                    tmp_dict['$lte'] = op_list[1][0]
+
+                else:
+                    for each in op_list:
+                        operator = op_type[each[1]] if len(each) >1 else ""
+                        val_compare = each[0]
+                        if not neg:
+                            if operator:
+                                tmp_dict[operator] = val_compare
+                            else:
+                                tmp_dict["$eq"] = val_compare
+                        else:
+                            if operator:
+                                tmp_dict[neg_dict[operator]] = val_compare
+                            else:
+                                tmp_dict["$ne"] = val_compare
+            elif non_zero_rx.search(query):
+                tmp_dict["$ne"] = 0
+            elif zero_rx.search(query):
+                tmp_dict["$eq"] = 0
+            if tmp_dict:
+                feature_found["Total_MRC__c"] = deepcopy(tmp_dict)
 
         except Exception:
             print traceback.format_exc()
@@ -395,7 +445,7 @@ class FeatureExtractor(object):
         match_dict_copy["StageName"] = {'$in':["Closed Won - Order Accepted",
         "Closed Won – COF Received", "Closed Won – Order Accepted",
         "Closed Won – Order Processing", "Closed Won- Cof Received"]}
-        query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict_copy, asked_attribute, sum_flag, org_query)
+        query_cond, query_id, not_count_format = self.build_agg_query(match_dict_copy, asked_attribute, sum_flag, org_query)
         cursor = self.sfdc_database.Deals.aggregate(query_cond)
         result_one = [document for document in cursor if document]
         query_id = query_id.replace("$", "")
@@ -404,7 +454,7 @@ class FeatureExtractor(object):
         match_dict_copy[query_id] = {'$in':to_query}
         match_dict_copy["StageName"] = {'$in':["Closed Dropped", "Closed Lost"]}
 
-        query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict_copy, asked_attribute, sum_flag, org_query)
+        query_cond, query_id, not_count_format = self.build_agg_query(match_dict_copy, asked_attribute, sum_flag, org_query)
         query_id = query_id.replace("$", "")
         cursor = self.sfdc_database.Deals.aggregate(query_cond)
         result_two = [document for document in cursor if document]
@@ -443,10 +493,12 @@ class FeatureExtractor(object):
         query_cond = []
         id_list = []
         apply_projection = False
-        project_present = False
         operator = ""
         not_count_format = False
         mongo_query = {"$group":{}}
+        required_project = {'Opportunity_Owner_Name__c':1,
+        "Account_Owner__c":1, "AccountOwnerRegion__c":1, "Product_Type":1,
+        "Product_Line_of_Business":1, "Opportunity_Type_Category__c":1}
         try:
             if match_dict:
                 m_dict =  deepcopy(match_dict)
@@ -484,9 +536,7 @@ class FeatureExtractor(object):
             if set(self.projection) & set(["Total_MRC__c"]) and not sum_flag:
                 mongo_query["$group"]["SummedQuantity"] = {"$sum":"$Total_MRC__c"}
                 mongo_query["$group"]["AccQuantity"] = {'$sum': '$Total_ACV__c'}
-                if match_dict.get('Total_MRC__c', []):
-                    operator = match_dict.get('Total_MRC__c', [])[0]
-                    val = match_dict.get('Total_MRC__c', [])[1]
+                if match_dict.get('Total_MRC__c', {}):
                     apply_projection = True
 
             else:
@@ -522,10 +572,28 @@ class FeatureExtractor(object):
                 {'$project': {'userinfo.Name':1, 'userinfo.Account_RTM__c':1,
                 "userinfo.Industry":1, 'SummedQuantity':1, "AccQuantity":1}}])
 
-                project_present = True
-                if match_dict.get('Account_RTM__c', ''):
+                if apply_projection and match_dict.get('Account_RTM__c', ''):
+                    project_val = match_dict.get('Total_MRC__c', {})
+                    if self.projection.get('Industry', []):
+                        project_val = {"$gte":0}
+                    query_cond.append({"$match":{'$and':[{'SummedQuantity':project_val
+                     }], "userinfo.Account_RTM__c":{'$regex':
+                     match_dict.get('Account_RTM__c', ''), '$options': 'i'}}})
+
+                elif apply_projection:
+                    project_val = match_dict.get('Total_MRC__c', {})
+                    if self.projection.get('Industry', []):
+                        project_val = {"$gte":0}
+                    query_cond.append({"$match":{'$and':[{'SummedQuantity':
+                     project_val}]}})
+
+                elif match_dict.get('Account_RTM__c', ''):
                     query_cond.append({"$match":{"userinfo.Account_RTM__c":{'$regex':
                      match_dict.get('Account_RTM__c', ''), '$options': 'i'}}})
+            elif apply_projection:
+                project_val = match_dict.get('Total_MRC__c', {})
+                query_cond.append({"$match":{'$and':[{'SummedQuantity':
+                 project_val}]}})
 
             if any(map(lambda x:x in asked_attribute, ["max", "maximum",
             "most", "biggest", "largest", "best", "highest", 'top'])) and not sum_flag:
@@ -545,30 +613,23 @@ class FeatureExtractor(object):
                     query_cond.append({"$limit":1})
 
             elif any(map(lambda x:x in asked_attribute, ["min", "minimum",
-            "least", "worst"])) and not sum_flag:
+            "least", "worst", "lowest"])) and not sum_flag:
                 query_cond.append({"$sort":{"SummedQuantity":1}})
                 query_cond.append({"$limit":1})
-
-            if apply_projection:
-                if project_present:
-                    if self.projection.get('Industry', []): val = 0
-                    ind_ = [ind for ind, dic in enumerate(query_cond) if '$project' in dic][0]
-                    query_cond[ind_]['$project']['comp'] = {'$cmp':["$SummedQuantity", val]}
-                    query_cond[ind_]['$project']['SummedQuantity'] = 1
-                else:
-                    query_cond.append({'$project': {'comp':{'$cmp':["$SummedQuantity", val]},'SummedQuantity':1}})
-
+            else:
+                query_cond.append({'$sort':{'SummedQuantity':1}})
             print query_cond, "obatained match_dict"
         except Exception:
             print traceback.format_exc(), "error in build_agg_query"
 
-        return query_cond, operator, mongo_query["$group"]["_id"], not_count_format
+        return query_cond, mongo_query["$group"]["_id"], not_count_format
 
     def create_map_dict(self, parameters_pass, match_dict, feature_found):
         asked_attribute = parameters_pass["asked_attribute"]
         org_query = parameters_pass["org_query"]
         user_id, query_id = parameters_pass["user_id"], parameters_pass["query_id"]
         asked_info_flag = False
+
         try:
             feature_found = {each:feature_found[each] for each in feature_found if feature_found[each]}
             if any(map( lambda x:x in org_query, ['what', 'which'])) and any(map( lambda x:x in org_query, ['sell', 'sold', 'selling', 'purchase'])):
@@ -657,7 +718,8 @@ class FeatureExtractor(object):
         no_record_win_ratio = False
         m_dict = {}
         op_dict = { '$gte':[-1], '$gt':[-1, 0], '$lt':[0, 1], '$lte':[1],
-              '$eq': [-1, 1]}
+              '$eq': [-1, 1], '$ne':[0]}
+
         try:
             asked_attribute = parameters_pass["asked_attribute"]
             org_query = parameters_pass["org_query"]
@@ -687,7 +749,6 @@ class FeatureExtractor(object):
                 else:
                     m_dict["AccountId"] = {"$in":account_list}
                 del m_dict["Industry"]
-
             if "Win_Ratio" in feature_found["asked_info"]:
                 if 'Total_MRC__c' in self.projection:
                     del self.projection['Total_MRC__c']
@@ -703,9 +764,9 @@ class FeatureExtractor(object):
                     format_asked.append("count")
                 query_cond = []
                 if industry_flag:
-                    query_cond, operator, query_id, not_count_format = self.build_agg_query(m_dict, asked_attribute, sum_flag, org_query)
+                    query_cond, query_id, not_count_format = self.build_agg_query(m_dict, asked_attribute, sum_flag, org_query)
                 else:
-                    query_cond, operator, query_id, not_count_format = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
+                    query_cond, query_id, not_count_format = self.build_agg_query(match_dict, asked_attribute, sum_flag, org_query)
 
                 cursor = self.sfdc_database.Deals.aggregate(query_cond)
                 result = [document for document in cursor if document]
@@ -734,8 +795,6 @@ class FeatureExtractor(object):
                     for key in each:
                         if each[key] == None:
                             each[key] = 'None'
-                if operator and "Industry" not in self.projection:
-                    result = [doc for doc in result if 'comp' in doc and doc['comp'] not in op_dict[operator]]
 
             asked_data = deepcopy(self.projection)
             parameters_pass["result"] = result
@@ -760,10 +819,16 @@ class FeatureExtractor(object):
             user_id = parameters_pass["user_id"]
             query_id = parameters_pass["query_id"]
             description = parameters_pass["description"]
+            org_query = parameters_pass["org_query"]
+            description["User Query"] = org_query
 
+            timestamp = str(datetime.datetime.strftime(datetime.datetime.now(), '%d:%m:%Y::%H:%M:%S'))
+            final_text = {"": "Report generated by ASMI on "+timestamp}
             prefix = "https://" if self.config["production_server"] else "http://"
             df = pd.DataFrame.from_dict(result)
             df2 = pd.DataFrame.from_dict(description.items())
+            df1 = pd.DataFrame.from_dict(final_text.items())
+
             if column_name:
                 df = df.rename(columns=column_name)
 
@@ -773,12 +838,15 @@ class FeatureExtractor(object):
                 os.makedirs("./web/docs/sfdc")
                 os.makedirs("./web/docs/sfdc/proactive")
 
-            actual_path = "./web/docs/sfdc/proactive/sfdc_results_"+str(user_id)+"_"+str(query_id)+'.xlsx'
+            actual_path = "./web/docs/sfdc/proactive/ASMI_Report_@"+str("_".join(timestamp.split(":")))+str(user_id)+".xlsx"
             writer = pd.ExcelWriter(actual_path, engine='openpyxl')
-            df2.to_excel(writer, index=False)
-            df.to_excel(writer, startrow=len(df2)+3, index=False)
+            df1.to_excel(writer,  index=False, header=None)
+            df2.to_excel(writer,startrow=3, index=False, header=None)
+            df.to_excel(writer, startrow=len(df2)+6, index=False)
+
+            # writer.write(0,0, )
             writer.save()
-            excel_path = "docs/sfdc/proactive/sfdc_results_"+str(user_id)+"_"+str(query_id)+'.xlsx'
+            excel_path = "docs/sfdc/proactive/ASMI_Report_@"+str("_".join(timestamp.split(":")))+str(user_id)+".xlsx"
 
         except Exception:
             print traceback.format_exc(), "error in generateExcel"
@@ -790,7 +858,7 @@ class FeatureExtractor(object):
         data_to_excel = {}
         comparator_dict = {'$gte': 'greater than equal to',
         '$lte': 'less than equal to', '$eq': 'equal to', '$gt': 'greater than',
-        '$lt': 'less than'}
+        '$lt': 'less than', '$ne': 'not equal to'}
 
         map_dict = {'Total_MRC__c': 'MRC Value', 'Opportunity_Owner_Name__c':
         'Opportunity Owner', "Account_Owner__c":"Account Owner",
@@ -839,10 +907,13 @@ class FeatureExtractor(object):
                     data_to_excel["Duration"] = str(from_date)+" to "+str(to_date)
 
                 elif each == "Total_MRC__c":
-                    comparison_type = comparator_dict[match_dict[each][0]]
-                    val = match_dict[each][1]
-                    new_resp += "<b>MRC Value: </b> " + str(comparison_type) + " " + str(val) + "<br>"
-                    data_to_excel["Revenue"] = str(comparison_type) + " " + str(val)
+                    tmp = []
+                    for comp in match_dict[each]:
+                        comparison_type = comparator_dict[comp]
+                        val = match_dict[each][comp]
+                        tmp.append(str(comparison_type) + " " + str(val))
+                    new_resp += "<b>MRC Value: </b> " + " and ".join(tmp) + "<br>"
+                    data_to_excel["Revenue"] = " and ".join(tmp)
 
                 elif each == "AccountId":
                     if company_name:
@@ -884,8 +955,6 @@ class FeatureExtractor(object):
             industry_flag = parameters_pass["industry_flag"]
             if key in ["Industry"]:
                 if result and (asked_info.get('Total_MRC__c', "") or win_ratio_flag):
-                    if "comp" in result[0]:
-                        compare_flag = True
 
                     if not win_ratio_flag:
                         total_acv, total_mrc = 0, 0
@@ -907,16 +976,24 @@ class FeatureExtractor(object):
                                 elif each['userinfo'] and each['userinfo'][0][key]:
                                     ind_dict[str(each['userinfo'][0][key].encode('utf-8'))] = {"sum": each['SummedQuantity'], "acv": each['AccQuantity']}
 
-                        val_compare = match_dict.get("Total_MRC__c", ["", 0])[1]
-                        operator = match_dict.get("Total_MRC__c", ["", 0])[0]
+                        if len(match_dict.get("Total_MRC__c", {})) > 1:
+                            val1, val2 = match_dict.get("Total_MRC__c", {"":0}).values()
+                            op1, op2 = match_dict.get("Total_MRC__c", {"":0}).keys()
+                        elif len(match_dict.get("Total_MRC__c", {})) == 1:
+                            val1, val2 = match_dict.get("Total_MRC__c", {"":0}).values()[0], 0
+                            op1, op2 = match_dict.get("Total_MRC__c", {"":0}).keys()[0], ""
+
                         for each in ind_dict:
-                            if compare_flag and operator:
-                                if eval(str(ind_dict[each]['sum'])+op_dict[operator]+str(val_compare)):
+                            if op1 and op2:
+                                if eval(str(ind_dict[each]['sum'])+op_dict[op1]+str(val1)) and eval(str(ind_dict[each]['sum'])+op_dict[op2]+str(val2)):
+                                    result_cleaned.append({"Industry":each, "SummedQuantity":ind_dict[each]['sum'], "AccQuantity": ind_dict[each]['acv']})
+                            elif op1:
+                                if eval(str(ind_dict[each]['sum'])+op_dict[op1]+str(val1)):
                                     result_cleaned.append({"Industry":each, "SummedQuantity":ind_dict[each]['sum'], "AccQuantity": ind_dict[each]['acv']})
                             else:
                                 result_cleaned.append({"Industry":each, "SummedQuantity":ind_dict[each]['sum'], "AccQuantity": ind_dict[each]['acv']})
-
-                        result = result_cleaned
+                        result_cleaned = sorted(result_cleaned, key = lambda x:x["SummedQuantity"])
+                        result = deepcopy(result_cleaned)
                         if len(result) > 5:
                             result_cleaned = result_cleaned[:5]
                         name_list = "<br>".join([str(ind+1)+". "+ str(each["Industry"])+ " :<br> MRC : "
@@ -934,6 +1011,8 @@ class FeatureExtractor(object):
                     column_name['_id'] = key
                 if "AccountId" in result[0]:
                     column_name["AccountId"] = "Account Name"
+                if "AccQuantity" in result[0]:
+                    column_name["AccQuantity"] = "Actual Contract Value"
                 if 'SummedQuantity' in result[0]:
                     if not win_ratio_flag:
                         if set(['Total_MRC__c']) & set(asked_info):
@@ -1037,7 +1116,7 @@ class FeatureExtractor(object):
 
                     if len(resp_list) > 2:
                         column_name = {"SummedQuantity": "MRC Value",
-                        "AccQuantity": "ACV Value"}
+                        "AccQuantity": "Actual Contract Value"}
                         parameters_pass["result"] = resp_list
                         excel_path = self.generateExcel(parameters_pass, column_name)
                         resp_list = resp_list[:2]
@@ -1093,6 +1172,7 @@ class FeatureExtractor(object):
 
             else:
                 resp_text += "<br><b>MRC Value (USD K): </b>" +str(0)+" <br>"
+                resp_text += "<b>ACV Value (USD K): </b>" +str(0)+" <br>"
         return resp_text
 
     def frame_response(self, parameters_pass, match_dict, feature_found):
@@ -1156,6 +1236,8 @@ class FeatureExtractor(object):
 
                         if 'SummedQuantity' in result[0]:
                             column_name['SummedQuantity'] = 'Total_MRC__c'
+                        if 'AccQuantity' in result[0]:
+                            column_name["AccQuantity"] = "Actual Contract Value"
                         excel_path = self.generateExcel(parameters_pass, column_name)
                         result = result[:5]
                     if result and asked_info.get("Total_MRC__c", 0):
@@ -1254,7 +1336,7 @@ class FeatureExtractor(object):
         comparison_flag = False
         aggregation_words = ["min", "max", "most", "much", "largest", "maximum",
         "minimum", "many", "number of", "count", "biggest", 'best', 'list',
-        'total', 'highest', 'top']
+        'total', 'highest', 'top', "lowest", "worst"]
 
         try:
             query = query.lower()
@@ -1265,10 +1347,11 @@ class FeatureExtractor(object):
 
             if company_name:
                 feature_found["AccountId"] = self.get_account_id(company_name)
-                for each in company_name.split():
-                    query = query.lower().replace(each.lower(), "")
+                if feature_found["AccountId"]:
+                    for each in company_name.split():
+                        query = query.lower().replace(each.lower(), "")
                 #match company name in sfdc db. if no match found, empty company name to avaoid filter in response
-                if not feature_found["AccountId"]:
+                else:
                     company_name = ""
             asked_attribute = list(set(aggregation_words) & set(query.split()))
 
@@ -1276,8 +1359,8 @@ class FeatureExtractor(object):
             query = " ".join([each for each in query.lower().split() if each not in self.remove_words])
 
             class_methods = [self.extractRegion, self.extractOpportuntyStage,
-            self.extractProduct, self.extractLoB, self.extract_revenue, self.extractDate,
-            self.extractIndustry, self.extractOpportuntyType,
+            self.extractProduct, self.extractLoB, self.extract_revenue,
+            self.extractDate, self.extractIndustry, self.extractOpportuntyType,
             self.extractRTM, self.extractAccountInfo]
 
             for each_method in class_methods:
@@ -1298,6 +1381,7 @@ class FeatureExtractor(object):
             "query_id": query_id,
             "company_name": company_name
             }
+            feature_found = {k:v for k,v in feature_found.items() if v}
             resp_text, feature_found = self.build_mongo_query(feature_found, parameters_pass)
 
         except Exception as error:

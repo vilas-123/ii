@@ -57,15 +57,17 @@ def get_flag(query):
             r"(account|opportunit(?:y|ies))\s?owners?",
             r"opportunit(y|ies).+?(won|lost|duplicates?|dropped|drop|identif\w+|created?|pipeline(\w+)?|name)",
             r"(accounts?).+?(of|by)",
+            r"(accounts?|regions?|products?|(account|opportunity)\s?owners?|revenue|sales?|mrc).+?(of|by|in)?.+?\b("+r'|'.join(map(lambda x:re.escape(x),industry))+r")\b",
             r"(operates?|function(\w+)?|handl(\w+)?).+?("+r'|'.join(map(lambda x:re.escape(x),industry))+r")\b",
-            r"(accounts?|compan(\w+)?).+?(in)\s?("+r'|'.join(map(lambda x:re.escape(x),region))+r")\b",
+            r"(accounts?|compan(\w+)?|opportunit(\w+)?).+?(in|of|for)\s?("+r'|'.join(map(lambda x:re.escape(x),region))+r")\b",
+            r"(products?|compan(\w+)?|opportunit(\w+)?).+?(sold|sales?|profit)\s?(in|for|of)\s?("+r'|'.join(map(lambda x:re.escape(x),region))+r")\b",
             r"opportunit(y|ies).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
             r"(products?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(by|for|of)\s?\w*?\s?("+r'|'.join(map(lambda x:re.escape(x),account_owners))+r")\b",
             r"\b(products?|company|companies)\b\s?.*(sold|sell|purchased?)|\b((mrc\s?\w*?\s?generated?)|(generated?\s?\w*?\s?mrc))\b|(handles?|operates?d?|manages?d?|generates?d?)\s(\w+)?\s?(accounts?|industry|industries)"
             r"\b(mrc|usd|\$|dollars?|millions?|opportunit(y|ies)|accounts?|accounts? managers?|sold|(mrc|revenue)\s?\w*?\s?(won|generated)).+?(in|for)\s?\w*?\s?("+r"|".join(map(lambda x:re.escape(x),region + ["all","any","region"]))+r")\b",
             r"(won|open|lost|most|identified)\s?opportunit(y|ies)\b",
             r"\b(accounts?\s?(owners?|managers?)?|products?)\b\s?.*\s?\b("+r'|'.join(map(lambda x:re.escape(x),industry))+r")\b|("+r'|'.join(map(lambda x:re.escape(x),products))+r")\b",
-            r"\b(mrc|revenue|sell|sold|opportunit(y|ies))\b\s(in|for|of|by)?\s?\w*?\s?\b("+r"|".join(map(lambda x:re.escape(x),products))+r")\b",
+            r"\b(mrc|sales?|revenue|sell|sold|opportunit(y|ies))\b\s(in|for|of|by)?\s?\w*?\s?\b("+r"|".join(map(lambda x:re.escape(x),products))+r")\b",
             r"\b("+'|'.join(asked_data)+r")\b\s?(handles?|operates?d?|manages?d?|generates?d?|sell(\w+)?|sold)?\s?(\w+)?(of|for|by|belong(\w+)?|to|hav(\w+)|by)\s?\b("+'|'.join(all_keywords)+r")\b",
             r"\b(mrc|rtm|(account|opportunity)\s?owners?|line\s?of\s?business|lob|win(\w+)\s?(rate|ratio))\b"
 

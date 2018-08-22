@@ -161,26 +161,25 @@ class Sfdc_Processor(object):
             # else:
                 # redis_json = {}
                 # resp_text, feature_found = self.get_features.feature_executor(user_query, person_name, redis_json.get("available_features", {}))
-            resp_text, feature_found = self.get_features.feature_executor(user_query, person_name,company_name, user_id, query_id)
 
                 # redis_json["available_features"] = feature_found
             # self.redis_ref.saveStatus(data_dict["sessionId"], redis_json)
-
-            if resp_text:
-                access_flag = checkAccess(user_id)
-                # access_flag = True
-                if access_flag:
-                    resp_text = resp_text.split()[0].title()+" " +" ".join(resp_text.split()[1:])
-                    # pro_resp_text = self.proactive_obj.interface(data_dict, redis_json, proactive_json)
-                    # data_dict["response_text"] = resp_text + str('<br>'+pro_resp_text).encode('utf-8', 'ignore')
-                else:
-                    resp_text = "Sorry. You do not have access to SFDC data."
-                data_dict["response_text"] = resp_text
-
-                # self.gm_client.submit_job("tatabot_response_decider", json.dumps(data_dict), background = True)
+            access_flag = checkAccess(user_id)
+            # access_flag = True
+            if access_flag:
+                resp_text, feature_found = self.get_features.feature_executor(user_query, person_name,company_name, user_id, query_id)
+                resp_text = resp_text.split()[0].title()+" " +" ".join(resp_text.split()[1:])
+                # pro_resp_text = self.proactive_obj.interface(data_dict, redis_json, proactive_json)
+                # data_dict["response_text"] = resp_text + str('<br>'+pro_resp_text).encode('utf-8', 'ignore')
             else:
+                resp_text = "Sorry. You do not have access to SFDC data."
+            data_dict["response_text"] = resp_text
+
+            if not resp_text:
                 data_dict["response_text"] = resp_text
                 data_dict = self.responseFunction(data_dict)
+
+                # self.gm_client.submit_job("tatabot_response_decider", json.dumps(data_dict), background = True)
 
         except Exception as e:
             print "Error in feature_exctraction:\n", traceback.format_exc(), e

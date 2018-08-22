@@ -635,7 +635,7 @@ def fiscalYearExtractor(query):
                 replace_words.extend(fiscal_words)
                 start_date,end_date,start_date_end,replace_words = DateOfFinancialYear(query,fiscal_words,prev,present,words_start,words_end,replace_words)
 
-        if quarter_words:
+        if quarter_words: 
             replace_words.extend(quarter_words)
             if start_date and end_date and not(start_date_end):
                 start_date,end_date,replace_words = getQuarterDetails(quarter_words,query,prev,prev_2,present,present_2,quarter_mapping,from_words,upto_words,start_date,end_date,replace_words)
@@ -680,13 +680,13 @@ def fiscalYearExtractor(query):
 
         if not start_date and not end_date:
                 #match_date = re.search(r'(?<!than) \d{4} ?(?!USD|INR|dollar\w?\.[0-9])',query,flags=re.I)
-                match_date = re.search(r'\b(?!(max[\w+]?|min[\w+]?|than)\b)\s?\d{4}?(?!USD|INR|dollar|m|million[\w+]?|billion[\w+]?|b\w?\.[0-9])',query,flags=re.I)
+                match_date = re.search(r'(?!.*(max[\w+]?|min[\w+]?|than|atleast).*)\s?\d{4}?(?!.*(USD|INR|dollars?|m|millions?|billions?|b).*)',query,flags=re.I)
                 year_from_re = ""
                 if match_date:
                     year_from_re = match_date.group().strip()
                 if not year_from_re:
                     #match_date = re.search(r'(?<!than) \d{2} ?(?!USD|INR|dollar|million|millions|billion|billions|m|b\w?\.[0-9])',query,flags=re.I)
-                    match_date = re.search(r'\b(?!(max[\w+]?|min[\w+]?|than)\b)\s?\d{2}?(?!USD|INR|dollar|m|million[\w+]?|billion[\w+]?|b\w?\.[0-9])',query,flags=re.I)
+                    match_date = re.search(r'(?!.*(max[\w+]?|min[\w+]?|than|atleast).*)\s?\d{4}?(?!.*(USD|INR|dollars?|m|millions?|billions?|b).*)',query,flags=re.I)
                     if match_date:
                         year_from_re = match_date.group().strip()
                         year_from_re = "20"+year_from_re

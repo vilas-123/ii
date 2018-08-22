@@ -349,7 +349,8 @@ class FeatureExtractor(object):
         }
 
         try:
-            num_rx = regex.compile(r"(mrc|revenue)\s?(is|of)?\s?(\d+)|(\d+)\s?(millions?|mill?|billion|bil?|thousands?|dollars?|USD|\$|(m|k|b)\b)|us(d|\$)?\s?\d+\s?(millions?|mill?|billion|thousands?|bil?|(m|k|b)\b)")
+            bil_mil = ""
+            num_rx = regex.compile(r"((mrc|revenue)\s?(is|of))?\s?(\d+)\s?(millions?|mill?|billion|bil?|thousands?|dollars?|USD|\$|(m|k|b)\b)?|us(d|\$)?\s?(\d+)\s?(millions?|mill?|billion|thousands?|bil?|(m|k|b)\b)")
             op_rx = regex.compile(r'\b(\L<ops>)\b', ops=self.op_word_mapping.keys())
             while True:
                 tmp_list = []
@@ -358,8 +359,13 @@ class FeatureExtractor(object):
 
                 if _op and _num:
                     replace_words.extend(list(filter(None, _num.groups())))
-                    num = int(_num.groups()[3])
-                    bil_mil = str(_num.groups()[4])
+                    if _num.groups()[3]:
+                        num = int(_num.groups()[3])
+                        bil_mil = str(_num.groups()[4])
+                    elif _num.groups()[7]:
+                        num = int(_num.groups()[7])
+                        bil_mil = str(_num.groups()[8])
+
                     if bil_mil in ['billion', 'bil', 'b']:
                         num *= 1000000000
                     if bil_mil in ['million', 'mil', 'm']:
@@ -1359,8 +1365,8 @@ class FeatureExtractor(object):
             query = " ".join([each for each in query.lower().split() if each not in self.remove_words])
 
             class_methods = [self.extractRegion, self.extractOpportuntyStage,
-            self.extractProduct, self.extractLoB, self.extract_revenue,
-            self.extractDate, self.extractIndustry, self.extractOpportuntyType,
+            self.extractProduct, self.extractLoB, self.extractDate,
+            self.extract_revenue, self.extractIndustry, self.extractOpportuntyType,
             self.extractRTM, self.extractAccountInfo]
 
             for each_method in class_methods:

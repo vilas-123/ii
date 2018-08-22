@@ -14,7 +14,7 @@ from pymongo import MongoClient
 from copy import deepcopy
 # from datetime import datetime
 from itertools import compress
-from date_extractor import DateExtractor
+# from date_extractor import DateExtractor
 from FY_date_extractor import *
 from helper.cleaner import Cleaner
 
@@ -23,7 +23,7 @@ class FeatureExtractor(object):
     def __init__(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        self.date_obj = DateExtractor()
+        # self.date_obj = DateExtractor()
         self.remove_words = set(stopwords.words('english'))
         self.remove_words = list(set(self.remove_words) - set(['before','won', "at",
         'more','after', 'than', 'who', 'what', 'this', 'above', 'since',
@@ -308,12 +308,12 @@ class FeatureExtractor(object):
             for each in replace_words:
                 if each in query:
                     query = query.replace(each, "")
-            if not any(map(lambda x:any(x), date)):
-                date, query = self.date_obj.extract_data(query)
-
-            if not any(map(lambda x:any(x), date)) and 'last year' in org_query:
-                query = org_query.replace("last year", "last 1 year")
-                date, query = self.date_obj.extract_data(query)
+            # if not any(map(lambda x:any(x), date)):
+            #     date, query = self.date_obj.extract_data(query)
+            #
+            # if not any(map(lambda x:any(x), date)) and 'last year' in org_query:
+            #     query = org_query.replace("last year", "last 1 year")
+            #     date, query = self.date_obj.extract_data(query)
 
             fin_date = [each_dic["fin date"].split('T')[0] for each_dic in date if each_dic["fin date"]]
             start_date = [ each_dic["start date"].split('T')[0] for each_dic in date if each_dic["start date"]]

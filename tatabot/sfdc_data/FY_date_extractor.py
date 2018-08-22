@@ -302,6 +302,7 @@ def getQuarterDetails(quarter_words,query,prev,prev_2,present,present_2,quarter_
                     quarter_running = pandas.Timestamp(today).quarter
                     if match:
                         number_of_quarters = match.group().split()[1]
+                        replace_words.append(number_of_quarters)
                         number_of_months = int(number_of_quarters)*3
                         if quarter_running == 1:
                             quarter_num = 4
@@ -347,7 +348,7 @@ def getQuarterDetails(quarter_words,query,prev,prev_2,present,present_2,quarter_
                         for k,v in quarter_mapping.iteritems():
                             if str(quarter_num_asking) in v:
                                     quarter = k
-                                    
+
                 if (any(x in present for x in indicative_words)):
                     today  = datetime.datetime.now().date()
                     quarter_running = pandas.Timestamp(today).quarter - 1
@@ -635,7 +636,7 @@ def fiscalYearExtractor(query):
                 replace_words.extend(fiscal_words)
                 start_date,end_date,start_date_end,replace_words = DateOfFinancialYear(query,fiscal_words,prev,present,words_start,words_end,replace_words)
 
-        if quarter_words: 
+        if quarter_words:
             replace_words.extend(quarter_words)
             if start_date and end_date and not(start_date_end):
                 start_date,end_date,replace_words = getQuarterDetails(quarter_words,query,prev,prev_2,present,present_2,quarter_mapping,from_words,upto_words,start_date,end_date,replace_words)

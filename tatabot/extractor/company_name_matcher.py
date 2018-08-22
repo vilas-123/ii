@@ -84,11 +84,15 @@ class CompanyNameFinder(object):
             query_tokens = word_tokenize(query)
             blacklist_found_flag = False
 
-            for index, token in enumerate(query_tokens):
-                if self.lemmatization(token) in self.blacklist:
-                    blacklist_found_flag = True
-                    mod_query = " ".join(query_tokens[:index])
-                    break
+            if query in self.blacklist:
+                blacklist_found_flag = True
+                mod_query = ""
+            else:
+                for index, token in enumerate(query_tokens):
+                    if self.lemmatization(token) in self.blacklist:
+                        blacklist_found_flag = True
+                        mod_query = " ".join(query_tokens[:index])
+                        break
 
             if not blacklist_found_flag or (not mod_query and len(query_tokens) > 1):
                 mod_query = " ".join(query_tokens)
@@ -130,7 +134,7 @@ class CompanyNameFinder(object):
                 if self.modified_company_db.find_one({"company_name":abbr_query}):
                     company_name_list.append(abbr_query)
                     matched_abbr_flag = True
-        
+
         if not company_name_list or matched_abbr_flag:
             # query = self.lemmatization(query)
             query = self.modifyQuery(query) if not matched_abbr_flag else query

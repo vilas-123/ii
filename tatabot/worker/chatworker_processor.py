@@ -281,9 +281,7 @@ class TataChatProcessor(object):
             redis_data["classifier_user_query"] = self.replaceCompanyName(redis_data, json_data, user_query, resolved_comp_dict)
             tmp_query_list = redis_data["classifier_user_query"].split()
             if not response["response_text"] and redis_data["company_dict"] and list(set(tmp_query_list)) == ["company"] and not sharepoint_query and not product_query and not called_alice_flag:
-                response["response_text"] = random.choice(["Please specify, what do you want to know about this company?","What would you like to know about " + company_name + "?", "What information regarding " + company_name + " are you looking for?"])
-                redis_data = self.proactive_obj.proactiveFeatures("overview", redis_data["company_dict"][0]["id"], redis_data["company_dict"], [], session_id, redis_data,addition_needs)
-                redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
+                response["response_text"], redis_data = self.create_feature_buttons(company_name, session_id, redis_data, addition_needs)
 
             if not response["response_text"] and not redis_data['company_dict'] and self.feature_exists(user_query, redis_data) and not sharepoint_query and not product_query and not sfdc_query:
                 redis_data["asked_company"] = True
@@ -1015,6 +1013,22 @@ class TataChatProcessor(object):
         if not matched_features and query == redis_data['person_name']:
             matched_features.append("person")
         return matched_features
+
+    def create_feature_buttons(self, company_name, session_id, redis_data, addition_needs):
+        try:
+            response_text = random.choice(["Please specify, what do you want to know about this company?","What would you like to know about " + company_name + "?", "What information regarding " + company_name + " are you looking for?"])
+            redis_data = self.proactive_obj.proactiveFeatures("overview", redis_data["company_dict"][0]["id"], redis_data["company_dict"], [], session_id, redis_data,addition_needs)
+            redis_data["query_details"]["proactive_questions"] = redis_data["proactive_questions"]
+            # if not redis_data["proactive_questions"]:
+            #     queries = ["Overview","Financial Insights","SWOT Information","ICT details","Recent News","Strategy","Heatmap","Key People","Geographical Presence","Subsidiaries"]
+            #     queries = ["Financial Insights","SWOT Information","Geographical Presence"]
+            #     buttons = ""
+            #     for btn_id, btn_name in enumerate(random.sample(queries,3)):
+            #         buttons += '''<input class= 'company_list'  id= ' ''' +str(btn_id)+ ''' ' comp-data= ' '''+str(btn_name)+ ''' ' selection-type= 'classifier'  comp-name= ' ''' +str(btn_name) + ''' ' type="button" value = ' ''' +btn_name+ ''' ' /> '''
+            #     response_text = response_text + "<br>" + buttons
+        except Exception as e:
+            print "Error in create_feature_buttons:\n", traceback.format_exc(), e
+        return response_text, redis_data
 
     # def sortCompanyOptions(self, comp_options, resolved_comp_name):
     #     all_options_names = []

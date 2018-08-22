@@ -129,7 +129,7 @@ def getQueryDate(month="",year_from_re="",year_end=False,prev=False):
         print traceback.format_exc()
     return start_date,end_date
 
-def CheckifMon(query1,from_upto_words=False):
+def CheckifMon(query1, replace_words, from_upto_words=False):
     month = ""
     day = ""
     mon_number = ""
@@ -147,6 +147,7 @@ def CheckifMon(query1,from_upto_words=False):
                 month = re.sub(r'[\d\s]','',month)
 
         if month:
+            replace_words.append(month)
             if len(month)>3:
                 mon_number = full_month_dict[month.title()]
             else:
@@ -161,10 +162,10 @@ def CheckifMon(query1,from_upto_words=False):
     except Exception as e:
         print traceback.format_exc()
 
-def getOnlyStartDate(from_words,query_from):
+def getOnlyStartDate(from_words,query_from, replace_words):
         month,year,day = "","",""
         try:
-            day,month,m_name = CheckifMon(query_from,True)
+            day,month,m_name = CheckifMon(query_from, replace_words,True)
 
             if m_name:
                 re_pattern = m_name+'?(19|20|20k|20k)?\s?(\d+)'
@@ -173,6 +174,7 @@ def getOnlyStartDate(from_words,query_from):
 
             year = re.search(re_pattern,query_from).group().strip()
             year_from_re = re.search(r'(\d+)',year).group()
+            replace_words.append(year_from_re)
             if len(year_from_re)==2:
                 year_from_re="20"+str(year_from_re)
 
@@ -188,6 +190,7 @@ def getOnlyStartDate(from_words,query_from):
             elif year_from_re:
                 start_date,end_date = getDateFromWords(from_words,"",year_from_re,"",False)
             start_date_from = start_date
+            if day.isdigit(): replace_words.append(day)
 
         except Exception as e:
             print traceback.format_exc()
@@ -214,10 +217,10 @@ def CheckDayEndDate(day,month):
         print traceback.format_exc()
     return day,month
 
-def getOnlyEndDate(upto_words,query_upto):
+def getOnlyEndDate(upto_words,query_upto, replace_words):
         month,year,day = "","",""
         try:
-            day,month,m_name = CheckifMon(query_upto,True)
+            day,month,m_name = CheckifMon(query_upto, replace_words,True)
             if m_name:
                 re_pattern = m_name+'?(19|20|20k|20k)?\s?(\d+)'
             else:
@@ -225,6 +228,7 @@ def getOnlyEndDate(upto_words,query_upto):
 
             year = re.search(re_pattern,query_upto).group().strip()
             year_from_re = re.search(r'(\d+)',year).group()
+            replace_words.append(year_from_re)
             if len(year_from_re)==2:
                 year_from_re="20"+str(year_from_re)
 
@@ -240,12 +244,13 @@ def getOnlyEndDate(upto_words,query_upto):
                 start_date,end_date = getDateUptowords(upto_words,"",year_from_re,True,True)
 
             end_date_upto = end_date
+            if day.isdigit(): replace_words.append(day)
 
         except Exception as e:
             print traceback.format_exc()
         return end_date_upto
 
-def extract_multiple_dates(upto_words=[],from_words=[],query=""):
+def extract_multiple_dates(replace_words,upto_words=[],from_words=[],query=""):
     start_date,end_date="",""
     empty_upto = False
     empty_from = False
@@ -267,8 +272,8 @@ def extract_multiple_dates(upto_words=[],from_words=[],query=""):
                 empty_upto = True
 
         if match_from and match_upto:
-            start_date = getOnlyStartDate(from_words,query_from)
-            end_date = getOnlyEndDate(upto_words,query_upto)
+            start_date = getOnlyStartDate(from_words,query_from, replace_words)
+            end_date = getOnlyEndDate(upto_words,query_upto, replace_words)
 
     except Exception as e:
         print traceback.format_exc()
@@ -622,11 +627,11 @@ def fiscalYearExtractor(query):
                     query = query.replace(each,str(index))
 
         if from_words and upto_words:
-            start_date,end_date,empty_from,empty_upto = extract_multiple_dates(upto_words,from_words,query)
+            start_date,end_date,empty_from,empty_upto = extract_multiple_dates(replace_words, upto_words,from_words,query)
         elif from_words:
-            start_date,end_date,empty_from,empty_upto = extract_multiple_dates(upto_words,from_words,query)
+            start_date,end_date,empty_from,empty_upto = extract_multiple_dates(replace_words, upto_words,from_words,query)
         elif upto_words:
-            start_date,end_date,empty_from,empty_upto = extract_multiple_dates(upto_words,from_words,query)
+            start_date,end_date,empty_from,empty_upto = extract_multiple_dates(replace_words, upto_words,from_words,query)
 
         if empty_from:from_words=[]
         if empty_upto:upto_words=[]
@@ -645,7 +650,7 @@ def fiscalYearExtractor(query):
 
 
         if not start_date and not end_date:
-            day, month, m_name = CheckifMon(query)
+            day, month, m_name = CheckifMon(query, replace_words)
             no_fin_year_prev = [x for x in prev if x in query]
             if len(no_fin_year_prev)>=1 and month:
                 if upto_words:
@@ -716,7 +721,7 @@ def fiscalYearExtractor(query):
                         start_date = d2.strftime("%Y-%m-%d")
 
                     if not start_date and not end_date:
-                        day,month,m_n = CheckifMon(query,True)
+                        day,month,m_n = CheckifMon(query, replace_words,True)
                         if month:
                             if day:
                                 day = daylimitCheck(day,month)
@@ -737,7 +742,7 @@ def fiscalYearExtractor(query):
                             start_date,end_date = yearCheck(year_from_re)
 
                 else:
-                    day,month,m_n = CheckifMon(query,True)
+                    day,month,m_n = CheckifMon(query,replace_words, True)
                     if month:
                         if day:
                             day = daylimitCheck(day,month)

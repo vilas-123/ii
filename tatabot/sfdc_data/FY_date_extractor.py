@@ -498,12 +498,17 @@ def DateOfFinancialYear(query,fiscal_words,prev,present,words_start,words_end,re
                 if len(after_word_year)==2:
                     year = "20"+str(after_word_year)
                 replace_words.append(after_word_year)
-        if year_digit != 0:
+        if year and year_digit != 0:
             start_date =str(int(year) - int(year_digit))+"-04-01"
             end_date = str(year)+"-03-31"
-        else:
+        elif year:
             start_date =str(int(year)-1)+"-04-01"
             end_date = str(year)+"-03-31"
+        else:
+            year = datetime.datetime.today().year
+            start_date =str(year)+"-04-01"
+            end_date = str(int(year) +1)+"-03-31"
+
         start_date_last = False
         query_mod = re.sub(r'\d+[nd]+',"second",query)
         query_mod = re.sub(r'\d+[st]+',"first",query)

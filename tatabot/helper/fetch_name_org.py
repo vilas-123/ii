@@ -4,6 +4,8 @@ from tatabot.extract_person_name.person_name_classifier_query import ClassifierQ
 import itertools
 from nltk import pos_tag, word_tokenize
 from copy import deepcopy
+import traceback
+import re
 #testing
 from tatabot.extractor.company_identifier import CompanyIdentifier
 # sentence = "Exl Pvt Ltd this Year Analysis"
@@ -95,6 +97,10 @@ class Organisation(object):
             company_name = filter(lambda x: x not in comp_remove_list, company_mapped)
             # if company_name:
             #     company_name = [org_mapping[company_name[0]]]
+
+        if company_name and name_found:
+            company_name, name_found = self.check_name_conflicts(query, company_name, name_found)
+
         if not company_name: company_name = []
         if not name_found: name_list = []
         removed_comp_names = list(set(initial_company_names) - set(company_name))
@@ -103,6 +109,28 @@ class Organisation(object):
             if common_comp:
                 del org_mapping[focus_word]
         return name_list, org_mapping
+
+    def check_name_conflicts(self, query, company_name_list, name_found):
+        try:
+            name_found = name_found.strip().lower()
+            for index, company in enumerate(company_name_list):
+                company = company.strip().lower()
+                c_indexes = self.substring_index_range(query,company)
+                n_indexes = self.substring_index_range(query,name_found)
+                if set(name_found.split()).intersection(company.split()) and company != name_found:
+                    if len(name_found) > len(company) and re.search(r'\b' + company + r'\b',name_found,flags=re.I) and set(c_indexes) < set(n_indexes):
+                        company_name_list.pop(index)
+                    if len(name_found) < len(company) and re.search(r'\b' + name_found + r'\b',company,flags=re.I) and set(n_indexes) < set(c_indexes):
+                        name_found = ""
+        except Exception as e:
+            print "Error in check_name_conflicts:\n", traceback.format_exc(), e
+        return company_name_list, name_found
+
+    def substring_index_range(self,string, substring):
+        indexes = []
+        for i in re.finditer(re.escape(substring), string, flags=re.I):
+            indexes.extend(range(i.start(), i.end()))
+        return indexes
 
     def getCompNameToRemove(self, query, name_found, company_name):
         query = query.strip().lower()

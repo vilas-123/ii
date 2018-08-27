@@ -23,6 +23,15 @@ class BloombergCrawl(object):
             self.config = json.load(filename)
 
         self.telegram_alarm = TelegramAlarm()
+        self.headers = {
+            "Accept" :	"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Encoding" : "gzip, deflate, br",
+            "Accept-Language" : "en-GB,en;q=0.5",
+            "Connection" : "keep-alive",
+            "Host" : "www.bloomberg.com",
+            "Upgrade-Insecure-Requests" : "1",
+            "User-Agent" : "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:61.0) Gecko/20100101 Firefox/61.0"
+        }
 
     def telegramAlert(self,error):
         error_dict = {"worker_name" : "bloombergCompanyInfo.py", "error_desc" : str(error)}
@@ -32,8 +41,8 @@ class BloombergCrawl(object):
         print "in company overview"
         company_overview = {}
         rsp_json = {}
-        link = "https://www.bloomberg.com/markets/api/profile/" + ticker.strip() + "%3A" + country_code + "?locale=en"
-        response = requests.get(link, proxies=self.proxy_dict)
+        link = "https://www.bloomberg.com/markets/api/profile/" + ticker + "%3A" + country_code + "?locale=en"
+        response = requests.get(link, proxies = self.proxy_dict,headers = self.headers)
         # import pdb; pdb.set_trace()
 
         try:
@@ -57,7 +66,7 @@ class BloombergCrawl(object):
         collection_info_person = obj["tata_company_data"]["bloomberg_person_data"]
         key_people_executives = []
         link = "https://www.bloomberg.com/markets/api/management/executives/" + ticker + "%3A" + country_code + "?locale=en"
-        response = requests.get(link, proxies = self.proxy_dict)
+        response = requests.get(link, proxies = self.proxy_dict,headers = self.headers)
         # import pdb; pdb.set_trace()
         try:
             rsp_json = response.json()
@@ -101,7 +110,7 @@ class BloombergCrawl(object):
         key_people_board = []
         rsp_json = {}
         link = "https://www.bloomberg.com/markets/api/management/board/" + ticker + "%3A" + country_code + "?locale=en"
-        response = requests.get(link, proxies = self.proxy_dict)
+        response = requests.get(link, proxies = self.proxy_dict,headers = self.headers)
         # import pdb; pdb.set_trace()
         try:
             rsp_json = response.json()
@@ -128,14 +137,12 @@ class BloombergCrawl(object):
         company_news = []
         company_news_final = []
         link = "https://www.bloomberg.com/markets/api/news/company-news/" + ticker + "%3A" + country_code + "?locale=en"
-        response = requests.get(link, proxies = self.proxy_dict)
-        # import pdb; pdb.set_trace()
+        response = requests.get(link, proxies = self.proxy_dict,headers = self.headers)
         try:
             if response.status_code == 200:
                 rsp_json = response.json()
         except Exception as e:
             print "Exception in companyNews: \n", traceback.format_exc()
-            self.telegramAlert(e)
         if rsp_json and 'news' in rsp_json and rsp_json['news']:
             news = rsp_json['news']
             for value in news:
@@ -167,7 +174,7 @@ class BloombergCrawl(object):
         press_releases = []
         press_releases_final = []
         link = "https://www.bloomberg.com/markets/api/news/press-releases/" + ticker + "%3A" + country_code + "?locale=en"
-        response = requests.get(link, proxies = self.proxy_dict)
+        response = requests.get(link, proxies = self.proxy_dict,headers = self.headers)
         # import pdb; pdb.set_trace()
         try:
             rsp_json = response.json()
@@ -200,7 +207,7 @@ class BloombergCrawl(object):
         security_detailed_overview = {}
         rsp_json = {}
         link = "https://www.bloomberg.com/markets/api/security/detailed/" + ticker + "%3A" + country_code + "?locale=en"
-        response = requests.get(link, proxies = self.proxy_dict)
+        response = requests.get(link, proxies = self.proxy_dict,headers = self.headers)
         # import pdb; pdb.set_trace()
         try:
             rsp_json = response.json()
@@ -237,7 +244,7 @@ class BloombergCrawl(object):
     }
     '''
 
-    def run(self, company_name, ticker='G',country_code='US', type = "company_news"):
+    def run(self, company_name, ticker='',country_code='US', type = "company_news"):
 
         ctype = type
         print "call for : ", ctype
@@ -249,17 +256,17 @@ class BloombergCrawl(object):
         start_time = time.time()
         print "ticker : ",ticker
         print "attempting to get from bloomberg"
-
+        company_info = {}
         try:
             ticker = ticker.upper()
             country_code = country_code.upper()
-            if self.config["mongo_security_flag"]:
-                obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            else:
-                obj = MongoClient()
+            # if self.config["mongo_security_flag"]:
+            #     obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            # else:
+            #     obj = MongoClient()
             # obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-            collection_info = obj["tata_company_data"]["bloomberg_company_data"]
-            company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
+            # collection_info = obj["tata_company_data"]["bloomberg_company_data"]
+            # company_info = collection_info.find_one(dict(ticker = ticker, country_code = country_code))
             blmbrg_link = ""
 
             if not company_info:
@@ -284,12 +291,12 @@ class BloombergCrawl(object):
                     temp_company_info["ticker"] = ticker
                     temp_company_info["country_code"] = country_code
                     company_info = temp_company_info
-                    collection_info.insert_one(company_info)
+                    # collection_info.insert_one(company_info)
                 else:
                     company_info.update(temp_company_info)
-                    collection_info.update({"ticker": ticker, "country_code": country_code}, company_info)
+                    # collection_info.update({"ticker": ticker, "country_code": country_code}, company_info)
 
-            obj.close()
+            # obj.close()
 
 
 

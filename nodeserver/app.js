@@ -1831,7 +1831,9 @@ socket.on("connected", function(data) {
                 var job_first_msg = gearman_client.submitJob(initial_msg_worker, user_data);
                 job_first_msg.on("data", function(data){
                     var jsonContent = JSON.parse(data);
-                    io.to(socket.id).emit('initial_msg', jsonContent);
+                    if (!common.isEmpty(jsonContent)){
+                        io.to(socket.id).emit('initial_msg', jsonContent);
+                    }
                 });
                 job_first_msg.on("end", function(){
                     console.log("Job intial msg completed!");

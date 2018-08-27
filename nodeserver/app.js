@@ -264,6 +264,10 @@ app.use('/js',express.static('../web/js'));
 
 
 function ensureAuthenticated(req, res, next) {
+    if (req.path == '/bot' || req.path == '/platform'){
+        req.session.prev_path = req.originalUrl
+        console.log("Originated from:", req.originalUrl);
+    }
   if (req.query.companyId && req.query.tabName) {
       req.session.companyId = req.query.companyId;
       req.session.tabName = req.query.tabName;
@@ -478,13 +482,12 @@ function checkUserValidation(oid){
 //
 //
 app.get('/', function(req, res){
-
    if (config.production_server){                       //explicity for server
      req.session.did = req.params.id;
      passport.authenticate('azure_ad_oauth2',{
      })(req,res);
    }else {
-    res.redirect("/bot");
+    res.redirect("/platform");
    }
 });
 
@@ -637,16 +640,26 @@ app.post('/auth/openid/return',
 
 
                         // getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-
                         if (req.session.type && req.session.type == "normal") {
                             if(req.session.deviceType && req.session.deviceType == "mobile"){
                                 res.redirect(tata_bot_url + "/mobile"+ urlParms);
                             } else {
-                                res.redirect(tata_bot_url + "/bot" + urlParms);
+                                if (req.session.prev_path){
+                                    res.redirect(tata_bot_url + req.session.prev_path + urlParms);
+                                }
+                                else {
+                                    // res.redirect(tata_bot_url + "/bot" + urlParms);
+                                    res.redirect(tata_bot_url + "/platform" + urlParms);
+                                }
                             }
 
                         } else if (req.session.type && req.session.type == "analyst") {
-                            res.redirect(tata_bot_url + "/platform");
+                            if (req.session.prev_path){
+                                res.redirect(tata_bot_url + req.session.prev_path + urlParms);
+                            }
+                            else {
+                                res.redirect(tata_bot_url + "/platform");
+                            }
                         }
                     }
 
@@ -661,11 +674,21 @@ app.post('/auth/openid/return',
                         //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text" ,"redirectUrl": redirectUrl})}, 500);
                         res.redirect(tata_bot_url + "/mobile" + urlParms);
                     } else {
-                        res.redirect(tata_bot_url + "/bot" + urlParms);
+                        if (req.session.prev_path){
+                            res.redirect(tata_bot_url + req.session.prev_path + urlParms);
+                        }
+                        else {
+                            res.redirect(tata_bot_url + "/bot" + urlParms);
+                        }
                     }
 
                 } else if (req.session.type && req.session.type == "analyst") {
-                    res.redirect(tata_bot_url + "/platform");
+                    if (req.session.prev_path){
+                        res.redirect(tata_bot_url + req.session.prev_path + urlParms);
+                    }
+                    else {
+                        res.redirect(tata_bot_url + "/platform");
+                    }
                 } else if(req.session.type && req.session.type == "normal" && (req.session.fcmId || data.mappingId)){
                     //setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
                     res.redirect(tata_bot_url + "/mobile" + urlParms);
@@ -682,7 +705,6 @@ app.post('/auth/openid/return',
 
         app.post('/userlogin',ensureAuthenticated, function(req, res) {
             // console.log("user",req.session.deviceType);
-
             if (req.session.passport && req.session.passport.user) {
               var oid = req.session.passport.user;
               if (oid) {
@@ -751,11 +773,22 @@ app.post('/auth/openid/return',
                                 // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
                                 res.redirect(tata_bot_url + "/mobile" + urlParms);
                             } else {
-                                res.redirect(tata_bot_url + "/bot" + urlParms);
+                                if (req.session.prev_path){
+                                    res.redirect(tata_bot_url + req.session.prev_path + urlParms);
+                                }
+                                else {
+                                    // res.redirect(tata_bot_url + "/bot" + urlParms);
+                                    res.redirect(tata_bot_url + "/platform" + urlParms);
+                                }
                             }
 
                         } else if (req.session.type && req.session.type == "analyst") {
-                            res.redirect(tata_bot_url + "/platform");
+                            if (req.session.prev_path){
+                                res.redirect(tata_bot_url + req.session.prev_path + urlParms);
+                            }
+                            else {
+                                res.redirect(tata_bot_url + "/platform");
+                            }
                         }
                     }
 
@@ -766,11 +799,21 @@ app.post('/auth/openid/return',
                         // setTimeout(function(){common.sendAndroidNotification(req.session.fcmId, {"heading":"test","notification": "sample text"})}, 500);
                         res.redirect(tata_bot_url + "/mobile" + urlParms);
                     } else {
-                        res.redirect(tata_bot_url + "/bot" + urlParms);
+                        if (req.session.prev_path){
+                            res.redirect(tata_bot_url + req.session.prev_path + urlParms);
+                        }
+                        else {
+                            res.redirect(tata_bot_url + "/bot" + urlParms);
+                        }
                     }
 
                 } else if (req.session.type && req.session.type == "analyst") {
-                    res.redirect(tata_bot_url + "/platform");
+                    if (req.session.prev_path){
+                        res.redirect(tata_bot_url + req.session.prev_path + urlParms);
+                    }
+                    else {
+                        res.redirect(tata_bot_url + "/platform");
+                    }
                 }
 
               }
@@ -812,6 +855,7 @@ app.get('/loadhtml',  function(req,res){
 app.get('/platform',ensureAuthenticated, function(req,res){
 
       // TODO: add auth code here
+      req.session.prev_path = ""
       if(!config.production_server) {
         req.session.username = 'demouser';
         req.session.type = "analyst"
@@ -835,7 +879,7 @@ app.get('/platform',ensureAuthenticated, function(req,res){
 */
 app.get('/bot', ensureAuthenticated, function(req,res){
       // TODO: add auth code here
-
+      req.session.prev_path = ""
       if(!config.production_server) {
 
         var min = Math.ceil(1);
@@ -1831,7 +1875,9 @@ socket.on("connected", function(data) {
                 var job_first_msg = gearman_client.submitJob(initial_msg_worker, user_data);
                 job_first_msg.on("data", function(data){
                     var jsonContent = JSON.parse(data);
-                    io.to(socket.id).emit('initial_msg', jsonContent);
+                    if (!common.isEmpty(jsonContent)){
+                        io.to(socket.id).emit('initial_msg', jsonContent);
+                    }
                 });
                 job_first_msg.on("end", function(){
                     console.log("Job intial msg completed!");
@@ -1874,7 +1920,7 @@ data: {"redirectionUrl":"https://asmiuat.com/device?iosfcmId=cojf2h0L3hs:APA91bF
         //   }
 
           if (data.radio_options) {
-            //   is_query = false;   // made changes to log every query in mysql db 
+            //   is_query = false;   // made changes to log every query in mysql db
               data['query'] = JSON.stringify(data.radio_options);
               data['flag'] = 'radio';
           }

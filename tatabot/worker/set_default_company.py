@@ -109,12 +109,15 @@ class SetDefaultCompany(object):
 
     def saveCompanySuggestions(self, company_names, comp_suggestion_dict, user_id=0):
         try:
-            resolved_company_name = ""
-            if comp_suggestion_dict["search_term"] in company_names:
-                resolved_company_name = comp_suggestion_dict["search_term"]
-                abbr_found = filter(lambda x: set(x).intersection(company_names),self.company_abbreviations.items())
-                if abbr_found:
-                    resolved_company_name = "".join(set(company_names).intersection(self.company_abbreviations.keys()))
+            ### this section commented on 24 August 2018
+            # resolved_company_name = ""
+            # if comp_suggestion_dict["search_term"] in company_names:
+            #     resolved_company_name = comp_suggestion_dict["search_term"]
+            #     abbr_found = filter(lambda x: set(x).intersection(company_names),self.company_abbreviations.items())
+            #     if abbr_found:
+            #         resolved_company_name = "".join(set(company_names).intersection(self.company_abbreviations.keys()))
+
+            resolved_company_name = comp_suggestion_dict["search_term"]
 
             # if len(company_names)>1:
             #     company_names = [{"company_name": each} for each in company_names]
@@ -124,6 +127,7 @@ class SetDefaultCompany(object):
             #         resolved_company_name = resolved_company_info[0].get("company_name","")
             # else:
             #     resolved_company_name = company_names[0]
+
             if resolved_company_name:
                 company_suggestion_name = ", ".join(filter(None,[comp_suggestion_dict["company_name"],comp_suggestion_dict["city"],comp_suggestion_dict["country"]]))
                 company_id = comp_suggestion_dict["id"]
@@ -131,18 +135,9 @@ class SetDefaultCompany(object):
                 if user_id:
                     self.saveUserMongo(user_id, data, resolved_company_name)
                 else:
-                    #platform user
                     self.suggestion_collection.update({"company": resolved_company_name}, data, upsert=True)
-                # cursor = self.suggestion_collection.find({"company": resolved_company_name})
-                # if not cursor.count():
-                #     self.suggestion_collection.insert_one(data)
-                #     print "=====> Suggestion saved in mongo"
-                # elif update:
-                #     self.suggestion_collection.delete_many({"company": resolved_company_name})
-                #     self.suggestion_collection.insert_one(data)
-
         except Exception as e:
-            print "Error in saveCompanySuggestions:\n", traceback.format_exc()
+            print "Error in saveCompanySuggestions:\n", traceback.format_exc(), e
 
     def saveUserMongo(self, user_id, suggestion_data, resolved_company_name):
         #To save company suggestions in tata_user_details

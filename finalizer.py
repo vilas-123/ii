@@ -144,7 +144,7 @@ class Finalizer(object):
                     self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                     data = {}
                     if results and channel not in ["SFB","sfb_online"]: #disable channel condition for testing
-                        data = {"company_dict":[], "company_name":"", "searched_company":[]}
+                        data = {"company_dict":[], "company_name":"", "searched_company":[], "query_details":{"user_id":json_data.get("user_id",0)}}
                         data["searched_company"] = results
                         # data = self.default_company_obj.setDefaultCompany(company_name_list, company_name_list, data)
                         data = self.default_company_obj.setDefaultCompany([json_data['query']], company_name_list, data)
@@ -189,7 +189,7 @@ class Finalizer(object):
                     self.sendSelectedCompany(comp_data[0],socket_ID)
 
                     if resolved_company_name and channel not in ["SFB","sfb_online"]:
-                        self.default_company_obj.saveCompanySuggestions(resolved_comname_list, comp_data[0])
+                        self.default_company_obj.saveCompanySuggestions(resolved_comname_list, comp_data[0], json_data.get("user_id",0))
                 returnResult["returnvalue"] = returnvalue
                 self.loadrunner(json_data)
                 returnResult["select_req"] = True
@@ -572,7 +572,7 @@ class Finalizer(object):
         # if found_flag and ppt_link:
         #     socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_link, sId = data_to_send["socket_id"]))
         #     print "ppt :: ", ppt_link
-    
+
     def call_top_companies(self, json_data, data_to_send):
         try:
 	    print "Geting Top 5 companies"

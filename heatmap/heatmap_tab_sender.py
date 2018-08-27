@@ -391,7 +391,8 @@ class HeatmapSender(object):
 
             for each in final_product_list:
                 if each:
-                    shared_assets[recv_category].update({each:cust_ref_data[0].get("Asset URL", "")})
+                    #shared_assets[recv_category].update({each:cust_ref_data[0].get("Asset URL", "")})
+		    shared_assets[recv_category].update({each:cust_ref_data[0].get("Asset URL", "") if "Please Contact Customer Reference Team" not in cust_ref_data[0].get("Asset URL", "") else "" })
         icp_list=self.add_icp_dict(current_intent,icp_list, shared_assets)
         if icp_list:
             del heatmap_json["icp_products"]

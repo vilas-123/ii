@@ -18,6 +18,7 @@ class MongoGetStore(object):
             self.client = MongoClient()
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
         self.assist_db = self.client[str(self.config["mongo_assist_data_dump_db"])]
+        self.version_db = self.client["version_data_db"]
         self.newsletter_mapper = {
                 'add_edit_news': self.editActionNewsletter,
                 'selected_news': self.selectActionNewsletter,
@@ -26,7 +27,7 @@ class MongoGetStore(object):
                 'newsletter_status' : self.newsletterStatus,
                 'set_new_crawl_news' : self.newsletterNewNews
         }
-	self.current_milli_time = lambda: int(round(time.time() * 1000))
+        self.current_milli_time = lambda: int(round(time.time() * 1000))
         
     def getCountryCityRegion(self,search_key,country_code=''):
         if country_code : search_key=search_key+'.'+country_code
@@ -163,9 +164,8 @@ class MongoGetStore(object):
         try:
             source_collection = self.source_db[str(collection_name)]
             records = source_collection.find({"company_id" : company_id})
-
+            print "Data retreived for! ", collection_name , "from mongo."
             for record  in records:
-                print "Data retreived for! ", collection_name , "from mongo."
                 del record["_id"]
                 result.append(record)
         except:
@@ -196,9 +196,11 @@ class MongoGetStore(object):
         try:
             if collection_name in ["tata_crawler_failed_status"]:
                 source_collection.insert_one(data)
+                print ":==>> Saved in Mongo's Blank Collection!"
             else:
                 source_collection.update({"company_id" : data["company_id"], "source_name" : data["source_name"]}, data, upsert = True)
-            print ":==>> data inserted in mongo!"
+                print ":==>> Saved in Mongo!!!"
+
         except:
             print "\t\t Exception in storeFinanceData: ", traceback.format_exc()
 
@@ -249,6 +251,15 @@ class MongoGetStore(object):
             source_collection.update(query_dict, resp_obj, upsert = True)
             print resp_obj["company_id"], ":==>> data inserted in mongo!"
             # else: print "Data is already avaliable for: ", collection_name
+        except:
+            print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
+            
+    def storeVersionData(self, resp_obj):
+        company_id = resp_obj["company_id"]
+        collection_name = resp_obj["collection_name"]
+        source_collection = self.version_db[str(collection_name)]
+        try:
+            source_collection.insert_one(resp_obj)
         except:
             print "\t\t Exception in storeCompanyData: ", traceback.format_exc()
 

@@ -136,11 +136,13 @@ class PeopleHelper(object):
             if people_list:
                 level_1_no = 8
                 tree,source_links = self.make_tree.start(people_list, no_of_children, level_1_no)
-                root_node["children"] = tree
-                data["company_data"] = [root_node]
+                if tree:
+                    print "Got Children"
+                    root_node["children"] = tree
+                    data = root_node
         except Exception:
             print "ERROR in constructTree", traceback.format_exc()
-        source_links = set(source_links)
+        source_links = set(source_links) if data else set()
         return data,source_links
     
     def compareDictValues(self,sd_data,cl_data):
@@ -200,41 +202,50 @@ class PeopleHelper(object):
         same_designation = False
         return same_designation
             
-    def store_blank_in_mongo(self,diary):
-        if diary["source_crawled_status"]:
-            self.mongo_obj.storeFinanceData({
-                    "tab_name" : "people",
-                    "company_id" : diary["company_id"],
-                    "company_name" : diary["company_name"],
-                    "missing_fields" : diary["source_crawled_status"],
-                    "crawled_timestamp":self.current_timestamp()
-                    },"tata_crawler_failed_status")
-            
     def store_in_mongo(self,instant,diary):
         for each_source,each_data in instant["people"]["module_data"].items():
-            self.mongo_obj.storeCompanyData({
-                    "collection_name" : "tata_people_collection",
-                    "company_id" : diary["company_id"],
-                    "company_name" : diary["company_name"],
-                    "company_data" : each_data["company_data"],
-                    "source_name":each_source,
-                    "source_link":each_data["source_link"],
-                    "crawled_timestamp":self.current_timestamp()
-                    })
+            try:
+                self.mongo_obj.storeCompanyData({
+                        "collection_name" : "tata_people_collection",
+                        "company_id" : diary["company_id"],
+                        "company_name" : diary["company_name"],
+                        "company_data" : each_data["company_data"],
+                        "source_name":each_source,
+                        "source_link":each_data["source_link"],
+                        "crawled_timestamp":self.current_timestamp()
+                        })
+            except Exception:
+                print traceback.format_exc()
         print "Dumped in Mongo ---"
         if diary["data_changed"]:
-            for each_data in instant["people"]["stored_data"]:
-                self.mongo_obj.storeVersionData({
-                    "collection_name" : "tata_people_collection_versions",
-                    "company_id" : diary["company_id"],
-                    "company_name" : diary["company_name"],
-                    "company_data" : each_data["company_data"],
-                    "source_name":each_data["source_name"],
-                    "source_link":each_data["source_link"],
-                    "crawled_timestamp": each_data["crawled_timestamp"],
-                    "inserted_timestamp": self.current_timestamp()
-                })
-            print "Saved Old Mongo Data Copy in TATA_PEOPLE_COLLECTION_VERSIONS"
+            print "Data changed"
+            try:
+                for each_data in instant["people"]["stored_data"]:
+                    self.mongo_obj.storeVersionData({
+                        "collection_name" : "tata_people_collection_versions",
+                        "company_id" : diary["company_id"],
+                        "company_name" : diary["company_name"],
+                        "company_data" : each_data["company_data"],
+                        "source_name": each_data["source_name"],
+                        "source_link": each_data["source_link"],
+                        "crawled_timestamp": each_data["crawled_timestamp"],
+                        "inserted_timestamp": self.current_timestamp()
+                    })
+                if instant["people"]["stored_data"]:
+                    print "Saved Old Mongo Data Copy in TATA_PEOPLE_COLLECTION_VERSIONS"
+            except Exception:
+                print traceback.format_exc()
+        if diary["source_crawled_status"]:
+            try:
+                self.mongo_obj.storeFinanceData({
+                        "tab_name" : "people",
+                        "company_id" : diary["company_id"],
+                        "company_name" : diary["company_name"],
+                        "missing_fields" : diary["source_crawled_status"],
+                        "crawled_timestamp":self.current_timestamp()
+                        },"tata_crawler_failed_status")
+            except Exception:
+                print traceback.format_exc()
             
     def store_in_redis(self,instant,diary):
         redis_data = {
@@ -342,6 +353,7 @@ class PeopleSender(PeopleHelper):
         try:
             if diary["people_raw"]:
                 for source,dept_emp_dict in diary["people_raw"].iteritems():
+                    print "For source :-------",source
                     for dept,emp_list in dept_emp_dict.iteritems():
                         root = {							#right now we have hard coded root for each dept, n every source
                             "city": "",
@@ -363,16 +375,16 @@ class PeopleSender(PeopleHelper):
                             "children":[]
                         }
                         map(lambda emp: diary["people_replica"].update({emp["feedback"]["id"]:emp["feedback"]}),emp_list)
+                        print "For department:---------",dept
                         people_data.setdefault(source,{})[dept],source_links = self.constructTree(root, emp_list, dept)
                         source_wise_link.setdefault(source,set()).update(source_links)
-                        
-            if "discover" in people_data and people_data["discover"].values():
+            if "discover" in people_data and bool(filter(lambda d: d,people_data["discover"].values())):
                 people_data = people_data["discover"]
                 diary["source_link"] = list(source_wise_link["discover"])
                 print "Discover selected"
             else:
                 people_data = people_data.get("ALL_SOURCE_DATA",{})
-                diary["source_link"] = list(source_wise_link["ALL_SOURCE_DATA"])
+                diary["source_link"] = list(source_wise_link.get("ALL_SOURCE_DATA",[]))
                 print "ALL_SOURCE_DATA selected"
             
                 
@@ -392,9 +404,9 @@ class PeopleSender(PeopleHelper):
             print traceback.format_exc()
         try:
             for k,v in people_data.iteritems():
-                if v.get("company_data",[]):
+                if v:
                     if k == "Information Technology": k = "Information-Technology"
-                    diary["people_data"][k] = v["company_data"][0]
+                    diary["people_data"][k] = v
             # # diary["people_data"]["vishwvir"] = diary["people_data"]["Information-Technology"]
         except Exception:
             print traceback.format_exc()
@@ -470,6 +482,7 @@ class PeopleSender(PeopleHelper):
                     each_instant['tab_label'] = "key_people"
                     each_instant['crawler_name'] = "key_people"
                     each_instant['query'] = each_instant.get("query","")
+                    # each_instant['unique_id'] = instant["unique_id"]
                     self.gm_client.submit_job("tata_heatmap_accumulator",json.dumps(each_instant), background= True)
                     print "heatMap call sent ...."
             except Exception:
@@ -494,7 +507,6 @@ class PeopleSender(PeopleHelper):
                 diary["data_changed"],diary["source_crawled_status"] = self.people_analyzer(instant,diary)
             if instant.get("accumulator_endmost",False):
                 self.store_in_mongo(instant,diary)
-                if diary["source_crawled_status"]: self.store_blank_in_mongo(diary)
             self.generate_raw(instant,diary)
             self.generate_data(instant,diary)
             if not instant.get("skip_receiver_to_sender",False):self.store_in_redis(instant,diary)

@@ -301,7 +301,7 @@ class HeatmapSender(object):
                     heatmap_json['hq_region'] = country_found.title() if country_found else ""# else hq.title()
 
         if not heatmap_json.get('industry',"") and overview_data:
-            heatmap_json['industry'] = overview_data['overview']['industry_type']
+            heatmap_json['industry'] = overview_data['overview'].get('industry_type',"")
         if not heatmap_json.get('tier', ""):
             if ict_data:
                 total_ict = 0

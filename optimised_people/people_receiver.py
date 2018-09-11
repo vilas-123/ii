@@ -30,6 +30,7 @@ class KeyPeople(object):
             if "req_obj_iv" in instant: del instant["req_obj_iv"]
             if "req_obj_discover" in instant: del instant["req_obj_discover"]
             if "req_obj_agent3" in instant: del instant["req_obj_agent3"]
+            instant["unique_id"] = str(instant["socket_id"]) +"_"+ str(instant["timestamp"])
             instant["sources"] = self.sources
             diary.update({
                 "module_name" : "people",

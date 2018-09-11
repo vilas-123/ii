@@ -14,6 +14,7 @@ from helper.cleaner import Cleaner
 from tatabot.extractor.company_name_matcher import CompanyNameFinder
 from tatabot.worker.city_comp_resolution import CityCompResolution
 from tatabot.extractor.create_company_name_variations import CompanyVariationsGenerator
+from tatabot.extractor.add_new_sfdc_companies import AddResolution
 from tatabot.extractor.focus_word import FocusWord
 from nltk.stem import WordNetLemmatizer
 from tatabot.extractor.query_decider import Decider
@@ -28,6 +29,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         self.lemmatizer = WordNetLemmatizer()
         self.decider_obj = Decider()
         self.comp_var_obj = CompanyVariationsGenerator()
+        self.resolution_obj = AddResolution()
         with open("./web/config.json","r") as config_file:
             self.config = json.load(config_file)
         with open("common/worker_name.config","r") as config_file:
@@ -39,7 +41,9 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         else:
             self.mongo_client = MongoClient()
         self.company_search_collection = self.mongo_client["tata_company_data"]["tata_company_search"]
-        self.comp_resolution_collection = self.mongo_client["tata_compname_resolution"]["tata_modified_companies"]
+        self.comp_resolution_collection = self.mongo_client["tata_compname_resolution"]["tata_sfdc_companies"]
+        self.sfaccounts_collection = self.mongo_client["tata_sfdc_data"]["SFAccounts"]
+        self.sf_deals_collection = self.mongo_client["tata_sfdc_data"]["SFDeals"]
         with open('tatabot/extractor/company_abbreviations.json') as fr:
             self.company_abbreviations = json.load(fr)
 
@@ -76,7 +80,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             print "\n Error in dispayTable : ", traceback.format_exc(), e
 
     def run(self, query):
-        best_match_comp = {"focus_word":[]}
+        matched_companies = {}
         try:
             query = query.replace("@sharepoint","").strip()
             query = re.sub(r"\s+", " ", query)
@@ -84,23 +88,23 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
             table_data  = [["text", "dep_", "head", "tag_", "pos_"]]
             # query = query.lower()
             # print "Query for company identification Spacy Table: ", query
-            focus_word_dict = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query), "table_headings": table_data}))
-            focus_word_dict = json.loads(focus_word_dict.result)
+            spacy_job = self.gm_client.submit_job(str(self.worker_name_config["spacy_worker"]), json.dumps({"query" : unicode(query), "table_headings": table_data}))
+            spacy_result = json.loads(spacy_job.result)
 
-            focus_word_dict = focus_word_dict["output"]
-            focus_word_dict[0] = ["Word", "Dep", "Head", "Pos", "Pos_t"]
-            if focus_word_dict:
+            spacy_result = spacy_result["output"]
+            spacy_result[0] = ["Word", "Dep", "Head", "Pos", "Pos_t"]
+            if spacy_result:
                 # self.display(doc)
-                table_data, focus_word = self.find_focus_words(focus_word_dict, query)
+                table_data, focus_word = self.find_focus_words(spacy_result, query)
                 # print json.dumps(focus_word_dict, indent=4)
                 self.displayTable(table_data)
-                focus_word_dict = dict(focus_word)
-                best_match_comp = self.getBestMatch(focus_word_dict, query)
+                matched_companies = dict(focus_word)
+                # best_match_comp = self.getBestMatch(focus_word_dict, query)
                 # best_match_comp = self.city_comp_obj.filterCities(doc, best_match_comp)
                 # print "==>", best_match_comp
         except Exception:
-            print traceback.format_exc()
-        return best_match_comp
+            print "Error in run:\n", traceback.format_exc(),e
+        return matched_companies
 
     def getBestMatch(self, focus_word_dict, query):
         # print json.dumps(focus_word_dict, indent =4)
@@ -195,35 +199,102 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         query, _, _ = self.city_comp_obj.remove_existing_city_country(query)
         original_query = query
         query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
-        # query = query.replace('&', ' & ').strip()
-        matched_company_dict = {}
-        lemmatize_query = [ self.lemmatizer.lemmatize(i) for i in query.lower().split() ]
-        if (set(lemmatize_query) <= set(self.blacklist) or " ".join(lemmatize_query) in self.blacklist) and channel != "ui":
-            query = ""
+        matched_companies = {}
+
+        # lemmatize_query = [ self.lemmatizer.lemmatize(i) for i in query.lower().split() ]
+        # if (set(lemmatize_query) <= set(self.blacklist) or " ".join(lemmatize_query) in self.blacklist) and channel != "ui":
+        #     query = ""
 
         print "Query for company identification: ", query
-        if query and not self.allStopwordQuery(query):
-            direct_match_query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.'\(\) ]", " ", unidecode(original_query))).strip()
-            direct_match_query = re.sub('\s+',' ',re.sub('(\(.+?\))',' ',direct_match_query))
-            direct_match_query = re.sub("\'s", " ", direct_match_query).strip()
-            # direct_match_query = self.comp_var_obj.cleaner(query)
-            direct_match_query = self.cleaner_obj.synonymsMatch(direct_match_query)
-            if self.comp_resolution_collection.find({"company_name":direct_match_query}).count():
-                matched_company_dict[direct_match_query] = [direct_match_query]
-                print "Direct match Tata_all_companies: ", direct_match_query
-            if not matched_company_dict and self.decider_obj.main(query):
-                matched_company_dict = self.run(query)
-            if not matched_company_dict and channel == "ui":
-                var_match = self.main(query)
-                matched_company_dict = dict([var_match]) if var_match else {}
+        cleaned_query, _ = self.resolution_obj.process_bracket_text(unidecode(original_query))
+        cleaned_query = re.sub("\'s", " ", cleaned_query).strip()
+        cleaned_query = self.cleaner_obj.synonymsMatch(cleaned_query)
+        stripped_query = self.cleaner_obj.synonymsMatch(cleaned_query, True)
+        direct_match = self.comp_resolution_collection.find({"SFAccounts_Name":{"$regex":"^" + re.escape(original_query) + "$", "$options":"i"}}, {"_id":0})
 
-        matched_company_dict = self.modifyMatchedDict(matched_company_dict, query)
-        print "Resolved Company ==>", matched_company_dict
+        if direct_match.count():
+            matched_companies[original_query.strip().lower()] = list(direct_match)
 
-        if channel == "ui":
-            return list(itertools.chain.from_iterable(matched_company_dict.values()))
-        else:
-            return matched_company_dict
+        if not matched_companies and cleaned_query:
+            cleaned_match = self.comp_resolution_collection.find({"company_name":cleaned_query}, {"_id":0})
+            if cleaned_match.count():
+                matched_companies[cleaned_query.strip().lower()] = list(cleaned_match)
+
+        if not matched_companies and stripped_query:
+            stripped_match = self.comp_resolution_collection.find({"stripped_name":stripped_query}, {"_id":0})
+            if stripped_match.count():
+                matched_companies[stripped_query.strip().lower()] = list(stripped_match)
+
+        if not matched_companies and cleaned_query:
+            variation_match = self.comp_resolution_collection.find({"variations": {"$in": [cleaned_query]}}, {"_id":0})
+            if variation_match.count():
+                matched_companies[cleaned_query.strip().lower()] = list(variation_match)
+
+        if not matched_companies:
+            matched_companies = self.run(query)
+
+
+        from pprint import pprint
+        matched_companies = self.filter_matched_companies(matched_companies)
+        pprint(matched_companies)
+
+        # if query and not self.allStopwordQuery(query):
+        #
+        #
+        #     if self.comp_resolution_collection.find({"company_name":direct_match_query}).count():
+        #         matched_company_dict[direct_match_query] = [direct_match_query]
+        #         print "Direct match Tata_all_companies: ", direct_match_query
+        #     if not matched_company_dict and self.decider_obj.main(query):
+        #         matched_company_dict = self.run(query)
+        #     if not matched_company_dict and channel == "ui":
+        #         var_match = self.main(query)
+        #         matched_company_dict = dict([var_match]) if var_match else {}
+
+        # matched_company_dict = self.modifyMatchedDict(matched_company_dict, query)
+        # print "Resolved Company ==>", matched_company_dict
+        #
+        # if channel == "ui":
+        #     return list(itertools.chain.from_iterable(matched_company_dict.values()))
+        # else:
+        #     return matched_company_dict
+        return matched_companies
+
+    def filter_matched_companies(self,matched_companies):
+        try:
+
+            valid_account_ids = self.sfaccounts_collection.distinct("Id",
+                {"$and":[
+                    {"Segment__c":{"$in":["Enterprise","Service Provider","MES","Next - Gen","GVS","Enterprise;SMB","GMS","Enterprise;Internal","Enterprise;MES","Next - Gen;MES"]}},
+                    {"$or":[
+                        {"Total_TCV_Closed__c":{"$gt":0}},
+                        {"Count_Opportunity__c":{"$gt":3}}
+                        ]}
+                    ]
+                }
+            )
+            for catched_name, company_list in matched_companies.items():
+                valid_companies = []
+                if len(company_list)>1:
+                    for company in company_list:
+                        if company["SFAccounts_Id"] in valid_account_ids:
+                            # company["search_name"] = company["stripped_name"] if company["stripped_name"] else company["company_name"]
+                            country_present_name = self.cleaner_obj.synonymsMatch(company["company_name"], True, country_flag=False)
+                            company["search_name"] = country_present_name if country_present_name else company["company_name"]
+                            valid_companies.append(company)
+                        else:
+                            print "\tRemoved: ", company["SFAccounts_Id"], company["SFAccounts_Name"]
+                elif company_list:
+                    company = company_list[0]
+                    # company["search_name"] = company["stripped_name"] if company["stripped_name"] else company["company_name"]
+                    country_present_name = self.cleaner_obj.synonymsMatch(company["company_name"], True, country_flag=False)
+                    company["search_name"] = country_present_name if country_present_name else company["company_name"]
+                    valid_companies.append(company)
+                matched_companies[catched_name] = valid_companies
+
+            matched_companies = dict(filter(lambda x:x[1], matched_companies.items()))
+        except Exception as e:
+            print "Error in filter_matched_companies:\n", traceback.format_exc(), e
+        return matched_companies
 
     #-=-=-=-=-=-=-=-=-=-=-=-- helper functions -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     def find_ngrams(self, input_list, n):

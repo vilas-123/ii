@@ -23,7 +23,7 @@ var serverUrl = "http://" + serverIp + ":" + serverPort;
 
 
 
-var socket = io.connect("",{transports:['websocket']});
+var socket = io.connect(serverUrl,{transports:['websocket']});
 
 var stats = {status: true, nlpbot: 0, bot: 0};
 var myId = '';
@@ -1682,7 +1682,13 @@ function createSelectedCompany(data) {
       html += ', <span class="country">'+data.country+'</span>';
     }
 
-    html += '</div><a href="#" class="deselectCompany" id="deselect_Company">x</a></div>';
+    html += '</div><a href="#" class="deselectCompany" id="deselect_Company">x</a>';
+    if (data.SFAccounts_Name){
+        html +='<b style="color:#3D86C6;">&emsp;&#10004;&nbsp;SFDC Company</b>'
+    }else{
+        html +='</div>'
+    }
+
   }
   $('#selec_Comp').html(html);
 
@@ -2168,11 +2174,20 @@ function companySuggetions(data)
                 sub_name += ' '+data[row].country.charAt(0).toUpperCase() + data[row].country.slice(1);
             }
 
-            if(sub_html !== '')
-            {
-                html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" data-name="'+data[row].company_name+","+sub_name+'" data-resolve="'+data[row].resolved_company_name+'">'+data[row].company_name+'&nbsp;-&nbsp;'+sub_html+'</li>';
+            if(sub_html !== ''){
+                if (data[row].SFAccounts_Name){
+                    html += '<li class="ui-li-select"  style="color:#fff;background-color:#3D86C6;border-bottom: solid 1px;border-color:#fff;" data-value="'+data[row]._id+'" data-name="'+data[row].company_name+","+sub_name+'" data-resolve="'+data[row].resolved_company_name+'">'+data[row].company_name+'&nbsp;-&nbsp;'+sub_html+'</li>';
+                }else{
+                    html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" data-name="'+data[row].company_name+","+sub_name+'" data-resolve="'+data[row].resolved_company_name+'">'+data[row].company_name+'&nbsp;-&nbsp;'+sub_html+'</li>';
+                }
+
             } else{
-                html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" data-name="'+data[row].company_name+'" data-resolve="'+data[row].resolved_company_name+'">'+data[row].company_name+'</li>';
+                if (data[row].SFAccounts_Name){
+                    html += '<li class="ui-li-select"  style="color:#fff;background-color:#3D86C6;border-bottom: solid 1px;border-color:#fff;" data-value="'+data[row]._id+'" data-name="'+data[row].company_name+'" data-resolve="'+data[row].resolved_company_name+'">'+data[row].company_name+'</li>';
+                }else{
+                    html += '<li class="ui-li-select"  data-value="'+data[row]._id+'" data-name="'+data[row].company_name+'" data-resolve="'+data[row].resolved_company_name+'">'+data[row].company_name+'</li>';
+                }
+
             }
 
         }

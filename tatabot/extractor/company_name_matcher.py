@@ -25,7 +25,7 @@ class CompanyNameFinder(object):
         else:
             self.mongo_client = MongoClient()
 
-        self.modified_company_db = self.mongo_client["tata_compname_resolution"]["tata_modified_companies"]
+        self.modified_company_db = self.mongo_client["tata_compname_resolution"]["tata_sfdc_companies"]
         self.city_comp_collection = self.mongo_client["tata_company_data"]["tata_comp_city_resolution"]
         # self.company_variations_list = self.readJson("tatabot/extractor/modified_company_db.json")
         # self.all_company_names = [each['company_name'] for each in self.company_variations_list]
@@ -121,49 +121,29 @@ class CompanyNameFinder(object):
         query = self.comp_var_obj.cleaner(query)
         query = self.cleaner_obj.synonymsMatch(query)
         print "input: ", query
-
         company_name_list = []
-        # if query.lower().strip() not in self.blacklist and query in self.all_company_names:
-        #     company_name_list.append(query)
         lemmatize_query = self.lemmatization(query)
-        if not set(lemmatize_query.lower().split()) <= set(self.blacklist) and not set(query.lower().split()) <= set(self.all_cities):
-            if self.modified_company_db.find_one({"company_name":query.strip().lower()}):
-                company_name_list.append(query)
+        if not set(lemmatize_query.lower().split()) <= set(self.blacklist) and not set(query) <= set(self.all_cities):
+            direct_match = self.modified_company_db.find({"company_name":query}, {"_id":0})
+            if direct_match.count():
+                company_name_list.extend(list(direct_match))
             elif query in self.company_abbreviations:
                 abbr_query = self.company_abbreviations[query].strip().lower()
-                if self.modified_company_db.find_one({"company_name":abbr_query}):
-                    company_name_list.append(abbr_query)
+                abbr_match = self.modified_company_db.find({"company_name": abbr_query}, {"_id":0})
+                if abbr_match.count():
+                    company_name_list.extend(list(abbr_match))
                     matched_abbr_flag = True
 
         if not company_name_list or matched_abbr_flag:
-            # query = self.lemmatization(query)
             query = self.modifyQuery(query) if not matched_abbr_flag else query
-            # if type(query) == list:
-            #     query = " ".join(query)
             print "-mod-: ", query
-            try:
-                if query:
-                    # splitted_query = [i.strip().lower() for i in query.split()]
-                    # if all(map(lambda x:len(x)==1,splitted_query)): splitted_query.append("".join(splitted_query))
-                    # fullform_abbr = [self.company_abbreviations[token] for token in splitted_query if token in self.company_abbreviations]
-                    # splitted_query.extend(fullform_abbr)
-                    # splitted_query = filter(None, splitted_query)
-                    # regex_pattern = "|".join([re.escape(word) for word in splitted_query])
-                    # company_variations_list = self.modified_company_db.find({"company_name":{"$regex":"\\b" + regex_pattern + "\\b", "$options":"i"}, "variations":{"$in":[query]}})
-                    matched_company_names = list(self.modified_company_db.find({"variations":{"$in":[query]}},{"company_name":1,"_id":0}))
-                    company_name_list.extend(map(lambda x: x["company_name"],matched_company_names))
-                    # for di in company_variations_list:
-                    #     if "variations" in di and di["variations"]:
-                    #         # shortest_variation = di["variations"][0]
-                    #         # if shortest_variation and query == shortest_variation:
-                    #         if query in di["variations"]:
-                    #             company_name_list.append(di["company_name"])
-                                # break
-            except Exception as e:
-                print "\n Error in main : ", traceback.format_exc(), e
-        company_name_list = self.city_comp_obj.removeSmallComp(query, company_name_list)
-        company_name_list = [i.lower() for i in company_name_list]
-        return tuple((query.lower(),company_name_list))
+            if query:
+                matched_companies = list(self.modified_company_db.find({"variations":{"$in":[query]}}, {"_id":0}))
+                company_name_list.extend(matched_companies)
+
+        # company_name_list = self.city_comp_obj.removeSmallComp(query, company_name_list)
+        # company_name_list = [i.lower() for i in company_name_list]
+        return tuple((query,company_name_list))
 
 if __name__ == "__main__":
     obj = CompanyNameFinder()

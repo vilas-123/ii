@@ -1,5 +1,4 @@
 from __future__ import division
-import pickle
 import json
 from math import ceil
 import traceback
@@ -12,11 +11,14 @@ from common.get_proxy import GetProxyClass
 from unidecode import unidecode
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from copy import deepcopy
+from common.network_IO_requests import Helper
+from common.mongo_get_store import MongoGetStore
 
-class KableLogin(object):
+class KableLogin(Helper):
     def __init__(self):
+        super(KableLogin, self).__init__()
         self.data_template = {
-            "P_AddressLine1" : "address",
+            "P_AddressLine1": "address",
             "P_Url":"company_url",
             "P_CompanyName": "company_name",
             "P_TickerSymbol":"ticker",
@@ -28,6 +30,7 @@ class KableLogin(object):
             "P_Facebook":"facebook"
         }
         self.cln_obj = Cleaner()
+        self.mongo_obj = MongoGetStore()
         self.proxy_dict = GetProxyClass().getProxy()
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -39,7 +42,6 @@ class KableLogin(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["kable_login"]),self.kableCall)
         self.telegram_alarm = TelegramAlarm()
-
 
     def telegramAlert(self,error):
         error_dict = {"worker_name" : str(self.config["kable_login"]), "error_desc" : str(error)}
@@ -67,28 +69,30 @@ class KableLogin(object):
     def kableCall(self, job, gearman_job):
         data = json.loads(gearman_job.data)
         print "Data request!!!"
-        company_name_list = data["company_name"]
-        result = deepcopy(data["results"])
-        s = pickle.loads(data["req_objects"]["req_obj_kable"])
+        companies_list = data["companies_list"]
+        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
         print "\ncompany_list: ", company_name_list
+        # result = deepcopy(data["results"])
+        result = {}
         try:
-
-            if not result:
-                for company_name in company_name_list:
-                    intermediate_results = []
-                    response = s.get("https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name), proxies = self.proxy_dict, timeout=10)
-
-                    result_json = json.loads(response.content)
+            # if not result:
+            for search_name in company_name_list:
+                # do not modify this company_name
+                print "Getting search results for: ", search_name
+                intermediate_results = []
+                kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name)
+                _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=10)
+                if status_code == 200 and result_json:
                     records_per_page = result_json["RecordsPerPage"]
                     company_count = result_json["TotalProspectorCount"]
-                    number_of_calls = int(ceil(company_count/records_per_page))
+                    number_of_calls = int(ceil(company_count / records_per_page))
                     for i in range(1,number_of_calls + 1):
                         if i > 3:
                             break
-                        if result_json["ClientProspectors"]:
+                        if result_json.get("ClientProspectors",{}):
                             for company in result_json["ClientProspectors"]:
                                 filtered_result = deepcopy(self.empty_comp_dict)
-                                if self.gramMatch(company_name, company["ClientProspectorProperties"]["P_CompanyName"]):
+                                if self.gramMatch(search_name, company["ClientProspectorProperties"]["P_CompanyName"]):
                                     for key in self.data_template:
                                         if key in company["ClientProspectorProperties"].keys():
                                             if key in ["P_Linkedin","P_Twitter","P_Facebook"]:
@@ -108,22 +112,24 @@ class KableLogin(object):
                                     filtered_result["stripped_country"] = nameChanger(filtered_result["country"])
                                     #add page number
                                     filtered_result['result_page'] = result_json["PageNumber"]
-                                    filtered_result["search_term"] = company_name
+                                    filtered_result['search_term'] = search_name
                                     kable_link = str(company["ClientProspectorProperties"]["P_CompanyUrlNode"].encode("utf-8")).lower()
                                     if kable_link:filtered_result["site_link"]["kable"] = kable_link
+                                    filtered_result["revenue"] = float(company.get("ClientProspectorProperties",{}).get("P_RevenuUSDMillion",0))
                                     if filtered_result["company_url"]:
                                         intermediate_results.append(filtered_result)
 
-                        response = s.get("https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(company_name,i+1), proxies = self.proxy_dict)
-                        result_json = json.loads(response.content)
-                    result.extend(intermediate_results)
+                        kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name,i+1)
+                        _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=10)
 
-                #TO GET DISTINCT SORTED RESULTS
-                result = {self.cln_obj.synonymsMatch(i["company_name"]):i for i in result}.values()
-                result = sorted(result, key=lambda x: (len(x['company_name']),x["company_name"]))
-                print "printing first 10 search results..."
-                pprint(map(lambda x:(x["company_name"],x["city"],x["country"]),result)[:10])
-                # print result
+                    #TO GET DISTINCT SORTED RESULTS
+                    intermediate_results = {self.cln_obj.synonymsMatch(i["company_name"]):i for i in intermediate_results}.values()
+                    intermediate_results = sorted(intermediate_results, key=lambda x: (-x["revenue"],len(x['company_name']),x["company_name"]))
+                    result[search_name] = intermediate_results
+                    self.mongo_obj.save_crawlers_search("kable", search_name, intermediate_results)
+
+            print "printing first 5 search results..."
+            pprint({key: map(lambda x:(x["company_name"],x["city"],x["country"],x["revenue"]),values[:5]) for key, values in result.items()})
         except Exception,e:
             print "Error While reaching sources :: ", traceback.print_exc()
             self.telegramAlert(e)
@@ -132,7 +138,6 @@ class KableLogin(object):
         print "Data sent"
         print "------"*20
         return json.dumps({})
-
 
 if __name__=='__main__':
     obj = KableLogin()

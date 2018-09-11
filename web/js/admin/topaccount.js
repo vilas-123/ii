@@ -63,7 +63,8 @@ function submitFilters() {
       "toDate":'',
       "socketId":"",
       "limit":20,
-      "offset":offset
+      "offset":offset,
+      "channel":""
     };
     // if ($('#text_input').val()) {
     //     filter['company'] = $('#text_input').val();
@@ -106,7 +107,6 @@ $(document).ready(function(){
 
 
   socket.on('send_topaccount_dashboard',function(data){
-      //console.log("asdasdasdasdasd ",data);
       setData(data);
   });
 

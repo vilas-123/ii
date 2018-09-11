@@ -1,16 +1,17 @@
-import json
 import re
+import json
+import gearman
 import traceback
 from copy import deepcopy
-import gearman
+from pprint import pprint
 from helper.cleaner import Cleaner
-from common.get_proxy import GetProxyClass
+from common.mongo_get_store import MongoGetStore
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class MbaSkoolData(object):
     def __init__(self):
-        self.proxy_dict = GetProxyClass().getProxy()
         self.cln_obj = Cleaner()
+        self.mongo_obj = MongoGetStore()
         with open("web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
@@ -29,22 +30,26 @@ class MbaSkoolData(object):
 
     def getLink(self , gjob, gdata):
         data = json.loads(gdata.data)
-        company_name_list = data["company_name"]
-        search_list = deepcopy(data["results"])
+        companies_list = data["companies_list"]
+        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
         print "\ncompany_list: ", company_name_list
+        # search_list = deepcopy(data["results"])
+        search_list = {}
         try:
             if not search_list:
-                for user_comp_name in company_name_list:
-                    for company_name , company_url in self.company_json.items():
-                        if user_comp_name and re.search("(?=(" +user_comp_name+ "))", company_name, re.IGNORECASE):
-                            company_name_url  = {"company_name": company_name, "site_link": company_url }
+                for search_name in company_name_list:
+                    print "Getting search results for: ", search_name
+                    for company_name, company_url in self.company_json.items():
+                        if search_name and re.search("(?=(" + search_name + "))", company_name, re.IGNORECASE):
+                            company_name_url = {"company_name": company_name, "site_link": company_url}
 
-                            intermediate_results = self.searchResult(company_name_url, user_comp_name)
-                            search_list.extend(intermediate_results)
+                            intermediate_results = self.searchResult(company_name_url, search_name)
+                            intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
+                            search_list[search_name] = intermediate_results
+                            self.mongo_obj.save_crawlers_search("mbaskool", search_name, intermediate_results)
 
-                search_list = sorted(search_list, key=lambda x: (len(x['company_name']),x["company_name"]))
-                print "printing first 10 search results..."
-                print json.dumps(map(lambda x:x["company_name"],search_list)[:10], indent=4)
+                print "printing first 5 search results..."
+                pprint({key: map(lambda x:(x["company_name"],x["site_link"].get("mbaskool","")),values[:5]) for key, values in search_list.items()})
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
             self.telegramAlert(e)

@@ -4,13 +4,12 @@ from helper.cleaner import Cleaner
 from unidecode import unidecode
 import re
 from common.get_proxy import GetProxyClass
-from common.mongo_get_store import MongoGetStore
 import gearman
 import traceback
 from copy import deepcopy
-from pymongo import MongoClient
 from pprint import pprint
 import pycountry
+from common.mongo_get_store import MongoGetStore
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
 class PivotalLogin(object):
@@ -37,22 +36,25 @@ class PivotalLogin(object):
 
     def run(self, gearman_job, job):
         data = json.loads(job.data)
-        output = deepcopy(data["results"])
-        company_name_list = data["company_name"]
+        # output = deepcopy(data["results"])
+        companies_list = data["companies_list"]
+        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
         print "\ncompany_list: ", company_name_list
+        output = {}
         try:
             if not output:
-                for company_name in company_name_list:
-                    company_name = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",company_name)
-
+                for search_name in company_name_list:
+                    print "Getting search results for: ", search_name
+                    company_name = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",search_name)
                     intermediate_results = self.arbiter(company_name)
-                    output.extend(intermediate_results)
+                    #TO GET DISTINCT SORTED RESULTS
+                    intermediate_results = {base64.b64encode(str(self.cln_obj.synonymsMatch(comp_data["company_name"]) + "_" + comp_data["city"] + "_" + comp_data["country"])):comp_data for comp_data in intermediate_results}.values()
+                    intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
+                    output[search_name] = intermediate_results
+                    self.mongo_obj.save_crawlers_search("pivotal", search_name, intermediate_results)
 
-            #TO GET DISTINCT SORTED RESULTS
-            output = {base64.b64encode(str(self.cln_obj.synonymsMatch(comp_data["company_name"]) + "_" + comp_data["city"] + "_" + comp_data["country"])):comp_data for comp_data in output}.values()
-            output = sorted(output, key=lambda x: (len(x['company_name']),x["company_name"]))
-            print "printing first 10 search results..."
-            pprint(map(lambda x:(x["company_name"],x["city"],x["country"]),output)[:10])
+            print "printing first 5 search results..."
+            pprint({key: map(lambda x:(x["company_name"],x["city"],x["country"]),values[:5]) for key, values in output.items()})
         except Exception,e:
             print "Error in pivotal :: ", traceback.format_exc()
             self.telegramAlert(e)

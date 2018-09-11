@@ -1,12 +1,15 @@
 {
-	"private" : [ "pvt", "private", "priva", "privat", "pri", "pte" ],
+	"private" : [ "pvt", "private", "priva", "privat", "pri", "pte"],
+	"proprietary":["proprietary","pty"],
 	"public" : ["pub", "public"],
-	"limited" : [ "ltd", "limited", "limi", "limite", "lim" ],
+	"limited" : [ "ltd", "limited", "limi", "limite", "lim", "ltda"],
 	"group" : [ "group", "gp", "groups" ],
-	"cooperation" : [ "coop", "cooperation", "cooperations", "corp", "corporation", "co"],
+	"cooperation" : [ "coop", "cooperation", "cooperations"],
+	"corporation" : ["corporation","corporations","corp"],
 	"brothers" : [ "bros", "brothers"],
-	"company" : ["company","comp", "compan", "cmpny", "companies", "compa"],
-	"plc" : ["plc"],
-	"llc" : ["llc", "gmbh"],
-	"incorporate": ["inc", "incorporate","incorporated","incorporation"]
+	"company" : ["co","company","comp", "compan", "cmpny", "companies", "compa"],
+	"incorporated": ["inc", "incorporate","incorporated","incorporation","incorporates"],
+	"sendirian": ["sendirian","sdn"],
+	"berhad": ["berhad", "bhd"],
+	"llp":["llp"]
 }

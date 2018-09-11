@@ -1,10 +1,10 @@
-from pymongo import MongoClient
-from pymongo import DESCENDING
-import traceback
-import json, time
-from copy import deepcopy
-import re
+from pymongo import MongoClient, DESCENDING, ASCENDING
+from pymongo.errors import DuplicateKeyError
 from sshtunnel import SSHTunnelForwarder
+import traceback
+import json
+import time
+import re
 
 
 class MongoGetStore(object):
@@ -27,7 +27,7 @@ class MongoGetStore(object):
                 'set_new_crawl_news' : self.newsletterNewNews
         }
 	self.current_milli_time = lambda: int(round(time.time() * 1000))
-        
+
     def getCountryCityRegion(self,search_key,country_code=''):
         if country_code : search_key=search_key+'.'+country_code
         try:
@@ -37,7 +37,7 @@ class MongoGetStore(object):
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
             records={}
         return records
-    
+
     def getCompanyData(self, req_obj):
         result = []
         company_id = req_obj["company_id"]
@@ -392,7 +392,7 @@ class MongoGetStore(object):
             print "\t\t Exception in getCompanyList: ", traceback.format_exc()
         return search_list
 
-    def getSortedResults(self,search_results):
+    def getSortedResults(self,search_results, need_score=False):
         try:
             for each_comp_dict in search_results:
                 score = len(each_comp_dict.get("site_link",{}))
@@ -404,7 +404,8 @@ class MongoGetStore(object):
                     score += 0.1
                 each_comp_dict.update({"sorting_score":round(score,1)})
             search_results = sorted(search_results, key=lambda x: (-x['sorting_score'],x["company_name"]))
-            map(lambda comp_dict: comp_dict.pop('sorting_score') if 'sorting_score' in comp_dict else "", search_results)
+            if not need_score:
+                map(lambda comp_dict: comp_dict.pop('sorting_score') if 'sorting_score' in comp_dict else "", search_results)
         except Exception:
             print "Error in getSortedResults: ", traceback.format_exc()
         return search_results
@@ -439,6 +440,58 @@ class MongoGetStore(object):
         except Exception as e:
             print "Error in getCompanyDict:\n", traceback.format_exc(),e
         return company_dict
+
+    def save_company_dict(self,company_dict):
+        try:
+            ## need to  change collection
+            index_name = "sfdc_account_id"
+            collection = self.source_db["tata_company_search_sfdc"]
+            index_info = collection.index_information()
+            if index_name not in index_info.keys():
+                collection.create_index([("SFAccounts_Id", ASCENDING)], name=index_name, unique=True)
+                print "created index: ", index_name
+            timestamp = int(time.time())
+            company_dict.update({"timestamp": timestamp})
+            collection.insert(company_dict)
+            print "Saved company dict: ", company_dict["company_name"]
+            if "_id" in company_dict: del company_dict["_id"]
+            if "timestamp" in company_dict: del company_dict["timestamp"]
+        except Exception as e:
+            print "Error in save_company_dict:\n", traceback.format_exc(), e
+
+    def get_company_dict(self, sfdc_id):
+        company_dict = {}
+        try:
+            collection = self.source_db["tata_company_search_sfdc"]
+            matched_dict = collection.find_one({"SFAccounts_Id":sfdc_id})
+            # if matched_dict and matched_dict.get("timestamp") #some condition related to timestamp
+            if matched_dict:
+                company_dict = matched_dict
+            if "_id" in company_dict: del company_dict["_id"]
+            if "timestamp" in company_dict: del company_dict["timestamp"]
+        except Exception as e:
+            print "Error in get_company_dict:\n", traceback.format_exc(), e
+        return company_dict
+
+    def save_crawlers_search(self, crawler_name, search_name, search_results):
+        try:
+            index_name = "crawler_search_index"
+            collection = self.source_db["tata_crawlers_search"]
+            index_info = collection.index_information()
+            if index_name not in index_info.keys():
+                collection.create_index([("search_name", ASCENDING), ("crawler_name", ASCENDING)], name=index_name, unique=True)
+                print "created index: ", index_name
+            data_to_save = {
+                "search_results": search_results,
+                "crawler_name": crawler_name,
+                "search_name": search_name,
+                "timestamp": int(time.time())
+                }
+            collection.insert(data_to_save)
+        except DuplicateKeyError:
+            print "Already saved..!!", search_name
+        except Exception as e:
+            print "Error in save_crawlers_search:\n", traceback.format_exc(), e
 
     def readRecentBlacklist(self,company_id,url_list):
         source_collection = self.source_db["tata_recent_development_blacklist"]
@@ -496,8 +549,8 @@ class MongoGetStore(object):
         s_rslts = sorted(v,key=lambda sv:"sorted" in sv and isinstance(sv["sorted"],bool),reverse = True)
         if s_rslts: rslts = s_rslts[0]
         return rslts
-    
-    
+
+
     def getNewsletterEntry(self,event_data):
         try:
             resp = list(self.source_db["tata_newsletter_panel"].aggregate([
@@ -513,14 +566,14 @@ class MongoGetStore(object):
                             "day":1
                             }
                         }]))
-        
+
             if resp :
                 resp = resp[0]
             else: resp = {}
         except Exception:
             print "\t\t Exception in getNewsletterEntry : ", traceback.format_exc()
         return resp
-    
+
 
     def storeNewsletterPanel(self,mongo_data,news_letter_status):
         source_collection = self.source_db["tata_newsletter_panel"]
@@ -528,7 +581,7 @@ class MongoGetStore(object):
             # resp = list(source_collection.aggregate([
             #             {"$match" : { "newsletter_id" : mongo_data["newsletter_id"]}},
             #             { "$project": {
-            #                 "news_exists": 
+            #                 "news_exists":
             #                     {"$setIntersection": [
             #                             { "$map":
             #                                 {
@@ -547,7 +600,7 @@ class MongoGetStore(object):
             #                 "deleted_news":1,
             #                 "new_crawl_news":1
             #                 }
-            # 
+            #
             #             }])
             #         )
             resp = list(source_collection.aggregate([
@@ -555,7 +608,7 @@ class MongoGetStore(object):
                         { "$project":
                             {
                                 "news_exists_raw": {
-                                       "$concatArrays": [ 
+                                       "$concatArrays": [
                                             {
                                                 "$map":
                                                     {
@@ -614,7 +667,7 @@ class MongoGetStore(object):
                         }
                         ])
                     )
-        
+
             if resp :
                 print "before crawled_news : ", len(mongo_data["company_news"])
                 mongo_data["sent_news"] = resp[0]["sent_news"]
@@ -623,19 +676,19 @@ class MongoGetStore(object):
                 print "after crawled_news : ", len(mongo_data["company_news"])
                 mongo_data["new_crawl_news"] = map(lambda x: x["news_id"],mongo_data["company_news"])
                 news_letter_status["fresh_news_count"] = len(mongo_data["company_news"])
-                
+
                 if resp[0].get("last_notified_time"):     #new key added and it was not in old mongo data
                     news_letter_status["last_notified_time"] = resp[0]["last_notified_time"]
-                
+
                 if resp[0].get("status"):
                     mongo_data["status"] = resp[0]["status"]
-                
+
                 if resp[0].get("deleted_news"):
                     mongo_data["deleted_news"] = resp[0]["deleted_news"]
-                    
+
                 # if resp[0].get("new_crawl_news"):
                 #     mongo_data["new_crawl_news"].append(resp[0]["new_crawl_news"])
-                    
+
                 source_collection.update(
                     {"newsletter_id" : mongo_data["newsletter_id"]},
                     {
@@ -649,7 +702,7 @@ class MongoGetStore(object):
                 )
             else:
                 news_letter_status["fresh_news_count"] = len(mongo_data["company_news"])
-                
+
             source_collection.update(
                 {"newsletter_id" : mongo_data["newsletter_id"]},
                 {"$push": { "company_news": { "$each": mongo_data["company_news"] } },
@@ -698,7 +751,7 @@ class MongoGetStore(object):
 
             except Exception:
                 print "\t\t Exception in getNewsletterPanel part 1: ", traceback.format_exc()
-                
+
         elif "operation" in search_by and search_by["operation"] in ["preview_last_newsletter"]:
             mongo_data = {"last_sent_newsletter" : {"recipient_id":[],"newsletter":[]}}
             try:
@@ -736,9 +789,9 @@ class MongoGetStore(object):
         #                                     ,"_id" : 0,"recipient_id" : 1}
         #                     }
         #                     ]))
-        # 
+        #
         #         if resp : mongo_data.update(resp[0])
-        # 
+        #
         #     except Exception:
         #         print "\t\t Exception in getNewsletterPanel part 2: ", traceback.format_exc()
 
@@ -763,7 +816,7 @@ class MongoGetStore(object):
             except:
                 print "\t\t Exception in getNewsletterPanel part 3 :", traceback.format_exc()
         return mongo_data
-    
+
     def notifyNewsletter(self,event_data):
         notify_newsletter = []
         try:
@@ -829,7 +882,7 @@ class MongoGetStore(object):
         except Exception:
             print traceback.format_exc()
         return notify_newsletter
-            
+
     def recrawlNewsletter(self,event_data):
         update_newsletters = {}
         try:
@@ -895,7 +948,7 @@ class MongoGetStore(object):
                 # {'$addToSet': {'selected_news': {'$each': news_ids}}}
                 {'$set': {'selected_news':  news_ids}}
         )
-        
+
     def newsletterActionDB(self,company_new):
         try:
             if "basic" in company_new and company_new["basic"]:
@@ -915,10 +968,10 @@ class MongoGetStore(object):
                     True
                 )
             else:
-                self.client["tata_action"]["tata_newsletter_panel_action"].insert_one(company_new) 
+                self.client["tata_action"]["tata_newsletter_panel_action"].insert_one(company_new)
         except Exception:
             print traceback.format_exc()
-            
+
     def newsletterMoveNews(self,event_data):
         company_new = {}
         action_db = {
@@ -984,21 +1037,21 @@ class MongoGetStore(object):
         except Exception:
             print traceback.format_exc()
         return news
-        
+
     def newsletterStatus(self, event_data):
         newsletter_id = event_data['newsletter_id']
         self.source_db["tata_newsletter_panel"].update(
                 {'newsletter_id': newsletter_id},
                 {'$set': {'status':  event_data["newsletter_status"]}}
-    
+
         )
-        
+
     def newsletterNewNews(self, event_data):
         newsletter_id = event_data['newsletter_id']
         self.source_db["tata_newsletter_panel"].update(
                 {'newsletter_id': newsletter_id},
                 {'$set': {'new_crawl_news':  event_data["new_crawl_news"]}}
-    
+
         )
 
     def removeActionNewsletter(self, event_data):
@@ -1007,7 +1060,7 @@ class MongoGetStore(object):
         self.source_db["tata_newsletter_panel"].update(
                 {'newsletter_id': newsletter_id},
                 # {'$pull': {'selected_news': {'$in': news_ids}}}
-                { "$push": { "deleted_news": { "$each": news_ids }}}                       
+                { "$push": { "deleted_news": { "$each": news_ids }}}
         )
 
     def sendNewsletter(self, event_data):
@@ -1040,11 +1093,11 @@ class MongoGetStore(object):
                             "selected_news" : True if event_data["selected_news"] else False
                             }
                         },
-                   
+
                     '$addToSet': {
                         'sent_news': {'$each': event_data['recent_sent_news']}
                         },
-                                              
+
                     '$set': set_by
                 }
             )
@@ -1056,7 +1109,7 @@ class MongoGetStore(object):
             self.newsletter_mapper[event_data['operation']](event_data)
         except Exception:
             print traceback.format_exc()
-                
+
     def FinanceExcelUpdate(self,req):
         try:
             self.source_db['tata_heatmap_excel_collection'].update({
@@ -1065,7 +1118,7 @@ class MongoGetStore(object):
                         upsert = False)
         except Exception:
             print traceback.format_exc()
-            
+
     def getSetAnnualReport(self,event_data):
         response = {}
         try:
@@ -1073,18 +1126,18 @@ class MongoGetStore(object):
                 response = self.source_db["annual_report_links"].find_one({"company_id": event_data["company_id"]})
                 if not response: response = {}
                 if "_id" in response : del response["_id"]
-                
+
             elif event_data["operation"] in ["write"]:
                 del event_data["operation"]
                 self.source_db["annual_report_links"].update({"company_id": event_data["company_id"]}, event_data, upsert = True)
-                
+
             elif event_data["operation"] in ["delete"]:
                 self.source_db["annual_report_links"].remove({"company_id": event_data["company_id"]})
-            
+
         except Exception:
             print traceback.format_exc()
         return response
-    
+
     def getSecPdfLink(self,event_data):
         try:
             cursor = self.source_db["sec_data"].find(event_data).sort(
@@ -1096,7 +1149,7 @@ class MongoGetStore(object):
         except Exception:
             cursor = ""
         return cursor
-    
+
     def updateTimestamp(self,resp_obj):
         company_id = resp_obj["company_id"]
         collection_name = resp_obj["collection_name"]
@@ -1107,7 +1160,7 @@ class MongoGetStore(object):
             print resp_obj["company_id"], ":==>> Timestamp Updated"
         except:
             print "\t\t Exception in updateTimestamp: ", traceback.format_exc()
-            
+
     def getCountryCityRegion(self,search_key,country_code=''):
        if country_code : search_key=search_key+'.'+country_code
        try:

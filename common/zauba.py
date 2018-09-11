@@ -1,21 +1,23 @@
-import requests
-import traceback
-import json
-from bs4 import BeautifulSoup
 import re
+import json
 import gearman
-from helper.cleaner import Cleaner
-from common.get_proxy import GetProxyClass
+import traceback
+from pprint import pprint
 from copy import deepcopy
+from bs4 import BeautifulSoup
 from pymongo import MongoClient
+from helper.cleaner import Cleaner
+from common.network_IO_requests import Helper
+from common.mongo_get_store import MongoGetStore
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
-class companySearchResultsZauba():
+class companySearchResultsZauba(Helper):
 
-    def __init__ (self):
+    def __init__(self):
+        super(companySearchResultsZauba, self).__init__()
         self.company_list = []
-        self.proxy_dict = GetProxyClass().getProxy()
         self.cln_obj = Cleaner()
+        self.mongo_obj = MongoGetStore()
         with open("web/config.json") as filename:
                 self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
@@ -42,49 +44,46 @@ class companySearchResultsZauba():
     def dataCrawler(self, gjob, gdata):
         '''Extracting list of companies and their site links for the given company name'''
         data = json.loads(gdata.data)
-        search_list = deepcopy(data["results"])
-        company_name_list = data["company_name"]
+        # search_list = deepcopy(data["results"])
+        companies_list = data["companies_list"]
+        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
         print "\ncompany_list: ", company_name_list
+        search_list = {}
         try:
-            search_list = self.mongoCompanyNameSearch(company_name_list)
             if not search_list:
-                for user_company in company_name_list:
+                for search_name in company_name_list:
+                    user_company = search_name
+                    print "Getting search results for: ", user_company
                     url = 'https://www.zaubacorp.com/companysearchresults/'+user_company
-                    request = requests.get(url, proxies = self.proxy_dict,timeout = 5)
-                    soup = BeautifulSoup(request.content,'lxml')
-                    table_data = soup.find("table",{"id":"results"})
-                    link_list = []
-                    table_rows = []
-                    if table_data:
-                        table_rows = table_data.findAll("tr")
-                    for each_row in table_rows[1:]:
-                        company_dict = {}
-                        comp_name = each_row.findAll("h5")
-                        if comp_name and len(comp_name)>1:
-                            company = comp_name[1].text.strip().replace('"','').replace("'",'').lower()
-                            company = self.cln_obj.synonymsMatch(company)
-                            link = each_row.find("a")["href"]
-                            company_dict["company_name"] = company
-                            company_dict["site_link"] = link
-                        if company_dict["company_name"] and re.search(r'\b' + user_company+ r'\b', company_dict["company_name"], re.IGNORECASE):
-                            link_list.append(company_dict)
-                        # row_soup = BeautifulSoup(each_row.encode('utf-8'),'lxml')
-                        # for each_link in row_soup.findAll('a',href=True,text=True):
-                        #     link_text = each_link['href'].strip()
-                        #     link_soup = BeautifulSoup(each_link.encode('utf-8'),'lxml')
-                        #     for each_company in link_soup.findAll('h5'):
-                        #         company = each_company.text.strip().replace('"','').replace("'",'').lower()
-                        #         company_dict.update({'company_name':company})
-                        #         company_dict.update({'site_link':link_text})
-                        # link_list.append(company_dict)
-                    intermediate_results = self.searchResult(link_list, user_company)
-                    search_list.extend(intermediate_results)
+                    _, status_code, response = self.requestHandler("zauba", url)
+                    if status_code == 200:
+                        soup = BeautifulSoup(response,'lxml')
+                        table_data = soup.find("table",{"id":"results"})
+                        link_list = []
+                        table_rows = []
+                        if table_data:
+                            table_rows = table_data.findAll("tr")
+                        for each_row in table_rows[1:]:
+                            company_dict = {}
+                            comp_name = each_row.findAll("h5")
+                            if comp_name and len(comp_name)>1:
+                                company = comp_name[1].text.strip().replace('"','').replace("'",'').lower()
+                                company = self.cln_obj.synonymsMatch(company)
+                                link = each_row.find("a")["href"]
+                                company_dict["company_name"] = company
+                                company_dict["site_link"] = link
+                            if company_dict["company_name"] and re.search(r'\b' + user_company+ r'\b', company_dict["company_name"], re.IGNORECASE):
+                                link_list.append(company_dict)
 
-                #TO GET DISTINCT SORTED RESULTS
-                search_list = {self.cln_obj.synonymsMatch(re.sub(r'\(.+?\)',' ',comp_dict['company_name']),True):comp_dict for comp_dict in search_list}.values()
-                search_list = sorted(search_list, key=lambda x: (len(x['company_name']),x["company_name"]))
-                print "printing first 10 search results..."
-                print json.dumps(map(lambda x:x["company_name"],search_list)[:10], indent=4)
+                        intermediate_results = self.searchResult(link_list, user_company)
+                        #TO GET DISTINCT SORTED RESULTS
+                        intermediate_results = {self.cln_obj.synonymsMatch(re.sub(r'\(.+?\)',' ',comp_dict['company_name']),True):comp_dict for comp_dict in intermediate_results}.values()
+                        intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
+                        search_list[search_name] = intermediate_results
+                        self.mongo_obj.save_crawlers_search("zauba", search_name, intermediate_results)
+
+                print "printing first 5 search results..."
+                pprint({key: map(lambda x:(x["company_name"],x["site_link"].get("zauba","")),values[:5]) for key, values in search_list.items()})
         except Exception, e:
             print '\n Error in crawling the company name search', traceback.format_exc()
             self.telegramAlert(e)
@@ -116,26 +115,6 @@ class companySearchResultsZauba():
         except Exception as e:
             print "Error in searchResult", e
         return output
-
-    def mongoCompanyNameSearch(self, company_list):
-        site_link_list = []
-        search_list = []
-        for company in company_list:
-            try:
-                cursor = self.collection.find({"Company": {"$regex": company, "$options": "-i"}})
-                if cursor.count():
-                    for document in cursor:
-                        name_dict = {}
-                        cin = document["CIN"]
-                        name_dict['company_name'] = document['Company'].lower()
-                        name_dict['site_link'] = 'https://www.zaubacorp.com/{0}/{1}'.format(document['Company'].replace(" ","-"),str(cin))
-                        site_link_list.append(name_dict)
-                    intermediate_results = self.searchResult(site_link_list, company)
-                    search_list.extend(intermediate_results)
-            except Exception as e:
-                print "Exception in mongo data", e
-                self.telegramAlert(e)
-        return search_list
 
 if __name__ == '__main__':
     print "waiting for call..."

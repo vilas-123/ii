@@ -1,15 +1,7 @@
 import json
 import redis
 import gearman
-from common.mongo_get_store import MongoGetStore
-from helper.filter import merger, mergeCaller, vascodafrog, specialMerger
-from fuzzywuzzy.fuzz import ratio as similarity_ratio
-from helper.multijob import Multitasker
-from helper.cleaner import Cleaner
 from copy import deepcopy
-import base64
-import pickle
-import re
 
 class SearchListAccumulator(object):
 
@@ -26,13 +18,13 @@ class SearchListAccumulator(object):
         self.ttl = 800000
         self.total_sources = self.config["search_list_sources"]
 
-
     def searchListAccumulator(self, gjob, gdata):
         try:
             functionality_name = "tata_search_result"
             data_dict = json.loads(gdata.data)
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["uId"]
+            company_name_list = list(set(map(lambda x:x["search_name"], data_dict["companies_list"])))
             unique_id = functionality_name + "_" + socket_id + "_" + str(timestamp)
             redis_data = self.getRedisData(unique_id)
             # if unique_id not in self.all_calls_data: self.all_calls_data = redis_data
@@ -42,7 +34,7 @@ class SearchListAccumulator(object):
             redis_data.update(data_dict["search_resources"])
             # self.all_calls_data[unique_id].update(data_dict["search_resources"])
             # print len(self.total_sources), redis_data.keys()
-            print data_dict['company_name'], "Remaining: ",  list(set(self.total_sources) - set(redis_data.keys()))
+            print json.dumps(company_name_list), "\tRemaining: ",  list(set(self.total_sources) - set(redis_data.keys()))
             if len(list(set(self.total_sources)-set(redis_data))) == 0:
                 data_dict["search_resources"] = deepcopy(redis_data)
                 self.gm_client.submit_job(str(self.worker_names["finalizer"]), json.dumps(data_dict), background= True)

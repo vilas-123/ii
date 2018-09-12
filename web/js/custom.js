@@ -2091,9 +2091,7 @@ function orgChart(treeData, div_id){
                   return d.feedback.id;
                 }else {
                   return d.id;
-                }
-                
-                return d.id;})
+                }})
               .attr("height", "30px").on("click", function(d) {
                   resetAttributes();
                     $('#feedback_text').attr('data-choice',1);
@@ -2122,8 +2120,7 @@ function orgChart(treeData, div_id){
                   return d.feedback.id;
                 }else {
                   return d.id;
-                }
-                return d.id;})
+                }})
               .attr("height", "30px").on('click',function(d){
                 resetAttributes();
                 $('#feedback_text').attr('data-key',d.feedback.id)

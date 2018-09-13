@@ -41,7 +41,7 @@ class PeopleAccumulator():
         response["people"] = instant["people"]
         response["people"]["module_data"] = redis_data["people"]
         response["response_to"] = re_response_to.values()
-        response["sources"] = redis_data['crawler_call']
+        response["sources"] = list(set(redis_data['crawler_call']))
         print "------------Call to Sender------------"
         self.gm_client.submit_job("people_sender", json.dumps(response), background= True)
 
@@ -75,13 +75,17 @@ class PeopleAccumulator():
                 rule_all = bool(len(list(set(queued_instant["sources"])-set(redis_data['crawler_call']))) == 0)
                 if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
                 if rule_ping and rule_all:
+                    print "READY TO SEND ON :",unique_id
                     endmost = True
                     unique_id_send.append(unique_id)
-                    re_response_to[unique_id] = dict({k:v for k,v in queued_instant.items() if k not in ['people']})          
+                    re_response_to[unique_id] = dict({k:v for k,v in queued_instant.items() if k not in ['people']})
+                elif not rule_ping and rule_all:
+                    print "ALREADY SENT ON :",unique_id
+                    unique_id_send.append(unique_id)
             if endmost:
                 self.peopleSender(instant,redis_data,re_response_to)
-                for each in unique_id_send:
-                    if each in response_to: del response_to[each]
+            for each in unique_id_send:
+                if each in response_to: del response_to[each]
         if not response_to:
             self.redis_obj.delete(key_in_redis+self.call_link)
         else:

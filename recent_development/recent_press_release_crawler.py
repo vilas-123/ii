@@ -8,36 +8,33 @@ import traceback
 
 import nltk
 import gearman
-import requests
 from bs4 import BeautifulSoup
-from tqdm import tqdm
 from dateutil.parser import parse
 from gensim.summarization import summarize
 from multiprocessing import Process,Manager
-
 from common.get_proxy import GetProxyClass
+
+from common.network_IO_requests import Helper
 from recent_development.clf_news import Classifier
 from recent_development.keymodification import KeyModification
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 from recent_development.press_release_url_validator import UrlValidator
 
-
-class Extractor(object):
+class Extractor(Helper):
     def __init__(self):
+        super(Extractor, self).__init__()
         print "\n Inside Company website News Crawler : "
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker.register_task(str(self.worker_names["recent_development_press_release"]), self.run)
+        self.gm_worker.register_task("tata_recent_development_press_release", self.run)
         self.keymodification = KeyModification()
         self.url_validator_obj = UrlValidator()
+        self.proxy_dict = GetProxyClass().getProxy()
         self.classifer_obj = Classifier()
         self.output_news = {}
         self.timeout = 5
-        self.proxy_dict = GetProxyClass().getProxy()
         self.manager = Manager()
 
     def charExtractor(self,number,str1):
@@ -45,61 +42,20 @@ class Extractor(object):
         sentence = list(map(len,token))
         sumchar = 0
         output = []
-        
+
         if number==0:
             return "".join(output)
         if number > len(str1.replace(" ","")):
             return str1
-        
+
         else:
             for i in range(len(sentence)):
                 sumchar += sentence[i]
                 if sumchar == number or sumchar > number:
                     output = token[:i+1]
                     break
-            
-        return " ".join(output)
-    
 
-    def requestHandler(self,url, snippet_call = False):
-        snippet = ""
-        hostname = url.split("//")[-1].split("/")[0].split('?')[0].split(':')[0]
-        if url.startswith("http:") or url.startswith("https:"):
-            try:
-                response = requests.get(url, proxies=self.proxy_dict, timeout= 20 if not snippet_call else 10)
-            except requests.exceptions.Timeout:
-                print "REQUEST TIMEOUT"
-                response = ""
-            except Exception:
-                response = ""
-        else:
-            t1_link,t2_link  = "http://"+url,"https://"+url
-            try:
-                response = requests.get(t1_link, proxies=self.proxy_dict, timeout= 20 if not snippet_call else 10)
-            except requests.exceptions.InvalidURL:
-                hostname,snippet,response = self.requestHandler(t2_link, snippet_call)
-            except requests.exceptions.Timeout:
-                hostname,snippet,response = self.requestHandler(t2_link, snippet_call)
-                print "REQUEST TIMEOUT"
-            except Exception:
-                response = ""
-        try:
-            if response:
-                response = response.text
-                response = re.sub(re.compile("\n|\t|\r"), "", response).lower()
-        except Exception:
-            response = ""
-                
-        if snippet_call:
-            if response and not snippet:
-                try:
-                    snippet = summarize(response, ratio=0.01)
-                    if snippet:
-                        snippet = re.sub('[^A-Za-z0-9,]+', ' ', BeautifulSoup(snippet,"lxml").text)
-                        snippet = self.charExtractor(150,snippet)
-                except Exception:
-                    snippet = ""
-        return hostname,snippet,response
+        return " ".join(output)
 
     # --------------------Cleaning the webpage------------------
     def newsPageClean(self, html):
@@ -110,7 +66,7 @@ class Extractor(object):
             # -------------Cleaning html---------------------
             html = re.sub(re.compile("<!--.*?-->"), "", html)
             html.strip().encode('utf-8')
-            
+
             soup = BeautifulSoup(html, "html.parser")
 
             for i in soup(["script", "option", "select", "nav", "iframe", "style", "input", "link", "noscript", "footer"]):
@@ -127,9 +83,9 @@ class Extractor(object):
         return soup_a_tags, soup_text
 
     # ----------------Matching a and text lines------------------------------
-    
     def matchTextLogic(self, url,news_list,last_crawl_date):
-        hostname,_,html = self.requestHandler(url.encode("utf-8"),False)
+        snippet = ""
+        hostname, request_status, html = self.requestHandler("press_release",url.encode("utf-8"),timeout=20)
         if html:
             soup_a_tags, soup_text = self.newsPageClean(html)
             if not bool(soup_a_tags and soup_text): return ""
@@ -138,7 +94,6 @@ class Extractor(object):
             news_link = ""
             # ------------------Match the text and a tag text---------------------
             try:
-                
                 for index in range(len(soup_a_tags)):
                     for j in range(len(soup_text)):
                         if soup_a_tags[index].get_text() and soup_a_tags[index].get_text().strip().encode("utf-8") == soup_text[j].encode("utf-8") and len(soup_text[j].split(" ")) > 4 and soup_a_tags[index].has_attr("href") and soup_a_tags[index].get("href") != "#":
@@ -165,13 +120,23 @@ class Extractor(object):
                                             continue
                                         if news_date:
                                             if news_date > datetime.date.today():
-                                                news_date = (datetime.date.today() - datetime.timedelta(days=365))
-                                            break
+                                                news_date = ""
+                                                continue
+                                            else:
+                                                break
                                 except Exception:
                                     pass
-                                    
+
                             if news_link and news_heading and news_date and news_date > last_crawl_date and self.classifer_obj.test(news_heading)[0] == "news" and len(str(news_date.year)) == 4:
-                                _,snippet,_ = self.requestHandler(news_link.encode("utf-8"),True)
+                                hostname,request_status, response = self.requestHandler("press_release", news_link.encode("utf-8"), timeout=10)
+                                if response:
+                                    try:
+                                        snippet = summarize(response, ratio=0.01)
+                                        if snippet:
+                                            snippet = re.sub('[^A-Za-z0-9,]+', ' ', BeautifulSoup(snippet,"lxml").text)
+                                            snippet = self.charExtractor(150,snippet)
+                                    except Exception:
+                                        snippet = ""
                                 news_dict = {
                                     "heading": news_heading,
                                     "link": news_link,
@@ -181,21 +146,16 @@ class Extractor(object):
                                 if news_dict not in news_list :
                                     news_list.append(news_dict)
             except Exception:
-                    print "\n Error in matchTextLogic : ", traceback.format_exc()
+                print "\n Error in matchTextLogic : ", traceback.format_exc()
 
     def run(self, gjob, gdata):
         print "call received ....."
         url_dict = {}
-        data_dict = json.loads(gdata.data)
-        data_dict["data"] = {}
-        data_dict["crawler_type"] = "recent_development"
-        data_dict["crawler_name"] = "press_release"
-        data_dict["fresh_data"] = False
-        company_dict = data_dict["company_data"]
+        instant = json.loads(gdata.data)
+        instant["source_name"] = "press_release"
+        company_dict = instant["company_data"]
         news_list = self.manager.list()
-        press_release_news_data = []
-        unique_id = data_dict["unique_id"]
-        press_release_last_crawl = data_dict[unique_id].get("press_release_last_crawl", 0)
+        press_release_last_crawl = int(instant["recent_development"]["crawled_timestamp_dict"].get("press_release",0))
         if company_dict:
             company_name = company_dict[0]["stripped_name"]
             print "company_name :",company_name
@@ -213,7 +173,6 @@ class Extractor(object):
         else:
             last_crawl_date = (datetime.date.today() - datetime.timedelta(days=365))
         try:
-            data_dict["fresh_data"] = True
             self.url_validator_obj.getData(company_name, check_url, stripped_check_url,url_dict)
             for url, details in url_dict.items():
                 self.processCreater( url,news_list,last_crawl_date)
@@ -231,19 +190,19 @@ class Extractor(object):
             print ">>After count :", len(news_list)
         except Exception:
             print "ERROR in News Selection algorithm", traceback.format_exc()
-        data_dict["data"] = list(news_list)
-        data_dict[unique_id]["crawled_timestamp_dict"] = {"press_release": time.time() if data_dict["data"] else press_release_last_crawl}
-        print "accumulator call sent..." 
-        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
+        instant["data"] = list(news_list)
+        instant["crawled_timestamp"] = int(time.time()) if instant["data"] else press_release_last_crawl
+        print ":::::-----CALL TO ACCUMULATOR-----:::::"
+        self.gm_client.submit_job("tata_recent_development_accumulator", data=json.dumps(instant), background=True, wait_until_complete=False)
         return json.dumps({})
-    
-    
+
+
     def processCreater(self, url, news_list,last_crawl_date):
         stat_time = time.time()
         try:
             action_process = Process(target=self.matchTextLogic, args = (url,news_list,last_crawl_date))
             action_process.start()
-            action_process.join(timeout=360)
+            action_process.join(timeout=60)
         except Exception:
             print traceback.format_exc()
         try:
@@ -252,9 +211,6 @@ class Extractor(object):
         except Exception:
             print traceback.format_exc()
         print "Excecution Time in Seconds : ", int(time.time() - stat_time)
-
-        
-        
 
 
 if __name__ == "__main__":

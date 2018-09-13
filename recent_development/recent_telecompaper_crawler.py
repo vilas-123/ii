@@ -4,30 +4,29 @@ import traceback
 import datetime
 
 import gearman
-import requests
 from bs4 import BeautifulSoup
 from dateutil.parser import parse
 from unidecode import unidecode
 
 from common.get_proxy import GetProxyClass
 from common.mongo_get_store import MongoGetStore
+from common.network_IO_requests import Helper
 from recent_development.keymodification import KeyModification
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 
-class Telecompaper(object):
+class Telecompaper(Helper):
     def __init__(self):
+        super(Telecompaper, self)
         print "\n Inside TelecompaperCrawler"
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
+        self.proxy_dict = GetProxyClass().getProxy()
         self.keymodification = KeyModification()
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker.register_task(str(self.worker_names["recent_development_telecompaper"]), self.main)
-        self.proxy_dict = GetProxyClass().getProxy()
+        self.gm_worker.register_task("tata_recent_development_telecompaper", self.main)
 
     def month_string_to_number(self, string):
         m = {
@@ -55,8 +54,9 @@ class Telecompaper(object):
             today = datetime.date.today()
             if company:
                 url = "https://www.telecompaper.com/search/index.aspx?search="+company
-                response_data = requests.get(url,proxies = self.proxy_dict,timeout = 5)
-                html_data = response_data.content
+                # response_data = requests.get(url,proxies = self.proxy_dict,timeout = 5)
+                hostname, status_code, html_data = self.requestHandler("telecompaper", url, timeout=5)
+                # html_data = response_data.content
                 soup = BeautifulSoup(html_data, "lxml")
                 data = soup.find('div', attrs={"class": "index_group"})
                 tables = data.findAll("table", attrs={"class": "details_rows"})
@@ -74,7 +74,7 @@ class Telecompaper(object):
                     raw_date = date_elements.split('|')[0]
                     date = parse(raw_date).date()
 
-                    if last_crawl_date < date <= today:
+                    if date and last_crawl_date < date <= today:
                         date = date.strftime('%d/%m/%Y')
                         content_dict = {"date": date, "heading": heading, "link": link, "snippet": para}
                         news_list.append(content_dict)
@@ -86,14 +86,11 @@ class Telecompaper(object):
         try:
             data_dict = json.loads(gdata.data)
             data_dict["data"] = {}
-            data_dict["crawler_type"] = "recent_development"
-            data_dict["crawler_name"] = "telecompaper" 
-            data_dict["fresh_data"] = False
+            data_dict["source_name"] = "telecompaper"
             company_dict = data_dict["company_data"]
             telecompaperdata = {}
-            unique_id = data_dict["unique_id"]
 
-            last_crawl_timestamp = int(data_dict.get('telecompaper_last_crawl', 0))
+            last_crawl_timestamp = int(data_dict["recent_development"]["crawled_timestamp_dict"].get("telecompaper",0))
             try:
                 last_crawl_date = datetime.date.fromtimestamp(last_crawl_timestamp)
             except ValueError:
@@ -127,10 +124,10 @@ class Telecompaper(object):
             print "\n Error in main : ", traceback.format_exc()
 
         data_dict["data"] = news_list
-        data_dict["fresh_data"] = True if news_list else False
-        data_dict[unique_id]["crawled_timestamp_dict"] = {"telecompaper": time.time() if data_dict["data"] else last_crawl_timestamp}
-        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
-        return json.dumps({})
+        data_dict["crawled_timestamp"] = int(time.time()) if data_dict["data"] else last_crawl_timestamp
+        print ":::::-----CALL TO ACCUMULATOR-----:::::"
+        self.gm_client.submit_job("tata_recent_development_accumulator", data=json.dumps(data_dict), background=True, wait_until_complete=False)
+        return ""
 
 
 if __name__ == '__main__':

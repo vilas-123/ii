@@ -10,6 +10,7 @@ class KeyModification():
                 news_key = "headline@#@upvote:0@#@downvote:0@#@net_result:0@#@id:"+source_name+"_"+str(timestamp).replace(".", "_")+"_"+str(self.i)
                 news_dict[news_key] = news_dict["Description"] if "Description" in news_dict else news_dict["heading"]
                 news_dict.pop('heading')
+                news_dict["source_name"] = source_name
             news_dict["news_id"] = source_name+"_"+str(timestamp).replace(".", "_")+"_"+str(self.i)
 
             if "Description" in news_dict:

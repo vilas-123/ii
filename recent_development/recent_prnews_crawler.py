@@ -1,25 +1,20 @@
-from BeautifulSoup import BeautifulSoup, Tag
-import requests
+from bs4 import BeautifulSoup as bs4_soup
 import traceback
 import json
 import re
 import gearman
 import time
 from dateutil import parser
-from common.get_proxy import GetProxyClass
 import datetime
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 from recent_development.keymodification import KeyModification
+from common.network_IO_requests import Helper
 
 
-class PrnewsCrawler(object):
+class PrnewsCrawler(Helper):
     def __init__(self):
-        print "\n Inside PrnewsCrawler "
-        with open("./web/config.json") as filename:
-            self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
-        self.proxy_dict = GetProxyClass().getProxy()
+        super(PrnewsCrawler ,self).__init__()
+        with open("./web/config.json") as filename: self.config = json.load(filename)
         self.keymodification = KeyModification()
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
@@ -33,86 +28,40 @@ class PrnewsCrawler(object):
         }
         with open('extract_company_name/tata_n_abbr_comp.json', 'r') as fr:
             self.abbrev_data = json.load(fr)
-        self.gm_worker.register_task(str(self.worker_names["recent_development_prnews"]), self.main)
+        self.gm_worker.register_task("tata_recent_development_prnews", self.main)
+        print "ready to receive  ...."
 
-    def cleaner(self, line):
-        line = re.sub(r'[^a-zA-Z0-9 ]', ' ', line.lower())
-        line = re.sub(r'\s+', ' ', line)
-        line = line.strip()
-        return line
-
-    def removeUnwantedText(self, cleaned_summary_text):
+    def make_news_dict(self, soup):
         try:
-            # print "\n clean the extracted news text : "
-            for k, v in self.change.items():
-                cleaned_summary_text = cleaned_summary_text.replace(k, v)
+            data = {
+                    'date': soup.small.text,
+                    'heading': re.sub(r'\s+', ' ', soup.a.text).strip().capitalize(),
+                    'link': soup.a['href'],
+                    'snippet': re.sub(r'\s+', ' ', soup.p.text).strip()
+                    }
         except Exception:
-            print "\n Error in remove Unwanted text : "
-            print traceback.format_exc()
-        return cleaned_summary_text
+            data = {}
+            print(traceback.format_exc())
 
-    def getNewsContent(self, news_item, company):
-        content_dict = {}
-        try:
-            date = ""
-            date = news_item.find("small")    # extracting date
-            if date:
-                date = date.text
-            link = news_item.find('a')
-            heading = link.text
-            heading = heading.encode('ascii', 'ignore').lower()
-            heading = self.removeUnwantedText(heading)
-            heading = re.sub('\"', " ", heading).lower().strip()  # ------clean data (\")in heading
-            heading = re.sub("\s+", " ", heading).lower().strip()
-            company = re.sub("\s+", " ", company).lower().strip()
-            summary = news_item.find("p", attrs={'class': 'summary'})
-            summary_text = ""
-            news_link = link['href']
-            if summary:
-                summary_text = self.cleaner(
-                    summary.text.encode('ascii', 'ignore').lower().strip() if isinstance(summary.text, unicode) else summary.text.lower().strip()
-                )
-            content_dict = {"date": date, "heading": heading.capitalize(), "link": news_link, "snippet": summary_text}
-
-        except Exception:
-            print "\n Error in get News Content : "
-            print traceback.format_exc()
-        return content_dict
-
-    def getNewsList(self, class_name, soup, company_name):
-        try:
-            data_list = []
-            try:
-                data_list = soup.findAll('div', attrs={'class': class_name})
-            except Exception as e:
-                print e
-            news_list = filter(None, map(lambda n: self.getNewsContent(n, company_name), data_list))
-        except Exception as e:
-            print "\n Error in get News Item : ", traceback.format_exc()
-        return news_list
+        return data
 
     def extractNews(self, company):
-        news_list = []
+        data_list = []
         try:
-            prnews_data = {}
-            url = "http://www.prnewswire.com/search-results/news/" + company + "-dateScore-all-Show%20All-page-0-pagesize-100"
-            response_data = requests.get(url, proxies=self.proxy_dict,timeout = 5)
-            if response_data.status_code == 200:
-                html_data = response_data.text
-                html_data = re.sub("<!--.*?-->", "", html_data)
-                encoded_html_data = html_data.strip().encode('utf8')
-                soup = BeautifulSoup(encoded_html_data)
-                mod_soup = re.sub(r'<mark>', ' ', str(soup))
-                mod_soup = re.sub(r'</mark>', ' ', str(mod_soup))
-                soup = BeautifulSoup(mod_soup)
-                class_list = ['col-sm-8 col-lg-9 pull-left card', 'col-sm-12 card']
-                # for class_name in class_list:
-                #     news_list.extend(self.getNewsList(class_name, soup, company))
-                news_list = sum(map(lambda x: self.getNewsList(x, soup, company), class_list), [])
+            url = "https://www.prnewswire.com/search/?keyword={}&pagesize=100&page=1".format(company)
+            # print('Request sent...')
+            hostname, status_code, html_data= self.requestHandler("prnews", url, timeout=10)
+            # print('Response received...')
+            if status_code == 200:
+                soup = bs4_soup(html_data, 'html.parser')
+                res = soup.find('section', {'class': 'search-results-text'})
+                if res:
+                    res_list = res.find_all('div', {'class': 'card'})
+                    data_list = [self.make_news_dict(i) for i in res_list]
         except Exception:
-            print "\n Error in extractTextData : "
-            print traceback.format_exc()
-        return news_list
+            print(traceback.format_exc())
+
+        return data_list
 
     def getNewsText(self, div_name, class_name, soup):
         cleaned_text = ""
@@ -136,12 +85,14 @@ class PrnewsCrawler(object):
             last_crawl_date = (datetime.date.today() - datetime.timedelta(days=365))
 
         for n_dict in news_list:
+            n_date = ""
             try:
-                n_date = parser.parse(n_dict["date"]).date() if "date" in n_dict and n_dict["date"] else today
+                if "date" in n_dict and n_dict["date"]:
+                    n_date = parser.parse(n_dict["date"]).date() 
             except Exception:
-                n_date = today
-
-            if n_date > last_crawl_date and "heading" in n_dict and n_dict["heading"] and "link" in n_dict and n_dict["link"] and "snippet" in n_dict and n_dict["snippet"]:
+                continue
+            if n_date and n_date > last_crawl_date and n_dict.get('heading')\
+                    and n_dict.get('link') and n_dict.get('snippet'):
                 n_dict["date"] = n_date.strftime('%d/%m/%Y')
                 selected_news.append(n_dict)
 
@@ -150,15 +101,10 @@ class PrnewsCrawler(object):
     def main(self, gjob, gdata):
         try:
             data_dict = json.loads(gdata.data)
-            data_dict["data"] = {}
-            data_dict["crawler_type"] = "recent_development"
-            data_dict["crawler_name"] = "prnews"
-            data_dict["fresh_data"] = False
+            data_dict["source_name"] = "prnews"
             company_dict = data_dict["company_data"]
             news_list = []
-            unique_id = data_dict["unique_id"]
-            prnews_last_crawl = data_dict[unique_id].get("prnews_last_crawl", 0)
-
+            prnews_last_crawl = int(data_dict["recent_development"]["crawled_timestamp_dict"].get("prnews",0))
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
                 stripped_comp_name = company_dict[0]['stripped_name']
@@ -183,11 +129,10 @@ class PrnewsCrawler(object):
         except Exception:
             print "\n Error in main : "
             print traceback.format_exc()
-
         data_dict["data"] = news_list
-        data_dict["fresh_data"] = True if news_list else False
-        data_dict[unique_id]["crawled_timestamp_dict"] = {"prnews": time.time() if data_dict["data"] else prnews_last_crawl}
-        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
+        data_dict["crawled_timestamp"] = int(time.time()) if data_dict["data"] else prnews_last_crawl
+        print ":::::-----CALL TO ACCUMULATOR-----:::::"
+        self.gm_client.submit_job("tata_recent_development_accumulator", data=json.dumps(data_dict), background=True, wait_until_complete=False)
         return json.dumps({})
 
 

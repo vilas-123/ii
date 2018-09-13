@@ -276,8 +276,17 @@ class PeopleHelper(object):
                     final_data.append(tedd)
         except Exception as e:
             print e
-    
         return final_data
+
+    def linkHandler(self,link):
+        try:
+            if "bloomberg.com" in link:
+                link = "https://www.bloomberg.com"
+            link = SourceLink(link)
+        except Exception as e:
+            print "Error :",e
+        return link
+        
 
 class PeopleSender(PeopleHelper):
     def __init__(self):
@@ -398,7 +407,7 @@ class PeopleSender(PeopleHelper):
             #     print "ALL_SOURCE_DATA selected"
                 
             if diary["source_link"]:
-                diary["source_link"] = [SourceLink(link) for link in diary["source_link"]]
+                diary["source_link"] = [self.linkHandler(link) for link in diary["source_link"] if link]
                 
         except Exception:
             print traceback.format_exc()

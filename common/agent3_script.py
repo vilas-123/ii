@@ -441,6 +441,7 @@ class Agent3Functions(Helper):
                 print "Crawled topics map for first time"
             doc = doc["data"]
         except Exception:
+            doc = []
             print "ERROR in updateTopicsMapp ", traceback.format_exc()
         return doc
 

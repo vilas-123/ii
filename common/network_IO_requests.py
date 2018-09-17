@@ -72,11 +72,10 @@ class Helper(object):
             except Exception:
                 response = response = {} if type_json else ""
         try:
-            if response:
-                if type_json:
-                    response = response.json()
-                else:
-                    response = response.content
+            if type_json:
+                response = response.json()
+            else:
+                response = response.content
         except Exception:
             response = {} if type_json else ""
         return hostname,request_status, response

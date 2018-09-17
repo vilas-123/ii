@@ -373,7 +373,7 @@ class GeographicSender(object):
                                     final_json[continent].remove(each)
                                     replica_json[continent].remove(each)
 
-                if sd.get('source_link',[]) and sd.get("country_list") and sd.get("location"):
+                if sd.get('source_link',[]):
                     source_links = [each for each in sd.get('source_link',[]) if each not in merged_source_links]
                     merged_source_links.extend(source_links)
 

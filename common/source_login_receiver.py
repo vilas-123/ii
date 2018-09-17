@@ -25,7 +25,7 @@ class Receiver(object):
         self.gm_worker.register_task(str(self.config["login_request"]),self.request_accepter)
         self.proxy_dict = GetProxyClass().getProxy()
         self.current_milli_time = lambda: int(round(time.time() * 1000))
-        self.active_sources = ["kable","agent3","iv"]
+        self.active_sources = ["kable","agent3"]
         self.auth_sources = ["kable","agent3","discover","iv"]
         self.generate_sessions()
     

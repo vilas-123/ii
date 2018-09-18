@@ -75,7 +75,6 @@ class GeographicSender(object):
 
     def main(self, gjob, gdata):
         print "call recived"
-        import pdb; pdb.set_trace()
         data_dict = json.loads(gdata.data)
         socket_id = data_dict.get("socket_id")
         grouped_socket_id = data_dict.get('grouped_socket_id',{socket_id:data_dict})
@@ -228,13 +227,29 @@ class GeographicSender(object):
 
             if channel not in ["SFB","sfb_online"] :
                 if data_status  :
-                    platform_data = {'geographic_presence_data':  {"company_data" : old_geo_with_latlong},"replica" : {"company_data": replica_geo, "company_name" : company_name },"company_name": company_name,"crawled_timestamp" : timestamp,"source_name" : "kable","sId" : each_socket_id,"company_id": company_id}
+                    platform_data = {
+                        'geographic_presence_data':  {
+                            "company_data" : old_geo_with_latlong
+                        },
+                        "replica" : {
+                            "company_data": replica_geo,
+                            "company_name" : company_name
+                        },
+                        "company_name": company_name,
+                        "crawled_timestamp" : timestamp,
+                        "source_name" : "kable",
+                        "sId" : each_socket_id,
+                        "company_id": company_id
+                    }
                     if platform_data['geographic_presence_data']['company_data'].keys() == ['source_link']:
                         del platform_data['geographic_presence_data']['company_data']['source_link']
                     if platform_data['replica']['company_data'].keys() == ['source_link']:
                         del platform_data['replica']['company_data']['source_link']
                     if 'http://excel' in platform_data['geographic_presence_data']['company_data']['source_link']:
                         index = platform_data['geographic_presence_data']['company_data']['source_link'].index('http://excel')
+                        del platform_data['geographic_presence_data']['company_data']['source_link'][index]
+                    if 'https://excel' in platform_data['geographic_presence_data']['company_data']['source_link']:
+                        index = platform_data['geographic_presence_data']['company_data']['source_link'].index('https://excel')
                         del platform_data['geographic_presence_data']['company_data']['source_link'][index]
                 else:
                     platform_data = {'geographic_presence_data': {}, "sId" : each_socket_id,"company_id": company_id}

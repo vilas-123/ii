@@ -75,6 +75,7 @@ class GeographicSender(object):
 
     def main(self, gjob, gdata):
         print "call recived"
+        import pdb; pdb.set_trace()
         data_dict = json.loads(gdata.data)
         socket_id = data_dict.get("socket_id")
         grouped_socket_id = data_dict.get('grouped_socket_id',{socket_id:data_dict})
@@ -127,7 +128,6 @@ class GeographicSender(object):
                 crawled_timestamp_dict ={crawler:data.get('crawled_timestamp',timestamp) for crawler,data in geo_json.items()}
 
                 # map(lambda s_name: self.cache_obj.storeTabData("geographic_"+ s_name, company_id, geo_json[s_name].get("location_info",{}), geo_json[s_name].get("location_info",{}), {key: val for key,val in crawled_timestamp_dict.items() if key == s_name}, geo_json[s_name].get("source_link", [])) if s_name in self.active_sources else "" ,geo_json.keys())
-
                 if fresh_data_flag and not receiver_call:
                     geo_json = self.CityFilter(geo_json)
                     geo_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict.get("stored_data",{}), geo_json, "geographic")
@@ -233,6 +233,9 @@ class GeographicSender(object):
                         del platform_data['geographic_presence_data']['company_data']['source_link']
                     if platform_data['replica']['company_data'].keys() == ['source_link']:
                         del platform_data['replica']['company_data']['source_link']
+                    if 'http://excel' in platform_data['geographic_presence_data']['company_data']['source_link']:
+                        index = platform_data['geographic_presence_data']['company_data']['source_link'].index('http://excel')
+                        del platform_data['geographic_presence_data']['company_data']['source_link'][index]
                 else:
                     platform_data = {'geographic_presence_data': {}, "sId" : each_socket_id,"company_id": company_id}
                 # print json.dumps(platform_data)

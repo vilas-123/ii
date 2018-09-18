@@ -19,7 +19,7 @@ class SFDCMongo(object):
             "http":"",
             "https":""
             }
-        self.url = "http://localhost/syncDB/"
+        self.url = "http://52.163.95.175:5656/syncDB/"
         self.headers = {
             'content-type': "application/json"
             }
@@ -32,7 +32,65 @@ class SFDCMongo(object):
         end_date = date.today() - timedelta(1)
         end_date = end_date.isoformat()
         start_date = "2018-06-29"
-        end_date = "2018-06-30"
+        # SFAccounts
+        # MD : 2018-09-03T14:04:30.000+0000
+        # CD : 2018-09-03T10:52:22.000+0000
+        {'$or': [
+            {'CreatedDate':
+             {
+                '$lte': '2018-09-07T23:59:59.999+0000',
+                '$gt': '2018-09-03T10:52:22.000+0000'
+                }
+             },
+            {'LastModifiedDate':
+             {
+                '$lte': '2018-09-07T23:59:59.999+0000',
+                '$gt': '2018-09-03T14:04:30.000+0000'
+                }
+             }
+            ]
+         }
+        # SFDeals
+        # MD : 2018-09-03T14:04:30.000+0000
+        # CD : 2018-09-03T14:03:44.000+0000
+        {'$or': [
+            {'CreatedDate':
+             {
+                '$lte': '2018-09-07T23:59:59.999+0000',
+                '$gt': '2018-09-03T14:03:44.000+0000'
+                }
+             },
+            {'LastModifiedDate':
+             {
+                '$lte': '2018-09-07T23:59:59.999+0000',
+                '$gt': '2018-09-03T14:04:30.000+0000'
+                }
+             }
+            ]
+         }
+        # SFLeads
+        # MD : 2018-09-03T14:03:44.000+0000
+        # CD : 2018-09-03T13:28:49.000+0000
+        {'$or': [
+            {'CreatedDate':
+             {
+                '$lte': '2018-09-07T23:59:59.999+0000',
+                '$gt': '2018-09-03T13:28:49.000+0000'
+                }
+             },
+            {'LastModifiedDate':
+             {
+                '$lte': '2018-09-07T23:59:59.999+0000',
+                '$gt': '2018-09-03T14:03:44.000+0000'
+                }
+             }
+            ]
+         }
+
+        
+        
+        
+        end_date = "2018-09-09"
         query = {
             "$and":[
                 {"Segment__c":{"$in":["Enterprise","Service Provider","MES","Next - Gen","GVS","Enterprise;SMB","GMS","Enterprise;Internal","Enterprise;MES","Next - Gen;MES"]}},
@@ -49,8 +107,8 @@ class SFDCMongo(object):
                 ]
             }
         query = {'$or': [
-                    {"CreatedDate":{"$gt": start_date + "T00:00:00.000+0000", "$lte": end_date + "T23:59:59.999+0000"}},
-                    {"LastModifiedDate":{"$gt": start_date + "T00:00:00.000+0000", "$lte": end_date + "T23:59:59.999+0000"}}
+                    {"CreatedDate":{"$gt": "2018-09-03T10:52:22.000+0000", "$lte": end_date + "T23:59:59.999+0000"}},
+                    {"LastModifiedDate":{"$gt": "2018-09-03T14:04:30.000+0000", "$lte": end_date + "T23:59:59.999+0000"}}
                     ]
                  }
         return query
@@ -127,10 +185,12 @@ class SFDCMongo(object):
             
     
     def main(self):
-        self.pushDeleteCall()
+        # self.pushDeleteCall()
         query = self.getQuery()
+        print query
         data = self.getByCollection(query)
-        self.pushApi(data)
+        print data
+        # self.pushApi(data)
         print "done"
         
 

@@ -121,7 +121,7 @@ class DiscoverSourceLogin(object):
                 res.json()
                 session_active = True
         except Exception as e:
-            print "ATTEMPT FAILED :: ",e
+            print "ATTEMPT FAILED :: ",traceback.format_exc(),e
         return session_active
 
     def get_auth_headers(self):
@@ -133,7 +133,7 @@ class DiscoverSourceLogin(object):
             "content-type":"application/x-www-form-urlencoded; charset=UTF-8",
             "origin":"https://go.discoverydb.com",
             "referer":"https://go.discoverydb.com/eui/",
-            "cookie":"_dennisNedry={}".format(dennisNerdy_cookie["firefox"]),
+            "cookie":"_dennisNedry={}".format(dennisNerdy_cookie["chrome"]),
             "user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.108 Safari/537.36"
             }
         auth = {

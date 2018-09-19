@@ -33,7 +33,7 @@ class GeographicSender(object):
     def telegramAlert(self,error):
         error_dict = {"worker_name" : "tata_geographic_sender", "error_desc" : str(error)}
         if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
-    
+
     def countryLatLongDetails(self):
         country_lat_long_details = {}
         with open("helper/country_data.json", "r") as rj:
@@ -41,7 +41,7 @@ class GeographicSender(object):
             for each in country_data:
                 country_lat_long_details[each['code']] = each
         return country_lat_long_details
-    
+
     def getAlteranativesName(self,code,search_city):
         # city_name = self.getAlteranativesName('IN','bangalore')
         try:
@@ -52,9 +52,9 @@ class GeographicSender(object):
             else : result = search_city
         except Exception as e:
             print "Error: AlteranativesName"
-            result = search_city       
+            result = search_city
         return result
-    
+
     def CityFilter(self,geo_json):
         result={}
         # print json.dumps(geo_json['craft']['location_info']['address_details'])
@@ -66,13 +66,13 @@ class GeographicSender(object):
                 result[source]['location_info']['countryWiseCityCount'][country_code] = city_list
                 if country_code in result[source]['location_info']['CountryCodeWiseCount'] :
                     result[source]['location_info']['CountryCodeWiseCount'][country_code] = len(city_list)
-                
+
                 city_address_details = result.get(source,{}).get('location_info',{}).get('address_details',{}).get(country_code,{})
                 if city_address_details :
                    result[source]['location_info']['address_details'][country_code] = {self.getAlteranativesName(country_code,city): address for city,address in city_address_details.items()}
         # print json.dumps(result['craft']['location_info']['address_details'])
         return result
-    
+
     def main(self, gjob, gdata):
         print "call recived"
         data_dict = json.loads(gdata.data)
@@ -94,50 +94,49 @@ class GeographicSender(object):
         old_geo_with_latlong = {}
         data_changed = {}
         update_flag = False
-        bot_data_dict ={}       
+        bot_data_dict ={}
         if company_dict:
             company_name = company_dict[0]["company_name"]
             company_id = company_dict[0]["id"]
-        else : company_name ,company_id = "" , ""       
+        else : company_name ,company_id = "" , ""
         print "Comapny Name passed >>>>", company_name, "*-"*15
         new_geo = {}
         crawler_name = data_dict.get('crawler_name','')
         merged_countryWiseCityCount,Count_data,merged_address_list={},{},{}
         acmlr_data_flag = True if crawler_name == 'receiver' else False
         try:
-            fresh_data_flag,mongo_data_flag = False,False            
+            fresh_data_flag,mongo_data_flag = False,False
             if data_dict.get("module_data",{}):
-                geo_json = data_dict.get("module_data",{})                
+                geo_json = data_dict.get("module_data",{})
                 if not receiver_call:
                     fresh_data_flag = True
                     if acmlr_data_flag : print "::::: Call form Accumulator :::::"
-                    else : print "::::: Data from Crawler :::::", crawler_name                                    
+                    else : print "::::: Data from Crawler :::::", crawler_name
                 else :
                     print "::::: Data from Mongo :::::"
                     mongo_data_flag = True
-                
+
             if data_dict.get("redis_data",{}) and receiver_call:
                 print "::::: Redis Data :::::"
                 geo_json = data_dict.get("redis_data",{})
                 old_geo_with_latlong = geo_json.get('company_data',{})
                 replica_geo = geo_json.get('replica',{})
-            
-            # if acmlr_data_flag:import pdb;pdb.set_trace()    
+
+            # if acmlr_data_flag:import pdb;pdb.set_trace()
             if mongo_data_flag or fresh_data_flag:
                 crawled_timestamp_dict ={crawler:data.get('crawled_timestamp',timestamp) for crawler,data in geo_json.items()}
-                
+
                 # map(lambda s_name: self.cache_obj.storeTabData("geographic_"+ s_name, company_id, geo_json[s_name].get("location_info",{}), geo_json[s_name].get("location_info",{}), {key: val for key,val in crawled_timestamp_dict.items() if key == s_name}, geo_json[s_name].get("source_link", [])) if s_name in self.active_sources else "" ,geo_json.keys())
-                  
                 if fresh_data_flag and not receiver_call:
                     geo_json = self.CityFilter(geo_json)
                     geo_json, data_changed = self.data_analyzer_obj.recentGeoAnalyzer(data_dict.get("stored_data",{}), geo_json, "geographic")
                     # geo_json[crawler_name]['crawled_timestamp'] = timestamp
-                    
-                                        
+
+
                     for sk, sd in geo_json.items():
                         if 'new_country_list' not in sd :
                             sv = self.arrangeCountry(sd.get("country_list",[]))
-                            geo_json[sk]["country_list"] = self.geographicConversion(sv,timestamp,sk)                        
+                            geo_json[sk]["country_list"] = self.geographicConversion(sv,timestamp,sk)
                         else :
                             spliter = '_'+sk+'_'
                             sv = self.arrangeCountry(sd.get("new_country_list",[]))
@@ -146,14 +145,14 @@ class GeographicSender(object):
                             for region,val_list in geo_json[sk]["country_list"].items():
                                 temp = val_list[-1].split(spliter)
                                 if len(temp) > 1: index_no.append(int(temp[1]))
-                            
+
                             index_no = max(index_no)+1 if index_no else 1
                             for region,val_list in geo_json[sk]["new_country_list"].items():
                                 val_list, index_no = self.updateIndex(val_list,index_no,spliter)
-                                if region not in geo_json[sk]["country_list"]:                                    
+                                if region not in geo_json[sk]["country_list"]:
                                     geo_json[sk]["country_list"][region]= val_list
                                 else :geo_json[sk]["country_list"][region].extend(val_list)
-                               
+
                     for crawler_name in self.active_sources:
                         source_data_dct = geo_json.get(crawler_name,{})
                         crawled_timestamp_dict[crawler_name] = timestamp
@@ -168,32 +167,32 @@ class GeographicSender(object):
                                 "company_id" : company_id,
                             })
                         print '::::: ::::: SAVED DATA IN MONGO FOR :', crawler_name
-                
+
                 old_geo_with_latlong,replica_geo,Count_data,merged_address_list = self.mergeGeographyData(geo_json)
-                if Count_data: old_geo_with_latlong, Count_data = self.GetCountryCount(old_geo_with_latlong, Count_data)             
+                if Count_data: old_geo_with_latlong, Count_data = self.GetCountryCount(old_geo_with_latlong, Count_data)
                 # self.cache_obj.storeTabData("geographic_address_details", company_id, merged_address_list, {}, crawled_timestamp_dict, [])
                 if acmlr_endmost_call :
                     self.cache_obj.storeTabData("geographic_address_details", company_id, merged_address_list, {}, crawled_timestamp_dict, [])
-                
+
                 if acmlr_endmost_call and not skip_call:
                     self.cache_obj.storeTabData("geographic", company_id, old_geo_with_latlong, replica_geo, crawled_timestamp_dict, old_geo_with_latlong.get("source_link", []))
-                
+
         except Exception as e:
             print "Exception in geo sender", e
             self.telegramAlert(e)
-        
+
         data_status = False
-        if old_geo_with_latlong and any(len(val)>0 for k, val in old_geo_with_latlong.iteritems()): data_status = True        
+        if old_geo_with_latlong and any(len(val)>0 for k, val in old_geo_with_latlong.iteritems()): data_status = True
         source_link_list = old_geo_with_latlong.get('source_link',[])
         if source_link_list : old_geo_with_latlong['source_link'] = [SourceLink(link) for link in source_link_list]
         if any(data_changed.values()): update_flag = True
-       
+
         if (not ppt_found_flag and not "ppt_flag" in data_dict) and acmlr_endmost_call and not skip_call:
             ppt_geo_data = {}
             for continent, country_list in old_geo_with_latlong.items():
                 if continent not in ["source_link","crawled_timestamp"]: ppt_geo_data[continent] = [each.get('code','') for each in country_list if each.get('code','')]
-                else: ppt_geo_data[continent] = country_list   #source_link                
-            
+                else: ppt_geo_data[continent] = country_list   #source_link
+
             data_for_ppt = {
                 "data" : ppt_geo_data,
                 "company_data": company_dict,
@@ -206,9 +205,9 @@ class GeographicSender(object):
             }
             self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
             print ":::::::::::::::::: Call to PPT :::::::::::::::::::"
-          
+
         for each_socket_id,socket_data in grouped_socket_id.items():
-            print crawler_name,each_socket_id  
+            print crawler_name,each_socket_id
             channel = socket_data.get('channel','')
             if channel in ["SFB","sfb_online"] and "ppt_flag" in socket_data and acmlr_endmost_call and not skip_call :
                 bot_data_dict = {
@@ -223,20 +222,43 @@ class GeographicSender(object):
                     "channel" : channel,
                     "query_details": socket_data.get("query_details",{})
                 }
-                socketIO.emit('platform_tab_data_bot', bot_data_dict)                        
+                socketIO.emit('platform_tab_data_bot', bot_data_dict)
                 print ":::::::::::::: Emitting data to BOT ::::::::::::::",each_socket_id
-        
+
             if channel not in ["SFB","sfb_online"] :
                 if data_status  :
-                    platform_data = {'geographic_presence_data':  {"company_data" : old_geo_with_latlong},"replica" : {"company_data": replica_geo, "company_name" : company_name },"company_name": company_name,"crawled_timestamp" : timestamp,"source_name" : "kable","sId" : each_socket_id,"company_id": company_id}
+                    platform_data = {
+                        'geographic_presence_data':  {
+                            "company_data" : old_geo_with_latlong
+                        },
+                        "replica" : {
+                            "company_data": replica_geo,
+                            "company_name" : company_name
+                        },
+                        "company_name": company_name,
+                        "crawled_timestamp" : timestamp,
+                        "source_name" : "kable",
+                        "sId" : each_socket_id,
+                        "company_id": company_id
+                    }
+                    if platform_data['geographic_presence_data']['company_data'].keys() == ['source_link']:
+                        del platform_data['geographic_presence_data']['company_data']['source_link']
+                    if platform_data['replica']['company_data'].keys() == ['source_link']:
+                        del platform_data['replica']['company_data']['source_link']
+                    if 'http://excel' in platform_data['geographic_presence_data']['company_data']['source_link']:
+                        index = platform_data['geographic_presence_data']['company_data']['source_link'].index('http://excel')
+                        del platform_data['geographic_presence_data']['company_data']['source_link'][index]
+                    if 'https://excel' in platform_data['geographic_presence_data']['company_data']['source_link']:
+                        index = platform_data['geographic_presence_data']['company_data']['source_link'].index('https://excel')
+                        del platform_data['geographic_presence_data']['company_data']['source_link'][index]
                 else:
                     platform_data = {'geographic_presence_data': {}, "sId" : each_socket_id,"company_id": company_id}
                 # print json.dumps(platform_data)
                 socketIO.emit('tata_geographic_presence',platform_data)
                 print "::::::::::: Emitting data to PLATFORM ::::::::::::",each_socket_id
-        
+
             if acmlr_endmost_call and not skip_call:
-         
+
                 heatmap_dict = {
                     "timestamp": socket_data["timestamp"],
                     "socket_id": each_socket_id,
@@ -252,8 +274,8 @@ class GeographicSender(object):
                 }
                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                 print ":::::::::::::::: Call to HEATMAP :::::::::::::::::"
-                
-                
+
+
         if acmlr_endmost_call and not skip_call and company_id and channel == 'ui' :
             coverage_data= {'query':data_dict.get('query',''),'company_id': company_id,'company_name' :company_name, 'tab':'geography','data_status': data_status,'channel' : 'ui'}
             if data_dict.get('company_coverage',False) :
@@ -261,9 +283,9 @@ class GeographicSender(object):
                 coverage_data['source_file_name'] = data_dict.get("source_file_name","")
             self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
             print ":::::::::::::::: Call to COVERAGE ::::::::::::::::"
-            
+
         return json.dumps({})
-    
+
     def updateIndex(self,list_data,index_no,spliter):
         result=[]
         for each in list_data:
@@ -273,7 +295,7 @@ class GeographicSender(object):
                 result.append(spliter.join(each))
                 index_no += 1
         return result,index_no
-            
+
     def getCrawledTimestamp(self, geo_dict, crawled_timestamp_dict):
         for source, source_val in geo_dict.items():
             if "_crawled_timestamp" in source:
@@ -288,7 +310,7 @@ class GeographicSender(object):
     def countDataMerger(self,tmp_redis_data):
         merged_count = {}
         merge_data = {}
-        for crawler,data in tmp_redis_data.items():            
+        for crawler,data in tmp_redis_data.items():
             if data.get("company_data",{}).get("CountryCodeWiseCount", {}):
                 country_with_cities = data.get("company_data",{}).get("countryWiseCityCount", {})
                 for country,cities in country_with_cities.items():
@@ -296,7 +318,7 @@ class GeographicSender(object):
                     merge_data[country].extend(cities)
         for country,cities  in merge_data.items():
             count = len(list(set(cities)))
-            if count > 0 :merged_count[country] = count         
+            if count > 0 :merged_count[country] = count
 
         # print json.dumps(merged_count,indent = 4)
         return merged_count
@@ -312,7 +334,7 @@ class GeographicSender(object):
                     for eachCountry in Countries_list:
                         if not eachCountry.get("actual_name",'') and not eachCountry.get("name",''):continue
                         eachCountry["name"] = eachCountry.get("actual_name",eachCountry.get("name",'other'))
-                        eachCountry["continent"] = eachContinent                            
+                        eachCountry["continent"] = eachContinent
                         if eachCountry.get("code",'') in Count_data :
                             count =  Count_data[str(eachCountry["code"])]
                             if count > 0: eachCountry["name"] = eachCountry["name"] + " (" + str(count) + ")"
@@ -330,9 +352,9 @@ class GeographicSender(object):
         result = {}
         for each in country_list:
             try:
-                continent = Country(each).continent.name                
+                continent = Country(each).continent.name
             except Exception:
-                continent = 'other'               
+                continent = 'other'
             if continent not in result : result[continent] = []
             if each not in result[continent] :result[continent].append(each)
         return result
@@ -346,8 +368,8 @@ class GeographicSender(object):
         merged_address_list = {}
         try:
             for sk, sd in geo_json.items():
-                # print "MERGING ",sk.upper(),"DATA"                                                                
-                            
+                # print "MERGING ",sk.upper(),"DATA"
+
                 source_country_list = sd.get("country_list",{})
                 for continent, country_list in source_country_list.items():
                     for country in country_list:
@@ -368,11 +390,11 @@ class GeographicSender(object):
                                 for each in [x for x in replica_json[continent] if x.startswith(org_country_name)]:
                                     final_json[continent].remove(each)
                                     replica_json[continent].remove(each)
-                                               
+
                 if sd.get('source_link',[]):
                     source_links = [each for each in sd.get('source_link',[]) if each not in merged_source_links]
                     merged_source_links.extend(source_links)
-            
+
             for sk, sd in geo_json.items():
                 address_data = {}
                 source_data = sd.get('location_info',{}).get('countryWiseCityCount',{})
@@ -382,7 +404,7 @@ class GeographicSender(object):
                         address_data[country_code] = {each:[] for each in cities}
                         cities = [city for city in cities if city not in merged_countryWiseCityCount[country_code]]
                         merged_countryWiseCityCount[country_code].extend(cities)
-                
+
                 for country_code,cities in address_data.items():
                     if country_code not in merged_address_list: merged_address_list[country_code] = {}
                     for city,address_list in cities.items():
@@ -391,18 +413,18 @@ class GeographicSender(object):
                         if address_list:
                             address_list = [address for address in address_list if address not in merged_address_list[country_code][city]]
                             merged_address_list[country_code][city].extend(address_list)
-                                                   
+
         except:
            print traceback.format_exc()
         # print json.dumps(merged_address_list)
         merged_CountryCodeWiseCount = {key: len(value) for (key, value) in merged_countryWiseCityCount.items() if len(value) > 0}
-        
-        replica_json = self.replicaJson(replica_json)       
+
+        replica_json = self.replicaJson(replica_json)
         final_json["source_link"] = merged_source_links
         replica_json["source_link"] = merged_source_links
-        
+
         return final_json,replica_json,merged_CountryCodeWiseCount,merged_address_list
-    
+
     def getParameter(self, return_key):
         id_val = ""
         down_vote = ""
@@ -429,7 +451,7 @@ class GeographicSender(object):
             for each in country_list:
                 i+=1
                 id_val,down_vote,net_result,upvote,source_name = "","","","",""
-                
+
                 try:
                     splitted_val = each.split("@#@")
                     data_val = splitted_val[0]

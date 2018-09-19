@@ -8,26 +8,28 @@ import requests
 from bs4 import BeautifulSoup
 from unidecode import unidecode
 from dateutil.parser import parse
-
-from common.get_proxy import GetProxyClass
 from common.mongo_get_store import MongoGetStore
 from recent_development.keymodification import KeyModification
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
+from common.network_IO_requests import Helper
+from common.get_proxy import GetProxyClass
 
 
-class HinduNews(object):
+class HinduNews(Helper):
     def __init__(self):
+        super(HinduNews, self).__init__()
         print "\n Inside HinduNewsCrawler"
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         self.mongo_obj = MongoGetStore()
+        self.proxy_dict = GetProxyClass().getProxy()
+
         self.keymodification = KeyModification()
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker.register_task(str(self.worker_names["recent_development_hindu_news"]), self.main)
-        self.proxy_dict = GetProxyClass().getProxy()
+        self.gm_worker.register_task("tata_recent_development_hindu_news", self.main)
 
     def month_string_to_number(self, string):
         try:
@@ -60,8 +62,9 @@ class HinduNews(object):
         try:
             today = datetime.date.today()
             url = "http://www.firstpost.com/tag/"+company
-            response_data = requests.get(url,proxies = self.proxy_dict,timeout = 5)
-            html_data = response_data.content
+            hostname, status_code, html_data = self.requestHandler("hindu", url, timeout=15)
+            # response_data = requests.get(url,proxies = self.proxy_dict,timeout = 5)
+            # html_data = response_data.content
             soup = BeautifulSoup(html_data, "lxml")
             data = soup.find('ul', attrs={'class': "articles-list"})
             for item in data.findAll('li'):
@@ -77,7 +80,7 @@ class HinduNews(object):
                 date = anchor.find('p', attrs={'class': "text-muted"})
                 date = date.text
                 date = parse(date).date()
-                if last_crawl_date < date <= today:
+                if date and last_crawl_date < date <= today:
                     date = date.strftime('%d/%m/%Y')
                     content_dict = {"date": date, "heading": heading.capitalize(), "link": link, "snippet": snippet}
                     news_list.append(content_dict)
@@ -88,50 +91,37 @@ class HinduNews(object):
     def main(self, gjob, gdata):
         try:
             data_dict = json.loads(gdata.data)
-            data_dict["data"] = {}
-            data_dict["crawler_type"] = "recent_development"
-            data_dict["crawler_name"] = "hindu_news"
-            data_dict["fresh_data"] = False
-            unique_id = data_dict["unique_id"]
-
-            last_crawl_timestamp = int(data_dict.get('hindu_news_last_crawl', 0))
+            data_dict["source_name"] = "hindu_news"
+            news_list = []
+            last_crawl_timestamp = int(data_dict["recent_development"]["crawled_timestamp_dict"].get("hindu_news",0))
             try:
                 last_crawl_date = datetime.date.fromtimestamp(last_crawl_timestamp)
             except ValueError:
                 # converting from milliseconds to seconds
                 last_crawl_date = datetime.date.fromtimestamp(last_crawl_timestamp/1000)
-
             company_dict = data_dict["company_data"]
-
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
                 stripped_comp_name = company_dict[0]['stripped_name']
-
             try:
                 news_list = self.getData(company_name, last_crawl_date)
-
                 data_dict["data"] = news_list
                 print ">>before count :", len(news_list)
-
                 news_list = map(
                         lambda d: self.keymodification.changeKeys(d, "hindu_news", time.time()),
                         NewsHeadingRelevancy().main(news_list, company_name, stripped_comp_name)
                 )
-
                 print ">>After count :", len(news_list)
-
             except Exception:
                 print "\n Error in hindu news crawler : "
                 print traceback.format_exc()
-
         except Exception:
             print "\n Error in main : "
             print traceback.format_exc()
-
         data_dict["data"] = news_list
-        data_dict[unique_id]["crawled_timestamp_dict"] = {"hindu_news": time.time() if data_dict["data"] else last_crawl_timestamp}
-        data_dict["fresh_data"] = True if news_list else False
-        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background=True, wait_until_complete=False)
+        data_dict["crawled_timestamp"] = int(time.time()) if data_dict["data"] else last_crawl_timestamp
+        print ":::::-----CALL TO ACCUMULATOR-----:::::"
+        self.gm_client.submit_job("tata_recent_development_accumulator", data=json.dumps(data_dict), background=True, wait_until_complete=False)
         return json.dumps({})
 
 

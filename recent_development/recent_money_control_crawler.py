@@ -3,151 +3,68 @@ import json
 import time
 import datetime
 import traceback
+from dateutil import parser
 
 import gearman
-import requests
 from pymongo import MongoClient
 from dateutil.parser import parse
 from bs4 import BeautifulSoup, NavigableString, Tag
-
+from common.network_IO_requests import Helper
 from common.get_proxy import GetProxyClass
 from common.mongo_get_store import MongoGetStore
 from recent_development.keymodification import KeyModification
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
 
 
-class MoneyControlCrawler(object):
+class MoneyControlCrawler(Helper):
     def __init__(self):
+        super(MoneyControlCrawler, self).__init__()
         print "\n Inside MoneyControlCrawler "
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        # if self.config["mongo_security_flag"]:
-        #     self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-        # else:
-        #     self.client = MongoClient()
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
+        self.proxy_dict = GetProxyClass().getProxy()
         self.mongo_obj = MongoGetStore()
         self.keymodification = KeyModification()
-        self.proxy_dict = GetProxyClass().getProxy()
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker.register_task(str(self.worker_names["recent_development_money_control"]), self.main)
+        self.gm_worker.register_task("tata_recent_development_money_control", self.main)
         self.reqd_keys = ["ANNUAL REPORT", "Shareholding Pattern", "Finished Products", "FINANCIALS"]
-
-        # self.money_control_finance = MoneyControlFinance()
         self.functionCaller = {
-                                     # "Shareholding Pattern" : self.getShareHolding,
-                                     # "Finished Products" : self.getCompanyProducts,
-                                     # "FINANCIALS" : self.money_control_finance.main,
                                      "All News": self.getCompanyNews
                               }
 
-    def getCompanySuggestions(self, company_name):
-        reqd_data = []
+    def make_news_dict(self, soup):
         try:
-            link = "http://www.moneycontrol.com/mccode/common/autosuggesion.php?query={}&type=1&format=json&callback=suggest1".format(company_name)
-            link_response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
-            if link_response.status_code == 200:
-                link_content = link_response.content
-                match = re.search(r"^suggest1\((.*)\]\)", link_content)
-                if match:
-                    reqd_data = json.loads(match.group(1).decode('utf8') + "]")
-        except Exception as e:
-            print "\nError in main", traceback.format_exc(), e
-        return reqd_data
-
-    def validateCompanyData(self, company_data, ticker_ids):
-        data_to_send = {}
-        try:
-            for each in company_data:
-                if "pdt_dis_nm" in each and each["pdt_dis_nm"]:
-                    match = re.findall(r"<span>(.*?)<\/span>", each["pdt_dis_nm"])
-                    if match:
-                        vals = map(lambda x: " " + x.strip().lower() + " ", match[0].split(","))
-                        if len(set(ticker_ids) & set(vals)):
-                            data_to_send = each
-                            break
-        except Exception as e:
-            print "\nError in validateCompanyData", traceback.format_exc(), e
-        return data_to_send
-
-    def getAllLinks(self, link):
-        data_to_send = {}
-        try:
-            all_a_tags = []
-            link_response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
-            if link_response.status_code == 200:
-                link_content = link_response.content
-                soup = BeautifulSoup(link_content, "lxml")
-                reqd_div = soup.find_all("div", {"class": "FL leftNav"})
-                if reqd_div and len(reqd_div) == 1:
-                    all_a_tags = reqd_div[0].find_all("a")
-            if all_a_tags:
-                for each_a_tag in all_a_tags:
-                    if each_a_tag.text.strip() and each_a_tag["href"]:
-                        data_to_send[each_a_tag.text.strip()] = "http://www.moneycontrol.com{}".format(each_a_tag["href"])
-            # print json.dumps(data_to_send, indent = 4)
-        except Exception as e:
-            print "Error in getAllLinks", traceback.format_exc(), e
-        return data_to_send
-
-    def callAllCrawlers(self, link_dict, last_crawl_date, sId):
-        result = []
-        try:
-            for each in self.functionCaller:
-                if each in link_dict:
-                    result = self.functionCaller[each](link_dict[each], last_crawl_date, sId)
+            date = soup.span.text
+            date = parser.parse(date).date()
+            data = {
+                    'date': date.strftime("%d/%m/%Y"),
+                    'heading': re.sub(r'\s+', ' ', soup.h2.text).strip().capitalize(),
+                    'link': soup.a['href'],
+                    'snippet': re.sub(r'\s+', ' ', soup.p.text).strip()
+                    }
         except Exception:
-            print "\nError in callAllCrawlers", traceback.format_exc()
+            data = {}
+            print(traceback.format_exc())
 
-        return result
+        return data
 
-    def getCompanyNews(self, link, last_crawl_date, sId):
-        # data_to_send = {}
-        today = datetime.date.today()
-        news_list = []
+    def getCompanyNews(self, company_name):
+        data_list = []
         try:
-            current_year = datetime.datetime.now().year
-            all_divs = []
-            news_response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
-            if news_response.status_code == 200:
-                soup = BeautifulSoup(news_response.content, "lxml")
-                all_divs = soup.find_all("div", {"class": "MT15 PT10 PB10"})
-            if all_divs:
-                for each in all_divs:
-                    temp_dict = {}
-                    reqd_div = each.find(lambda tag: tag.name == 'div' and tag.get('class') == ['FL'])
-                    if reqd_div:
-                        a_tag = reqd_div.find("a")
-                        p_tag = reqd_div.find(lambda tag: tag.name == 'p' and tag.get('class') == ['PT3'])
-                        date_time = reqd_div.select(".a_10dgry")
-                        add_flag = False
-                        if date_time:
-                            date_time = date_time[0].text
-                            match = re.search(r'(\d{2} \w+ \d{1,4})', date_time)
-                            if match:
-                                match = match.group()
-                                date = parse(match).date()
-                                if last_crawl_date < date <= today:
-                                    add_flag = True
+            url = "https://www.moneycontrol.com/news/tags/{}.html".format(company_name)
+            hostname, status_code, link_content = self.requestHandler("moneycontrol", url, timeout=5)
+            if status_code == 200:
+                soup = BeautifulSoup(link_content, 'html.parser')
+                soup = soup.find('ul', {'id': 'cagetory'})
+                if soup:
+                    data_list = soup.find_all('li', {'class': 'clearfix'})
+                    data_list = [self.make_news_dict(i) for i in data_list]
+        except Exception:
+            data_list = []
+            print(traceback.format_exc())
 
-                        if a_tag.has_attr('href') and a_tag.text and p_tag and p_tag.text and add_flag:
-                            temp_dict["date"] = date.strftime('%d/%m/%Y')
-                            temp_dict["heading"] = a_tag.text
-                            temp_dict["link"] = "http://www.moneycontrol.com{}".format(a_tag["href"].encode('utf-8'))
-                            temp_dict["snippet"] = p_tag.text
-                            news_list.append(temp_dict)
-                            # news_list.append(p_tag.text + " Source : " + "http://www.moneycontrol.com{}".format(a_tag["href"]))
-            # if news_list:
-            #     data_to_send["recent_news"] = {str(current_year): news_list, "source": "moneycontrol"}
-            #     data_to_send["sId"] = sId
-                # socketIO.emit("company_details_accenture", json.dumps(data_to_send))
-            # print json.dumps(data_to_send, indent = 4)
-        except Exception as e:
-            print "\nError in getCompanyNews", traceback.format_exc(), e
-
-        return news_list
+        return data_list
 
     def getDataFromMongo(self, company_id):
         company_data = ""
@@ -155,7 +72,6 @@ class MoneyControlCrawler(object):
             mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
             mongo_data_yahoo_obj = MongoClient()
-        # mongo_data_yahoo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         db = "tata_company_data"
         yahoo_collection = "yahoo_finance_data"
         company_data_mongo = mongo_data_yahoo_obj[db][yahoo_collection].find({"company_id": str(company_id)})
@@ -169,9 +85,10 @@ class MoneyControlCrawler(object):
             all_tables = []
             columns = []
             row_values = []
-            products_response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
-            if products_response.status_code == 200:
-                soup = BeautifulSoup(products_response.text, "lxml")
+            hostname, status_code, products_response = self.requestHandler("moneycontrol", link, timeout=5)
+            # products_response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
+            if status_code == 200:
+                soup = BeautifulSoup(products_response, "lxml")
                 all_tables = soup.find_all("table", {"class": "table4"})
             if all_tables:
                 for each_table in all_tables:
@@ -246,9 +163,11 @@ class MoneyControlCrawler(object):
             # link = "http://www.moneycontrol.com/company-facts/tatasteel/shareholding-pattern/TIS"
             headers = []
             vals = {}
-            response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
-            if response.status_code == 200:
-                soup = BeautifulSoup(response.content, "lxml")
+            hostname, status_code, response = self.requestHandler("moneycontrol", link, timeout=5)
+
+            # response = requests.get(link,proxies = self.proxy_dict,timeout = 5)
+            if status_code == 200:
+                soup = BeautifulSoup(response, "lxml")
                 table_div1 = soup.find_all("div", {"class": "bgrgt01 MT10"})
                 table_div2 = soup.find_all("div", {"class": "tbldata24"})
                 if table_div1:
@@ -264,21 +183,14 @@ class MoneyControlCrawler(object):
 
     def main(self, gearman_job, gearman_data):
         try:
-            all_links_dict = {}
+            news_list = []
             data = json.loads(gearman_data.data)
-            data.update({"data": {}})
-            data.update({"crawler_type": "recent_development"})
-            data.update({"crawler_name": "money_control"})
-            data.update({"fresh_data": False})
-            unique_id = data.get("unique_id", "")
+            data["source_name"] = "money_control"
             sId = data.get("socket_id", "")
             company_name = ''
             stripped_comp_name = ""
-            news_list = []
-            data.update({"fresh_data": True})
-
+            last_crawl_timestamp = int(data["recent_development"]["crawled_timestamp_dict"].get("money_control",0))
             try:
-                last_crawl_timestamp = int(data.get('money_control_last_crawl', 0))
                 last_crawl_date = datetime.date.fromtimestamp(last_crawl_timestamp)
             except ValueError:
                 # converting from milliseconds to seconds
@@ -289,34 +201,21 @@ class MoneyControlCrawler(object):
                     company_data = data["company_data"][0]
                     company_name = company_data.get("stripped_name", "")
                     stripped_comp_name = company_data.get("stripped_name", "")
-                    tickers = map(lambda x: " " + x.lower().strip() + " ", filter(lambda x: len(x.strip()), company_data.get("ticker", "").split(",")))
-                    reqd_data = self.getCompanySuggestions(company_name)
-                    if reqd_data:
-                        validated_data = self.validateCompanyData(reqd_data, tickers)
-                        if validated_data:
-                            link = validated_data.get("link_src", "")
-                            all_links_dict = self.getAllLinks(link)
-                        if all_links_dict:
-                            news_list = self.callAllCrawlers(all_links_dict, last_crawl_date, sId)
-                            print ">>before count :", len(news_list)
-                            if news_list:
-                                news_list = map(
-                                    lambda d: self.keymodification.changeKeys(d, "money_control", time.time()),
-                                    NewsHeadingRelevancy().main(news_list, company_name, stripped_comp_name)
-                                )
+                    news_list = self.getCompanyNews(stripped_comp_name)
+                    if news_list:
+                        news_list = map(
+                            lambda d: self.keymodification.changeKeys(d, "money_control", time.time()),
+                            NewsHeadingRelevancy().main(news_list, company_name, stripped_comp_name)
+                        )
+                    print ">>After count :", len(news_list)
             except Exception as e:
                 print "\n Error in moneycontrol crawler : ", traceback.format_exc()
-
-            data["data"] = news_list
-            data[unique_id]["crawled_timestamp_dict"] = {"money_control": time.time() if data["data"] else last_crawl_timestamp}
-            print ">>After count :", len(news_list)
-
-
         except Exception as e:
             print "\nError in main", traceback.format_exc(), e
-
-        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data), background=True, wait_until_complete=False)
-        print("Done......", company_name)
+        data["data"] = news_list
+        data["crawled_timestamp"] = int(time.time()) if data["data"] else last_crawl_timestamp
+        print ":::::-----CALL TO ACCUMULATOR-----:::::"
+        self.gm_client.submit_job("tata_recent_development_accumulator", data=json.dumps(data), background=True, wait_until_complete=False)
         return json.dumps({})
 
 

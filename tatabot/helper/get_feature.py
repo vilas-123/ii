@@ -934,12 +934,12 @@ class GetFeature(object):
             clean_person_name = re.sub("\s+", " ",re.sub("[^A-Za-z0-9&\s]", " ",re.sub("\'s", " ", person_name))).strip()
             current_query_person = bool(re.search(r'\b('+re.escape(clean_person_name)+r')\b', user_query, flags=re.I)) if clean_person_name else False
             comp_data = redis_data["company_dict"][0] if redis_data.get("company_dict",[]) else {}
-
             new_people_json, dept_wise_people_json = self.getFlattenDict(result_json)
             all_designations.extend(map(lambda x:x.get("title",""),new_people_json))
             all_designations = list(set(filter(None, map(lambda x:x.lower().strip(),all_designations))))
             if redis_data: redis_data["fetched_data"]["key_people_dict"] = dept_wise_people_json
-            dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
+            # dept_order_list = ["c-suite","information_technology", "engineering_and_research","operations_and_administration","finance", "tedd", "marketing", "sales", "human_resources", "people"]
+            dept_order_list = ['Engineering and Research', 'Information Technology', 'Human Resources', 'C-suite', 'Marketing', 'People', 'Operations and administration', 'TEDD', 'Finance', 'Sales']
             dept_wise_people_exists = any(map(lambda x: x, dept_wise_people_json.values()))
             query_dept = [dept for dept,variations in dept_mapping.items() if re.search(r'\b'+r'\b|\b'.join(variations)+r'\b',user_query, flags=re.I)]
             if re.search(r'\bIT\b',user_query) or re.search(r'\bit\b\s(dept|department)\b',user_query,flags=re.I):

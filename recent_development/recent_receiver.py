@@ -1,98 +1,162 @@
 import json
-from copy import deepcopy
+import traceback
 
 import gearman
 
+from common.crawl_status_provider import retreiveCrawlStatus
 from common.mongo_get_store import MongoGetStore
 from common.platform_redis import PlatfromCacheDb
-from common.crawl_status_provider import retreiveCrawlStatus
 
 
 class RecentDevelopmentReceiver():
     def __init__(self):
-        with open("./web/config.json") as filename:
-            self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
-        self.source_names = self.config["recent_sources"]
         self.mongo_obj = MongoGetStore()
         self.cache_obj = PlatfromCacheDb()
-        self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker.register_task(str(self.worker_names["recent_development"]), self.recentDevelopmentReceiver)
+        self.gm_client = gearman.GearmanClient([ str(self.mongo_obj.config["gearmanip"]) + ":" + str(self.mongo_obj.config["gearmanport"]) ])
+        self.gm_worker = gearman.GearmanWorker([ str(self.mongo_obj.config["gearmanip"]) + ":" + str(self.mongo_obj.config["gearmanport"]) ])
+        self.source_names = ["bloomberg",
+                        "kable",
+                        "prnews",
+                        "agent3",
+                        "press_release",
+                        "capacity_media",
+                        "telecoms",
+                        "telecompaper",
+                        "nojitter",
+                        "money_control",
+                        "hindu_news"]
+        self.gm_worker.register_task("tata_recent_development", self.recent_development_inteface)
+        print "ready to receive ..."
 
-    def recentDevelopmentReceiver(self, gjob, gdata):
-        data_dict = json.loads(gdata.data)
-        company_dict = data_dict["company_data"]
-        timestamp = data_dict["timestamp"]
-        socket_id = data_dict["socket_id"]
-        unique_id = socket_id + "_" + str(timestamp)
-        data_dict["unique_id"] = unique_id
-        data_dict[unique_id] = {}
-        data_dict["stored_data"] = {}
-        crawl_status_list = []
-        crawler_calls = False
-        relevancy_checked = True
-        skip_newsletter_call = False
-        if company_dict:
-            company_id = company_dict[0]["id"]
-            
+    def receptionist(self, instant, diary):
         try:
-            data_dict["platform_redis_data"] = self.cache_obj.getTabData("recent_development", company_id)
-            if data_dict["platform_redis_data"]:
-                crawl_status_list.append(all(data_dict["platform_redis_data"]["crawled_timestamp_dict"].values()))
+            if "req_obj_kable" in instant: del instant["req_obj_kable"]
+            if "req_obj_iv" in instant: del instant["req_obj_iv"]
+            if "req_obj_discover" in instant: del instant["req_obj_discover"]
+            if "req_obj_agent3" in instant: del instant["req_obj_agent3"]
+            instant["unique_id"] = str(instant["socket_id"]) +"_"+ str(instant["timestamp"])
+            instant["sources"] = self.source_names
+            diary.update({
+                "module_name" : "recent_development",
+                "crawl_status_list" : [],
+                "no_record_sources" : [],
+                "sources" : self.source_names,
+                "response_to" : [instant]
+            })
+            diary["company_id"] = instant["company_data"][0]["id"]
+            diary["company_name"] = instant["company_data"][0]["company_name"]
+            diary["company_data"] = instant["company_data"]
+            diary["unique_id"] = str(instant["socket_id"]) +"_"+ str(instant["timestamp"])
+            print "Request : ", diary["company_name"]
+        except Exception:
+            print traceback.format_exc()
 
-            if not data_dict["platform_redis_data"] or any(crawl_status_list):
-                req_obj = {"collection_name": self.config["recent_development_collection"],  "company_id": company_id}
-                records = self.mongo_obj.getCompanyData(req_obj)
-                if records:
-                    records = records[0]
-                    data_dict["stored_data"] = records
-                    if ("relevancy_checked" not in records) or ("relevancy_checked" in records and records["relevancy_checked"] != 4):
-                        relevancy_checked = False
-                    data_dict[unique_id]["data"] = records["company_data"]["data"]
-                    data_dict[unique_id]["intent_data"] = records["company_data"]["intent_data"]
-                    data_dict[unique_id]["crawled_timestamp_dict"] = records["crawled_timestamp_dict"]
-                    tmp_crawl_status = []
-                    for source in self.source_names:
-                        data_dict[unique_id][source+"_last_crawl"] = records["crawled_timestamp_dict"].get(source, 0)
-                        tmp_crawl_status.append(retreiveCrawlStatus({"crawled_timestamp": data_dict[unique_id][source+"_last_crawl"]}, source, "recent_development"))
-                    crawl_status_list.append(all(tmp_crawl_status))
-        except Exception as e:
-            print "Exception in recent receiver", e
+    def confirm_crawl_status(self,diary):
+        crawl = True
+        try:
+            diary_ = {
+                "module_name" : "recent_development",
+                "operation" : "redis_crawl_status",
+                "company_id" : diary["company_id"],
+                "company_name" : diary["company_name"],
+                "sub_write_operation" : False
+            }
+            crawl = json.loads(self.gm_client.submit_job('redis_handler', json.dumps(diary_)).result)
+            del diary_
+        except Exception:
+            print traceback.format_exc()
+            crawl = True
+        return crawl
+    
+    def set_crawl_status(self,diary):
+        try:
+            diary_ = {
+                "module_name" : "recent_development",
+                "operation" : "redis_crawl_status",
+                "company_id" : diary["company_id"],
+                "company_name" : diary["company_name"],
+                "sub_write_operation" : True
+            }
+            self.gm_client.submit_job('redis_handler', json.dumps(diary_),background = True)
+            del diary_
+        except Exception:
+            print traceback.format_exc()
 
-        if (any(crawl_status_list) or not crawl_status_list  or not relevancy_checked) and not data_dict.get("feedback_flag", False):
-            print "relevancy_checked : ", relevancy_checked
-            crawler_calls = True
-            skip_newsletter_call = True
-            data_dict_crawler = deepcopy(data_dict)
-            data_dict_crawler["platform_redis_data"] = {}
+    
+    def redis_interface(self,diary):
+        try:
+            diary["recent_development"] = {
+                "redis_data" : self.cache_obj.getTabData("recent_development", diary["company_id"]),
+                "stored_data" : {},
+                "module_data" : {},
+                "crawled_timestamp_dict" : {}
+            }
+            if diary["recent_development"]["redis_data"]:
+                diary["crawl_status_list"].extend(diary["recent_development"]["redis_data"]["crawled_timestamp_dict"].values())
+            else:diary["crawl_status_list"].append(True)
+        except Exception:
+            print traceback.format_exc()
 
-            self.gm_client.submit_job(str(self.worker_names["recent_development_money_control"]), json.dumps(data_dict_crawler), background=True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_kable"]), json.dumps(data_dict_crawler), background=True)
-            # self.gm_client.submit_job(str(self.worker_names["recent_development_iv"]), json.dumps(data_dict_crawler), background= True) # data is ambiguous so not using
-            self.gm_client.submit_job(str(self.worker_names["recent_development_bloomberg"]), json.dumps(data_dict_crawler), background=True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_prnews"]), json.dumps(data_dict_crawler), background=True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_agent3"]), json.dumps(data_dict_crawler), background=True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_press_release"]), json.dumps(data_dict_crawler), background=True)
-            # self.gm_client.submit_job(str(self.worker_names["recent_development_economic_times"]), json.dumps(data_dict_crawler), background= True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_capacity_media"]), json.dumps(data_dict_crawler), background=True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_telecoms"]), json.dumps(data_dict_crawler), background=True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_telecompaper"]), json.dumps(data_dict_crawler), background=True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_nojitter"]), json.dumps(data_dict_crawler), background=True)
-            self.gm_client.submit_job(str(self.worker_names["recent_development_hindu_news"]), json.dumps(data_dict_crawler), background=True)
-            print ":::-----CALL TO CRAWLERS------::::"
+    def mongo_interface(self,diary):
+        try:
+            diary["crawl_status_list"] = []
+            diary["recent_development"]["redis_data"] = {}
+            diary["recent_development"]["stored_data"] = self.mongo_obj.getCompanyData({"collection_name": self.mongo_obj.config["recent_development_collection"], "company_id": diary["company_id"] })
+            if diary["recent_development"]["stored_data"]:
+                diary["recent_development"]["stored_data"] = diary["recent_development"]["stored_data"][0]
+            else: diary["recent_development"]["stored_data"] = {}
+            diary["stored_sources"] = diary["recent_development"]["stored_data"].get("crawled_timestamp_dict",{}).keys()
+            diary["no_record_sources"].extend(list(set(self.source_names).difference(set(diary["stored_sources"]))))
+            self.sender_format(diary,diary["recent_development"]["stored_data"])
+        except Exception:
+            print traceback.format_exc()
 
-        if (data_dict[unique_id] or data_dict["platform_redis_data"]):
-            data_dict_sender = deepcopy(data_dict)
-            data_dict_sender["bypass_crawler"] = True
-            data_dict_sender["crawler_calls"] = crawler_calls
-            data_dict_sender["skip_newsletter_call"] = skip_newsletter_call
+    def sender_format(self,diary,record):
+        tmp_crawl_status = []
+        if record:
+            diary["recent_development"]["module_data"]["data"] = record["company_data"].get("data",[])
+            diary["recent_development"]["module_data"]["intent_data"] = record["company_data"].get("intent_data",{})
+            diary["recent_development"]["crawled_timestamp_dict"] = dict(map(lambda (k,v):(k,int(v)),record.get("crawled_timestamp_dict",{}).items()))
+            for source in self.source_names:
+                tmp_crawl_status.append(retreiveCrawlStatus({"crawled_timestamp": record.get("crawled_timestamp_dict",{}).get(source, 0)}, source, "recent_development"))
+        else:tmp_crawl_status.append(True)
+        diary["crawl_status_list"].append(all(tmp_crawl_status))
+        
 
-            self.gm_client.submit_job(str(self.worker_names["recent_sender"]), json.dumps(data_dict_sender), background=True)
-            print ":::-----CALL TO SENDER------::::"
-        return json.dumps({})
-
+    def crawler_interface(self,diary):
+        map(lambda crawler : self.gm_client.submit_job("tata_recent_development_"+crawler, json.dumps(diary), background= True),self.source_names)
+        print ":::-----CALL TO CRAWLER------::::"
+    
+    def accumulator_interface(self,diary):
+        self.gm_client.submit_job("tata_recent_development_accumulator", json.dumps(diary), background= True)
+        print ":::-----CALL TO ACCUMULATOR------::::"
+    
+    def sender_interface(self,diary):
+        self.gm_client.submit_job("tata_recent_sender", json.dumps(diary), background= True)
+        print ":::-----CALL TO SENDER------::::"
+    
+    def recent_development_inteface(self, _,gd):
+        print "in recent_development_interface worker"
+        instant = json.loads(gd.data)
+        diary = {}
+        self.receptionist(instant,diary)
+        self.redis_interface(diary)
+        if any(diary["crawl_status_list"]): self.mongo_interface(diary)
+        if (any(diary["crawl_status_list"]) or diary["no_record_sources"]) and not instant.get("feedback_flag", False):
+            diary["crawl_accumulator_call"] = True
+            if self.confirm_crawl_status(diary):
+                self.crawler_interface(diary)
+                self.set_crawl_status(diary)
+            else:
+                self.accumulator_interface(diary)
+        if (diary["recent_development"]["redis_data"] or diary["recent_development"]["stored_data"]):
+            if diary.get("crawl_accumulator_call",False): diary["skip_receiver_to_sender"] = True
+            else:diary["skip_receiver_to_sender"] = False
+            diary["receiver_to_sender"] = True
+            if "crawl_accumulator_call" in diary: del diary["crawl_accumulator_call"]
+            self.sender_interface(diary)
+        del instant
+        return ""
 
 if __name__ == '__main__':
     RecentDevelopmentReceiver().gm_worker.work()

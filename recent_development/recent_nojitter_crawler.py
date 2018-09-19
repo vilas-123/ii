@@ -12,21 +12,20 @@ from common.get_proxy import GetProxyClass
 from common.mongo_get_store import MongoGetStore
 from recent_development.keymodification import KeyModification
 from recent_development.news_heading_relevancy import NewsHeadingRelevancy
+from common.network_IO_requests import Helper
 
-
-class Nojitter(object):
+class Nojitter(Helper):
     def __init__(self):
+        super(Nojitter, self).__init__()
         print "\n Inside NojitterCrawler"
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
-        with open("./common/worker_name.config") as worker_names:
-            self.worker_names = json.load(worker_names)
+        self.proxy_dict = GetProxyClass().getProxy()
         self.mongo_obj = MongoGetStore()
         self.keymodification = KeyModification()
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker.register_task(str(self.worker_names["recent_development_nojitter"]), self.main)
-        self.proxy_dict = GetProxyClass().getProxy()
+        self.gm_worker.register_task("tata_recent_development_nojitter", self.main)
 
     # def formatChanger(self, news_list):
     #     try:
@@ -86,10 +85,11 @@ class Nojitter(object):
             print "\n get company related news based on company name : "
             if company:
                 url = "http://www.nojitter.com/sitesearch/sort?queryText="+company+"&siteId=167601003&sort=score+desc"
-                response_data = requests.get(url,proxies = self.proxy_dict,timeout = 5)
+                hostname, status_code, html_data = self.requestHandler("nojitter", url, timeout=5)
+                # response_data = requests.get(url,proxies = self.proxy_dict,timeout = 5)
                 today = datetime.date.today()
-                if response_data.status_code == 200:
-                    html_data = response_data.content
+                if status_code == 200:
+                    # html_data = response_data.content
                     soup = BeautifulSoup(html_data, "lxml")
                     data = soup.findAll('div', attrs={"article"})
                     if data:
@@ -107,7 +107,7 @@ class Nojitter(object):
                                 snippet = snippet.text.encode('utf-8').replace('\r', '').replace('\n', '').replace('\t', '')
                             else:
                                 snippet = ""
-                            if last_crawl_date < date <= today:
+                            if date and last_crawl_date < date <= today:
                                 date = date.strftime('%d/%m/%Y')
                                 content_dict = {
                                     "date": date,
@@ -125,52 +125,37 @@ class Nojitter(object):
         try:
             print "request received for : "
             data_dict = json.loads(gdata.data)
-            data_dict["data"] = {}
-            data_dict["crawler_type"] = "recent_development"
-            data_dict["crawler_name"] = "nojitter"
-            data_dict["fresh_data"] = False
-            unique_id = data_dict["unique_id"]
+            data_dict["source_name"] = "nojitter"
             company_dict = data_dict["company_data"]
-            nojitterdata = {}
+            nojitterdata = []
             if company_dict:
                 company_name = company_dict[0]["stripped_name"]
                 stripped_comp_name = company_dict[0]['stripped_name']
 
-            last_crawl_timestamp = int(data_dict.get('nojitter_last_crawl', 0))
+            last_crawl_timestamp = int(data_dict["recent_development"]["crawled_timestamp_dict"].get("nojitter",0))
             try:
                 last_crawl_date = datetime.date.fromtimestamp(last_crawl_timestamp)
             except ValueError:
                 # converting from milliseconds to seconds
                 last_crawl_date = datetime.date.fromtimestamp(last_crawl_timestamp/1000)
-
-            data_dict["fresh_data"] = True
             try:
                 nojitterdata = self.getData(company_name, last_crawl_date)
-                # nojitterdata = self.formatChanger(news_list)
-            except Exception as e:
-                print "\n Error in telecompaper crawler : ", traceback.format_exc()
-
-            try:
-                # pass
-                # data_dict["data"] = filterNews(data_dict["data"], company_name)
                 print ">>before : ",len(nojitterdata)
                 nojitterdata = map(
                         lambda d: self.keymodification.changeKeys(d, "nojitter", time.time()),
                         NewsHeadingRelevancy().main(nojitterdata, company_name, stripped_comp_name)
                 )
                 print ">>After : ",len(nojitterdata)
-                data_dict['data'] = nojitterdata if nojitterdata else []
-                # data_dict["data"] = NewsHeadingRelevancy.main(data_dict["data"],company_name, stripped_comp_name )
             except Exception:
                 print "ERROR in News Selection algorithm", traceback.format_exc()
-
-            data_dict[unique_id]["crawled_timestamp_dict"] = {"nojitter": time.time() if data_dict["data"] else last_crawl_timestamp}
-
         except Exception:
             print "\n Error in main : "
             print traceback.format_exc()
-        self.gm_client.submit_job(str(self.worker_names["recent_development_accumulator"]), data=json.dumps(data_dict), background = True, wait_until_complete=False)
-        return json.dumps({})
+        data_dict['data'] = nojitterdata if nojitterdata else []
+        data_dict["crawled_timestamp"] = int(time.time()) if data_dict["data"] else last_crawl_timestamp
+        print ":::::-----CALL TO ACCUMULATOR-----:::::"
+        self.gm_client.submit_job("tata_recent_development_accumulator", data=json.dumps(data_dict), background = True, wait_until_complete=False)
+        return ""
 
 
 if __name__ == '__main__':

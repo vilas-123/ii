@@ -441,6 +441,7 @@ class Agent3Functions(Helper):
                 print "Crawled topics map for first time"
             doc = doc["data"]
         except Exception:
+            doc = []
             print "ERROR in updateTopicsMapp ", traceback.format_exc()
         return doc
 
@@ -659,23 +660,22 @@ class Agent3Functions(Helper):
             print "ERROR in frameSentencesForTrending", traceback.format_exc()
         return output
 
-    def callApiCompaniesMapping(self):
+    def callApiCompaniesMapping(self,session):
         company_map = []
         try:
             url = "https://tata.agent3.net/api/accounts/all"
-            _, status_code, company_map = self.requestHandler('agent3', url, timeout=10, headers=self.headers, type_json=True, session_obj_needed=True)
-            # res = session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 10)
-            # if "json" in dir(res):
-            #     import pdb; pdb.set_trace()
-            #     company_map = res.json()
-            company_map = company_map.get("results", [])
+            # _, status_code, company_map = self.requestHandler('agent3', url, timeout=10, headers=self.headers, type_json=True, session_obj_needed=True)
+            res = session.get(url, headers=self.headers, proxies = self.proxy_dict, timeout = 10)
+            if "json" in dir(res):
+                company_map_dict = res.json()
+                company_map = company_map_dict.get("results", [])
         except Exception:
             print "\nError in getCompaniesMapping\n",traceback.format_exc()
         return company_map
 
     def saveCompaniesMapping(self, session):
         try:
-            companies_map = self.callApiCompaniesMapping()
+            companies_map = self.callApiCompaniesMapping(session)
             if companies_map:
                 [i.update({"crawled_time" : int(time.time())}) for i in companies_map]
                 bulk_op = self.mongo_db["agent3CompaniesMap"].initialize_ordered_bulk_op()

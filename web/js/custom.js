@@ -1999,14 +1999,14 @@ function orgChart(treeData, div_id){
         .attr("width", newWidth + margin.right + margin.left)
         .attr("height", height);
 
-tree = d3.layout.tree().size([height, newWidth]);
+      tree = d3.layout.tree().size([height, newWidth]);
       // Compute the new tree layout.
       var nodes = tree.nodes(root).reverse(),
         links = tree.links(nodes);
-      // Normalize for fixed-depth.
-      nodes.forEach(function(d) {
-        d.y = d.depth * 180;
-      });
+        // Normalize for fixed-depth.
+        nodes.forEach(function(d) {
+          d.y = d.depth * 180;
+        });
 
       // Update the nodes…
       var node = svg.selectAll("g.node")
@@ -2049,6 +2049,7 @@ tree = d3.layout.tree().size([height, newWidth]);
         .attr("height", "60px")
         //.style("border-radius""50%")
         .attr('clip-path', 'url(#clip-circle'+div_id+')').on("mouseover",hover_div).on("mouseout",mouse_out).on("click", click);
+      
       nodeEnter.append("text")
 
         .attr("y", function(d) {
@@ -2085,43 +2086,52 @@ tree = d3.layout.tree().size([height, newWidth]);
               .attr("data-value","key-people")
               .attr("data-status","1")
               .attr("display",function(d){ return d.depth ? "" : 'none'})
-              .attr("data-key",function(d){return d.id;})
+              .attr("data-key",function(d){
+                if(d.hasOwnProperty("feedback")){    
+                  return d.feedback.id;
+                }else {
+                  return d.id;
+                }})
               .attr("height", "30px").on("click", function(d) {
                   resetAttributes();
                     $('#feedback_text').attr('data-choice',1);
-                    $('#feedback_text').attr('data-key',d.id);
+                    $('#feedback_text').attr('data-key',d.feedback.id)
 
                     people_tab = div_id;
 
-                $('#feedback_text').attr('data-sec',"key_people");
-                $('.modal-title').text(heading_processor("key_people")).css('text-transform','capitalize');
-                $('#feedback_modal').modal({backdrop: 'static',
-            keyboard: false},'show');
+                  $('#feedback_text').attr('data-sec',"key_people");
+                  $('.modal-title').text(heading_processor("key_people")).css('text-transform','capitalize');
+                  $('#feedback_modal').modal({backdrop: 'static',keyboard: false},'show');
 
-                    });
-              nodeEnter.append("image")
-                .attr("xlink:href", function(d) {
-                  return getBase64FromImageUrl("images/downvote.png");
-                })
-                .attr("x", "-8px")
-                .attr("y", "95px")
-                .attr("width", "40px")
-                .attr("data-value","key-people")
-                .attr("data-status","0")
-                .attr("display",function(d){ return d.depth ? "" : 'none'})
-                .attr("data-key",function(d){return d.id;})
-                .attr("height", "30px").on('click',function(d){
-                  resetAttributes();
-                  $('#feedback_text').attr('data-choice',0);
-                  $('#feedback_text').attr('data-key',d.id);
-                    people_tab = div_id;
+              });
+              
+            nodeEnter.append("image")
+              .attr("xlink:href", function(d) {
+                return getBase64FromImageUrl("images/downvote.png");
+              })
+              .attr("x", "-8px")
+              .attr("y", "95px")
+              .attr("width", "40px")
+              .attr("data-value","key-people")
+              .attr("data-status","0")
+              .attr("display",function(d){ return d.depth ? "" : 'none'})
+              .attr("data-key",function(d){
+                if(d.hasOwnProperty("feedback")){    
+                  return d.feedback.id;
+                }else {
+                  return d.id;
+                }})
+              .attr("height", "30px").on('click',function(d){
+                resetAttributes();
+                $('#feedback_text').attr('data-key',d.feedback.id)
+                $('#feedback_text').attr('data-choice',0);
+                
+                  people_tab = div_id;
 
-
-                    $('#feedback_text').attr('data-sec',"key_people");
-                    $('.modal-title').text(heading_processor("key_people")).css('text-transform','capitalize');
-                    $('#feedback_modal').modal({backdrop: 'static',
-                keyboard: false},'show');
-                });
+                  $('#feedback_text').attr('data-sec',"key_people");
+                  $('.modal-title').text(heading_processor("key_people")).css('text-transform','capitalize');
+                  $('#feedback_modal').modal({backdrop: 'static',keyboard: false},'show');
+              });
 
 
       // var bnt_div = nodeEnter.append("div").attr("class","like-btn").attr("text","sample")

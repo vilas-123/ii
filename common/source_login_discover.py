@@ -26,13 +26,13 @@ class DiscoverSourceLogin(object):
         self.base_url = "https://go.discoverydb.com/eui/api/authentication"
         self.sleep_base = 1
         print "ACTIVE"
-    
+
     def get_saved_session(self,source_name):
         login_obj = {"session":"","timestamp":0}
         if self.redis_obj.exists("LOGIN_REQ_OBJECTS"+"_"+str(source_name.upper())):
             login_obj = json.loads(self.redis_obj.get("LOGIN_REQ_OBJECTS"+"_"+str(source_name.upper())))
         return login_obj
-    
+
     def get_login_status(self,source_name):
         login_status = {
             "attempts" : 0,
@@ -44,7 +44,7 @@ class DiscoverSourceLogin(object):
         if self.redis_obj.exists("LOGIN_STATUS_"+str(source_name.upper())):
             login_status = json.loads(self.redis_obj.get("LOGIN_STATUS_"+str(source_name.upper())))
         return login_status
-    
+
     def save_session(self,diary):
         source_name = diary["source_name"]
         self.redis_obj.setex(
@@ -57,7 +57,7 @@ class DiscoverSourceLogin(object):
                 }
             )
         )
-        
+
     def save_login_status(self,diary):
         login_status,source_name = diary["login_status"],diary["source_name"]
         self.redis_obj.setex(
@@ -73,7 +73,7 @@ class DiscoverSourceLogin(object):
                 }
             )
         )
-        
+
     def generate_alert(self,diary):
         try:
             print "IN ALERT"
@@ -95,7 +95,7 @@ class DiscoverSourceLogin(object):
                 print "ALERT ALREADY SENT"
         except Exception :
             print traceback.format_exc()
-    
+
     def reset_values(self,diary,status_valid,session):
         if not status_valid:
             print "Re-Attempt"
@@ -111,7 +111,7 @@ class DiscoverSourceLogin(object):
             diary["login_status"]["final_attempt_status"] = True
             diary["login_status"]["notified"] = False
         diary["session_info"]["timestamp"] = self.current_milli_time()
-    
+
     def session_verifier(self,session,diary):
         session_active = False
         try:
@@ -123,9 +123,10 @@ class DiscoverSourceLogin(object):
         except Exception as e:
             print "ATTEMPT FAILED :: ",e
         return session_active
-    
+
     def get_auth_headers(self):
-        dennisNerdy_cookie = {"chrome":"18dc47414f8bc1332ddff39b4ca9ce07","firefox":"4ea71f26522bb7eedfe1e200a19f37fa"}
+        old_dennisNerdy_chrome = "18dc47414f8bc1332ddff39b4ca9ce07"
+        dennisNerdy_cookie = {"chrome":"0c0efa0b315700ef2c162834bb912416","firefox":"4ea71f26522bb7eedfe1e200a19f37fa"}
         headers = {
             "accept-encoding":"gzip, deflate, br",
             "accept-language":"en-GB,en-US;q=0.9,en;q=0.8",
@@ -144,10 +145,11 @@ class DiscoverSourceLogin(object):
         return auth, headers
 
     def session_login(self,diary):
+        browser_name = "ASMI_2.0"
         diary["login_status"] = self.get_login_status(diary["source_name"])
         try:
             if diary["login_status"]["attempts"] >= self.threshold:
-                print "ALEARY CROSSED ATTEMPTS LIMIT"
+                print "ALREADY CROSSED ATTEMPTS LIMIT"
             else:
                 diary["login_status"]["attempts"] = 0
                 diary["login_status"]["repeated_alert_count"] = 0
@@ -157,9 +159,29 @@ class DiscoverSourceLogin(object):
                 status_valid = False
                 diary["timeout"] = diary["login_status"]["attempts"] * 30 + 60
                 try:
-                    session.post(self.base_url, headers=headers, params = auth, proxies = self.proxy_dict,timeout=60)
+                    resp = session.post(self.base_url, headers=headers, params = auth, proxies = self.proxy_dict,timeout=60)
+                    if resp.status_code == 200: #and resp.json().get("browserRegistered", False):
+                        browser_resp = session.get("https://go.discoverydb.com/eui/api/rest/registeredbrowsers", proxies = self.proxy_dict)
+                        if browser_resp.status_code == 200:
+                            reg_browser = sorted(browser_resp.json(), key=lambda x:x["lastLogin"], reverse=True)
+                            renamed_browser = filter(lambda x:x['browserName'] == browser_name,reg_browser)
+                            if not renamed_browser:
+                                cookie_string = headers["cookie"] + "; " + "; ".join([str(x)+"="+str(y) for x,y in dict(session.cookies).items()])
+                                headers["cookie"] = cookie_string
+                                headers["content-type"] = "application/json;charset=UTF-8"
+                                reg_browser[0]["browserName"] = browser_name
+                                requests.post("https://go.discoverydb.com/eui/api/rest/registeredbrowsers", headers=headers, data=json.dumps(reg_browser[0]), proxies = self.proxy_dict)
+                                print "\tNew browser registered..!! ==>", reg_browser[0]
+                                alert = {
+                                    "alert":"ALERT ::: New browser has been registered for Discover.<br>Details : {0}.".format(json.dumps(reg_browser[0])),
+                                    "recipients" : ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com"]
+                                    }
+                                self.gm_client.submit_job("alert_about_issues", json.dumps(alert), background=True)
+                            else:
+                                print "\tBrowser already registered..! ==>", renamed_browser[0]
+                            print "\tTotal Browsers: ", len(reg_browser)
                 except Exception:
-                    print traceback.format_exc()
+                    print "Error in session_login:\n", traceback.format_exc()
                 status_valid = self.session_verifier(session,diary)
                 self.reset_values(diary,status_valid,session)
                 if status_valid : break
@@ -168,7 +190,7 @@ class DiscoverSourceLogin(object):
             diary["error"] = e
             self.generate_alert(diary)
             print e
-        
+
     def login_interface(self,_,gd):
         print "GET CALLED"
         diary = {}
@@ -182,8 +204,7 @@ class DiscoverSourceLogin(object):
         else: print "Considered session active"
         print "DONE WITH THE JOB"
         return json.dumps(diary)
-    
+
 if __name__ == '__main__':
     # DiscoverSourceLogin().login_interface("","")
     DiscoverSourceLogin().gm_worker.work()
-    

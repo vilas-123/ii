@@ -4,16 +4,17 @@ import gearman
 import requests
 import pycountry
 import traceback
+from pprint import pprint
 from copy import deepcopy
 from helper.cleaner import Cleaner
 from nltk.stem.wordnet import WordNetLemmatizer
-from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
+from common.mongo_get_store import MongoGetStore
 
 class CraftSearch():
 
     def __init__(self):
         with open("web/config.json") as filename:
-	    self.config = json.load(filename)
+            self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
         with open("./common/empty_comp_dict.json") as f:
@@ -26,34 +27,33 @@ class CraftSearch():
             self.stop_list.extend(craft_stoplist)
         self.lemma = WordNetLemmatizer()
         self.cln_obj = Cleaner()
+        self.mongo_obj = MongoGetStore()
         self.stop_list = {self.lemma.lemmatize(word) for word in self.stop_list}
         self.UNIVERSAL_SEARCH_URL = 'https://craft.co/frontend/api/universal-search?q={}'
         self.SEARCH_URL = 'https://craft.co/frontend/api/search_companies/list?q={}&tags=&cities=&countries=&investors=&companies=apple&locationType=&order=&page=0&companyList=&jobCategories=&locations=&company=&bsizes=&egrowthes=&tcompanies=&fundings=&lastFundings=&revenues=&marketCaps=&layout=&type=companies'
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.config["craft_login"]), self.process_craft_json)
-        self.telegram_alarm = TelegramAlarm()
-
-	def telegramAlert(self,error):
-		error_dict = {"worker_name" : str(self.config["discover_login"]), "error_desc" : str(error)}
-		if self.config["production_server"] : self.telegram_alarm.telegramAlert(error_dict)
 
     def get_search_json(self,session, query):
         info_dict = {}
-        headers = {
-            'accept': 'application/json',
-            'accept-encoding': 'gzip, deflate, br',
-            'accept-language': 'en-US,en;q=0.9',
-            'connection': 'keep-alive',
-            'content-type': 'application/json',
-            'authority': 'craft.co',
-            'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.132 Safari/537.36'
-        }
+        try:
+            headers = {
+                'accept': 'application/json',
+                'accept-encoding': 'gzip, deflate, br',
+                'accept-language': 'en-US,en;q=0.9',
+                'connection': 'keep-alive',
+                'content-type': 'application/json',
+                'authority': 'craft.co',
+                'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.132 Safari/537.36'
+            }
 
-        session.headers.update(headers)
-        req = session.get(query, timeout=10)
-        if "json" in dir(req) and req.status_code == 200:
-            info_dict = req.json()
+            session.headers.update(headers)
+            req = session.get(query, timeout=10)
+            if "json" in dir(req) and req.status_code == 200:
+                info_dict = req.json()
+        except Exception as e:
+            print "Error in get_search_json:\n", traceback.format_exc(), e
         return info_dict
 
     def company_name_norm(self,company_name):
@@ -73,18 +73,21 @@ class CraftSearch():
 
     def process_craft_json(self, gjob,gdata):
         data = json.loads(gdata.data)
-        search_list = deepcopy(data["results"])
-        company_name_list = data["company_name"]
+        # search_list = deepcopy(data["results"])
+        companies_list = data["companies_list"]
+        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
         print "\ncompany_list: ", company_name_list
         session = requests.Session()
+        search_list = {}
         try:
             if not search_list:
-                for company in company_name_list:
+                for search_name in company_name_list:
+                    print "Getting search results for: ", search_name
                     intermediate_results = []
-                    company_norm = self.company_name_norm(company)
-                    info_dict = self.get_search_json(session, self.SEARCH_URL.format(company.strip()))
+                    company_norm = self.company_name_norm(search_name)
+                    info_dict = self.get_search_json(session, self.SEARCH_URL.format(search_name.strip()))
                     info_dict = [i for i in info_dict.get('items',[]) if 'company_type' in i.keys()]
-                    items = [i for i in info_dict if re.match(company.strip().lower(), i['name'].lower())]
+                    items = [i for i in info_dict if re.match(search_name.strip().lower(), i['name'].lower())]
                     if not items:
                         items = [
                                     i for i in info_dict
@@ -95,11 +98,11 @@ class CraftSearch():
                                     )
                                  ]
                     if not items:
-                        intermediate_results.extend(self.secondSearch(session,company))
+                        intermediate_results.extend(self.secondSearch(session,search_name))
                     else:
                         for item in items:
                             comp_info = deepcopy(self.empty_comp_dict)
-                            comp_info["search_term"] = company
+                            comp_info["search_term"] = search_name
                             comp_info["company_name"] = item["name"].strip().lower()
                             comp_info["stripped_name"] = self.cln_obj.synonymsMatch(comp_info["company_name"],True)
                             hq_info = item.get("hq","").split(",")
@@ -119,16 +122,17 @@ class CraftSearch():
                             if filter(None,craft_link.values()):
                                 comp_info['site_link'].update({"craft":craft_link})
                                 intermediate_results.append(comp_info)
-                    search_list.extend(intermediate_results)
 
-                #TO GET DISTINCT SORTED RESULTS
-                search_list = {i["site_link"]["craft"]["slug"]:i for i in search_list}.values()
-                search_list = sorted(search_list, key=lambda x: (len(x['company_name']),x["company_name"]))
-                print "printing first 10 search results..."
-                print json.dumps(map(lambda x:x["company_name"],search_list)[:10], indent=4)
+                    intermediate_results = {i["site_link"]["craft"]["slug"]:i for i in intermediate_results}.values()
+                    intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
+                    search_list[search_name] = intermediate_results
+                    self.mongo_obj.save_crawlers_search("craft", search_name, intermediate_results)
+
+                print "printing first 5 search results..."
+                pprint({key: map(lambda x:(x["company_name"],x["city"],x["country"]),values[:5]) for key, values in search_list.items()})
         except Exception, e:
             print '\n Error in crawling the company name search', traceback.format_exc()
-            self.telegramAlert(e)
+
         data["search_resources"]["craft"] = search_list
         self.gm_client.submit_job(str(self.worker_names["search_list_accumulator"]), json.dumps(data), background= True)
         print "Data sent"

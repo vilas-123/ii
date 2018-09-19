@@ -1043,10 +1043,9 @@ app.get('/chats/:id?', function(req, res) {
 // for auto suggestions
 
 function autocomplete(query, cb){
-    query = auto_re[Symbol.replace](query, ' ');
-    console.log(query);
+    // query = auto_re[Symbol.replace](query, ' ');
     var suggestions = [];
-    auto_req('http://localhost:8983/solr/companies/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=company_name_str+asc&wt=json', function (error, status,response ) {
+    auto_req('http://localhost:8983/solr/asmi_v2/select?q=' +query+ '&qt=dismax_ac&indent=true&rows=100&sort=Count_Opportunity__c+desc&sort=Total_TCV_Closed__c+desc&wt=json', function (error, status,response ) {
         if(error) {
           return cb(error, null);
         }
@@ -1054,7 +1053,7 @@ function autocomplete(query, cb){
             response = JSON.parse(response);
             if ((response.hasOwnProperty("response")) && (response["response"].hasOwnProperty("numFound")) && (response["response"]["numFound"] >0)){
                 for (comp in response["response"]["docs"]){
-                    suggestions[comp] = response["response"]["docs"][comp]["company_name"];
+                    suggestions[comp] = response["response"]["docs"][comp]["Name"];
                 }
                 //console.log("|||---YES---->>>" ,suggestions);
                 cb(null,suggestions);

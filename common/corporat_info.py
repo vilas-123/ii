@@ -47,7 +47,7 @@ class CompanyData(Helper):
                     for search_name in company_name_list:
                         print "Getting search results for: ", search_name
                         url = "http://www.corporateinformation.com/Company-Search.aspx?s="+search_name+""
-                        _, status_code, response = self.requestHandler("corporate_info", url)
+                        _, status_code, response = self.requestHandler("corporate_info", url, timeout=30)
                         if status_code == 200:
                             soup = BeautifulSoup(response, 'lxml')
                             table = soup.find_all("table", id=re.compile(r"CPH1_dlCompanySearchResults"))

@@ -80,8 +80,8 @@ class SearchListProvider(object):
         return json.dumps({})
 
     def call_all_search_sources(self, json_data):
-        # excluded_sources = ["iv_login","discover_login","sfdc_login","craft_login"]
-        source_list = ["kable_login","pivotal_login","corporate_login","reuters_login","zauba_login","mbaskool_login","yahoo_finance_login"]
+        # excluded_sources = ["iv_login","sfdc_login","craft_login", "corporate_login"]
+        source_list = ["kable_login","discover_login","pivotal_login","reuters_login","zauba_login","mbaskool_login","yahoo_finance_login"]
         for source in source_list:
             self.gm_client.submit_job(str(self.config[source]), json.dumps(json_data), background= True)
         print "Background job submitted to all workers..!!"

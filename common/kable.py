@@ -52,7 +52,7 @@ class KableLogin(Helper):
         company_name = company_name.strip().lower()
         cleaned_company_name = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', company_name))
         pattern = r'\b' + re.escape(company_name) + r'\b'
-        cleaned_pattern = r'\b' + re.escape(cleaned_company_name) + r'\b'
+        cleaned_pattern = r'(\b|\s)' + re.escape(cleaned_company_name) + r'(\b|\s)'
         if re.search(pattern,search_result, re.IGNORECASE) or re.search(cleaned_pattern,re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', search_result)), re.IGNORECASE):
             flag = True
         return flag
@@ -81,7 +81,9 @@ class KableLogin(Helper):
                 print "Getting search results for: ", search_name
                 intermediate_results = []
                 kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name)
-                _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=10)
+                _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=60)
+                if status_code != 200:
+                    print "Session Expired..", status_code
                 if status_code == 200 and result_json:
                     records_per_page = result_json["RecordsPerPage"]
                     company_count = result_json["TotalProspectorCount"]
@@ -120,7 +122,9 @@ class KableLogin(Helper):
                                         intermediate_results.append(filtered_result)
 
                         kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name,i+1)
-                        _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=10)
+                        _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=60)
+                        if status_code != 200:
+                            print "Session Expired..", status_code
 
                     #TO GET DISTINCT SORTED RESULTS
                     intermediate_results = {self.cln_obj.synonymsMatch(i["company_name"]):i for i in intermediate_results}.values()

@@ -183,23 +183,27 @@ class SearchResultMerger(object):
 
     def getMergedDict(self,firstcomp,secondcomp):
         site_link = dict(filter(lambda x: x[1], secondcomp.get("site_link",{}).items()))
-        ticker_name = secondcomp.get("ticker","")
-        dunsid = secondcomp.get("duns",0)
-        pid = secondcomp.get("pid","")
-        result_page = secondcomp.get("result_page",0)
-        PageNumber = secondcomp.get("PageNumber",0)
         social_media_links = dict(filter(lambda x:x[1],secondcomp.get("social_media_links",{}).items()))
         if site_link: firstcomp["site_link"].update(site_link)
-        if dunsid: firstcomp["duns"] = dunsid
-        if pid: firstcomp["pid"] = pid
-        if result_page: firstcomp["result_page"] = result_page
-        if PageNumber: firstcomp["PageNumber"] = PageNumber
         if social_media_links: firstcomp["social_media_links"].update(social_media_links)
+        ticker_name = secondcomp.get("ticker","")
         if ticker_name:
             pervious_tickers_list = [i.lower().strip() for i in firstcomp.get("ticker","").split(",")]
             current_ticker_list = [i.lower().strip() for i in ticker_name.split(",")]
             pervious_tickers_list.extend(current_ticker_list)
             firstcomp["ticker"] = ", ".join(list(set(filter(None,pervious_tickers_list))))
+        dunsid = secondcomp.get("duns",0)
+        pid = secondcomp.get("pid","")
+        result_page = secondcomp.get("result_page",0)
+        PageNumber = secondcomp.get("PageNumber",0)
+        if dunsid: firstcomp["duns"] = dunsid
+        if pid: firstcomp["pid"] = pid
+        if result_page: firstcomp["result_page"] = result_page
+        if PageNumber: firstcomp["PageNumber"] = PageNumber
+        empty_fields = [key for key, value in firstcomp.items() if not value]
+        for field_name in empty_fields:
+            if secondcomp.get(field_name):
+                firstcomp[field_name] = secondcomp[field_name]
         return firstcomp
 
     def getSortedBaseResults(self, search_results):

@@ -1,31 +1,36 @@
-import requests
-import json
-from helper.cleaner import Cleaner
 import re
-from helper.country_abbr import nameChanger
-from common.get_proxy import GetProxyClass
+import json
 import gearman
-import pickle
 import traceback
+import urllib
 from copy import deepcopy
-# from pymongo import MongoClient
+from pprint import pprint
+from pymongo import MongoClient
+from unidecode import unidecode
+from helper.cleaner import Cleaner
+from common.get_proxy import GetProxyClass
+from helper.country_abbr import nameChanger
+from common.network_IO_requests import Helper
+from common.mongo_get_store import MongoGetStore
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
-class DiscoverLogin(object):
+class DiscoverLogin(Helper):
 
 	def __init__(self):
-
+		super(DiscoverLogin, self).__init__()
 		with open("web/config.json") as filename:
 			self.config = json.load(filename)
 		with open("./common/worker_name.config") as worker_names:
 			self.worker_names = json.load(worker_names)
 		with open("./common/empty_comp_dict.json") as f:
 			self.empty_comp_dict = json.load(f)
-		# if self.config["mongo_security_flag"]:
-		# 	self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-		# else:
-		# 	self.mongo_obj = MongoClient()
+		if self.config["mongo_security_flag"]:
+			self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+		else:
+			self.mongo_obj = MongoClient()
+		self.discover_collection = self.mongo_obj["tata_crawlers_data"]["discover"]
 		self.proxy_dict = GetProxyClass().getProxy()
+		self.mongo_getstore_obj = MongoGetStore()
 		self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
 		self.gm_worker.register_task(str(self.config["discover_login"]),self.run)
@@ -38,20 +43,21 @@ class DiscoverLogin(object):
 	def run(self, gearman_job, job):
 		print "Inside DiscoverLogin"
 		data = json.loads(job.data)
-		output = deepcopy(data["results"])
+		# output = deepcopy(data["results"])
+		companies_list = data["companies_list"]
+		company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
+		output = {}
 		try:
 			if not output:
 				print "Data from worker to Discover Login"
-				request_obj = pickle.loads(data["req_objects"]["req_obj_discover"])
-				company_name_list = data["company_name"]
 				print "\ncompany_list: ", company_name_list
 				for company_name in company_name_list:
-					# intermediate_results = self.testing(company_name)
-					intermediate_results = self.discoverCall(request_obj,company_name)
-					output.extend(intermediate_results)
-				output = sorted(output, key=lambda x: (len(x['company_name']),x["company_name"]))
-				print "printing first 10 search results..."
-				print json.dumps(map(lambda x:x["company_name"],output)[:10], indent=4)
+					print "Getting search results for: ", company_name
+					intermediate_results = self.discoverCall(company_name)
+					output[company_name] = intermediate_results
+					self.mongo_getstore_obj.save_crawlers_search("discover", company_name, intermediate_results)
+			print "printing first 5 search results..."
+			pprint({key: map(lambda x:(x["company_name"],x["city"],x["country"]),values[:5]) for key, values in output.items()})
 		except Exception as e:
 			print "Error in discover :: ", traceback.format_exc()
 			self.telegramAlert(e)
@@ -61,69 +67,76 @@ class DiscoverLogin(object):
 		print "------"*20
 		return json.dumps({})
 
-	# def testing(self,company_name):
-	# 	search_results = []
-	# 	comp_search_collection = self.mongo_obj["tata_company_data"]["tata_company_search_zauba_deleted"]
-	# 	mongodata = comp_search_collection.find_one({"company_name":company_name},{"company_data_list":{"$elemMatch":{ "$and": [ { "site_link.discover": { "$ne": '' } }, { "site_link.discover": { "$exists": True } } ] }}})
-	# 	if mongodata:
-	# 		search_results = mongodata.get("company_data_list",[])
-	# 		for each_dict in search_results:
-	# 			site_link = each_dict["site_link"]
-	# 			each_dict["site_link"] = {"discover":site_link["discover"]}
-	# 			each_dict["ticker"] = ""
-	# 			if "pid" in each_dict: del each_dict["pid"]
-	# 			if "PageNumber" in each_dict: del each_dict["PageNumber"]
-	# 			if "result_page" in each_dict: del each_dict["result_page"]
-	# 			if "duns" in each_dict: del each_dict["duns"]
-	# 			if "id" in each_dict: del each_dict["id"]
-	# 			each_dict["search_term"] = company_name
-	# 	return search_results
-
-	def discoverCall(self,session,company_name):
+	def discoverCall(self,company_name):
 		output = []
-		result = ""
 		try:
 			company_name = company_name.lower()
-			search_string = str("%2525 ".join(company_name.split())+"%2525").lower()
-			# result = session.get("https://go.discoverydb.com/eui/api/rest/search/quicksearch?searchString={}".format(search_string), proxies = self.proxy_dict)
-			if result and result.status_code == 200:
-				result_dict = json.loads(result.text)
-
-				if "_embedded" in result_dict.keys():
-					result_dict = result_dict["_embedded"]["quickSearchResultList"]
-					output = self.searchResult(session, result_dict, company_name)
+			discover_link = "https://go.discoverydb.com/eui/api/rest/search/quicksearch?{}".format(urllib.urlencode({"searchString":company_name}))
+			_, status_code, result_dict = self.requestHandler("discover", discover_link, timeout=15, type_json=True,session_obj_needed=True)
+			if status_code == 200 and result_dict and result_dict.get("_embedded",{}).get("quickSearchResultList",[]):
+				company_search = filter(lambda x:x.get("entityType","")=="COMPANY" and x.get("id",0), result_dict["_embedded"]["quickSearchResultList"])
+				output = self.searchResult(company_search, company_name)
+			else:
+				print "Session Expired..", status_code
 		except Exception:
 			print "Error in discoverCall :",traceback.format_exc()
 		return output
 
-	def searchResult(self,session,result_dict, company_name):
+	def searchResult(self,result_dict, company_name):
 		cln_obj = Cleaner()
 		output = []
+		discover_data_link = "https://go.discoverydb.com/eui/api/rest/companies/{}"
 		for each in result_dict:
-			disp_name = re.sub(r'[^A-Za-z]'," ",each["displayName"])
-			disp_name = " ".join(disp_name.split()).lower()
-			if each["entityType"] == 'COMPANY' and any(map(lambda x: x in company_name, disp_name.split())):
-				details = deepcopy(self.empty_comp_dict)
-				company_info = session.get(details["site_link"], proxies = self.proxy_dict).json()
-				details["company_url"] = str(company_info["websiteUrl"].encode("utf-8"))
-				details["stripped_url"] = self.transformURL(str(company_info["websiteUrl"]))
-				details["address"] = str(self.extractAddress(company_info["location"])).lower()
-				details["city"] = str(company_info["location"]["city"]).lower()
-				details["country"] = str(company_info["location"]["countryName"]).lower()
-				details["company_name"] = str(each["displayName"]).lower()
-				details["stripped_name"] = cln_obj.synonymsMatch(str(each["displayName"]), True)
-				details["stripped_country"] = nameChanger(details["country"])
-				discover_link = str(each["_links"]["self"]["href"])
-				if discover_link: details["site_link"]["discover"] = discover_link
-				output.append(details)
+			try:
+				if self.gramMatch(company_name, each["displayName"]):
+					details = deepcopy(self.empty_comp_dict)
+					mongodata = self.discover_collection.find_one({"discover_id":str(each["id"])})
+					company_info = mongodata.get("raw_data",{}).get("main_data",{}) if mongodata else {}
+					if not company_info:
+						print "getting data.. ", each["displayName"]
+						_, status_code, response = self.requestHandler("discover", discover_data_link.format(str(each["id"])), timeout=15, type_json=True,session_obj_needed=True)
+						if status_code == 200 and response:
+							company_info = response
+							self.gm_client.submit_job("save_raw_data_discover", json.dumps({"raw_data":company_info, "link":discover_data_link.format(str(each["id"]))}), background= True)
+						else:
+							print "Session Expired..", status_code
+					company_info = dict(filter(lambda x:x[1],company_info.items()))
+					if company_info:
+						details["search_term"] = company_name
+						details["company_url"] = str(company_info.get("websiteUrl","").encode("utf-8"))
+						details["stripped_url"] = self.transformURL(str(details["company_url"]))
+						details["address"] = self.extractAddress(company_info["location"]).strip()
+						details["city"] = str(unidecode(company_info["location"]["city"])).strip().lower()
+						details["country"] = str(company_info["location"]["countryName"]).strip().lower()
+						details["company_name"] = str(company_info["fullName"]).strip().lower()
+						details["stripped_name"] = cln_obj.synonymsMatch(str(details["company_name"]), True)
+						details["stripped_country"] = nameChanger(details["country"])
+						if company_info.get("twitterHandle","") and not company_info["twitterHandle"].strip().lower().startswith("locked"):
+							details["social_media_links"]["twitter"] = company_info["twitterHandle"].strip().lower()
+						if company_info.get("linkedInUrl","") and not company_info["linkedInUrl"].strip().lower().startswith("locked"):
+							details["social_media_links"]["linkedin"] = company_info["linkedInUrl"].strip().lower()
+						if each["_links"]["self"]["href"] and str(each["_links"]["self"]["href"]) not in map(lambda x:x["site_link"]["discover"], output):
+							details["site_link"]["discover"] = str(each["_links"]["self"]["href"])
+							output.append(details)
+			except Exception as e:
+				print "Error in searchResult:\n", traceback.format_exc(),e
 		return output
 
 	def extractAddress(self,address):
-		if "stateProvinceRegion" in address.keys():
-			address = ", ".join([address["streetAddress1"],address["city"],address["stateProvinceRegion"],address["countryName"]])
-		else:
-			address = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
-		return address.encode("utf-8")
+		resp = ""
+		try:
+			if address.get("stateProvinceRegion",""):
+				resp = ", ".join([address["streetAddress1"],address["city"],address["stateProvinceRegion"],address["countryName"]])
+			else:
+				resp = ", ".join([address["streetAddress1"],address["city"],address["countryName"]])
+			resp.encode("utf-8")
+			try:
+				resp = str(resp).strip().lower()
+			except UnicodeEncodeError:
+				resp = unidecode(resp)
+		except Exception as e:
+			print "Error in extractAddress: ", e
+		return resp
 
 	def transformURL(self, url):
 		corrected_url = url
@@ -134,20 +147,16 @@ class DiscoverLogin(object):
 				corrected_url = match.group(1).rstrip('/')
 		return corrected_url
 
-if __name__ == '__main__':
+	def gramMatch(self, company_name, search_result):
+		flag = False
+		company_name = company_name.strip().lower()
+		cleaned_company_name = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', company_name))
+		pattern = r'\b' + re.escape(company_name) + r'\b'
+		cleaned_pattern = r'(\b|\s)' + re.escape(cleaned_company_name) + r'(\b|\s)'
+		if re.search(pattern,search_result, re.IGNORECASE) or re.search(cleaned_pattern,re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', search_result)), re.IGNORECASE):
+			flag = True
+		return flag
 
+if __name__ == '__main__':
 	disco_object = DiscoverLogin()
 	disco_object.gm_worker.work()
-
-# auth = {
-# 			"username":"neeraj.jain@tatacommunications.com",
-# 			"password":"Tata@123",
-# 			"_spring_security_remember_me":"true",
-# 			"submit":"Login"
-# 		}
-# session = requests.Session()
-# session.post("https://go.discoverydb.com/eui/api/authentication", params = auth)
-#
-# company_name = "tcs"
-# result = discoverCall(session, company_name)
-# print json.dumps(result, indent = 4)

@@ -445,14 +445,19 @@ class MongoGetStore(object):
         try:
             ## need to  change collection
             index_name = "sfdc_account_id"
-            collection = self.source_db["tata_company_search_sfdc"]
-            index_info = collection.index_information()
-            if index_name not in index_info.keys():
+            collection_name = "tata_company_search_sfdc"
+            collection = self.source_db[collection_name]
+            if collection_name in self.source_db.collection_names():
+                index_info = collection.index_information()
+                if index_name not in index_info.keys():
+                    collection.create_index([("SFAccounts_Id", ASCENDING)], name=index_name, unique=True)
+                    print "created index: ", index_name
+            else:
                 collection.create_index([("SFAccounts_Id", ASCENDING)], name=index_name, unique=True)
                 print "created index: ", index_name
             timestamp = int(time.time())
             company_dict.update({"timestamp": timestamp})
-            collection.insert(company_dict)
+            collection.insert_one(company_dict)
             print "Saved company dict: ", company_dict["company_name"]
             if "_id" in company_dict: del company_dict["_id"]
             if "timestamp" in company_dict: del company_dict["timestamp"]
@@ -476,9 +481,14 @@ class MongoGetStore(object):
     def save_crawlers_search(self, crawler_name, search_name, search_results):
         try:
             index_name = "crawler_search_index"
-            collection = self.source_db["tata_crawlers_search"]
-            index_info = collection.index_information()
-            if index_name not in index_info.keys():
+            collection_name = "tata_crawlers_search"
+            collection = self.source_db[collection_name]
+            if collection_name in self.source_db.collection_names():
+                index_info = collection.index_information()
+                if index_name not in index_info.keys():
+                    collection.create_index([("search_name", ASCENDING), ("crawler_name", ASCENDING)], name=index_name, unique=True)
+                    print "created index: ", index_name
+            else:
                 collection.create_index([("search_name", ASCENDING), ("crawler_name", ASCENDING)], name=index_name, unique=True)
                 print "created index: ", index_name
             data_to_save = {

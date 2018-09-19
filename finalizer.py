@@ -258,6 +258,7 @@ class Finalizer(object):
         if SFAccounts_Name.strip().lower() == stripped_name: priority_order.remove("SFAccounts_Name")
         for key in priority_order:
             if priority_dict[key]:
+                print "\t\tMatched via ", key
                 final_dict = deepcopy(priority_dict[key][0])
                 break
 

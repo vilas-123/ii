@@ -26,21 +26,23 @@ class Receiver(object):
         self.proxy_dict = GetProxyClass().getProxy()
         self.current_milli_time = lambda: int(round(time.time() * 1000))
         self.active_sources = ["kable","agent3"]
+        if self.config["production_server"]:
+            self.active_sources.append("discover")
         self.auth_sources = ["kable","agent3","discover","iv"]
         self.generate_sessions()
-    
+
     def get_saved_session(self,source_name):
         login_obj = {"session":"","timestamp":0}
         if self.redis_obj.exists("LOGIN_REQ_OBJECTS"+"_"+str(source_name.upper())):
             login_obj = json.loads(self.redis_obj.get("LOGIN_REQ_OBJECTS"+"_"+str(source_name.upper())))
         return login_obj
-    
+
     def save_sessions(self,data):
         try:
             self.redis_obj.setex("LOGIN_REQ_OBJECTS", self.ttl, json.dumps(data))
         except Exception:
             print traceback.format_exc()
-    
+
     def session_verifier(self,session_info,source_name):
         session_active = False
         try:
@@ -52,7 +54,7 @@ class Receiver(object):
         except Exception:
             print "Failed for :",source_name
         return session_active
-        
+
     def session_login(self,source_name):
         session_info = {"session" : "","timestamp" : self.current_milli_time()}
         try:
@@ -63,7 +65,7 @@ class Receiver(object):
         except Exception:
             print traceback.format_exc()
         return session_info
-    
+
     def get_session(self,source_name):
         session_info = self.get_saved_session(source_name)
         try:
@@ -77,7 +79,7 @@ class Receiver(object):
         except Exception:
             print traceback.format_exc()
         return session_info
-    
+
     def generate_sessions(self):
         print "In generate_sessions"
         data = {
@@ -94,7 +96,7 @@ class Receiver(object):
             print traceback.format_exc()
         self.save_sessions(data)
         print "Done With The Generate_Sessions JOB"
-    
+
     def request_accepter(self, gjob, gdata):
     # def request_accepter(self, source_name):
         print "login verifier called"
@@ -110,8 +112,7 @@ class Receiver(object):
             print traceback.format_exc()
         print "DONE WITH THE JOB"
         return json.dumps(source_session)
-    
+
 if __name__ == '__main__':
     # Receiver().request_accepter("")
-    Receiver().gm_worker.work()    
-    
+    Receiver().gm_worker.work()

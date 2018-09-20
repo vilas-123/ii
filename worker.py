@@ -86,7 +86,7 @@ class Runner(object):
                         company_options = json.loads(self.redis_obj.get(json_data["uId"])) if json_data["uId"] in self.redis_obj.keys() else []
                     if company_options:
                         resolved_company_name = json_data.get("resolved_company_name","")
-                        returnvalue = map(lambda x:dict(company_name=x["company_name"], _id=str(x["id"]), city=x["city"], country=x["country"], resolved_company_name=resolved_company_name, SFAccounts_Name=x.get("SFAccounts_Name","")), company_options)
+                        returnvalue = map(lambda x:dict(company_name=x["company_name"], _id=str(x["id"]), city=x["city"], country=x["country"], resolved_company_name=resolved_company_name, SFAccounts_Name=x.get("SFAccounts_Name",""), site_link=x["site_link"]), company_options)
                         remaining_companies = filter(lambda each_dict: each_dict["_id"] != json_data['company_id'],returnvalue)
                         current_comp = [i for i in returnvalue if i not in remaining_companies]
                         remaining_companies = current_comp + remaining_companies

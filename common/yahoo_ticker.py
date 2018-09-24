@@ -32,9 +32,7 @@ class GetYahooFinanceData(Helper):
     def getCompanyTicker(self , gjob, gdata):
         data = json.loads(gdata.data)
         companies_list = data["companies_list"]
-        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
-        print "\ncompany_list: ", company_name_list
-        # search_list = deepcopy(data["results"])
+        print "\ncompany_list: ", map(lambda x:x["SFAccounts_Name"],companies_list)
         search_list = {}
         headers = {
             "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8",
@@ -43,27 +41,29 @@ class GetYahooFinanceData(Helper):
             "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.108 Safari/537.36"
             }
         try:
-            if not search_list:
-                for search_name in company_name_list:
-                    print "Getting search results for: ", search_name
+            for company_entity in companies_list:
+                print "\nGetting search results for: ", company_entity["SFAccounts_Name"]
+                result_list = []
+                for search_name in company_entity["search_names"]:
+                    print "\tSearch term: ", search_name
                     dict_company_name_ticker = {}
                     url = 'https://in.finance.yahoo.com/_finance_doubledown/api/resource/searchassist;searchTerm='+search_name
                     _, status_code, comp_details = self.requestHandler("yahoo_finance", url, timeout=10, type_json=True, headers=headers)
-                    result_list = []
                     if status_code == 200 and comp_details.get("items",[]):
                         list_compName_symbols = comp_details["items"]
                         for comp_details in list_compName_symbols:
                             dict_company_name_ticker= {"comp":comp_details["name"].strip().lower() , "symbol":comp_details["symbol"]}
                             result_list.append(dict_company_name_ticker)
-                        result_list = self.mergeResults(result_list)
 
-                        intermediate_results = self.searchResult(result_list, search_name)
-                        intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
-                        search_list[search_name] = intermediate_results
-                        self.mongo_obj.save_crawlers_search("yahoo_finance", search_name, intermediate_results)
+                result_list = self.mergeResults(result_list)
+                intermediate_results = self.searchResult(result_list, search_name)
+                intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
+                if company_entity["SFAccounts_Name"] not in search_list:
+                    search_list[company_entity["SFAccounts_Name"]] = intermediate_results
+                    self.mongo_obj.save_crawlers_search("yahoo_finance", company_entity["SFAccounts_Name"], intermediate_results)
 
-                print "printing first 5 search results..."
-                pprint({key: map(lambda x:(x["company_name"],x["ticker"]),values[:5]) for key, values in search_list.items()})
+            print "printing first 5 search results..."
+            pprint({key: map(lambda x:(x["company_name"],x["ticker"]),values[:5]) for key, values in search_list.items()})
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc()
             self.telegramAlert(e)

@@ -109,7 +109,6 @@ class Finalizer(object):
             returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req": False}
             returnvalue = []
             companies_list = json_data.get("companies_list",[])
-            company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
             results = json_data["results"]
             returnResult = json_data["returnResult"]
             print "SUGGESTION: ", company_suggestions
@@ -119,18 +118,17 @@ class Finalizer(object):
                         reference_results = [] # need to remove this completely
                         for company_dict in companies_list:
                             company_search_results = self.searchResults(company_dict, json_data)
-                            company_search_results = self.mongo_obj.getSortedResults(company_search_results)
+                            company_search_results = self.mongo_obj.getSortedResults(company_search_results, company_dict)
                             matched_search_dict = self.get_matched_dict(company_dict, company_search_results)
                             self.mongo_obj.save_company_dict(matched_search_dict)
                             if matched_search_dict["id"] not in map(lambda x:x["id"], results):
                                 results.append(matched_search_dict)
                             if self.display_company_options:
                                 other_results = [i for i in company_search_results if i["id"] != matched_search_dict["id"]]
-                                other_results = self.mongo_obj.getDistinctResults(other_results, company_dict["search_name"])
+                                # other_results = self.mongo_obj.getDistinctResults(other_results, company_dict["search_name"])
                                 reference_results.extend(other_results)
-                            self.mongo_obj.storeCompanyList(company_dict["search_name"], company_search_results, json_data)
+                            self.mongo_obj.save_company_search_results(company_dict["SFAccounts_Name"], company_search_results, json_data)
                         if self.display_company_options:
-                            reference_results = {i["id"]:i for i in reference_results}.values()
                             for i in reference_results:
                                 if i["id"] not in map(lambda x:x["id"], results):
                                     results.append(i)
@@ -141,13 +139,8 @@ class Finalizer(object):
                     if results and channel not in ["SFB","sfb_online"]: #disable channel condition for testing
                         data = {"company_dict":[], "company_name":"", "searched_company":[], "query_details":{"user_id":json_data.get("user_id",0)}}
                         data["searched_company"] = results
-                        # data = self.default_company_obj.setDefaultCompany([json_data['query']], company_name_list, data)
                         data["company_dict"].append(results[0])
-                        if data["company_dict"] and company_name_list:
-                            ########testing part#############
-                            # testing_flag = True
-                            # self.testing(json_data, data, company_name_list)
-                            ############ end ################
+                        if data["company_dict"]:
                             default_company = data["company_dict"][0]
                             json_data["_id"] = default_company["id"]
                             self.loadrunner(json_data)
@@ -161,9 +154,6 @@ class Finalizer(object):
                             coverage_data['source_file_name'] = json_data.get("source_file_name","")
                         self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background= True)
                     self.identifyFailed(json_data, data)
-                # if not testing_flag:
-                #     self.testing(json_data, {}, [])
-
             else:
                 redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
                 comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
@@ -201,14 +191,12 @@ class Finalizer(object):
             return []
 
     def searchResults(self, sfdc_dict, json_data):
-        search_name = sfdc_dict["search_name"]
+        sfdc_name = sfdc_dict["SFAccounts_Name"]
         print "in searchResults"
         a = time.time()
-
-        search_name_results = {source: results.get(search_name,[]) for source, results in json_data["search_resources"].items()}
-        merged_results = self.search_results_merger.mergeAllSources(search_name_results)
+        search_results = {source: results.get(sfdc_name,[]) for source, results in json_data["search_resources"].items()}
+        merged_results = self.search_results_merger.mergeAllSources(search_results, sfdc_name)
         print "time ====>", time.time()-a
-
         for company_dict in merged_results:
             for keys, default_value in self.empty_comp_dict.items():
                 if keys not in company_dict:
@@ -219,6 +207,7 @@ class Finalizer(object):
                 company_dict["id"] = base64.b64encode(company_dict["company_name"].strip().lower() + "_" + company_dict["city"].strip().lower() + "_" + company_dict["country"].strip().lower())
             if company_dict["site_link"].get("sfdc",{}):
                 del company_dict["site_link"]["sfdc"]
+            if "revenue" in company_dict: del company_dict["revenue"]
         print "leaving searchResults"
         return merged_results
 
@@ -226,9 +215,9 @@ class Finalizer(object):
         final_dict = {}
         SFAccounts_Name = sfdc_dict['SFAccounts_Name']
         company_name = sfdc_dict['company_name'].strip().lower()
-        search_term = sfdc_dict['search_name'].strip().lower()
         country_present_name = self.cln_obj.synonymsMatch(company_name, True, country_flag=False)
         stripped_name = sfdc_dict['stripped_name'].strip().lower()
+        search_term = stripped_name if stripped_name else company_name
         priority_dict = {
             "company_name": [],
             "SFAccounts_Name": [],
@@ -283,6 +272,7 @@ class Finalizer(object):
             final_dict["stripped_name"] = stripped_name if stripped_name else company_name
             final_dict["search_term"] = search_term
 
+        final_dict["abbreviation"] = sfdc_dict.get("abbr","")
         final_dict["SFAccounts_Name"] = SFAccounts_Name
         final_dict["SFAccounts_Id"] = sfdc_dict["SFAccounts_Id"]
         if final_dict["site_link"].get("sfdc",{}): del final_dict["site_link"]["sfdc"]
@@ -344,6 +334,7 @@ class Finalizer(object):
         # if json_data.get("feedback_flag", False): found_flag, ppt_name, ppt_link = False,'',''
         # else : found_flag, ppt_name, ppt_link = self.checkPptInFolder(comp_data)
         found_flag = False
+        if "merged_entities" in comp_data: del comp_data["merged_entities"]
         data_to_send = {
                         "user_id":json_data.get("user_id",1),
                         "company_data" : comp_data,

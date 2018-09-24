@@ -36,22 +36,26 @@ class PivotalLogin(object):
 
     def run(self, gearman_job, job):
         data = json.loads(job.data)
-        # output = deepcopy(data["results"])
         companies_list = data["companies_list"]
-        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
-        print "\ncompany_list: ", company_name_list
+        print "\ncompany_list: ", map(lambda x:x["SFAccounts_Name"],companies_list)
         output = {}
         try:
-            if not output:
-                for search_name in company_name_list:
-                    print "Getting search results for: ", search_name
+            for company_entity in companies_list:
+                print "Getting search results for: ", company_entity["SFAccounts_Name"]
+                link_list = []
+                for search_name in company_entity["search_names"]:
+                    print "\tSearch term: ", search_name
                     company_name = re.sub(r'[^A-Za-z0-9\&\@\.\\\* ]',"",search_name)
-                    intermediate_results = self.arbiter(company_name)
-                    #TO GET DISTINCT SORTED RESULTS
-                    intermediate_results = {base64.b64encode(str(self.cln_obj.synonymsMatch(comp_data["company_name"]) + "_" + comp_data["city"] + "_" + comp_data["country"])):comp_data for comp_data in intermediate_results}.values()
-                    intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
-                    output[search_name] = intermediate_results
-                    self.mongo_obj.save_crawlers_search("pivotal", search_name, intermediate_results)
+                    link_list.extend(self.arbiter(company_name))
+
+                link_list = {x["duns"]:x for x in link_list}.values()
+                intermediate_results = map(lambda search_dict: self.mould_Search_Data(search_dict, company_name), link_list)
+                #TO GET DISTINCT SORTED RESULTS
+                intermediate_results = {base64.b64encode(str(self.cln_obj.synonymsMatch(comp_data["company_name"]) + "_" + comp_data["city"] + "_" + comp_data["country"])):comp_data for comp_data in intermediate_results}.values()
+                intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
+                if company_entity["SFAccounts_Name"] not in output:
+                    output[company_entity["SFAccounts_Name"]] = intermediate_results
+                    self.mongo_obj.save_crawlers_search("pivotal", company_entity["SFAccounts_Name"], intermediate_results)
 
             print "printing first 5 search results..."
             pprint({key: map(lambda x:(x["company_name"],x["city"],x["country"]),values[:5]) for key, values in output.items()})
@@ -73,15 +77,12 @@ class PivotalLogin(object):
             "result_type" : []
         }
         print "Searching in Assist DataBase"
-        search_data =  self.mongo_obj.getAssist(req_obj)
+        search_data = self.mongo_obj.getAssist(req_obj)
         if search_data:
             print "Got data in Assist DataBase"
         else:
             print "pummeling from the source"
-            # search_data = self.searchCompany(company_name)
             search_data = []
-        if search_data:
-            search_data = map(lambda search_dict: self.mould_Search_Data(search_dict, company_name), search_data)
         return search_data
 
     def getCountryName(self,country_code):

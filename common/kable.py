@@ -70,67 +70,67 @@ class KableLogin(Helper):
         data = json.loads(gearman_job.data)
         print "Data request!!!"
         companies_list = data["companies_list"]
-        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
-        print "\ncompany_list: ", company_name_list
-        # result = deepcopy(data["results"])
+        print "\ncompany_list: ", map(lambda x:x["SFAccounts_Name"],companies_list)
         result = {}
         try:
-            # if not result:
-            for search_name in company_name_list:
-                # do not modify this company_name
-                print "Getting search results for: ", search_name
+            for company_entity in companies_list:
+                print "\nGetting search results for: ", company_entity["SFAccounts_Name"]
                 intermediate_results = []
-                kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name)
-                _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=60)
-                if status_code != 200:
-                    print "Session Expired..", status_code
-                if status_code == 200 and result_json:
-                    records_per_page = result_json["RecordsPerPage"]
-                    company_count = result_json["TotalProspectorCount"]
-                    number_of_calls = int(ceil(company_count / records_per_page))
-                    for i in range(1,number_of_calls + 1):
-                        if i > 3:
-                            break
-                        if result_json.get("ClientProspectors",{}):
-                            for company in result_json["ClientProspectors"]:
-                                filtered_result = deepcopy(self.empty_comp_dict)
-                                if self.gramMatch(search_name, company["ClientProspectorProperties"]["P_CompanyName"]):
-                                    for key in self.data_template:
-                                        if key in company["ClientProspectorProperties"].keys():
-                                            if key in ["P_Linkedin","P_Twitter","P_Facebook"]:
-                                                filtered_result["social_media_links"][self.data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
-                                            else:
-                                                try:
-                                                    filtered_result[self.data_template[key]] = str(unidecode(company["ClientProspectorProperties"][key])).lower()
-                                                except Exception:
-                                                    filtered_result[self.data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
-
-                                    if "address" in filtered_result.keys() and filtered_result['address']:
-                                        for key in ["P_city","P_state","P_country"]:
+                for search_name in company_entity["search_names"]:
+                    # do not modify this company_name
+                    print "\tSearch term: ", search_name
+                    kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber=&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name)
+                    _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=60)
+                    if status_code != 200:
+                        print "Session Expired..", status_code
+                    if status_code == 200 and result_json:
+                        records_per_page = result_json["RecordsPerPage"]
+                        company_count = result_json["TotalProspectorCount"]
+                        number_of_calls = int(ceil(company_count / records_per_page))
+                        for i in range(1,number_of_calls + 1):
+                            if i > 3:
+                                break
+                            if result_json.get("ClientProspectors",{}):
+                                for company in result_json["ClientProspectors"]:
+                                    filtered_result = deepcopy(self.empty_comp_dict)
+                                    if self.gramMatch(search_name, company["ClientProspectorProperties"]["P_CompanyName"]):
+                                        for key in self.data_template:
                                             if key in company["ClientProspectorProperties"].keys():
-                                                filtered_result['address'] = filtered_result['address'] + "," + str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
-                                    filtered_result["stripped_url"] = self.transformURL(filtered_result["company_url"])
-                                    filtered_result["stripped_name"] = self.cln_obj.synonymsMatch(str(filtered_result["company_name"]), True)
-                                    filtered_result["stripped_country"] = nameChanger(filtered_result["country"])
-                                    #add page number
-                                    filtered_result['result_page'] = result_json["PageNumber"]
-                                    filtered_result['search_term'] = search_name
-                                    kable_link = str(company["ClientProspectorProperties"]["P_CompanyUrlNode"].encode("utf-8")).lower()
-                                    if kable_link:filtered_result["site_link"]["kable"] = kable_link
-                                    filtered_result["revenue"] = float(company.get("ClientProspectorProperties",{}).get("P_RevenuUSDMillion",0))
-                                    if filtered_result["company_url"]:
-                                        intermediate_results.append(filtered_result)
+                                                if key in ["P_Linkedin","P_Twitter","P_Facebook"]:
+                                                    filtered_result["social_media_links"][self.data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
+                                                else:
+                                                    try:
+                                                        filtered_result[self.data_template[key]] = str(unidecode(company["ClientProspectorProperties"][key])).lower()
+                                                    except Exception:
+                                                        filtered_result[self.data_template[key]] = str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
 
-                        kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name,i+1)
-                        _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=60)
-                        if status_code != 200:
-                            print "Session Expired..", status_code
+                                        if "address" in filtered_result.keys() and filtered_result['address']:
+                                            for key in ["P_city","P_state","P_country"]:
+                                                if key in company["ClientProspectorProperties"].keys():
+                                                    filtered_result['address'] = filtered_result['address'] + "," + str(company["ClientProspectorProperties"][key].encode("utf-8")).lower()
+                                        filtered_result["stripped_url"] = self.transformURL(filtered_result["company_url"])
+                                        filtered_result["stripped_name"] = self.cln_obj.synonymsMatch(str(filtered_result["company_name"]), True)
+                                        filtered_result["stripped_country"] = nameChanger(filtered_result["country"])
+                                        #add page number
+                                        filtered_result['result_page'] = result_json["PageNumber"]
+                                        filtered_result['search_term'] = search_name
+                                        kable_link = str(company["ClientProspectorProperties"]["P_CompanyUrlNode"].encode("utf-8")).lower()
+                                        if kable_link:filtered_result["site_link"]["kable"] = kable_link
+                                        filtered_result["revenue"] = float(company.get("ClientProspectorProperties",{}).get("P_RevenuUSDMillion",0))
+                                        if filtered_result["company_url"]:
+                                            intermediate_results.append(filtered_result)
 
-                    #TO GET DISTINCT SORTED RESULTS
-                    intermediate_results = {self.cln_obj.synonymsMatch(i["company_name"]):i for i in intermediate_results}.values()
-                    intermediate_results = sorted(intermediate_results, key=lambda x: (-x["revenue"],len(x['company_name']),x["company_name"]))
-                    result[search_name] = intermediate_results
-                    self.mongo_obj.save_crawlers_search("kable", search_name, intermediate_results)
+                            kable_link = "https://technology.globaldata.com/ict-client-prospector/ClientProspectorQuery?DimensionIdNumber=&AppliedDimensions=&SearchTerms={}&SearchByExactWord=false&ExpandMore=&ReturnContracts=false&PageNumber={}&RecordsPerPage=&SortKeyName=&SortDirection=&Filters=&CompareFilters=&EqlExpression=&ItEventsRequired=false&MyprospectorId=&GraphList=false".format(search_name,i+1)
+                            _, status_code, result_json = self.requestHandler("kable", kable_link, type_json=True, session_obj_needed=True, timeout=60)
+                            if status_code != 200:
+                                print "Session Expired..", status_code
+
+                #TO GET DISTINCT SORTED RESULTS
+                intermediate_results = {self.cln_obj.synonymsMatch(i["company_name"]):i for i in intermediate_results}.values()
+                intermediate_results = sorted(intermediate_results, key=lambda x: (-x["revenue"],len(x['company_name']),x["company_name"]))
+                if company_entity["SFAccounts_Name"] not in result:
+                    result[company_entity["SFAccounts_Name"]] = intermediate_results
+                    self.mongo_obj.save_crawlers_search("kable", company_entity["SFAccounts_Name"], intermediate_results)
 
             print "printing first 5 search results..."
             pprint({key: map(lambda x:(x["company_name"],x["city"],x["country"],x["revenue"]),values[:5]) for key, values in result.items()})

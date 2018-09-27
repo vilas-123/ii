@@ -19,6 +19,7 @@ class MongoGetStore(object):
             self.client = MongoClient()
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
         self.assist_db = self.client[str(self.config["mongo_assist_data_dump_db"])]
+        self.crawler_raw_db = self.client["tata_crawlers_data"]
         self.version_db = self.client["version_data_db"]
         self.newsletter_mapper = {
                 'add_edit_news': self.editActionNewsletter,
@@ -481,8 +482,8 @@ class MongoGetStore(object):
         company_dict = {}
         try:
             collection = self.source_db["tata_company_search_sfdc"]
-            matched_dict = collection.find_one({"SFAccounts_Id":sfdc_id})
-            same_name_dict = collection.find_one({"SFAccounts_Name":sfdc_name})
+            matched_dict = collection.find_one({"SFAccounts_Id":sfdc_id},{"_id":0})
+            same_name_dict = collection.find_one({"SFAccounts_Name":sfdc_name},{"_id":0})
             # if matched_dict and matched_dict.get("timestamp") #some condition related to timestamp
             if matched_dict:
                 company_dict = matched_dict
@@ -493,7 +494,6 @@ class MongoGetStore(object):
                 self.save_company_dict(same_name_dict)
                 company_dict = same_name_dict
 
-            if "_id" in company_dict: del company_dict["_id"]
             if "timestamp" in company_dict: del company_dict["timestamp"]
         except Exception as e:
             print "Error in get_company_dict:\n", traceback.format_exc(), e
@@ -560,6 +560,48 @@ class MongoGetStore(object):
             print "Search results saved successfully..!!"
         except Exception as e:
             print "Error in save_crawlers_search:\n", traceback.format_exc(), e
+
+    def save_landing_page_data(self, data):
+        try:
+            data_to_save = deepcopy(data)
+            index_name = "opportunity_owner_index"
+            collection_name = "landing_page_data"
+            collection = self.source_db[collection_name]
+            if collection_name in self.source_db.collection_names():
+                index_info = collection.index_information()
+                if index_name not in index_info.keys():
+                    collection.create_index([("email_id", ASCENDING), ("name", ASCENDING)], name=index_name, unique=True)
+                    print "created index: ", index_name
+            else:
+                collection.create_index([("email_id", ASCENDING), ("name", ASCENDING)], name=index_name, unique=True)
+                print "created index: ", index_name
+            data_to_save["timestamp"] = int(time.time())
+            collection.insert(data_to_save)
+            print "landing page data saved successfully..!!"
+        except Exception as e:
+            print "Error in save_landing_page_data:\n", traceback.format_exc(), e
+
+    def get_landing_page_data(self, name, email_id):
+        data = {}
+        try:
+            collection_name = "landing_page_data"
+            collection = self.source_db[collection_name]
+            mongo_doc = collection.find_one({"name": name, "email_id":email_id},{"_id":0})
+            if mongo_doc:
+                if "timestamp" in mongo_doc: del mongo_doc["timestamp"]
+                data = deepcopy(mongo_doc)
+        except Exception as e:
+            print "Error in get_landing_page_data:\n", traceback.format_exc(), e
+        return data
+
+    def get_discover_raw_data(self, discover_id):
+        doc = {}
+        try:
+            if discover_id:
+                doc = self.crawler_raw_db["discover"].find_one({"discover_id":discover_id},{"_id":0})
+        except Exception as e:
+            print "Exception in get_discover_raw_data:\n", traceback.format_exc(), e
+        return doc
 
     def readRecentBlacklist(self,company_id,url_list):
         source_collection = self.source_db["tata_recent_development_blacklist"]

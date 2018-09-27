@@ -833,6 +833,30 @@ app.get('/loadhtml',  function(req,res){
 /*
 * added for redirect to platform page with auth
 */
+app.get('/ui/v2',ensureAuthenticated, function(req,res){
+
+      // TODO: add auth code here
+      req.session.prev_path = ""
+      if(!config.production_server) {
+        req.session.username = 'demouser';
+        req.session.type = "analyst"
+        req.session.user_id = 1;
+        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+    }
+      if (req.session.username && req.session.type ) {
+        //if (req.session.type == "analyst") {
+          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+          res.render('./web/ui/v2/index', {message: ''});
+        //} else if (req.session.type == "normal"){
+         // res.redirect("/bot");
+        //}
+
+      }
+
+});
+
+
+
 app.get('/platform',ensureAuthenticated, function(req,res){
 
       // TODO: add auth code here
@@ -1525,72 +1549,82 @@ socket.on("connected", function(data) {
 
       var date = new Date();
       var input_timestamp = date.getTime();
+      socket.request.session.user_id = 1
       if (socket.request.session.user_id) {
-            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id};
-            // sendCallToPlatform(query_obj);
+            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'timestamp':input_timestamp};
+            if (data.account_id){
+                query_obj["account_id"] = data.account_id
+            }
+            console.log("query_obj", query_obj);
+            sendCallToPlatform(query_obj);
+
       }
   });
 
-  socket.on('intial_call', function(data){
+  socket.on('initial_call', function(data){
       var dataToSend = '';
-
       var date = new Date();
       var input_timestamp = date.getTime();
       // if (socket.request.session.user_id) {
-            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id};
-            // sendCallToPlatform(query_obj);
-            var data = {'opportunities': {
-               "opportunities_in_pipelines": {
-                   "count": 6,
-                   "mrc": 33000.0
-               },
-               "total": {
-                   "count": 466,
-                   "mrc": 8093840.795300002
-               }
-           },
-           "companies": [
-                 {
-                     "company_info": {
-                         "city": "new york city",
-                         "stripped_url": "morganstanley.com",
-                         "company_name": "morgan stanley",
-                         "country": "united states of america"
-                     },
-                     "account_id": "0012000000BSophAAD",
-                     "opportunities_in_pipelines": 1,
-                     "logo_path": "./assets/images/congnizant.png",
-                     "account_name": "Morgan Stanley"
-                 },
-                 {
-                     "company_info": {
-                         "city": "new york city",
-                         "stripped_url": "goldmansachs.com",
-                         "company_name": "the goldman sachs group inc",
-                         "country": "united states of america"
-                     },
-                     "account_id": "0012000000BSop4AAD",
-                     "opportunities_in_pipelines": 0,
-                     "logo_path": "../assets/images/oracle.png",
-                     "account_name": "Goldman Sachs"
-                 },
-                 {
-                     "company_info": {
-                         "city": "karachi",
-                         "stripped_url": "sc.com",
-                         "company_name": "standard chartered bank (pakistan) ltd",
-                         "country": "pakistan"
-                     },
-                     "account_id": "0012000000EUqpZAAT",
-                     "opportunities_in_pipelines": 1,
-                     "logo_path": "../assets/images/wipro.png",
-                     "account_name": "Standard Chartered Bank"
-                 }
-             ]
-         };
-             io.to(socket.id).emit("intial_data", data);
+            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id};
+            dataToSend = JSON.stringify(query_obj);
+            console.log("----initial data----", dataToSend);
+            var job = gearman_client.submitJob('landing_page_data', dataToSend, background = true);
+                job.on("error", function(error){
+                       console.log(error.message);
+                    });
+        //     var data = {'opportunities': {
+        //        "opportunities_in_pipelines": {
+        //            "count": 6,
+        //            "mrc": 33000.0
+        //        },
+        //        "total": {
+        //            "count": 466,
+        //            "mrc": 8093840.795300002
+        //        }
+        //    },
+        //    "companies": [
+        //          {
+        //              "company_info": {
+        //                  "city": "new york city",
+        //                  "stripped_url": "morganstanley.com",
+        //                  "company_name": "morgan stanley",
+        //                  "country": "united states of america"
+        //              },
+        //              "account_id": "0012000000BSophAAD",
+        //              "opportunities_in_pipelines": 1,
+        //              "logo_path": "./assets/images/congnizant.png",
+        //              "account_name": "Morgan Stanley"
+        //          },
+        //          {
+        //              "company_info": {
+        //                  "city": "new york city",
+        //                  "stripped_url": "goldmansachs.com",
+        //                  "company_name": "the goldman sachs group inc",
+        //                  "country": "united states of america"
+        //              },
+        //              "account_id": "0012000000BSop4AAD",
+        //              "opportunities_in_pipelines": 0,
+        //              "logo_path": "../assets/images/oracle.png",
+        //              "account_name": "Goldman Sachs"
+        //          },
+        //          {
+        //              "company_info": {
+        //                  "city": "karachi",
+        //                  "stripped_url": "sc.com",
+        //                  "company_name": "standard chartered bank (pakistan) ltd",
+        //                  "country": "pakistan"
+        //              },
+        //              "account_id": "0012000000EUqpZAAT",
+        //              "opportunities_in_pipelines": 1,
+        //              "logo_path": "../assets/images/wipro.png",
+        //              "account_name": "Standard Chartered Bank"
+        //          }
+        //      ]
+        //  };
+        //      io.to(socket.id).emit("initial_data", data);
 
-      // }
+
   });
 
   // asmi v2 event end

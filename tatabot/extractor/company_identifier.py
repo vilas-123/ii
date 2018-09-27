@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-
 import json
 import gearman
 from nltk import word_tokenize, Tree
@@ -276,13 +275,11 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
                 if len(company_list)>1:
                     for company in company_list:
                         if company["SFAccounts_Id"] in valid_account_ids:
-                            company["search_names"] = self.get_ordered_search_names(company)
                             valid_companies.append(company)
                         else:
                             print "\tRemoved: ", company["SFAccounts_Id"], company["SFAccounts_Name"]
                 elif company_list:
                     company = company_list[0]
-                    company["search_names"] = self.get_ordered_search_names(company)
                     valid_companies.append(company)
                 matched_companies[catched_name] = valid_companies
 
@@ -290,18 +287,6 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         except Exception as e:
             print "Error in filter_matched_companies:\n", traceback.format_exc(), e
         return matched_companies
-
-    def get_ordered_search_names(self, company_dict):
-        search_names = []
-        country_present_name = self.cleaner_obj.synonymsMatch(company_dict["company_name"], True, country_flag=False)
-        search_names.append(company_dict["company_name"])
-        if country_present_name not in search_names: search_names.append(country_present_name)
-        if company_dict["stripped_name"] not in search_names: search_names.append(company_dict["stripped_name"])
-        variations = sorted(company_dict["variations"], key=len, reverse=True)
-        for each_var in variations:
-            if each_var not in search_names:
-                search_names.append(each_var)
-        return search_names
 
     #-=-=-=-=-=-=-=-=-=-=-=-- helper functions -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     def find_ngrams(self, input_list, n):

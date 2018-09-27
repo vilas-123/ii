@@ -2,15 +2,13 @@ import os
 import re
 import json
 import time
-
 import redis
 import pickle
 import random
 import requests
 import traceback
 from bs4 import BeautifulSoup
-from gearman import PRIORITY_HIGH
-
+from gearman import GearmanClient, PRIORITY_HIGH
 from common.get_proxy import GetProxyClass
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 
@@ -19,10 +17,11 @@ class Helper(object):
     def __init__(self):
         super(Helper,self).__init__()
         with open("./web/config.json") as filename: self.config = json.load(filename)
+        self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.proxy_dict = GetProxyClass().getProxy()
         self.redis_obj_sessions = redis.StrictRedis(host='localhost', port=6379, db=9)
         self.current_milli_time = lambda: int(round(time.time() * 1000))
-        self.telegram_alarm = TelegramAlarm()    
+        self.telegram_alarm = TelegramAlarm()
 
     def telegramAlert(self,error,worker_name):
         error_dict = {"worker_name" : worker_name, "error_desc" : str(error)}
@@ -43,7 +42,7 @@ class Helper(object):
             source_session = pickle.loads(login_obj["session"])
         del login_obj
         return source_session
-    
+
     def requestHandler(self,source_name,url,timeout=10,headers={},type_json=False,session_obj_needed=False):
         source_req_obj = self.sourceSessionObject(source_name) if session_obj_needed else requests
         hostname = url.split("//")[-1].split("/")[0].split('?')[0].split(':')[0]
@@ -79,4 +78,3 @@ class Helper(object):
         except Exception:
             response = {} if type_json else ""
         return hostname,request_status, response
-

@@ -14,7 +14,10 @@ export class OpportunitiesComponent implements OnInit, OnDestroy {
 
   @Input() opportunitie :any;
   ngOnDestroy(): void {
-    this.opSubscription.unsubscribe();
+    if(this.opSubscription){
+      this.opSubscription.unsubscribe();
+    }
+
   }
 
 opSubscription : Subscription;

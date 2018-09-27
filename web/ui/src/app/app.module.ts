@@ -6,6 +6,7 @@ import { SharedModule } from './shared/shared.module';
 import {SuiModule} from 'ng2-semantic-ui';
 import { AppRoutingModule } from './app-routing.module';
 import { HomeModule } from './home/home.module';
+import { CompanyDetailsModule } from './company-details/company-details.module';
 import { SocketIoModule, SocketIoConfig } from 'ngx-socket-io';
 import { environment } from '../environments/environment';
 
@@ -23,6 +24,7 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     AppRoutingModule,
     HomeModule,
     SocketIoModule.forRoot(config),
+    CompanyDetailsModule
   ],
   providers: [],
   bootstrap: [AppComponent]

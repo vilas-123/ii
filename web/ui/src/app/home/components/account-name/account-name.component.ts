@@ -30,7 +30,7 @@ export class AccountNameComponent implements OnInit {
 
 
   /* When a card is clicked */
-  public onCardClick(card) {
+  public onCardClick(card, accountData) {
     this.currentCard = card;
     this.animateOutCard()
     setTimeout (() => {
@@ -38,9 +38,8 @@ export class AccountNameComponent implements OnInit {
     }, 200)
 
     setTimeout (() => {
-      this.router.navigateByUrl('/company-details');
-    }, 500)
-
+      this.router.navigate(['/company-details/'+accountData.account_id]);
+    }, 500);
   }
 
   public animateCoverUp(card) {

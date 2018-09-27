@@ -13,12 +13,12 @@ export class OpportunitiesService {
 
   getInit() {
        return this.socket
-           .fromEvent("intial_data")
+           .fromEvent("initial_data")
            .pipe(map( data => { return data; } ));
    }
-   
+
    sendInit(query){
-     this.socket.emit("intial_call", query);
+     this.socket.emit("initial_call", query);
 
    }
 }

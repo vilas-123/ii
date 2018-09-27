@@ -30,7 +30,7 @@ export class HeaderComponent implements OnInit {
 
   sendQuery(event, query){
     if(event.keyCode == 13 && !this.common.isEmpty(query)){
-      let data = {"query": query}
+      let data = {"query": query.value};
       this.headerService.sendQuery(data);
     }
   }

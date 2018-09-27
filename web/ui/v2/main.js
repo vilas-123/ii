@@ -143,8 +143,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var ng2_semantic_ui__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ng2-semantic-ui */ "./node_modules/ng2-semantic-ui/dist/public.js");
 /* harmony import */ var _app_routing_module__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./app-routing.module */ "./src/app/app-routing.module.ts");
 /* harmony import */ var _home_home_module__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./home/home.module */ "./src/app/home/home.module.ts");
-/* harmony import */ var ngx_socket_io__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ngx-socket-io */ "./node_modules/ngx-socket-io/index.js");
-/* harmony import */ var _environments_environment__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../environments/environment */ "./src/environments/environment.ts");
+/* harmony import */ var _company_details_company_details_module__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./company-details/company-details.module */ "./src/app/company-details/company-details.module.ts");
+/* harmony import */ var ngx_socket_io__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ngx-socket-io */ "./node_modules/ngx-socket-io/index.js");
+/* harmony import */ var _environments_environment__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../environments/environment */ "./src/environments/environment.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -161,7 +162,8 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 
-var config = { url: _environments_environment__WEBPACK_IMPORTED_MODULE_9__["environment"].ws_url, options: { transports: ['websocket'] } };
+
+var config = { url: _environments_environment__WEBPACK_IMPORTED_MODULE_10__["environment"].ws_url, options: { transports: ['websocket'] } };
 var AppModule = /** @class */ (function () {
     function AppModule() {
     }
@@ -177,13 +179,246 @@ var AppModule = /** @class */ (function () {
                 _angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"],
                 _app_routing_module__WEBPACK_IMPORTED_MODULE_6__["AppRoutingModule"],
                 _home_home_module__WEBPACK_IMPORTED_MODULE_7__["HomeModule"],
-                ngx_socket_io__WEBPACK_IMPORTED_MODULE_8__["SocketIoModule"].forRoot(config),
+                ngx_socket_io__WEBPACK_IMPORTED_MODULE_9__["SocketIoModule"].forRoot(config),
+                _company_details_company_details_module__WEBPACK_IMPORTED_MODULE_8__["CompanyDetailsModule"]
             ],
             providers: [],
             bootstrap: [_app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"]]
         })
     ], AppModule);
     return AppModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/company-details/company-details-routing.module.ts":
+/*!*******************************************************************!*\
+  !*** ./src/app/company-details/company-details-routing.module.ts ***!
+  \*******************************************************************/
+/*! exports provided: CompanyDetailsRoutingModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CompanyDetailsRoutingModule", function() { return CompanyDetailsRoutingModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+/* harmony import */ var _components_company_details_company_details_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/company-details/company-details.component */ "./src/app/company-details/components/company-details/company-details.component.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+
+
+
+var routes = [
+    { path: "company-details/:id", component: _components_company_details_company_details_component__WEBPACK_IMPORTED_MODULE_3__["CompanyDetailsComponent"] }
+];
+var CompanyDetailsRoutingModule = /** @class */ (function () {
+    function CompanyDetailsRoutingModule() {
+    }
+    CompanyDetailsRoutingModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"].forRoot(routes, { useHash: true })
+            ],
+            exports: [_angular_router__WEBPACK_IMPORTED_MODULE_2__["RouterModule"]],
+            declarations: []
+        })
+    ], CompanyDetailsRoutingModule);
+    return CompanyDetailsRoutingModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/company-details/company-details.module.ts":
+/*!***********************************************************!*\
+  !*** ./src/app/company-details/company-details.module.ts ***!
+  \***********************************************************/
+/*! exports provided: CompanyDetailsModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CompanyDetailsModule", function() { return CompanyDetailsModule; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/* harmony import */ var _components_company_details_company_details_component__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/company-details/company-details.component */ "./src/app/company-details/components/company-details/company-details.component.ts");
+/* harmony import */ var _company_details_routing_module__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! .//company-details-routing.module */ "./src/app/company-details/company-details-routing.module.ts");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+
+
+
+
+var CompanyDetailsModule = /** @class */ (function () {
+    function CompanyDetailsModule() {
+    }
+    CompanyDetailsModule = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
+            imports: [
+                _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
+                _company_details_routing_module__WEBPACK_IMPORTED_MODULE_3__["CompanyDetailsRoutingModule"]
+            ],
+            declarations: [_components_company_details_company_details_component__WEBPACK_IMPORTED_MODULE_2__["CompanyDetailsComponent"]]
+        })
+    ], CompanyDetailsModule);
+    return CompanyDetailsModule;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/company-details/components/company-details/company-details.component.css":
+/*!******************************************************************************************!*\
+  !*** ./src/app/company-details/components/company-details/company-details.component.css ***!
+  \******************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = ""
+
+/***/ }),
+
+/***/ "./src/app/company-details/components/company-details/company-details.component.html":
+/*!*******************************************************************************************!*\
+  !*** ./src/app/company-details/components/company-details/company-details.component.html ***!
+  \*******************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "<p>\n  company-details works!\n</p>\n"
+
+/***/ }),
+
+/***/ "./src/app/company-details/components/company-details/company-details.component.ts":
+/*!*****************************************************************************************!*\
+  !*** ./src/app/company-details/components/company-details/company-details.component.ts ***!
+  \*****************************************************************************************/
+/*! exports provided: CompanyDetailsComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CompanyDetailsComponent", function() { return CompanyDetailsComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
+/* harmony import */ var _services_company_details_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/company-details.service */ "./src/app/company-details/services/company-details.service.ts");
+/* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+
+
+var CompanyDetailsComponent = /** @class */ (function () {
+    function CompanyDetailsComponent(opService, common, companyDetailsService, route, router) {
+        this.opService = opService;
+        this.common = common;
+        this.companyDetailsService = companyDetailsService;
+        this.route = route;
+        this.router = router;
+        console.log("hello");
+    }
+    CompanyDetailsComponent.prototype.ngOnInit = function () {
+        var _this = this;
+        //get routing parameters
+        this.route.params.subscribe(function (params) {
+            if (params['id']) {
+                console.log("id", params['id']);
+                _this.companyDetailsService.sendInit({ "query": "", "account_id": params['id'] });
+            }
+            else {
+                _this.router.navigate(['/']);
+            }
+        });
+    };
+    CompanyDetailsComponent = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
+            selector: 'app-company-details',
+            template: __webpack_require__(/*! ./company-details.component.html */ "./src/app/company-details/components/company-details/company-details.component.html"),
+            styles: [__webpack_require__(/*! ./company-details.component.css */ "./src/app/company-details/components/company-details/company-details.component.css")]
+        }),
+        __metadata("design:paramtypes", [_shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_1__["OpportunitiesService"],
+            _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__["CommonServiceService"],
+            _services_company_details_service__WEBPACK_IMPORTED_MODULE_2__["CompanyDetailsService"],
+            _angular_router__WEBPACK_IMPORTED_MODULE_4__["ActivatedRoute"],
+            _angular_router__WEBPACK_IMPORTED_MODULE_4__["Router"]])
+    ], CompanyDetailsComponent);
+    return CompanyDetailsComponent;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/company-details/services/company-details.service.ts":
+/*!*********************************************************************!*\
+  !*** ./src/app/company-details/services/company-details.service.ts ***!
+  \*********************************************************************/
+/*! exports provided: CompanyDetailsService */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CompanyDetailsService", function() { return CompanyDetailsService; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var ngx_socket_io__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ngx-socket-io */ "./node_modules/ngx-socket-io/index.js");
+/* harmony import */ var rxjs_operators__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! rxjs/operators */ "./node_modules/rxjs/_esm5/operators/index.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+
+
+var CompanyDetailsService = /** @class */ (function () {
+    function CompanyDetailsService(socket) {
+        this.socket = socket;
+    }
+    CompanyDetailsService.prototype.getInit = function () {
+        return this.socket
+            .fromEvent("intial_data")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+    };
+    CompanyDetailsService.prototype.sendInit = function (query) {
+        this.socket.emit("send_query", query);
+    };
+    CompanyDetailsService = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Injectable"])({
+            providedIn: 'root'
+        }),
+        __metadata("design:paramtypes", [ngx_socket_io__WEBPACK_IMPORTED_MODULE_1__["Socket"]])
+    ], CompanyDetailsService);
+    return CompanyDetailsService;
 }());
 
 
@@ -208,7 +443,7 @@ module.exports = ""
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"ui row\">\n    <div class=\"ui one column grid mx-0\">\n      <h1 class=\"account-title column\">{{title}}</h1>\n    </div>\n    <div class=\"doubling stackable three column ui grid mx-0\">\n\n      <div class=\"column card-anm\" #columnAnim1 id=\"custom-padd\" (click)=\"onCardClick(columnAnim1)\" *ngFor=\"let accountData of companies\">\n          <div class=\"search-result-block bg-fff rounded w-100 pull-left\">\n            <div class=\"search-top-section w-100 pull-left search-common-padd\">\n                <div class=\"pull-left search-company-logo\">\n                  <img [src]=\"accountData.logo_path\" class=\"w-100 d-inline-block\" alt=\"img\">\n                </div>\n                <div class=\"pull-right notification relative\" *ngIf=\"accountData.notification\">\n                  <a class=\"ui mini empty circular label absolute custom-notice-dot\" [ngClass]=\"(accountData.notificationstate=='active')?'green':'red'\"></a>\n                  <i class=\"bell icon\"></i>\n                </div>\n              </div>\n              <div class=\"search-middle-section search-common-padd w-100 pull-left\">\n                <div class=\"account-head-val search-heads-vall ellipsis\">{{accountData.account_name}}</div>\n              </div>\n              <div class=\"search-bottom-section w-100 pull-left\">\n                <div class=\"opportunties-head-val search-heads-vall search-heads-vall-num\">{{accountData.opportunities_in_pipelines}}</div>\n                <div class=\"opportunties-head search-heads\">Opportunties</div>\n              </div>\n              <!-- <div class=\"search-result-arrow pull-right\"></div> -->\n              <div class=\"arrow bottom-right absolute black hover-blue\"><svg height=\"13\" viewBox=\"0 0 18 13\" width=\"18\" xmlns=\"http://www.w3.org/2000/svg\"><defs><style> .cls-1 { fill: #4c4c4c; fill-rule: evenodd; } </style></defs><path class=\"cls-1\" d=\"M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z\" data-name=\"Forma 1 copy 15\" id=\"Forma_1_copy_15\"></path></svg></div>\n          </div>\n        </div>\n\n\n    </div>\n  </div>\n"
+module.exports = "<div class=\"ui row\">\n    <div class=\"ui one column grid mx-0\">\n      <h1 class=\"account-title column\">{{title}}</h1>\n    </div>\n    <div class=\"doubling stackable three column ui grid mx-0\">\n\n      <div class=\"column card-anm\" #columnAnim1 id=\"custom-padd\" *ngFor=\"let accountData of companies\">\n          <div class=\"search-result-block bg-fff rounded w-100 pull-left\" (click)=\"onCardClick(columnAnim1,accountData)\">\n            <div class=\"search-top-section w-100 pull-left search-common-padd\">\n                <div class=\"pull-left search-company-logo\">\n                  <img [src]=\"accountData.logo_path\" class=\"w-100 d-inline-block\" alt=\"img\">\n                </div>\n                <div class=\"pull-right notification relative\" *ngIf=\"accountData.notification\">\n                  <a class=\"ui mini empty circular label absolute custom-notice-dot\" [ngClass]=\"(accountData.notificationstate=='active')?'green':'red'\"></a>\n                  <i class=\"bell icon\"></i>\n                </div>\n              </div>\n              <div class=\"search-middle-section search-common-padd w-100 pull-left\">\n                <div class=\"account-head-val search-heads-vall ellipsis\">{{accountData.account_name}}</div>\n              </div>\n              <div class=\"search-bottom-section w-100 pull-left\">\n                <div class=\"opportunties-head-val search-heads-vall search-heads-vall-num\">{{accountData.opportunities_in_pipelines}}</div>\n                <div class=\"opportunties-head search-heads\">Opportunties</div>\n              </div>\n              <!-- <div class=\"search-result-arrow pull-right\"></div> -->\n              <div class=\"arrow bottom-right absolute black hover-blue\"><svg height=\"13\" viewBox=\"0 0 18 13\" width=\"18\" xmlns=\"http://www.w3.org/2000/svg\"><defs><style> .cls-1 { fill: #4c4c4c; fill-rule: evenodd; } </style></defs><path class=\"cls-1\" d=\"M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z\" data-name=\"Forma 1 copy 15\" id=\"Forma_1_copy_15\"></path></svg></div>\n          </div>\n        </div>\n\n\n    </div>\n  </div>\n"
 
 /***/ }),
 
@@ -248,7 +483,7 @@ var AccountNameComponent = /** @class */ (function () {
         this.cover = document.getElementById('cover');
     };
     /* When a card is clicked */
-    AccountNameComponent.prototype.onCardClick = function (card) {
+    AccountNameComponent.prototype.onCardClick = function (card, accountData) {
         var _this = this;
         this.currentCard = card;
         this.animateOutCard();
@@ -256,7 +491,7 @@ var AccountNameComponent = /** @class */ (function () {
             _this.animateCoverUp(_this.currentCard);
         }, 200);
         setTimeout(function () {
-            _this.router.navigateByUrl('/company-details');
+            _this.router.navigate(['/company-details/' + accountData.account_id]);
         }, 500);
     };
     AccountNameComponent.prototype.animateCoverUp = function (card) {
@@ -516,7 +751,7 @@ var HomeModule = /** @class */ (function () {
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom\">\n              <img [src]=\"logo_path\">\n            </div>\n            <div class=\"custom-search-box d-inline-block\">\n              <div class=\"ui left icon input  search-block d-inline-block w-100\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\" (keyup)=\"sendQuery($event,query.value);\">\n                <i class=\"search icon menu-search-icon\"></i>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n              <button class=\"ui grey basic button  white\" id=\"generate-report-btn\" *ngIf = \"location == '/Companyinfo' \">Generate report</button>\n              <a class=\"ui black large circular label\">{{userName}}</a>\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n"
+module.exports = "<div class=\"header-section\">\n    <div class=\"ui container\" id=\"container\">\n      <div id=\"custom-padd\">\n          <div class=\"custom-menu-style w-100 text-center\">\n            <div class=\"pull-left logo-custom\">\n              <img [src]=\"logo_path\">\n            </div>\n            <div class=\"custom-search-box d-inline-block\">\n              <div class=\"ui left icon input  search-block d-inline-block w-100\">\n                <input type=\"text\" id=\"search-box\" #query placeholder=\"Search by company\" (keyup)=\"sendQuery($event,query);\">\n                <i class=\"search icon menu-search-icon\"></i>\n              </div>\n            </div>\n            <div class=\"pull-right user-detail\">\n              <button class=\"ui grey basic button  white\" id=\"generate-report-btn\" *ngIf = \"location == '/Companyinfo' \">Generate report</button>\n              <a class=\"ui black large circular label\">{{userName}}</a>\n            </div>\n          </div>\n      </div>\n    </div>\n</div>\n"
 
 /***/ }),
 
@@ -564,7 +799,7 @@ var HeaderComponent = /** @class */ (function () {
     };
     HeaderComponent.prototype.sendQuery = function (event, query) {
         if (event.keyCode == 13 && !this.common.isEmpty(query)) {
-            var data = { "query": query };
+            var data = { "query": query.value };
             this.headerService.sendQuery(data);
         }
     };
@@ -639,7 +874,9 @@ var OpportunitiesComponent = /** @class */ (function () {
         this.common = common;
     }
     OpportunitiesComponent.prototype.ngOnDestroy = function () {
-        this.opSubscription.unsubscribe();
+        if (this.opSubscription) {
+            this.opSubscription.unsubscribe();
+        }
     };
     OpportunitiesComponent.prototype.ngOnInit = function () {
         // this.opService.sendInit({});
@@ -807,11 +1044,11 @@ var OpportunitiesService = /** @class */ (function () {
     }
     OpportunitiesService.prototype.getInit = function () {
         return this.socket
-            .fromEvent("intial_data")
+            .fromEvent("initial_data")
             .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
     };
     OpportunitiesService.prototype.sendInit = function (query) {
-        this.socket.emit("intial_call", query);
+        this.socket.emit("initial_call", query);
     };
     OpportunitiesService = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Injectable"])({
@@ -884,7 +1121,7 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    ws_url: "http://localhost:8054"
+    ws_url: "http://192.168.1.186:8054"
 };
 /*
  * In development mode, to ignore zone related error stack frames such as

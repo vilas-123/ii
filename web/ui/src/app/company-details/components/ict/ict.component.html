@@ -1,0 +1,168 @@
+
+<div>
+
+  <!-- <div class="ui two column grid" *ngIf="showChart">
+    <div class="column " >
+    <div class="card-header color-black head-common-padd">
+        <span class="color-light-red">Expenditure By Function</span>
+    </div>
+    <div class="baseChartstyle ">
+        <canvas baseChart
+                    [data]="functionChartData"
+                    [chartType]="doughnutChartType"
+                    (chartHover)="chartHovered($event)"
+                    [options]="doughnutChartOptions"
+                    [legend]="doughnutChartLegend"
+                    (chartClick)="chartClicked($event)"></canvas>
+    </div>
+    </div>
+    <div class="column">
+        <div class="card-header color-black head-common-padd">
+        <span class="color-light-red">Expenditure By Channel</span>
+        </div>
+        <div class="baseChartstyle">
+        <canvas baseChart
+                    [data]="channelChartData"
+                    [chartType]="doughnutChartType"
+                    (chartHover)="chartHovered($event)"
+                    [options]="doughnutChartOptions"
+                    [legend]="doughnutChartLegend"
+                    (chartClick)="chartClicked($event)"></canvas>
+        </div>
+    </div>
+</div> -->
+
+<div class="ui one column grid">
+      <div class="column">
+          <div class="card-header color-black head-common-padd">
+            <span class="color-light-red">Expenditure By Segment</span>
+          </div>
+          <table class="ui celled table">
+            <thead>
+              <tr>
+                <th width="20%">
+                    <h5>US$M</h5>
+                </th>
+                <th width="30%">
+                    <h5>Segments</h5>
+                </th>
+                <th width="20%">
+                    <h5>US$M</h5>
+                </th>
+                <th width="30%">
+                    <h5>Sub-Segments</h5>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+
+              <!-- <tr *ngFor="let item of ictDatas.company_data.bySegment.CommunicationsServices.subSegment; index as i">
+                <td [attr.rowspan]="ictData.company_data.bySegment.CommunicationsServices.subSegment.length" *ngIf="i == 0">
+                    {{ictData.company_data.bySegment.CommunicationsServices.value}}
+                </td>
+                <td [attr.rowspan]="ictData.company_data.bySegment.CommunicationsServices.subSegment.length" *ngIf="i == 0">
+                    Communications Services
+                </td>
+                <td style="border-left: 1px solid rgba(34,36,38,.1);">
+                    {{item.value}}
+                </td>
+                <td>
+                   {{item.name}}
+                </td>
+              </tr> -->
+
+              <!-- <tr *ngFor="let item of ictData.company_data.bySegment.Consulting.subSegment; index as i">
+                <td [attr.rowspan]="ictData.company_data.bySegment.Consulting.subSegment.length" *ngIf="i == 0">
+                    {{ictData.company_data.bySegment.Consulting.value}}
+                </td>
+                <td [attr.rowspan]="ictData.company_data.bySegment.Consulting.subSegment.length" *ngIf="i == 0">
+                    Consulting
+                </td>
+                <td style="border-left: 1px solid rgba(34,36,38,.1);">
+                    {{item.value}}
+                </td>
+                <td>
+                    {{item.name}}
+                </td>
+              </tr> -->
+
+              <!-- <tr *ngFor="let item of ictData.company_data.bySegment.Hardware.subSegment; index as i">
+                <td [attr.rowspan]="ictData.company_data.bySegment.Hardware.subSegment.length" *ngIf="i == 0">
+                    {{ictData.company_data.bySegment.Hardware.value}}
+                </td>
+                <td [attr.rowspan]="ictData.company_data.bySegment.Hardware.subSegment.length" *ngIf="i == 0">
+                    Hardware
+                </td>
+                <td style="border-left: 1px solid rgba(34,36,38,.1);">
+                    {{item.value}}
+                </td>
+                <td>
+                    {{item.name}}
+                </td>
+              </tr> -->
+
+              <!-- <tr *ngFor="let item of ictData.company_data.bySegment.ITservices.subSegment; index as i">
+                <td [attr.rowspan]="ictData.company_data.bySegment.ITservices.subSegment.length" *ngIf="i == 0">
+                    {{ictData.company_data.bySegment.ITservices.value}}
+                </td>
+                <td [attr.rowspan]="ictData.company_data.bySegment.ITservices.subSegment.length" *ngIf="i == 0">
+                    IT Services
+                </td>
+                <td style="border-left: 1px solid rgba(34,36,38,.1);">
+                    {{item.value}}
+                </td>
+                <td>
+                    {{item.name}}
+                </td>
+              </tr> -->
+
+              <!-- <tr *ngFor="let item of ictData.company_data.bySegment.Software.subSegment; index as i">
+                <td [attr.rowspan]="ictData.company_data.bySegment.Software.subSegment.length" *ngIf="i == 0">
+                    {{ictData.company_data.bySegment.Software.value}}
+                </td>
+                <td [attr.rowspan]="ictData.company_data.bySegment.Software.subSegment.length" *ngIf="i == 0">
+                    Software
+                </td>
+                <td style="border-left: 1px solid rgba(34,36,38,.1);">
+                    {{item.value}}
+                </td>
+                <td>
+                    {{item.name}}
+                </td>
+              </tr> -->
+
+              <!-- <tr *ngFor="let item of ictData.company_data.bySegment.Other.subSegment; index as i" >
+                <td [attr.rowspan]="ictData.company_data.bySegment.Other.subSegment.length" *ngIf="i == 0">
+                    {{ictData.company_data.bySegment.Other.value}}
+                </td>
+                <td [attr.rowspan]="ictData.company_data.bySegment.Other.subSegment.length" *ngIf="i == 0">
+                    Other
+                </td>
+                <td style="border-left: 1px solid rgba(34,36,38,.1);">
+                    {{item.value}}
+                </td>
+                <td>
+                    {{item.name}}
+                </td>
+              </tr> -->
+
+              <!-- <tr *ngIf="ictData.company_data.bySegment.Other.subSegment.length == 0">
+                  <td [attr.rowspan]="ictData.company_data.bySegment.Other.subSegment.length" *ngIf="i == 0">
+                      {{ictData.company_data.bySegment.Other.value}}
+                  </td>
+                  <td [attr.rowspan]="ictData.company_data.bySegment.Other.subSegment.length" *ngIf="i == 0">
+                      Other
+                  </td>
+                  <td>
+                      -
+                  </td>
+                  <td>
+                      -
+                  </td>
+                </tr> -->
+
+            </tbody>
+          </table>
+      </div>
+    </div>
+</div>

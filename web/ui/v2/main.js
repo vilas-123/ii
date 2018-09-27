@@ -146,12 +146,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _company_details_company_details_module__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./company-details/company-details.module */ "./src/app/company-details/company-details.module.ts");
 /* harmony import */ var ngx_socket_io__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ngx-socket-io */ "./node_modules/ngx-socket-io/index.js");
 /* harmony import */ var _environments_environment__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../environments/environment */ "./src/environments/environment.ts");
+/* harmony import */ var _yellowspot_ng_truncate__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @yellowspot/ng-truncate */ "./node_modules/@yellowspot/ng-truncate/dist/index.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+
 
 
 
@@ -180,7 +182,8 @@ var AppModule = /** @class */ (function () {
                 _app_routing_module__WEBPACK_IMPORTED_MODULE_6__["AppRoutingModule"],
                 _home_home_module__WEBPACK_IMPORTED_MODULE_7__["HomeModule"],
                 ngx_socket_io__WEBPACK_IMPORTED_MODULE_9__["SocketIoModule"].forRoot(config),
-                _company_details_company_details_module__WEBPACK_IMPORTED_MODULE_8__["CompanyDetailsModule"]
+                _company_details_company_details_module__WEBPACK_IMPORTED_MODULE_8__["CompanyDetailsModule"],
+                _yellowspot_ng_truncate__WEBPACK_IMPORTED_MODULE_11__["TruncateModule"]
             ],
             providers: [],
             bootstrap: [_app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"]]
@@ -206,7 +209,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
 /* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
 /* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
-/* harmony import */ var _components_company_details_company_details_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/company-details/company-details.component */ "./src/app/company-details/components/company-details/company-details.component.ts");
+/* harmony import */ var _components_companyinfo_companyinfo_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/companyinfo/companyinfo.component */ "./src/app/company-details/components/companyinfo/companyinfo.component.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -218,7 +221,7 @@ var __decorate = (undefined && undefined.__decorate) || function (decorators, ta
 
 
 var routes = [
-    { path: "company-details/:id", component: _components_company_details_company_details_component__WEBPACK_IMPORTED_MODULE_3__["CompanyDetailsComponent"] }
+    { path: "company-details/:id", component: _components_companyinfo_companyinfo_component__WEBPACK_IMPORTED_MODULE_3__["CompanyinfoComponent"] }
 ];
 var CompanyDetailsRoutingModule = /** @class */ (function () {
     function CompanyDetailsRoutingModule() {
@@ -252,14 +255,22 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CompanyDetailsModule", function() { return CompanyDetailsModule; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
 /* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
-/* harmony import */ var _components_company_details_company_details_component__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/company-details/company-details.component */ "./src/app/company-details/components/company-details/company-details.component.ts");
-/* harmony import */ var _company_details_routing_module__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! .//company-details-routing.module */ "./src/app/company-details/company-details-routing.module.ts");
+/* harmony import */ var _components_companyinfo_companyinfo_component__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/companyinfo/companyinfo.component */ "./src/app/company-details/components/companyinfo/companyinfo.component.ts");
+/* harmony import */ var _components_overview_overview_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/overview/overview.component */ "./src/app/company-details/components/overview/overview.component.ts");
+/* harmony import */ var _components_ict_ict_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/ict/ict.component */ "./src/app/company-details/components/ict/ict.component.ts");
+/* harmony import */ var _company_details_routing_module__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! .//company-details-routing.module */ "./src/app/company-details/company-details-routing.module.ts");
+/* harmony import */ var _angular_platform_browser__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/platform-browser */ "./node_modules/@angular/platform-browser/fesm5/platform-browser.js");
+/* harmony import */ var _angular_platform_browser_animations__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/platform-browser/animations */ "./node_modules/@angular/platform-browser/fesm5/animations.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+
+
+
+
 
 
 
@@ -271,9 +282,11 @@ var CompanyDetailsModule = /** @class */ (function () {
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["NgModule"])({
             imports: [
                 _angular_common__WEBPACK_IMPORTED_MODULE_1__["CommonModule"],
-                _company_details_routing_module__WEBPACK_IMPORTED_MODULE_3__["CompanyDetailsRoutingModule"]
+                _company_details_routing_module__WEBPACK_IMPORTED_MODULE_5__["CompanyDetailsRoutingModule"],
+                _angular_platform_browser__WEBPACK_IMPORTED_MODULE_6__["BrowserModule"],
+                _angular_platform_browser_animations__WEBPACK_IMPORTED_MODULE_7__["BrowserAnimationsModule"]
             ],
-            declarations: [_components_company_details_company_details_component__WEBPACK_IMPORTED_MODULE_2__["CompanyDetailsComponent"]]
+            declarations: [_components_companyinfo_companyinfo_component__WEBPACK_IMPORTED_MODULE_2__["CompanyinfoComponent"], _components_overview_overview_component__WEBPACK_IMPORTED_MODULE_3__["OverviewComponent"], _components_ict_ict_component__WEBPACK_IMPORTED_MODULE_4__["IctComponent"]]
         })
     ], CompanyDetailsModule);
     return CompanyDetailsModule;
@@ -283,43 +296,80 @@ var CompanyDetailsModule = /** @class */ (function () {
 
 /***/ }),
 
-/***/ "./src/app/company-details/components/company-details/company-details.component.css":
-/*!******************************************************************************************!*\
-  !*** ./src/app/company-details/components/company-details/company-details.component.css ***!
-  \******************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports) {
-
-module.exports = ""
-
-/***/ }),
-
-/***/ "./src/app/company-details/components/company-details/company-details.component.html":
-/*!*******************************************************************************************!*\
-  !*** ./src/app/company-details/components/company-details/company-details.component.html ***!
-  \*******************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports) {
-
-module.exports = "<p>\n  company-details works!\n</p>\n"
-
-/***/ }),
-
-/***/ "./src/app/company-details/components/company-details/company-details.component.ts":
-/*!*****************************************************************************************!*\
-  !*** ./src/app/company-details/components/company-details/company-details.component.ts ***!
-  \*****************************************************************************************/
-/*! exports provided: CompanyDetailsComponent */
+/***/ "./src/app/company-details/components/animations/animations.ts":
+/*!*********************************************************************!*\
+  !*** ./src/app/company-details/components/animations/animations.ts ***!
+  \*********************************************************************/
+/*! exports provided: SlideInOutAnimation */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CompanyDetailsComponent", function() { return CompanyDetailsComponent; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "SlideInOutAnimation", function() { return SlideInOutAnimation; });
+/* harmony import */ var _angular_animations__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/animations */ "./node_modules/@angular/animations/fesm5/animations.js");
+
+var SlideInOutAnimation = [
+    Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["trigger"])('slideInOut', [
+        Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["state"])('in', Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["style"])({
+            'max-height': '2000px', 'opacity': '1', 'visibility': 'visible'
+        })),
+        Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["state"])('out', Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["style"])({
+            'max-height': '0px', 'opacity': '0', 'visibility': 'hidden'
+        })),
+        Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["transition"])('in => out', [Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["group"])([
+                Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["animate"])('400ms ease-in-out', Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["style"])({
+                    'opacity': '0'
+                })),
+                Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["animate"])('600ms ease-in-out', Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["style"])({
+                    'max-height': '0px'
+                })),
+                Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["animate"])('700ms ease-in-out', Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["style"])({
+                    'visibility': 'hidden'
+                }))
+            ])]),
+        Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["transition"])('out => in', [Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["group"])([
+                Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["animate"])('1ms ease-in-out', Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["style"])({
+                    'visibility': 'visible'
+                })),
+                Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["animate"])('600ms ease-in-out', Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["style"])({
+                    'max-height': '2000px'
+                })),
+                Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["animate"])('800ms ease-in-out', Object(_angular_animations__WEBPACK_IMPORTED_MODULE_0__["style"])({
+                    'opacity': '1'
+                }))
+            ])])
+    ]),
+];
+
+
+/***/ }),
+
+/***/ "./src/app/company-details/components/companyinfo/companyinfo.component.html":
+/*!***********************************************************************************!*\
+  !*** ./src/app/company-details/components/companyinfo/companyinfo.component.html ***!
+  \***********************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "\n<div class=\"comanyinfo-section w-100\" [style.padding-top.px]=\"headSpace\">\n\n  <div class=\"ui doubling stackable grid container\" id=\"container\">\n\n      <div class=\"two wide computer four wide tablet sixteen wide mobile column info-segment-ht\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 relative white-bg\">\n            <img class=\"comanyinfo-logo absolute\" [src]=\"logo\">\n        </div>\n      </div>\n      <div class=\"nine wide computer twelve wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 blue-bg\">\n          <div class=\"content\">\n              <div class=\"header color-fff ellipsis\">{{CompanyName}}</div>\n              <div class=\"description color-fff\">\n                {{aboutCompany }}\n              </div>\n              <div class=\"read-more\" #readmoretag (click)=\"readmore(readmoretag,'overview-div')\">Read More</div>\n          </div>\n        </div>\n      </div>\n\n      <div class=\"five wide computer eight wide tablet sixteen wide mobile column relative\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 blue-bg icon-in-bg doler\">\n          <div class=\"half-col w-100 d-table h-100\">\n            <div class=\"d-table-cell w-100\">\n              <div class=\"d-table m-auto\">\n                  <div class=\"opportunities-head green-color head-text\">{{currentOpp}}</div>\n                  <div class=\"opportunities-subhead head-sub-text\">Current Opportunities</div>\n              </div>\n            </div>\n          </div>\n          <div class=\"custom-vertical-divider\"></div>\n          <div class=\"half-col w-100 d-table h-100\">\n              <div class=\"d-table-cell w-100\">\n                <div class=\"d-table m-auto\">\n                    <div class=\"mrc-head color-fff pb-2\">Total MRC</div>\n                    <div class=\"opportunities-count green-color head-text\">{{mrc | currency: USD}}</div>\n                    <div class=\"opportunities-count head-sub-text green-color\">Million</div>\n                </div>\n              </div>\n            </div>\n        </div>\n      </div>\n\n      <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column\" id=\"custom-padd\"  [@slideInOut]=\"animationState\">\n        <div class=\"ui segment h-100 white-bg in\">\n          <div class=\"close pointer color-fff pull-right\" style=\"margin-bottom: 18px;margin-right: 4px;\"  (click)=\"readmore(readmoretag,'overview-div')\">&times;</div>\n          <app-overview [overviewData] = \"companyOverView\"></app-overview>\n        </div>\n      </div>\n\n      <div class=\"five wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 dark-blue-bg icon-in-bg grading\">\n          <div class=\"pull-right grading-block\">\n            <div class=\"grading-tyle pull-left color-fff\">A</div>\n            <div class=\"grading-text pull-left color-fff\">Company<br>Grading</div>\n          </div>\n        </div>\n      </div>\n      <div class=\"eleven wide computer sixteen wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 dark-blue-bg\">\n            <div class=\"ui five column grid h-100 m-0 p-0\">\n              <div class=\"column p-0 h-100 \">\n                <div class=\"w-100 d-table h-100\">\n                  <div class=\"d-table-cell w-100\">\n                    <div class=\"d-table m-auto\">\n                      <div class=\"grading-list-head color-fff\">Tier 1</div>\n                      <div class=\"grading-list-subhead color-light-blue\">Status</div>\n                    </div>\n                  </div>\n                </div>\n              </div>\n              <div class=\"column p-0 h-100\">\n                <div class=\"w-100 d-table h-100\">\n                  <div class=\"d-table-cell w-100\">\n                    <div class=\"d-table m-auto\">\n                        <div class=\"grading-list-head color-fff\">Manufacturing</div>\n                        <div class=\"grading-list-subhead color-light-blue\">Industry</div>\n                    </div>\n                  </div>\n                </div>\n              </div>\n              <div class=\"column p-0 h-100\">\n                <div class=\"w-100 d-table h-100\">\n                  <div class=\"d-table-cell w-100\">\n                    <div class=\"d-table m-auto\">\n                        <div class=\"grading-list-head color-fff\">Top X</div>\n                        <div class=\"grading-list-subhead color-light-blue\">Account RTM</div>\n                    </div>\n                  </div>\n                </div>\n              </div>\n              <div class=\"column p-0 h-100\">\n                <div class=\"w-100 d-table h-100\">\n                  <div class=\"d-table-cell w-100\">\n                    <div class=\"d-table m-auto\">\n                        <div class=\"grading-list-head color-fff\">175</div>\n                        <div class=\"grading-list-subhead color-light-blue\">Global Footprint</div>\n                    </div>\n                  </div>\n                </div>\n              </div>\n              <div class=\"column p-0 h-100\">\n                <div class=\"w-100 d-table h-100\">\n                  <div class=\"d-table-cell w-100\">\n                    <div class=\"d-table m-auto\">\n                        <div class=\"grading-list-head color-fff\">301+</div>\n                        <div class=\"grading-list-subhead color-light-blue\">Client site stats</div>\n                    </div>\n                  </div>\n                </div>\n              </div>\n            </div>\n        </div>\n      </div>\n\n\n      <div class=\"four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180\"\n          #expandtag  id=\"custom-padd\" >\n        <div class=\"ui segment h-100 w-100 green-bg icon-in-bg expense full-bg\">\n\n          <div id=\"slideClick\" class=\"pointer thumbnailShow\" (click)=\"expandanim(expandtag,'open')\">\n            <div class=\"card-header color-fff head-common-padd  toanim\">ICT Expense</div>\n            <div class=\"card-count color-fff  toanim\">$450.56</div>\n            <div class=\"card-count-title color-fff  toanim\">Million</div>\n            <div class=\"arrow\" style=\"margin-top:14px;\">\n              <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"13\" viewBox=\"0 0 18 13\">\n                <defs>\n                  <style>\n                    .cls-1 {\n                      fill: #4c4c4c;\n                      fill-rule: evenodd;\n                    }\n                  </style>\n                </defs>\n                <path id=\"Forma_1_copy_15\" data-name=\"Forma 1 copy 15\" class=\"cls-1\" d=\"M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z\" />\n              </svg>\n            </div>\n          </div>\n          <div id=\"slideSection\" class=\"slidehide\">\n            <div class=\"close pointer color-fff absolute top-right\" (click)=\"expandanim(expandtag,'close')\">&times;</div>\n            <app-ict [ictDatas] = \"ictData\"></app-ict>\n          </div>\n        </div>\n      </div>\n\n\n      <!-- <div class=\"four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180\"\n          #Revenuetag  id=\"custom-padd\" >\n        <div class=\"ui segment h-100 w-100 blue-bg icon-in-bg million arrow-space full-bg\">\n\n          <div id=\"slideClick\" class=\"pointer thumbnailShow\" (click)=\"expandanim(Revenuetag,'open')\">\n            <div class=\"card-header color-fff head-common-padd  toanim\">Total Revenue</div>\n            <div class=\"card-count color-fff  toanim\">$37728</div>\n            <div class=\"card-count-title color-fff  toanim\">Million</div>\n            <div class=\"arrow\" style=\"margin-top:14px;\">\n              <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"13\" viewBox=\"0 0 18 13\">\n                <defs>\n                  <style>\n                    .cls-1 {\n                      fill: #4c4c4c;\n                      fill-rule: evenodd;\n                    }\n                  </style>\n                </defs>\n                <path id=\"Forma_1_copy_15\" data-name=\"Forma 1 copy 15\" class=\"cls-1\" d=\"M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z\" />\n              </svg>\n            </div>\n          </div>\n          <div id=\"slideSection\" class=\"slidehide\">\n            <div class=\"close pointer color-fff absolute top-right\" (click)=\"expandanim(Revenuetag,'close')\">&times;</div>\n            <app-total-revenue></app-total-revenue>\n          </div>\n        </div>\n      </div> -->\n\n      <!-- <div class=\"four wide computer eight wide tablet sixteen wide mobile column minht-180\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 blue-bg icon-in-bg million arrow-space\">\n          <div class=\"card-header color-fff head-common-padd\">Total Revenue</div>\n          <div class=\"card-count color-fff\">$37728</div>\n          <div class=\"card-count-title color-lighter-blue\">Million</div>\n          <div class=\"arrow bottom-left absolute toanim\">\n              <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"13\" viewBox=\"0 0 18 13\">\n                <defs>\n                  <style>\n                    .cls-1 {\n                      fill: #4c4c4c;\n                      fill-rule: evenodd;\n                    }\n                  </style>\n                </defs>\n                <path id=\"Forma_1_copy_15\" data-name=\"Forma 1 copy 15\" class=\"cls-1\" d=\"M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z\"/>\n              </svg>\n          </div>\n        </div>\n      </div> -->\n\n      <!-- <div class=\"eight wide computer eight wide tablet sixteen wide mobile column minht-180\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 blue-bg icon-in-bg sharepoint\">\n          <app-sharepoint-assets></app-sharepoint-assets>\n        </div>\n      </div> -->\n\n\n      <!-- <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n          <div class=\"ui segment h-100 white-bg\">\n            <app-total-revenue></app-total-revenue>\n          </div>\n        </div> -->\n<!--\n      <div class=\"ten wide computer sixteen wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 white-bg\">\n          <app-weekly-chart></app-weekly-chart>\n        </div>\n      </div> -->\n\n      <!-- <div class=\"six wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 white-bg\">\n          <app-recommendations></app-recommendations>\n        </div>\n      </div> -->\n\n      <!-- <div class=\"eight wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 blue-bg\">\n          <app-news></app-news>\n        </div>\n      </div> -->\n\n      <!-- <div class=\"eight wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n        <div class=\"ui segment h-100 green-bg\">\n          <app-swotanalysi></app-swotanalysi>\n        </div>\n      </div> -->\n\n  </div>\n\n  <!-- <div class=\"ui doubling stackable grid container\" id=\"container\">\n    <div class=\"sixteen wide column\" id=\"custom-padd\">\n      <app-map></app-map>\n    </div>\n  </div> -->\n\n</div>\n"
+
+/***/ }),
+
+/***/ "./src/app/company-details/components/companyinfo/companyinfo.component.ts":
+/*!*********************************************************************************!*\
+  !*** ./src/app/company-details/components/companyinfo/companyinfo.component.ts ***!
+  \*********************************************************************************/
+/*! exports provided: CompanyinfoComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CompanyinfoComponent", function() { return CompanyinfoComponent; });
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
-/* harmony import */ var _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
-/* harmony import */ var _services_company_details_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/company-details.service */ "./src/app/company-details/services/company-details.service.ts");
-/* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
-/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+/* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+/* harmony import */ var _animations_animations__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../animations/animations */ "./src/app/company-details/components/animations/animations.ts");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
+/* harmony import */ var _services_company_details_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../services/company-details.service */ "./src/app/company-details/services/company-details.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -334,41 +384,341 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
-var CompanyDetailsComponent = /** @class */ (function () {
-    function CompanyDetailsComponent(opService, common, companyDetailsService, route, router) {
-        this.opService = opService;
-        this.common = common;
-        this.companyDetailsService = companyDetailsService;
+var CompanyinfoComponent = /** @class */ (function () {
+    function CompanyinfoComponent(route, companyDetailsService, router, common) {
         this.route = route;
+        this.companyDetailsService = companyDetailsService;
         this.router = router;
-        console.log("hello");
+        this.common = common;
+        this.animationState = 'out';
+        this.aboutCompany = "";
+        this.CompanyName = "";
+        this.companyOverView = {};
+        this.logo = "";
+        this.currentOpp = "";
+        this.mrc = "";
+        // this.ApiData.getoverviewdata().subscribe(data => {
+        //   this.CompanyName = data['company_name'];
+        //   this.aboutCompany = data['company_data']['overview']['summarized_description'];
+        // });
     }
-    CompanyDetailsComponent.prototype.ngOnInit = function () {
+    CompanyinfoComponent.prototype.ngOnInit = function () {
         var _this = this;
+        this.winHT = window.innerHeight;
+        this.winWT = window.innerWidth;
+        this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
+        if (this.winWT <= 768) {
+            this.headSpace = this.headerHt + 30;
+        }
+        else {
+            this.headSpace = this.headerHt;
+        }
+        this.classAddRemovefun('segment', 'add');
         //get routing parameters
         this.route.params.subscribe(function (params) {
             if (params['id']) {
                 console.log("id", params['id']);
                 _this.companyDetailsService.sendInit({ "query": "", "account_id": params['id'] });
+                //get overview of company
+                _this.opSubscription = _this.companyDetailsService.getOverview().subscribe(function (msg) {
+                    // this.common.showloader = false;
+                    // this.allData = msg;
+                    _this.companyOverView = msg;
+                    if (msg && msg.hasOwnProperty('company_name')) {
+                        _this.CompanyName = msg.company_name;
+                    }
+                    if (msg && msg.hasOwnProperty('company_data') && msg.company_data.hasOwnProperty('overview') && msg.company_data.overview.hasOwnProperty('summarized_description')) {
+                        _this.aboutCompany = msg.company_data.overview.summarized_description;
+                    }
+                });
+                //to get logo & opportunuty details
+                _this.opSubscription = _this.companyDetailsService.getLogo().subscribe(function (msg) {
+                    _this.logo = msg.logo_path;
+                    _this.currentOpp = msg.opportunities_in_pipelines;
+                    _this.mrc = msg.mrc;
+                });
+                //to get ICT data
+                _this.opSubscription = _this.companyDetailsService.getIctData().subscribe(function (msg) {
+                    console.log("msg", msg);
+                    if (msg && msg.hasOwnProperty('ict_data')) {
+                        _this.ictData = msg.ict_data;
+                    }
+                });
             }
             else {
                 _this.router.navigate(['/']);
             }
         });
+        // tslint:disable-next-line:max-line-length
     };
-    CompanyDetailsComponent = __decorate([
+    CompanyinfoComponent.prototype.readmore = function (readmoretag, divName) {
+        if (!this.readmoreclick) {
+            readmoretag.innerText = 'Read Less';
+            this.readmoreclick = true;
+        }
+        else {
+            readmoretag.innerText = 'Read More';
+            this.readmoreclick = false;
+        }
+        if (divName === 'overview-div') {
+            this.animationState = this.animationState === 'out' ? 'in' : 'out';
+        }
+    };
+    CompanyinfoComponent.prototype.expandanim = function (expandtag, type) {
+        if (type === 'open') {
+            expandtag.id = 'makefull';
+            // console.dir(expandtag.previousElementSibling.style.display = "none")
+            // console.dir(expandtag.nextElementSibling.style.display = "none")
+            setTimeout(function () {
+                expandtag.children[0].firstChild.classList.remove('thumbnailShow');
+                expandtag.children[0].firstChild.classList.add('thumbnailHide');
+                expandtag.children[0].lastChild.style.display = 'block';
+                setTimeout(function () {
+                    expandtag.children[0].firstChild.style.display = 'none';
+                }, 100);
+                setTimeout(function () {
+                    expandtag.children[0].lastChild.classList.remove('slidehide');
+                    expandtag.children[0].lastChild.classList.add('slideshow');
+                }, 300);
+            }, 300);
+        }
+        if (type === 'close') {
+            expandtag.children[0].lastChild.classList.remove('slideshow');
+            expandtag.children[0].lastChild.classList.add('slidehide');
+            setTimeout(function () {
+                expandtag.id = 'custom-padd';
+                // console.dir(expandtag.previousElementSibling.style.display = "block")
+                // console.dir(expandtag.nextElementSibling.style.display = "block")
+                setTimeout(function () {
+                    expandtag.children[0].lastChild.style.display = 'none';
+                    expandtag.children[0].firstChild.classList.remove('thumbnailHide');
+                    expandtag.children[0].firstChild.classList.add('thumbnailShow');
+                }, 300);
+                setTimeout(function () {
+                    expandtag.children[0].firstChild.style.display = 'block';
+                }, 100);
+            }, 400);
+        }
+    };
+    CompanyinfoComponent.prototype.classAddRemovefun = function (classname, type) {
+        var animCards = document.getElementsByClassName(classname);
+        for (var i = 0; i < animCards.length; i++) {
+            if (type === 'add') {
+                this.addClass(animCards[i], i, classname);
+            }
+            if (type === 'remove') {
+                this.removeClass(animCards[i], i, classname);
+            }
+        }
+    };
+    CompanyinfoComponent.prototype.addClass = function (el, i, classname) {
+        setTimeout(function () {
+            if (classname === 'segment') {
+                el.classList.add('in');
+            }
+        }, 60 * i);
+    };
+    CompanyinfoComponent.prototype.removeClass = function (el, i, classname) {
+        setTimeout(function () {
+            if (classname === 'segment') {
+                el.classList.remove('in');
+            }
+        }, 60 * i);
+    };
+    CompanyinfoComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
-            selector: 'app-company-details',
-            template: __webpack_require__(/*! ./company-details.component.html */ "./src/app/company-details/components/company-details/company-details.component.html"),
-            styles: [__webpack_require__(/*! ./company-details.component.css */ "./src/app/company-details/components/company-details/company-details.component.css")]
+            selector: 'app-companyinfo',
+            template: __webpack_require__(/*! ./companyinfo.component.html */ "./src/app/company-details/components/companyinfo/companyinfo.component.html"),
+            animations: [_animations_animations__WEBPACK_IMPORTED_MODULE_2__["SlideInOutAnimation"]]
         }),
-        __metadata("design:paramtypes", [_shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_1__["OpportunitiesService"],
-            _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_3__["CommonServiceService"],
-            _services_company_details_service__WEBPACK_IMPORTED_MODULE_2__["CompanyDetailsService"],
-            _angular_router__WEBPACK_IMPORTED_MODULE_4__["ActivatedRoute"],
-            _angular_router__WEBPACK_IMPORTED_MODULE_4__["Router"]])
-    ], CompanyDetailsComponent);
-    return CompanyDetailsComponent;
+        __metadata("design:paramtypes", [_angular_router__WEBPACK_IMPORTED_MODULE_3__["ActivatedRoute"], _services_company_details_service__WEBPACK_IMPORTED_MODULE_4__["CompanyDetailsService"], _angular_router__WEBPACK_IMPORTED_MODULE_3__["Router"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"]])
+    ], CompanyinfoComponent);
+    return CompanyinfoComponent;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/company-details/components/ict/ict.component.html":
+/*!*******************************************************************!*\
+  !*** ./src/app/company-details/components/ict/ict.component.html ***!
+  \*******************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "\n<div>\n\n  <!-- <div class=\"ui two column grid\" *ngIf=\"showChart\">\n    <div class=\"column \" >\n    <div class=\"card-header color-black head-common-padd\">\n        <span class=\"color-light-red\">Expenditure By Function</span>\n    </div>\n    <div class=\"baseChartstyle \">\n        <canvas baseChart\n                    [data]=\"functionChartData\"\n                    [chartType]=\"doughnutChartType\"\n                    (chartHover)=\"chartHovered($event)\"\n                    [options]=\"doughnutChartOptions\"\n                    [legend]=\"doughnutChartLegend\"\n                    (chartClick)=\"chartClicked($event)\"></canvas>\n    </div>\n    </div>\n    <div class=\"column\">\n        <div class=\"card-header color-black head-common-padd\">\n        <span class=\"color-light-red\">Expenditure By Channel</span>\n        </div>\n        <div class=\"baseChartstyle\">\n        <canvas baseChart\n                    [data]=\"channelChartData\"\n                    [chartType]=\"doughnutChartType\"\n                    (chartHover)=\"chartHovered($event)\"\n                    [options]=\"doughnutChartOptions\"\n                    [legend]=\"doughnutChartLegend\"\n                    (chartClick)=\"chartClicked($event)\"></canvas>\n        </div>\n    </div>\n</div> -->\n\n<div class=\"ui one column grid\">\n      <div class=\"column\">\n          <div class=\"card-header color-black head-common-padd\">\n            <span class=\"color-light-red\">Expenditure By Segment</span>\n          </div>\n          <table class=\"ui celled table\">\n            <thead>\n              <tr>\n                <th width=\"20%\">\n                    <h5>US$M</h5>\n                </th>\n                <th width=\"30%\">\n                    <h5>Segments</h5>\n                </th>\n                <th width=\"20%\">\n                    <h5>US$M</h5>\n                </th>\n                <th width=\"30%\">\n                    <h5>Sub-Segments</h5>\n                </th>\n              </tr>\n            </thead>\n            <tbody>\n\n              <!-- <tr *ngFor=\"let item of ictDatas.company_data.bySegment.CommunicationsServices.subSegment; index as i\">\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.CommunicationsServices.subSegment.length\" *ngIf=\"i == 0\">\n                    {{ictData.company_data.bySegment.CommunicationsServices.value}}\n                </td>\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.CommunicationsServices.subSegment.length\" *ngIf=\"i == 0\">\n                    Communications Services\n                </td>\n                <td style=\"border-left: 1px solid rgba(34,36,38,.1);\">\n                    {{item.value}}\n                </td>\n                <td>\n                   {{item.name}}\n                </td>\n              </tr> -->\n\n              <!-- <tr *ngFor=\"let item of ictData.company_data.bySegment.Consulting.subSegment; index as i\">\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.Consulting.subSegment.length\" *ngIf=\"i == 0\">\n                    {{ictData.company_data.bySegment.Consulting.value}}\n                </td>\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.Consulting.subSegment.length\" *ngIf=\"i == 0\">\n                    Consulting\n                </td>\n                <td style=\"border-left: 1px solid rgba(34,36,38,.1);\">\n                    {{item.value}}\n                </td>\n                <td>\n                    {{item.name}}\n                </td>\n              </tr> -->\n\n              <!-- <tr *ngFor=\"let item of ictData.company_data.bySegment.Hardware.subSegment; index as i\">\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.Hardware.subSegment.length\" *ngIf=\"i == 0\">\n                    {{ictData.company_data.bySegment.Hardware.value}}\n                </td>\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.Hardware.subSegment.length\" *ngIf=\"i == 0\">\n                    Hardware\n                </td>\n                <td style=\"border-left: 1px solid rgba(34,36,38,.1);\">\n                    {{item.value}}\n                </td>\n                <td>\n                    {{item.name}}\n                </td>\n              </tr> -->\n\n              <!-- <tr *ngFor=\"let item of ictData.company_data.bySegment.ITservices.subSegment; index as i\">\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.ITservices.subSegment.length\" *ngIf=\"i == 0\">\n                    {{ictData.company_data.bySegment.ITservices.value}}\n                </td>\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.ITservices.subSegment.length\" *ngIf=\"i == 0\">\n                    IT Services\n                </td>\n                <td style=\"border-left: 1px solid rgba(34,36,38,.1);\">\n                    {{item.value}}\n                </td>\n                <td>\n                    {{item.name}}\n                </td>\n              </tr> -->\n\n              <!-- <tr *ngFor=\"let item of ictData.company_data.bySegment.Software.subSegment; index as i\">\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.Software.subSegment.length\" *ngIf=\"i == 0\">\n                    {{ictData.company_data.bySegment.Software.value}}\n                </td>\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.Software.subSegment.length\" *ngIf=\"i == 0\">\n                    Software\n                </td>\n                <td style=\"border-left: 1px solid rgba(34,36,38,.1);\">\n                    {{item.value}}\n                </td>\n                <td>\n                    {{item.name}}\n                </td>\n              </tr> -->\n\n              <!-- <tr *ngFor=\"let item of ictData.company_data.bySegment.Other.subSegment; index as i\" >\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.Other.subSegment.length\" *ngIf=\"i == 0\">\n                    {{ictData.company_data.bySegment.Other.value}}\n                </td>\n                <td [attr.rowspan]=\"ictData.company_data.bySegment.Other.subSegment.length\" *ngIf=\"i == 0\">\n                    Other\n                </td>\n                <td style=\"border-left: 1px solid rgba(34,36,38,.1);\">\n                    {{item.value}}\n                </td>\n                <td>\n                    {{item.name}}\n                </td>\n              </tr> -->\n\n              <!-- <tr *ngIf=\"ictData.company_data.bySegment.Other.subSegment.length == 0\">\n                  <td [attr.rowspan]=\"ictData.company_data.bySegment.Other.subSegment.length\" *ngIf=\"i == 0\">\n                      {{ictData.company_data.bySegment.Other.value}}\n                  </td>\n                  <td [attr.rowspan]=\"ictData.company_data.bySegment.Other.subSegment.length\" *ngIf=\"i == 0\">\n                      Other\n                  </td>\n                  <td>\n                      -\n                  </td>\n                  <td>\n                      -\n                  </td>\n                </tr> -->\n\n            </tbody>\n          </table>\n      </div>\n    </div>\n</div>\n"
+
+/***/ }),
+
+/***/ "./src/app/company-details/components/ict/ict.component.ts":
+/*!*****************************************************************!*\
+  !*** ./src/app/company-details/components/ict/ict.component.ts ***!
+  \*****************************************************************/
+/*! exports provided: IctComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "IctComponent", function() { return IctComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+var IctComponent = /** @class */ (function () {
+    function IctComponent() {
+        this.Labelsist = [];
+        this.list = [];
+        this.channelChartLabels = [];
+        this.channelChartData = [];
+        this.functionChartLabels = [];
+        this.functionChartData = [];
+        // tslint:disable-next-line:no-inferrable-types
+        this.doughnutChartType = 'doughnut';
+        this.doughnutChartOptions = { responsive: true };
+        // tslint:disable-next-line:no-inferrable-types
+        this.doughnutChartLegend = true;
+        this.showChart = false;
+    }
+    IctComponent.prototype.ngOnChanges = function () {
+        if (this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('byFunction')) {
+            console.log("hello1");
+            var functionList = this.ictDatas.company_data.byFunction;
+            // this.channelDataInit(functionList);
+            this.functionDataInit(functionList);
+        }
+    };
+    IctComponent.prototype.ngOnInit = function () {
+        this.showChart = false;
+        // this.apidata.getIctData().subscribe(
+        //   (data) => {
+        //     this.ictDatas = data;
+        //     // console.log(this.ictDatas);
+        //       for (let i = 0; i < this.ictDatas.length; i++) {
+        //         // tslint:disable-next-line:prefer-const
+        //         let channelList = this.ictDatas[i].company_data.byChannel ;
+        //         // tslint:disable-next-line:prefer-const
+        //         let functionList  =   this.ictDatas[i].company_data.byFunction;
+        //         this.channelDataInit(channelList);
+        //         this.functionDataInit(functionList);
+        //       }
+        //   });
+    };
+    IctComponent.prototype.channelDataInit = function (e) {
+        for (var j = 0; j < e.length; j++) {
+            this.channelChartLabels.push(e[j].name);
+            this.channelChartData.push(e[j].y);
+        }
+    };
+    IctComponent.prototype.functionDataInit = function (e) {
+        for (var j = 0; j < e.length; j++) {
+            this.functionChartLabels.push(e[j].name);
+            this.functionChartData.push(e[j].y.toString());
+        }
+        console.log("helloq", this.functionChartData);
+        this.showChart = true;
+    };
+    IctComponent.prototype.chartClicked = function (e) {
+        console.log(e);
+    };
+    IctComponent.prototype.chartHovered = function (e) {
+        console.log(e);
+    };
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"])(),
+        __metadata("design:type", Object)
+    ], IctComponent.prototype, "ictDatas", void 0);
+    IctComponent = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
+            selector: 'app-ict',
+            template: __webpack_require__(/*! ./ict.component.html */ "./src/app/company-details/components/ict/ict.component.html")
+        }),
+        __metadata("design:paramtypes", [])
+    ], IctComponent);
+    return IctComponent;
+}());
+
+
+
+/***/ }),
+
+/***/ "./src/app/company-details/components/overview/overview.component.html":
+/*!*****************************************************************************!*\
+  !*** ./src/app/company-details/components/overview/overview.component.html ***!
+  \*****************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports) {
+
+module.exports = "\n  <div>\n\n    <table class=\"ui celled striped table\">\n        <thead>\n            <tr>\n                <th colspan=\"3\">\n                    <div class=\"ui header card-header\"><span class=\"color-light-red\">Company Overview</span></div>\n                </th>\n            </tr>\n        </thead>\n        <tbody>\n\n          <tr>\n            <td class=\"collapsing\"><h5>source Name</h5></td>\n            <td>{{overviewData.source_name}}</td>\n            <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n            </td>\n          </tr>\n\n          <tr *ngIf=\"(overviewData['company_data'] && overviewData['company_data']['source_link'])\">\n            <td class=\"collapsing\"><h5>Source Link</h5></td>\n            <td>\n                <div class=\"ui list\">\n                  <div class=\"item\" *ngFor=\"let link of overviewData.company_data.source_link\">\n                    <i class=\"linkify icon\"></i>\n                    <div class=\"content\">\n                      <a  href=\"{{link}}\">{{link}}</a>\n                    </div>\n                  </div>\n                </div>\n            </td>\n            <td class=\"thumbs-td-wt\">\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n            </td>\n          </tr>\n          <tr>\n            <td class=\"collapsing\"><h5>company Name</h5></td>\n            <td>{{overviewData.company_name}}</td>\n            <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n            </td>\n          </tr>\n          <!-- <tr>\n            <td class=\"collapsing\"><h5>company Id</h5></td>\n            <td>{{overviewData.company_id}}</td>\n            <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n                </td>\n          </tr> -->\n          <tr *ngIf=\"(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['website'])\">\n            <td class=\"collapsing\"><h5>Website</h5></td>\n            <td>{{ overviewData.company_data.overview.website }}</td>\n            <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n                </td>\n          </tr>\n          <tr *ngIf=\"(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['description'])\">\n              <td class=\"collapsing\"><h5>Description</h5></td>\n              <td>{{overviewData.company_data.overview.description}}</td>\n              <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n                </td>\n          </tr>\n          <tr *ngIf=\"(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['employees'])\">\n              <td class=\"collapsing\"><h5>Employees</h5></td>\n              <td>{{overviewData.company_data.overview.employees}}</td>\n              <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n                </td>\n          </tr>\n          <tr *ngIf=\"(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['headquarter'])\">\n              <td class=\"collapsing\"><h5>Headquarter</h5></td>\n              <td>{{overviewData.company_data.overview.headquarter}}</td>\n              <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n                </td>\n          </tr>\n          <tr *ngIf=\"(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['founded'])\">\n              <td class=\"collapsing\"><h5>Founded</h5></td>\n              <td>{{overviewData.company_data.overview.founded}}</td>\n              <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n                </td>\n          </tr>\n          <tr *ngIf=\"(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['duns'])\">\n              <td class=\"collapsing\"><h5>Duns</h5></td>\n              <td>{{overviewData.company_data.overview.duns}}</td>\n              <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n                </td>\n          </tr>\n          <tr *ngIf=\"(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['address'])\">\n              <td class=\"collapsing\"><h5>Address</h5></td>\n              <td>{{overviewData.company_data.overview.address}}</td>\n              <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n                </td>\n          </tr>\n          <tr *ngIf=\"(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['geographic_presence'])\">\n              <td class=\"collapsing\"><h5>Geographic Presence</h5></td>\n              <td>{{overviewData.company_data.overview.geographic_presence}}</td>\n              <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n                </td>\n          </tr>\n          <tr *ngIf=\"(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['class'])\">\n              <td class=\"collapsing\"><h5>Class</h5></td>\n              <td>{{overviewData.company_data.overview.class}}</td>\n              <td>\n                <button class=\"ui icon button thumbs-icon\" style=\"margin-bottom:10px\">\n                    <i class=\"thumbs up icon\"></i>\n                </button>\n                <button class=\"ui icon button thumbs-icon\">\n                    <i class=\"thumbs down icon\"></i>\n                </button>\n              </td>\n          </tr>\n        </tbody>\n      </table>\n</div>\n\n<!--\n<ul class=\"sixteen wide column\" >\n    <ng-template #recursiveList let-list>\n        <li *ngFor=\"let item of list\">\n        {{item.name}}\n        <div *ngIf=\"item.children\">\n            <ul *ngIf=\"item.children.length > 0\">\n                <ng-container *ngTemplateOutlet=\"recursiveList; context:{ $implicit: item.children }\">\n                </ng-container>\n            </ul>\n        </div>\n        </li>\n    </ng-template>\n    <ng-container *ngTemplateOutlet=\"recursiveList; context:{ $implicit: list }\"></ng-container>\n</ul>\n\n-->\n"
+
+/***/ }),
+
+/***/ "./src/app/company-details/components/overview/overview.component.ts":
+/*!***************************************************************************!*\
+  !*** ./src/app/company-details/components/overview/overview.component.ts ***!
+  \***************************************************************************/
+/*! exports provided: OverviewComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "OverviewComponent", function() { return OverviewComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (undefined && undefined.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+
+var OverviewComponent = /** @class */ (function () {
+    // overviewDatas:any;
+    function OverviewComponent() {
+        this.templist = [];
+        this.list = [];
+    }
+    OverviewComponent.prototype.ngOnInit = function () {
+        // this.overviewDatas = [this.overView];
+        // console.log("overview",this.overView);
+        // this.apidata.getoverviewdata().subscribe(
+        //   (data) => {
+        //       this.overviewDatas = [data];
+        //       console.log(data['company_data']['overview']['subsidiary'][''])
+        //       // for (let i = 0; i < this.overviewDatas.length; i++) {
+        //       //   // tslint:disable-next-line:prefer-const
+        //       //   let temp = this.overviewDatas[i].company_data.overview.subsidiary.children;
+        //       //   for (let j = 0; j < temp.length; j++) {
+        //       //     this.templist.push(temp[j]);
+        //       //   }
+        //       // }
+        //       this.list = this.templist;
+        //       },
+        //       error => console.log(error),
+        //       () => console.log('Done')
+        // );
+    };
+    __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"])(),
+        __metadata("design:type", Object)
+    ], OverviewComponent.prototype, "overviewData", void 0);
+    OverviewComponent = __decorate([
+        Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
+            selector: 'app-overview',
+            template: __webpack_require__(/*! ./overview.component.html */ "./src/app/company-details/components/overview/overview.component.html")
+        }),
+        __metadata("design:paramtypes", [])
+    ], OverviewComponent);
+    return OverviewComponent;
 }());
 
 
@@ -404,9 +754,22 @@ var CompanyDetailsService = /** @class */ (function () {
     function CompanyDetailsService(socket) {
         this.socket = socket;
     }
-    CompanyDetailsService.prototype.getInit = function () {
+    //get company overview
+    CompanyDetailsService.prototype.getOverview = function () {
         return this.socket
-            .fromEvent("intial_data")
+            .fromEvent("tata_overview_to_ui")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+    };
+    //get company logo
+    CompanyDetailsService.prototype.getLogo = function () {
+        return this.socket
+            .fromEvent("logo_and_opp_to_ui")
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+    };
+    //get company ICT data
+    CompanyDetailsService.prototype.getIctData = function () {
+        return this.socket
+            .fromEvent("tata_ict_to_ui")
             .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
     };
     CompanyDetailsService.prototype.sendInit = function (query) {

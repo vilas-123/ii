@@ -9,6 +9,7 @@ import { HomeModule } from './home/home.module';
 import { CompanyDetailsModule } from './company-details/company-details.module';
 import { SocketIoModule, SocketIoConfig } from 'ngx-socket-io';
 import { environment } from '../environments/environment';
+import { TruncateModule } from '@yellowspot/ng-truncate';
 
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
@@ -24,7 +25,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     AppRoutingModule,
     HomeModule,
     SocketIoModule.forRoot(config),
-    CompanyDetailsModule
+    CompanyDetailsModule,
+    TruncateModule
   ],
   providers: [],
   bootstrap: [AppComponent]

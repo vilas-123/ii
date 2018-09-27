@@ -1,10 +1,10 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
-import { CompanyDetailsComponent } from './components/company-details/company-details.component';
+import { CompanyinfoComponent } from './components/companyinfo/companyinfo.component';
 
 const routes: Routes = [
-  {path:"company-details/:id", component: CompanyDetailsComponent}
+  {path:"company-details/:id", component: CompanyinfoComponent}
 ];
 
 @NgModule({

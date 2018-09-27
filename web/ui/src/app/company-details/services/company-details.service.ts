@@ -10,10 +10,25 @@ export class CompanyDetailsService {
 
   constructor(private socket: Socket) { }
 
-  getInit() {
+  //get company overview
+  getOverview() {
        return this.socket
-           .fromEvent("intial_data")
+           .fromEvent("tata_overview_to_ui")
            .pipe(map( data => { return data; } ));
+   }
+
+   //get company logo
+   getLogo() {
+        return this.socket
+            .fromEvent("logo_and_opp_to_ui")
+            .pipe(map( data => { return data; } ));
+    }
+
+  //get company ICT data
+   getIctData(){
+     return this.socket
+         .fromEvent("tata_ict_to_ui")
+         .pipe(map( data => { return data; } ));
    }
 
    sendInit(query){

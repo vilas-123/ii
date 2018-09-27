@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute ,NavigationEnd} from '@angular/router';
 import { HeaderService } from '../../services/header-service/header.service'
 import { CommonServiceService } from '../../services/common/common-service.service';
+declare function require(path: string);
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
@@ -23,7 +24,8 @@ export class HeaderComponent implements OnInit {
     }
 
   ngOnInit() {
-    this.logo_path = "../assets/images/asmi-logo.png";
+    // this.logo_path = "../assets/images/asmi-logo.png";
+    this.logo_path = require('../../../../assets/images/asmi-logo.png');
     this.userName = "A";
     this.router.events.subscribe(events => {if (events instanceof NavigationEnd) { this.location = events.url; }});
   }

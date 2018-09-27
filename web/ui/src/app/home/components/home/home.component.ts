@@ -16,7 +16,7 @@ export class HomeComponent implements OnInit {
   headerHt:number;
   resultHT:number;
   headSpace:number;
-  allData:any = {"opportunities":{"opportunities_in_pipelines": {}, "total": {}}, "companies":[{ "company_info":{}, "account_id":"", "opportunities_in_pipelines":0, "logo_path":"","account_name":""}]}
+  allData:any = {"user_statistics":{}, "companies":[]}
   ngOnDestroy(): void {
     this.opSubscription.unsubscribe();
   }
@@ -29,6 +29,7 @@ opSubscription : Subscription;
   ) { }
 
   ngOnInit() {
+
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -44,7 +45,6 @@ opSubscription : Subscription;
     this.opSubscription = this.opService.getInit().subscribe(
         (msg: any)  => {
               this.common.showloader = false;
-              console.log("asasASAsAASASAAS", msg);
              this.allData = msg;
          }
       );

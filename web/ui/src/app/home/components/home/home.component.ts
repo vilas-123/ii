@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { OpportunitiesService } from "../../../shared/services/opportunities-service/opportunities.service";
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { Subscription } from 'rxjs';
+import { Router, ActivatedRoute, Params } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -18,14 +19,18 @@ export class HomeComponent implements OnInit {
   headSpace:number;
   allData:any = {"user_statistics":{}, "companies":[]}
   ngOnDestroy(): void {
-    this.opSubscription.unsubscribe();
+    if(this.opSubscription){
+      this.opSubscription.unsubscribe();
+    }
+
   }
 opportunitie :any = {"opportunities_in_pipelines": {}, "total": {}};
 opSubscription : Subscription;
 
   constructor(
     private opService: OpportunitiesService,
-    private common : CommonServiceService
+    private common : CommonServiceService,
+    private route: ActivatedRoute
   ) { }
 
   ngOnInit() {
@@ -40,14 +45,22 @@ opSubscription : Subscription;
       this.headSpace = this.headerHt;
     }
 
-    this.opService.sendInit({});
-    // this.common.showloader = fa;
-    this.opSubscription = this.opService.getInit().subscribe(
-        (msg: any)  => {
-              this.common.showloader = false;
-             this.allData = msg;
-         }
-      );
+    //check already present in localstorage
+    if(localStorage.getItem("searchData")){
+      this.allData = JSON.parse(localStorage.getItem("searchData"));
+      localStorage.removeItem("searchData");
+    } else {
+      this.opService.sendInit({});
+      // this.common.showloader = fa;
+      this.opSubscription = this.opService.getInit().subscribe(
+          (msg: any)  => {
+                this.common.showloader = false;
+               this.allData = msg;
+           }
+        );
+    }
+
+
   }
 
 }

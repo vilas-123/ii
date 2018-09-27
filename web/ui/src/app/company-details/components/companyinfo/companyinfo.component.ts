@@ -4,6 +4,7 @@ import { SlideInOutAnimation } from './../animations/animations';
 import { Router, ActivatedRoute, Params } from '@angular/router';
 import { CompanyDetailsService } from "../../services/company-details.service";
 import { Subscription } from 'rxjs';
+import { OpportunitiesService } from "../../../shared/services/opportunities-service/opportunities.service";
 
 @Component({
   selector: 'app-companyinfo',
@@ -27,8 +28,9 @@ export class CompanyinfoComponent implements OnInit {
   currentOpp = "";
   mrc="";
   ictData:any;
+  allData:any = {"user_statistics":{}, "companies":[]}
 
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService) {
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService,) {
     // this.ApiData.getoverviewdata().subscribe(data => {
     //   this.CompanyName = data['company_name'];
     //   this.aboutCompany = data['company_data']['overview']['summarized_description'];
@@ -49,8 +51,20 @@ export class CompanyinfoComponent implements OnInit {
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
-        console.log("id",params['id']);
+
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
+
+        this.opSubscription = this.opService.getInit().subscribe(
+            (msg: any)  => {
+                  this.common.showloader = false;
+                 this.allData = msg;
+                 if(msg && msg.hasOwnProperty('companies') && msg.companies.length){
+                   //store in local storage
+                   localStorage.setItem("searchData", JSON.stringify(msg));
+                   this.router.navigate(['/']);
+                 }
+             }
+          );
 
         //get overview of company
         this.opSubscription = this.companyDetailsService.getOverview().subscribe(

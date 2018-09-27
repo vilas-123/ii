@@ -370,6 +370,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _animations_animations__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../animations/animations */ "./src/app/company-details/components/animations/animations.ts");
 /* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 /* harmony import */ var _services_company_details_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../services/company-details.service */ "./src/app/company-details/services/company-details.service.ts");
+/* harmony import */ var _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -384,12 +385,14 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+
 var CompanyinfoComponent = /** @class */ (function () {
-    function CompanyinfoComponent(route, companyDetailsService, router, common) {
+    function CompanyinfoComponent(route, companyDetailsService, router, common, opService) {
         this.route = route;
         this.companyDetailsService = companyDetailsService;
         this.router = router;
         this.common = common;
+        this.opService = opService;
         this.animationState = 'out';
         this.aboutCompany = "";
         this.CompanyName = "";
@@ -397,6 +400,7 @@ var CompanyinfoComponent = /** @class */ (function () {
         this.logo = "";
         this.currentOpp = "";
         this.mrc = "";
+        this.allData = { "user_statistics": {}, "companies": [] };
         // this.ApiData.getoverviewdata().subscribe(data => {
         //   this.CompanyName = data['company_name'];
         //   this.aboutCompany = data['company_data']['overview']['summarized_description'];
@@ -417,8 +421,16 @@ var CompanyinfoComponent = /** @class */ (function () {
         //get routing parameters
         this.route.params.subscribe(function (params) {
             if (params['id']) {
-                console.log("id", params['id']);
                 _this.companyDetailsService.sendInit({ "query": "", "account_id": params['id'] });
+                _this.opSubscription = _this.opService.getInit().subscribe(function (msg) {
+                    _this.common.showloader = false;
+                    _this.allData = msg;
+                    if (msg && msg.hasOwnProperty('companies') && msg.companies.length) {
+                        //store in local storage
+                        localStorage.setItem("searchData", JSON.stringify(msg));
+                        _this.router.navigate(['/']);
+                    }
+                });
                 //get overview of company
                 _this.opSubscription = _this.companyDetailsService.getOverview().subscribe(function (msg) {
                     // this.common.showloader = false;
@@ -531,7 +543,7 @@ var CompanyinfoComponent = /** @class */ (function () {
             template: __webpack_require__(/*! ./companyinfo.component.html */ "./src/app/company-details/components/companyinfo/companyinfo.component.html"),
             animations: [_animations_animations__WEBPACK_IMPORTED_MODULE_2__["SlideInOutAnimation"]]
         }),
-        __metadata("design:paramtypes", [_angular_router__WEBPACK_IMPORTED_MODULE_3__["ActivatedRoute"], _services_company_details_service__WEBPACK_IMPORTED_MODULE_4__["CompanyDetailsService"], _angular_router__WEBPACK_IMPORTED_MODULE_3__["Router"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"]])
+        __metadata("design:paramtypes", [_angular_router__WEBPACK_IMPORTED_MODULE_3__["ActivatedRoute"], _services_company_details_service__WEBPACK_IMPORTED_MODULE_4__["CompanyDetailsService"], _angular_router__WEBPACK_IMPORTED_MODULE_3__["Router"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"], _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_5__["OpportunitiesService"]])
     ], CompanyinfoComponent);
     return CompanyinfoComponent;
 }());
@@ -959,6 +971,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
 /* harmony import */ var _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
 /* harmony import */ var _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../shared/services/common/common-service.service */ "./src/app/shared/services/common/common-service.service.ts");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/router */ "./node_modules/@angular/router/fesm5/router.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -971,16 +984,20 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+
 var HomeComponent = /** @class */ (function () {
-    function HomeComponent(opService, common) {
+    function HomeComponent(opService, common, route) {
         this.opService = opService;
         this.common = common;
+        this.route = route;
         this.title = 'ASMI';
         this.allData = { "user_statistics": {}, "companies": [] };
         this.opportunitie = { "opportunities_in_pipelines": {}, "total": {} };
     }
     HomeComponent.prototype.ngOnDestroy = function () {
-        this.opSubscription.unsubscribe();
+        if (this.opSubscription) {
+            this.opSubscription.unsubscribe();
+        }
     };
     HomeComponent.prototype.ngOnInit = function () {
         var _this = this;
@@ -994,12 +1011,19 @@ var HomeComponent = /** @class */ (function () {
         else {
             this.headSpace = this.headerHt;
         }
-        this.opService.sendInit({});
-        // this.common.showloader = fa;
-        this.opSubscription = this.opService.getInit().subscribe(function (msg) {
-            _this.common.showloader = false;
-            _this.allData = msg;
-        });
+        //check already present in localstorage
+        if (localStorage.getItem("searchData")) {
+            this.allData = JSON.parse(localStorage.getItem("searchData"));
+            localStorage.removeItem("searchData");
+        }
+        else {
+            this.opService.sendInit({});
+            // this.common.showloader = fa;
+            this.opSubscription = this.opService.getInit().subscribe(function (msg) {
+                _this.common.showloader = false;
+                _this.allData = msg;
+            });
+        }
     };
     HomeComponent = __decorate([
         Object(_angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"])({
@@ -1008,7 +1032,8 @@ var HomeComponent = /** @class */ (function () {
             styles: [__webpack_require__(/*! ./home.component.css */ "./src/app/home/components/home/home.component.css")]
         }),
         __metadata("design:paramtypes", [_shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_1__["OpportunitiesService"],
-            _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"]])
+            _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_2__["CommonServiceService"],
+            _angular_router__WEBPACK_IMPORTED_MODULE_3__["ActivatedRoute"]])
     ], HomeComponent);
     return HomeComponent;
 }());

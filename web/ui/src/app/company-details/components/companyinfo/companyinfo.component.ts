@@ -28,6 +28,7 @@ export class CompanyinfoComponent implements OnInit {
   currentOpp = "";
   mrc="";
   ictData:any;
+  financeData:any;
   allData:any = {"user_statistics":{}, "companies":[]}
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService,) {
@@ -94,11 +95,18 @@ export class CompanyinfoComponent implements OnInit {
 
           //to get ICT data
           this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
-              console.log("msg", msg);
               if(msg && msg.hasOwnProperty('ict_data')){
                 this.ictData = msg.ict_data;
               }
 
+          });
+
+          //to get Finance data
+          this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
+              if(msg && msg.hasOwnProperty('finance')){
+                this.financeData = msg.finance;
+                console.log("ooo",this.financeData);
+              }
           });
 
       } else {

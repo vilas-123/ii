@@ -1,6 +1,9 @@
 import { Component, OnInit, Input, OnChanges } from '@angular/core';
 import { Chart } from 'chart.js';
 import { SimpleChanges } from '@angular/core';
+import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { PipeTransform } from '@angular/core';
+import { Pipe } from '@angular/core';
 
 @Component({
   selector: 'app-ict',
@@ -21,17 +24,23 @@ export class IctComponent implements OnChanges {
   doughnutChartLegend: boolean = true;
   showByFunctionChart: boolean = false;
   showByChannelChart: boolean = false;
+  showTable: boolean = true;
 
-  forTwoStyle = {"width":"100%","margin": "0 auto"};
-  forOneStyle = {"width":"50%","margin": "0 auto"};
+  forTwoStyle = {"width":"100%","margin": "0 auto"};//style for both pie chart
+  forOneStyle = {"width":"50%","margin": "0 auto"};//style for one pie chart
 
-  constructor() {
+  usArr = <any>[];
+  usValuesArr = <any>[];
+  segmentArr = <any>[];
+  subSegmentArr = <any>[];
+
+
+  constructor(private common: CommonServiceService) {
   }
 
   ngOnChanges(changes: SimpleChanges){
     //for byfunction data
     if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('byFunction')){
-
       let functionList  =   this.ictDatas.company_data.byFunction;
       this.functionDataInit(functionList);
     }
@@ -43,24 +52,56 @@ export class IctComponent implements OnChanges {
       this.channelDataInit(functionList);
     }
 
+    //get ict table data
+    if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('bySegment')){
+      this.createTable(this.ictDatas.company_data.bySegment,'');
+    }
+
+  }
+
+  createTable(data,type){
+      this.usArr = [];
+      this.subSegmentArr = [];
+      this.usValuesArr = [];
+      this.segmentArr = [];
+
+      //iterate object
+      for(var prop in data){
+        let values = []; // for values
+
+        //check subSegment present or not
+        if(data[prop].hasOwnProperty('subSegment')){
+          values = data[prop].subSegment;
+
+          //push segment
+          this.segmentArr.push(prop);
+
+          //push segments & sub segments
+          if(!this.common.isEmpty(values)){
+            let valArr = [];
+            let segArr = [];
+            values.forEach(element => {
+              segArr.push(element.name);
+              valArr.push(element.value);
+            });
+
+            //push sub segment names
+            this.subSegmentArr.push(segArr);
+
+            //push values of sub segment
+            this.usValuesArr.push(valArr);
+          }
+
+        }
+
+        if(data[prop].hasOwnProperty('value')){
+          this.usArr.push(data[prop].value);
+        }
+      }
   }
 
   ngOnInit() {
           this.showByFunctionChart = false;
-  //   this.apidata.getIctData().subscribe(
-  //     (data) => {
-  //       this.ictDatas = data;
-  //       // console.log(this.ictDatas);
-  //         for (let i = 0; i < this.ictDatas.length; i++) {
-  //           // tslint:disable-next-line:prefer-const
-  //           let channelList = this.ictDatas[i].company_data.byChannel ;
-  //           // tslint:disable-next-line:prefer-const
-  //           let functionList  =   this.ictDatas[i].company_data.byFunction;
-  //           this.channelDataInit(channelList);
-  //           this.functionDataInit(functionList);
-  //         }
-  //     });
-  //
   }
 
   public channelDataInit(e) {

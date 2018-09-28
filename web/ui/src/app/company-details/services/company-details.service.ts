@@ -31,6 +31,13 @@ export class CompanyDetailsService {
          .pipe(map( data => { return data; } ));
    }
 
+   //get company finance data
+    getFinanceData(){
+      return this.socket
+          .fromEvent("tata_finance_to_ui")
+          .pipe(map( data => { return data; } ));
+    }
+
    sendInit(query){
      this.socket.emit("send_query", query);
 

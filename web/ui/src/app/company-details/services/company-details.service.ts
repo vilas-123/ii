@@ -1,0 +1,39 @@
+import { Injectable } from '@angular/core';
+import { Observable, Observer, of } from 'rxjs';
+import { Socket } from 'ngx-socket-io';
+import { map, take } from 'rxjs/operators';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CompanyDetailsService {
+
+  constructor(private socket: Socket) { }
+
+  //get company overview
+  getOverview() {
+       return this.socket
+           .fromEvent("tata_overview_to_ui")
+           .pipe(map( data => { return data; } ));
+   }
+
+   //get company logo
+   getLogo() {
+        return this.socket
+            .fromEvent("logo_and_opp_to_ui")
+            .pipe(map( data => { return data; } ));
+    }
+
+  //get company ICT data
+   getIctData(){
+     return this.socket
+         .fromEvent("tata_ict_to_ui")
+         .pipe(map( data => { return data; } ));
+   }
+
+   sendInit(query){
+     this.socket.emit("send_query", query);
+
+   }
+
+}

@@ -1,0 +1,21 @@
+<div class="header-section">
+    <div class="ui container" id="container">
+      <div id="custom-padd">
+          <div class="custom-menu-style w-100 text-center">
+            <div class="pull-left logo-custom pointer" (click)="goToHome()">
+              <img [src]="logo_path">
+            </div>
+            <div class="custom-search-box d-inline-block">
+              <div class="ui left icon input  search-block d-inline-block w-100">
+                <input type="text" id="search-box" #query placeholder="Search by company" (keyup)="sendQuery($event,query);">
+                <i class="search icon menu-search-icon"></i>
+              </div>
+            </div>
+            <div class="pull-right user-detail">
+              <button class="ui grey basic button  white" id="generate-report-btn" *ngIf = "location == '/Companyinfo' ">Generate report</button>
+              <a class="ui black large circular label">{{userName}}</a>
+            </div>
+          </div>
+      </div>
+    </div>
+</div>

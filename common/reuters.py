@@ -32,15 +32,14 @@ class GetReutersData(Helper):
     def getCompanyTicker(self , gjob, gdata):
         data = json.loads(gdata.data)
         companies_list = data["companies_list"]
-        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
-        print "\ncompany_list: ", company_name_list
-        # search_list = deepcopy(data["results"])
+        print "\ncompany_list: ", map(lambda x:x["SFAccounts_Name"],companies_list)
         search_list = {}
         try:
-            if not search_list:
-                for search_name in company_name_list:
-                    print "Getting search results for: ", search_name
-                    dict_company_name_ticker = {}
+            for company_entity in companies_list:
+                print "Getting search resuls for: ", company_entity["SFAccounts_Name"]
+                dict_company_name_ticker = {}
+                for search_name in company_entity["search_names"]:
+                    print "\tSearch term: ", search_name
                     url = "http://in.reuters.com/finance/stocks/lookup?searchType=any&comSortBy=marketcap&sortBy=&dateRange=&search="+search_name
                     _, status_code, response = self.requestHandler("reuters", url)
                     if status_code == 200:
@@ -53,18 +52,19 @@ class GetReutersData(Helper):
                                     company_name = all_td[0].text
                                     company_ticker = all_td[1].text
                                     if set(search_name.lower().split()).intersection(company_name.lower().split()):
-                                        if not company_name in dict_company_name_ticker:
+                                        if company_name not in dict_company_name_ticker:
                                             dict_company_name_ticker[company_name] = [company_ticker]
                                         else:
                                             dict_company_name_ticker[company_name].append(company_ticker)
 
-                        intermediate_results = self.searchResult(dict_company_name_ticker, search_name)
-                        intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
-                        search_list[search_name] = intermediate_results
-                        self.mongo_obj.save_crawlers_search("reuters", search_name, intermediate_results)
+                intermediate_results = self.searchResult(dict_company_name_ticker, search_name)
+                intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
+                if company_entity["SFAccounts_Name"] not in search_list:
+                    search_list[company_entity["SFAccounts_Name"]] = intermediate_results
+                    self.mongo_obj.save_crawlers_search("reuters", company_entity["SFAccounts_Name"], intermediate_results)
 
-                print "printing first 10 search results..."
-                pprint({key: map(lambda x:(x["company_name"],x["city"],x["country"]),values[:5]) for key, values in search_list.items()})
+            print "printing first 10 search results..."
+            pprint({key: map(lambda x:(x["company_name"],x["city"],x["country"]),values[:5]) for key, values in search_list.items()})
         except Exception as e:
             print "\n Error in getCompanyUrl : ", traceback.format_exc(), e
         data["search_resources"]["reuters"] = search_list

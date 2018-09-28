@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-
 import json
 import gearman
 from nltk import word_tokenize, Tree
@@ -261,7 +260,6 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 
     def filter_matched_companies(self,matched_companies):
         try:
-
             valid_account_ids = self.sfaccounts_collection.distinct("Id",
                 {"$and":[
                     {"Segment__c":{"$in":["Enterprise","Service Provider","MES","Next - Gen","GVS","Enterprise;SMB","GMS","Enterprise;Internal","Enterprise;MES","Next - Gen;MES"]}},
@@ -277,17 +275,11 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
                 if len(company_list)>1:
                     for company in company_list:
                         if company["SFAccounts_Id"] in valid_account_ids:
-                            # company["search_name"] = company["stripped_name"] if company["stripped_name"] else company["company_name"]
-                            country_present_name = self.cleaner_obj.synonymsMatch(company["company_name"], True, country_flag=False)
-                            company["search_name"] = country_present_name if country_present_name else company["company_name"]
                             valid_companies.append(company)
                         else:
                             print "\tRemoved: ", company["SFAccounts_Id"], company["SFAccounts_Name"]
                 elif company_list:
                     company = company_list[0]
-                    # company["search_name"] = company["stripped_name"] if company["stripped_name"] else company["company_name"]
-                    country_present_name = self.cleaner_obj.synonymsMatch(company["company_name"], True, country_flag=False)
-                    company["search_name"] = country_present_name if country_present_name else company["company_name"]
                     valid_companies.append(company)
                 matched_companies[catched_name] = valid_companies
 

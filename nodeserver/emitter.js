@@ -176,7 +176,7 @@ io.sockets.on("connection", function(socket) {
           emitToAllSockets(null, data.user_id, "normal", data, "download_selected_ppt_bot");
        }
      });
-     
+
      //update newsletter subscription
       socket.on("send_profile_data", function(data) {
          console.log("received newsletter subscription" + data);
@@ -222,6 +222,26 @@ io.sockets.on("connection", function(socket) {
          dataToSend = JSON.stringify(data);
          gearman_client.submitJob(responder, dataToSend, background=true);
 
+     });
+     /*
+     * this event added for send landing page data on platform
+     */
+     socket.on('landing_page_data', function(landing_page_data){
+         var socket_id = landing_page_data.sId
+         delete landing_page_data.sId
+         console.log("socket_id",  socket_id);
+         console.log("\n\ninitial_data", landing_page_data)
+         io_redis.to(socket_id).emit("initial_data", landing_page_data);
+     });
+     /*
+     * this event added for send Company Logo and opportunities on platform
+     */
+     socket.on('logo_and_opp', function(logo_opp_data){
+         var socket_id = logo_opp_data.sId
+         delete logo_opp_data.sId
+         console.log("socket_id",  socket_id);
+         console.log("\n\nlogo_and_opp", logo_opp_data)
+         io_redis.to(socket_id).emit("logo_and_opp_to_ui", logo_opp_data);
      });
      /*
      * this event added for send data overveiw tab on platform
@@ -453,14 +473,14 @@ io.sockets.on("connection", function(socket) {
                 if(data){
                   dataToNode['point_of_view'] = data;
                 }
-            }            
+            }
 
             if("product" in dataToNode){
               io_redis.to(socket_id).emit("tata_company_overview_crisil_Products", dataToNode);
             }else if("shareholding_pattern" in dataToNode  || "shareholding_pattern_table" in dataToNode  || "shareholding_pattern_table_heading" in dataToNode){
               console.log('+++++sahre');
               io_redis.to(socket_id).emit("tata_company_overview_crisil_ShareholdingPattern", dataToNode);
-              
+
             }else  if("financial_results_table" in dataToNode || "financial_results" in dataToNode){
               io_redis.to(socket_id).emit("tata_company_overview_crisil_FinancialResults", dataToNode);
             }else if("expansion_data" in dataToNode){
@@ -668,11 +688,11 @@ io.sockets.on("connection", function(socket) {
 	  //console.log("====================$$$$$$$$$$$$$$$$$$$$$$$$$$$$", data.data)
 	  if(data.data) {
 	    var socket_id = data.socket_id;
-          io_redis.to(socket_id).emit("get_heatmap_filterdata",data.data);		
-	  }	
+          io_redis.to(socket_id).emit("get_heatmap_filterdata",data.data);
+	  }
       });
-      
-      
+
+
 
 
 });

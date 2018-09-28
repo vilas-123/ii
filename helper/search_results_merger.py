@@ -206,11 +206,13 @@ class SearchResultMerger(object):
                 firstcomp[field_name] = secondcomp[field_name]
         return firstcomp
 
-    def getSortedBaseResults(self, search_results):
+    def getSortedBaseResults(self, all_results, base_source, sfdc_name):
+        search_results = all_results[base_source]
         priority_companies = []
         other_companies = []
         existing_ids = self.suggestion_collection.distinct("suggestion_comp_id")
         for comp_dict in search_results:
+            comp_dict.setdefault("merged_entities",[]).append({"crawler_name":base_source,"company_name":comp_dict["company_name"],"account_name": sfdc_name})
             generate_id_string = str(comp_dict["company_name"] + "_" + comp_dict["city"] + "_" + comp_dict["country"]).strip().lower()
             base64id = base64.b64encode(generate_id_string)
             if base64id in existing_ids:
@@ -219,16 +221,18 @@ class SearchResultMerger(object):
                 other_companies.append(comp_dict)
         return priority_companies + other_companies
 
-    def mergeAllSources(self,all_source_data):
+    def mergeAllSources(self,all_source_data, sfdc_name):
+        sfdc_name = sfdc_name.strip().lower()
         from pprint import pprint
         pprint(dict(map(lambda x:(x[0],len(x[1])),all_source_data.iteritems())))
         all_source_data = self.getCleanedData(all_source_data)
         base_source = self.getBaseSource(all_source_data)
         remaining_sources = deepcopy(self.config["search_list_sources"])
         remaining_sources.remove(base_source)
-        merged_search_results = self.getSortedBaseResults(all_source_data[base_source])
+        merged_search_results = self.getSortedBaseResults(all_source_data, base_source, sfdc_name)
         for each_source in remaining_sources:
             for searched_dct in all_source_data[each_source]:
+                merged_info = {"crawler_name":each_source,"company_name":searched_dct["company_name"],"account_name": sfdc_name}
                 # update_flag = False
                 for base_comp_dct in merged_search_results:
                     # if each_source == "pivotal" and base_comp_dct["company_name"].lower() == "tata consultancy services ltd":
@@ -238,14 +242,15 @@ class SearchResultMerger(object):
                         # if each_source == "pivotal" and base_comp_dct["company_name"].lower() == "tata consultancy services ltd":
                         #     import pdb; pdb.set_trace()
                         base_comp_dct = self.getMergedDict(base_comp_dct,searched_dct)
+                        base_comp_dct.setdefault("merged_entities",[]).append(merged_info)
                         break
                 # if not update_flag:
                 else:
                     if searched_dct not in merged_search_results:
+                        searched_dct.setdefault("merged_entities",[]).append(merged_info)
                         merged_search_results.append(searched_dct)
                 # else:
                 #     break
-
         only_mbaskool = filter(lambda x:len(x["site_link"])==1 and "mbaskool" in x["site_link"],merged_search_results)
         pivotal_merge = filter(lambda x:x.get("duns","") and len(x["site_link"])>1,merged_search_results)
         only_pivotal = filter(lambda x:x.get("duns","") and len(x["site_link"])==1,merged_search_results)

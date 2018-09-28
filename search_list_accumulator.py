@@ -24,7 +24,7 @@ class SearchListAccumulator(object):
             data_dict = json.loads(gdata.data)
             timestamp = data_dict["timestamp"]
             socket_id = data_dict["uId"]
-            company_name_list = list(set(map(lambda x:x["search_name"], data_dict["companies_list"])))
+            company_name_list = list(set(map(lambda x:x["SFAccounts_Name"], data_dict["companies_list"])))
             unique_id = functionality_name + "_" + socket_id + "_" + str(timestamp)
             redis_data = self.getRedisData(unique_id)
             # if unique_id not in self.all_calls_data: self.all_calls_data = redis_data

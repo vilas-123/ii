@@ -74,7 +74,6 @@ export class TotalRevenueComponent implements OnInit{
   }
 
   ngAfterContentInit() {
-    console.log('ngAfterContentInit');
   }
 
 

@@ -234,6 +234,16 @@ io.sockets.on("connection", function(socket) {
          io_redis.to(socket_id).emit("initial_data", landing_page_data);
      });
      /*
+     * this event added for send Company Logo and opportunities on platform
+     */
+     socket.on('logo_and_opp', function(logo_opp_data){
+         var socket_id = logo_opp_data.sId
+         delete logo_opp_data.sId
+         console.log("socket_id",  socket_id);
+         console.log("\n\nlogo_and_opp", logo_opp_data)
+         io_redis.to(socket_id).emit("logo_and_opp_to_ui", logo_opp_data);
+     });
+     /*
      * this event added for send data overveiw tab on platform
      */
      socket.on('tata_overview', function(overview_data){

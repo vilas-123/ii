@@ -105,7 +105,6 @@ export class CompanyinfoComponent implements OnInit {
           this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
               if(msg && msg.hasOwnProperty('finance')){
                 this.financeData = msg.finance;
-                console.log("ooo",this.financeData);
               }
           });
 

@@ -127,7 +127,7 @@ class Finalizer(object):
                 sfdc_companies = filter(lambda x:x.get("SFAccounts_Id"), results)
                 for each in sfdc_companies:
                     each["logo_path"] = self.logo_crawler.get_image_link(each)
-                if json_data.get("account_id","") and sfdc_companies:
+                if (json_data.get("account_id","") and sfdc_companies) or not self.config["production_server"]:
                     json_data["company_dict"] = sfdc_companies[0]
                     self.loadrunner(json_data)
                 else:
@@ -160,7 +160,9 @@ class Finalizer(object):
             pipelined_opportunities = {i["account_id"]: i for i in user_specific_stats.get("companies")}
             for company in companies:
                 if company["SFAccounts_Id"] in pipelined_opportunities:
-                    landing_page_companies.append(pipelined_opportunities[company["SFAccounts_Id"]])
+                    company_data = pipelined_opportunities[company["SFAccounts_Id"]]
+                    if "opportunity_details" in company_data: del company_data["opportunity_details"]
+                    landing_page_companies.append(company_data)
                 else:
                     landing_page_companies.append({
                         "company_info": {
@@ -173,6 +175,11 @@ class Finalizer(object):
                         "account_id": company["SFAccounts_Id"],
                         "account_name": company["SFAccounts_Name"]
                     })
+            # for i in landing_page_companies:
+            #     print i["logo_path"]
+            #     if not i["logo_path"]:
+            #         i["logo_path"] = "logo_images/company.jpg"
+            #     i["logo_path"] = "../../../" + i["logo_path"]
         except Exception as e:
             print "Error in get_user_companies:\n", traceback.format_exc(),e
         landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
@@ -365,6 +372,7 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
             self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
+            self.emit_company_data(comp_data[0], json_data)
             print "<<====== Background call to all tab workers...!! ======>>"
             if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
                 # self.call_top_companies(json_data,data_to_send)
@@ -395,6 +403,28 @@ class Finalizer(object):
                 self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
         except Exception as e:
             print "Error in call_top_companies:\n", traceback.format_exc(),e
+
+    def emit_company_data(self, company_dict, json_data):
+        try:
+            data_to_send = {
+                "sId": json_data["uId"],
+                "logo_path": company_dict.get("logo_path",""),
+                "opportunities_in_pipelines": 0,
+                "mrc":0
+            }
+            user_specific_stats = self.mongo_obj.get_landing_page_data("Vineet Anshuman","test@dummydata.com")
+            user_company = filter(lambda x:x["account_id"] == company_dict["SFAccounts_Id"],user_specific_stats.get("companies",[]))
+            if user_company:
+                user_company = user_company[0]
+                data_to_send["opportunities_in_pipelines"] = user_company.get("opportunity_details",{}).get("opportunities_in_pipelines",{}).get("count",0)
+                data_to_send["mrc"] = user_company.get("opportunity_details",{}).get("opportunities_in_pipelines",{}).get("mrc",0)
+            # if not data_to_send["logo_path"]:
+            #     data_to_send["logo_path"] = "logo_images/company.jpg"
+            # data_to_send["logo_path"] = "../../../" + data_to_send["logo_path"]
+            socketIO.emit("logo_and_opp", data_to_send)
+            print "Logo and opportunities emitted to ui"
+        except Exception as e:
+            print "Error in emit_company_data:\n", traceback.format_exc(), e
 
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)

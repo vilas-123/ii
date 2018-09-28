@@ -1,6 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { map } from 'rxjs/operators';
-import { ApiDataService } from '../../services/api-data.service';
 
 @Component({
   selector: 'app-news',
@@ -8,21 +7,22 @@ import { ApiDataService } from '../../services/api-data.service';
   styleUrls: ['./news.component.css']
 })
 export class NewsComponent implements OnInit {
-  newslist: any = [];
-  constructor(private ApiData: ApiDataService) { }
-
+  @Input() newsData:any; 
+  KeyArr:any = [];
+  ValueArr:any = [];
+  constructor() { }
   ngOnInit() {
-
-    this.ApiData.getRecentDevelopmentData().subscribe(
-      ( data ) => {
-        // console.log('getRecentDevelopmentData',  data['recent_development_data']);
-        this.newslist = data['recent_development_data']['company_data']['data']['news of the week'].map( res => res);
-        // this.newslist = data['recent_development_data']['company_data']['data']['news of the week'];
-
-      }
-    );
-
+    this.createNewsArr(this.newsData);
   }
-
-
-}
+  
+  createNewsArr(data){
+    for (const key in data) {
+      if (data.hasOwnProperty(key)) {
+        this.KeyArr.push(key);
+        this.ValueArr.push(data[key]);
+      }
+    }
+  }
+ 
+} 
+ 

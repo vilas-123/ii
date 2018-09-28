@@ -18,7 +18,7 @@ export class CompanyinfoComponent implements OnInit {
   headerHt: number;
   resultHT: number;
   headSpace: number;
-  overview: string;
+  overview: string; 
   readmoreclick: boolean;
   aboutCompany: string = "";
   CompanyName: string = "";
@@ -27,10 +27,12 @@ export class CompanyinfoComponent implements OnInit {
   logo = "";
   currentOpp = "";
   mrc="";
+  recentDevelopmentData = "";
+  allNewsData:any;
   ictData:any;
-  financeData:any;
   allData:any = {"user_statistics":{}, "companies":[]}
-
+  newslist: any = [];
+  showNewsBlock:boolean = false;
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService,) {
     // this.ApiData.getoverviewdata().subscribe(data => {
     //   this.CompanyName = data['company_name'];
@@ -95,19 +97,29 @@ export class CompanyinfoComponent implements OnInit {
 
           //to get ICT data
           this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
+              // console.log("msg", msg); 
               if(msg && msg.hasOwnProperty('ict_data')){
                 this.ictData = msg.ict_data;
               }
 
           });
 
-          //to get Finance data
-          this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
-              if(msg && msg.hasOwnProperty('finance')){
-                this.financeData = msg.finance;
-                console.log("ooo",this.financeData);
-              }
-          });
+          //to get get RecentDevelopment Data
+          this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
+            if(msg && msg.hasOwnProperty('recent_development_data')){
+              this.recentDevelopmentData = msg.recent_development_data;
+              console.log('recentDevelopmentData',this.recentDevelopmentData)
+            }
+            // to get news list
+            if(msg && msg.hasOwnProperty('recent_development_data')
+              && msg.recent_development_data.hasOwnProperty('company_data')
+              && msg.recent_development_data.company_data.hasOwnProperty('data')
+              && msg.recent_development_data.company_data.hasOwnProperty('widget_data')){
+                this.allNewsData = msg.recent_development_data.company_data.data;
+                this.newslist =  msg.recent_development_data.company_data.widget_data;
+                this.showNewsBlock = true;
+            }
+          })
 
       } else {
         this.router.navigate(['/']);

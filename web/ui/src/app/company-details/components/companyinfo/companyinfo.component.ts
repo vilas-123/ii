@@ -18,7 +18,7 @@ export class CompanyinfoComponent implements OnInit {
   headerHt: number;
   resultHT: number;
   headSpace: number;
-  overview: string; 
+  overview: string;
   readmoreclick: boolean;
   aboutCompany: string = "";
   CompanyName: string = "";
@@ -30,6 +30,7 @@ export class CompanyinfoComponent implements OnInit {
   recentDevelopmentData = "";
   allNewsData:any;
   ictData:any;
+  financeData:any;
   allData:any = {"user_statistics":{}, "companies":[]}
   newslist: any = [];
   showNewsBlock:boolean = false;
@@ -97,7 +98,7 @@ export class CompanyinfoComponent implements OnInit {
 
           //to get ICT data
           this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
-              // console.log("msg", msg); 
+              // console.log("msg", msg);
               if(msg && msg.hasOwnProperty('ict_data')){
                 this.ictData = msg.ict_data;
               }

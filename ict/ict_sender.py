@@ -225,7 +225,7 @@ class IctSender(object):
             receiver_to_sender  = json_data.get("receiver_to_sender",False)
             skip_receiver_to_sender = json_data.get("skip_receiver_to_sender",False)
             sources_name = json_data["sources"]
-            
+
             if json_data["company_data"]:
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
@@ -326,31 +326,27 @@ class IctSender(object):
                 for each_socket_id,socket_data in grouped_socket_id.items():
                     channel = socket_data.get('channel','')
                     if channel in ["ui"]:
+                        try:
+                            dict_value = {}
+                            dict_value = data_Visualize_dict['byFunction']
+                            if not dict_value:
+                                dict_value = data_Visualize_dict['byChannel']
+                            if dict_value:
+                                dict_value = filter(lambda d: d['name']=='Total ICT Expenditure', dict_value)
+                                dict_value =  dict_value[0]['y']
+                        except Exception:
+                            dict_value=''
+                            
                         ui_data = {"channel":channel,
                                    "company_id": comp_id,
                                    "company_data" : data_Visualize_dict,
                                    "company_name" : original_company_name,
                                    "crawled_timestamp" : socket_data["timestamp"],
-                                   "source_name" : "kable", "replica" : {"company_data" : replica_dict}}
+                                   "source_name" : "kable", "replica" : {"company_data" : replica_dict},
+                                   "widget_data":{"total_ict_expenditure":dict_value}}
+                        print ui_data["widget_data"]
                         socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
                         print "::::::::::::::Response to Platform:::::::::::::::"
-            
-                    if channel in ["SFB","sfb_online"] and (endmost or receiver_to_sender) and not skip_receiver_to_sender:
-                        if "ppt_flag" in socket_data:
-                            bot_data_dict = {"timestamp": json_data["timestamp"],
-                            "socket_id": each_socket_id,
-                            "query": socket_data.get("query",""),
-                            "company_name": json_data["company_data"][0]["company_name"] if json_data["company_data"] else "" ,
-                            "tab_name": "ict",
-                            "replica_data": replica_dict,
-                            "company_id": comp_id,
-                            "company_dict": json_data["company_data"],
-                            "channel":channel,
-                            "query_details": socket_data.get("query_details",{}),
-                            "data" : data_Visualize_dict
-                            }
-                            print ":::::::::::::::::Response to BOT::::::::::::::::"
-                            socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
                     if (endmost or receiver_to_sender) and not skip_receiver_to_sender:
                         heatmap_dict = {

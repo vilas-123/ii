@@ -194,4 +194,9 @@ export class CompanyinfoComponent implements OnInit {
     }, 60 * i);
   }
 
+  //show opportunities
+  showOpportunity(){
+    this.router.navigateByUrl('/show-opportunities');
+  }
+
 }

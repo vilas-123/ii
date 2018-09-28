@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { OpportunitiesService } from "../../services/opportunities-service/opportunities.service";
 import { CommonServiceService } from '../../services/common/common-service.service';
 import { Input } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-opportunities',
@@ -24,7 +25,8 @@ opSubscription : Subscription;
 
   constructor(
     private opService: OpportunitiesService,
-    private common : CommonServiceService
+    private common : CommonServiceService,
+    private router : Router
   ) { }
 
   ngOnInit() {

@@ -1,7 +1,8 @@
 import { map } from 'rxjs/operators';
 import { Component, OnInit } from '@angular/core';
-import { ApiDataService } from '../../services/api-data.service';
 import { Chart } from 'chart.js';
+import { ViewChild } from '@angular/core';
+import { ElementRef } from '@angular/core';
 
 @Component({
   selector: 'app-weekly-chart',
@@ -14,26 +15,30 @@ export class WeeklyChartComponent implements OnInit {
   temp_min: any;
   alldates: any;
   weatherDates: any;
-
-  constructor(private ApiData: ApiDataService) { }
+  @ViewChild('myCanvas') canvasRef: ElementRef;
+  constructor(private elementRef: ElementRef) { }
 
   ngOnInit() {
-    this.ApiData.dailyForecast()
-      .subscribe((res) => {
 
-        // console.log('daly', res);
-        this.temp_max = res['list'].map(res => res.main.temp_max);
-        this.temp_min = res['list'].map(res => res.main.temp_min);
-        this.alldates = res['list'].map(res => res.dt);
-  
-        this.weatherDates = [];
-        this.alldates.forEach(res => {
-          let jsdate = new Date(res * 1000);
-          this.weatherDates.push(jsdate.toLocaleTimeString('en', { year: 'numeric', month: 'short', day: 'numeric' }));
-        });
-        this.chartinIt(this.weatherDates, this.temp_max, this.temp_min);
+    this.chartinIt();
 
-      });
+
+    // this.ApiData.dailyForecast()
+    //   .subscribe((res) => {
+    //
+    //     // console.log('daly', res);
+    //     this.temp_max = res['list'].map(res => res.main.temp_max);
+    //     this.temp_min = res['list'].map(res => res.main.temp_min);
+    //     this.alldates = res['list'].map(res => res.dt);
+    //
+    //     this.weatherDates = [];
+    //     this.alldates.forEach(res => {
+    //       let jsdate = new Date(res * 1000);
+    //       this.weatherDates.push(jsdate.toLocaleTimeString('en', { year: 'numeric', month: 'short', day: 'numeric' }));
+    //     });
+    //     this.chartinIt(this.weatherDates, this.temp_max, this.temp_min);
+    //
+    //   });
 
       // this.ApiData.getRecentDevelopmentData().subscribe(
       //   ( data ) => {
@@ -62,12 +67,16 @@ export class WeeklyChartComponent implements OnInit {
     }
   }
 
- public chartinIt (weatherDates, temp_max, temp_min) {
+ public chartinIt () {
+
 
     Chart.defaults.global.defaultFontFamily = 'semibold-font';
     Chart.defaults.global.defaultFontSize = 10;
 
-    this.chart = new Chart('canvas', {
+    const el = <HTMLCanvasElement> document.getElementById('myChart');
+
+    var ctx = el.getContext('2d');
+    this.chart = new Chart(ctx, {
      type: 'line',
      data: {
        labels: ['jan 20,2017','jan 21,2017','jan 24,2017','jan 26,2017','jan 28,2017','jan 29,2017'],

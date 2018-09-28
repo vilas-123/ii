@@ -6,7 +6,7 @@
       <div class="dotlist-div">
         <div class="dotlist-head">{{item.dotlist_head | uppercase }}</div>
         <div class="dotlist-msg">
-          {{ item.dotlist_msg | words: num :"." }}<a href="javascript:;" class="readmore" #swotreadMoretext (click)='swotreadMore(swotreadMoretext)'>..read more</a>
+          {{ item.dotlist_msg }}<a href="javascript:;" class="readmore" #swotreadMoretext (click)='swotreadMore(swotreadMoretext)'>..read more</a>
         </div>
       </div>
     </li>

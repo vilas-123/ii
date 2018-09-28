@@ -4,6 +4,9 @@ import { AccountNameComponent } from './components/account-name/account-name.com
 import { HomeRoutingModule } from './/home-routing.module';
 import { HomeComponent } from './components/home/home.component';
 import { SharedModule } from '../shared/shared.module';
+import { OpportunitiespageComponent } from './components/opportunitiespage/opportunitiespage.component';
+
+import {SuiModule} from 'ng2-semantic-ui';
 
 
 
@@ -11,8 +14,9 @@ import { SharedModule } from '../shared/shared.module';
   imports: [
     CommonModule,
     HomeRoutingModule,
-    SharedModule
+    SharedModule,
+    SuiModule
   ],
-  declarations: [AccountNameComponent, HomeComponent]
+  declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent]
 })
 export class HomeModule { }

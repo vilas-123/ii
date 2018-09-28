@@ -37,4 +37,9 @@ export class HeaderComponent implements OnInit {
     }
   }
 
+  //go to home
+  goToHome(){
+    this.router.navigate(['/']);
+  }
+
 }

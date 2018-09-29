@@ -1552,6 +1552,8 @@ socket.on("connected", function(data) {
       socket.request.session.user_id = 1
       if (socket.request.session.user_id) {
             var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'timestamp':input_timestamp};
+            query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
+            query_obj["name"] = "Vineet Anshuman"
             if (data.account_id){
                 query_obj["account_id"] = data.account_id
             }
@@ -1567,6 +1569,8 @@ socket.on("connected", function(data) {
       var input_timestamp = date.getTime();
       // if (socket.request.session.user_id) {
             var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id};
+            query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
+            query_obj["name"] = "Vineet Anshuman"
             dataToSend = JSON.stringify(query_obj);
             console.log("----initial data----", dataToSend);
             var job = gearman_client.submitJob('landing_page_data', dataToSend, background = true);

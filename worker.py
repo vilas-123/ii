@@ -32,7 +32,7 @@ class Runner(object):
         companies_list = []
         try:
             if "account_id" not in json_data:
-                companies_list = sum(self.comp_extractor_obj.getCompany(json_data["query"], "ui").values(),[])
+                companies_list = sum(self.comp_extractor_obj.getCompany(json_data["query"], json_data["email_id"]).values(),[])
             else:
                 sfdc_doc = self.sfdc_companies.find_one({"SFAccounts_Id":json_data["account_id"]},{"_id":0})
                 if not sfdc_doc:

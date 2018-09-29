@@ -127,7 +127,7 @@ class Finalizer(object):
                 sfdc_companies = filter(lambda x:x.get("SFAccounts_Id"), results)
                 for each in sfdc_companies:
                     each["logo_path"] = self.logo_crawler.get_image_link(each)
-                if (json_data.get("account_id","") and sfdc_companies) or not self.config["production_server"]:
+                if (json_data.get("account_id","") and sfdc_companies):
                     json_data["company_dict"] = sfdc_companies[0]
                     self.loadrunner(json_data)
                 else:
@@ -135,6 +135,11 @@ class Finalizer(object):
                     landing_page_data.update({"sId":json_data["uId"]})
                     socketIO.emit('landing_page_data', landing_page_data)
                     print "Landing page data emitted..!!"
+                ##############################################
+                # need to remove this block
+                json_data["company_dict"] = sfdc_companies[0]
+                self.loadrunner(json_data)
+                ##############################################
                 # if len(sfdc_companies) == 1:
                 #     json_data["company_dict"] = sfdc_companies[0]
                 #     self.loadrunner(json_data)

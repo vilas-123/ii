@@ -31,7 +31,7 @@ class Helper(object):
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("tata_recent_sender", self.interface)
         self.priority = ['product launches / infrastructure updates','news of the week','geographic and infrastructure expansion', 'mergers and acquisitions / partnerships','financial highlights / strategic initiatives / investments', 'key executives update', 'awards & recognition',  'organizational updates', 'other news']
-    
+
     def readJson(self):
         with open("./web/config.json") as filename:
             self.config = json.load(filename)
@@ -255,8 +255,8 @@ class Helper(object):
             replica_json.append(each_dict)
         return replica_json
 
-    
-    
+
+
     def addNews(self,recent_data):
         news_list = []
         for each_category in self.priority:
@@ -266,7 +266,7 @@ class Helper(object):
                     break
         return news_list
 
-    
+
     def sfbMerchant(self, instant, diary,each_instant):
         try:
             update_flag = False
@@ -289,7 +289,7 @@ class Helper(object):
             if not diary.get("intent_data_graph_generated",False) and consider_call:
                 self.intentChart(diary["intent_data"].get("intent_data_graph",{}), diary["company_id"], diary["company_name"])
                 diary["intent_data_graph_generated"] = True
-            
+
             if call_to_ppt and consider_call and not diary.get("ppt_call_sent",False):
                 data_for_ppt = {
                     "data" : {"recent_data":diary['recent_data'],"intent_data_graph": diary["intent_data"].get("intent_data_graph",{})},
@@ -310,21 +310,22 @@ class Helper(object):
             if channel in ["ui"]:
                 news_list_ = diary["replica_json"]
                 news_list_ = self.addNews(news_list_)
-                widget_news = []
+                # widget_news = []
                 if news_list_:
                     news_list_sorted = sorted(news_list_,key=lambda k:datetime.datetime.strptime(k['date'], '%d/%m/%Y').date(),reverse =True)[:5]
-                    for each_news in news_list_:
-                        widget_news_dict={}
-                        widget_news_dict['headline'] = each_news['headline']
-                        widget_news_dict['source'] = each_news['source_name']
-                        widget_news_dict['date'] = each_news['date']
-                        widget_news.append(widget_news_dict)
-                        
+                    # for each_news in news_list_:
+                    #     widget_news_dict={}
+                    #     widget_news_dict['headline'] = each_news['headline']
+                    #     widget_news_dict['source'] = each_news['source_name']
+                    #     widget_news_dict['date'] = each_news['date']
+                    #     widget_news.append(widget_news_dict)
+
                 socketIO.emit('tata_recent_development', {
                     'recent_development_data': {
                         "company_data" : {
                             "data":diary["replica_json"],
-                            "intent_data" :diary["intent_data"]
+                            "intent_data" :diary["intent_data"],
+                            "widget_data":news_list_sorted
                         }
                     },
                     "replica": {"company_data": diary["replica_json"], "company_name" : diary["company_name"] },
@@ -332,8 +333,7 @@ class Helper(object):
                     "timestamp" : each_instant["timestamp"],
                     "source_name" : "recent_development",
                     "sId" : each_instant["socket_id"],
-                    "company_id": diary["company_id"],
-                    "widget_data":widget_news
+                    "company_id": diary["company_id"]
                 })
 
                 print "---------PLATFORM CALL----------"
@@ -402,7 +402,7 @@ class Helper(object):
 
         except Exception:
             print "NEWSLETTER RELATED : ", traceback.format_exc()
-    
+
     def post_office(self,diary,instant):
         for each_instant in instant["response_to"]:
             print "CHANNEL :",each_instant["channel"]

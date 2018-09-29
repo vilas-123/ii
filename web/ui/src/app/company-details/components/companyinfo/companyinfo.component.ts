@@ -31,6 +31,7 @@ export class CompanyinfoComponent implements OnInit {
   allNewsData:any;
   ictData:any;
   financeData:any;
+  sharePointData:any;
   allData:any = {"user_statistics":{}, "companies":[]}
   newslist: any = [];
   showNewsBlock:boolean = false;
@@ -109,7 +110,6 @@ export class CompanyinfoComponent implements OnInit {
           this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
             if(msg && msg.hasOwnProperty('recent_development_data')){
               this.recentDevelopmentData = msg.recent_development_data;
-              console.log('recentDevelopmentData',this.recentDevelopmentData)
             }
             // to get news list
             if(msg && msg.hasOwnProperty('recent_development_data')
@@ -126,6 +126,13 @@ export class CompanyinfoComponent implements OnInit {
               if(msg && msg.hasOwnProperty('finance')){
                 this.financeData = msg.finance;
               }
+          });
+
+          //to get Sharepoint data
+          this.opSubscription = this.companyDetailsService.getSharepointData().subscribe((msg: any)  => {
+            if(msg && msg.hasOwnProperty('data')){
+              this.sharePointData = msg.data;
+            }
           });
 
       } else {

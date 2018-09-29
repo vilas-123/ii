@@ -31,19 +31,24 @@ class Runner(object):
         json_data = json.loads(job.data)
         companies_list = []
         try:
-            if "account_id" not in json_data:
-                companies_list = sum(self.comp_extractor_obj.getCompany(json_data["query"], json_data["email_id"]).values(),[])
-            else:
-                sfdc_doc = self.sfdc_companies.find_one({"SFAccounts_Id":json_data["account_id"]},{"_id":0})
-                if not sfdc_doc:
-                    print "\tCompany Absent: ", json_data["account_id"]
-                    #gearman call to add new company in tata_sfdc_companies
-                companies_list.append(sfdc_doc)
+            print json_data
+            if not json_data.get("opportunity_flag"):
+                if "account_id" not in json_data:
+                    companies_list = sum(self.comp_extractor_obj.getCompany(json_data["query"], json_data["email_id"]).values(),[])
+                else:
+                    sfdc_doc = self.sfdc_companies.find_one({"SFAccounts_Id":json_data["account_id"]},{"_id":0})
+                    if not sfdc_doc:
+                        print "\tCompany Absent: ", json_data["account_id"]
+                        #gearman call to add new company in tata_sfdc_companies
+                    companies_list.append(sfdc_doc)
 
-            companies_list = self.add_ordered_search_names(companies_list)
-            json_data["companies_list"] = companies_list
-            self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
-            print "Call to search_list_provider"
+                companies_list = self.add_ordered_search_names(companies_list)
+                json_data["companies_list"] = companies_list
+                self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
+                print "Call to search_list_provider"
+            else:
+                self.gm_client.submit_job("opportunity_page_call", json.dumps(json_data), background= True)
+                print "Call to opportunity worker..."
             print "------"*15
         except Exception as e:
             print "Error in run:\n", traceback.format_exc(), e

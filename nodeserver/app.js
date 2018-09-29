@@ -1549,6 +1549,7 @@ socket.on("connected", function(data) {
 
       var date = new Date();
       var input_timestamp = date.getTime();
+      console.log("data-------->", data);
       socket.request.session.user_id = 1
       if (socket.request.session.user_id) {
             var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'timestamp':input_timestamp};
@@ -1556,6 +1557,12 @@ socket.on("connected", function(data) {
             query_obj["name"] = "Vineet Anshuman"
             if (data.account_id){
                 query_obj["account_id"] = data.account_id
+            }
+            if (data.opportunity_flag){
+                query_obj["opportunity_flag"] = data.opportunity_flag
+            }
+            if (data.opportunity_id){
+                query_obj["opportunity_id"] = data.opportunity_id
             }
             console.log("query_obj", query_obj);
             sendCallToPlatform(query_obj);

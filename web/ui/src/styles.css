@@ -31,6 +31,9 @@ body,html{
 .b-0{
     border: 0 !important;
 } 
+.news-hover:hover{
+color:#fff;
+}
 .p-0{
     padding: 0 !important;
 }
@@ -573,6 +576,22 @@ td h5{
 .top-left{
     top: 1em;
     left: 1em;
+}
+.forexpamd-bottom-left{
+    bottom: 0;
+    left: 0;
+}
+.forexpamd-bottom-right{
+    bottom: 0;
+    right: 0;
+}
+.forexpamd-top-right{
+    top: 0;
+    right: 0;
+}
+.forexpamd-top-left{
+    top: 0;
+    left: 0;
 }
 
 .arrow .cls-1{
@@ -1349,7 +1368,22 @@ td h5{
     right: 0;
     -webkit-transform: translateY(-50%);
     transform: translateY(-50%);
-
+}
+.expand-list .dotlist-msg,.expand-list .dotlist-msg a{
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    padding-bottom: 4px;
+    line-height: 17px;
+    font-family: inherit;
+    color: #333;
+}
+.expand-list .dotlist .ui.bulleted.list .expand-list .list>.item:before, .expand-list .ui.bulleted.list> .expand-list .item:before, ul.ui.list li:before{
+    top: 6px;
+    background-color: #cecece;
+    width: 6px;
+    height: 6px;
+    background-color: #333;
 }
 /*----------------------end comanyinfo css ------------------*/
 

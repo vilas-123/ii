@@ -1,18 +1,17 @@
-
-<div class="w-100 pull-left">
+<div class="w-100 pull-left" *ngIf="showPieChart">
   <div class="card-header color-black head-common-padd"><span class="color-light-red">Country Wise Revenue</span></div>
-  <div style="display: block ;width: 80%;margin: 0 auto" >
+  <div style="display: block ;width: 80%;margin: 0 auto" class="baseChartstyle">
     <canvas baseChart
             [data]="pieChartData"
             [labels]="pieChartLabels"
-            [chartType]="pieChartType"
+            [chartType]="doughnutChartType"
             (chartHover)="chartHovered($event)"
             (chartClick)="chartClicked($event)"></canvas>
   </div>
 </div>
-    
- 
-<div class="w-100 pull-left"> 
+
+
+<div class="w-100 pull-left">
     <div class="half-col report-barchart-section deffline" >
         <div class="card-header color-black head-common-padd"><span class="color-light-red">Annual Reports</span></div>
         <div class="w-100 pull-left">
@@ -24,7 +23,7 @@
                 </div>
                 <div class="content" >
                   <div style="display: block">
-                    <canvas baseChart 
+                    <canvas baseChart
                             [datasets]= "yearlytempArr[i][1]"
                             [labels]="yearlytempArr[i][0]"
                             [options]="barChartOptions"
@@ -33,14 +32,14 @@
                             (chartHover)="chartHovered($event)"
                             (chartClick)="chartClicked($event)"></canvas>
                   </div>
-                </div> 
-                
-              </div> 
+                </div>
+
+              </div>
             </div>
-            
+
         </div>
       </div>
-      
+
       <div class="half-col report-barchart-section">
         <div class="card-header color-black head-common-padd"><span class="color-light-red">Quarterly Reports</span></div>
         <div class="w-100 pull-left">
@@ -52,7 +51,7 @@
                   </div>
                   <div class="content" >
                     <div style="display: block">
-                      <canvas baseChart 
+                      <canvas baseChart
                               [datasets]= "quarterlytempArr[i][1]"
                               [labels]="quarterlytempArr[i][0]"
                               [options]="barChartOptions"
@@ -61,17 +60,11 @@
                               (chartHover)="chartHovered($event)"
                               (chartClick)="chartClicked($event)"></canvas>
                     </div>
-                  </div> 
-                  
-                </div> 
+                  </div>
+
+                </div>
               </div>
 
         </div>
       </div>
 </div>
-
-
-    
-
-
-

@@ -45,6 +45,30 @@ export class CompanyDetailsService {
         .pipe(map( data => { return data; } ));
   }
 
+  //get company swot data
+  getSwotData(){
+
+   return this.socket
+       .fromEvent("tata_swot_to_ui")
+       .pipe(map( data => { return data; } ));
+ }
+
+ //get company sharepoint data
+ getSharepointData(){
+
+    return this.socket
+      .fromEvent("tata_sharepoint_to_platform")
+      .pipe(map( data => { return data; } ));
+    }
+
+    //get company heatmap data
+    getHeatmapData(){
+
+       return this.socket
+         .fromEvent("tata_heatmap_data_to_ui")
+         .pipe(map( data => { return data; } ));
+       }
+
    sendInit(query){
      this.socket.emit("send_query", query);
 

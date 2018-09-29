@@ -12,6 +12,7 @@ import { OpportunitiesService } from "../../../shared/services/opportunities-ser
   animations: [SlideInOutAnimation]
 })
 export class CompanyinfoComponent implements OnInit {
+  accId = 0;
   animationState = 'out';
   winHT: number;
   winWT: number;
@@ -29,16 +30,14 @@ export class CompanyinfoComponent implements OnInit {
   mrc="";
   recentDevelopmentData = "";
   allNewsData:any;
-  ictData:any;
+  ictData:any={};
   financeData:any;
+  sharePointData:any;
+  heatmapData:any = {};
   allData:any = {"user_statistics":{}, "companies":[]}
   newslist: any = [];
   showNewsBlock:boolean = false;
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService,) {
-    // this.ApiData.getoverviewdata().subscribe(data => {
-    //   this.CompanyName = data['company_name'];
-    //   this.aboutCompany = data['company_data']['overview']['summarized_description'];
-    // });
    }
 
   ngOnInit() {
@@ -55,7 +54,7 @@ export class CompanyinfoComponent implements OnInit {
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
       if(params['id']){
-
+        this.accId = params['id'];
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
 
         this.opSubscription = this.opService.getInit().subscribe(
@@ -73,9 +72,6 @@ export class CompanyinfoComponent implements OnInit {
         //get overview of company
         this.opSubscription = this.companyDetailsService.getOverview().subscribe(
             (msg: any)  => {
-                  // this.common.showloader = false;
-                 // this.allData = msg;
-
                  this.companyOverView = msg;
                  if(msg && msg.hasOwnProperty('company_name')){
                    this.CompanyName = msg.company_name;
@@ -98,7 +94,6 @@ export class CompanyinfoComponent implements OnInit {
 
           //to get ICT data
           this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
-              // console.log("msg", msg);
               if(msg && msg.hasOwnProperty('ict_data')){
                 this.ictData = msg.ict_data;
               }
@@ -109,7 +104,6 @@ export class CompanyinfoComponent implements OnInit {
           this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
             if(msg && msg.hasOwnProperty('recent_development_data')){
               this.recentDevelopmentData = msg.recent_development_data;
-              console.log('recentDevelopmentData',this.recentDevelopmentData)
             }
             // to get news list
             if(msg && msg.hasOwnProperty('recent_development_data')
@@ -128,12 +122,25 @@ export class CompanyinfoComponent implements OnInit {
               }
           });
 
+          //to get Sharepoint data
+          this.opSubscription = this.companyDetailsService.getSharepointData().subscribe((msg: any)  => {
+            if(msg && msg.hasOwnProperty('data')){
+              this.sharePointData = msg.data;
+            }
+          });
+
+          //to get heatmap data
+          this.opSubscription = this.companyDetailsService.getHeatmapData().subscribe((msg: any)  => {
+            if(msg && msg.hasOwnProperty('data')){
+              this.heatmapData = msg.data;
+            }
+          });
+
       } else {
         this.router.navigate(['/']);
       }
     })
 
-    // tslint:disable-next-line:max-line-length
   }
 
   public readmore(readmoretag, divName: string) {
@@ -223,7 +230,9 @@ export class CompanyinfoComponent implements OnInit {
 
   //show opportunities
   showOpportunity(){
-    this.router.navigateByUrl('/show-opportunities');
+    // this.router.navigateByUrl('/show-opportunities');
+    let data = {"query": "", "account_id": this.accId, "opportunity_flag": true};
+    this.companyDetailsService.sendInit(data);
   }
 
 }

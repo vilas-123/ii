@@ -5,6 +5,7 @@ import { HomeRoutingModule } from './/home-routing.module';
 import { HomeComponent } from './components/home/home.component';
 import { SharedModule } from '../shared/shared.module';
 import { OpportunitiespageComponent } from './components/opportunitiespage/opportunitiespage.component';
+// import { MatSelectModule } from '@angular/material/select';
 
 import {SuiModule} from 'ng2-semantic-ui';
 
@@ -15,7 +16,8 @@ import {SuiModule} from 'ng2-semantic-ui';
     CommonModule,
     HomeRoutingModule,
     SharedModule,
-    SuiModule
+    SuiModule,
+    // MatSelectModule
   ],
   declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent]
 })

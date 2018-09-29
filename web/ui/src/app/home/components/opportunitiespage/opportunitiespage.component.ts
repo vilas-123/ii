@@ -1,4 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Params } from '@angular/router';
+import { CompanyDetailsService } from '../../../company-details/services/company-details.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-opportunitiespage',
@@ -6,7 +9,7 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./opportunitiespage.component.css']
 })
 export class OpportunitiespageComponent implements OnInit {
-
+  accId = 0;
   winHT: number;
   winWT: number;
   headerHt: number;
@@ -16,8 +19,11 @@ export class OpportunitiespageComponent implements OnInit {
   readmoreclick: boolean;
   aboutCompany: string;
   CompanyName: string;
+  opSubscription : Subscription;
 
-  constructor() {
+  opportunitiesArr:any = [];
+
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService) {
 
    }
 
@@ -33,6 +39,28 @@ export class OpportunitiespageComponent implements OnInit {
     this.classAddRemovefun('segment', 'add');
     // tslint:disable-next-line:max-line-length
     this.aboutCompany = 'Apple Inc. (Apple) Designs, Manufactures, And Markets Mobile Communication And Media Devices, Personal Computers (Pcs), And Portable Digital Music Players, And Sells A Variety Of Related Software, Services, Accessories, Networking Solutions, And Third-Party Digital Content And Applications.';
+
+    //get routing parameters
+    this.route.params.subscribe((params: Params) => {
+      if(params['id']){
+        this.accId = params['id'];
+        //send init
+        this.companyDetailsService.sendInit({"query": "", "account_id": params['id'], "opportunity_flag": true, "opportunity_id": ""});
+
+        this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
+            if(msg && msg.hasOwnProperty('opportunity_data') && msg.opportunity_data.hasOwnProperty('opportunities_list')){
+              this.opportunitiesArr = msg.opportunity_data.opportunities_list;
+            }
+
+        });
+
+      }
+    });
+  }
+
+  selectOpp(event){
+    this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": event.target.value});
+
   }
 
   classAddRemovefun(classname, type) {

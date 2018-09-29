@@ -69,6 +69,13 @@ export class CompanyDetailsService {
          .pipe(map( data => { return data; } ));
        }
 
+    //get opportunities
+    getOpportunities(){
+      return this.socket
+        .fromEvent("opportunity_page_data_to_ui")
+        .pipe(map( data => { return data; } ));
+    }
+
    sendInit(query){
      this.socket.emit("send_query", query);
 

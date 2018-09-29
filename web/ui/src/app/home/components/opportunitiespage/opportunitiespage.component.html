@@ -2,8 +2,6 @@
 <div class="comanyinfo-section w-100" [style.padding-top.px]="headSpace">
 
         <div class="ui doubling stackable grid container" id="container">
-
-
             <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht" id="custom-padd">
               <div class="ui segment h-100 relative white-bg">
                   <img class="comanyinfo-logo absolute" src="../../assets/images/cognizant.png">
@@ -15,7 +13,14 @@
                   <div class="eleven wide column" id="custom-padd">
                     <div class="ui icon input w-100 input-block mrc-com-padd">
                       <i class="angle down icon"></i>
-                      <input type="text" placeholder="Orical Engagement Assessment" class="w-100 input-common-css">
+                      <!-- {{opportunitiesArr | json}} -->
+
+
+                      <select (change)="selectOpp($event)">
+                        <option [value]="opprotunity.opportunity_id" *ngFor="let opprotunity of opportunitiesArr">{{opprotunity.opportunity_name}}</option>
+                      </select>
+
+                      <!-- <input type="text" placeholder="Orical Engagement Assessment" class="w-100 input-common-css"> -->
                       <!-- <sui-select class="selection"
                                   [(ngModel)]="selectedOption"
                                   [options]="options"

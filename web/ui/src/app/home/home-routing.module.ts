@@ -8,7 +8,8 @@ import { OpportunitiespageComponent } from './components/opportunitiespage/oppor
 
 const routes: Routes = [
   {path:"", component: HomeComponent},
-  {path:"show-opportunities", component: OpportunitiespageComponent}
+  {path:"show-opportunities", component: OpportunitiespageComponent},
+  {path:"show-opportunities/:id", component: OpportunitiespageComponent}
 ];
 
 

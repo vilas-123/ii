@@ -12,6 +12,7 @@ import { environment } from '../environments/environment';
 import { TruncateModule } from '@yellowspot/ng-truncate';
 
 import { HttpClientModule } from '@angular/common/http';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
@@ -29,7 +30,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     SocketIoModule.forRoot(config),
     CompanyDetailsModule,
     TruncateModule,
-    HttpClientModule
+    HttpClientModule,
+    BrowserAnimationsModule
   ],
   providers: [],
   bootstrap: [AppComponent]

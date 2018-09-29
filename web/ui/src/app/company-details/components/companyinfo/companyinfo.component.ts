@@ -231,8 +231,18 @@ export class CompanyinfoComponent implements OnInit {
   //show opportunities
   showOpportunity(){
     // this.router.navigateByUrl('/show-opportunities');
-    let data = {"query": "", "account_id": this.accId, "opportunity_flag": true};
+    let data = {"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": ""};
     this.companyDetailsService.sendInit(data);
+
+    //redirect to opprtunity page
+    this.opSubscription = this.companyDetailsService.getOpportunities().subscribe(
+            (msg: any)  => {
+                 if(msg){
+                   this.router.navigate(['/show-opportunities/'+this.accId]);
+                 }
+             }
+          );
+
   }
 
 }

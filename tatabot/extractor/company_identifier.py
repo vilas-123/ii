@@ -17,6 +17,7 @@ from tatabot.extractor.add_new_sfdc_companies import AddResolution
 from tatabot.extractor.focus_word import FocusWord
 from nltk.stem import WordNetLemmatizer
 from tatabot.extractor.query_decider import Decider
+from common.mongo_get_store import MongoGetStore
 from unidecode import unidecode
 
 class CompanyIdentifier(FocusWord, CompanyNameFinder):
@@ -29,6 +30,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         self.decider_obj = Decider()
         self.comp_var_obj = CompanyVariationsGenerator()
         self.resolution_obj = AddResolution()
+        self.mongo_obj = MongoGetStore()
         with open("./web/config.json","r") as config_file:
             self.config = json.load(config_file)
         with open("common/worker_name.config","r") as config_file:
@@ -194,7 +196,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         if filter(lambda word: word not in stop_on,word_tokenize(query.lower())):flag = False
         return flag
 
-    def getCompany(self, query, channel):
+    def getCompany(self, query, email_id):
         query, _, _ = self.city_comp_obj.remove_existing_city_country(query)
         original_query = query
         query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
@@ -234,7 +236,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
 
 
         from pprint import pprint
-        matched_companies = self.filter_matched_companies(matched_companies)
+        matched_companies = self.filter_matched_companies(matched_companies, email_id)
         pprint(matched_companies)
 
         # if query and not self.allStopwordQuery(query):
@@ -258,26 +260,24 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         #     return matched_company_dict
         return matched_companies
 
-    def filter_matched_companies(self,matched_companies):
+    def filter_matched_companies(self,matched_companies, email_id):
         try:
-            valid_account_ids = self.sfaccounts_collection.distinct("Id",
-                {"$and":[
-                    {"Segment__c":{"$in":["Enterprise","Service Provider","MES","Next - Gen","GVS","Enterprise;SMB","GMS","Enterprise;Internal","Enterprise;MES","Next - Gen;MES"]}},
-                    {"$or":[
-                        {"Total_TCV_Closed__c":{"$gt":0}},
-                        {"Count_Opportunity__c":{"$gt":3}}
-                        ]}
-                    ]
-                }
-            )
+            user_specific_stats = self.mongo_obj.get_landing_page_data(email_id)
+            user_account_ids = map(lambda x:x["account_id"], user_specific_stats.get("companies",[]))
             for catched_name, company_list in matched_companies.items():
                 valid_companies = []
-                if len(company_list)>1:
-                    for company in company_list:
-                        if company["SFAccounts_Id"] in valid_account_ids:
-                            valid_companies.append(company)
-                        else:
-                            print "\tRemoved: ", company["SFAccounts_Id"], company["SFAccounts_Name"]
+                if len(company_list) > 1:
+                    user_accounts = list(set(map(lambda x:x["SFAccounts_Id"], company_list)).intersection(set(user_account_ids)))
+                    if user_accounts:
+                        best_user_account = user_accounts[0]
+                        if len(user_accounts) > 1:
+                            priority_accounts = filter(lambda x:x["account_id"] in user_accounts, user_specific_stats.get("companies",[]))
+                            priority_accounts = sorted(priority_accounts, key=lambda x: -x.get("opportunities_in_pipelines",0))
+                            best_user_account = priority_accounts[0]["account_id"]
+                        valid_companies.extend(filter(lambda x:x["SFAccounts_Id"] == best_user_account, company_list))
+                    else:
+                        valid_ids = self.sfdc_rule_validation(company_list)
+                        valid_companies.extend(filter(lambda x:x["SFAccounts_Id"] in valid_ids, company_list))
                 elif company_list:
                     company = company_list[0]
                     valid_companies.append(company)
@@ -287,6 +287,32 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         except Exception as e:
             print "Error in filter_matched_companies:\n", traceback.format_exc(), e
         return matched_companies
+
+    def sfdc_rule_validation(self, company_list):
+        valid_ids = []
+        try:
+            company_id_list = map(lambda x:x["SFAccounts_Id"], company_list)
+            invalid_companies = []
+            valid_segments = ["Enterprise","Service Provider","MES","Next - Gen","GVS","Enterprise;SMB","GMS","Enterprise;Internal","Enterprise;MES","Next - Gen;MES"]
+            sfdc_info = list(self.sfaccounts_collection.find({
+                "Id":{"$in":company_id_list}},
+                {"Total_TCV_Closed__c":1,"Id":1,"Name":1,"Count_Opportunity__c":1, "Segment__c":1}
+                ))
+            for company in sfdc_info:
+                if (company["Segment__c"] in valid_segments) and ((company["Total_TCV_Closed__c"] > 0) or company["Count_Opportunity__c"] > 3):
+                    valid_ids.append(company["Id"])
+                else:
+                    invalid_companies.append(company)
+            if not valid_ids and invalid_companies:
+                invalid_companies = sorted(invalid_companies, key=lambda x:(x["Count_Opportunity__c"],x["Total_TCV_Closed__c"]), reverse=True)
+                valid_ids.append(invalid_companies[0]["Id"])
+                invalid_companies = invalid_companies[1:]
+                print "\tadded out of rule company"
+            for i in invalid_companies:
+                print "\tRemoved: ", i["Id"], company["Name"]
+        except Exception as e:
+            print "Error in sfdc_rule_validation:\n", traceback.format_exc(), e
+        return valid_ids
 
     #-=-=-=-=-=-=-=-=-=-=-=-- helper functions -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     def find_ngrams(self, input_list, n):

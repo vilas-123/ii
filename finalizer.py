@@ -376,6 +376,7 @@ class Finalizer(object):
             self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
             self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
+            self.gm_client.submit_job("swot_strategy", json.dumps(data_to_send), background = True)
             self.emit_company_data(comp_data[0], json_data)
             print "<<====== Background call to all tab workers...!! ======>>"
             if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
@@ -403,6 +404,7 @@ class Finalizer(object):
                 self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
                 self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("swot_strategy", json.dumps(data_to_send), background = True)
         except Exception as e:
             print "Error in call_top_companies:\n", traceback.format_exc(),e
 

@@ -35,12 +35,10 @@ class Word2Vec(object):
                     word2vec_dict[word] = self.refrence_dir[word.lower()]
                 elif word.upper() in self.refrence_dir:
                     word2vec_dict[word] = self.refrence_dir[word.upper()]
-        
             print("{}/{} of word vocab have corresponding vectors".format(len(word2vec_dict), len(word_counter)))
-            return json.dumps(word2vec_dict)
         except Exception:
             print traceback.format_exc()
-            return "ERROR"
+        return json.dumps(word2vec_dict)
 
 if __name__ == '__main__':
     Word2Vec().gm_worker.work()

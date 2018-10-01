@@ -233,6 +233,7 @@ io.sockets.on("connection", function(socket) {
          console.log("\n\ninitial_data", landing_page_data)
          io_redis.to(socket_id).emit("initial_data", landing_page_data);
      });
+
      /*
      * this event added for send Company Logo and opportunities on platform
      */
@@ -242,6 +243,16 @@ io.sockets.on("connection", function(socket) {
          console.log("socket_id",  socket_id);
          console.log("\n\nlogo_and_opp", logo_opp_data)
          io_redis.to(socket_id).emit("logo_and_opp_to_ui", logo_opp_data);
+     });
+     /*
+     * this event added for send opportunity page data on platform
+     */
+     socket.on('opportunity_page_data', function(opportunity_page_data){
+         var socket_id = opportunity_page_data.sId
+         delete opportunity_page_data.sId
+         console.log("\n\nopportunity_page_data", opportunity_page_data)
+         console.log("socket_id",  socket_id);
+         io_redis.to(socket_id).emit("opportunity_page_data_to_ui", opportunity_page_data);
      });
      /*
      * this event added for send data overveiw tab on platform

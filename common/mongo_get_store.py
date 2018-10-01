@@ -564,16 +564,16 @@ class MongoGetStore(object):
     def save_landing_page_data(self, data):
         try:
             data_to_save = deepcopy(data)
-            index_name = "opportunity_owner_index"
+            index_name = "email_id_index"
             collection_name = "landing_page_data"
             collection = self.source_db[collection_name]
             if collection_name in self.source_db.collection_names():
                 index_info = collection.index_information()
                 if index_name not in index_info.keys():
-                    collection.create_index([("email_id", ASCENDING), ("name", ASCENDING)], name=index_name, unique=True)
+                    collection.create_index([("email_id", ASCENDING)], name=index_name, unique=True)
                     print "created index: ", index_name
             else:
-                collection.create_index([("email_id", ASCENDING), ("name", ASCENDING)], name=index_name, unique=True)
+                collection.create_index([("email_id", ASCENDING)], name=index_name, unique=True)
                 print "created index: ", index_name
             data_to_save["timestamp"] = int(time.time())
             collection.insert(data_to_save)
@@ -581,12 +581,12 @@ class MongoGetStore(object):
         except Exception as e:
             print "Error in save_landing_page_data:\n", traceback.format_exc(), e
 
-    def get_landing_page_data(self, name, email_id):
+    def get_landing_page_data(self, email_id):
         data = {}
         try:
             collection_name = "landing_page_data"
             collection = self.source_db[collection_name]
-            mongo_doc = collection.find_one({"name": name, "email_id":email_id},{"_id":0})
+            mongo_doc = collection.find_one({"email_id":email_id},{"_id":0})
             if mongo_doc:
                 if "timestamp" in mongo_doc: del mongo_doc["timestamp"]
                 data = deepcopy(mongo_doc)

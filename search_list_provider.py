@@ -4,9 +4,6 @@ import gearman
 import traceback
 from copy import deepcopy
 from common.mongo_get_store import MongoGetStore
-######### Temporary Import: Need to remove this (5th sep 2018) ##########
-from finalizer import Finalizer
-#########################################################################
 
 class SearchListProvider(object):
 
@@ -20,7 +17,6 @@ class SearchListProvider(object):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["search_list_provider"]), self.searchListCreater)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
-        self.finalizer_obj = Finalizer()
         self.display_company_options = True
 
     def searchListCreater(self, gjob, gdata):

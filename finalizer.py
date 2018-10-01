@@ -1,15 +1,10 @@
 import gearman
 import json
-import requests
 import time
 import traceback
 import redis
-import pycountry
 import re
-from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
-from tatabot.worker.set_default_company import SetDefaultCompany
-from common.get_proxy import GetProxyClass
 import pickle
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
@@ -17,6 +12,9 @@ from helper.cleaner import Cleaner
 from pymongo import MongoClient
 from copy import deepcopy
 import base64
+from unidecode import unidecode
+from helper.wikipedia import Wikipedia
+from helper.company_logo_crawler import LogoCrawler
 from helper.search_results_merger import SearchResultMerger
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
@@ -33,7 +31,7 @@ class Finalizer(object):
         with open("./common/empty_comp_dict.json") as f:
             self.empty_comp_dict = json.load(f)
 
-        self.proxy_dict = GetProxyClass().getProxy()
+        self.logo_crawler = LogoCrawler()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finalizer"]), self.main)
@@ -45,8 +43,7 @@ class Finalizer(object):
         self.req_obj_kable = ""
         self.req_obj_agent3 = ""
         self.cln_obj = Cleaner()
-        self.multitask_obj = Multitasker()
-        self.default_company_obj = SetDefaultCompany()
+        self.wikipedia_obj = Wikipedia()
         self.search_results_merger = SearchResultMerger()
         self.ttl = 88000
         self.mongo_obj = MongoGetStore()
@@ -97,98 +94,100 @@ class Finalizer(object):
             socket_ID = json_data["uId"]
             channel = json_data.get("channel","")
             print "====="*4
-            print "Query: ", json_data.get("query","COMPANY SELECTED")
-            # ####TESTING#########
-            # with open("changed_query_mapping.json","r") as fr:
-            #     query_mapping = json.load(fr)
-            # json_data["query"] = query_mapping.get(json_data["query"],json_data["query"])
-            # testing_flag = False
-            ####end#############
+            print "Query: ", json_data.get("query","Tile Clicked")
             print "====="*4
-            company_suggestions = json_data.get("company_suggestions",False)
-            returnResult = {"returnvalue":[],"sessionId":socket_ID, "select_req": False}
-            returnvalue = []
             companies_list = json_data.get("companies_list",[])
             results = json_data["results"]
-            returnResult = json_data["returnResult"]
-            print "SUGGESTION: ", company_suggestions
-            if "_id" not in json_data:
-                if not company_suggestions:
-                    if not results:
-                        reference_results = [] # need to remove this completely
-                        for company_dict in companies_list:
-                            company_search_results = self.searchResults(company_dict, json_data)
-                            company_search_results = self.mongo_obj.getSortedResults(company_search_results, company_dict)
-                            matched_search_dict = self.get_matched_dict(company_dict, company_search_results)
-                            self.mongo_obj.save_company_dict(matched_search_dict)
-                            if matched_search_dict["id"] not in map(lambda x:x["id"], results):
-                                results.append(matched_search_dict)
-                            if self.display_company_options:
-                                other_results = [i for i in company_search_results if i["id"] != matched_search_dict["id"]]
-                                # other_results = self.mongo_obj.getDistinctResults(other_results, company_dict["search_name"])
-                                reference_results.extend(other_results)
-                            self.mongo_obj.save_company_search_results(company_dict["SFAccounts_Name"], company_search_results, json_data)
-                        if self.display_company_options:
-                            for i in reference_results:
-                                if i["id"] not in map(lambda x:x["id"], results):
-                                    results.append(i)
+            if not results:
+                reference_results = [] # need to remove this completely
+                for company_dict in companies_list:
+                    company_search_results = self.searchResults(company_dict, json_data)
+                    company_search_results = self.mongo_obj.getSortedResults(company_search_results, company_dict)
+                    matched_search_dict = self.get_matched_dict(company_dict, company_search_results)
+                    self.mongo_obj.save_company_dict(matched_search_dict)
+                    if matched_search_dict["id"] not in map(lambda x:x["id"], results):
+                        results.append(matched_search_dict)
+                    if self.display_company_options:
+                        other_results = [i for i in company_search_results if i["id"] != matched_search_dict["id"]]
+                        # other_results = self.mongo_obj.getDistinctResults(other_results, company_dict["search_name"])
+                        reference_results.extend(other_results)
+                    self.mongo_obj.save_company_search_results(company_dict["SFAccounts_Name"], company_search_results, json_data)
+                if self.display_company_options:
+                    for i in reference_results:
+                        if i["id"] not in map(lambda x:x["id"], results):
+                            results.append(i)
 
-                    results.extend(json_data['intermediate_results'])
-                    self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
-                    data = {}
-                    if results and channel not in ["SFB","sfb_online"]: #disable channel condition for testing
-                        data = {"company_dict":[], "company_name":"", "searched_company":[], "query_details":{"user_id":json_data.get("user_id",0)}}
-                        data["searched_company"] = results
-                        data["company_dict"].append(results[0])
-                        if data["company_dict"]:
-                            default_company = data["company_dict"][0]
-                            json_data["_id"] = default_company["id"]
-                            self.loadrunner(json_data)
-                            returnResult["select_req"] = True
-                            returnResult["returnvalue"] = returnvalue
-
-                    elif not results and channel not in ["SFB","sfb_online"]:
-                        coverage_data= {'query':json_data.get('query',''),'channel' : 'ui'}
-                        if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW' :
-                            coverage_data['channel'] ='coverage'
-                            coverage_data['source_file_name'] = json_data.get("source_file_name","")
-                        self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background= True)
-                    self.identifyFailed(json_data, data)
-            else:
-                redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
-                comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
-                if comp_data:
-                    self.sendSelectedCompany(comp_data[0],socket_ID)
-                    company_name_list = list(set(map(lambda x:x["search_term"], comp_data)))
-                    if company_name_list and channel not in ["SFB","sfb_online"]:
-                        self.default_company_obj.saveCompanySuggestions(company_name_list, comp_data[0], json_data.get("user_id",0))
-                returnResult["returnvalue"] = returnvalue
+            results.extend(json_data['intermediate_results'])
+            self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
+            if results: #disable channel condition for testing
+                sfdc_companies = filter(lambda x:x.get("SFAccounts_Id"), results)
+                for each in sfdc_companies:
+                    each["logo_path"] = self.logo_crawler.get_image_link(each)
+                if (json_data.get("account_id","") and sfdc_companies):
+                    json_data["company_dict"] = sfdc_companies[0]
+                    self.loadrunner(json_data)
+                else:
+                    landing_page_data = self.get_user_companies(sfdc_companies, json_data)
+                    landing_page_data.update({"sId":json_data["uId"]})
+                    socketIO.emit('landing_page_data', landing_page_data)
+                    print "Landing page data emitted..!!"
+                ##############################################
+                # need to remove this block
+                json_data["company_dict"] = sfdc_companies[0]
                 self.loadrunner(json_data)
-                returnResult["select_req"] = True
+                ##############################################
+                # if len(sfdc_companies) == 1:
+                #     json_data["company_dict"] = sfdc_companies[0]
+                #     self.loadrunner(json_data)
+                # else:
+                #     print "More than 1 company found: ", map(lambda x:x["company_name"], sfdc_companies)
+
+            elif not results and channel not in ["SFB","sfb_online"]:
+                coverage_data = {'query':json_data.get('query',''),'channel': 'ui'}
+                if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
+                    coverage_data['channel'] = 'coverage'
+                    coverage_data['source_file_name'] = json_data.get("source_file_name","")
+                self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
+            # self.identifyFailed(json_data, data)
+
         except Exception as e:
             print e, traceback.format_exc()
-
-        if "processor_data" in json_data:
-            json_data["searched_results"] = results
-            self.gm_client.submit_job(str(self.worker_name_bot["chatworker_bot_processor"]), json.dumps(json_data), background = True)
-        if results and channel == "outlook_notification":
-            json_data["company_details"] = self.getCompData(json_data)
-            print json_data["company_details"], "\n", "*"*50
-            json_data.update({"search_flag":False,"update_flag":True})
-            self.gm_client.submit_job(str(self.worker_names["outlook_company_information_worker"]), json.dumps(json_data), background = True)
-        else:
-            if not json_data.get("comp_select_from_list",False): #not to show empty result msg in case of selecting company from list of options
-                socketIO.emit("platform_return_data", returnResult)
-
         return json.dumps({})
 
-    def getCompData(self, json_data):
-        redis_data = json.loads(self.redis_obj.get(json_data["uId"]))
-        comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
-        if comp_data:
-            return comp_data
-        else:
-            return []
+    def get_user_companies(self, companies, json_data):
+        landing_page_companies = []
+        try:
+            email_id = json_data["email_id"]
+            user_specific_stats = self.mongo_obj.get_landing_page_data(email_id)
+            print json.dumps(user_specific_stats, indent=4)
+            pipelined_opportunities = {i["account_id"]: i for i in user_specific_stats.get("companies",[])}
+            for company in companies:
+                if company["SFAccounts_Id"] in pipelined_opportunities:
+                    company_data = pipelined_opportunities[company["SFAccounts_Id"]]
+                    if "opportunity_details" in company_data: del company_data["opportunity_details"]
+                    landing_page_companies.append(company_data)
+                else:
+                    landing_page_companies.append({
+                        "company_info": {
+                            "city": company["city"],
+                            "company_name": company["company_name"],
+                            "country": company["country"]
+                        },
+                        "opportunities_in_pipelines": 0,
+                        "logo_path": company.get("logo_path",""),
+                        "account_id": company["SFAccounts_Id"],
+                        "account_name": company["SFAccounts_Name"]
+                    })
+            # for i in landing_page_companies:
+            #     print i["logo_path"]
+            #     if not i["logo_path"]:
+            #         i["logo_path"] = "logo_images/company.jpg"
+            #     i["logo_path"] = "../../../" + i["logo_path"]
+        except Exception as e:
+            print "Error in get_user_companies:\n", traceback.format_exc(),e
+        landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
+        print json.dumps(landing_data, indent=4)
+        return landing_data
 
     def searchResults(self, sfdc_dict, json_data):
         sfdc_name = sfdc_dict["SFAccounts_Name"]
@@ -222,10 +221,11 @@ class Finalizer(object):
             "company_name": [],
             "SFAccounts_Name": [],
             "country_present_stripped":[],
+            "wiki_headquarter":[],
             "headquarter": [],
             "stripped_name": []
             }
-        priority_order = ["company_name","SFAccounts_Name","country_present_stripped","headquarter","stripped_name"]
+        priority_order = ["company_name","SFAccounts_Name","country_present_stripped","wiki_headquarter","headquarter","stripped_name"]
         kable_ict_all = self.mongo_obj.client["tata_crawlers_data"]["kable_ict"]
         for search_dict in search_results:
             search_company_name = self.cln_obj.synonymsMatch(search_dict["company_name"])
@@ -239,6 +239,9 @@ class Finalizer(object):
                 mongo_data = kable_ict_all.find_one({"kable_id":search_dict["site_link"]["kable"]})
                 if mongo_data and mongo_data.get("ict_data",{}) and ("P_Subsidary" in mongo_data["ict_data"].keys() or "P_ParentCompany" not in mongo_data["ict_data"].keys()):
                     priority_dict["headquarter"].append(search_dict)
+            # import pdb; pdb.set_trace()
+            # if self.wikipedia_obj.main(search_dict):
+            #     priority_dict["wiki_headquarter"].append(search_dict)
             if (stripped_name == search_dict["stripped_name"].strip().lower() if stripped_name else ""):
                 priority_dict["stripped_name"].append(search_dict)
 
@@ -278,6 +281,8 @@ class Finalizer(object):
         if final_dict["site_link"].get("sfdc",{}): del final_dict["site_link"]["sfdc"]
         if "id" not in final_dict:
             final_dict["id"] = base64.b64encode(final_dict["company_name"].strip().lower() + "_" + final_dict["city"].strip().lower() + "_" + final_dict["country"].strip().lower())
+        if not final_dict["company_url"]:
+            final_dict = self.add_company_domain(final_dict)
         return final_dict
 
     def tickerFinder(self, valz):
@@ -308,10 +313,10 @@ class Finalizer(object):
         socketIO.emit("set_default_company", selected_comp)
 
     def loadrunner(self, json_data):
-        print "*****"*10
-        # print json_data
-        print "*****===="*10
-        if json_data.get("url_id") in self.redis_obj.keys():
+        comp_data = []
+        if json_data.get("company_dict"):
+            comp_data.append(json_data["company_dict"])
+        elif json_data.get("url_id") in self.redis_obj.keys():
             redis_data = json.loads(self.redis_obj.get(json_data["url_id"]))
             comp_data = filter(lambda x:x["id"] == json_data["_id"],redis_data)
         elif json_data.get("uId") in self.redis_obj.keys():
@@ -360,27 +365,23 @@ class Finalizer(object):
         # mongo_obj.close()
         channel = json_data.get("channel","")
         if channel not in ["SFB","sfb_online"]:#channel != "SFB" :
-            # self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
-            self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
-            self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
             self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
+            self.gm_client.submit_job("swot_strategy", json.dumps(data_to_send), background = True)
+            self.emit_company_data(comp_data[0], json_data)
             print "<<====== Background call to all tab workers...!! ======>>"
             if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
                 # self.call_top_companies(json_data,data_to_send)
                 pass
-        # if found_flag and ppt_link:
-        #     socketIO.emit("tata_ppt",dict(path = "http://" + self.config["serverip"] + ":7054" + ppt_link, sId = data_to_send["socket_id"]))
-        #     print "ppt :: ", ppt_link
 
     def call_top_companies(self, json_data, data_to_send):
         try:
@@ -393,20 +394,41 @@ class Finalizer(object):
                 print "\tCalling.. ", company_dict["company_name"]
                 data_to_send["company_data"] = [company_dict]
                 self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
-                self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
-                self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job("lsi_wmd_worker_sharepoint", json.dumps(data_to_send), background = True);
                 self.gm_client.submit_job(str(self.worker_names["heatmap"]), json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("swot_strategy", json.dumps(data_to_send), background = True)
         except Exception as e:
             print "Error in call_top_companies:\n", traceback.format_exc(),e
+
+    def emit_company_data(self, company_dict, json_data):
+        try:
+            data_to_send = {
+                "sId": json_data["uId"],
+                "logo_path": company_dict.get("logo_path",""),
+                "opportunities_in_pipelines": 0,
+                "mrc":0
+            }
+            user_specific_stats = self.mongo_obj.get_landing_page_data(json_data["email_id"])
+            user_company = filter(lambda x:x["account_id"] == company_dict["SFAccounts_Id"],user_specific_stats.get("companies",[]))
+            if user_company:
+                user_company = user_company[0]
+                data_to_send["opportunities_in_pipelines"] = user_company.get("opportunity_details",{}).get("opportunities_in_pipelines",{}).get("count",0)
+                data_to_send["mrc"] = user_company.get("opportunity_details",{}).get("opportunities_in_pipelines",{}).get("mrc",0)
+            # if not data_to_send["logo_path"]:
+            #     data_to_send["logo_path"] = "logo_images/company.jpg"
+            # data_to_send["logo_path"] = "../../../" + data_to_send["logo_path"]
+            socketIO.emit("logo_and_opp", data_to_send)
+            print "Logo and opportunities emitted to ui"
+        except Exception as e:
+            print "Error in emit_company_data:\n", traceback.format_exc(), e
 
     def pptNameCreator(self,pptName):
         pptName = re.sub(r'[^A-Za-z0-9 ]',r'_',pptName)
@@ -477,88 +499,61 @@ class Finalizer(object):
 
         self.gm_client.submit_job(str(self.config["login_request"]), json.dumps({}), background= True)
 
-    # def testing(self,json_data, data, company_name_list):
-    #     with open("Accenture/query_list_with_company.json") as fr:
-    #         query_dict = json.load(fr)
-    #     with open("Accenture/queries_31Oct.json") as fr1:
-    #         query_dict_31Oct = json.load(fr1)
-    #     query_dict.update(query_dict_31Oct)
-    #     selected_comp =  [i["company_name"] for i in data.get("company_dict","")]
-    #     pattern = r'\b'+r"\b|\b".join(company_name_list)+r'\b'
-    #     print pattern
-    #     result_value = ""
-    #     matched_comp_list =  [res["company_name"] for res in data.get("searched_company",[]) if re.search(pattern,res["company_name"])]
-    #     query_comp = query_dict[json_data["query"]]
-    #     org_query_comp = deepcopy(query_comp)
-    #     if matched_comp_list and query_comp:
-    #         for company in matched_comp_list:
-    #             # if query_comp:
-    #             query_comp = [i.split()[0].strip().lower() for i in query_comp if i.split()]
-    #             # if re.findall(r'\b' + '|'.join(query_comp) + r'\b',company):
-    #             company = company.lower().strip()
-    #             if company.startswith(tuple(query_comp)):
-    #                 result_value = "correct"
-    #                 break
-    #         if not result_value:
-    #             result_value = "wrong"
-    #             # else:
-    #             #     result_value = "bad-catch"
-    #     elif matched_comp_list and not query_comp:
-    #         result_value = "bad-catch"
-    #     elif query_comp and not matched_comp_list:
-    #         result_value = "missed"
-    #     else:
-    #         result_value = "correct"
-    #     if not company_name_list:
-    #         if query_comp:
-    #             result_value = "missed"
-    #         else:
-    #             result_value = "correct"
-    #     matched_data_without_filter = [i["company_name"] for i in data.get("searched_company",[]) ]
-    #     print json.dumps(matched_comp_list,indent=4)
-    #     result_dict = {
-    #         "query": json_data['query'],
-    #         "company": org_query_comp,
-    #         "matched_data": matched_comp_list,
-    #         "matched_data_without_filter": matched_data_without_filter,
-    #         "same_matched_list": len(matched_data_without_filter) == len(matched_comp_list),
-    #         "diff_matched_list": list(set(matched_data_without_filter) - set(matched_comp_list)),
-    #         "selected_comp": selected_comp,
-    #         "result_value": result_value
-    #         }
-    #     result_dict, removed_options = self.checkCityComp(json_data, result_dict)
-    #     print "===>", result_dict.get("asked_question",False), removed_options
-    #     # print json.dumps(result_dict, indent=4)
-    #     self.testing_collection.insert(result_dict)
-    #     if self.testing_collection.find().count() == 1:
-    #         import pdb; pdb.set_trace()
-    #     self.ref_dict[result_dict["result_value"]] += 1
-    #     print json.dumps(self.ref_dict, indent=4)
-    #
-    #     # with open("query_result.json","r") as fr:
-    #     #     query_res_log = json.load(fr)
-    #     # query_res_log.append(result_dict)
-    #     # with open("query_result.json","w") as fw:
-    #     #     json.dump(query_res_log, fw, indent=4)
-    #     print "---------"*15
-    #
-    # def checkCityComp(self, json_data, response):
-    #     with open("tatabot/helper/big_population_cities.json") as fr:
-    #         big_cities = json.load(fr)
-    #     mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
-    #     db = mongo_obj["tata_company_data"]
-    #     city_comp_collection = db["tata_comp_city_resolution"]
-    #     removed_options = []
-    #     common_city_comp = list(set(json_data['company_name']).intersection(big_cities))
-    #     print "common_city_comp ==>", common_city_comp
-    #     if common_city_comp and len(common_city_comp) == 1:
-    #         common_entity = common_city_comp[0].strip().lower()
-    #         matched_document = city_comp_collection.find_one({"name":common_entity})
-    #         if not matched_document:
-    #             response["asked_question"] = True
-    #         elif matched_document["city"]:
-    #             removed_options = [i for i in json_data["searched_results"] if i["search_term"].strip().lower() != common_entity]
-    #     return response, removed_options
+    def add_company_domain(self, company_dict):
+        url = ""
+        try:
+            domain_collection = self.mongo_obj.client["sfdc_helper_data"]["Top7000_domains_collection"]
+            sfdc_name = company_dict["SFAccounts_Name"]
+            company_name = company_dict["company_name"]
+            stripped_name = company_dict["stripped_name"]
+            direct_match = domain_collection.find_one({"Account Name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"},"domain":{"$type":"string"}})
+            company_match = domain_collection.find_one({"Account Name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"},"domain":{"$type":"string"}})
+            stripped_match = domain_collection.find_one({"Account Name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"},"domain":{"$type":"string"}})
+            loose_match = list(domain_collection.find({"Account Name":{"$regex":re.escape(stripped_name),"$options":"i"},"domain":{"$type":"string"}},{"_id":0}))
+            if not loose_match:
+                loose_match = list(domain_collection.find({"Account Name":{"$regex":re.escape(company_name),"$options":"i"},"domain":{"$type":"string"}},{"_id":0}))
+            if direct_match:
+                url = direct_match["domain"]
+            elif company_match:
+                url = company_match["domain"]
+            elif stripped_match:
+                url = stripped_match["domain"]
+            elif loose_match:
+                company_mapping = self.get_comp_mapping(loose_match)
+                for cleaned_name, info_dict in company_mapping.items():
+                    if company_name == cleaned_name or stripped_name == cleaned_name:
+                        url = info_dict["domain"]
+                        break
+            if url:
+                company_dict["company_url"] = url
+                company_dict["stripped_url"] = self.transformURL(url)
+        except Exception as e:
+            print "Error in add_company_domain:\n", traceback.format_exc(), e
+        return company_dict
+
+    def get_comp_mapping(self, companies_list):
+        mapping_dict = {}
+        try:
+            for comp in companies_list:
+                for each_name in comp["Account Name"].split("/"):
+                    cleaned_name, _ = self.resolution_obj.process_bracket_text(unidecode(each_name))
+                    cleaned_name = re.sub("\'s", " ", cleaned_name).strip()
+                    cleaned_name = self.cleaner_obj.synonymsMatch(cleaned_name)
+                    stripped_name = self.cleaner_obj.synonymsMatch(cleaned_name, True)
+                    mapping_dict[cleaned_name] = comp
+                    mapping_dict[stripped_name] = comp
+        except Exception as e:
+            print "Error in get_comp_mapping:\n", traceback.format_exc(), e
+        return mapping_dict
+
+    def transformURL(self, url):
+        corrected_url = url
+        if url:
+            regexp = re.compile(r'(?:https?://)?(?:www\.)?(.+)')
+            match = re.search(regexp,url)
+            if match:
+                corrected_url = match.group(1).rstrip('/')
+        return corrected_url
 
 if __name__ == '__main__':
     obj = Finalizer()

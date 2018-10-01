@@ -1,0 +1,470 @@
+
+<div class="comanyinfo-section w-100" [style.padding-top.px]="headSpace">
+
+        <div class="ui doubling stackable grid container" id="container">
+            <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht" id="custom-padd">
+              <div class="ui segment h-100 relative white-bg">
+                  <img class="comanyinfo-logo absolute" src="../../assets/images/cognizant.png">
+              </div>
+            </div>
+            <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none" id="custom-padd">
+              <div class="ui segment blue-bg segment-mb">
+                <div class="ui grid">
+                  <div class="eleven wide column" id="custom-padd">
+                    <div class="ui icon input w-100 input-block mrc-com-padd">
+                      <i class="angle down icon"></i>
+                      <!-- {{opportunitiesArr | json}} -->
+
+
+                      <select (change)="selectOpp($event)">
+                        <option [value]="opprotunity.opportunity_id" *ngFor="let opprotunity of opportunitiesArr">{{opprotunity.opportunity_name}}</option>
+                      </select>
+
+                      <!-- <input type="text" placeholder="Orical Engagement Assessment" class="w-100 input-common-css"> -->
+                      <!-- <sui-select class="selection"
+                                  [(ngModel)]="selectedOption"
+                                  [options]="options"
+                                  labelField="name"
+                                  [isSearchable]="searchable"
+                                  [isDisabled]="disabled"
+                                  #select>
+                          <sui-select-option *ngFor="let option of select.filteredOptions"
+                                              [value]="option">
+                          </sui-select-option>
+                      </sui-select> -->
+                    </div>
+                  </div>
+                  <div class="five wide column text-center" id="custom-padd">
+                      <div class="total-mrc mrc-com-padd">
+                          <div class="pull-left total-text">Total<br>MRC</div>
+                          <div class="pull-left total-mrc-text"><span class="mrc-text">$28.05</span><br><span class="mrc-in head-sub-text">Million</span></div>
+                      </div>
+                  </div>
+                </div>
+              </div>
+              <div class="ui segment dark-blue-bg segment-mt">
+                <div class="ui four column grid m-0 stat-padd">
+                    <div class="column p-0 h-100 ">
+                        <div class="w-100 d-table h-100">
+                        <div class="d-table-cell w-100">
+                            <div class="d-table m-auto">
+                            <div class="grading-list-head color-fff">MSS</div>
+                            <div class="grading-list-subhead color-light-blue">Type</div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="column p-0 h-100">
+                        <div class="w-100 d-table h-100">
+                        <div class="d-table-cell w-100">
+                            <div class="d-table m-auto">
+                                <div class="grading-list-head color-fff">North America</div>
+                                <div class="grading-list-subhead color-light-blue">Region</div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="column p-0 h-100">
+                        <div class="w-100 d-table h-100">
+                        <div class="d-table-cell w-100">
+                            <div class="d-table m-auto">
+                                <div class="grading-list-head color-fff">Facebook</div>
+                                <div class="grading-list-subhead color-light-blue"> Campaign Source</div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="column p-0 h-100">
+                        <div class="w-100 d-table h-100">
+                        <div class="d-table-cell w-100">
+                            <div class="d-table m-auto">
+                                <div class="grading-list-head color-fff">CAT2</div>
+                                <div class="grading-list-subhead color-light-blue"> Bid category</div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            </div>
+            <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none" id="custom-padd">
+              <div class="ui segment bg-transparent box-shadow-none m-0 p-0 ">
+
+                  <div class="column card-anm segment-mb" >
+                    <div class="opportunities-secton w-100">
+                      <div class="total-opportunities-secton rounded common-opportunities-style w-100 opportunities-style">
+                        <div class="ui two column grid m-0">
+                          <div class="column p-0 m-0">
+                            <div class="opportunities-count opportunities-common-style search-heads-vall color-light-green ">80</div>
+                            <div class="opportunities-count-head search-heads opportunities-min-ht color-fff">Total opportunities</div>
+                          </div>
+                          <div class="column p-0 m-0">
+                            <div class="opportunities-value opportunities-common-style search-heads-vall color-light-green"> $6,980.01 </div>
+                            <div class="opportunities-value-head search-heads opportunities-min-ht color-light-green"> Million </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="column card-anm segment-mt" >
+                      <div class="opportunities-secton w-100">
+                        <div class="total-opportunities-secton rounded common-opportunities-style w-100 opportunities-style">
+                          <div class="ui two column grid m-0">
+                            <div class="column p-0 m-0">
+                              <div class="opportunities-count opportunities-common-style search-heads-vall color-light-green ">80</div>
+                              <div class="opportunities-count-head search-heads opportunities-min-ht color-fff">Total opportunities</div>
+                            </div>
+                            <div class="column p-0 m-0">
+                              <div class="opportunities-value opportunities-common-style search-heads-vall color-light-red"> $6,980.01 </div>
+                              <div class="opportunities-value-head search-heads opportunities-min-ht color-light-red"> Million </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+              </div>
+            </div>
+
+
+
+            <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column relative box-shadow-none"  style="min-height:100px"  id="custom-padd">
+              <div class="ui segment h-100 bg-transparent box-shadow-none">
+                <div class="step-section h-100">
+                  <div class="steps steps-1 relative identied-step ">
+                    <div class="step-text">Identied</div>
+                    <div class="step-progressbar"></div>
+                  </div>
+                  <div class="steps steps-2 relative active-step">
+                    <div class="step-text">Qualified</div>
+                    <div class="step-progressbar"></div>
+                  </div>
+                  <div class="steps steps-3 relative Unidentied-step">
+                    <div class="step-text">Qualified</div>
+                    <div class="step-progressbar"></div>
+                  </div>
+                  <div class="steps steps-4 relative Unidentied-step">
+                    <div class="step-text">Qualified</div>
+                    <div class="step-progressbar"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+
+            <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
+              id="custom-padd" >
+              <div class="ui segment h-100 w-100 green-bg icon-in-bg product-icp">
+                  <div class="card-header color-black head-common-padd">
+                    <span class="color-fff lh-28">Potential to sell<br>products based on ICP</span><br>
+                    <span class="new-point color-fff">
+                      <a class="ui mini empty circular label light-red" id="point-status"></a> 2 NEW
+                    </span>
+                  </div>
+                  <div class="arrow bottom-left absolute">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                      <defs>
+                        <style>
+                          .cls-1 {
+                            fill: #4c4c4c;
+                            fill-rule: evenodd;
+                          }
+                        </style>
+                      </defs>
+                      <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                    </svg>
+                  </div>
+              </div>
+            </div>
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column minht-180" id="custom-padd">
+              <div class="ui segment h-100 white-bg">
+                  <div class="card-header color-black head-common-padd">
+                    <span class="color-light-red">Analyst Recommendations</span><br>
+                    <span class="new-point"><a class="ui mini empty circular label light-red" id="point-status"></a> 2 NEW </span>
+                  </div>
+                  <div class="recommendations-list dotlist">
+                    <ul class="ui list">
+                        <li>
+                            <div class="dotlist-div">
+                                <div class="dotlist-msg">Grupo Positivo Switches to Rimini Street Support for its Oracle</div>
+                                <div class="dotlist-detail">By <span class="dotlisted-name">John doe</span><span class="dotlist-date">Jan 18, 1970</span></div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="dotlist-div">
+                                <div class="dotlist-msg">Oracle Database Vulnerability CVE-2018-3110</div>
+                                <div class="dotlist-detail">By <span class="dotlisted-name">John doe</span><span class="dotlist-date">Jan 18, 1970</span></div>
+                            </div>
+                        </li>
+                    </ul>
+                  </div>
+                  <div class="menu-icon absolute top-right black"><i></i></div>
+                  <div class="arrow bottom-left absolute black">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                        <defs>
+                          <style>
+                            .cls-1 {
+                              fill: #4c4c4c;
+                              fill-rule: evenodd;
+                            }
+                          </style>
+                        </defs>
+                        <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                      </svg>
+                    </div>
+              </div>
+            </div>
+            <div class="four wide computer eight wide tablet sixteen wide mobile column minht-180 box-shadow-none" id="custom-padd">
+              <div class="ui segment green-bg icon-in-bg conversation-bg">
+                  <div class="card-header color-black head-common-padd">
+                    <span class="color-fff">Conversation Point</span><br>
+                    <span class="new-point color-fff">
+                      <a class="ui mini empty circular label light-red" id="point-status"></a> 2 NEW
+                    </span>
+                  </div>
+                  <div class="arrow bottom-left absolute">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                      <defs>
+                        <style>
+                          .cls-1 {
+                            fill: #4c4c4c;
+                            fill-rule: evenodd;
+                          }
+                        </style>
+                      </defs>
+                      <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                    </svg>
+                  </div>
+              </div>
+              <div class="ui segment blue-bg">
+                  <div class="card-header color-black head-common-padd">
+                    <span class="color-fff">Competitors</span><br>
+                    <span class="new-point color-fff">
+                      No competitors listed
+                    </span>
+                  </div>
+                  <div _ngcontent-c2="" class="menu-icon absolute top-right white"><i _ngcontent-c2=""></i></div>
+              </div>
+            </div>
+
+
+
+            <div class="twelve wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
+              <div class="ui segment h-100 blue-bg">
+                <!-- <app-news></app-news> -->
+
+                <div _ngcontent-c1="" class="ui segment h-100 blue-bg in">
+
+                      <div _ngcontent-c2="" class="card-header color-fff head-common-padd">News</div>
+                      <div _ngcontent-c2="" class="news-list color-fff dotlist">
+                         <ul _ngcontent-c2="" class="ui list list-common-ht">
+                            <!--bindings={
+                               "ng-reflect-ng-for-of": "[object Object],[object Object"
+                               }-->
+                            <li _ngcontent-c2="">
+                               <div _ngcontent-c2="" class="dotlist-div">
+                                  <div _ngcontent-c2="" class="dotlist-msg"> Reliance Industries (RIL) on Thursday became the first Indian company to cross Rs 8 lakh crore market capitalisation.<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
+                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">hindu_news</span><span _ngcontent-c2="" class="dotlist-date">23/08/2018</span></div>
+                               </div>
+                            </li>
+                            <li _ngcontent-c2="">
+                               <div _ngcontent-c2="" class="dotlist-div">
+                                  <div _ngcontent-c2="" class="dotlist-msg"> Mukesh Ambani-led RIL was the top private sector company from the country as it jumped from 203rd rank last year to 148th in Fortune 500 list<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
+                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">hindu_news</span><span _ngcontent-c2="" class="dotlist-date">01/08/2018</span></div>
+                               </div>
+                            </li>
+                            <li _ngcontent-c2="">
+                               <div _ngcontent-c2="" class="dotlist-div">
+                                  <div _ngcontent-c2="" class="dotlist-msg"> New York: Seven Indian companies have made it to the latest Fortune 500 list of the world's biggest corporations in terms of revenue, with state-owned IOC continuing to be the highest ranked Indian firm and Reliance Industries (RIL) jumping 53 places.<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
+                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">agent3</span><span _ngcontent-c2="" class="dotlist-date">01/08/2018</span></div>
+                               </div>
+                            </li>
+                            <li _ngcontent-c2="">
+                               <div _ngcontent-c2="" class="dotlist-div">
+                                  <div _ngcontent-c2="" class="dotlist-msg"> Media reports suggest that RIL could announce the commercial launch of its broadband venture, JioFiber service....<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
+                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">money_control</span><span _ngcontent-c2="" class="dotlist-date">05/07/2018</span></div>
+                               </div>
+                            </li>
+                            <li _ngcontent-c2="">
+                               <div _ngcontent-c2="" class="dotlist-div">
+                                  <div _ngcontent-c2="" class="dotlist-msg"> Reliance Industries Limited (RIL) is expected to announce the launch its foray into the broadband market on Thursday morning, at the 41st Annual General Meeting (AGM) of the massive conglomerate, reports have suggested.<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
+                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">agent3</span><span _ngcontent-c2="" class="dotlist-date">05/07/2018</span></div>
+                               </div>
+                            </li>
+                            <li _ngcontent-c2="">
+                               <div _ngcontent-c2="" class="dotlist-div">
+                                  <div _ngcontent-c2="" class="dotlist-msg"> Reliance Industries has signed an agreement to acquire US-based open telecom solutions provider Radisys , according to a statement. The cash acquisition is aimed at cementing Jio’s position in futuristic areas such as 5G and Internet of Things (IoT).<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
+                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">agent3</span><span _ngcontent-c2="" class="dotlist-date">30/06/2018</span></div>
+                               </div>
+                            </li>
+                            <li _ngcontent-c2="">
+                               <div _ngcontent-c2="" class="dotlist-div">
+                                  <div _ngcontent-c2="" class="dotlist-msg"> Billionaire Mukesh Ambani-led Reliance Industries Ltd (RIL) has agreed to acquire Radisys Corporation, a US-based open telecom platform solutions provider, for $75 million (Rs 510 crore) in cash.<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
+                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">agent3</span><span _ngcontent-c2="" class="dotlist-date">30/06/2018</span></div>
+                               </div>
+                            </li>
+                            <li _ngcontent-c2="">
+                               <div _ngcontent-c2="" class="dotlist-div">
+                                  <div _ngcontent-c2="" class="dotlist-msg"> Mumbai : Mukesh Ambani controlled diversified conglomerate Reliance Industries Limited (RIL) has today entered into a definitive agreement to acquire 100% of leading US based open telecom platform solutions company Radisys Corporation (NASDAQ: RSYS).<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
+                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">agent3</span><span _ngcontent-c2="" class="dotlist-date">30/06/2018</span></div>
+                               </div>
+                            </li>
+                         </ul>
+                      </div>
+                      <div _ngcontent-c2="" class="menu-icon absolute top-right white"><i _ngcontent-c2=""></i></div>
+                      <div _ngcontent-c2="" class="arrow bottom-right absolute white">
+                         <svg _ngcontent-c2="" height="13" viewBox="0 0 18 13" width="18" xmlns="http://www.w3.org/2000/svg">
+                            <defs _ngcontent-c2="">
+                               <style _ngcontent-c2=""> .cls-1 { fill: #4c4c4c; fill-rule: evenodd; } </style>
+                            </defs>
+                            <path _ngcontent-c2="" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" data-name="Forma 1 copy 15" id="Forma_1_copy_15"></path>
+                         </svg>
+                      </div>
+
+                </div>
+
+
+              </div>
+            </div>
+            <div class="four wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
+              <div class="ui segment h-100 blue-bg">
+                <div class="card-header color-black head-common-padd"><span class="color-fff">Chase content</span></div>
+                <div class="recommendations-list dotlist">
+                  <ol class="ui list color-fff">
+                    <li>
+                      <div class="dotlist-div">
+                        <div class="dotlist-msg">
+FireEye solution_Security Services_Managed Anti Malware_FAQ</div>
+                        <div class="dotlist-detail"><span class="dotlisted-name color-fff"><a href="https://tatacommunications.highspot.com/signin/sso/confirm">Go to Asset</a></span></div>
+                      </div>
+                    </li>
+                    <!-- <li>
+                      <div class="dotlist-div">
+                        <div class="dotlist-msg">More</div>
+                        <div class="dotlist-detail"><span class="dotlisted-name color-fff">Go to Marketing insight</span></div>
+                      </div>
+                    </li>
+                    <li>
+                      <div class="dotlist-div">
+                        <div class="dotlist-msg">Hosting</div>
+                        <div class="dotlist-detail"><span class="dotlisted-name color-fff">View Assets</span></div>
+                      </div>
+                    </li> -->
+                  </ol>
+                </div>
+                <div class="menu-icon absolute top-right white"><i></i></div>
+                <div class="arrow bottom-right absolute white">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                    <defs>
+                      <style>
+                        .cls-1 {
+                          fill: #4c4c4c;
+                          fill-rule: evenodd;
+                        }
+                      </style>
+                    </defs>
+                    <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+
+
+
+            <div class="ten wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
+              <div class="ui segment h-100 white-bg">
+                <app-weekly-chart></app-weekly-chart>
+              </div>
+            </div>
+
+            <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
+              <div class="ui segment h-100 white-bg">
+                <div class="card-header color-black head-common-padd pull-left">
+                  <span class="color-light-red">Revenue Analysis</span><br>
+                </div>
+                <div class="card-header color-black pull-right Revenue-total-font">
+                  <span class="color-light-red">$1.6103659</span><br>
+                  <span class="new-point">Million</span>
+                </div>
+                <div class="progressbar-section w-100 pull-left">
+                  <div class="progressbar-list w-100">
+                    <div class="w-100 pull-left">
+                      <div class="pull-left">
+                          <span class="new-point">Total Revenue</span>
+                      </div>
+                      <div class="pull-right">
+                          <span class="color-light-red new-point">$1.6103659</span>
+                      </div>
+                    </div>
+                    <div class="w-100 pull-left">
+                        <sui-progress class="active custom-progressBar" [value]="99"></sui-progress>
+                    </div>
+                  </div>
+                  <div class="progressbar-list w-100">
+                    <div class="w-100 pull-left">
+                      <div class="pull-left">
+                          <span class="new-point">Total Revenue</span>
+                      </div>
+                      <div class="pull-right">
+                          <span class="color-light-red new-point">$1.6103659</span>
+                      </div>
+                    </div>
+                    <div class="w-100 pull-left">
+                        <sui-progress class="active custom-progressBar" [value]="50"></sui-progress>
+                    </div>
+                  </div>
+                  <div class="progressbar-list w-100">
+                    <div class="w-100 pull-left">
+                      <div class="pull-left">
+                          <span class="new-point">Network Services</span>
+                      </div>
+                      <div class="pull-right">
+                          <span class="color-light-red new-point">$1.6103659</span>
+                      </div>
+                    </div>
+                    <div class="w-100 pull-left">
+                        <sui-progress class="active custom-progressBar" [value]="44"></sui-progress>
+                    </div>
+                  </div>
+                  <div class="progressbar-list w-100">
+                    <div class="w-100 pull-left">
+                      <div class="pull-left">
+                          <span class="new-point">Media</span>
+                      </div>
+                      <div class="pull-right">
+                          <span class="color-light-red new-point">0</span>
+                      </div>
+                    </div>
+                    <div class="w-100 pull-left">
+                        <sui-progress class="active custom-progressBar" [value]="0"></sui-progress>
+                    </div>
+                  </div>
+                  <div class="progressbar-list w-100">
+                    <div class="w-100 pull-left">
+                      <div class="pull-left">
+                          <span class="new-point">Media</span>
+                      </div>
+                      <div class="pull-right">
+                          <span class="color-light-red new-point">0</span>
+                      </div>
+                    </div>
+                    <div class="w-100 pull-left">
+                        <sui-progress class="active custom-progressBar" [value]="0"></sui-progress>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+        </div>
+
+        <div class="ui doubling stackable grid container" id="container">
+          <div class="sixteen wide column" id="custom-padd">
+            <!-- <app-map></app-map> -->
+          </div>
+        </div>
+
+      </div>

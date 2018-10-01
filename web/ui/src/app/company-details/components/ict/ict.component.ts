@@ -1,0 +1,150 @@
+import { Component, OnInit, Input, OnChanges } from '@angular/core';
+import { Chart } from 'chart.js';
+import { SimpleChanges } from '@angular/core';
+import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { PipeTransform } from '@angular/core';
+import { Pipe } from '@angular/core';
+
+@Component({
+  selector: 'app-ict',
+  templateUrl: './ict.component.html'
+})
+export class IctComponent implements OnChanges {
+  @Input() ictDatas: any;
+  Labelsist: any = [];
+  list: any = [];
+  channelChartLabels: any = [];
+  channelChartData: any = [];
+  functionChartLabels:string[] = [];
+  functionChartData:number[] = [];
+  // tslint:disable-next-line:no-inferrable-types
+  doughnutChartType: string = 'doughnut';
+  doughnutChartOptions: any = { responsive: true };
+  // tslint:disable-next-line:no-inferrable-types
+  doughnutChartLegend: boolean = true;
+  showByFunctionChart: boolean = false;
+  showByChannelChart: boolean = false;
+  showTable: boolean = true;
+
+  forTwoStyle = {"width":"100%","margin": "0 auto"};//style for both pie chart
+  forOneStyle = {"width":"50%","margin": "0 auto"};//style for one pie chart
+
+  usArr = <any>[];
+  usValuesArr = <any>[];
+  segmentArr = <any>[];
+  subSegmentArr = <any>[];
+
+
+  constructor(private common: CommonServiceService) {
+  }
+
+  ngOnChanges(changes: SimpleChanges){
+    //for byfunction data
+    if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('byFunction')){
+      let functionList  =   this.ictDatas.company_data.byFunction;
+      this.functionDataInit(functionList);
+    }
+
+    //for bychannels data
+    if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('byChannel')){
+
+      let functionList  =   this.ictDatas.company_data.byChannel;
+      this.channelDataInit(functionList);
+    }
+
+    //get ict table data
+    if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('bySegment')){
+      this.createTable(this.ictDatas.company_data.bySegment,'');
+    }
+
+  }
+
+  createTable(data,type){
+      this.usArr = [];
+      this.subSegmentArr = [];
+      this.usValuesArr = [];
+      this.segmentArr = [];
+
+      //iterate object
+      for(var prop in data){
+        let values = []; // for values
+
+        //check subSegment present or not
+        if(data[prop].hasOwnProperty('subSegment')){
+          values = data[prop].subSegment;
+
+          //push segment
+          this.segmentArr.push(prop);
+
+          //push segments & sub segments
+          if(!this.common.isEmpty(values)){
+            let valArr = [];
+            let segArr = [];
+            values.forEach(element => {
+              segArr.push(element.name);
+              valArr.push(element.value);
+            });
+
+            //push sub segment names
+            this.subSegmentArr.push(segArr);
+
+            //push values of sub segment
+            this.usValuesArr.push(valArr);
+          }
+
+        }
+
+        if(data[prop].hasOwnProperty('value')){
+          this.usArr.push(data[prop].value);
+        }
+      }
+  }
+
+  ngOnInit() {
+          this.showByFunctionChart = false;
+  }
+
+  public channelDataInit(e) {
+    for (let j = 0; j < e.length; j++) {
+      this.channelChartLabels.push(e[j].name);
+      this.channelChartData.push(e[j].y);
+    }
+
+    //if data present then show chart
+    if(this.channelChartData.length){
+      this.showByChannelChart = true;
+    } else {
+      this.showByChannelChart = false;
+    }
+  }
+
+  public functionDataInit(e) {
+
+    for ( let  j = 0; j < e.length ; j++) {
+      this.functionChartLabels.push(e[j].name);
+
+        this.functionChartData.push(e[j].y);
+
+
+    }
+
+    //if data present then show chart
+    if(this.functionChartData.length){
+      this.showByFunctionChart = true;
+    } else {
+      this.showByFunctionChart = false;
+    }
+
+  }
+
+  public chartClicked(e: any): void {
+    console.log(e);
+  }
+
+  public chartHovered(e: any): void {
+    console.log(e);
+  }
+
+
+
+}

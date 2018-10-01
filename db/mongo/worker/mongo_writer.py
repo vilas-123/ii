@@ -1,0 +1,143 @@
+from pymongo import MongoClient, DESCENDING, ASCENDING
+import traceback
+import json
+import time
+from gearman import GearmanClient,GearmanWorker
+
+
+class MongoWriter(object):
+
+    def __init__(self):
+        self.gm_client = GearmanClient(["localhost:4730"])
+        self.gm_worker = GearmanWorker(["localhost:4730"])
+        self.read_config()
+        self.gm_worker.register_task("mongo_writer", self.interface)
+        self.source_db = self.client["tata_company_data"]
+        self.version_db = self.client["version_data_db"]
+        self.operation_function_mapper = {
+        "setRecentBlacklist":self.setRecentBlacklist,
+        "storeRecentDev":self.storeRecentDev,
+        "storeVersionData" : self.storeVersionData,
+        "storeCrawlerDataStatus" :self.storeCrawlerDataStatus,
+        "storeSSData" : self.storeSSData
+        }
+        print ("LOADED")
+
+
+    def log_traceback(self,ex,ex_traceback = None):
+        alert = {
+            "alert": " :: MONGO WRITER ERROR :: ",
+            "recipients" : ["vishwvir@lightinfosys.com"]
+        }
+        if ex_traceback is None:
+            ex_traceback = ex.__traceback__
+        alert["alert"] = alert["alert"] + "".join(traceback.format_exception(ex.__class__, ex, ex_traceback))
+        self.gm_client.submit_job("alert_about_issues", json.dumps(alert), background= True)
+
+    def read_config(self):
+        try:
+            config = json.loads(self.gm_client.submit_job("config_reader",json.dumps({"config_name":"web_config"}) ).result)
+            if config["mongo_security_flag"]:
+                self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+            else:
+                self.client = MongoClient()
+        except Exception as e:
+            self.log_traceback(e)
+
+    def setRecentBlacklist(self,parameter_dict):
+        blacklisted_urls = list(map(lambda d: d["link"],parameter_dict.get("blacklisted_news",[])))
+        source_collection = self.source_db["tata_recent_development_blacklist"]
+        dump_status  = False
+        try:
+            source_collection.update(
+                       {"company_id" : parameter_dict.get("company_id","")},
+                       {"$setOnInsert":{"company_name":parameter_dict.get("company_name","")},
+                        "$addToSet": { "blacklisted_urls": { "$each": blacklisted_urls },
+                        "blacklisted_news" : { "$each": parameter_dict.get("blacklisted_news") } } },
+                       True
+                     )
+            dump_status = True
+        except Exception as e:
+            self.log_traceback(e)
+        return dump_status
+
+    def storeRecentDev(self, mongo_data):
+        collection_name = mongo_data["collection_name"]
+        source_collection = self.source_db[str(collection_name)]
+        search_by = {"company_id": mongo_data["company_id"]}
+        dump_status = False
+        try:
+            if "operation" in mongo_data:
+                del mongo_data["operation"]
+            if "collection_name" in mongo_data:
+                del mongo_data["collection_name"]    
+            source_collection.update(search_by, mongo_data, upsert = True)
+            dump_status = True
+        except Exception as e:
+            self.log_traceback(e)
+        return dump_status
+    
+    def storeVersionData(self, resp_obj):
+        company_id = resp_obj["company_id"]
+        collection_name = resp_obj["collection_name"]
+        source_collection = self.version_db[str(collection_name)]
+        dump_status = False
+        try:
+            if "operation" in resp_obj:
+                del resp_obj["operation"]
+            if "collection_name" in resp_obj:
+                del resp_obj["collection_name"]
+            source_collection.insert_one(resp_obj)
+            dump_status = True
+        except Exception as e:
+            self.log_traceback(e)
+        return dump_status
+    
+    def storeCrawlerDataStatus(self, data):
+        source_collection = self.source_db[str(data["collection_name"])]
+        dump_status = False
+        try:
+            if "operation" in data:
+                del data["operation"] 
+            if data["collection_name"] in ["tata_crawler_failed_status"]:
+                source_collection.insert_one(data)
+                print(":==>> Saved in Mongo's Blank Collection!")
+                dump_status = True
+            else:
+                source_collection.update({"company_id" : data["company_id"], "source_name" : data["source_name"]},data,upsert = True)
+                print( ":==>> Saved in Mongo!!!")
+                dump_status = True
+        except Exception as e:
+            self.log_traceback(e)
+        return dump_status
+    
+    def storeSSData(self, resp_obj):
+        company_id = resp_obj["company_id"]
+        collection_name = resp_obj["collection_name"]
+        source_collection = self.source_db[str(collection_name)]
+        dump_status = False
+        try:
+            if "operation" in resp_obj:
+                del resp_obj["operation"]
+            if "collection_name" in resp_obj:
+                del resp_obj["collection_name"]
+            source_collection.update({"company_id": resp_obj["company_id"]}, resp_obj, upsert = True)
+            print (resp_obj["company_id"], ":==>> data inserted in mongo!")
+            dump_status = True
+        except Exception as e:
+            self.log_traceback(e)
+        return dump_status
+
+    def interface(self,_,g_d):
+        print("CALL RECEIVED...")
+        try:
+            instant = json.loads(g_d.data)
+            print ("OPERATION : ",instant["operation"])
+            response = self.operation_function_mapper[instant['operation']](instant)
+        except Exception as e:
+            self.log_traceback(e)
+        print("DONE WITH THE JOB...")
+        return json.dumps(response)
+
+if __name__ == '__main__':
+    MongoWriter().gm_worker.work()

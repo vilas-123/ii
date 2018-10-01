@@ -4,10 +4,7 @@ import time
 import traceback
 import redis
 import re
-from helper.multijob import Multitasker
 from common.mongo_get_store import MongoGetStore
-from tatabot.worker.set_default_company import SetDefaultCompany
-from common.get_proxy import GetProxyClass
 import pickle
 import os
 from fuzzywuzzy.fuzz import ratio as similarity_ratio
@@ -16,6 +13,7 @@ from pymongo import MongoClient
 from copy import deepcopy
 import base64
 from unidecode import unidecode
+from helper.wikipedia import Wikipedia
 from helper.company_logo_crawler import LogoCrawler
 from helper.search_results_merger import SearchResultMerger
 from socketIO_client import SocketIO
@@ -33,7 +31,6 @@ class Finalizer(object):
         with open("./common/empty_comp_dict.json") as f:
             self.empty_comp_dict = json.load(f)
 
-        self.proxy_dict = GetProxyClass().getProxy()
         self.logo_crawler = LogoCrawler()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -46,8 +43,7 @@ class Finalizer(object):
         self.req_obj_kable = ""
         self.req_obj_agent3 = ""
         self.cln_obj = Cleaner()
-        self.multitask_obj = Multitasker()
-        self.default_company_obj = SetDefaultCompany()
+        self.wikipedia_obj = Wikipedia()
         self.search_results_merger = SearchResultMerger()
         self.ttl = 88000
         self.mongo_obj = MongoGetStore()
@@ -131,7 +127,7 @@ class Finalizer(object):
                     json_data["company_dict"] = sfdc_companies[0]
                     self.loadrunner(json_data)
                 else:
-                    landing_page_data = self.get_user_companies(sfdc_companies)
+                    landing_page_data = self.get_user_companies(sfdc_companies, json_data)
                     landing_page_data.update({"sId":json_data["uId"]})
                     socketIO.emit('landing_page_data', landing_page_data)
                     print "Landing page data emitted..!!"
@@ -158,11 +154,13 @@ class Finalizer(object):
             print e, traceback.format_exc()
         return json.dumps({})
 
-    def get_user_companies(self, companies):
+    def get_user_companies(self, companies, json_data):
         landing_page_companies = []
         try:
-            user_specific_stats = self.mongo_obj.get_landing_page_data("Vineet Anshuman","test@dummydata.com")
-            pipelined_opportunities = {i["account_id"]: i for i in user_specific_stats.get("companies")}
+            email_id = json_data["email_id"]
+            user_specific_stats = self.mongo_obj.get_landing_page_data(email_id)
+            print json.dumps(user_specific_stats, indent=4)
+            pipelined_opportunities = {i["account_id"]: i for i in user_specific_stats.get("companies",[])}
             for company in companies:
                 if company["SFAccounts_Id"] in pipelined_opportunities:
                     company_data = pipelined_opportunities[company["SFAccounts_Id"]]
@@ -223,10 +221,11 @@ class Finalizer(object):
             "company_name": [],
             "SFAccounts_Name": [],
             "country_present_stripped":[],
+            "wiki_headquarter":[],
             "headquarter": [],
             "stripped_name": []
             }
-        priority_order = ["company_name","SFAccounts_Name","country_present_stripped","headquarter","stripped_name"]
+        priority_order = ["company_name","SFAccounts_Name","country_present_stripped","wiki_headquarter","headquarter","stripped_name"]
         kable_ict_all = self.mongo_obj.client["tata_crawlers_data"]["kable_ict"]
         for search_dict in search_results:
             search_company_name = self.cln_obj.synonymsMatch(search_dict["company_name"])
@@ -240,6 +239,9 @@ class Finalizer(object):
                 mongo_data = kable_ict_all.find_one({"kable_id":search_dict["site_link"]["kable"]})
                 if mongo_data and mongo_data.get("ict_data",{}) and ("P_Subsidary" in mongo_data["ict_data"].keys() or "P_ParentCompany" not in mongo_data["ict_data"].keys()):
                     priority_dict["headquarter"].append(search_dict)
+            # import pdb; pdb.set_trace()
+            # if self.wikipedia_obj.main(search_dict):
+            #     priority_dict["wiki_headquarter"].append(search_dict)
             if (stripped_name == search_dict["stripped_name"].strip().lower() if stripped_name else ""):
                 priority_dict["stripped_name"].append(search_dict)
 
@@ -363,15 +365,12 @@ class Finalizer(object):
         # mongo_obj.close()
         channel = json_data.get("channel","")
         if channel not in ["SFB","sfb_online"]:#channel != "SFB" :
-            # self.gm_client.submit_job(str(self.worker_names["source_caller"]), json.dumps(data_to_send), background= True)
             self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
-            self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
-            self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
             self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
@@ -394,13 +393,11 @@ class Finalizer(object):
                 print "\tCalling.. ", company_dict["company_name"]
                 data_to_send["company_data"] = [company_dict]
                 self.gm_client.submit_job(str(self.worker_names["overview"]), json.dumps(data_to_send), background = True)
-                self.gm_client.submit_job(str(self.worker_names["swot"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["finance"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["people"]), json.dumps(data_to_send), background = True)
-                self.gm_client.submit_job(str(self.worker_names["strategy"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["client_relation"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["vendor"]), json.dumps(data_to_send), background = True)
                 self.gm_client.submit_job(str(self.worker_names["research_tab_reciever"]), json.dumps(data_to_send), background = True)
@@ -417,7 +414,7 @@ class Finalizer(object):
                 "opportunities_in_pipelines": 0,
                 "mrc":0
             }
-            user_specific_stats = self.mongo_obj.get_landing_page_data("Vineet Anshuman","test@dummydata.com")
+            user_specific_stats = self.mongo_obj.get_landing_page_data(json_data["email_id"])
             user_company = filter(lambda x:x["account_id"] == company_dict["SFAccounts_Id"],user_specific_stats.get("companies",[]))
             if user_company:
                 user_company = user_company[0]

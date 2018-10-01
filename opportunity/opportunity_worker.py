@@ -35,12 +35,12 @@ class Opportunity(object):
             account_opportunities, insights_data = self.get_opportunities(account_id, email_id)
             if not opportunity_id:
                 opportunity_id = account_opportunities[0]["opportunity_id"]
-            opportunity_data = self.get_opp_data(opportunity_id)
-            opportunity_data["opportunities_list"] = account_opportunities
-            opportunity_data["insights"] = insights_data
-
-            data_to_send["opportunity_data"] = opportunity_data
-            print json.dumps(opportunity_data["insights"], indent=4)
+            opp_data = self.get_opp_data(opportunity_id)
+            opp_data["opportunities_list"] = account_opportunities
+            opp_data["insights"] = insights_data
+            opp_data["selected_opp_id"] = opportunity_id
+            data_to_send["opportunity_data"] = opp_data
+            print json.dumps(opp_data["insights"], indent=4)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
         socketIO.emit('opportunity_page_data', data_to_send)

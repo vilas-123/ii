@@ -1,7 +1,7 @@
 import redis
 import json
 import traceback
-from gearman import GearmanWorker
+from python3_gearman import GearmanWorker
 
 class RedisWriter(object):
 
@@ -15,7 +15,7 @@ class RedisWriter(object):
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("redis_writer", self.interface)
         print ("LOADED")
-    
+
     def log_traceback(self,ex,ex_traceback = None):
         alert = {
             "alert": " :: REDIS WRITER ERROR :: ",

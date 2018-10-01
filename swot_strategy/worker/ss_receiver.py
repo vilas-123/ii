@@ -1,7 +1,7 @@
 import json
 import time
 import traceback
-from gearman import GearmanClient,GearmanWorker
+from python3_gearman import GearmanClient,GearmanWorker
 
 class SWOTSTRReceiver(object):
     def __init__(self):
@@ -15,7 +15,7 @@ class SWOTSTRReceiver(object):
         self.gm_worker.register_task("swot_strategy",self.interface)
         self.relevancy_checked = 1
         print ("ready to receive ...")
-    
+
     def log_traceback(self,ex,ex_traceback = None):
         alert = {
             "alert": " :: SWOT_STRATEGY RECEIVER ERROR :: ",
@@ -24,8 +24,8 @@ class SWOTSTRReceiver(object):
         if ex_traceback is None:
             ex_traceback = ex.__traceback__
         alert["alert"] = alert["alert"] + "".join(traceback.format_exception(ex.__class__, ex, ex_traceback))
-        self.gm_client.submit_job("alert_about_issues", json.dumps(alert), background= True)    
-    
+        self.gm_client.submit_job("alert_about_issues", json.dumps(alert), background= True)
+
     def retreiveCrawlStatus(self,last_crawled_time):
         crawl_status = True
         current_time = int(time.time())
@@ -42,7 +42,7 @@ class SWOTSTRReceiver(object):
             self.log_traceback(e)
             print (e)
         return crawl_status
-    
+
     def receptionist(self, instant, diary):
         try:
             if "req_obj_kable" in instant: del instant["req_obj_kable"]
@@ -69,7 +69,7 @@ class SWOTSTRReceiver(object):
         except Exception as e:
             self.log_traceback(e)
             print (e)
-    
+
     def confirm_crawl_status(self,diary):
         crawl = True
         try:
@@ -86,7 +86,7 @@ class SWOTSTRReceiver(object):
             crawl = True
             print (e)
         return crawl
-    
+
     def set_crawl_status(self,diary):
         try:
             diary_ = {
@@ -100,7 +100,7 @@ class SWOTSTRReceiver(object):
         except Exception as e:
             self.log_traceback(e)
             print (e)
-        
+
     def redis_interface(self,diary,module):
         redis_key = diary["company_id"] + "_" + module
         crawl_status_list = True
@@ -117,7 +117,7 @@ class SWOTSTRReceiver(object):
         except Exception as e:
             self.log_traceback(e)
             print (e)
-    
+
     def mongo_interface(self,diary,module):
         try:
             crawl_status_list = True
@@ -134,23 +134,23 @@ class SWOTSTRReceiver(object):
                     diary["crawl_status_list"].append(True)
                     print ("RELEVENCY CHECK FAILED")
                 crawl_status_list = all(list(map(lambda v : self.retreiveCrawlStatus(v), mongo_status.get("crawled_timestamp_dict",{}).values())))
-                diary[module]["mongo_status"] = True             
+                diary[module]["mongo_status"] = True
             diary["crawl_status_list"].append(crawl_status_list)
             diary["no_record_sources"][module] = list(set(self.source_names[module]).difference(set(diary[module]["stored_sources"])))
         except Exception as e:
             self.log_traceback(e)
             print (e)
-        
-      
+
+
     def crawler_interface(self,diary):
         for crawler in set(sum(self.source_names.values(),[])):
             self.gm_client.submit_job("ss_"+crawler+"_crawler", json.dumps(diary), background= True)
         print (":::-----CALL TO CRAWLER------::::")
-    
+
     def accumulator_interface(self,diary):
         self.gm_client.submit_job("ss_accumulator", json.dumps(diary), background= True)
         print (":::-----CALL TO ACCUMULATOR------::::")
-    
+
     def sender_interface(self,instant,diary):
         diary["receiver_to_sender"] = True
         if diary.get("crawl_accumulator_call",False):
@@ -162,7 +162,7 @@ class SWOTSTRReceiver(object):
             if s in diary["receiver_to_sender_source"]:
                 self.gm_client.submit_job(s+"_sender", json.dumps(diary), background= True)
                 print (":::-----CALL TO SENDER------::::",s)
-        
+
     def interface(self,_,g_d):
         print ("call received ...")
         instant = json.loads(g_d.data)
@@ -185,10 +185,9 @@ class SWOTSTRReceiver(object):
             else:
                 self.accumulator_interface(diary)
         if diary["receiver_to_sender_source"]:
-            self.sender_interface(instant,diary)    
-        
+            self.sender_interface(instant,diary)
+
         return ""
-    
+
 if __name__ == '__main__':
     SWOTSTRReceiver().gm_worker.work()
-        

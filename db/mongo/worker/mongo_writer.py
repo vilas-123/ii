@@ -2,7 +2,7 @@ from pymongo import MongoClient, DESCENDING, ASCENDING
 import traceback
 import json
 import time
-from gearman import GearmanClient,GearmanWorker
+from python3_gearman import GearmanClient,GearmanWorker
 
 
 class MongoWriter(object):
@@ -70,13 +70,13 @@ class MongoWriter(object):
             if "operation" in mongo_data:
                 del mongo_data["operation"]
             if "collection_name" in mongo_data:
-                del mongo_data["collection_name"]    
+                del mongo_data["collection_name"]
             source_collection.update(search_by, mongo_data, upsert = True)
             dump_status = True
         except Exception as e:
             self.log_traceback(e)
         return dump_status
-    
+
     def storeVersionData(self, resp_obj):
         company_id = resp_obj["company_id"]
         collection_name = resp_obj["collection_name"]
@@ -92,13 +92,13 @@ class MongoWriter(object):
         except Exception as e:
             self.log_traceback(e)
         return dump_status
-    
+
     def storeCrawlerDataStatus(self, data):
         source_collection = self.source_db[str(data["collection_name"])]
         dump_status = False
         try:
             if "operation" in data:
-                del data["operation"] 
+                del data["operation"]
             if data["collection_name"] in ["tata_crawler_failed_status"]:
                 source_collection.insert_one(data)
                 print(":==>> Saved in Mongo's Blank Collection!")
@@ -110,7 +110,7 @@ class MongoWriter(object):
         except Exception as e:
             self.log_traceback(e)
         return dump_status
-    
+
     def storeSSData(self, resp_obj):
         company_id = resp_obj["company_id"]
         collection_name = resp_obj["collection_name"]

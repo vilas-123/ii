@@ -1,6 +1,7 @@
 import json
 import requests
 import time
+import os
 from pymongo import MongoClient
 from datetime import date, timedelta
 
@@ -26,96 +27,20 @@ class SFDCMongo(object):
         self.collections = ["SFAccounts", "SFLeads", "SFDeals"]
 
         
-    def getQuery(self):
-        start_date = date.today() - timedelta(8)
-        start_date = start_date.isoformat()
-        end_date = date.today() - timedelta(1)
-        end_date = end_date.isoformat()
-        start_date = "2018-06-29"
-        # SFAccounts
-        # MD : 2018-09-03T14:04:30.000+0000
-        # CD : 2018-09-03T10:52:22.000+0000
-        {'$or': [
-            {'CreatedDate':
-             {
-                '$lte': '2018-09-07T23:59:59.999+0000',
-                '$gt': '2018-09-03T10:52:22.000+0000'
-                }
-             },
-            {'LastModifiedDate':
-             {
-                '$lte': '2018-09-07T23:59:59.999+0000',
-                '$gt': '2018-09-03T14:04:30.000+0000'
-                }
-             }
-            ]
-         }
-        # SFDeals
-        # MD : 2018-09-03T14:04:30.000+0000
-        # CD : 2018-09-03T14:03:44.000+0000
-        {'$or': [
-            {'CreatedDate':
-             {
-                '$lte': '2018-09-07T23:59:59.999+0000',
-                '$gt': '2018-09-03T14:03:44.000+0000'
-                }
-             },
-            {'LastModifiedDate':
-             {
-                '$lte': '2018-09-07T23:59:59.999+0000',
-                '$gt': '2018-09-03T14:04:30.000+0000'
-                }
-             }
-            ]
-         }
-        # SFLeads
-        # MD : 2018-09-03T14:03:44.000+0000
-        # CD : 2018-09-03T13:28:49.000+0000
-        {'$or': [
-            {'CreatedDate':
-             {
-                '$lte': '2018-09-07T23:59:59.999+0000',
-                '$gt': '2018-09-03T13:28:49.000+0000'
-                }
-             },
-            {'LastModifiedDate':
-             {
-                '$lte': '2018-09-07T23:59:59.999+0000',
-                '$gt': '2018-09-03T14:03:44.000+0000'
-                }
-             }
-            ]
-         }
-
-        
-        
-        
-        end_date = "2018-09-09"
-        query = {
-            "$and":[
-                {"Segment__c":{"$in":["Enterprise","Service Provider","MES","Next - Gen","GVS","Enterprise;SMB","GMS","Enterprise;Internal","Enterprise;MES","Next - Gen;MES"]}},
-                {"$or":[
-                    {"Total_TCV_Closed__c":{"$gt":0}},
-                    {"Count_Opportunity__c":{"$gt":3}}
-                    ]
-                 },
-                {'$or': [
-                    {"CreatedDate":{"$gt": start_date + "T00:00:00.000+0000", "$lte": end_date + "T23:59:59.999+0000"}},
-                    {"LastModifiedDate":{"$gt": start_date + "T00:00:00.000+0000", "$lte": end_date + "T23:59:59.999+0000"}}
-                    ]
-                 }
-                ]
-            }
-        query = {'$or': [
-                    {"CreatedDate":{"$gt": "2018-09-03T10:52:22.000+0000", "$lte": end_date + "T23:59:59.999+0000"}},
-                    {"LastModifiedDate":{"$gt": "2018-09-03T14:04:30.000+0000", "$lte": end_date + "T23:59:59.999+0000"}}
-                    ]
-                 }
+    def getQuery(self, collection_name):
+        query = { "LastModifiedDate":{"$gt": "2018-07-07T16:55:04.000+0000"} }
+        if os.path.exists("lastUpdateDates/LastModifiedDate_" + collection_name + ".json"):
+            with open("lastUpdateDates/LastModifiedDate_" + collection_name + ".json", "r") as data:
+                temp = json.load(data)
+            query = {"LastModifiedDate":{"$gt": temp["LastModifiedDate"]}}
         return query
 
-    def getByCollection(self,query):
+    def getByCollection(self):
         temp_data = {}
         for collection_name in self.collections:
+            
+            query = self.getQuery(collection_name)
+            
             source_collection = self.sfdc_database[collection_name]
             temp_data[collection_name] = []
             records = source_collection.find(query)
@@ -123,74 +48,91 @@ class SFDCMongo(object):
                 # print "Data retreived for! ", collection_name , "from mongo.",
                 del record["_id"]
                 temp_data[collection_name].append(record)
+            last_record = source_collection.find({},{"LastModifiedDate": 1}).sort([('LastModifiedDate', -1)]).limit(1)
+            for a in last_record :
+                del a["_id"]
+                self.saveLastModifiedDate(a, collection_name)
         return temp_data
     
-    def saveDataOnError(self, data, index, collection):
-        print "saving batch data on error"
-        with open(date.today().isoformat()+ "_" + collection + "_"+ str(index) + ".json", "w") as dump:
-            json.dump(data, dump)
     
-    def batch(self,iterable, n=1):
-        l = len(iterable)
-        for ndx in range(0, l, n):
-            yield iterable[ndx:min(ndx + n, l)]
+    def saveLastModifiedDate(self, last_record, collection_name):
+        if not os.path.exists("lastUpdateDates"):
+            os.mkdir("lastUpdateDates")
+        with open("lastUpdateDates/LastModifiedDate_" + collection_name + ".json", "w") as dump:
+            json.dump(last_record, dump, indent = 4)
+        
     
-    def callApi(self, payload, index , collection):
-        flag = True
-        i = 1
-        while flag:
-            try:
-                # , proxies=self.proxies
-                response = requests.request("POST", self.url, data=json.dumps(payload), headers=self.headers)
-                response = response.json()
-                if  response and response["statusCode"] == 200:
-                    flag = False
-                else:
-                    print "iteration: ", i
-                    i += 1
-                    time.sleep(1)
-            except:
-                print "iteration: ", i
-                i += 1
-                time.sleep(1)
-            if i == 3:
-                self.saveDataOnError(payload, index, collection)
-                flag = False
+    # def batch(self,iterable, n=1):
+    #     l = len(iterable)
+    #     for ndx in range(0, l, n):
+    #         yield iterable[ndx:min(ndx + n, l)]
+    
+    # def callApi(self, payload, index , collection):
+    #     flag = True
+    #     i = 1
+    #     while flag:
+    #         try:
+    #             # , proxies=self.proxies
+    #             response = requests.request("POST", self.url, data=json.dumps(payload), headers=self.headers)
+    #             response = response.json()
+    #             if  response and response["statusCode"] == 200:
+    #                 flag = False
+    #             else:
+    #                 print "iteration: ", i
+    #                 i += 1
+    #                 time.sleep(1)
+    #         except:
+    #             print "iteration: ", i
+    #             i += 1
+    #             time.sleep(1)
+    #         if i == 3:
+    #             self.saveDataOnError(payload, index, collection)
+    #             flag = False
+    # 
+    # def saveDataOnError(self, data, index, collection):
+    #     print "saving batch data on error"
+    #     with open(date.today().isoformat()+ "_" + collection + "_"+ str(index) + ".json", "w") as dump:
+    #         json.dump(data, dump)
+    
+    def saveData(self, data, collection):
+        if not os.path.exists("newDocumentsData"):
+            os.mkdir("newDocumentsData")
+        print "saving data : ", collection
+        with open("newDocumentsData/NewDocs_" + collection + ".json", "w") as dump:
+            json.dump(data, dump, indent = 4)
             
-    def pushApi(self, data):
-        call_type = "sync"
-        for collection, record in data.iteritems():
-            print collection, " : ", len(record) 
-            if collection == "SFDeals":
-                call_type = "trigger"
-            index = 0
-            for x in self.batch(record, 100):
-                index += 100
-                if x:
-                    payload = {
-                        "collection": collection,
-                        "data":x,
-                        "type" : call_type
-                        }
-                    self.callApi(payload, index , collection)
-                time.sleep(1)
+    # def pushApi(self, data):
+        # call_type = "sync"
+        # for collection, record in data.iteritems():
+            # print collection, " : ", len(record) 
+            # if collection == "SFDeals":
+            #     call_type = "trigger"
+            # index = 0
+            # for x in self.batch(record, 100):
+            #     index += 100
+            #     if x:
+            #         payload = {
+            #             "collection": collection,
+            #             "data":x,
+            #             "type" : call_type
+            #             }
+            #         self.callApi(payload, index , collection)
+            #     time.sleep(1)
     
-    def pushDeleteCall(self):
-        payload = {
-            "collection": self.collections,
-            "data": [],
-            "type" : "delete"
-            }
-        self.callApi(payload, index="for_db" , collection = "deleteCall")
-            
+    # def pushDeleteCall(self):
+    #     payload = {
+    #         "collection": self.collections,
+    #         "data": [],
+    #         "type" : "delete"
+    #         }
+    #     self.callApi(payload, index="for_db" , collection = "deleteCall")
+    #         
     
     def main(self):
         # self.pushDeleteCall()
-        query = self.getQuery()
-        print query
-        data = self.getByCollection(query)
-        print data
-        # self.pushApi(data)
+        data = self.getByCollection()
+        for collection, record in data.iteritems():
+            self.saveData(record, collection)
         print "done"
         
 

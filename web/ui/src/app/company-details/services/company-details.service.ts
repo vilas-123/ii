@@ -38,7 +38,7 @@ export class CompanyDetailsService {
           .pipe(map( data => { return data; } ));
     }
 
-   //get company ICT data
+   //get company recent development data
    getRecentDevelopmentData(){
     return this.socket
         .fromEvent("tata_recent_development_data_to_ui")
@@ -47,7 +47,6 @@ export class CompanyDetailsService {
 
   //get company swot data
   getSwotData(){
-
    return this.socket
        .fromEvent("tata_swot_to_ui")
        .pipe(map( data => { return data; } ));

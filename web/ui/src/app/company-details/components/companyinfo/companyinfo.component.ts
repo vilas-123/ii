@@ -26,7 +26,7 @@ export class CompanyinfoComponent implements OnInit {
   opSubscription : Subscription;
   companyOverView = <any>{};
   logo = "";
-  currentOpp = "";
+  currentOpp = ""; 
   mrc="";
   recentDevelopmentData = "";
   allNewsData:any;
@@ -36,10 +36,11 @@ export class CompanyinfoComponent implements OnInit {
   heatmapData:any = {};
   allData:any = {"user_statistics":{}, "companies":[]}
   newslist: any = [];
+  swotData:any;
   showNewsBlock:boolean = false;
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService,) {
    }
-
+ 
   ngOnInit() {
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -122,6 +123,13 @@ export class CompanyinfoComponent implements OnInit {
               }
           });
 
+          //to get SWOT data 
+          this.opSubscription = this.companyDetailsService.getSwotData().subscribe((msg: any)  => {
+            if(msg && msg.hasOwnProperty('company_data')){
+              this.swotData = msg.company_data
+            }
+           
+        });
           //to get Sharepoint data
           this.opSubscription = this.companyDetailsService.getSharepointData().subscribe((msg: any)  => {
             if(msg && msg.hasOwnProperty('data')){

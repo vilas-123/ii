@@ -25,7 +25,7 @@ export class CompanyinfoComponent implements OnInit {
   opSubscription : Subscription;
   companyOverView = <any>{};
   logo = "";
-  currentOpp = "";
+  currentOpp = ""; 
   mrc="";
   recentDevelopmentData = "";
   allNewsData:any;
@@ -33,6 +33,7 @@ export class CompanyinfoComponent implements OnInit {
   financeData:any;
   allData:any = {"user_statistics":{}, "companies":[]}
   newslist: any = [];
+  swotData:any;
   showNewsBlock:boolean = false;
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService,) {
     // this.ApiData.getoverviewdata().subscribe(data => {
@@ -40,7 +41,7 @@ export class CompanyinfoComponent implements OnInit {
     //   this.aboutCompany = data['company_data']['overview']['summarized_description'];
     // });
    }
-
+ 
   ngOnInit() {
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -127,6 +128,14 @@ export class CompanyinfoComponent implements OnInit {
                 this.financeData = msg.finance;
               }
           });
+
+          //to get SWOT data 
+          this.opSubscription = this.companyDetailsService.getSwotData().subscribe((msg: any)  => {
+            if(msg && msg.hasOwnProperty('company_data')){
+              this.swotData = msg.company_data
+            }
+           
+        });
 
       } else {
         this.router.navigate(['/']);

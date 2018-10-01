@@ -45,6 +45,13 @@ export class CompanyDetailsService {
         .pipe(map( data => { return data; } ));
   }
 
+  //get company ICT data
+  getSwotData(){
+    return this.socket
+        .fromEvent("tata_swot_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
    sendInit(query){
      this.socket.emit("send_query", query);
 

@@ -10,7 +10,7 @@ body,html{
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d); 
 }
-
+ 
 @font-face {
     font-family: semibold-font;
     src: url(./assets/font/NotoSans-SemiBold.ttf);
@@ -696,7 +696,7 @@ td h5{
 .list-common-ht{
     height: 251px;
     overflow: hidden;
-    overflow-y: scroll;
+    overflow-y: auto;
     margin-left: 0 !important;
     padding-left: 20px !important;
     padding-right: 20px !important;
@@ -1379,11 +1379,25 @@ td h5{
     color: #333;
 }
 .expand-list .dotlist .ui.bulleted.list .expand-list .list>.item:before, .expand-list .ui.bulleted.list> .expand-list .item:before, ul.ui.list li:before{
-    top: 6px;
+    top: 2px;
     background-color: #cecece;
     width: 6px;
     height: 6px;
     background-color: #333;
+}
+.swotanalysi-minht{
+    max-height: 380px;
+    overflow: hidden;
+}
+.no-hover:hover{
+    color: #fff;
+}
+.swotlist{
+    height: 274px;
+    overflow-y: auto;
+    margin-left: 0 !important;
+    padding-left: 21px !important;
+    padding-right: 10px !important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

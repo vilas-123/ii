@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
   selector: 'app-swotanalysi',
@@ -8,29 +8,50 @@ import { Component, OnInit } from '@angular/core';
 export class SWOTAnalysiComponent implements OnInit {
   num = 12;
   SWOTlist: any = [];
+  showOverlay:boolean = false;
+  @Input() swotData:any;
+  keyArr:any[] = [];
+  valueArr:any[] = [];
+  valueArrsum:any[] = [];
+  overlayHead:string= "";
+  popupArr:any[] = []
   constructor() { }
 
   ngOnInit() {
-    this.SWOTlist = [
-      {
-        dotlist_head: 'STRENGTHS',
-        // tslint:disable-next-line:max-line-length
-        dotlist_msg: 'We focus our development efforts on improving the performance security, on improving the performance security operation and integration of these'
-      },
-      {
-        dotlist_head: 'WEAKNESSES',
-        dotlist_msg: 'We focus our development efforts on improving the performance security, operation and integration of these'
-      },
-      {
-        dotlist_head: 'STRENGTHS',
-        dotlist_msg: 'We focus our improving the performance security, operation and integration of these'
-      },
-    ];
+    this.createswotdat(this.swotData)
   }
-
-  public swotreadMore(tag) {
-    tag.innerText = '...read Less';
-    console.dir(tag);
+  createswotdat(object) {
+    for (const key in object) {
+      if (object.hasOwnProperty(key)) {
+        if(!(key === "source_link")){
+          const element = object[key];
+          this.keyArr.push(key);
+          this.valueArr.push(object[key]);
+        }
+      }
+    }
+    for (let index = 0; index < this.valueArr.length; index++) {
+      this.valueArrsum.push(this.valueArr[index][0].summarized);
+    }
+  }
+  swotreadMore(tag,type) {
+    this.showOverlay = true;
+    this.overlayHead = tag.innerHTML;
+    
+    for (const key in this.swotData) {
+      if (this.swotData.hasOwnProperty(key)) {
+        if(key === type){
+          this.popupArr = this.swotData[key]
+        }
+      }
+    }
+  }
+  
+  closeLayer(){
+    this.overlayHead = "";
+    this.showOverlay = false;
+    this.popupArr = [];
   }
 
 }
+  

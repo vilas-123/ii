@@ -24,7 +24,7 @@ export class CompanyinfoComponent implements OnInit {
   aboutCompany: string = "";
   CompanyName: string = "";
   opSubscription : Subscription;
-  companyOverView = <any>{};
+  companyOverView = <any>{}; 
   logo = "";
   currentOpp = ""; 
   mrc="";
@@ -37,7 +37,24 @@ export class CompanyinfoComponent implements OnInit {
   allData:any = {"user_statistics":{}, "companies":[]}
   newslist: any = [];
   swotData:any;
+
+  showLogoAndOpp:boolean = false;
+  loadOverview:boolean = false;
+  ShowHeatMap:boolean = false;
+  showRevenue:boolean = false;
+  showICT:boolean = false;
+  showsharePoint:boolean = false
   showNewsBlock:boolean = false;
+  ShowswotData:boolean = false
+
+  swothasdata:boolean = false
+  newHasData:boolean = false;
+  LogoAndOpphasdata:boolean = false;
+  HeatMaphasdata:boolean = false;
+  Revenuehasdata:boolean = false;
+  ICThasdata:boolean = false;
+  sharePointhasdata:boolean = false
+
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService,) {
    }
  
@@ -74,75 +91,108 @@ export class CompanyinfoComponent implements OnInit {
         this.opSubscription = this.companyDetailsService.getOverview().subscribe(
             (msg: any)  => {
                  this.companyOverView = msg;
-                 if(msg && msg.hasOwnProperty('company_name')){
+                 if(msg && msg.hasOwnProperty('company_name') &&
+                  msg.hasOwnProperty('company_data') &&
+                  msg.company_data.hasOwnProperty('overview') &&
+                  msg.company_data.overview.hasOwnProperty('summarized_description')){
                    this.CompanyName = msg.company_name;
-                 }
-
-                 if(msg && msg.hasOwnProperty('company_data') && msg.company_data.hasOwnProperty('overview') && msg.company_data.overview.hasOwnProperty('summarized_description'))
-                 {
                    this.aboutCompany = msg.company_data.overview.summarized_description;
+                   this.loadOverview = true;
+                 }else {
+                  this.loadOverview = true;
+                  this.LogoAndOpphasdata = true;
                  }
-
              }
           );
 
           //to get logo & opportunuty details
           this.opSubscription = this.companyDetailsService.getLogo().subscribe((msg: any)  => {
-              this.logo = msg.logo_path;
-              this.currentOpp = msg.opportunities_in_pipelines;
-              this.mrc = msg.mrc;
+              if(!this.common.isEmpty(msg)) {
+                this.logo = msg.logo_path;
+                this.currentOpp = msg.opportunities_in_pipelines;
+                this.mrc = msg.mrc;
+                this.showLogoAndOpp = true
+              } else {
+                this.showLogoAndOpp = true;
+                this.LogoAndOpphasdata = true;
+              }
+            
           });
 
           //to get ICT data
           this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
-              if(msg && msg.hasOwnProperty('ict_data')){
+              // console.log('msg.ict_data',msg.ict_data)
+              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.ict_data)) {
                 this.ictData = msg.ict_data;
+                this.showICT = true;
+              } else {
+                this.showICT = true;
+                this.ICThasdata = true
               }
-
           });
 
           //to get get RecentDevelopment Data
           this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
-            if(msg && msg.hasOwnProperty('recent_development_data')){
+            if(!this.common.isEmpty(msg)
+            && !this.common.isEmpty(msg.recent_development_data) ){
               this.recentDevelopmentData = msg.recent_development_data;
             }
-              // to get news list
-              if(msg && msg.hasOwnProperty('recent_development_data')
-                && msg.recent_development_data.hasOwnProperty('company_data')
-                && msg.recent_development_data.company_data.hasOwnProperty('data')
-                && msg.recent_development_data.company_data.hasOwnProperty('widget_data')){
-                  this.allNewsData = msg.recent_development_data.company_data.data;
-                  this.newslist =  msg.recent_development_data.company_data.widget_data;
-                  this.showNewsBlock = true;
+            if(!this.common.isEmpty(msg)
+              && !this.common.isEmpty(msg.recent_development_data) 
+              && !this.common.isEmpty(msg.recent_development_data.company_data)
+              && !this.common.isEmpty(msg.recent_development_data.company_data.data) 
+              && !this.common.isEmpty(msg.recent_development_data.company_data.data.widget_data)) {
+                this.allNewsData = msg.recent_development_data.company_data.data;
+                this.newslist =  msg.recent_development_data.company_data.widget_data;
+                this.showNewsBlock = true;
+              } else {
+                this.newHasData = true;
+                this.showNewsBlock = true;
               }
+
           })
 
           //to get Finance data
           this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
-              if(msg && msg.hasOwnProperty('finance')){
+              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.finance)) {
                 this.financeData = msg.finance;
+                this.showRevenue = true
+              } else {
+                this.showRevenue = true
+                this.Revenuehasdata = true;
               }
           });
-
+          
           //to get SWOT data 
           this.opSubscription = this.companyDetailsService.getSwotData().subscribe((msg: any)  => {
-            if(msg && msg.hasOwnProperty('company_data')){
-              this.swotData = msg.company_data
-            }
-           
-        });
+              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
+                this.swotData = msg.company_data
+                this.ShowswotData = true;
+              } else {
+                this.swothasdata = true;
+                this.ShowswotData = true;
+              }
+          });
           //to get Sharepoint data
           this.opSubscription = this.companyDetailsService.getSharepointData().subscribe((msg: any)  => {
-            if(msg && msg.hasOwnProperty('data')){
+            if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)) {
               this.sharePointData = msg.data;
+              this.showsharePoint = true;
+            } else {
+              console.log('showsharePoint else call')
+              this.showsharePoint = true;
+              this.sharePointhasdata = true;
             }
           }); 
 
           //to get heatmap data
           this.opSubscription = this.companyDetailsService.getHeatmapData().subscribe((msg: any)  => {
-            if(msg && msg.hasOwnProperty('data')){
+            if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)){
               this.heatmapData = msg.data;
-              // console.log('heatmapData',this.heatmapData)
+              this.ShowHeatMap = true;
+            }else{
+              this.ShowHeatMap = true;
+              this.HeatMaphasdata = true;
             }
           });
 
@@ -155,7 +205,6 @@ export class CompanyinfoComponent implements OnInit {
 
 
   public readmore(readmoretag, divName: string) {
-
     if (!this.readmoreclick) {
       readmoretag.innerText = 'Read Less';
       this.readmoreclick = true;
@@ -167,7 +216,6 @@ export class CompanyinfoComponent implements OnInit {
     if (divName === 'overview-div') {
       this.animationState = this.animationState === 'out' ? 'in' : 'out';
     }
-
   }
 
 

@@ -12,7 +12,6 @@ export class CommonServiceService {
   }
 
 
-
   isEmpty(object) {
     // check empty variable
     if(!object)

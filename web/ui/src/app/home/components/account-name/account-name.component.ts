@@ -28,7 +28,7 @@ export class AccountNameComponent implements OnInit {
   cover:any;
 
 
-
+ 
   /* When a card is clicked */
   public onCardClick(card, accountData) {
     this.currentCard = card;

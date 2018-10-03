@@ -19,7 +19,6 @@ export class SWOTAnalysiComponent implements OnInit {
 
   ngOnInit() {
     this.createswotdat(this.swotData)
-    // console.log('data',this.swotData)
   }
   
   createswotdat(object) {

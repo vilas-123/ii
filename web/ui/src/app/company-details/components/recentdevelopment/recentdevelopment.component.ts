@@ -1,4 +1,3 @@
-import { ApiDataService } from './../../services/api-data.service';
 import { Component, OnInit } from '@angular/core';
 
 @Component({
@@ -8,17 +7,10 @@ import { Component, OnInit } from '@angular/core';
 export class RecentdevelopmentComponent implements OnInit {
   recentDatas:any;
 
-  constructor(private apidata: ApiDataService) { }
+  constructor() { }
 
   ngOnInit() {
-    this.apidata.getRecentDevelopmentData().subscribe(
-      (data) => { 
-        this.recentDatas = data;
-        console.log(this.recentDatas)
-      },
-      error => console.log(error),
-      () => console.log('Done')
-    );
+
   }
 
 }

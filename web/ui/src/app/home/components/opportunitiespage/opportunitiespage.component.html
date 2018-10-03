@@ -11,44 +11,35 @@
               <div class="ui segment blue-bg segment-mb">
                 <div class="ui grid">
                   <div class="eleven wide column" id="custom-padd">
-                    <div class="ui icon input w-100 input-block mrc-com-padd">
-                      <i class="angle down icon"></i>
-                      <!-- {{opportunitiesArr | json}} -->
-
-
-                      <select (change)="selectOpp($event)">
-                        <option [value]="opprotunity.opportunity_id" *ngFor="let opprotunity of opportunitiesArr">{{opprotunity.opportunity_name}}</option>
-                      </select>
-
-                      <!-- <input type="text" placeholder="Orical Engagement Assessment" class="w-100 input-common-css"> -->
-                      <!-- <sui-select class="selection"
-                                  [(ngModel)]="selectedOption"
-                                  [options]="options"
-                                  labelField="name"
-                                  [isSearchable]="searchable"
-                                  [isDisabled]="disabled"
-                                  #select>
-                          <sui-select-option *ngFor="let option of select.filteredOptions"
-                                              [value]="option">
-                          </sui-select-option>
-                      </sui-select> -->
+                    <div class="w-100 mrc-com-padd ">
+                      <form class="w-100">
+                          <mat-form-field class="w-100">
+                            <mat-select class="w-100" placeholder="Opportunity Name" [(value)]="opportunity_id"  (selectionChange)="selectOpp($event.value)">
+                              <mat-option *ngFor="let opprotunity of opportunitiesArr" [value]="opprotunity.opportunity_id">
+                                {{opprotunity.opportunity_name}}
+                              </mat-option>
+                            </mat-select>
+                          </mat-form-field>
+                        </form>
                     </div>
                   </div>
                   <div class="five wide column text-center" id="custom-padd">
                       <div class="total-mrc mrc-com-padd">
                           <div class="pull-left total-text">Total<br>MRC</div>
-                          <div class="pull-left total-mrc-text"><span class="mrc-text">$28.05</span><br><span class="mrc-in head-sub-text">Million</span></div>
+                          <div class="pull-left total-mrc-text"><span class="mrc-text">${{total_mrc}}</span><br><span class="mrc-in head-sub-text">Million</span></div>
                       </div>
                   </div>
                 </div>
               </div>
+  
+
               <div class="ui segment dark-blue-bg segment-mt">
                 <div class="ui four column grid m-0 stat-padd">
                     <div class="column p-0 h-100 ">
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                             <div class="d-table m-auto">
-                            <div class="grading-list-head color-fff">MSS</div>
+                            <div class="grading-list-head color-fff">{{product_lob}}</div>
                             <div class="grading-list-subhead color-light-blue">Type</div>
                             </div>
                         </div>
@@ -58,7 +49,7 @@
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                             <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">North America</div>
+                                <div class="grading-list-head color-fff">{{region}}</div>
                                 <div class="grading-list-subhead color-light-blue">Region</div>
                             </div>
                         </div>
@@ -68,8 +59,8 @@
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                             <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">Facebook</div>
-                                <div class="grading-list-subhead color-light-blue"> Campaign Source</div>
+                                <div class="grading-list-head color-fff">{{owner_name}}</div>
+                                <div class="grading-list-subhead color-light-blue">Opportunity Owner</div>
                             </div>
                         </div>
                         </div>
@@ -78,7 +69,7 @@
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                             <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">CAT2</div>
+                                <div class="grading-list-head color-fff">{{bid_category}}</div>
                                 <div class="grading-list-subhead color-light-blue"> Bid category</div>
                             </div>
                         </div>
@@ -95,11 +86,11 @@
                       <div class="total-opportunities-secton rounded common-opportunities-style w-100 opportunities-style">
                         <div class="ui two column grid m-0">
                           <div class="column p-0 m-0">
-                            <div class="opportunities-count opportunities-common-style search-heads-vall color-light-green ">80</div>
+                            <div class="opportunities-count opportunities-common-style search-heads-vall color-light-green ">{{insights_total_count}}</div>
                             <div class="opportunities-count-head search-heads opportunities-min-ht color-fff">Total opportunities</div>
                           </div>
                           <div class="column p-0 m-0">
-                            <div class="opportunities-value opportunities-common-style search-heads-vall color-light-green"> $6,980.01 </div>
+                            <div class="opportunities-value opportunities-common-style search-heads-vall color-light-green">${{insights_total_mrc}}</div>
                             <div class="opportunities-value-head search-heads opportunities-min-ht color-light-green"> Million </div>
                           </div>
                         </div>
@@ -112,11 +103,11 @@
                         <div class="total-opportunities-secton rounded common-opportunities-style w-100 opportunities-style">
                           <div class="ui two column grid m-0">
                             <div class="column p-0 m-0">
-                              <div class="opportunities-count opportunities-common-style search-heads-vall color-light-green ">80</div>
+                              <div class="opportunities-count opportunities-common-style search-heads-vall color-light-green ">{{insights_user_opportunities_count}}</div>
                               <div class="opportunities-count-head search-heads opportunities-min-ht color-fff">Total opportunities</div>
                             </div>
                             <div class="column p-0 m-0">
-                              <div class="opportunities-value opportunities-common-style search-heads-vall color-light-red"> $6,980.01 </div>
+                              <div class="opportunities-value opportunities-common-style search-heads-vall color-light-red">${{insights_user_opportunities_mrc}}</div>
                               <div class="opportunities-value-head search-heads opportunities-min-ht color-light-red"> Million </div>
                             </div>
                           </div>
@@ -132,7 +123,7 @@
             <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column relative box-shadow-none"  style="min-height:100px"  id="custom-padd">
               <div class="ui segment h-100 bg-transparent box-shadow-none">
                 <div class="step-section h-100">
-                  <div class="steps steps-1 relative identied-step ">
+                  <div class="steps steps-1 relative identied-step " >
                     <div class="step-text">Identied</div>
                     <div class="step-progressbar"></div>
                   </div>
@@ -251,83 +242,52 @@
 
 
 
-            <div class="twelve wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
-              <div class="ui segment h-100 blue-bg">
-                <!-- <app-news></app-news> -->
+      <!-- ======================= News section================ -->
 
-                <div _ngcontent-c1="" class="ui segment h-100 blue-bg in">
+          <div class="twelve wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #newstag>
+            <div class="ui segment h-100 blue-bg full-bg">
+              <div id="slideClick" class=" thumbnailShow">
+                  <div class="card-header color-fff head-common-padd">News</div>
+                  <div class="news-list color-fff dotlist">
+                    <ul class="ui list list-common-ht">
+                      <li *ngFor="let item of newslist">
+                        <div class="dotlist-div">
+                          <div class="dotlist-msg">
+                            <a href="{{item.link}}" class="color-fff news-hover" target="_blank">{{item.headline}}</a>
+                            <!-- <span class="add-icon checked" [ngClass]="{checked: item.dotlist_status == 'checked'}"></span> -->
+                          </div>
 
-                      <div _ngcontent-c2="" class="card-header color-fff head-common-padd">News</div>
-                      <div _ngcontent-c2="" class="news-list color-fff dotlist">
-                         <ul _ngcontent-c2="" class="ui list list-common-ht">
-                            <!--bindings={
-                               "ng-reflect-ng-for-of": "[object Object],[object Object"
-                               }-->
-                            <li _ngcontent-c2="">
-                               <div _ngcontent-c2="" class="dotlist-div">
-                                  <div _ngcontent-c2="" class="dotlist-msg"> Reliance Industries (RIL) on Thursday became the first Indian company to cross Rs 8 lakh crore market capitalisation.<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
-                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">hindu_news</span><span _ngcontent-c2="" class="dotlist-date">23/08/2018</span></div>
-                               </div>
-                            </li>
-                            <li _ngcontent-c2="">
-                               <div _ngcontent-c2="" class="dotlist-div">
-                                  <div _ngcontent-c2="" class="dotlist-msg"> Mukesh Ambani-led RIL was the top private sector company from the country as it jumped from 203rd rank last year to 148th in Fortune 500 list<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
-                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">hindu_news</span><span _ngcontent-c2="" class="dotlist-date">01/08/2018</span></div>
-                               </div>
-                            </li>
-                            <li _ngcontent-c2="">
-                               <div _ngcontent-c2="" class="dotlist-div">
-                                  <div _ngcontent-c2="" class="dotlist-msg"> New York: Seven Indian companies have made it to the latest Fortune 500 list of the world's biggest corporations in terms of revenue, with state-owned IOC continuing to be the highest ranked Indian firm and Reliance Industries (RIL) jumping 53 places.<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
-                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">agent3</span><span _ngcontent-c2="" class="dotlist-date">01/08/2018</span></div>
-                               </div>
-                            </li>
-                            <li _ngcontent-c2="">
-                               <div _ngcontent-c2="" class="dotlist-div">
-                                  <div _ngcontent-c2="" class="dotlist-msg"> Media reports suggest that RIL could announce the commercial launch of its broadband venture, JioFiber service....<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
-                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">money_control</span><span _ngcontent-c2="" class="dotlist-date">05/07/2018</span></div>
-                               </div>
-                            </li>
-                            <li _ngcontent-c2="">
-                               <div _ngcontent-c2="" class="dotlist-div">
-                                  <div _ngcontent-c2="" class="dotlist-msg"> Reliance Industries Limited (RIL) is expected to announce the launch its foray into the broadband market on Thursday morning, at the 41st Annual General Meeting (AGM) of the massive conglomerate, reports have suggested.<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
-                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">agent3</span><span _ngcontent-c2="" class="dotlist-date">05/07/2018</span></div>
-                               </div>
-                            </li>
-                            <li _ngcontent-c2="">
-                               <div _ngcontent-c2="" class="dotlist-div">
-                                  <div _ngcontent-c2="" class="dotlist-msg"> Reliance Industries has signed an agreement to acquire US-based open telecom solutions provider Radisys , according to a statement. The cash acquisition is aimed at cementing Jio’s position in futuristic areas such as 5G and Internet of Things (IoT).<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
-                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">agent3</span><span _ngcontent-c2="" class="dotlist-date">30/06/2018</span></div>
-                               </div>
-                            </li>
-                            <li _ngcontent-c2="">
-                               <div _ngcontent-c2="" class="dotlist-div">
-                                  <div _ngcontent-c2="" class="dotlist-msg"> Billionaire Mukesh Ambani-led Reliance Industries Ltd (RIL) has agreed to acquire Radisys Corporation, a US-based open telecom platform solutions provider, for $75 million (Rs 510 crore) in cash.<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
-                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">agent3</span><span _ngcontent-c2="" class="dotlist-date">30/06/2018</span></div>
-                               </div>
-                            </li>
-                            <li _ngcontent-c2="">
-                               <div _ngcontent-c2="" class="dotlist-div">
-                                  <div _ngcontent-c2="" class="dotlist-msg"> Mumbai : Mukesh Ambani controlled diversified conglomerate Reliance Industries Limited (RIL) has today entered into a definitive agreement to acquire 100% of leading US based open telecom platform solutions company Radisys Corporation (NASDAQ: RSYS).<span _ngcontent-c2="" class="add-icon" ng-reflect-klass="add-icon checked" ng-reflect-ng-class="[object Object]"></span></div>
-                                  <div _ngcontent-c2="" class="dotlist-detail"> Source: <span _ngcontent-c2="" class="dotlisted-name">agent3</span><span _ngcontent-c2="" class="dotlist-date">30/06/2018</span></div>
-                               </div>
-                            </li>
-                         </ul>
-                      </div>
-                      <div _ngcontent-c2="" class="menu-icon absolute top-right white"><i _ngcontent-c2=""></i></div>
-                      <div _ngcontent-c2="" class="arrow bottom-right absolute white">
-                         <svg _ngcontent-c2="" height="13" viewBox="0 0 18 13" width="18" xmlns="http://www.w3.org/2000/svg">
-                            <defs _ngcontent-c2="">
-                               <style _ngcontent-c2=""> .cls-1 { fill: #4c4c4c; fill-rule: evenodd; } </style>
-                            </defs>
-                            <path _ngcontent-c2="" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" data-name="Forma 1 copy 15" id="Forma_1_copy_15"></path>
-                         </svg>
-                      </div>
-
-                </div>
-
-
+                          <div class="dotlist-detail">
+                            Source: <span class="dotlisted-name">{{item.source_name}}</span>
+                            <span class="dotlist-date">{{item.date }}</span>
+                          </div>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="menu-icon absolute forexpamd-top-right white"><i></i></div>
+                  <div class="arrow forexpamd-bottom-right absolute white pointer" (click)="expandanim(newstag,'open')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                      <defs>
+                        <style>
+                          .cls-1 {
+                            fill: #4c4c4c;
+                            fill-rule: evenodd;
+                          }
+                        </style>
+                      </defs>
+                      <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                    </svg>
+                  </div>
+              </div>
+              <div id="slideSection" class="slidehide">
+                <div class="close pointer color-fff absolute top-right" (click)="expandanim(newstag,'close')">&times;</div>
+                <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
               </div>
             </div>
+          </div>
+
+
             <div class="four wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
               <div class="ui segment h-100 blue-bg">
                 <div class="card-header color-black head-common-padd"><span class="color-fff">Chase content</span></div>

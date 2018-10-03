@@ -1,3 +1,4 @@
+      <!-- ======================= overview section================ -->
 
 <div class="comanyinfo-section w-100" [style.padding-top.px]="headSpace" style="padding-bottom:80px">
 
@@ -13,13 +14,13 @@
           <div class="content">
               <div class="header color-fff ellipsis">{{CompanyName}}</div>
               <div class="description color-fff" style="height: 45px;overflow: hidden;">
-                {{aboutCompany }}
+                {{aboutCompany | words : 20 : ' ...'}} 
               </div>
               <div class="read-more" #readmoretag (click)="readmore(readmoretag,'overview-div')">Read More</div>
           </div>
         </div>
       </div>
-
+ 
       <div class="five wide computer eight wide tablet sixteen wide mobile column relative pointer" id="custom-padd" (click)="showOpportunity()">
         <div class="ui segment h-100 blue-bg icon-in-bg doler">
           <div class="half-col w-100 d-table h-100">
@@ -43,6 +44,8 @@
         </div>
       </div> 
 
+      <!-- ======================= overview component================ -->
+
       <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd"  [@slideInOut]="animationState">
         <div class="ui segment h-100 white-bg in">
           <div class="close pointer color-fff pull-right" style="margin-bottom: 18px;margin-right: 4px;"  (click)="readmore(readmoretag,'overview-div')">&times;</div>
@@ -50,16 +53,19 @@
         </div>
       </div>
 
-      <div class="five wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
+      <!-- <div class="five wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
         <div class="ui segment h-100 dark-blue-bg icon-in-bg grading">
           <div class="pull-right grading-block">
             <div class="grading-tyle pull-left color-fff">A</div>
             <div class="grading-text pull-left color-fff">Company<br>Grading</div>
           </div>
         </div>
-      </div>
+      </div> -->
 
-      <div class="eleven wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
+ 
+      <!-- ======================= Heatmap section================ -->
+ 
+      <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
         <div class="ui segment h-100 dark-blue-bg">
             <div class="ui five column grid h-100 m-0 p-0">
               <div class="column p-0 h-100 " *ngIf="heatmapData.tier">
@@ -107,7 +113,7 @@
                   <div class="d-table-cell w-100">
                     <div class="d-table m-auto">
                         <div class="grading-list-head color-fff">{{heatmapData.client_sites}}</div>
-                        <div class="grading-list-subhead color-light-blue">Client site stats</div>
+                        <div class="grading-list-subhead color-light-blue">Client sites</div>
                     </div>
                   </div>
                 </div>
@@ -116,6 +122,7 @@
         </div>
       </div>
 
+      <!-- ======================= ICT section================ -->
 
       <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180" data-title="ICT Expense Data Not Found" #expandtag  id="custom-padd">
         <div class="ui segment h-100 w-100 green-bg icon-in-bg expense full-bg" >
@@ -124,7 +131,7 @@
           <div id="slideClick" class="pointer thumbnailShow" (click)="expandanim(expandtag,'open')">
             <div class="card-header color-fff head-common-padd  toanim">ICT Expense</div>
             <div class="card-count color-fff  toanim" *ngIf="(ictData && ictData.widget_data && ictData.widget_data.total_ict_expenditure)">
-              {{ictData.widget_data.total_ict_expenditure | currency: 'USD'}}
+              ${{ictData.widget_data.total_ict_expenditure}}
             </div>
             <div class="card-count-title color-fff  toanim">Million</div>
             <div class="arrow" style="margin-top:14px;">
@@ -149,6 +156,7 @@
 
       </div>
 
+      <!-- ======================= Total Revenue section================ --> 
 
       <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
           #Revenuetag  id="custom-padd" >
@@ -178,12 +186,12 @@
           </div>
           <div id="slideSection" class="slidehide">
             <div class="close pointer color-fff absolute top-right" (click)="expandanim(Revenuetag,'close')">&times;</div>
-            <app-total-revenue [revenueR]="financeData"></app-total-revenue>
+            <app-total-revenue [revenueR]="financeData" *ngIf="financeData"></app-total-revenue>
           </div>
         </div>
       </div>
 
-
+      <!-- ======================= Sharepoint section================ -->
 
       <div class="eight wide computer eight wide tablet sixteen wide mobile column minht-180" id="custom-padd">
         <div class="ui segment h-100 blue-bg icon-in-bg sharepoint">
@@ -192,7 +200,7 @@
       </div>
 
 
-
+      <!-- ======================= weekly chart section================ -->
 
       <div class="ten wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="display:none;">
         <div class="ui segment h-100 white-bg">
@@ -200,14 +208,18 @@
         </div>
       </div>
 
+      <!-- ======================= Recommendations section================ -->
+
       <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" style="display:none;">
         <div class="ui segment h-100 white-bg">
           <app-recommendations></app-recommendations>
         </div>
-      </div>
+      </div> 
 
-      <div class="eight wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #newstag>
-        <div class="ui segment h-100 blue-bg full-bg">
+      <!-- ======================= News section================ -->
+
+      <div class="eight wide computer eight wide tablet sixteen wide mobile column"  id="custom-padd" #newstag>
+        <div class="ui segment h-100 blue-bg full-bg" style="overflow:hidden">
           <div id="slideClick" class=" thumbnailShow">
               <div class="card-header color-fff head-common-padd">News</div>
               <div class="news-list color-fff dotlist">
@@ -243,11 +255,13 @@
               </div>
           </div>
           <div id="slideSection" class="slidehide">
-              <div class="close pointer color-fff absolute top-right" (click)="expandanim(newstag,'close')">&times;</div>
-              <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
-            </div>
+            <div class="close pointer color-fff absolute top-right" (click)="expandanim(newstag,'close')">&times;</div>
+            <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
+          </div>
         </div>
       </div>
+
+      <!-- ======================= SWAT analysi section================ -->
 
       <div class="eight wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
         <div class="ui segment h-100 green-bg swotanalysi-minht">
@@ -257,6 +271,8 @@
 
   </div>
 
+   <!-- ======================= Map section================ -->
+  
   <!-- <div class="ui doubling stackable grid container" id="container">
     <div class="sixteen wide column" id="custom-padd">
       <app-map></app-map>

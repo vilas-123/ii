@@ -1,3 +1,4 @@
+import re
 import json
 import traceback
 from pymongo import MongoClient
@@ -17,9 +18,12 @@ class Opportunity(object):
             mongo_conn = MongoClient()
         self.platform_obj = InitialPlatform()
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
+        self.lob_mapping_collection = mongo_conn["tata_sfdc_data"]["lob_mapping"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("opportunity_page_call",self.main)
+        with open("opportunity/region_mapping.json") as f:
+            self.region_mapping = json.load(f)
 
     def main(self,gjob,gdata):
         print "Call received..!!"
@@ -38,9 +42,9 @@ class Opportunity(object):
             opp_data = self.get_opp_data(opportunity_id)
             opp_data["opportunities_list"] = account_opportunities
             opp_data["insights"] = insights_data
-            opp_data["selected_opp_id"] = opportunity_id
+            opp_data["opportunity_id"] = opportunity_id
             data_to_send["opportunity_data"] = opp_data
-            print json.dumps(opp_data["insights"], indent=4)
+            print json.dumps({x: opp_data[x] for x in opp_data if x!="opportunities_list"}, indent=4)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
         socketIO.emit('opportunity_page_data', data_to_send)
@@ -86,21 +90,73 @@ class Opportunity(object):
         return opportunity_list, insights_data
 
     def get_opp_data(self, opportunity_id):
-        deal_data = self.sfdeals_collection.find_one({"Id":opportunity_id})
-        data_dict = {
-            "bid_category":deal_data.get("Order_Category__c",""),
-            "region": deal_data.get("Opportunity_Owner_s_Region__c",""),
-            "stage": self.platform_obj.get_updated_stage(deal_data["StageName"]),
-            "opportunity_owner": deal_data["Opportunity_Owner_Name__c"],
+        product_info_list = []
+        deals_data = self.sfdeals_collection.aggregate([
+                {"$match":{"Id":opportunity_id}},
+                {"$project":{
+                    "bid_category": {"$ifNull":["$Order_Category__c",""]},
+                    "db_region": {"$ifNull":["$Opportunity_Owner_s_Region__c",""]},
+                    "db_stage_name": {"$ifNull":["$StageName",""]},
+                    "owner_name": {"$ifNull":["$Opportunity_Owner_Name__c",""]},
+                    "owner_email": {"$ifNull":["$Opportunity_Owner_Email__c",""]},
+                    "total_mrc": {"$ifNull":["$Total_MRC__c",0]},
+                    "opportunity_name": {"$ifNull":["$Name",""]},
+                    "product_info_list":{"$ifNull": ["$Products_Services__r.records",[]]},
+                    "service_info_list":{"$ifNull": ["$Service_Records__r.records",[]]},
+                    "copf_info_list":{"$ifNull": ["$COPF_ID__r.records",[]]},
+                    "_id":0
+                    }
+                }
+            ])
+        data_dict = list(deals_data)[0]
+        data_dict.update({
+            "region":self.region_mapping[data_dict["db_region"]],
+            "stage_name_updated": self.platform_obj.get_updated_stage(data_dict["db_stage_name"]),
+            "stage_name": self.get_clean_stagename(data_dict["db_stage_name"]),
             "product_type": "",
             "product_lob": "",
-            }
-        if deal_data.get("Products_Services__r",{}) and deal_data.get("Products_Services__r",{}).get("records",[]):
-            #need clarification
-            product_dict = deal_data["Products_Services__r"]["records"][0]
-            data_dict["product_type"] = product_dict.get("Product_Type__c")
-            data_dict["product_lob"] = product_dict.get("Product_Line_of_Business__c","")
+            "service_type": "",
+            "updated_lob": ""
+            })
+        for each in data_dict["product_info_list"]:
+            product_dict = dict(filter(lambda x:x[1], each.items()))
+            product_info_list.append({
+                "product_type": product_dict.get("Product_Type__c",""),
+                "product_lob": product_dict.get("Product_Line_of_Business__c",""),
+                "service_type": product_dict.get("Service_Type__c",""),
+                "updated_lob":self.get_updated_lob(product_dict)
+                })
+        if product_info_list:
+            print json.dumps(product_info_list, indent=4)
+            data_dict.update(product_info_list[0])
+        del data_dict["product_info_list"]
+        del data_dict["service_info_list"]
+        del data_dict["copf_info_list"]
         return data_dict
+
+    def get_clean_stagename(self, stagename):
+        clean_stagename = self.platform_obj.get_updated_stage(stagename)
+        if clean_stagename == "opportunities_in_pipelines":
+            if stagename.strip().lower() == "short listed":
+                stagename = "shortlisted"
+            clean_stagename = re.sub(r' \bopportunity\b','', stagename, flags=re.I).strip().lower()
+        return clean_stagename
+
+    def get_updated_lob(self, product_dict):
+        product_type, product_lob = product_dict.get("Product_Type__c",""),product_dict.get("Product_Line_of_Business__c",""),
+        lob_name = ""
+        try:
+            mongo_doc = self.lob_mapping_collection.find_one({
+                "product_service_type":{"$regex":r"^"+ re.escape(product_type) + r'$', "$options":"i"},
+                "sfdc_lob":{"$regex":r"^"+ re.escape(product_lob) + r'$', "$options":"i"}
+                })
+            if mongo_doc:
+                lob_name = mongo_doc["updated_lob"]
+        except Exception as e:
+            print "Error in get_updated_lob:\n", traceback.format_exc(), e
+        return lob_name
+
+    # def get_chase_content(self, )
 
 if __name__ == '__main__':
     obj = Opportunity()

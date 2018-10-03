@@ -10,12 +10,12 @@ import { OpportunitiesService } from "../../../shared/services/opportunities-ser
   selector: 'app-companyinfo',
   templateUrl: './companyinfo.component.html',
   animations: [SlideInOutAnimation]
-})
+}) 
 export class CompanyinfoComponent implements OnInit {
   accId = 0;
   animationState = 'out';
-  winHT: number;
-  winWT: number;
+  winHT: number; 
+  winWT: number;  
   headerHt: number;
   resultHT: number;
   headSpace: number;
@@ -106,16 +106,17 @@ export class CompanyinfoComponent implements OnInit {
             if(msg && msg.hasOwnProperty('recent_development_data')){
               this.recentDevelopmentData = msg.recent_development_data;
             }
-            // to get news list
-            if(msg && msg.hasOwnProperty('recent_development_data')
-              && msg.recent_development_data.hasOwnProperty('company_data')
-              && msg.recent_development_data.company_data.hasOwnProperty('data')
-              && msg.recent_development_data.company_data.hasOwnProperty('widget_data')){
-                this.allNewsData = msg.recent_development_data.company_data.data;
-                this.newslist =  msg.recent_development_data.company_data.widget_data;
-                this.showNewsBlock = true;
-            }
+              // to get news list
+              if(msg && msg.hasOwnProperty('recent_development_data')
+                && msg.recent_development_data.hasOwnProperty('company_data')
+                && msg.recent_development_data.company_data.hasOwnProperty('data')
+                && msg.recent_development_data.company_data.hasOwnProperty('widget_data')){
+                  this.allNewsData = msg.recent_development_data.company_data.data;
+                  this.newslist =  msg.recent_development_data.company_data.widget_data;
+                  this.showNewsBlock = true;
+              }
           })
+
           //to get Finance data
           this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
               if(msg && msg.hasOwnProperty('finance')){
@@ -135,12 +136,13 @@ export class CompanyinfoComponent implements OnInit {
             if(msg && msg.hasOwnProperty('data')){
               this.sharePointData = msg.data;
             }
-          });
+          }); 
 
           //to get heatmap data
           this.opSubscription = this.companyDetailsService.getHeatmapData().subscribe((msg: any)  => {
             if(msg && msg.hasOwnProperty('data')){
               this.heatmapData = msg.data;
+              // console.log('heatmapData',this.heatmapData)
             }
           });
 
@@ -150,6 +152,7 @@ export class CompanyinfoComponent implements OnInit {
     })
 
   }
+
 
   public readmore(readmoretag, divName: string) {
 
@@ -167,9 +170,8 @@ export class CompanyinfoComponent implements OnInit {
 
   }
 
+
   public expandanim(expandtag, type) {
-
-
 
     if (type === 'open') {
       expandtag.id = 'makefull';
@@ -244,13 +246,12 @@ export class CompanyinfoComponent implements OnInit {
 
     //redirect to opprtunity page
     this.opSubscription = this.companyDetailsService.getOpportunities().subscribe(
-            (msg: any)  => {
-                 if(msg){
-                   this.router.navigate(['/show-opportunities/'+this.accId]);
-                 }
-             }
-          );
-
+      (msg: any)  => {
+            if(msg){
+              this.router.navigate(['/show-opportunities/'+this.accId]);
+            }
+        }
+    );
   }
 
 }

@@ -47,6 +47,7 @@ class Finalizer(object):
         self.search_results_merger = SearchResultMerger()
         self.ttl = 88000
         self.mongo_obj = MongoGetStore()
+        self.sfdeals_collection = self.mongo_obj.client["tata_sfdc_data"]["SFDeals"]
         with open("helper/companies_dict.json") as check_company_file:
             self.check_company_dict = json.load(check_company_file)
         with open("helper/companylist.json") as check_company_file2:
@@ -162,9 +163,11 @@ class Finalizer(object):
             print json.dumps(user_specific_stats, indent=4)
             pipelined_opportunities = {i["account_id"]: i for i in user_specific_stats.get("companies",[])}
             for company in companies:
+                total_opportunities_count = self.sfdeals_collection.find({"AccountId":company["SFAccounts_Id"]}).count()
                 if company["SFAccounts_Id"] in pipelined_opportunities:
                     company_data = pipelined_opportunities[company["SFAccounts_Id"]]
                     if "opportunity_details" in company_data: del company_data["opportunity_details"]
+                    company_data.update({"total_opportunities_count": total_opportunities_count})
                     landing_page_companies.append(company_data)
                 else:
                     landing_page_companies.append({
@@ -174,15 +177,16 @@ class Finalizer(object):
                             "country": company["country"]
                         },
                         "opportunities_in_pipelines": 0,
+                        "total_opportunities_count": total_opportunities_count,
                         "logo_path": company.get("logo_path",""),
                         "account_id": company["SFAccounts_Id"],
                         "account_name": company["SFAccounts_Name"]
                     })
-            # for i in landing_page_companies:
-            #     print i["logo_path"]
-            #     if not i["logo_path"]:
-            #         i["logo_path"] = "logo_images/company.jpg"
-            #     i["logo_path"] = "../../../" + i["logo_path"]
+            for i in landing_page_companies:
+                print i["logo_path"]
+                if not i["logo_path"]:
+                    i["logo_path"] = "logo_images/company.jpg"
+                i["logo_path"] = "../../../" + i["logo_path"]
         except Exception as e:
             print "Error in get_user_companies:\n", traceback.format_exc(),e
         landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
@@ -422,9 +426,9 @@ class Finalizer(object):
                 user_company = user_company[0]
                 data_to_send["opportunities_in_pipelines"] = user_company.get("opportunity_details",{}).get("opportunities_in_pipelines",{}).get("count",0)
                 data_to_send["mrc"] = user_company.get("opportunity_details",{}).get("opportunities_in_pipelines",{}).get("mrc",0)
-            # if not data_to_send["logo_path"]:
-            #     data_to_send["logo_path"] = "logo_images/company.jpg"
-            # data_to_send["logo_path"] = "../../../" + data_to_send["logo_path"]
+            if not data_to_send["logo_path"]:
+                data_to_send["logo_path"] = "logo_images/company.jpg"
+            data_to_send["logo_path"] = "../../../" + data_to_send["logo_path"]
             socketIO.emit("logo_and_opp", data_to_send)
             print "Logo and opportunities emitted to ui"
         except Exception as e:

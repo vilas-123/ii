@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Params } from '@angular/router';
 import { CompanyDetailsService } from '../../../company-details/services/company-details.service';
 import { Subscription } from 'rxjs';
+import {FormControl} from '@angular/forms';
 
 @Component({
   selector: 'app-opportunitiespage',
@@ -16,12 +17,30 @@ export class OpportunitiespageComponent implements OnInit {
   resultHT: number;
   headSpace: number;
   overview: string;
-  readmoreclick: boolean;
-  aboutCompany: string;
+  readmoreclick: boolean; 
+  aboutCompany: string; 
   CompanyName: string;
   opSubscription : Subscription;
+  recentDevelopmentData = "";
+  allNewsData:any;
+  newslist: any = [];
+   
+  bid_category:any;
+  product_lob:any;
+  region:any;
+  owner_name:any;
+  total_mrc:any;
+  stage_name:any;
+  insights:any;
+  insights_total_count:any;
+  insights_total_mrc:any;
+  insights_user_opportunities_count:any;
+  insights_user_opportunities_mrc:any;
+
+  opportunity_id:any;
 
   opportunitiesArr:any = [];
+
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService) {
 
@@ -37,8 +56,6 @@ export class OpportunitiespageComponent implements OnInit {
       this.headSpace = this.headerHt;
     }
     this.classAddRemovefun('segment', 'add');
-    // tslint:disable-next-line:max-line-length
-    this.aboutCompany = 'Apple Inc. (Apple) Designs, Manufactures, And Markets Mobile Communication And Media Devices, Personal Computers (Pcs), And Portable Digital Music Players, And Sells A Variety Of Related Software, Services, Accessories, Networking Solutions, And Third-Party Digital Content And Applications.';
 
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
@@ -48,20 +65,110 @@ export class OpportunitiespageComponent implements OnInit {
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id'], "opportunity_flag": true, "opportunity_id": ""});
 
         this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
-            if(msg && msg.hasOwnProperty('opportunity_data') && msg.opportunity_data.hasOwnProperty('opportunities_list')){
-              this.opportunitiesArr = msg.opportunity_data.opportunities_list;
-            }
+            // console.log('msg',msg)
+            if(msg && msg.hasOwnProperty('opportunity_data')){
+              if(msg.opportunity_data.hasOwnProperty('opportunities_list')){
+                this.opportunitiesArr = msg.opportunity_data.opportunities_list;
+              }
+              if(msg.opportunity_data.hasOwnProperty('bid_category')) {
+                this.bid_category= msg.opportunity_data.bid_category;
+              }
+              if(msg.opportunity_data.hasOwnProperty('product_lob')) {
+                this.product_lob = msg.opportunity_data.product_lob;
+              }
+              if(msg.opportunity_data.hasOwnProperty('region')) {
+                this.region = msg.opportunity_data.region;
+              }
+              if(msg.opportunity_data.hasOwnProperty('owner_name')) {               
+                this.owner_name = msg.opportunity_data.owner_name;
+              }
+              if(msg.opportunity_data.hasOwnProperty('total_mrc')) {
+                this.total_mrc= msg.opportunity_data.total_mrc;
+              }
+              if(msg.opportunity_data.hasOwnProperty('stage_name')){
 
+                this.stage_name = msg.opportunity_data.stage_name;
+                console.log('msg.opportunity_data',msg.opportunity_data);
+                console.log('stage_name',this.stage_name);
+              }
+              if(msg.opportunity_data.hasOwnProperty('opportunity_id')){
+                this.opportunity_id = msg.opportunity_data.opportunity_id;
+                // console.log('initSelectValue',this.opportunity_id) 
+              }
+              if(msg.opportunity_data.hasOwnProperty('insights')){
+                this.insights_total_count = msg.opportunity_data.insights.total_count;
+                this.insights_total_mrc = msg.opportunity_data.insights.total_mrc;
+                this.insights_user_opportunities_count = msg.opportunity_data.insights.user_opportunities_count;
+                this.insights_user_opportunities_mrc = msg.opportunity_data.insights.user_opportunities_mrc;
+              } 
+            }       
         });
 
       }
     });
+
+    //to get get RecentDevelopment Data
+    this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
+      console.log(msg)
+      if(msg && msg.hasOwnProperty('recent_development_data')){
+        this.recentDevelopmentData = msg.recent_development_data;
+      }
+        // to get news list
+        if(msg && msg.hasOwnProperty('recent_development_data')
+          && msg.recent_development_data.hasOwnProperty('company_data')
+          && msg.recent_development_data.company_data.hasOwnProperty('data')
+          && msg.recent_development_data.company_data.hasOwnProperty('widget_data')){
+            this.allNewsData = msg.recent_development_data.company_data.data;
+            this.newslist =  msg.recent_development_data.company_data.widget_data;
+            console.log(this.newslist)
+        }
+    })
+
   }
 
-  selectOpp(event){
-    this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": event.target.value});
-
+  selectOpp(value){
+    this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": value});
   }
+
+  public expandanim(expandtag, type) {
+
+    if (type === 'open') {
+      expandtag.id = 'makefull';
+      // console.dir(expandtag.previousElementSibling.style.display = "none")
+      // console.dir(expandtag.nextElementSibling.style.display = "none")
+      setTimeout(() => {
+        expandtag.children[0].firstChild.classList.remove('thumbnailShow');
+        expandtag.children[0].firstChild.classList.add('thumbnailHide');
+        expandtag.children[0].lastChild.style.display = 'block';
+        setTimeout(() => {
+          expandtag.children[0].firstChild.style.display = 'none';
+        }, 100);
+        setTimeout(() => {
+          expandtag.children[0].lastChild.classList.remove('slidehide');
+          expandtag.children[0].lastChild.classList.add('slideshow');
+         }, 300);
+      }, 300);
+    }
+
+    if (type === 'close') {
+      expandtag.children[0].lastChild.classList.remove('slideshow');
+      expandtag.children[0].lastChild.classList.add('slidehide');
+      setTimeout(() => {
+        expandtag.id = 'custom-padd';
+        // console.dir(expandtag.previousElementSibling.style.display = "block")
+        // console.dir(expandtag.nextElementSibling.style.display = "block")
+        setTimeout(() => {
+          expandtag.children[0].lastChild.style.display = 'none';
+          expandtag.children[0].firstChild.classList.remove('thumbnailHide');
+          expandtag.children[0].firstChild.classList.add('thumbnailShow');
+        }, 300);
+        setTimeout(() => {
+          expandtag.children[0].firstChild.style.display = 'block';
+        }, 100);
+      }, 400);
+    }
+  }
+
 
   classAddRemovefun(classname, type) {
     const animCards = document.getElementsByClassName(classname);

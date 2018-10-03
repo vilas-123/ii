@@ -77,7 +77,6 @@ export class CompanyDetailsService {
 
    sendInit(query){
      this.socket.emit("send_query", query);
-
    }
 
 }

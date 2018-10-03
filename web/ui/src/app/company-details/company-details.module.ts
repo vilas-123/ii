@@ -12,7 +12,6 @@ import { SWOTAnalysiComponent } from './components/swotanalysi/swotanalysi.compo
 import { SharedModule } from '../shared/shared.module';
 import { ChartsModule } from 'ng2-charts/ng2-charts';//imported for chart
 import { TotalRevenueComponent } from './components/total-revenue/total-revenue.component';
-import { NewsComponent } from './components/news/news.component';
 import { TruncateModule } from 'ng2-truncate';
 
 @NgModule({
@@ -33,7 +32,6 @@ import { TruncateModule } from 'ng2-truncate';
     SharepointAssetsComponent,
     RecommendationsComponent,
     SWOTAnalysiComponent,
-    NewsComponent
   ]
 })
 export class CompanyDetailsModule { }

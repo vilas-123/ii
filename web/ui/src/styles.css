@@ -1399,6 +1399,26 @@ td h5{
     padding-left: 21px !important;
     padding-right: 10px !important;
 }
+
+.mat-form-field-appearance-legacy .mat-form-field-label {
+    color: #fff !important;
+}
+.mat-select-arrow {
+    color: #fff !important;
+}
+.mat-form-field-appearance-legacy .mat-form-field-infix {
+    padding: .4375em 0;
+    border-bottom: 1px solid #fff !important;
+}
+.mat-form-field-appearance-legacy .mat-form-field-wrapper {
+    padding-bottom: 0;
+}
+.mat-form-field-appearance-legacy .mat-form-field-underline {
+    bottom: 0px;
+}
+.mat-select-value {
+    color: #ffff;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {
@@ -1496,3 +1516,5 @@ td h5{
     }
 
 }
+html, body { height: 100%; }
+body { margin: 0; font-family: 'Roboto', sans-serif; }

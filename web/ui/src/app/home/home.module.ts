@@ -5,9 +5,10 @@ import { HomeRoutingModule } from './/home-routing.module';
 import { HomeComponent } from './components/home/home.component';
 import { SharedModule } from '../shared/shared.module';
 import { OpportunitiespageComponent } from './components/opportunitiespage/opportunitiespage.component';
-// import { MatSelectModule } from '@angular/material/select';
-
+import { FormsModule } from '@angular/forms'
 import {SuiModule} from 'ng2-semantic-ui';
+import {MatSelectModule} from '@angular/material/select';
+
 
 
 
@@ -17,7 +18,8 @@ import {SuiModule} from 'ng2-semantic-ui';
     HomeRoutingModule,
     SharedModule,
     SuiModule,
-    // MatSelectModule
+    FormsModule,
+    MatSelectModule
   ],
   declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent]
 })

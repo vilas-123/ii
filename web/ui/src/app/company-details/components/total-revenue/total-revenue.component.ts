@@ -28,7 +28,7 @@ export class TotalRevenueComponent implements OnInit{
   quarterlytempArr:any = [];
 
   opSubscription : Subscription;
-  showPieChart:boolean = false;
+  showPieChart:boolean = false; 
   doughnutChartType: string = 'doughnut';
 
   constructor(private common : CommonServiceService) { }
@@ -37,7 +37,7 @@ export class TotalRevenueComponent implements OnInit{
     let yearlydata = {};
     let quarterlydata = {};
     if(this.revenueR && this.revenueR.hasOwnProperty('company_data')){
-
+      // console.log('revenueR',this.revenueR)
       if(this.revenueR.company_data.hasOwnProperty('country_pie_dict') && !this.common.isEmpty(this.revenueR.company_data.country_pie_dict)){
         this.countryPieDict = this.revenueR.company_data.country_pie_dict;
         this.channelDataInit(this.countryPieDict);

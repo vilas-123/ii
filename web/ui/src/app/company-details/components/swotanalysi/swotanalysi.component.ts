@@ -19,7 +19,9 @@ export class SWOTAnalysiComponent implements OnInit {
 
   ngOnInit() {
     this.createswotdat(this.swotData)
+    // console.log('data',this.swotData)
   }
+  
   createswotdat(object) {
     for (const key in object) {
       if (object.hasOwnProperty(key)) {
@@ -34,10 +36,10 @@ export class SWOTAnalysiComponent implements OnInit {
       this.valueArrsum.push(this.valueArr[index][0].summarized);
     }
   }
+
   swotreadMore(tag,type) {
     this.showOverlay = true;
     this.overlayHead = tag.innerHTML;
-    
     for (const key in this.swotData) {
       if (this.swotData.hasOwnProperty(key)) {
         if(key === type){

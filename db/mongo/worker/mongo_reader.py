@@ -1,7 +1,7 @@
 from pymongo import MongoClient
 import traceback
 import json
-from gearman import GearmanClient,GearmanWorker
+from python3_gearman import GearmanClient,GearmanWorker
 
 class MongoReader(object):
 
@@ -22,7 +22,7 @@ class MongoReader(object):
           "getSSCrawledTimestamp" : self.getSSCrawledTimestamp
         }
         print ("LOADED")
-    
+
     def log_traceback(self,ex,ex_traceback = None):
         alert = {
             "alert": " :: MONGO READER ERROR :: ",
@@ -65,7 +65,7 @@ class MongoReader(object):
                 {
                     "$match" : {
                         '$and':[
-                            { 
+                            {
                                 "company_id":parameter_dict["company_id"]
                             },
                             # {
@@ -82,18 +82,18 @@ class MongoReader(object):
                       }
                 },
                 { "$project": {
-                    "crawled_timestamp_dict": 1, 
+                    "crawled_timestamp_dict": 1,
                     "_id":0,
                     "relevancy_checked" : 1
                     }
-                }  
+                }
             ]))
             if records:
                 record = records[0]
         except Exception as e:
             self.log_traceback(e)
         return record
-    
+
     def getSSCrawledTimestamp(self, parameter_dict):
         record = {}
         try:
@@ -101,7 +101,7 @@ class MongoReader(object):
                 {
                     "$match" : {
                         '$and':[
-                            { 
+                            {
                                 "company_id":parameter_dict["company_id"]
                             },
                             # {
@@ -117,11 +117,11 @@ class MongoReader(object):
                       }
                 },
                 { "$project": {
-                    "crawled_timestamp_dict": 1, 
+                    "crawled_timestamp_dict": 1,
                     "_id":0,
                     "relevancy_checked" : 1
                     }
-                }  
+                }
             ]))
             if records:
                 record = records[0]

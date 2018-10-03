@@ -1,6 +1,6 @@
 import json
 import redis
-from gearman import GearmanWorker,GearmanClient
+from python3_gearman import GearmanWorker,GearmanClient
 
 class RedisReader(object):
 
@@ -25,7 +25,7 @@ class RedisReader(object):
             print ("Error :" ,e)
         print ("DONE WITH THE JOB")
         return redis_data
-    
+
     def interface(self,_,gd):
         print ("RECEIVED")
         status = False

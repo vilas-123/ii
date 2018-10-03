@@ -1,5 +1,5 @@
 import json
-from gearman import GearmanWorker
+from python3_gearman import GearmanWorker
 
 class ConfigReader(object):
     def __init__(self):

@@ -1,0 +1,18 @@
+{
+  "Africa": "MECAA",
+  "Americas": "Americas",
+  "APAC": "APAC",
+  "Asia": "APAC",
+  "Europe": "Europe",
+  "GSI": "GSI",
+  "IMEA": "MECAA",
+  "India": "India",
+  "MENA": "MECAA",
+  "NAM": "Americas",
+  "Other": "Others",
+  "SEA/ANZ": "APAC",
+  "South Africa": "MECAA",
+  "Sri Lanka": "APAC",
+  "": "Unclassified",
+  "Mumbai": "India"
+}

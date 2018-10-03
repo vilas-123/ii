@@ -1,8 +1,8 @@
 import json
 import redis
 import traceback
-from gearman import GearmanClient,GearmanWorker
-    
+from python3_gearman import GearmanClient,GearmanWorker
+
 class SSAccumulator(object):
     def __init__(self):
         self.ttl = 80000
@@ -13,7 +13,7 @@ class SSAccumulator(object):
         self.crawl_link = "_tata_swot_strategy"
         self.call_link = "_tata_swot_strategy_calls"
         print ("LOADED")
-        
+
     def getRedisData(self, key_in_redis):
         redis_data = {"data" : {}}
         if self.redis_obj.exists(key_in_redis+self.crawl_link):
@@ -37,7 +37,7 @@ class SSAccumulator(object):
             redis_data = json.loads(self.redis_obj.get(key_in_redis+self.call_link))
         redis_data[unique_id] = instant["response_to"][0]
         return redis_data
-    
+
     def swotSender(self,instant,redis_data,re_response_to):
         try:
             response = {}
@@ -55,7 +55,7 @@ class SSAccumulator(object):
             self.gm_client.submit_job("swot_sender", json.dumps(response), background= True)
         except Exception as e:
             print (traceback.format_exc())
-    
+
     def strategySender(self,instant,redis_data,re_response_to):
         try:
             response = {}
@@ -73,7 +73,7 @@ class SSAccumulator(object):
             self.gm_client.submit_job("strategy_sender", json.dumps(response), background= True)
         except Exception as e:
             print (traceback.format_exc())
-    
+
     def ssAccumulator(self, gjob, gdata):
         print ("inside ssAccumulator")
         instant = json.loads(gdata.data)
@@ -133,7 +133,6 @@ class SSAccumulator(object):
         self.redis_obj.setex(key_in_redis+ self.crawl_link, self.ttl, json.dumps(redis_data))
         print ("DONE WITH JOB")
         return ""
-    
+
 if __name__ == '__main__':
     SSAccumulator().gm_worker.work()
- 

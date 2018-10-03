@@ -5474,7 +5474,7 @@ window.global = window;
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! /home/light1/tata/web/ui/src/polyfills.ts */"./src/polyfills.ts");
+module.exports = __webpack_require__(/*! /home/mahesh/projects/tata/web/ui/src/polyfills.ts */"./src/polyfills.ts");
 
 
 /***/ })

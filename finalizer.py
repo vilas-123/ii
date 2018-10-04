@@ -120,18 +120,17 @@ class Finalizer(object):
 
             results.extend(json_data['intermediate_results'])
             self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
-            if results: #disable channel condition for testing
-                sfdc_companies = filter(lambda x:x.get("SFAccounts_Id"), results)
-                for each in sfdc_companies:
-                    each["logo_path"] = self.logo_crawler.get_image_link(each)
-                if (json_data.get("account_id","") and sfdc_companies):
-                    json_data["company_dict"] = sfdc_companies[0]
-                    self.loadrunner(json_data)
-                else:
-                    landing_page_data = self.get_user_companies(sfdc_companies, json_data)
-                    landing_page_data.update({"sId":json_data["uId"]})
-                    socketIO.emit('landing_page_data', landing_page_data)
-                    print "Landing page data emitted..!!"
+            sfdc_companies = filter(lambda x:x.get("SFAccounts_Id"), results)
+            for each in sfdc_companies:
+                each["logo_path"] = self.logo_crawler.get_image_link(each)
+            if (json_data.get("account_id","") and sfdc_companies):
+                json_data["company_dict"] = sfdc_companies[0]
+                self.loadrunner(json_data)
+            else:
+                landing_page_data = self.get_user_companies(sfdc_companies, json_data)
+                landing_page_data.update({"sId":json_data["uId"]})
+                socketIO.emit('landing_page_data', landing_page_data)
+                print "Landing page data emitted..!!"
                 ##############################################
                 # need to remove this block
                 # json_data["company_dict"] = sfdc_companies[0]
@@ -143,7 +142,7 @@ class Finalizer(object):
                 # else:
                 #     print "More than 1 company found: ", map(lambda x:x["company_name"], sfdc_companies)
 
-            elif not results and channel not in ["SFB","sfb_online"]:
+            if not results and channel not in ["SFB","sfb_online"]:
                 coverage_data = {'query':json_data.get('query',''),'channel': 'ui'}
                 if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
                     coverage_data['channel'] = 'coverage'

@@ -2,6 +2,7 @@ import json
 import requests
 import time
 import os
+import urllib
 from pymongo import MongoClient
 from datetime import date, timedelta
 
@@ -12,10 +13,10 @@ class SFDCMongo(object):
         # with open("./web/config.json") as filename :
             # self.config = json.load(filename)
         # if self.config["mongo_security_flag"] :
-            # uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
-        uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
+        uri = "mongodb://asmi:" + urllib.quote("6@62MmkgS") + "@115.110.89.124:27003/?authSource=admin"
+        # uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
         self.client = MongoClient(uri)
-        self.sfdc_database = self.client.tata_sfdc_data
+        self.sfdc_database = self.client.predictive
         self.proxies = {
             "http":"",
             "https":""

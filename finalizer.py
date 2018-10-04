@@ -134,8 +134,8 @@ class Finalizer(object):
                     print "Landing page data emitted..!!"
                 ##############################################
                 # need to remove this block
-                json_data["company_dict"] = sfdc_companies[0]
-                self.loadrunner(json_data)
+                # json_data["company_dict"] = sfdc_companies[0]
+                # self.loadrunner(json_data)
                 ##############################################
                 # if len(sfdc_companies) == 1:
                 #     json_data["company_dict"] = sfdc_companies[0]
@@ -160,7 +160,7 @@ class Finalizer(object):
         try:
             email_id = json_data["email_id"]
             user_specific_stats = self.mongo_obj.get_landing_page_data(email_id)
-            print json.dumps(user_specific_stats, indent=4)
+            # print json.dumps(user_specific_stats, indent=4)
             pipelined_opportunities = {i["account_id"]: i for i in user_specific_stats.get("companies",[])}
             for company in companies:
                 total_opportunities_count = self.sfdeals_collection.find({"AccountId":company["SFAccounts_Id"]}).count()

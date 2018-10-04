@@ -17,14 +17,14 @@ export class OpportunitiespageComponent implements OnInit {
   resultHT: number;
   headSpace: number;
   overview: string;
-  readmoreclick: boolean; 
-  aboutCompany: string; 
+  readmoreclick: boolean;
+  aboutCompany: string;
   CompanyName: string;
   opSubscription : Subscription;
   recentDevelopmentData = "";
   allNewsData:any;
   newslist: any = [];
-   
+
   bid_category:any;
   product_lob:any;
   region:any;
@@ -65,7 +65,7 @@ export class OpportunitiespageComponent implements OnInit {
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id'], "opportunity_flag": true, "opportunity_id": ""});
 
         this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
-            // console.log('msg',msg)
+            console.log('msg',msg)
             if(msg && msg.hasOwnProperty('opportunity_data')){
               if(msg.opportunity_data.hasOwnProperty('opportunities_list')){
                 this.opportunitiesArr = msg.opportunity_data.opportunities_list;
@@ -79,7 +79,7 @@ export class OpportunitiespageComponent implements OnInit {
               if(msg.opportunity_data.hasOwnProperty('region')) {
                 this.region = msg.opportunity_data.region;
               }
-              if(msg.opportunity_data.hasOwnProperty('owner_name')) {               
+              if(msg.opportunity_data.hasOwnProperty('owner_name')) {
                 this.owner_name = msg.opportunity_data.owner_name;
               }
               if(msg.opportunity_data.hasOwnProperty('total_mrc')) {
@@ -93,15 +93,15 @@ export class OpportunitiespageComponent implements OnInit {
               }
               if(msg.opportunity_data.hasOwnProperty('opportunity_id')){
                 this.opportunity_id = msg.opportunity_data.opportunity_id;
-                // console.log('initSelectValue',this.opportunity_id) 
+                // console.log('initSelectValue',this.opportunity_id)
               }
               if(msg.opportunity_data.hasOwnProperty('insights')){
                 this.insights_total_count = msg.opportunity_data.insights.total_count;
                 this.insights_total_mrc = msg.opportunity_data.insights.total_mrc;
                 this.insights_user_opportunities_count = msg.opportunity_data.insights.user_opportunities_count;
                 this.insights_user_opportunities_mrc = msg.opportunity_data.insights.user_opportunities_mrc;
-              } 
-            }       
+              }
+            }
         });
 
       }

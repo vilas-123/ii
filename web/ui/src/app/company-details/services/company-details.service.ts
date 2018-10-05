@@ -52,6 +52,13 @@ export class CompanyDetailsService {
        .pipe(map( data => { return data; } ));
   }
 
+  // get company tata_strategy data
+  getStrategyData(){
+    return this.socket
+        .fromEvent("tata_strategy_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
   //get company sharepoint data
   getSharepointData(){
     return this.socket
@@ -70,6 +77,12 @@ export class CompanyDetailsService {
     getOpportunities(){
       return this.socket
         .fromEvent("opportunity_page_data_to_ui")
+        .pipe(map( data => { return data; } ));
+    }
+
+    getHomeInitData() {
+      return this.socket
+        .fromEvent("initial_data")
         .pipe(map( data => { return data; } ));
     }
 

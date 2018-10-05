@@ -311,7 +311,8 @@ class StrategySender():
                 "data" : diary["strategy_data"] if diary["data_exists"]  else {},
                 "ppt_name" : each_instant["timestamp"],
                 "tab_label" : "strategy",
-                "channel" : each_instant["channel"]
+                "channel" : each_instant["channel"],
+                "group_socket_id" : instant["response_to"]
             }
             diary["ppt_call_sent"] = True
             self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
@@ -322,7 +323,8 @@ class StrategySender():
                 "company_data": diary["strategy_data"] if diary["data_exists"]  else {},
                 "company_id" : diary["company_id"],
                 "company_name": diary["company_name"],
-                "sId" : each_instant["socket_id"]
+                "sId" : each_instant["socket_id"],
+                "group_socket_id" : instant["response_to"]
             }
             # self.fileDump(dataToSend,diary["company_name"],"strategy")
             socketIO.emit('tata_strategy', dataToSend)

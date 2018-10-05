@@ -53,6 +53,7 @@ class Opportunity(object):
             opp_data["opportunities_list"] = account_opportunities
             opp_data["insights"] = insights_data
             opp_data["opportunity_id"] = opportunity_id
+            opp_data["account_id"] = account_id
             opp_data["logo_path"] = self.logo_crawler.get_image_link(company_dict)
 
             ########### widgets section ###################

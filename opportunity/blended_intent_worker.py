@@ -1,3 +1,4 @@
+import re
 import json
 import traceback
 from pymongo import MongoClient
@@ -17,23 +18,21 @@ class IntentData(object):
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("get_blended_intent",self.main)
-        self.gm_worker.register_task("intent_filter_call",self.get_filter_changes)
 
     def get_blended_intent(self, company_dict):
         blended_intent = {}
         valid_headings = ["Engage","Compete","Increase Awareness","Monitor"]
-        partial_name_match = False
         try:
-            if company_dict:
+            if company_dict and company_dict["stripped_url"]:
                 start_date = datetime.today() - timedelta(days=56)
                 weekdates = map(lambda x:(x,(start_date-x).days),self.blended_intent_collection.distinct("from_date"))
                 weekdates = sorted(filter(lambda x:x[1]>=0, weekdates), key=lambda y:y[1])
                 threshold_date = weekdates[0][0] if weekdates else ""
-                if company_dict["stripped_url"]:
-                    match_condition = {"Domain":company_dict["stripped_url"],"from_date":{"$gte":threshold_date}}
-                else:
-                    match_condition = {"Account Name":{"$regex":r"|".join(map(lambda x:re.escape(x), company_dict["SFAccounts_Name"].split())),"$options":"i"},"from_date":{"$gte":threshold_date}}
-                    partial_name_match = True
+                # if company_dict["stripped_url"]:
+                match_condition = {"Domain":company_dict["stripped_url"],"from_date":{"$gte":threshold_date}}
+                # else:
+                #     match_condition = {"Account Name":{"$regex":r"|".join(map(lambda x:re.escape(x), company_dict["SFAccounts_Name"].split())),"$options":"i"},"from_date":{"$gte":threshold_date}}
+                #     partial_name_match = True
                 matched_docs = list(self.blended_intent_collection.aggregate([
                     {"$match":match_condition},
                     {"$group":{
@@ -53,23 +52,18 @@ class IntentData(object):
                         }},
                     {"$project":{"topic_name":"$_id","intent_list":1,"_id":0}}
                     ]))
-                # if matched_docs and partial_name_match:
-                #     matched_docs = self.get_filter_docs(matched_docs)
                 for topic_info in matched_docs:
                     if topic_info["intent_list"]:
                         recent_date_info = max(map(lambda x:(x["heading"],datetime.strptime(x["from_date"],"%d-%m-%Y")), topic_info["intent_list"]),key=lambda y:y[1])
                         heading = recent_date_info[0] if recent_date_info else topic_info[0]["heading"]
                         topic_info["heading"] = heading
+                        topic_info["intent_list"] = sorted(topic_info["intent_list"], key=lambda x:datetime.strptime(x["from_date"],"%d-%m-%Y"))
                         if heading in valid_headings and len(topic_info["intent_list"])>1:
                             blended_intent.setdefault(heading,[]).append(topic_info)
                 blended_intent = {k:sorted(v, key=lambda x:len(x["intent_list"]), reverse=True) for k,v in blended_intent.items()}
         except Exception as e:
             print "Error in get_blended_intent:\n", traceback.format_exc(), e
         return blended_intent
-
-    def get_filter_changes(self, gjob, gdata):
-        json_data = json.loads(gdata.data)
-        pass
 
     def main(self, gjob, gdata):
         print "Call received..!!"

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-
+import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 @Component({
   selector: 'app-swotanalysi',
   templateUrl: './swotanalysi.component.html',
@@ -17,25 +17,28 @@ export class SWOTAnalysiComponent implements OnInit {
   popupArr:any[] = []
   @Input () showcheckBox: any;
   @Input () checked:any;
-  constructor() { }
+  constructor(private common : CommonServiceService) { }
 
   ngOnInit() {
     this.createswotdat(this.swotData)
   }
   
   createswotdat(object) {
-    for (const key in object) {
-      if (object.hasOwnProperty(key)) {
-        if(!(key === "source_link")){
-          const element = object[key];
-          this.keyArr.push(key);
-          this.valueArr.push(object[key]);
+    if(!this.common.isEmpty(object)) {
+      for (const key in object) {
+        if (key && !this.common.isEmpty(object[key])) {
+          if(!(key === "source_link")){
+            const element = object[key];
+            this.keyArr.push(key);
+            this.valueArr.push(object[key]);
+          }
         }
       }
+      for (let index = 0; index < this.valueArr.length; index++) {
+        this.valueArrsum.push(this.valueArr[index][0].summarized);
+      }
     }
-    for (let index = 0; index < this.valueArr.length; index++) {
-      this.valueArrsum.push(this.valueArr[index][0].summarized);
-    }
+    
   }
 
   swotreadMore(tag,type) {

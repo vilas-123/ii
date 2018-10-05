@@ -106,8 +106,10 @@ export class IctComponent implements OnChanges {
 
   public channelDataInit(e) {
     for (let j = 0; j < e.length; j++) {
-      this.channelChartLabels.push(e[j].name);
-      this.channelChartData.push(e[j].y);
+      if(e[j].name != "Total ICT Expenditure") {
+        this.channelChartLabels.push(e[j].name);
+        this.channelChartData.push(e[j].y);
+      }  
     }
 
     //if data present then show chart
@@ -121,10 +123,11 @@ export class IctComponent implements OnChanges {
   public functionDataInit(e) {
 
     for ( let  j = 0; j < e.length ; j++) {
-      this.functionChartLabels.push(e[j].name);
+      if(e[j].name != "Total ICT Expenditure") {
+        this.functionChartLabels.push(e[j].name);
 
         this.functionChartData.push(e[j].y);
-
+      }
 
     }
 

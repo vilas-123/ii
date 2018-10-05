@@ -2,6 +2,7 @@
     <div class="ui one column grid mx-0">
       <h1 class="account-title column">{{title}}</h1>
     </div>
+    
     <div class="doubling stackable three column ui grid mx-0">
       <div class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of companies" >
           <div class="search-result-block bg-fff rounded w-100 pull-left" (click)="onCardClick(columnAnim1,accountData)">

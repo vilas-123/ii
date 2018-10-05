@@ -19,7 +19,7 @@ export class HeaderComponent implements OnInit {
     private headerService : HeaderService,
     private common : CommonServiceService
     )
-    {
+    { 
 
     }
 

@@ -82,10 +82,10 @@ color:#fff;
 }
 .search-company-logo{
     width: 82px;
-}
-.header-section{
-    background: #262d7d;
-    background: linear-gradient(to left, #262d7d, #5c368d);
+}heatmapmin-ht
+.heatmapmin-hton{
+ heatmapmin-htd: #262d7d;
+ heatmapmin-htd: linear-gradient(to left, #262d7d, #5c368d);
     -webkit-background: linear-gradient(to left, #262d7d, #5c368d);
 }
 .notification .bell{
@@ -335,6 +335,10 @@ color:#fff;
     left: 0;
     z-index: 999;
     width: 100%;
+}
+.header-section{
+    background: #262d7d;
+    background: linear-gradient(to left, #262d7d, #5c368d);
 }
 
 /*---------cover css--------*/
@@ -995,7 +999,7 @@ td h5{
 .expense:hover::before{
     transform: rotate(90deg); 
 } */
-
+/* 
 .ui.table thead th{
     background: white;
     position: -webkit-sticky;
@@ -1003,7 +1007,7 @@ td h5{
     top: 84px;
     z-index: 1;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.07);
-}
+} */
 .baseChartstyle{
     background: #fff;
     border-radius: 4px;
@@ -1418,6 +1422,37 @@ td h5{
 }
 .mat-select-value {
     color: #ffff;
+}
+.white-bg .ui.inverted.dimmer .ui.loader {
+    color: rgb(114, 99, 138);
+}
+.ui.inverted.dimmer .ui.loader {
+    color: #fff;
+}
+.white-bg .ui.inverted.dimmer .ui.loader:after {
+    border-color: #383183 transparent transparent;
+}
+.ui.inverted.dimmer .ui.loader:after {
+    border-color: #fff transparent transparent;
+}
+.ui.inverted.dimmer {
+    background-color: transparent !important;
+}
+.blur{
+    filter: blur(3px);
+}
+.blur::before{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    content: "";
+    z-index: 2;
+    cursor: not-allowed;
+}
+.heatmapmin-ht{
+    min-height: 106px;
 }
 /*----------------------end comanyinfo css ------------------*/
 

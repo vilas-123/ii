@@ -14,7 +14,7 @@
                     <div class="w-100 mrc-com-padd ">
                       <form class="w-100">
                           <mat-form-field class="w-100">
-                            <mat-select class="w-100" placeholder="Opportunity Name" [(value)]="opportunity_id"  (selectionChange)="selectOpp($event.value)">
+                            <mat-select class="w-100" placeholder="" [(value)]="opportunity_id"  (selectionChange)="selectOpp($event.value)">
                               <mat-option *ngFor="let opprotunity of opportunitiesArr" [value]="opprotunity.opportunity_id">
                                 {{opprotunity.opportunity_name}}
                               </mat-option>
@@ -31,7 +31,7 @@
                   </div>
                 </div>
               </div>
-  
+
 
               <div class="ui segment dark-blue-bg segment-mt">
                 <div class="ui four column grid m-0 stat-padd">

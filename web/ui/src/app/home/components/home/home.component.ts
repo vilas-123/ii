@@ -30,7 +30,8 @@ opSubscription : Subscription;
   constructor(
     private opService: OpportunitiesService,
     private common : CommonServiceService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) { }
 
   ngOnInit() {
@@ -41,9 +42,17 @@ opSubscription : Subscription;
     this.resultHT = this.winHT - this.headerHt;
     if(this.winWT <= 768){
       this.headSpace = this.headerHt+30;
-    }else{
+    } else {
       this.headSpace = this.headerHt;
     }
+
+
+    this.route.params.subscribe((params: Params) => {
+      if(params['id']){
+          // this.n
+      }
+    });
+
 
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
@@ -61,6 +70,21 @@ opSubscription : Subscription;
     }
 
 
+  }
+
+  navigateToUrl(id){
+    // changes the route without moving from the current view or
+    // triggering a navigation event
+    this.router.navigate([], {
+     relativeTo: this.route,
+     queryParams: {
+       id: id
+     },
+     queryParamsHandling: 'merge',
+     // preserve the existing query params in the route
+     skipLocationChange: true
+     // do not trigger navigation
+   });
   }
 
 }

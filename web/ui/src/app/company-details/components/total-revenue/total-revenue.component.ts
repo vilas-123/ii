@@ -8,7 +8,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
   selector: 'app-total-revenue',
   templateUrl: './total-revenue.component.html',
   styleUrls: ['./total-revenue.component.css']
-})
+}) 
 export class TotalRevenueComponent implements OnInit{
   @Input() revenueR;
   countryPieDict:any = [];

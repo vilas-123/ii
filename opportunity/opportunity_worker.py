@@ -1,10 +1,13 @@
 import re
 import json
 import traceback
+from datetime import datetime
 from pymongo import MongoClient
 from socketIO_client import SocketIO
 from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
+from common.mongo_get_store import MongoGetStore
+from helper.company_logo_crawler import LogoCrawler
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Opportunity(object):
@@ -16,14 +19,20 @@ class Opportunity(object):
             mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
             mongo_conn = MongoClient()
+        self.logo_crawler = LogoCrawler()
         self.platform_obj = InitialPlatform()
+        self.mongo_obj = MongoGetStore()
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
+        self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.lob_mapping_collection = mongo_conn["tata_sfdc_data"]["lob_mapping"]
+        self.chase_content_collection = mongo_conn["tata_sfdc_data"]["ChaseContent"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("opportunity_page_call",self.main)
         with open("opportunity/region_mapping.json") as f:
             self.region_mapping = json.load(f)
+
+    # def main(self, json_data):
 
     def main(self,gjob,gdata):
         print "Call received..!!"
@@ -35,6 +44,7 @@ class Opportunity(object):
         try:
             email_id = json_data["email_id"]
             account_id = json_data["account_id"]
+            company_dict = self.mongo_obj.get_company_dict(json_data["account_id"])
             opportunity_id = json_data.get("opportunity_id","")
             account_opportunities, insights_data = self.get_opportunities(account_id, email_id)
             if not opportunity_id:
@@ -43,8 +53,15 @@ class Opportunity(object):
             opp_data["opportunities_list"] = account_opportunities
             opp_data["insights"] = insights_data
             opp_data["opportunity_id"] = opportunity_id
+
+            ########### widgets section ###################
+            opp_data["contacts"] = self.get_contacts(account_id)
+            opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, company_dict)
+            opp_data["chase_content"] = self.get_chase_content(opp_data)
+
+            ########## widget section ends ################
             data_to_send["opportunity_data"] = opp_data
-            print json.dumps({x: opp_data[x] for x in opp_data if x!="opportunities_list"}, indent=4)
+            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts"]}, indent=4)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
         socketIO.emit('opportunity_page_data', data_to_send)
@@ -101,6 +118,7 @@ class Opportunity(object):
                     "owner_email": {"$ifNull":["$Opportunity_Owner_Email__c",""]},
                     "total_mrc": {"$ifNull":["$Total_MRC__c",0]},
                     "opportunity_name": {"$ifNull":["$Name",""]},
+                    "campaign": {"$ifNull":[{"$arrayElemAt":["$Campaign.records.Name",0]},""]},
                     "product_info_list":{"$ifNull": ["$Products_Services__r.records",[]]},
                     "service_info_list":{"$ifNull": ["$Service_Records__r.records",[]]},
                     "copf_info_list":{"$ifNull": ["$COPF_ID__r.records",[]]},
@@ -109,6 +127,7 @@ class Opportunity(object):
                 }
             ])
         data_dict = list(deals_data)[0]
+        data_dict["total_mrc"] = round(data_dict["total_mrc"]/1000000,4)
         data_dict.update({
             "region":self.region_mapping[data_dict["db_region"]],
             "stage_name_updated": self.platform_obj.get_updated_stage(data_dict["db_stage_name"]),
@@ -152,14 +171,146 @@ class Opportunity(object):
                 })
             if mongo_doc:
                 lob_name = mongo_doc["updated_lob"]
+            else:
+                print "####### LOB NOT FOUND", product_type, product_lob
         except Exception as e:
             print "Error in get_updated_lob:\n", traceback.format_exc(), e
         return lob_name
 
-    # def get_chase_content(self, )
+    def get_contacts(self, account_id):
+        contact_list = []
+        try:
+            mongo_doc = self.sfaccounts_collection.aggregate([
+                {"$match":{"Id":account_id, "Contacts.records":{"$ne":None}}},
+                {"$project":
+                    {"contact_list":
+                        {"$map":
+                            {"input": "$Contacts.records",
+                            "as": "contact_info",
+                            "in": {
+                                "Name": {"$ifNull":["$$contact_info.Name",""]},
+                                "Id": {"$ifNull":["$$contact_info.Id",""]},
+                                "Title": {"$ifNull":["$$contact_info.Title",""]},
+                                "Email": {"$ifNull":["$$contact_info.Email",""]},
+                                "Description": {"$ifNull":["$$contact_info.Description",""]}
+                            }
+                            }
+                        }
+                    }
+                }
+                ])
+            mongo_doc = list(mongo_doc)
+            if mongo_doc:
+                contact_list = mongo_doc[0]["contact_list"]
+        except Exception as e:
+            print "Error in get_contacts:\n", traceback.format_exc(),e
+        return contact_list
+
+    def get_contract_renewal(self, account_id, company_dict):
+        data_dict = {}
+        renewal_list = []
+        try:
+            if company_dict:
+                company_name = company_dict["SFAccounts_Name"]
+                contracts_data = list(self.sfdeals_collection.aggregate([
+                    {"$match":{"AccountId":account_id,"Service_Records__r":{"$ne":None}}},
+                    {"$project":{
+                        "opportunity_id":"$Id",
+                        "owner_name": {"$ifNull":["$Opportunity_Owner_Name__c",""]},
+                        "owner_email": {"$ifNull":["$Opportunity_Owner_Email__c",""]},
+                        "product_list": {"$map":
+                            {
+                               "input": "$Service_Records__r.records",
+                               "as": "product_info",
+                               "in": {
+                                    "name":{"$ifNull":["$$product_info.Name",""]},
+                                    "a_end_address":{"$ifNull":["$$product_info.A_End_Address__c",""]},
+                                    "a_end_bso":{"$ifNull":["$$product_info.A_End_BSO__c",""]},
+                                    "a_end_city":{"$ifNull":["$$product_info.A_End_City__c",""]},
+                                    "b_end_address":{"$ifNull":["$$product_info.B_End_Address__c",""]},
+                                    "b_end_bso":{"$ifNull":["$$product_info.B_End_BSO__c",""]},
+                                    "b_end_city":{"$ifNull":["$$product_info.B_End_City__c",""]},
+                                    "billing_status":{"$ifNull":["$$product_info.Billing_Status__c",""]},
+                                    "commission_date":{"$ifNull":["$$product_info.Commission_Date__c",""]},
+                                    "contract_expiry_status":{"$ifNull":["$$product_info.Contract_Expiry_Status__c",""]},
+                                    "port_bandwidth":{"$ifNull":["$$product_info.Port_Bandwidth__c",""]},
+                                    "service_option":{"$ifNull":["$$product_info.Service_Option__c",""]},
+                                    "contract_expiry_date":{"$ifNull":["$$product_info.Contract_Expiry_Date__c",""]},
+                                    "service_type":{"$ifNull":["$$product_info.Type_of_Service__c",""]},
+                                    "service_status":{"$ifNull":["$$product_info.Service_Status__c",""]},
+                               }
+                            }
+                        }}}
+                    ]))
+                for opportunity in contracts_data:
+                    for contract in opportunity["product_list"]:
+                        expiry_date = contract["contract_expiry_date"]
+                        service_status = contract["service_status"]
+                        if service_status and service_status != "Closed" and expiry_date and datetime.strptime(expiry_date, '%Y-%m-%d') - datetime.today():
+                            days_diff = (datetime.strptime(expiry_date, '%Y-%m-%d') - datetime.today()).days
+                            if days_diff in range(0,365):
+                                contract.update({"remaining_days":days_diff})
+                                if "attributes" in contract: del contract["attributes"]
+                                contract["owner_email"] = opportunity["owner_email"]
+                                renewal_list.append(contract)
+                renewal_list = sorted(renewal_list, key=lambda x:x["remaining_days"])
+                if renewal_list:
+                    data_dict["renewal_contracts"] = renewal_list
+                    data_dict["statement"] = self.create_renewal_statement(renewal_list, company_name)
+        except Exception as e:
+            print "Error in get_contract_renewal:\n", traceback.format_exc(), e
+        return data_dict
+
+    def create_renewal_statement(self, contracts_list, company_name):
+        asmi_statement = ""
+        valid_lines = []
+        try:
+            contract_statement = "The contract for {service_name} with {company_name} are up for renewal over the next 6-12 months."
+            # bandwidth_statement = "The total bandwidth being supplied to {location_names} is {bandwidth} Mbps respectively"
+            service_statement = "We are providing unmanaged service to {company_name} at {location_names}, however we have the capability to provide managed services in these locations."
+            service_list = list(set(filter(None,map(lambda x:x["service_type"], contracts_list))))
+            unmanaged_services = filter(lambda x:re.match(r"unmanaged",x["service_option"],flags=re.I),contracts_list)
+            if service_list:
+                service_names = self.join_list(service_list[:4])
+                valid_lines.append(contract_statement.format(service_name=service_names, company_name=company_name))
+            if unmanaged_services:
+                location_names = self.join_list(list(set(map(lambda x:x["a_end_city"], unmanaged_services))))
+                if location_names:
+                    valid_lines.append(service_statement.format(location_names=location_names, company_name=company_name))
+            asmi_statement = " ".join(valid_lines)
+        except Exception as e:
+            print "Error in create_renewal_statement:\n", traceback.format_exc(), e
+        return asmi_statement
+
+    def get_chase_content(self, data_dict):
+        chase_content = []
+        try:
+            product_type = data_dict["product_type"]
+            stage_name = data_dict["stage_name"]
+            db_content = self.chase_content_collection.find_one({"$or":[
+                    {"product":{"$regex":r"^" + re.escape(product_type) + r"$", "$options":"i"}},
+                    {"sfdc_product":{"$regex":r"^" + re.escape(product_type) + r"$", "$options":"i"}}
+                ]},{"_id":0})
+            if db_content:
+                db_content = {k.strip().lower():v for k,v in db_content.items()}
+                chase_content.extend(db_content[stage_name].values())
+        except Exception as e:
+            print "Error in get_chase_content:\n", traceback.format_exc(),e
+        return chase_content
+
+    def join_list(self, str_list):
+        plain_str = ""
+        str_list = map(lambda x:' '.join([w.title() if w.islower() else w for w in str(x).split()]),str_list)
+        if len(str_list)>2:
+            plain_str = ", ".join(str_list[:len(str_list)-2]) + ", " + " and ".join(str_list[len(str_list)-2:])
+        else:
+            plain_str = " and ".join(str_list)
+        plain_str = plain_str.replace("_"," ")
+        return plain_str.strip()
 
 if __name__ == '__main__':
     obj = Opportunity()
-    # data = {"account_id": "0012000000BSqMpAAL", "opportunity_owner_name": "Ishita Aishwarya"}
-    # obj.get_data(data)
+    # data = {"account_id": "0012000000CFgarAAD", "opportunity_id": "0062000000Z4aHeAAJ","uId":"TEST", "email_id": "anuj.grover@tatacommunications.com"}
+    # data = {"account_id": "00120000013uX2zAAE", "opportunity_id": "0062000000YWBMsAAP","uId":"TEST", "email_id": "sme.sfdcteam@tatatel.co.in"}
+    # obj.main(data)
     obj.gm_worker.work()

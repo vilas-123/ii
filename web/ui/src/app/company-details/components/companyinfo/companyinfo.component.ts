@@ -40,6 +40,7 @@ export class CompanyinfoComponent implements OnInit {
   StrategyData:any;
 
   showLogoAndOpp:boolean = false;
+  showLogoAndOppCom:boolean = false;
   loadOverview:boolean = false;
   ShowHeatMap:boolean = false;
   showRevenue:boolean = false;
@@ -53,6 +54,7 @@ export class CompanyinfoComponent implements OnInit {
   swothasdata:boolean = false;
   newHasData:boolean = false;
   LogoAndOpphasdata:boolean = false;
+  LogoAndOpphasdataOv: boolean = false;
   HeatMaphasdata:boolean = false;
   Revenuehasdata:boolean = false;
   ICThasdata:boolean = false;
@@ -110,22 +112,34 @@ export class CompanyinfoComponent implements OnInit {
                    this.loadOverview = true;
                  }else {
                   this.loadOverview = true;
-                  this.LogoAndOpphasdata = true;
+                  this.LogoAndOpphasdataOv = true;
                  }
              }
           );
 
           //to get logo & opportunuty details
           this.opSubscription = this.companyDetailsService.getLogo().subscribe((msg: any)  => {
+
+
               if(!this.common.isEmpty(msg)) {
-                this.logo = msg.logo_path;
+                  if (!this.common.isEmpty(msg.logo_path)) {
+                        this.logo = msg.logo_path;
+                  }
+
                 this.currentOpp = msg.opportunities_in_pipelines;
                 this.mrc = msg.mrc;
+                msg.opportunity = 1;
+                if (msg.opportunity) {
+                    this.LogoAndOpphasdata = false;
+                } else {
+                  this.LogoAndOpphasdata = true;
+                }
                 this.showLogoAndOpp = true
               } else {
                 this.showLogoAndOpp = true;
                 this.LogoAndOpphasdata = true;
               }
+              this.showLogoAndOppCom = true;
 
           });
 
@@ -143,15 +157,12 @@ export class CompanyinfoComponent implements OnInit {
 
           //to get get RecentDevelopment Data
           this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
-            if(!this.common.isEmpty(msg)
-            && !this.common.isEmpty(msg.recent_development_data) ){
-              this.recentDevelopmentData = msg.recent_development_data;
-            }
+
+                  console.log("jkfdshgkjfhgjdfh jdfjkfhgkjdfghkfdjhg", msg)
             if(!this.common.isEmpty(msg)
               && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
-              && !this.common.isEmpty(msg.recent_development_data.company_data.data)
-              && !this.common.isEmpty(msg.recent_development_data.company_data.data.widget_data)) {
+              && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
                 this.allNewsData = msg.recent_development_data.company_data.data;
                 this.newslist =  msg.recent_development_data.company_data.widget_data;
                 this.showNewsBlock = true;
@@ -321,18 +332,20 @@ export class CompanyinfoComponent implements OnInit {
 
   //show opportunities
   showOpportunity(){
+     this.router.navigate(['/show-opportunities/'+this.accId]);
     // this.router.navigateByUrl('/show-opportunities');
-    let data = {"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": ""};
-    this.companyDetailsService.sendInit(data);
-
-    //redirect to opprtunity page
-    this.opSubscription = this.companyDetailsService.getOpportunities().subscribe(
-      (msg: any)  => {
-            if(msg){
-              this.router.navigate(['/show-opportunities/'+this.accId]);
-            }
-        }
-    );
+    // let data = {"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": ""};
+    // this.companyDetailsService.sendInit(data);
+    //
+    // //redirect to opprtunity page
+    // this.opSubscription = this.companyDetailsService.getOpportunities().subscribe(
+    //   (msg: any)  => {
+    //         if(msg){
+    //           this.showLogoAndOpp = true;
+    //           this.router.navigate(['/show-opportunities/'+this.accId]);
+    //         }
+    //     }
+    // );
   }
 
 }

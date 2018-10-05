@@ -4,8 +4,8 @@
   <span class="color-light-red">Weekly intent chart</span>
   <div class="chart-btn-list">
 
-
-      <sui-select class="selection" (selectedOptionChange)="changedValue($event)"
+    <div class="chart-btn-list">
+      <sui-select class="selection ui primary button chart-btn" (selectedOptionChange)="changedValue($event)"
                     [(ngModel)]="selectedOption"
                     [options]="catList"
                     [isSearchable]="false"
@@ -16,7 +16,7 @@
             </sui-select-option>
         </sui-select>
 
-        <sui-select class="selection" (selectedOptionChange)="changedTopicValue($event)"
+        <sui-select class="selection ui primary button chart-btn" (selectedOptionChange)="changedTopicValue($event)"
                       [(ngModel)]="selectedTopic"
                       [options]="topicList"
                       [isSearchable]="false"
@@ -27,7 +27,7 @@
               </sui-select-option>
           </sui-select>
 
-
+    </div>
 
   </div>
 </div>

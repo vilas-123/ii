@@ -4,13 +4,13 @@
 
   <div class="ui doubling stackable grid container" id="container">
 
-      <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht" [ngClass]="{blur: LogoAndOpphasdata}" id="custom-padd">
-        <div class="ui segment h-100 relative white-bg" [ngClass]="{loading: !showLogoAndOpp}">
+      <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht"  id="custom-padd">
+        <div class="ui segment h-100 relative white-bg" [ngClass]="{loading: !showLogoAndOppCom}">
             <img class="comanyinfo-logo absolute" [src]="logo">
         </div>
       </div>
 
-      <div class="nine wide computer twelve wide tablet sixteen wide mobile column" [ngClass]="{blur: LogoAndOpphasdata}" id="custom-padd">
+      <div class="nine wide computer twelve wide tablet sixteen wide mobile column" [ngClass]="{blur: LogoAndOpphasdataOv}" id="custom-padd">
         <div class="ui segment h-100 blue-bg" [ngClass]="{loading: !loadOverview}">
           <div class="content" >
               <div class="header color-fff ellipsis">
@@ -18,13 +18,13 @@
                 {{CompanyName}}
               </div>
               <div class="description color-fff" style="height: 45px;overflow: hidden;">
-                {{aboutCompany | words : 20 : ' ...'}} 
+                {{aboutCompany | words : 20 : ' ...'}}
               </div>
               <div class="read-more" #readmoretag (click)="readmore(readmoretag,'overview-div')">Read More</div>
           </div>
-        </div> 
+        </div>
       </div>
-    
+
       <div class="five wide computer eight wide tablet sixteen wide mobile column relative pointer" [ngClass]="{blur: LogoAndOpphasdata}" id="custom-padd" (click)="showOpportunity()">
         <div class="ui segment h-100 blue-bg icon-in-bg doler" [ngClass]="{loading: !showLogoAndOpp}">
             <div class="half-col w-100 d-table h-100">
@@ -46,7 +46,7 @@
               </div>
             </div>
         </div>
-      </div> 
+      </div>
 
       <!-- ======================= overview component================ -->
 
@@ -66,9 +66,9 @@
         </div>
       </div> -->
 
- 
+
       <!-- ======================= Heatmap section================ -->
- 
+
       <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" [ngClass]="{blur: HeatMaphasdata}" id="custom-padd" >
         <div class="ui segment h-100 dark-blue-bg heatmapmin-ht" [ngClass]="{loading: !ShowHeatMap}">
             <div class="ui five column grid h-100 m-0 p-0">
@@ -158,7 +158,7 @@
 
       </div>
 
-      <!-- ======================= Total Revenue section================ --> 
+      <!-- ======================= Total Revenue section================ -->
 
       <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180" [ngClass]="{blur: Revenuehasdata}"
           #Revenuetag  id="custom-padd" >
@@ -216,7 +216,7 @@
         <div class="ui segment h-100 white-bg">
           <app-recommendations></app-recommendations>
         </div>
-      </div> 
+      </div>
 
       <!-- ======================= News section================ -->
 
@@ -269,7 +269,7 @@
         <div class="ui segment h-100 green-bg swotanalysi-minht" [ngClass]="{loading: !ShowswotData}">
           <app-swotanalysi [swotData]="swotData" *ngIf="swotData" [showcheckBox]="showcheckBox" [checked]="checked"></app-swotanalysi>
         </div>
-      </div> 
+      </div>
 
       <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: Strategyhasdat}"  id="custom-padd">
         <div class="ui segment h-100 green-bg swotanalysi-minht" [ngClass]="{loading: !ShowStrategyData}">
@@ -293,12 +293,12 @@
               </div>
               <div class="menu-icon absolute top-right white"><i></i></div>
         </div>
-      </div> 
+      </div>
 
   </div>
 
    <!-- ======================= Map section================ -->
-  
+
   <!-- <div class="ui doubling stackable grid container" id="container">
     <div class="sixteen wide column" id="custom-padd">
       <app-map></app-map>

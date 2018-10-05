@@ -57,15 +57,17 @@ opSubscription : Subscription;
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-              this.allData = msg;
-              if(!this.allData.companies.length){
-                  this.common.changeMsgType(true);
-                  this.common.changeType(false)
-              } else {
+              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
                 this.common.changeMsgType(false);
                 this.common.changeType(false)
+                this.allData = msg;  
+              } else {
+                this.common.changeMsgType(true);
+                setTimeout(() => {
+                  this.common.changeMsgType(false);
+                },3000);
+                this.common.changeType(false)
               }
-
            }
         );
     }
@@ -74,7 +76,7 @@ opSubscription : Subscription;
 
   navigateToUrl(id){
     // changes the route without moving from the current view or
-    // triggering a navigation event
+    // triggering a navigation event 
     this.router.navigate([], {
      relativeTo: this.route,
      queryParams: {

@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { Input } from '@angular/core';
+import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
@@ -8,15 +9,6 @@ import { Input } from '@angular/core';
 })
 export class AccountNameComponent implements OnInit {
   @Input() companies:any;
-  constructor(private router: Router) { }
-
-  ngOnInit() {
-    this.windowWidth = window.innerWidth;
-    this.windowHeight = window.innerHeight;
-    this.cover = document.getElementById('cover');
-  }
-
-
   title = "Account Name";
 
   pageIsOpen = false;
@@ -24,8 +16,29 @@ export class AccountNameComponent implements OnInit {
   windowHeight;
   currentCard;
   nCards;
-  cards;
+  cards; 
   cover:any;
+
+ 
+  constructor(private router: Router,private common : CommonServiceService) { }
+
+  ngOnInit() {
+    this.windowWidth = window.innerWidth;
+    this.windowHeight = window.innerHeight;
+    this.cover = document.getElementById('cover');
+  } 
+
+ 
+  ngOnChanges(changes: SimpleChanges) {
+    if(this.companies){
+      this.common.changeType(false)
+      this.common.changeMsgType(false);
+    }
+    if(this.companies.length == 0){
+      this.common.changeMsgType(true);
+      this.common.changeType(false)
+    }
+  }
 
 
  

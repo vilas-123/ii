@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit ,SimpleChanges } from '@angular/core';
 import { OpportunitiesService } from "../../../shared/services/opportunities-service/opportunities.service";
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { Subscription } from 'rxjs';
@@ -54,13 +54,12 @@ opSubscription : Subscription;
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-                this.common.showloader = false;
-               this.allData = msg;
+              this.allData = msg;
            }
         );
     }
 
-
   }
+
 
 }

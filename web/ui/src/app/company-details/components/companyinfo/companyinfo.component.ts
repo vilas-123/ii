@@ -15,18 +15,18 @@ export class CompanyinfoComponent implements OnInit {
   accId = 0;
   animationState = 'out';
   winHT: number; 
-  winWT: number;  
+  winWT: number;   
   headerHt: number;
   resultHT: number;
   headSpace: number;
   overview: string;
   readmoreclick: boolean;
   aboutCompany: string = "";
-  CompanyName: string = "";
+  CompanyName: string = ""; 
   opSubscription : Subscription;
   companyOverView = <any>{}; 
   logo = "";
-  currentOpp = ""; 
+  currentOpp = "";  
   mrc="";
   recentDevelopmentData = "";
   allNewsData:any;
@@ -37,6 +37,7 @@ export class CompanyinfoComponent implements OnInit {
   allData:any = {"user_statistics":{}, "companies":[]}
   newslist: any = [];
   swotData:any;
+  StrategyData:any;
 
   showLogoAndOpp:boolean = false;
   loadOverview:boolean = false;
@@ -45,17 +46,21 @@ export class CompanyinfoComponent implements OnInit {
   showICT:boolean = false;
   showsharePoint:boolean = false
   showNewsBlock:boolean = false;
-  ShowswotData:boolean = false
+  ShowswotData:boolean = false;
+  ShowStrategyData:boolean = false;
 
-  swothasdata:boolean = false
+  Strategyhasdat:boolean = false;
+  swothasdata:boolean = false;
   newHasData:boolean = false;
   LogoAndOpphasdata:boolean = false;
   HeatMaphasdata:boolean = false;
   Revenuehasdata:boolean = false;
   ICThasdata:boolean = false;
   sharePointhasdata:boolean = false
+  checked:boolean = true;
+  showcheckBox:any
 
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService,) {
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService) {
    }
  
   ngOnInit() {
@@ -68,6 +73,9 @@ export class CompanyinfoComponent implements OnInit {
       this.headSpace = this.headerHt;
     }
     this.classAddRemovefun('segment', 'add');
+    this.common.currentReportBtnType.subscribe(res => {
+        this.showcheckBox = res;
+    })
 
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
@@ -77,7 +85,6 @@ export class CompanyinfoComponent implements OnInit {
 
         this.opSubscription = this.opService.getInit().subscribe(
             (msg: any)  => {
-                  this.common.showloader = false;
                  this.allData = msg;
                  if(msg && msg.hasOwnProperty('companies') && msg.companies.length){
                    //store in local storage
@@ -173,6 +180,20 @@ export class CompanyinfoComponent implements OnInit {
                 this.ShowswotData = true;
               }
           });
+
+          //to get Strategy data 
+          this.opSubscription = this.companyDetailsService.getStrategyData().subscribe((msg: any)  => {
+            if(!this.common.isEmpty(msg) 
+                && !this.common.isEmpty(msg.company_data)  
+                && !this.common.isEmpty(msg.company_data.strategy)) {
+              this.StrategyData = msg.company_data.strategy
+              this.ShowStrategyData = true;
+            } else {
+              this.Strategyhasdat = true;
+              this.ShowStrategyData = true;
+            }
+        });
+          
           //to get Sharepoint data
           this.opSubscription = this.companyDetailsService.getSharepointData().subscribe((msg: any)  => {
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.data)) {
@@ -195,6 +216,14 @@ export class CompanyinfoComponent implements OnInit {
               this.HeatMaphasdata = true;
             }
           });
+
+          //to get Sharepoint data
+          this.opSubscription = this.companyDetailsService.getHomeInitData().subscribe((msg: any)  => {
+              if(msg.companies.length == 0){
+                this.common.changeMsgType(true);
+                this.common.changeType(false)
+              }
+          }); 
 
       } else {
         this.router.navigate(['/']);

@@ -13,7 +13,7 @@ class SWOTSender(object):
         self.gm_worker = GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("swot_sender", self.interface )
         print "LOADED"
-    
+
     def log_traceback(self,ex):
         alert = {
             "alert": " :: SWOT SENDER ERROR :: ",
@@ -21,7 +21,7 @@ class SWOTSender(object):
         }
         alert["alert"] = alert["alert"] + "".join(ex)
         self.gm_client.submit_job("alert_about_issues", json.dumps(alert), background= True)
-        
+
     def receptionist(self,instant,diary):
         diary["data_changed"] = False
         diary["timestamp"] = instant["timestamp"]
@@ -50,7 +50,7 @@ class SWOTSender(object):
                 print ("FAILED TO SAVE IN REDIS")
         except Exception as e:
             self.log_traceback(traceback.format_exc())
-            
+
     def storeInMongo(self,diary):
         try:
             source_data = []
@@ -72,7 +72,7 @@ class SWOTSender(object):
                 "crawled_timestamp_dict": crawled_timestamp_dict,
                 "crawled_timestamp":diary["timestamp"],
                 "relevancy_checked": diary["relevancy_checked"]
-                
+
             }
             stored_data = json.loads(self.gm_client.submit_job('mongo_writer', json.dumps(data_to_mongo),background = False).result)
             if stored_data:
@@ -101,7 +101,7 @@ class SWOTSender(object):
                     print ("FAILED TO SAVE BLANK DATA STATUS IN MONGO")
         except Exception:
             self.log_traceback(traceback.format_exc())
-            
+
     def getParameter(self,feedback_key):
         parameter = {
           "tab_name": "finance",
@@ -120,7 +120,7 @@ class SWOTSender(object):
         except Exception as e:
             self.log_traceback(traceback.format_exc())
         return parameter
-    
+
     def heartOfAnalyzer(self,s_source_data,c_category_data):
         s_desp_dict = {}
         temp_is_diff =  False
@@ -138,8 +138,8 @@ class SWOTSender(object):
                 add_source_link = True
         except Exception:
             self.log_traceback(traceback.format_exc())
-        return c_category_data,temp_is_diff        
-    
+        return c_category_data,temp_is_diff
+
     def analyzer(self,diary):
         print "Analyzer Called"
         stored_sources = []
@@ -167,7 +167,7 @@ class SWOTSender(object):
         except Exception:
             self.log_traceback(traceback.format_exc())
         return is_diff,source_blank_key
-    
+
     def mongoToCrawlFrmt(self,stored_data):
         swot_raw = {}
         try:
@@ -177,7 +177,7 @@ class SWOTSender(object):
         except Exception:
             self.log_traceback(traceback.format_exc())
         return swot_raw
-    
+
     def mongo_interface(self,instant,diary):                   #old receiver functionality
         # import pdb; pdb.set_trace()
         try:
@@ -207,13 +207,13 @@ class SWOTSender(object):
                 diary["data_changed"],diary["source_crawled_status"]= self.analyzer(diary)
         except Exception:
             self.log_traceback(traceback.format_exc())
-    
+
     def selectOnScore(self,diary):
-        
+
         """It does selection of data from different sources based on feedback
             each tuple : (source name,swot(strengths) keys,feedback,Discription,net result,Data ,source_link)
             fk: feedback key
-            dk: key inside feedback key  
+            dk: key inside feedback key
             Addition functionality on result """
         if "analyst" in list(diary["swot_raw"].keys()):
             diary["reverse_priority"].append("analyst")
@@ -227,7 +227,7 @@ class SWOTSender(object):
                             diary["crawled_timestamp_dict"].update({t[1]:t[6]}),
                             diary["swot_data"][fk].append(t[5]),
                             diary["swot_data"]["source_link"].add(t[7])) if t[7] else ()
-                        if t[3].lower() not in _ and self.getParameter(t[2])["net_result"] > self.threshold
+                        if t[3] and t[3].lower() not in _ and self.getParameter(t[2])["net_result"] > self.threshold
                         else (diary["crawled_timestamp_dict"].update({t[0]:t[6]}),())[1],
                         sorted(
                             filter(None,
@@ -238,7 +238,7 @@ class SWOTSender(object):
                                                 s,
                                                 fk,
                                                 dv["feedback"],
-                                                dv["Description"].lower(),
+                                                dv["Description"].lower() if dv["Description"] else "",
                                                 self.getParameter(dv["feedback"])["net_result"],
                                                 dv,
                                                 d["crawled_timestamp"],
@@ -254,12 +254,12 @@ class SWOTSender(object):
                                 , reverse=True)   # sorting on netvote and sourcee=True)   # sorting on netvote
                        )
                 ,[("strengths",[]),("weaknesses",[]),("opportunities",[]),("threats",[])])          #key to select
-            
+
             diary["swot_data"]["source_link"] = list(diary["swot_data"]["source_link"])
-           
+
         except Exception:
             self.log_traceback(traceback.format_exc())
-    
+
     # def selectOnScore(self, diary):
     #     """It does selection of data from different sources based on feedback
     #         Addition functionality on result """
@@ -273,7 +273,7 @@ class SWOTSender(object):
     #         }
     #         diary["crawled_timestamp_dict"] = {}
     #         diary["swot_replica"] = {}
-    # 
+    #
     #         swot_raw = diary['swot_raw']
     #         for key in ['strengths', 'weaknesses', 'opportunities', 'threats']:
     #             data = []
@@ -290,13 +290,13 @@ class SWOTSender(object):
     #                         swot_raw[source].get('crawled_timestamp', diary['timestamp']),
     #                         _data.get('source_link', '')
     #                     ))
-    # 
+    #
     #             data = sorted(
     #                     data,
     #                     key=lambda x: (x[2], diary["reverse_priority"].index(x[0])),
     #                     reverse=True
     #                     )
-    # 
+    #
     #             tmp = []
     #             for i in data:
     #                 if i[3].lower() not in tmp and self.getParameter(i[2])["net_result"] > self.threshold:
@@ -308,11 +308,11 @@ class SWOTSender(object):
     #                 # else:
     #                     # diary['crawled_timestamp_dict'].update({i[0]: i[6]})
     #                     # diary['crawled_timestamp_dict'].update({i[1]: i[6]})
-    # 
+    #
     #         diary["swot_data"]["source_link"] = list(diary["swot_data"]["source_link"])
     #     except Exception:
     #         print(traceback.format_exc())
-    
+
     def post_office(self,diary,instant):
         for each_instant in instant["response_to"]:
             print "CHANNEL : ", each_instant["channel"]
@@ -320,7 +320,7 @@ class SWOTSender(object):
                 self.post_man_ui(instant, diary,each_instant)
             except Exception as e:
                 self.log_traceback(traceback.format_exc())
-        
+
     def post_man_ui(self,instant, diary,each_instant):
         if not diary["skip_receiver_to_sender"] and not diary.get("ppt_call_sent",False):
             data_for_ppt = {
@@ -334,7 +334,7 @@ class SWOTSender(object):
             diary["ppt_call_sent"] = True
             self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
             print "Called PPT Worker ......"
-        
+
         if not diary["skip_receiver_to_sender"]:
             dataToSend = {
                 "company_data": diary["swot_data"] if diary["data_exists"]  else {},
@@ -346,13 +346,13 @@ class SWOTSender(object):
             # self.fileDump(dataToSend,diary["company_name"],"swot")
             socketIO.emit('tata_swot', dataToSend)
             print "Socket Emitted On Platfrom ..."
-        
+
         coverage_data = {'query':each_instant.get('query',''),'company_id': diary["company_id"],'tab':'swot','data_status': diary["data_exists"],'channel' : 'ui','company_name' : diary["company_name"]}
         if each_instant.get('company_coverage',False) :
             coverage_data['channel'] ='coverage'
             coverage_data['source_file_name'] = each_instant.get("source_file_name","")
         self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True )
-                
+
     def interface(self,_,g_obj):
         print "call received ......"
         instant =  json.loads(g_obj.data)
@@ -379,13 +379,13 @@ class SWOTSender(object):
             "Data exists":diary["data_exists"],
             "Receiver_to_sender":diary["receiver_to_sender"]},indent =2)
         self.post_office(diary,instant)
-        
+
         print "DONE WITH THE JOB"
         return ""
-    
+
     # def fileDump(self,data_dict, timestamp, fname):
     #     with open("swot_strategy/Formats/"+fname + '_' + timestamp, 'w') as fp:
     #         json.dump(data_dict, fp)
-    
+
 if __name__ == '__main__':
     SWOTSender().gm_worker.work()

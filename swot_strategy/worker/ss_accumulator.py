@@ -71,6 +71,7 @@ class SSAccumulator(object):
     def ssAccumulator(self, gjob, gdata):
         print ("inside ssAccumulator")
         instant = json.loads(gdata.data)
+        #import pdb;pdb.set_trace()
         company_data = instant["company_data"]
         unique_id = instant["unique_id"]
         key_in_redis = instant["company_id"]

@@ -33,6 +33,7 @@ class StrategySender():
         diary["accumulator_endmost"] = instant.get('endmost', False)
         diary["receiver_to_sender"] = instant.get('receiver_to_sender', False)
         diary["skip_receiver_to_sender"] = instant.get('skip_receiver_to_sender', False)
+        diary["crawled_timestamp_dict"] = {}
             
     
     def analyzer(self,diary):
@@ -169,6 +170,7 @@ class StrategySender():
         return strategy_raw
     
     def mongo_interface(self,instant,diary):                   #old receiver functionality
+        # import pdb; pdb.set_trace()
         try:
             diary["stored_data"] = {}
             diary["replica_json"] = {}
@@ -209,7 +211,7 @@ class StrategySender():
             if "analyst" in list(diary["strategy_raw"].keys()):
                 diary["reverse_priority"].append("analyst")
             diary["strategy_data"] = {"strategy":[],"source_link":set()}
-            diary["crawled_timestamp_dict"] = {}
+            # diary["crawled_timestamp_dict"] = {}
             diary["strategy_replica"] = {}
             map(lambda (fk,_):
                     map(lambda t:
@@ -244,11 +246,10 @@ class StrategySender():
                                 , reverse=True)   # sorting on netvote and source
                        )
                 ,[("strategy",[])])          #key to select
-            
-            diary["strategy_data"]["source_link"] = list(diary["strategy_data"]["source_link"])
-           
+
         except Exception:
-            print traceback.format_exc()
+            self.log_traceback(traceback.format_exc())
+        diary["strategy_data"]["source_link"] = list(diary["strategy_data"]["source_link"])
             
     # def selectOnScore(self, diary):
     #     """It does selection of data from different sources based on feedback
@@ -327,6 +328,7 @@ class StrategySender():
                 "group_socket_id" : instant["response_to"]
             }
             # self.fileDump(dataToSend,diary["company_name"],"strategy")
+            # print "DATA EMITTED : ",json.dumps(dataToSend,indent =4 )
             socketIO.emit('tata_strategy', dataToSend)
             print "Socket Emitted On Platfrom ..."
         
@@ -335,33 +337,38 @@ class StrategySender():
             coverage_data['channel'] ='coverage'
             coverage_data['source_file_name'] = each_instant.get("source_file_name","")
         self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True )
+        print "coverage call sent ...."
+
         
     def interface(self,_,g_obj):
         print "call received ......"
         instant =  json.loads(g_obj.data)
         diary = {}
         self.receptionist(instant,diary)
-        if not instant["strategy"]["redis_data"]:
-            self.mongo_interface(instant,diary)
-            if diary["accumulator_endmost"]:
-                self.storeInMongo(diary)
-                self.storeBlankInMongo(diary)
-            self.selectOnScore(diary)
-            if not diary["skip_receiver_to_sender"] :
-                self.storeInRedis(diary)
-        else:
-            diary["strategy_data"] = instant["strategy"]["redis_data"]["company_data"]
-            diary["strategy_replica"] = instant["strategy"]["redis_data"]["replica"]
-        diary["data_exists"] = bool(any(diary["strategy_data"].values()))
-        print json.dumps({
-            "Account Name":diary["company_name"],
-            "Account Id":diary["company_id"],
-            "Skip_receiver_to_sender": instant.get('skip_receiver_to_sender', False),
-            "Accumulator_endmost": diary["accumulator_endmost"],
-            "Data changed":diary["data_changed"],
-            "Data exists":diary["data_exists"],
-            "Receiver_to_sender":diary["receiver_to_sender"]},indent =2)
-        self.post_office(diary,instant)
+        try:
+            if not instant["strategy"]["redis_data"]:
+                self.mongo_interface(instant,diary)
+                if diary["accumulator_endmost"]:
+                    self.storeInMongo(diary)
+                    self.storeBlankInMongo(diary)
+                self.selectOnScore(diary)
+                if not diary["skip_receiver_to_sender"] :
+                    self.storeInRedis(diary)
+            else:
+                diary["strategy_data"] = instant["strategy"]["redis_data"]["company_data"]
+                diary["strategy_replica"] = instant["strategy"]["redis_data"]["replica"]
+            diary["data_exists"] = bool(any(diary["strategy_data"].values()))
+            print json.dumps({
+                "Account Name":diary["company_name"],
+                "Account Id":diary["company_id"],
+                "Skip_receiver_to_sender": instant.get('skip_receiver_to_sender', False),
+                "Accumulator_endmost": diary["accumulator_endmost"],
+                "Data changed":diary["data_changed"],
+                "Data exists":diary["data_exists"],
+                "Receiver_to_sender":diary["receiver_to_sender"]},indent =2)
+            self.post_office(diary,instant)
+        except Exception:
+            self.log_traceback(traceback.format_exc())
         print "DONE WITH THE JOB"
         return ""
     

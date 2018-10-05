@@ -12,7 +12,7 @@
               <div class="ui segment h-100 relative white-bg" >
                   <img class="comanyinfo-logo absolute" [src]="logo_path">
               </div>
-            </div> 
+            </div>
 
             <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
 
@@ -39,8 +39,8 @@
                   </div>
                 </div>
               </div>
-  
- 
+
+
               <div class="ui segment dark-blue-bg segment-mt segment-min-ht"  [ngClass]="{blur: productHasData}">
                 <div class="ui four column grid m-0 stat-padd" >
                     <div class="column p-0 h-100" *ngIf="product_lob">
@@ -237,7 +237,7 @@
               </div>
             </div>
 
-      <!-- ======================= News section================ --> 
+      <!-- ======================= News section================ -->
 
           <div class="eleven wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: newHasData}" id="custom-padd" #newstag>
             <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
@@ -265,7 +265,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                       <defs>
                         <style>
-                          .cls-1 { 
+                          .cls-1 {
                             fill: #4c4c4c;
                             fill-rule: evenodd;
                           }
@@ -282,7 +282,7 @@
             </div>
           </div>
 
-          <!-- ======================= Chase content section================ --> 
+          <!-- ======================= Chase content section================ -->
 
 
             <div class="five wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: chaseoppHasData}" id="custom-padd">
@@ -319,7 +319,7 @@
               </div>
             </div>
 
-            <!-- ======================= Chase content section================ --> 
+            <!-- ======================= Chase content section================ -->
 
             <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: contactsHasData}" id="custom-padd" #newstag>
               <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
@@ -375,7 +375,7 @@
                     </div>
                 </div>
               </div>
-              
+
             </div>
 
             <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: contractHasData}" id="custom-padd">
@@ -391,7 +391,7 @@
 
             <div class="ten wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{blur: weeklyHasData}">
               <div class="ui segment h-100 white-bg"  >
-                <app-weekly-chart></app-weekly-chart>
+                <app-weekly-chart [chartData]="intentChart"></app-weekly-chart>
               </div>
             </div>
 

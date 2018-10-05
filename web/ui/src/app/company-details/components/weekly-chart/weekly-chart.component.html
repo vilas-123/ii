@@ -4,23 +4,30 @@
   <span class="color-light-red">Weekly intent chart</span>
   <div class="chart-btn-list">
 
-      <div class="ui primary pointing dropdown button chart-btn" suiDropdown autoClose="outsideClick">
-          <div class="text">Pointing</div>
-          <i class="dropdown icon"></i>
-          <div class="menu" suiDropdownMenu>
-              <div class="item">Item 1</div>
-              <div class="item">Item 2</div>
-          </div>
-      </div>
 
-      <div class="ui primary pointing dropdown button chart-btn" suiDropdown autoClose="outsideClick">
-          <div class="text">Pointing</div>
-          <i class="dropdown icon"></i>
-          <div class="menu" suiDropdownMenu>
-              <div class="item">Item 1</div>
-              <div class="item">Item 2</div>
-          </div>
-      </div>
+      <sui-select class="selection" (selectedOptionChange)="changedValue($event)"
+                    [(ngModel)]="selectedOption"
+                    [options]="catList"
+                    [isSearchable]="false"
+                    [isDisabled]="false"
+                    #selectCat>
+            <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
+                               [value]="option1">
+            </sui-select-option>
+        </sui-select>
+
+        <sui-select class="selection" (selectedOptionChange)="changedTopicValue($event)"
+                      [(ngModel)]="selectedTopic"
+                      [options]="topicList"
+                      [isSearchable]="false"
+                      [isDisabled]="false"
+                      #selectTopic>
+              <sui-select-option *ngFor="let option of selectTopic.filteredOptions"
+                                 [value]="option">
+              </sui-select-option>
+          </sui-select>
+
+
 
   </div>
 </div>

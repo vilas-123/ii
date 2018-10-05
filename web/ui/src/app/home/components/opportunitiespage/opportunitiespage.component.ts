@@ -14,6 +14,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 
 
 export class OpportunitiespageComponent implements OnInit {
+  weeklyHasData: boolean = false;
   accId = 0;
   winHT: number;
   winWT: number;
@@ -63,13 +64,14 @@ export class OpportunitiespageComponent implements OnInit {
 
   stepArr:any = [];
   showstep  = false;
-  stepClassArr:any = []; 
+  stepClassArr:any = [];
   stepClassObj:any = {};
   chaseArr:any = []
   contractStatement:any;
   contactStatement:any;
   contacts_list:any = [];
   logo_path:any;
+  intentChart: any = {};
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
@@ -96,12 +98,12 @@ export class OpportunitiespageComponent implements OnInit {
         this.accId = params['id'];
         //send init
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id'], "opportunity_flag": true, "opportunity_id": ""});
-        
+
         this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
           this.commonHasData = false;
             console.log('msg',msg);
 
-            if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){ 
+            if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){
 
               if(!this.common.isEmpty(msg.opportunity_data.logo_path)){
                 this.logo_path = msg.opportunity_data.logo_path;
@@ -148,9 +150,9 @@ export class OpportunitiespageComponent implements OnInit {
                 this.totaloppHasData = true;
               }
 
-              if(!this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data) 
+              if(!this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data)
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data)
-                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data.data) 
+                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data.data)
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data.data.widget_data)) {
                   this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
@@ -176,9 +178,18 @@ export class OpportunitiespageComponent implements OnInit {
               } else {
                 this.contactsHasData = true;
               }
-            
+
+              if (!this.common.isEmpty(msg.opportunity_data.blended_intent)) {
+                  this.intentChart = msg.opportunity_data.blended_intent;
+                  console.log("=============", this.intentChart);
+                  this.weeklyHasData = false;
+
+              } else {
+                this.weeklyHasData = true;
+              }
+
           }
-       
+
         });
 
       }

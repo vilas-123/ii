@@ -28,7 +28,6 @@ export class AccountNameComponent implements OnInit {
     this.cover = document.getElementById('cover');
   } 
 
-
  
   /* When a card is clicked */
   public onCardClick(card, accountData) {

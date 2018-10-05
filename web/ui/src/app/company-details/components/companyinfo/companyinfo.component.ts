@@ -146,7 +146,13 @@ export class CompanyinfoComponent implements OnInit {
           //to get ICT data
           this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
               // console.log('msg.ict_data',msg.ict_data)
-              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.ict_data)) {
+              console.log('saasadsdsdsdd',msg)
+              if(!this.common.isEmpty(msg) 
+                && !this.common.isEmpty(msg.ict_data) 
+                && !this.common.isEmpty(msg.ict_data.company_data)
+                && ( !this.common.isEmpty(msg.ict_data.company_data.byChannel) 
+                || !this.common.isEmpty(msg.ict_data.company_data.byFunction) 
+                || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
                 this.ictData = msg.ict_data;
                 this.showICT = true;
               } else {
@@ -158,7 +164,6 @@ export class CompanyinfoComponent implements OnInit {
           //to get get RecentDevelopment Data
           this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
 
-                  console.log("jkfdshgkjfhgjdfh jdfjkfhgkjdfghkfdjhg", msg)
             if(!this.common.isEmpty(msg)
               && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
@@ -175,7 +180,8 @@ export class CompanyinfoComponent implements OnInit {
 
           //to get Finance data
           this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
-              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.finance)) {
+            
+              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.finance) && (!this.common.isEmpty(msg.finance.quarterly) || !this.common.isEmpty(msg.finance.yearly)) ) {
                 this.financeData = msg.finance;
                 this.showRevenue = true
               } else {
@@ -186,7 +192,6 @@ export class CompanyinfoComponent implements OnInit {
 
           //to get SWOT data
           this.opSubscription = this.companyDetailsService.getSwotData().subscribe((msg: any)  => {
-              console.log("swoooot", msg)
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
                 this.swotData = msg.company_data
                 this.ShowswotData = true;

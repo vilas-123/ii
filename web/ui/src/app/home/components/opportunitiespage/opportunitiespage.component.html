@@ -1,5 +1,5 @@
 
-<div class="ui active dimmer" *ngIf="commonHasData">
+<div class="ui active dimmer absolute h-100 w-100 top-right" *ngIf="commonHasData">
   <div class="ui loader"></div>
 </div>
 
@@ -9,9 +9,11 @@
         <div class="ui doubling stackable grid container"  id="container">
 
             <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht" [ngClass]="{blur: logoHasData}" id="custom-padd">
-              <div class="ui segment h-100 relative white-bg" >
+              <a routerLink="/company-details/{{company_id}}" routerLinkActive="router-link-active" >
+                <div class="ui segment h-100 relative white-bg" >
                   <img class="comanyinfo-logo absolute" [src]="logo_path">
-              </div>
+                </div>
+              </a>
             </div> 
 
             <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
@@ -47,8 +49,8 @@
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100" >
                             <div class="d-table m-auto">
-                            <div class="grading-list-head color-fff">{{product_lob}}</div>
-                            <div class="grading-list-subhead color-light-blue">Type</div>
+                            <div class="grading-list-head color-fff">{{product_lob | titlecase}}</div>
+                            <div class="grading-list-subhead color-light-blue">LOB</div>
                             </div>
                         </div>
                         </div>
@@ -57,7 +59,7 @@
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                             <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">{{region}}</div>
+                                <div class="grading-list-head color-fff">{{region | titlecase}}</div>
                                 <div class="grading-list-subhead color-light-blue">Region</div>
                             </div>
                         </div>
@@ -67,7 +69,7 @@
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                             <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">{{owner_name}}</div>
+                                <div class="grading-list-head color-fff">{{owner_name | titlecase}}</div>
                                 <div class="grading-list-subhead color-light-blue">Opportunity Owner</div>
                             </div>
                         </div>
@@ -77,7 +79,7 @@
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                             <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">{{bid_category}}</div>
+                                <div class="grading-list-head color-fff">{{bid_category | titlecase}}</div>
                                 <div class="grading-list-subhead color-light-blue"> Bid category</div>
                             </div>
                         </div>
@@ -141,7 +143,7 @@
             </div>
 
             <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
-              id="custom-padd" [ngClass]="{blur: ICPHasData}">
+              id="custom-padd" [ngClass]="{blur: ICPHasData}" style="display:none">
               <div class="ui segment h-100 w-100 green-bg icon-in-bg product-icp" >
                   <div class="card-header color-black head-common-padd">
                     <span class="color-fff lh-28">Potential to sell<br>products based on ICP</span><br>
@@ -165,7 +167,7 @@
               </div>
             </div>
 
-            <div class="eight wide computer eight wide tablet sixteen wide mobile column minht-180" id="custom-padd" [ngClass]="{blur: analystHasData}">
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column minht-180" id="custom-padd" style="display:none" [ngClass]="{blur: analystHasData}">
               <div class="ui segment h-100 white-bg" >
                   <div class="card-header color-black head-common-padd">
                     <span class="color-light-red">Analyst Recommendations</span><br>
@@ -204,7 +206,7 @@
               </div>
             </div>
 
-            <div class="four wide computer eight wide tablet sixteen wide mobile column minht-180 box-shadow-none" id="custom-padd">
+            <div class="four wide computer eight wide tablet sixteen wide mobile column minht-180 box-shadow-none" style="display:none" id="custom-padd">
               <div class="ui segment green-bg icon-in-bg conversation-bg"  >
                   <div class="card-header color-black head-common-padd" [ngClass]="{blur: convPointHasData }">
                     <span class="color-fff">Conversation Point</span><br>
@@ -237,6 +239,74 @@
               </div>
             </div>
 
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: contactsHasData}" id="custom-padd" #newstag>
+              <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
+                <div id="slideClick" class=" thumbnailShow">
+                    <div class="card-header color-fff head-common-padd">Contacts</div>
+                    <div class="news-list color-fff ">
+                      <p class="description color-fff">{{contactStatement}}</p>
+                    </div>
+                    <div class="read-more" (click)="expandanim(newstag,'open')">Read More</div>
+                </div>
+                <div id="slideSection" class="slidehide">
+                  <div class="close pointer color-fff absolute top-right" (click)="expandanim(newstag,'close')">&times;</div>
+                  <div class="ui one column grid">
+                    <div class="column">
+                        <div class="card-header color-black head-common-padd">
+                          <span class="color-light-red">Contact List</span>
+                        </div>
+                        <table class="ui celled table">
+                          <thead>
+                            <tr>
+                              <th width="20%">
+                                  <h5>Name</h5>
+                              </th>
+                              <th width="20%">
+                                  <h5>Email</h5>
+                              </th>
+                              <th width="30%">
+                                  <h5>Title</h5>
+                              </th>
+                              <th width="30%">
+                                  <h5>Description</h5>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let item of contacts_list; let i=index;">
+                              <td>
+                                  {{item.Name}}
+                              </td>
+                              <td>
+                                  {{item.Email}}
+                              </td>
+                              <td>
+                                  {{item.Title}}
+                              </td>
+                              <td>
+                                  {{item.Description}}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                </div>
+              </div>
+              
+            </div>
+
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: contractHasData}" id="custom-padd">
+              <div class="ui segment h-100 green-bg full-bg"  style="overflow:hidden">
+                <div id="slideClick" class=" thumbnailShow">
+                    <div class="card-header color-fff head-common-padd">Relationship Analysis</div>
+                    <div class="news-list color-fff">
+                      <p class="description" style="color:#fff">{{contractStatement}}</p>
+                    </div>
+                </div>
+              </div>
+            </div>
+            
       <!-- ======================= News section================ --> 
 
           <div class="eleven wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: newHasData}" id="custom-padd" #newstag>
@@ -303,91 +373,13 @@
                   </ol>
                 </div>
                 <div class="menu-icon absolute top-right white"><i></i></div>
-                <div class="arrow bottom-right absolute white">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
-                    <defs>
-                      <style>
-                        .cls-1 {
-                          fill: #4c4c4c;
-                          fill-rule: evenodd;
-                        }
-                      </style>
-                    </defs>
-                    <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
-                  </svg>
-                </div>
+                
               </div>
             </div>
 
             <!-- ======================= Chase content section================ --> 
 
-            <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: contactsHasData}" id="custom-padd" #newstag>
-              <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
-                <div id="slideClick" class=" thumbnailShow">
-                    <div class="card-header color-fff head-common-padd">Contacts</div>
-                    <div class="news-list color-fff ">
-                      <p class="description color-fff">{{contactStatement}}</p>
-                    </div>
-                    <div class="read-more" (click)="expandanim(newstag,'open')">Read More</div>
-                </div>
-                <div id="slideSection" class="slidehide">
-                  <div class="close pointer color-fff absolute top-right" (click)="expandanim(newstag,'close')">&times;</div>
-                  <div class="ui one column grid">
-                    <div class="column">
-                        <div class="card-header color-black head-common-padd">
-                          <span class="color-light-red">Contact List</span>
-                        </div>
-                        <table class="ui celled table">
-                          <thead>
-                            <tr>
-                              <th width="20%">
-                                  <h5>Name</h5>
-                              </th>
-                              <th width="20%">
-                                  <h5>Email</h5>
-                              </th>
-                              <th width="30%">
-                                  <h5>Title</h5>
-                              </th>
-                              <th width="30%">
-                                  <h5>Description</h5>
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr *ngFor="let item of contacts_list; let i=index;">
-                              <td>
-                                  {{item.Name}}
-                              </td>
-                              <td>
-                                  {{item.Email}}
-                              </td>
-                              <td>
-                                  {{item.Title}}
-                              </td>
-                              <td>
-                                  {{item.Description}}
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                </div>
-              </div>
-              
-            </div>
 
-            <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: contractHasData}" id="custom-padd">
-              <div class="ui segment h-100 green-bg full-bg"  style="overflow:hidden">
-                <div id="slideClick" class=" thumbnailShow">
-                    <div class="card-header color-fff head-common-padd">Relationship Analysis</div>
-                    <div class="news-list color-fff">
-                      <p class="description color-fff">{{contractStatement}}</p>
-                    </div>
-                </div>
-              </div>
-            </div>
 
             <div class="ten wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{blur: weeklyHasData}">
               <div class="ui segment h-100 white-bg"  >
@@ -401,73 +393,21 @@
                   <span class="color-light-red">Revenue Analysis</span><br>
                 </div>
                 <div class="card-header color-black pull-right Revenue-total-font">
-                  <span class="color-light-red">$1.6103659</span><br>
+                  <span class="color-light-red">${{total_revenue}}</span><br>
                   <span class="new-point">Million</span>
                 </div>
                 <div class="progressbar-section w-100 pull-left">
-                  <div class="progressbar-list w-100">
+                  <div class="progressbar-list w-100" *ngFor="let item of RevenueKeyArr; index as i">
                     <div class="w-100 pull-left">
                       <div class="pull-left">
-                          <span class="new-point">Total Revenue</span>
+                          <span class="new-point">{{item}}</span>
                       </div>
                       <div class="pull-right">
-                          <span class="color-light-red new-point">$1.6103659</span>
+                          <span class="color-light-red new-point">${{RevenueVallArr[i]}}</span>
                       </div>
                     </div>
                     <div class="w-100 pull-left">
-                        <sui-progress class="active custom-progressBar" [value]="99"></sui-progress>
-                    </div>
-                  </div>
-                  <div class="progressbar-list w-100">
-                    <div class="w-100 pull-left">
-                      <div class="pull-left">
-                          <span class="new-point">Total Revenue</span>
-                      </div>
-                      <div class="pull-right">
-                          <span class="color-light-red new-point">$1.6103659</span>
-                      </div>
-                    </div>
-                    <div class="w-100 pull-left">
-                        <sui-progress class="active custom-progressBar" [value]="50"></sui-progress>
-                    </div>
-                  </div>
-                  <div class="progressbar-list w-100">
-                    <div class="w-100 pull-left">
-                      <div class="pull-left">
-                          <span class="new-point">Network Services</span>
-                      </div>
-                      <div class="pull-right">
-                          <span class="color-light-red new-point">$1.6103659</span>
-                      </div>
-                    </div>
-                    <div class="w-100 pull-left">
-                        <sui-progress class="active custom-progressBar" [value]="44"></sui-progress>
-                    </div>
-                  </div>
-                  <div class="progressbar-list w-100">
-                    <div class="w-100 pull-left">
-                      <div class="pull-left">
-                          <span class="new-point">Media</span>
-                      </div>
-                      <div class="pull-right">
-                          <span class="color-light-red new-point">0</span>
-                      </div>
-                    </div>
-                    <div class="w-100 pull-left">
-                        <sui-progress class="active custom-progressBar" [value]="0"></sui-progress>
-                    </div>
-                  </div>
-                  <div class="progressbar-list w-100">
-                    <div class="w-100 pull-left">
-                      <div class="pull-left">
-                          <span class="new-point">Media</span>
-                      </div>
-                      <div class="pull-right">
-                          <span class="color-light-red new-point">0</span>
-                      </div>
-                    </div>
-                    <div class="w-100 pull-left">
-                        <sui-progress class="active custom-progressBar" [value]="0"></sui-progress>
+                      <sui-progress class="active custom-progressBar" [value]="(RevenueVallArr[i]/total_revenue)*100"></sui-progress>
                     </div>
                   </div>
                 </div>

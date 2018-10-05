@@ -28,18 +28,6 @@ export class AccountNameComponent implements OnInit {
     this.cover = document.getElementById('cover');
   } 
 
- 
-  ngOnChanges(changes: SimpleChanges) {
-    if(this.companies){
-      this.common.changeType(false)
-      this.common.changeMsgType(false);
-    }
-    if(this.companies.length == 0){
-      this.common.changeMsgType(true);
-      this.common.changeType(false)
-    }
-  }
-
 
  
   /* When a card is clicked */

@@ -64,6 +64,14 @@ opSubscription : Subscription;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
               this.allData = msg;
+              if(!this.allData.companies.length){
+                  this.common.changeMsgType(true);
+                  this.common.changeType(false)
+              } else {
+                this.common.changeMsgType(false);
+                this.common.changeType(false)
+              }
+
            }
         );
     }

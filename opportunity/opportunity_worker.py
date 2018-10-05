@@ -1,14 +1,13 @@
 import re
 import json
 import traceback
+from copy import deepcopy
 from datetime import datetime
 from pymongo import MongoClient
-from socketIO_client import SocketIO
 from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.mongo_get_store import MongoGetStore
 from helper.company_logo_crawler import LogoCrawler
-socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Opportunity(object):
 
@@ -37,10 +36,8 @@ class Opportunity(object):
     def main(self,gjob,gdata):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
-        data_to_send = {
-            "opportunity_data":{},
-            "sId":json_data["uId"]
-            }
+        json_data["opportunity_data"] = {}
+        opp_data = {}
         try:
             email_id = json_data["email_id"]
             account_id = json_data["account_id"]
@@ -55,17 +52,23 @@ class Opportunity(object):
             opp_data["opportunity_id"] = opportunity_id
 
             ########### widgets section ###################
-            opp_data["contacts"] = self.get_contacts(account_id)
+            opp_data["contacts"] = self.get_contacts(account_id, company_dict)
             opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, company_dict)
             opp_data["chase_content"] = self.get_chase_content(opp_data)
-
             ########## widget section ends ################
-            data_to_send["opportunity_data"] = opp_data
+
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts"]}, indent=4)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
-        socketIO.emit('opportunity_page_data', data_to_send)
-        print "Emitted to ui..!!", json_data["uId"]
+
+        data_for_intent = deepcopy(json_data)
+        data_for_intent["company_dict"] = company_dict
+        self.gm_client.submit_job("get_blended_intent", json.dumps(data_for_intent), background=True)
+        print "Call to blended_intent"
+
+        json_data["opportunity_data"]["sfdc_widgets"] = opp_data
+        self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(json_data), background=True)
+        print "Call to opportunity_accumulator"
         print "------"*15
         return json.dumps({})
 
@@ -177,7 +180,9 @@ class Opportunity(object):
             print "Error in get_updated_lob:\n", traceback.format_exc(), e
         return lob_name
 
-    def get_contacts(self, account_id):
+    def get_contacts(self,account_id, company_dict):
+        contacts_data = {}
+        statement = ""
         contact_list = []
         try:
             mongo_doc = self.sfaccounts_collection.aggregate([
@@ -202,9 +207,22 @@ class Opportunity(object):
             mongo_doc = list(mongo_doc)
             if mongo_doc:
                 contact_list = mongo_doc[0]["contact_list"]
+                suffix = " It would be apt to get in touch with him/her for this opportunity if we are not connected to him/her already."
+                if company_dict:
+                    for each in contact_list:
+                        if each["Name"] and each["Title"]:
+                            statement = "{person_name} is the {desg} at {company_name}.".format(person_name=each["Name"],desg=each["Title"],company_name=company_dict["SFAccounts_Name"]) + suffix
+                    else:
+                        if contact_list:
+                            statement = "{person_name} is working at {company_name}.".format(person_name=each["Name"],company_name=company_dict["SFAccounts_Name"]) + suffix
+            if contact_list:
+                contacts_data.update({
+                    "contacts_list": contact_list,
+                    "statement": statement
+                    })
         except Exception as e:
             print "Error in get_contacts:\n", traceback.format_exc(),e
-        return contact_list
+        return contacts_data
 
     def get_contract_renewal(self, account_id, company_dict):
         data_dict = {}
@@ -255,7 +273,7 @@ class Opportunity(object):
                                 renewal_list.append(contract)
                 renewal_list = sorted(renewal_list, key=lambda x:x["remaining_days"])
                 if renewal_list:
-                    data_dict["renewal_contracts"] = renewal_list
+                    # data_dict["renewal_contracts"] = renewal_list
                     data_dict["statement"] = self.create_renewal_statement(renewal_list, company_name)
         except Exception as e:
             print "Error in get_contract_renewal:\n", traceback.format_exc(), e

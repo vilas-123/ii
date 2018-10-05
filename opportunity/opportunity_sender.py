@@ -1,0 +1,39 @@
+import json
+import traceback
+from socketIO_client import SocketIO
+from gearman import GearmanWorker, GearmanClient
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
+
+class OpportunitySender(object):
+
+    def __init__(self):
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task("opportunity_page_sender", self.opp_sender)
+
+    def opp_sender(self, gjob, gdata):
+        print "call received..!!"
+        json_data = json.loads(gdata.data)
+        data_to_send = {
+            "opportunity_data":{},
+            "sId":json_data["uId"]
+            }
+        try:
+            for crawler_data in json_data["opportunity_data"].values():
+                data_to_send["opportunity_data"].update(crawler_data)
+        except Exception as e:
+            print "Error in opp_sender:\n", traceback.format_exc(),e
+        socketIO.emit('opportunity_page_data', data_to_send)
+        print "Emitted to ui..!!", json_data["uId"]
+        print "-----"*10
+        return json.dumps({})
+
+
+if __name__ == '__main__':
+    obj = OpportunitySender()
+    print "Waiting for call..!!"
+    obj.gm_worker.work()

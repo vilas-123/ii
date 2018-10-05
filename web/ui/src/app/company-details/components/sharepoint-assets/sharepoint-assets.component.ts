@@ -9,6 +9,8 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 export class SharepointAssetsComponent implements OnChanges {
 
   @Input() sharePointData: any;
+  @Input () showcheckBox: any;
+  @Input () checked:any;
   sharePoints = <any>[];
 
   constructor(private common: CommonServiceService) { }

@@ -3,12 +3,16 @@ import { ActivatedRoute, Params } from '@angular/router';
 import { CompanyDetailsService } from '../../../company-details/services/company-details.service';
 import { Subscription } from 'rxjs';
 import {FormControl} from '@angular/forms';
+import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 
 @Component({
   selector: 'app-opportunitiespage',
   templateUrl: './opportunitiespage.component.html',
   styleUrls: ['./opportunitiespage.component.css']
 })
+
+
+
 export class OpportunitiespageComponent implements OnInit {
   accId = 0;
   winHT: number;
@@ -37,16 +41,27 @@ export class OpportunitiespageComponent implements OnInit {
   insights_user_opportunities_count:any;
   insights_user_opportunities_mrc:any;
 
-  opportunity_id:any;
+  showNewsBlock:boolean = false;
+  newHasData:boolean = false;
+  commonHasData:boolean = false;
+  showCommonBlock:boolean = false;
 
+  opportunity_id:any;
   opportunitiesArr:any = [];
 
-
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService) {
+  stepArr:any = [];
+  showstep  = false;
+  stepClassArr:any = []; 
+  stepClassObj:any = {};
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
    }
 
   ngOnInit() {
+
+    this.stepArr = ['identified','qualified','shortlisted','proposal_sent','verbal_agreement'];
+    this.stepClassArr = ['steps', 'steps-1', 'relative', 'Unidentied-step'];
+    this.setDefaultClasses();
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -65,8 +80,7 @@ export class OpportunitiespageComponent implements OnInit {
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id'], "opportunity_flag": true, "opportunity_id": ""});
 
         this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
-            console.log('msg',msg)
-            if(msg && msg.hasOwnProperty('opportunity_data')){
+            if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){  
               if(msg.opportunity_data.hasOwnProperty('opportunities_list')){
                 this.opportunitiesArr = msg.opportunity_data.opportunities_list;
               }
@@ -76,7 +90,7 @@ export class OpportunitiespageComponent implements OnInit {
               if(msg.opportunity_data.hasOwnProperty('product_lob')) {
                 this.product_lob = msg.opportunity_data.product_lob;
               }
-              if(msg.opportunity_data.hasOwnProperty('region')) {
+              if(msg.opportunity_data.hasOwnProperty('region')) { 
                 this.region = msg.opportunity_data.region;
               }
               if(msg.opportunity_data.hasOwnProperty('owner_name')) {
@@ -85,46 +99,90 @@ export class OpportunitiespageComponent implements OnInit {
               if(msg.opportunity_data.hasOwnProperty('total_mrc')) {
                 this.total_mrc= msg.opportunity_data.total_mrc;
               }
-              if(msg.opportunity_data.hasOwnProperty('stage_name')){
-
+              if(!this.common.isEmpty(msg.opportunity_data.stage_name)){
                 this.stage_name = msg.opportunity_data.stage_name;
-                console.log('msg.opportunity_data',msg.opportunity_data);
-                console.log('stage_name',this.stage_name);
+                this.setStepFinder(this.stage_name);
               }
               if(msg.opportunity_data.hasOwnProperty('opportunity_id')){
                 this.opportunity_id = msg.opportunity_data.opportunity_id;
-                // console.log('initSelectValue',this.opportunity_id)
               }
-              if(msg.opportunity_data.hasOwnProperty('insights')){
+              if(!this.common.isEmpty(msg.opportunity_data.insights)){
                 this.insights_total_count = msg.opportunity_data.insights.total_count;
                 this.insights_total_mrc = msg.opportunity_data.insights.total_mrc;
                 this.insights_user_opportunities_count = msg.opportunity_data.insights.user_opportunities_count;
                 this.insights_user_opportunities_mrc = msg.opportunity_data.insights.user_opportunities_mrc;
               }
+              this.showCommonBlock = true;
+            } else {
+              this.commonHasData = true;
+              this.showCommonBlock = true;
             }
+       
         });
 
       }
     });
 
+
     //to get get RecentDevelopment Data
     this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
       console.log(msg)
-      if(msg && msg.hasOwnProperty('recent_development_data')){
+      if(!this.common.isEmpty(msg)
+      && !this.common.isEmpty(msg.recent_development_data) ){
         this.recentDevelopmentData = msg.recent_development_data;
       }
-        // to get news list
-        if(msg && msg.hasOwnProperty('recent_development_data')
-          && msg.recent_development_data.hasOwnProperty('company_data')
-          && msg.recent_development_data.company_data.hasOwnProperty('data')
-          && msg.recent_development_data.company_data.hasOwnProperty('widget_data')){
-            this.allNewsData = msg.recent_development_data.company_data.data;
-            this.newslist =  msg.recent_development_data.company_data.widget_data;
-            console.log(this.newslist)
+      if(!this.common.isEmpty(msg)
+        && !this.common.isEmpty(msg.recent_development_data) 
+        && !this.common.isEmpty(msg.recent_development_data.company_data)
+        && !this.common.isEmpty(msg.recent_development_data.company_data.data) 
+        && !this.common.isEmpty(msg.recent_development_data.company_data.data.widget_data)) {
+          this.allNewsData = msg.recent_development_data.company_data.data;
+          this.newslist =  msg.recent_development_data.company_data.widget_data;
+          this.showNewsBlock = true;
+        } else {
+          this.newHasData = true;
+          this.showNewsBlock = true;
         }
+
     })
 
+
   }
+
+  setDefaultClasses(){
+    let cnt = 0;
+    for (const step of this.stepArr) {
+        this.stepClassObj[cnt] = ['steps', 'relative', 'Unidentied-step'];
+        cnt ++;
+    }
+  }
+  setStepFinder(stepname:string) {
+    let index = this.stepArr.indexOf(stepname);
+    if( index !== -1){
+      // this.setStepStatus(stepname);
+    } else { // dynamic step found
+      this.stepArr.push(stepname);
+    }
+    // set all classes
+    this.setStepStatus(stepname);
+
+  }
+  // check all classes of steps
+  setStepStatus(stepname){
+    let index = this.stepArr.indexOf(stepname);
+    if( index !== -1){
+      // match found so add active class
+      this.stepClassObj[index] = ['steps', 'relative', 'Unidentied-step'];
+      this.stepClassObj[index].push("active-step");
+      // done class in all older steps
+      for(let ind = index - 1; ind >= 0; ind--){
+        this.stepClassObj[ind] = ['steps', 'relative', 'Unidentied-step'];
+        this.stepClassObj[ind].push("identied-step");
+      }
+    }
+  }
+
+
 
   selectOpp(value){
     this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": value});

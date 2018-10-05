@@ -328,7 +328,8 @@ class SWOTSender(object):
                 "data" : diary["swot_data"] if diary["data_exists"]  else {},
                 "ppt_name" : each_instant["timestamp"],
                 "tab_label" : "swot",
-                "channel" : each_instant["channel"]
+                "channel" : each_instant["channel"],
+                "group_socket_id" : instant["response_to"]
             }
             diary["ppt_call_sent"] = True
             self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
@@ -339,7 +340,8 @@ class SWOTSender(object):
                 "company_data": diary["swot_data"] if diary["data_exists"]  else {},
                 "company_id" : diary["company_id"],
                 "company_name": diary["company_name"],
-                "sId" : each_instant["socket_id"]
+                "sId" : each_instant["socket_id"],
+                "group_socket_id" : instant["response_to"]
             }
             # self.fileDump(dataToSend,diary["company_name"],"swot")
             socketIO.emit('tata_swot', dataToSend)

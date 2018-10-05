@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit ,SimpleChanges } from '@angular/core';
 import { OpportunitiesService } from "../../../shared/services/opportunities-service/opportunities.service";
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { Subscription } from 'rxjs';
@@ -47,12 +47,6 @@ opSubscription : Subscription;
     }
 
 
-    this.route.params.subscribe((params: Params) => {
-      if(params['id']){
-          // this.n
-      }
-    });
-
 
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
@@ -63,12 +57,18 @@ opSubscription : Subscription;
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-                this.common.showloader = false;
-               this.allData = msg;
+              this.allData = msg;
+              if(!this.allData.companies.length){
+                  this.common.changeMsgType(true);
+                  this.common.changeType(false)
+              } else {
+                this.common.changeMsgType(false);
+                this.common.changeType(false)
+              }
+
            }
         );
     }
-
 
   }
 

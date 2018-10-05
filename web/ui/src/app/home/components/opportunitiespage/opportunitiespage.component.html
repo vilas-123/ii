@@ -1,20 +1,28 @@
 
-<div class="comanyinfo-section w-100" [style.padding-top.px]="headSpace">
+<div class="ui active dimmer" *ngIf="commonHasData">
+  <div class="ui loader"></div>
+</div>
 
-        <div class="ui doubling stackable grid container" id="container">
-            <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht" id="custom-padd">
-              <div class="ui segment h-100 relative white-bg">
-                  <img class="comanyinfo-logo absolute" src="../../assets/images/cognizant.png">
+
+<div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace">
+
+        <div class="ui doubling stackable grid container"  id="container">
+
+            <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht" [ngClass]="{blur: logoHasData}" id="custom-padd">
+              <div class="ui segment h-100 relative white-bg" >
+                  <img class="comanyinfo-logo absolute" [src]="logo_path">
               </div>
-            </div>
-            <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none" id="custom-padd">
-              <div class="ui segment blue-bg segment-mb">
-                <div class="ui grid">
+            </div> 
+
+            <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
+
+              <div class="ui segment blue-bg segment-mb"  [ngClass]="{blur: selectOppHasData}">
+                <div class="ui grid" >
                   <div class="eleven wide column" id="custom-padd">
                     <div class="w-100 mrc-com-padd ">
                       <form class="w-100">
                           <mat-form-field class="w-100">
-                            <mat-select class="w-100" placeholder="Opportunity Name" [(value)]="opportunity_id"  (selectionChange)="selectOpp($event.value)">
+                            <mat-select class="w-100" placeholder="" [(value)]="opportunity_id"  (selectionChange)="selectOpp($event.value)">
                               <mat-option *ngFor="let opprotunity of opportunitiesArr" [value]="opprotunity.opportunity_id">
                                 {{opprotunity.opportunity_name}}
                               </mat-option>
@@ -32,12 +40,12 @@
                 </div>
               </div>
   
-
-              <div class="ui segment dark-blue-bg segment-mt">
-                <div class="ui four column grid m-0 stat-padd">
-                    <div class="column p-0 h-100 ">
+ 
+              <div class="ui segment dark-blue-bg segment-mt segment-min-ht"  [ngClass]="{blur: productHasData}">
+                <div class="ui four column grid m-0 stat-padd" >
+                    <div class="column p-0 h-100" *ngIf="product_lob">
                         <div class="w-100 d-table h-100">
-                        <div class="d-table-cell w-100">
+                        <div class="d-table-cell w-100" >
                             <div class="d-table m-auto">
                             <div class="grading-list-head color-fff">{{product_lob}}</div>
                             <div class="grading-list-subhead color-light-blue">Type</div>
@@ -45,7 +53,7 @@
                         </div>
                         </div>
                     </div>
-                    <div class="column p-0 h-100">
+                    <div class="column p-0 h-100" *ngIf="region">
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                             <div class="d-table m-auto">
@@ -55,7 +63,7 @@
                         </div>
                         </div>
                     </div>
-                    <div class="column p-0 h-100">
+                    <div class="column p-0 h-100" *ngIf="owner_name">
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                             <div class="d-table m-auto">
@@ -65,7 +73,7 @@
                         </div>
                         </div>
                     </div>
-                    <div class="column p-0 h-100">
+                    <div class="column p-0 h-100" *ngIf="bid_category">
                         <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                             <div class="d-table m-auto">
@@ -77,12 +85,13 @@
                     </div>
                 </div>
               </div>
+
             </div>
-            <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none" id="custom-padd">
-              <div class="ui segment bg-transparent box-shadow-none m-0 p-0 ">
+            <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none"  id="custom-padd">
+              <div class="ui segment bg-transparent box-shadow-none m-0 p-0 "  [ngClass]="{blur: totaloppHasData}">
 
                   <div class="column card-anm segment-mb" >
-                    <div class="opportunities-secton w-100">
+                    <div class="opportunities-secton w-100" >
                       <div class="total-opportunities-secton rounded common-opportunities-style w-100 opportunities-style">
                         <div class="ui two column grid m-0">
                           <div class="column p-0 m-0">
@@ -120,34 +129,20 @@
 
 
 
-            <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column relative box-shadow-none"  style="min-height:100px"  id="custom-padd">
-              <div class="ui segment h-100 bg-transparent box-shadow-none">
-                <div class="step-section h-100">
-                  <div class="steps steps-1 relative identied-step " >
-                    <div class="step-text">Identied</div>
-                    <div class="step-progressbar"></div>
+            <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column relative box-shadow-none" [ngClass]="{blur: stepHasData}"  style="min-height:100px"  id="custom-padd">
+              <div class="ui segment h-100 bg-transparent box-shadow-none"  >
+                  <div class="step-section h-100">
+                    <div class="steps-{{i+1}}" *ngFor="let item of stepArr; index as i" [ngClass]="stepClassObj[i]" >
+                        <div class="step-text">{{item | removeUnderscore | titlecase }}</div>
+                        <div class="step-progressbar"></div>
+                    </div>
                   </div>
-                  <div class="steps steps-2 relative active-step">
-                    <div class="step-text">Qualified</div>
-                    <div class="step-progressbar"></div>
-                  </div>
-                  <div class="steps steps-3 relative Unidentied-step">
-                    <div class="step-text">Qualified</div>
-                    <div class="step-progressbar"></div>
-                  </div>
-                  <div class="steps steps-4 relative Unidentied-step">
-                    <div class="step-text">Qualified</div>
-                    <div class="step-progressbar"></div>
-                  </div>
-                </div>
               </div>
             </div>
 
-
-
             <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
-              id="custom-padd" >
-              <div class="ui segment h-100 w-100 green-bg icon-in-bg product-icp">
+              id="custom-padd" [ngClass]="{blur: ICPHasData}">
+              <div class="ui segment h-100 w-100 green-bg icon-in-bg product-icp" >
                   <div class="card-header color-black head-common-padd">
                     <span class="color-fff lh-28">Potential to sell<br>products based on ICP</span><br>
                     <span class="new-point color-fff">
@@ -169,8 +164,9 @@
                   </div>
               </div>
             </div>
-            <div class="eight wide computer eight wide tablet sixteen wide mobile column minht-180" id="custom-padd">
-              <div class="ui segment h-100 white-bg">
+
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column minht-180" id="custom-padd" [ngClass]="{blur: analystHasData}">
+              <div class="ui segment h-100 white-bg" >
                   <div class="card-header color-black head-common-padd">
                     <span class="color-light-red">Analyst Recommendations</span><br>
                     <span class="new-point"><a class="ui mini empty circular label light-red" id="point-status"></a> 2 NEW </span>
@@ -207,9 +203,10 @@
                     </div>
               </div>
             </div>
+
             <div class="four wide computer eight wide tablet sixteen wide mobile column minht-180 box-shadow-none" id="custom-padd">
-              <div class="ui segment green-bg icon-in-bg conversation-bg">
-                  <div class="card-header color-black head-common-padd">
+              <div class="ui segment green-bg icon-in-bg conversation-bg"  >
+                  <div class="card-header color-black head-common-padd" [ngClass]="{blur: convPointHasData }">
                     <span class="color-fff">Conversation Point</span><br>
                     <span class="new-point color-fff">
                       <a class="ui mini empty circular label light-red" id="point-status"></a> 2 NEW
@@ -229,8 +226,8 @@
                     </svg>
                   </div>
               </div>
-              <div class="ui segment blue-bg">
-                  <div class="card-header color-black head-common-padd">
+              <div class="ui segment blue-bg"  >
+                  <div class="card-header color-black head-common-padd" [ngClass]="{blur: competitorsHasData}">
                     <span class="color-fff">Competitors</span><br>
                     <span class="new-point color-fff">
                       No competitors listed
@@ -240,12 +237,10 @@
               </div>
             </div>
 
+      <!-- ======================= News section================ --> 
 
-
-      <!-- ======================= News section================ -->
-
-          <div class="twelve wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #newstag>
-            <div class="ui segment h-100 blue-bg full-bg">
+          <div class="eleven wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: newHasData}" id="custom-padd" #newstag>
+            <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
               <div id="slideClick" class=" thumbnailShow">
                   <div class="card-header color-fff head-common-padd">News</div>
                   <div class="news-list color-fff dotlist">
@@ -270,7 +265,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                       <defs>
                         <style>
-                          .cls-1 {
+                          .cls-1 { 
                             fill: #4c4c4c;
                             fill-rule: evenodd;
                           }
@@ -287,31 +282,24 @@
             </div>
           </div>
 
+          <!-- ======================= Chase content section================ --> 
 
-            <div class="four wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
-              <div class="ui segment h-100 blue-bg">
+
+            <div class="five wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: chaseoppHasData}" id="custom-padd">
+              <div class="ui segment h-100 blue-bg" >
                 <div class="card-header color-black head-common-padd"><span class="color-fff">Chase content</span></div>
                 <div class="recommendations-list dotlist">
                   <ol class="ui list color-fff">
-                    <li>
+                    <li *ngFor="let chase of chaseArr">
                       <div class="dotlist-div">
-                        <div class="dotlist-msg">
-FireEye solution_Security Services_Managed Anti Malware_FAQ</div>
-                        <div class="dotlist-detail"><span class="dotlisted-name color-fff"><a href="https://tatacommunications.highspot.com/signin/sso/confirm">Go to Asset</a></span></div>
+                        <div class="dotlist-msg">{{chase.title}}</div>
+                        <div class="dotlist-detail">
+                          <span class="dotlisted-name color-fff">
+                            <a [href]="chase.link" target="_blank" class="color-fff">Go to Asset</a>
+                          </span>
+                        </div>
                       </div>
                     </li>
-                    <!-- <li>
-                      <div class="dotlist-div">
-                        <div class="dotlist-msg">More</div>
-                        <div class="dotlist-detail"><span class="dotlisted-name color-fff">Go to Marketing insight</span></div>
-                      </div>
-                    </li>
-                    <li>
-                      <div class="dotlist-div">
-                        <div class="dotlist-msg">Hosting</div>
-                        <div class="dotlist-detail"><span class="dotlisted-name color-fff">View Assets</span></div>
-                      </div>
-                    </li> -->
                   </ol>
                 </div>
                 <div class="menu-icon absolute top-right white"><i></i></div>
@@ -331,17 +319,84 @@ FireEye solution_Security Services_Managed Anti Malware_FAQ</div>
               </div>
             </div>
 
+            <!-- ======================= Chase content section================ --> 
 
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: contactsHasData}" id="custom-padd" #newstag>
+              <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
+                <div id="slideClick" class=" thumbnailShow">
+                    <div class="card-header color-fff head-common-padd">Contacts</div>
+                    <div class="news-list color-fff ">
+                      <p class="description color-fff">{{contactStatement}}</p>
+                    </div>
+                    <div class="read-more" (click)="expandanim(newstag,'open')">Read More</div>
+                </div>
+                <div id="slideSection" class="slidehide">
+                  <div class="close pointer color-fff absolute top-right" (click)="expandanim(newstag,'close')">&times;</div>
+                  <div class="ui one column grid">
+                    <div class="column">
+                        <div class="card-header color-black head-common-padd">
+                          <span class="color-light-red">Contact List</span>
+                        </div>
+                        <table class="ui celled table">
+                          <thead>
+                            <tr>
+                              <th width="20%">
+                                  <h5>Name</h5>
+                              </th>
+                              <th width="20%">
+                                  <h5>Email</h5>
+                              </th>
+                              <th width="30%">
+                                  <h5>Title</h5>
+                              </th>
+                              <th width="30%">
+                                  <h5>Description</h5>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let item of contacts_list; let i=index;">
+                              <td>
+                                  {{item.Name}}
+                              </td>
+                              <td>
+                                  {{item.Email}}
+                              </td>
+                              <td>
+                                  {{item.Title}}
+                              </td>
+                              <td>
+                                  {{item.Description}}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                </div>
+              </div>
+              
+            </div>
 
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: contractHasData}" id="custom-padd">
+              <div class="ui segment h-100 green-bg full-bg"  style="overflow:hidden">
+                <div id="slideClick" class=" thumbnailShow">
+                    <div class="card-header color-fff head-common-padd">Relationship Analysis</div>
+                    <div class="news-list color-fff">
+                      <p class="description color-fff">{{contractStatement}}</p>
+                    </div>
+                </div>
+              </div>
+            </div>
 
-            <div class="ten wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
-              <div class="ui segment h-100 white-bg">
+            <div class="ten wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{blur: weeklyHasData}">
+              <div class="ui segment h-100 white-bg"  >
                 <app-weekly-chart></app-weekly-chart>
               </div>
             </div>
 
-            <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
-              <div class="ui segment h-100 white-bg">
+            <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{blur: revenueHasData}">
+              <div class="ui segment h-100 white-bg" >
                 <div class="card-header color-black head-common-padd pull-left">
                   <span class="color-light-red">Revenue Analysis</span><br>
                 </div>

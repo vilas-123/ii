@@ -3,12 +3,16 @@ import { ActivatedRoute, Params } from '@angular/router';
 import { CompanyDetailsService } from '../../../company-details/services/company-details.service';
 import { Subscription } from 'rxjs';
 import {FormControl} from '@angular/forms';
+import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 
 @Component({
   selector: 'app-opportunitiespage',
   templateUrl: './opportunitiespage.component.html',
   styleUrls: ['./opportunitiespage.component.css']
 })
+
+
+
 export class OpportunitiespageComponent implements OnInit {
   accId = 0;
   winHT: number;
@@ -17,14 +21,14 @@ export class OpportunitiespageComponent implements OnInit {
   resultHT: number;
   headSpace: number;
   overview: string;
-  readmoreclick: boolean; 
-  aboutCompany: string; 
+  readmoreclick: boolean;
+  aboutCompany: string;
   CompanyName: string;
   opSubscription : Subscription;
   recentDevelopmentData = "";
   allNewsData:any;
   newslist: any = [];
-   
+
   bid_category:any;
   product_lob:any;
   region:any;
@@ -37,16 +41,45 @@ export class OpportunitiespageComponent implements OnInit {
   insights_user_opportunities_count:any;
   insights_user_opportunities_mrc:any;
 
-  opportunity_id:any;
+  newHasData:boolean = false;
+  commonHasData:boolean = false;
+  logoHasData:boolean = false;
+  selectOppHasData:boolean = false;
+  productHasData:boolean = false;
+  totaloppHasData:boolean = false;
+  chaseoppHasData:boolean = false;
+  contactsHasData:boolean = false;
+  contractHasData:boolean = false;
+  ICPHasData:boolean = false;
+  analystHasData:boolean = false;
+  convPointHasData:boolean = false;
+  competitorsHasData:boolean = false;
+  RevenueHasData:boolean = false;
+  revenueHasData:boolean = false;
+  stepHasData:boolean = false;
 
+  opportunity_id:any;
   opportunitiesArr:any = [];
 
+  stepArr:any = [];
+  showstep  = false;
+  stepClassArr:any = []; 
+  stepClassObj:any = {};
+  chaseArr:any = []
+  contractStatement:any;
+  contactStatement:any;
+  contacts_list:any = [];
+  logo_path:any;
 
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService) {
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
    }
 
   ngOnInit() {
+    this.commonHasData = true;
+    this.stepArr = ['identified','qualified','shortlisted','proposal_sent','verbal_agreement'];
+    this.stepClassArr = ['steps', 'steps-1', 'relative', 'Unidentied-step'];
+    this.setDefaultClasses();
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -63,68 +96,129 @@ export class OpportunitiespageComponent implements OnInit {
         this.accId = params['id'];
         //send init
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id'], "opportunity_flag": true, "opportunity_id": ""});
-
+        
         this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
-            // console.log('msg',msg)
-            if(msg && msg.hasOwnProperty('opportunity_data')){
-              if(msg.opportunity_data.hasOwnProperty('opportunities_list')){
-                this.opportunitiesArr = msg.opportunity_data.opportunities_list;
+          this.commonHasData = false;
+            console.log('msg',msg);
+
+            if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){ 
+
+              if(!this.common.isEmpty(msg.opportunity_data.logo_path)){
+                this.logo_path = msg.opportunity_data.logo_path;
+              } else {
+                this.logoHasData = true;
               }
-              if(msg.opportunity_data.hasOwnProperty('bid_category')) {
+
+              if(!this.common.isEmpty(msg.opportunity_data.opportunities_list)){
+                this.opportunitiesArr = msg.opportunity_data.opportunities_list;
+              } else {
+                this.selectOppHasData = true;
+              }
+
+              if(!this.common.isEmpty(msg.opportunity_data.bid_category)){
                 this.bid_category= msg.opportunity_data.bid_category;
               }
-              if(msg.opportunity_data.hasOwnProperty('product_lob')) {
+              if(!this.common.isEmpty(msg.opportunity_data.product_lob)){
                 this.product_lob = msg.opportunity_data.product_lob;
               }
-              if(msg.opportunity_data.hasOwnProperty('region')) {
+              if(!this.common.isEmpty(msg.opportunity_data.region)){
                 this.region = msg.opportunity_data.region;
               }
-              if(msg.opportunity_data.hasOwnProperty('owner_name')) {               
+              if(!this.common.isEmpty(msg.opportunity_data.owner_name)){
                 this.owner_name = msg.opportunity_data.owner_name;
               }
-              if(msg.opportunity_data.hasOwnProperty('total_mrc')) {
+              if(!this.common.isEmpty(msg.opportunity_data.total_mrc)){
                 this.total_mrc= msg.opportunity_data.total_mrc;
               }
-              if(msg.opportunity_data.hasOwnProperty('stage_name')){
-
+              if(!this.common.isEmpty(msg.opportunity_data.stage_name)){
                 this.stage_name = msg.opportunity_data.stage_name;
-                console.log('msg.opportunity_data',msg.opportunity_data);
-                console.log('stage_name',this.stage_name);
+                this.setStepFinder(this.stage_name);
+              } else {
+                this.stepHasData = true;
               }
-              if(msg.opportunity_data.hasOwnProperty('opportunity_id')){
+              if(!this.common.isEmpty(msg.opportunity_data.opportunity_id)){
                 this.opportunity_id = msg.opportunity_data.opportunity_id;
-                // console.log('initSelectValue',this.opportunity_id) 
               }
-              if(msg.opportunity_data.hasOwnProperty('insights')){
+              if(!this.common.isEmpty(msg.opportunity_data.insights)){
                 this.insights_total_count = msg.opportunity_data.insights.total_count;
                 this.insights_total_mrc = msg.opportunity_data.insights.total_mrc;
                 this.insights_user_opportunities_count = msg.opportunity_data.insights.user_opportunities_count;
                 this.insights_user_opportunities_mrc = msg.opportunity_data.insights.user_opportunities_mrc;
-              } 
-            }       
+              } else {
+                this.totaloppHasData = true;
+              }
+
+              if(!this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data) 
+                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data)
+                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data.data) 
+                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data.data.widget_data)) {
+                  this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
+                  this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
+                } else {
+                  this.newHasData = true;
+                }
+
+              if(!this.common.isEmpty(msg.opportunity_data.chase_content)){
+                this.chaseArr = msg.opportunity_data.chase_content
+              } else {
+                this.chaseoppHasData = true;
+              }
+
+              if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
+                this.contractStatement = msg.opportunity_data.contracts_renewal.statement
+              } else {
+                this.contractHasData = true;
+              }
+
+              if(!this.common.isEmpty(msg.opportunity_data.contacts)){
+                this.contactStatement = msg.opportunity_data.contacts.statement
+                this.contacts_list = msg.opportunity_data.contacts.contacts_list;
+              } else {
+                this.contactsHasData = true;
+              }
+            
+          }
+       
         });
 
       }
     });
+  }
 
-    //to get get RecentDevelopment Data
-    this.opSubscription = this.companyDetailsService.getRecentDevelopmentData().subscribe((msg:any)  => {
-      console.log(msg)
-      if(msg && msg.hasOwnProperty('recent_development_data')){
-        this.recentDevelopmentData = msg.recent_development_data;
-      }
-        // to get news list
-        if(msg && msg.hasOwnProperty('recent_development_data')
-          && msg.recent_development_data.hasOwnProperty('company_data')
-          && msg.recent_development_data.company_data.hasOwnProperty('data')
-          && msg.recent_development_data.company_data.hasOwnProperty('widget_data')){
-            this.allNewsData = msg.recent_development_data.company_data.data;
-            this.newslist =  msg.recent_development_data.company_data.widget_data;
-            console.log(this.newslist)
-        }
-    })
+  setDefaultClasses(){
+    let cnt = 0;
+    for (const step of this.stepArr) {
+        this.stepClassObj[cnt] = ['steps', 'relative', 'Unidentied-step'];
+        cnt ++;
+    }
+  }
+  setStepFinder(stepname:string) {
+    let index = this.stepArr.indexOf(stepname);
+    if( index !== -1){
+      // this.setStepStatus(stepname);
+    } else { // dynamic step found
+      this.stepArr.push(stepname);
+    }
+    // set all classes
+    this.setStepStatus(stepname);
 
   }
+  // check all classes of steps
+  setStepStatus(stepname){
+    let index = this.stepArr.indexOf(stepname);
+    if( index !== -1){
+      // match found so add active class
+      this.stepClassObj[index] = ['steps', 'relative', 'Unidentied-step'];
+      this.stepClassObj[index].push("active-step");
+      // done class in all older steps
+      for(let ind = index - 1; ind >= 0; ind--){
+        this.stepClassObj[ind] = ['steps', 'relative', 'Unidentied-step'];
+        this.stepClassObj[ind].push("identied-step");
+      }
+    }
+  }
+
+
 
   selectOpp(value){
     this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": value});

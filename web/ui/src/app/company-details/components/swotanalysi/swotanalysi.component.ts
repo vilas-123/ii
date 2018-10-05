@@ -15,11 +15,12 @@ export class SWOTAnalysiComponent implements OnInit {
   valueArrsum:any[] = [];
   overlayHead:string= "";
   popupArr:any[] = []
+  @Input () showcheckBox: any;
+  @Input () checked:any;
   constructor() { }
 
   ngOnInit() {
     this.createswotdat(this.swotData)
-    // console.log('data',this.swotData)
   }
   
   createswotdat(object) {

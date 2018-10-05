@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit ,SimpleChanges } from '@angular/core';
 import { OpportunitiesService } from "../../../shared/services/opportunities-service/opportunities.service";
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { Subscription } from 'rxjs';
@@ -30,7 +30,8 @@ opSubscription : Subscription;
   constructor(
     private opService: OpportunitiesService,
     private common : CommonServiceService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) { }
 
   ngOnInit() {
@@ -41,9 +42,11 @@ opSubscription : Subscription;
     this.resultHT = this.winHT - this.headerHt;
     if(this.winWT <= 768){
       this.headSpace = this.headerHt+30;
-    }else{
+    } else {
       this.headSpace = this.headerHt;
     }
+
+
 
     //check already present in localstorage
     if(localStorage.getItem("searchData")){
@@ -54,13 +57,34 @@ opSubscription : Subscription;
       // this.common.showloader = fa;
       this.opSubscription = this.opService.getInit().subscribe(
           (msg: any)  => {
-                this.common.showloader = false;
-               this.allData = msg;
+              this.allData = msg;
+              if(!this.allData.companies.length){
+                  this.common.changeMsgType(true);
+                  this.common.changeType(false)
+              } else {
+                this.common.changeMsgType(false);
+                this.common.changeType(false)
+              }
+
            }
         );
     }
 
+  }
 
+  navigateToUrl(id){
+    // changes the route without moving from the current view or
+    // triggering a navigation event
+    this.router.navigate([], {
+     relativeTo: this.route,
+     queryParams: {
+       id: id
+     },
+     queryParamsHandling: 'merge',
+     // preserve the existing query params in the route
+     skipLocationChange: true
+     // do not trigger navigation
+   });
   }
 
 }

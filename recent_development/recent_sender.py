@@ -320,7 +320,7 @@ class Helper(object):
                     #     widget_news_dict['date'] = each_news['date']
                     #     widget_news.append(widget_news_dict)
 
-                socketIO.emit('tata_recent_development', {
+                data_to_ui = {
                     'recent_development_data': {
                         "company_data" : {
                             "data":diary["replica_json"],
@@ -334,9 +334,18 @@ class Helper(object):
                     "source_name" : "recent_development",
                     "sId" : each_instant["socket_id"],
                     "company_id": diary["company_id"]
-                })
-
-                print "---------PLATFORM CALL----------"
+                }
+                if each_instant.get("opportunity_page_call", False):
+                    data_for_opportunity = {
+                        "timestamp":each_instant["timestamp"],
+                        "uId":each_instant["socket_id"],
+                        "opportunity_data":{"recent_news":data_to_ui}
+                    }
+                    self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
+                    print "\tCall to opportunity_page_accumulator"
+                else:
+                    socketIO.emit("tata_recent_development", data_to_ui)
+                    print "---------PLATFORM CALL----------"
             if consider_call:
                 heatmap_dict = {"timestamp" : each_instant["timestamp"],
                                 "socket_id": each_instant["socket_id"],

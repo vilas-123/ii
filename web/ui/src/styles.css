@@ -83,11 +83,6 @@ color:#fff;
 .search-company-logo{
     width: 82px;
 }
-.header-section{
-    background: #262d7d;
-    background: linear-gradient(to left, #262d7d, #5c368d);
-    -webkit-background: linear-gradient(to left, #262d7d, #5c368d);
-}
 .notification .bell{
     color: #97bbfd;
     font-size: 20px;
@@ -336,6 +331,10 @@ color:#fff;
     z-index: 999;
     width: 100%;
 }
+.header-section{
+    background: #262d7d;
+    background: linear-gradient(to left, #262d7d, #5c368d);
+}
 
 /*---------cover css--------*/
 .cover {
@@ -512,7 +511,7 @@ color:#fff;
     color: #b1a2ff;
 }
 .grading-list-head{
-    font-size: 22px;
+    font-size: 18px;
     font-weight: 400;
     letter-spacing: 0.5px;
     font-family: medium-font;
@@ -995,7 +994,7 @@ td h5{
 .expense:hover::before{
     transform: rotate(90deg); 
 } */
-
+/* 
 .ui.table thead th{
     background: white;
     position: -webkit-sticky;
@@ -1003,7 +1002,7 @@ td h5{
     top: 84px;
     z-index: 1;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.07);
-}
+} */
 .baseChartstyle{
     background: #fff;
     border-radius: 4px;
@@ -1227,18 +1226,18 @@ td h5{
 }
 
 .Unidentied-step,.identied-step{
-    width: 20%;
+    width: 14%;
     float: left;
 }
 .active-step{
-    width: 40%;
+    width: 30%;
     float: left;
 }
 .steps{
     margin: 34px 0 40px;
 }
 .step-text{
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 400;
     font-family: regular-font;
     opacity: 1;
@@ -1246,13 +1245,16 @@ td h5{
     position: absolute;
     top: -32px;
     left: auto;
+    line-height: 17px;
 }
 .active-step .step-text{
     left: 50%;
-    transform: translate(-36%);
+    -webkit-transform: translate(-33%);
+    transform: translate(-33%);
+    opacity: 1 !important;
 }
 .identied-step .step-text{
-    opacity: 0.5;
+    opacity: 0.5 !important;
 }
 .Unidentied-step .step-text{
     opacity: 0;
@@ -1275,7 +1277,7 @@ td h5{
     z-index: 0;
 }
 .identied-step .step-progressbar::after{
-    background: #31b667;
+    background: #31b667 !important;
     content: "";
     position: absolute;
     left: 0;
@@ -1284,8 +1286,9 @@ td h5{
     width: 18px;
     border-radius: 50%;
     z-index: 1;
+    -webkit-transform: translateY(-50%);
     transform: translateY(-50%);
-    border: 2px solid #31b667;
+    border: 2px solid #31b667 !important;
 }
 
 .Unidentied-step .step-progressbar::after{
@@ -1328,41 +1331,45 @@ td h5{
     width: 50%;
     z-index: 0;
 }
-.active-step.steps-1 .step-progressbar::before{
+
+.active-step:first-child .step-progressbar::before{
     width: 0%;
 }
 
-.active-step.steps-1 .step-text {
+.active-step:first-child .step-text {
     opacity: 1;
     left: 0;
     transform: translate(-25%);
 }
-.active-step.steps-1 .step-progressbar::after{
-    background: #292d7e;
-    content: "";
+.active-step:first-child .step-progressbar::after{
+    background: #31b667;
+    content: url('./assets/images/checkmark.svg');
     position: absolute;
-    right: 0;
+    left: 0%;
     top: 50%;
-    height: 18px;
-    width: 18px;
+    height: 34px;
+    width: 34px;
     border-radius: 50%;
     z-index: 1;
+    -webkit-transform: translateY(-50%);
     transform: translateY(-50%);
-    border: 2px solid #72638a;
+    border: 2px solid #31b667;
+    padding-top: 3px;
+    padding-left: 3px;
 }
 
 
-.active-step.steps-4 .step-progressbar::before{
+.active-step:last-child .step-progressbar::before{
     width: 100%;
 }
 
-.active-step.steps-4 .step-text {
+.active-step:last-child .step-text {
     opacity: 1;
     right: 0;
     left: inherit;
     transform: translate(25%);
 }
-.active-step.steps-4 .step-progressbar::after{
+.active-step:last-child .step-progressbar::after{
     left: inherit;
     top: 50%;
     right: 0;
@@ -1418,6 +1425,73 @@ td h5{
 }
 .mat-select-value {
     color: #ffff;
+}
+.white-bg .ui.inverted.dimmer .ui.loader {
+    color: rgb(114, 99, 138);
+}
+.ui.inverted.dimmer .ui.loader {
+    color: #fff;
+}
+.white-bg .ui.inverted.dimmer .ui.loader:after {
+    border-color: #383183 transparent transparent;
+}
+.ui.inverted.dimmer .ui.loader:after {
+    border-color: #fff transparent transparent;
+}
+.ui.inverted.dimmer {
+    background-color: transparent !important;
+}
+.blur{
+    filter: blur(3px);
+}
+.blur::before{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    content: "";
+    z-index: 2;
+    cursor: not-allowed;
+}
+.heatmapmin-ht{
+    min-height: 106px; 
+}
+.searchmsg{
+    padding: 10px;
+    position: absolute;
+    top: 104%;
+    width: 100%;
+    background: #fff;
+    box-shadow: 4px 4px 4px #0003;
+    border-radius: 2px;
+}
+
+.Strategy-list .ui.bulleted.list .list>.item:before, .Strategy-list .ui.bulleted.list>.item:before, .Strategy-list ul.ui.list li:before {
+    background-color: #ffffff !important;
+}
+.report-checkBox{
+    top: 1px;
+    width: 18px;
+    margin-right: 7px;
+}
+.segment-min-ht{
+    min-height: 90px;
+}
+.chart-btn-list{
+    display: inline-block;
+    float: right;
+    margin-right: 21px; 
+}
+.chart-btn{
+    background: transparent !important;
+    border: 1px solid #6b6565 !important;
+    padding: 8px 14px!important;
+    color: #333 !important;
+    margin-right: 14px !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    border-radius: 2px !important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

@@ -13,6 +13,8 @@ import { SharedModule } from '../shared/shared.module';
 import { ChartsModule } from 'ng2-charts/ng2-charts';//imported for chart
 import { TotalRevenueComponent } from './components/total-revenue/total-revenue.component';
 import { TruncateModule } from 'ng2-truncate';
+import {SuiModule} from 'ng2-semantic-ui';
+import { FormsModule } from '@angular/forms'
 
 @NgModule({
   imports: [ 
@@ -22,7 +24,9 @@ import { TruncateModule } from 'ng2-truncate';
     BrowserAnimationsModule,
     SharedModule,
     ChartsModule,
-    TruncateModule
+    TruncateModule,
+    SuiModule,
+    FormsModule
   ],
   declarations: [
     CompanyinfoComponent,

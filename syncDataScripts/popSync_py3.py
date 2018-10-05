@@ -23,6 +23,7 @@ class PopSync(object):
         # self.temp_airport_nodes = self.sfdc_database['temp_airport_nodes_collection']
         self.temp_collections = ["temp_IZO_PoP_collection", "temp_GVPN_PoP_collection"]
         
+        self.temp_pop_info = self.sfdc_database['temp_PoPInfo']
         self.pop_info = self.sfdc_database['PoPInfo']
         
     def convertAirportNodes(self, worksheet):
@@ -143,7 +144,7 @@ class PopSync(object):
                     if k in ["GVPN", "Priority Ethernet", "EAS Service Gateways", "TP Ready", "VPLS"] and v in ["YES", "YES, special price!!!","Limited"]:
                         temp_data["services"].append(k)
                     
-                self.pop_info.insert_one(temp_data)
+                self.temp_pop_info.insert_one(temp_data)
             else:
                 print (record)
 
@@ -151,17 +152,53 @@ class PopSync(object):
         for record in records:
             temp_data = { "type": "IZO_PoP",  "services": record["Service Provider"] , "country_code": ""}
             temp_data["country_code"] = self.countryCode(record["IZO Private Sites"])
-            self.pop_info.insert_one(temp_data)
+            self.temp_pop_info.insert_one(temp_data)
     
     def deleteTempCollections(self):
         self.temp_izo_pop.drop()
         self.temp_gvpn_pop.drop()
         # self.temp_gvpn_nni.drop()
         # self.temp_airport_nodes.drop()
+        self.temp_pop_info.drop()
+    
+    def groupCountries(self):
+        data = list(self.temp_pop_info.find())
+        countries,products = [],[]
+        for each in data:
+            countries.append(each["country_code"])
+            products.append(each["type"])
+        
+        for p in set(products):
+            for c in set(countries):
+                temp_data = {}
+                for each in data:
+                    if p == each["type"] and c == each["country_code"]:
+                        temp_data["type"] = p
+                        temp_data["country_code"] = c
+                        services = temp_data.get("services",[])
+                        services = list(set(services).union(set(each["services"])))
+                        temp_data["services"] = services
+                if temp_data:
+                    self.pop_info.insert_one(temp_data)
+        # self.pop_info.aggregate([
+        #     {"$group":
+        #         {"_id" : {"country_code" : "$country_code","type" : "$type"},"services": { "$push": "$services" },"country_code" : {"$first":"$country_code"},"type" : {"$first":"$type"}}         
+        #     },
+        #     {"$addFields":
+        #         {"services":{ "$reduce":{ "input":"$services","initialValue":[],"in":{"$setUnion":["$$value","$$this"]}}}}
+        #     },
+        #     { "$project" :
+        #         {"_id" : 0 ,"country_code" : 1,"type" : 1,"services" : 1}},
+        #     { "$out" : "PoPInfo_v2"}
+        # ])
+                        
+            
+        
         
     def main(self):
         self.convertExcelToTempCollections()
         self.processTeamCollections()
+        self.groupCountries()
         self.deleteTempCollections()
         print ("Done")
 

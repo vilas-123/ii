@@ -17,6 +17,7 @@ class IntentData(object):
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("get_blended_intent",self.main)
+        self.gm_worker.register_task("intent_filter_call",self.get_filter_changes)
 
     def get_blended_intent(self, company_dict):
         blended_intent = {}
@@ -43,8 +44,8 @@ class IntentData(object):
                                 "heading":{"$ifNull":["$$ROOT.Category",""]},
                                 # "1st_locations":{"$ifNull":["$$ROOT.1st Locations (city,  state,  country)",""]},
                                 # "3rd_locations":{"$ifNull":["$$ROOT.3rd Locations (city,  state,  country)",""]},
-                                "1st_score":{"$ifNull":["$$ROOT.1st Score",0]},
-                                "3rd_score":{"$ifNull":["$$ROOT.3rd Score",0]},
+                                "f_score":{"$ifNull":["$$ROOT.1st Score",0]},
+                                "t_score":{"$ifNull":["$$ROOT.3rd Score",0]},
                                 "from_date":{"$dateToString":{"format":"%d-%m-%Y","date":"$$ROOT.from_date"}},
                                 "to_date":{"$dateToString":{"format":"%d-%m-%Y","date":"$$ROOT.to_date"}}
                                 }
@@ -61,27 +62,27 @@ class IntentData(object):
                         topic_info["heading"] = heading
                         if heading in valid_headings and len(topic_info["intent_list"])>1:
                             blended_intent.setdefault(heading,[]).append(topic_info)
-                if blended_intent:
-                    for i in valid_headings:
-                        if i not in blended_intent:
-                            blended_intent[i] = []
-                    blended_intent = {k:sorted(v, key=lambda x:len(x["intent_list"]), reverse=True) for k,v in blended_intent.items()}
+                blended_intent = {k:sorted(v, key=lambda x:len(x["intent_list"]), reverse=True) for k,v in blended_intent.items()}
         except Exception as e:
             print "Error in get_blended_intent:\n", traceback.format_exc(), e
         return blended_intent
+
+    def get_filter_changes(self, gjob, gdata):
+        json_data = json.loads(gdata.data)
+        pass
 
     def main(self, gjob, gdata):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
         json_data["opportunity_data"] = {}
-        opportunity_data = {"intent_data":{}}
+        intent_data = {"Engage":{},"Compete":{},"Increase Awareness":{},"Monitor":{}}
         try:
             company_dict = json_data["company_dict"]
             if company_dict:
-                opportunity_data["intent_data"] = self.get_blended_intent(company_dict)
+                intent_data.update(self.get_blended_intent(company_dict))
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
-        json_data["opportunity_data"]["blended_intent"] = opportunity_data
+        json_data["opportunity_data"]["blended_intent"] = intent_data
         self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(json_data), background=True)
         print "Call to opportunity accumulator"
         print "-----"*15

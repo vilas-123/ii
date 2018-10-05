@@ -23,8 +23,11 @@ class OpportunitySender(object):
             "sId":json_data["uId"]
             }
         try:
-            for crawler_data in json_data["opportunity_data"].values():
-                data_to_send["opportunity_data"].update(crawler_data)
+            for crawler_type, crawler_data in json_data["opportunity_data"].items():
+                if crawler_type in ["recent_news","blended_intent"]:
+                    data_to_send["opportunity_data"][crawler_type] = crawler_data
+                else:
+                    data_to_send["opportunity_data"].update(crawler_data)
         except Exception as e:
             print "Error in opp_sender:\n", traceback.format_exc(),e
         socketIO.emit('opportunity_page_data', data_to_send)

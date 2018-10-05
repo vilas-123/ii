@@ -478,7 +478,7 @@ class MongoGetStore(object):
         except Exception as e:
             print "Error in save_company_dict:\n", traceback.format_exc(), e
 
-    def get_company_dict(self, sfdc_id, sfdc_name):
+    def get_company_dict(self, sfdc_id, sfdc_name=""):
         company_dict = {}
         try:
             collection = self.source_db["tata_company_search_sfdc"]
@@ -487,7 +487,7 @@ class MongoGetStore(object):
             # if matched_dict and matched_dict.get("timestamp") #some condition related to timestamp
             if matched_dict:
                 company_dict = matched_dict
-            elif same_name_dict:
+            elif sfdc_name and same_name_dict:
                 same_name_dict["SFAccounts_Name"] = sfdc_name
                 same_name_dict["SFAccounts_Id"] = sfdc_id
                 print "\tFount company_dict by same name logic"

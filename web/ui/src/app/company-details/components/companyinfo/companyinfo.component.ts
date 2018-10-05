@@ -10,7 +10,7 @@ import { OpportunitiesService } from "../../../shared/services/opportunities-ser
   selector: 'app-companyinfo',
   templateUrl: './companyinfo.component.html',
   animations: [SlideInOutAnimation]
-}) 
+})
 export class CompanyinfoComponent implements OnInit {
   accId = 0;
   animationState = 'out';
@@ -24,7 +24,7 @@ export class CompanyinfoComponent implements OnInit {
   aboutCompany: string = "";
   CompanyName: string = ""; 
   opSubscription : Subscription;
-  companyOverView = <any>{}; 
+  companyOverView = <any>{};
   logo = "";
   currentOpp = "";  
   mrc="";
@@ -62,7 +62,7 @@ export class CompanyinfoComponent implements OnInit {
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService) {
    }
- 
+
   ngOnInit() {
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -123,7 +123,7 @@ export class CompanyinfoComponent implements OnInit {
                 this.showLogoAndOpp = true;
                 this.LogoAndOpphasdata = true;
               }
-            
+
           });
 
           //to get ICT data
@@ -145,9 +145,9 @@ export class CompanyinfoComponent implements OnInit {
               this.recentDevelopmentData = msg.recent_development_data;
             }
             if(!this.common.isEmpty(msg)
-              && !this.common.isEmpty(msg.recent_development_data) 
+              && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
-              && !this.common.isEmpty(msg.recent_development_data.company_data.data) 
+              && !this.common.isEmpty(msg.recent_development_data.company_data.data)
               && !this.common.isEmpty(msg.recent_development_data.company_data.data.widget_data)) {
                 this.allNewsData = msg.recent_development_data.company_data.data;
                 this.newslist =  msg.recent_development_data.company_data.widget_data;
@@ -169,9 +169,10 @@ export class CompanyinfoComponent implements OnInit {
                 this.Revenuehasdata = true;
               }
           });
-          
-          //to get SWOT data 
+
+          //to get SWOT data
           this.opSubscription = this.companyDetailsService.getSwotData().subscribe((msg: any)  => {
+              console.log("swoooot", msg)
               if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.company_data)) {
                 this.swotData = msg.company_data
                 this.ShowswotData = true;
@@ -204,7 +205,7 @@ export class CompanyinfoComponent implements OnInit {
               this.showsharePoint = true;
               this.sharePointhasdata = true;
             }
-          }); 
+          });
 
           //to get heatmap data
           this.opSubscription = this.companyDetailsService.getHeatmapData().subscribe((msg: any)  => {

@@ -21,14 +21,14 @@ export class OpportunitiespageComponent implements OnInit {
   resultHT: number;
   headSpace: number;
   overview: string;
-  readmoreclick: boolean; 
-  aboutCompany: string; 
+  readmoreclick: boolean;
+  aboutCompany: string;
   CompanyName: string;
   opSubscription : Subscription;
   recentDevelopmentData = "";
   allNewsData:any;
   newslist: any = [];
-   
+
   bid_category:any;
   product_lob:any;
   region:any;
@@ -93,7 +93,7 @@ export class OpportunitiespageComponent implements OnInit {
               if(msg.opportunity_data.hasOwnProperty('region')) { 
                 this.region = msg.opportunity_data.region;
               }
-              if(msg.opportunity_data.hasOwnProperty('owner_name')) {               
+              if(msg.opportunity_data.hasOwnProperty('owner_name')) {
                 this.owner_name = msg.opportunity_data.owner_name;
               }
               if(msg.opportunity_data.hasOwnProperty('total_mrc')) {

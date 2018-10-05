@@ -1478,6 +1478,21 @@ td h5{
 .segment-min-ht{
     min-height: 90px;
 }
+.chart-btn-list{
+    display: inline-block;
+    float: right;
+    margin-right: 21px; 
+}
+.chart-btn{
+    background: transparent !important;
+    border: 1px solid #6b6565 !important;
+    padding: 8px 14px!important;
+    color: #333 !important;
+    margin-right: 14px !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    border-radius: 2px !important;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

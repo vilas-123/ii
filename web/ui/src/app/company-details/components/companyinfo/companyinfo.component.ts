@@ -75,17 +75,17 @@ export class CompanyinfoComponent implements OnInit {
         this.accId = params['id'];
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
 
-        this.opSubscription = this.opService.getInit().subscribe(
-            (msg: any)  => {
-                  this.common.showloader = false;
-                 this.allData = msg;
-                 if(msg && msg.hasOwnProperty('companies') && msg.companies.length){
-                   //store in local storage
-                   localStorage.setItem("searchData", JSON.stringify(msg));
-                   this.router.navigate(['/']);
-                 }
-             }
-          );
+        // this.opSubscription = this.opService.getInit().subscribe(
+        //     (msg: any)  => {
+        //           this.common.showloader = false;
+        //          this.allData = msg;
+        //          if(msg && msg.hasOwnProperty('companies') && msg.companies.length){
+        //            //store in local storage
+        //            localStorage.setItem("searchData", JSON.stringify(msg));
+        //            this.router.navigate(['/']);
+        //          }
+        //      }
+        //   );
 
         //get overview of company
         this.opSubscription = this.companyDetailsService.getOverview().subscribe(

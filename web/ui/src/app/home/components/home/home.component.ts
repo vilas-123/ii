@@ -47,12 +47,6 @@ opSubscription : Subscription;
     }
 
 
-    this.route.params.subscribe((params: Params) => {
-      if(params['id']){
-          // this.n
-      }
-    });
-
 
     //check already present in localstorage
     if(localStorage.getItem("searchData")){

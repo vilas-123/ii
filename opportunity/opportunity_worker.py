@@ -1,20 +1,21 @@
 import re
 import json
 import traceback
+from copy import deepcopy
 from datetime import datetime
 from pymongo import MongoClient
-from socketIO_client import SocketIO
 from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.mongo_get_store import MongoGetStore
 from helper.company_logo_crawler import LogoCrawler
-socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Opportunity(object):
 
     def __init__(self):
         with open("web/config.json","r") as f:
             self.config = json.load(f)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
         if self.config["mongo_security_flag"]:
             mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
@@ -26,6 +27,7 @@ class Opportunity(object):
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.lob_mapping_collection = mongo_conn["tata_sfdc_data"]["lob_mapping"]
         self.chase_content_collection = mongo_conn["tata_sfdc_data"]["ChaseContent"]
+        self.heatmap_collection = mongo_conn["tata_company_data"]["tata_heatmap_excel_collection"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("opportunity_page_call",self.main)
@@ -37,10 +39,8 @@ class Opportunity(object):
     def main(self,gjob,gdata):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
-        data_to_send = {
-            "opportunity_data":{},
-            "sId":json_data["uId"]
-            }
+        json_data["opportunity_data"] = {}
+        opp_data = {}
         try:
             email_id = json_data["email_id"]
             account_id = json_data["account_id"]
@@ -53,21 +53,48 @@ class Opportunity(object):
             opp_data["opportunities_list"] = account_opportunities
             opp_data["insights"] = insights_data
             opp_data["opportunity_id"] = opportunity_id
+            opp_data["account_id"] = account_id
+            opp_data["logo_path"] = self.logo_crawler.get_image_link(company_dict)
 
             ########### widgets section ###################
-            opp_data["contacts"] = self.get_contacts(account_id)
+            opp_data["contacts"] = self.get_contacts(account_id, company_dict)
             opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, company_dict)
             opp_data["chase_content"] = self.get_chase_content(opp_data)
-
+            opp_data["revenue_analysis"] = self.get_revenue(company_dict)
             ########## widget section ends ################
-            data_to_send["opportunity_data"] = opp_data
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts"]}, indent=4)
+            self.call_workers(json_data, company_dict)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
-        socketIO.emit('opportunity_page_data', data_to_send)
-        print "Emitted to ui..!!", json_data["uId"]
+
+        json_data["opportunity_data"]["sfdc_widgets"] = opp_data
+        self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(json_data), background=True)
+        print "Call to opportunity_accumulator"
         print "------"*15
         return json.dumps({})
+
+    def call_workers(self, json_data, company_dict):
+        try:
+            data_for_intent = deepcopy(json_data)
+            data_for_intent["company_dict"] = company_dict
+            self.gm_client.submit_job("get_blended_intent", json.dumps(data_for_intent), background=True)
+            print "Call to blended_intent"
+
+            data_to_send = {
+                "user_id":json_data.get("user_id",1),
+                "company_data": [company_dict],
+                "socket_id": json_data["uId"],
+                "channel":json_data["channel"],
+                "timestamp": str(json_data["timestamp"]),
+                "ppt_found": False,
+                "feedback_flag": json_data.get("feedback_flag", False),
+                "query": json_data.get("query",""),
+                "opportunity_page_call": True
+                }
+            self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background=True)
+            print "Call to recent_development receiver"
+        except Exception as e:
+            print "Error in call_workers:\n", traceback.format_exc(),e
 
     def get_opportunities(self, account_id, email_id):
         opportunity_list = []
@@ -177,7 +204,9 @@ class Opportunity(object):
             print "Error in get_updated_lob:\n", traceback.format_exc(), e
         return lob_name
 
-    def get_contacts(self, account_id):
+    def get_contacts(self,account_id, company_dict):
+        contacts_data = {}
+        statement = ""
         contact_list = []
         try:
             mongo_doc = self.sfaccounts_collection.aggregate([
@@ -202,9 +231,22 @@ class Opportunity(object):
             mongo_doc = list(mongo_doc)
             if mongo_doc:
                 contact_list = mongo_doc[0]["contact_list"]
+                suffix = " It would be apt to get in touch with him/her for this opportunity if we are not connected to him/her already."
+                if company_dict:
+                    for each in contact_list:
+                        if each["Name"] and each["Title"]:
+                            statement = "{person_name} is the {desg} at {company_name}.".format(person_name=each["Name"],desg=each["Title"],company_name=company_dict["SFAccounts_Name"]) + suffix
+                    else:
+                        if contact_list:
+                            statement = "{person_name} is working at {company_name}.".format(person_name=each["Name"],company_name=company_dict["SFAccounts_Name"]) + suffix
+            if contact_list:
+                contacts_data.update({
+                    "contacts_list": contact_list,
+                    "statement": statement
+                    })
         except Exception as e:
             print "Error in get_contacts:\n", traceback.format_exc(),e
-        return contact_list
+        return contacts_data
 
     def get_contract_renewal(self, account_id, company_dict):
         data_dict = {}
@@ -255,7 +297,7 @@ class Opportunity(object):
                                 renewal_list.append(contract)
                 renewal_list = sorted(renewal_list, key=lambda x:x["remaining_days"])
                 if renewal_list:
-                    data_dict["renewal_contracts"] = renewal_list
+                    # data_dict["renewal_contracts"] = renewal_list
                     data_dict["statement"] = self.create_renewal_statement(renewal_list, company_name)
         except Exception as e:
             print "Error in get_contract_renewal:\n", traceback.format_exc(), e
@@ -297,6 +339,16 @@ class Opportunity(object):
         except Exception as e:
             print "Error in get_chase_content:\n", traceback.format_exc(),e
         return chase_content
+
+    def get_revenue(self, company_dict):
+        revenue_dict = {}
+        try:
+            matched_doc = self.heatmap_collection.find_one({"sfdc_name":company_dict["SFAccounts_Name"]})
+            if matched_doc:
+                revenue_dict = matched_doc.get("revenue_dist",{})
+        except Exception as e:
+            print "Error in get_revenue:\n", traceback.format_exc(),e
+        return revenue_dict
 
     def join_list(self, str_list):
         plain_str = ""

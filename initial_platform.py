@@ -102,10 +102,10 @@ class InitialPlatform(object):
                     # analyst logs in
                     pass
             insights_data.update({"sId":data["uId"]})
-            for i in insights_data["companies"]:
-                if not i["logo_path"]:
-                    i["logo_path"] = "logo_images/company.jpg"
-                i["logo_path"] = "../../../" + i["logo_path"]
+            # for i in insights_data["companies"]:
+            #     if not i["logo_path"]:
+            #         i["logo_path"] = "logo_images/company.jpg"
+            #     i["logo_path"] = "../../../" + i["logo_path"]
             socketIO.emit('landing_page_data', insights_data)
             print json.dumps(insights_data, indent=4)
             print "Landing page data emitted..!!"

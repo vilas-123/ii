@@ -181,11 +181,11 @@ class Finalizer(object):
                         "account_id": company["SFAccounts_Id"],
                         "account_name": company["SFAccounts_Name"]
                     })
-            for i in landing_page_companies:
-                print i["logo_path"]
-                if not i["logo_path"]:
-                    i["logo_path"] = "logo_images/company.jpg"
-                i["logo_path"] = "../../../" + i["logo_path"]
+            # for i in landing_page_companies:
+            #     print i["logo_path"]
+            #     if not i["logo_path"]:
+            #         i["logo_path"] = "logo_images/company.jpg"
+            #     i["logo_path"] = "../../../" + i["logo_path"]
         except Exception as e:
             print "Error in get_user_companies:\n", traceback.format_exc(),e
         landing_data = {"companies":landing_page_companies, "user_statistics":user_specific_stats.get("user_statistics",{})}
@@ -427,7 +427,7 @@ class Finalizer(object):
                 data_to_send["mrc"] = user_company.get("opportunity_details",{}).get("opportunities_in_pipelines",{}).get("mrc",0)
             if not data_to_send["logo_path"]:
                 data_to_send["logo_path"] = "logo_images/company.jpg"
-            data_to_send["logo_path"] = "../../../" + data_to_send["logo_path"]
+            # data_to_send["logo_path"] = "../../../" + data_to_send["logo_path"]
             socketIO.emit("logo_and_opp", data_to_send)
             print "Logo and opportunities emitted to ui"
         except Exception as e:

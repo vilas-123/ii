@@ -254,11 +254,10 @@ class SWOTSender(object):
                                 , reverse=True)   # sorting on netvote and sourcee=True)   # sorting on netvote
                        )
                 ,[("strengths",[]),("weaknesses",[]),("opportunities",[]),("threats",[])])          #key to select
-            
-            diary["swot_data"]["source_link"] = list(diary["swot_data"]["source_link"])
-           
         except Exception:
             self.log_traceback(traceback.format_exc())
+
+        diary["swot_data"]["source_link"] = list(diary["swot_data"]["source_link"])
     
     # def selectOnScore(self, diary):
     #     """It does selection of data from different sources based on feedback
@@ -350,33 +349,37 @@ class SWOTSender(object):
             coverage_data['channel'] ='coverage'
             coverage_data['source_file_name'] = each_instant.get("source_file_name","")
         self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True )
+        print "coverage call sent ...."
                 
     def interface(self,_,g_obj):
         print "call received ......"
         instant =  json.loads(g_obj.data)
         diary = {}
-        self.receptionist(instant,diary)
-        if not instant["swot"]["redis_data"]:
-            self.mongo_interface(instant,diary)
-            if diary["accumulator_endmost"]:
-                self.storeInMongo(diary)
-                self.storeBlankInMongo(diary)
-            self.selectOnScore(diary)
-            if not diary["skip_receiver_to_sender"] :
-                self.storeInRedis(diary)
-        else:
-            diary["swot_data"] = instant["swot"]["redis_data"]["company_data"]
-            diary["swot_replica"] = instant["swot"]["redis_data"]["replica"]
-        diary["data_exists"] = bool(any(diary["swot_data"].values()))
-        print json.dumps({
-            "Account Name":diary["company_name"],
-            "Account Id":diary["company_id"],
-            "Skip_receiver_to_sender": diary["skip_receiver_to_sender"],
-            "Accumulator_endmost": diary["accumulator_endmost"],
-            "Data changed":diary["data_changed"],
-            "Data exists":diary["data_exists"],
-            "Receiver_to_sender":diary["receiver_to_sender"]},indent =2)
-        self.post_office(diary,instant)
+        try:
+            self.receptionist(instant,diary)
+            if not instant["swot"]["redis_data"]:
+                self.mongo_interface(instant,diary)
+                if diary["accumulator_endmost"]:
+                    self.storeInMongo(diary)
+                    self.storeBlankInMongo(diary)
+                self.selectOnScore(diary)
+                if not diary["skip_receiver_to_sender"] :
+                    self.storeInRedis(diary)
+            else:
+                diary["swot_data"] = instant["swot"]["redis_data"]["company_data"]
+                diary["swot_replica"] = instant["swot"]["redis_data"]["replica"]
+            diary["data_exists"] = bool(any(diary["swot_data"].values()))
+            print json.dumps({
+                "Account Name":diary["company_name"],
+                "Account Id":diary["company_id"],
+                "Skip_receiver_to_sender": diary["skip_receiver_to_sender"],
+                "Accumulator_endmost": diary["accumulator_endmost"],
+                "Data changed":diary["data_changed"],
+                "Data exists":diary["data_exists"],
+                "Receiver_to_sender":diary["receiver_to_sender"]},indent =2)
+            self.post_office(diary,instant)
+        except Exception:
+            self.log_traceback(traceback.format_exc())
         
         print "DONE WITH THE JOB"
         return ""

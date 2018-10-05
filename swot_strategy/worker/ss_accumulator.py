@@ -14,12 +14,6 @@ class SSAccumulator(object):
         self.call_link = "_tata_swot_strategy_calls"
         print ("LOADED")
 
-    def getRedisData(self, key_in_redis):
-        redis_data = {"data" : {}}
-        if self.redis_obj.exists(key_in_redis+self.crawl_link):
-            redis_data = json.loads(self.redis_obj.get(key_in_redis+self.crawl_link))
-        return redis_data
-
     def getStoredData(self, key_in_redis):
         redis_data = {
             "swot" : {},
@@ -28,13 +22,13 @@ class SSAccumulator(object):
             "notified_to_with" : {}
         }
         if self.redis_obj.exists(key_in_redis+ self.crawl_link):
-            redis_data = json.loads(self.redis_obj.get(key_in_redis+self.crawl_link))
+            redis_data = json.loads(self.redis_obj.get(key_in_redis+self.crawl_link).decode('utf-8'))
         return redis_data
 
     def getStoredCall(self, key_in_redis, unique_id, instant):
         redis_data = {}
         if self.redis_obj.exists(key_in_redis+self.call_link):
-            redis_data = json.loads(self.redis_obj.get(key_in_redis+self.call_link))
+            redis_data = json.loads(self.redis_obj.get(key_in_redis+self.call_link).decode('utf-8'))
         redis_data[unique_id] = instant["response_to"][0]
         return redis_data
 
@@ -77,6 +71,7 @@ class SSAccumulator(object):
     def ssAccumulator(self, gjob, gdata):
         print ("inside ssAccumulator")
         instant = json.loads(gdata.data)
+        #import pdb;pdb.set_trace()
         company_data = instant["company_data"]
         unique_id = instant["unique_id"]
         key_in_redis = instant["company_id"]

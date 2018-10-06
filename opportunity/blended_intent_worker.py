@@ -61,6 +61,10 @@ class IntentData(object):
                         if heading in valid_headings and len(topic_info["intent_list"])>1:
                             blended_intent.setdefault(heading,[]).append(topic_info)
                 blended_intent = {k:sorted(v, key=lambda x:len(x["intent_list"]), reverse=True) for k,v in blended_intent.items()}
+                if blended_intent:
+                    for i in valid_headings:
+                        if i not in blended_intent:
+                            blended_intent[i] = {}
         except Exception as e:
             print "Error in get_blended_intent:\n", traceback.format_exc(), e
         return blended_intent
@@ -69,11 +73,11 @@ class IntentData(object):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
         json_data["opportunity_data"] = {}
-        intent_data = {"Engage":{},"Compete":{},"Increase Awareness":{},"Monitor":{}}
+        intent_data = {}
         try:
             company_dict = json_data["company_dict"]
             if company_dict:
-                intent_data.update(self.get_blended_intent(company_dict))
+                intent_data = self.get_blended_intent(company_dict)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
         json_data["opportunity_data"]["blended_intent"] = intent_data

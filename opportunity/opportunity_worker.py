@@ -239,6 +239,7 @@ class Opportunity(object):
                     for each in contact_list:
                         if each["Name"] and each["Title"]:
                             statement = "{person_name} is the {desg} at {company_name}.".format(person_name=each["Name"],desg=each["Title"],company_name=company_dict["SFAccounts_Name"]) + suffix
+                            break
                     else:
                         if contact_list:
                             statement = "{person_name} is working at {company_name}.".format(person_name=each["Name"],company_name=company_dict["SFAccounts_Name"]) + suffix
@@ -310,14 +311,27 @@ class Opportunity(object):
         asmi_statement = ""
         valid_lines = []
         try:
-            contract_statement = "The contract for {service_name} with {company_name} are up for renewal over the next 6-12 months."
+            contract_statement = "The contract for {service_name} with {company_name} are up for renewal over the next {period}"
             # bandwidth_statement = "The total bandwidth being supplied to {location_names} is {bandwidth} Mbps respectively"
             service_statement = "We are providing unmanaged service to {company_name} at {location_names}, however we have the capability to provide managed services in these locations."
             service_list = list(set(filter(None,map(lambda x:x["service_type"], contracts_list))))
             unmanaged_services = filter(lambda x:re.match(r"unmanaged",x["service_option"],flags=re.I),contracts_list)
             if service_list:
-                service_names = self.join_list(service_list[:4])
-                valid_lines.append(contract_statement.format(service_name=service_names, company_name=company_name))
+                period_line = "6-12 months."
+                considering_services = service_list[:4]
+                remaining_days = map(lambda x:x["remaining_days"], filter(lambda x:x["service_type"] in considering_services, contracts_list))
+                if remaining_days:
+                    near, far = min(remaining_days), max(remaining_days)
+                    if near != far:
+                        period_line = self.days_to_string(near) + " to " + self.days_to_string(far)
+                        match = re.search(r'\d+\s(?P<time>months?|days?|weeks?)\sto\s\d+\s(\1)', period_line, flags=re.I)
+                        if match and match.groupdict().get("time"):
+                            time_val = match.groupdict()["time"]
+                            period_line = re.sub(r' ' + time_val + r' to ',"-", period_line)
+                    else:
+                        period_line = self.days_to_string(near)
+                service_names = self.join_list(considering_services)
+                valid_lines.append(contract_statement.format(service_name=service_names, company_name=company_name, period=period_line))
             if unmanaged_services:
                 location_names = self.join_list(list(set(map(lambda x:x["a_end_city"], unmanaged_services))))
                 if location_names:
@@ -326,6 +340,14 @@ class Opportunity(object):
         except Exception as e:
             print "Error in create_renewal_statement:\n", traceback.format_exc(), e
         return asmi_statement
+
+    def days_to_string(self, day_num):
+        day_str = str(day_num) + " days"
+        if day_num in range(7,30):
+            day_str = str(day_num/7) + " weeks"
+        elif day_num >= 30:
+            day_str = str(day_num/30) + " months"
+        return day_str
 
     def get_chase_content(self, data_dict):
         chase_content = []
@@ -338,7 +360,9 @@ class Opportunity(object):
                 ]},{"_id":0})
             if db_content:
                 db_content = {k.strip().lower():v for k,v in db_content.items()}
-                chase_content.extend(db_content[stage_name].values())
+                db_content = db_content[stage_name].values()
+                db_content = filter(lambda x:x.get("link",""), db_content)
+                chase_content.extend(db_content)
         except Exception as e:
             print "Error in get_chase_content:\n", traceback.format_exc(),e
         return chase_content

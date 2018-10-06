@@ -207,7 +207,8 @@ class FinanceSender(object):
                         "company_name": diary["company_name"]
                         }
                         print dataToSend['company_data'].update({"widget_data":{"total_revenue":revenue_value}})
-                        socketIO.emit('tata_finance', {'finance': dataToSend , 'sId': each_socket_id })
+			dataToSend.update({"sId":each_socket_id})
+                        socketIO.emit('tata_finance',dataToSend)
                         print "Socket Emitted On Platfrom ..."
 
             if ((diary["endmost"] or diary["receiver_to_sender"]) and not diary["skip_receiver_to_sender"]) and diary["company_id"] and instant["channel"] == 'ui':

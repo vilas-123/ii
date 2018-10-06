@@ -170,6 +170,7 @@ class SWOTSTRReceiver(object):
         self.receptionist(instant,diary)
         for module in list(self.source_names.keys()):
             self.redis_interface(diary,module)
+        print ("REDIS STATUS :",diary["crawl_status_list"])
         if any(diary["crawl_status_list"]):
             diary["crawl_status_list"] = []
             for module in list(self.source_names.keys()):
@@ -177,6 +178,7 @@ class SWOTSTRReceiver(object):
         for module in list(self.source_names.keys()):
             if (diary[module]["redis_data"] or diary[module]["mongo_status"]):
                 diary["receiver_to_sender_source"].append(module)
+        print ("DATA FOR :",diary["receiver_to_sender_source"])
         if (any(diary["crawl_status_list"]) or sum(list(diary["no_record_sources"].values()),[])) and not instant.get("feedback_flag", False):
             diary["crawl_accumulator_call"] = True
             if self.confirm_crawl_status(diary):

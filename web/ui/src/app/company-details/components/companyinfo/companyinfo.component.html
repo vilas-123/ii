@@ -25,7 +25,9 @@
         </div>
       </div>
 
-      <div class="five wide computer eight wide tablet sixteen wide mobile column relative pointer" [ngClass]="{blur: LogoAndOpphasdata}" id="custom-padd" (click)="showOpportunity()">
+      <div class="five wide computer eight wide tablet sixteen wide mobile column relative pointer" 
+          [ngClass]="{blur: LogoAndOpphasdata}" (click)="clickVaue > 0 && showOpportunity()" 
+          id="custom-padd">
         <div class="ui segment h-100 blue-bg icon-in-bg doler" [ngClass]="{loading: !showLogoAndOpp}">
             <div class="half-col w-100 d-table h-100">
               <div class="d-table-cell w-100">
@@ -166,11 +168,11 @@
 
           <div id="slideClick" class="pointer thumbnailShow" (click)="expandanim(Revenuetag,'open')">
             <div class="card-header color-fff head-common-padd  toanim"><sui-checkbox [(ngModel)]= "checked"  class="report-checkBox" *ngIf="showcheckBox"></sui-checkbox>Total Revenue</div>
-            <div class="card-count color-fff  toanim" *ngIf="(financeData && financeData.company_data && financeData.company_data.widget_data && financeData.company_data.widget_data.total_revenue)">
-              {{financeData.company_data.widget_data.total_revenue | currency: financeData.company_data.currency }}
+            <div class="card-count color-fff  toanim">
+              ${{ TotalfinanceData }}
             </div>
-            <div class="card-count-title color-fff  toanim" *ngIf="(financeData && financeData.company_data &&  financeData.company_data.format)">
-              {{financeData.company_data.format}}
+            <div class="card-count-title color-fff  toanim">
+              {{ financeDataType }}
             </div>
             <div class="arrow" style="margin-top:14px;">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
@@ -241,7 +243,7 @@
                   </li>
                 </ul>
               </div>
-              <div class="menu-icon absolute forexpamd-top-right white"><i></i></div>
+              <!-- <div class="menu-icon absolute forexpamd-top-right white"><i></i></div> -->
               <div class="arrow forexpamd-bottom-right absolute white pointer" (click)="expandanim(newstag,'open')">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                   <defs>
@@ -291,7 +293,7 @@
                   </li>
                 </ul>
               </div>
-              <div class="menu-icon absolute top-right white"><i></i></div>
+              <!-- <div class="menu-icon absolute top-right white"><i></i></div> -->
         </div>
       </div>
 

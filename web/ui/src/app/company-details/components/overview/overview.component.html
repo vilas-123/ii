@@ -1,5 +1,5 @@
-
-  <div>
+<!-- {{overviewData.company_data | json}} -->
+  <div *ngIf="overviewData">
     <table class="ui celled striped table">
         <thead>
             <tr>
@@ -9,7 +9,7 @@
             </tr>
         </thead>
         <tbody>
-          <tr>
+          <!-- <tr>
             <td class="collapsing"><h5>source Name</h5></td>
             <td>{{overviewData.source_name}}</td>
             <td>
@@ -20,9 +20,9 @@
                     <i class="thumbs down icon"></i>
                 </button>
             </td>
-          </tr>
+          </tr> -->
 
-          <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['source_link'])">
+          <tr *ngIf="overviewData['company_data'] && overviewData['company_data']['source_link']">
             <td class="collapsing"><h5>Source Link</h5></td>
             <td>
                 <div class="ui list">
@@ -34,26 +34,26 @@
                   </div>
                 </div>
             </td>
-            <td class="thumbs-td-wt">
+            <!-- <td class="thumbs-td-wt">
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
                 <button class="ui icon button thumbs-icon">
                     <i class="thumbs down icon"></i>
                 </button>
-            </td>
+            </td> -->
           </tr>
           <tr>
             <td class="collapsing"><h5>company Name</h5></td>
             <td>{{overviewData.company_name}}</td>
-            <td>
+            <!-- <td>
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
                 <button class="ui icon button thumbs-icon">
                     <i class="thumbs down icon"></i>
                 </button>
-            </td>
+            </td> -->
           </tr>
           <!-- <tr>
             <td class="collapsing"><h5>company Id</h5></td>
@@ -70,55 +70,55 @@
           <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['website'])">
             <td class="collapsing"><h5>Website</h5></td>
             <td>{{ overviewData.company_data.overview.website }}</td>
-            <td>
+            <!-- <td>
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
                 <button class="ui icon button thumbs-icon">
                     <i class="thumbs down icon"></i>
                 </button>
-                </td>
+                </td> -->
           </tr>
           <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['description'])">
               <td class="collapsing"><h5>Description</h5></td>
               <td>{{overviewData.company_data.overview.description}}</td>
-              <td>
+              <!-- <td>
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
                 <button class="ui icon button thumbs-icon">
                     <i class="thumbs down icon"></i>
                 </button>
-                </td>
+                </td> -->
           </tr>
           <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['employees'])">
               <td class="collapsing"><h5>Employees</h5></td>
               <td>{{overviewData.company_data.overview.employees}}</td>
-              <td>
+              <!-- <td>
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
                 <button class="ui icon button thumbs-icon">
                     <i class="thumbs down icon"></i>
                 </button>
-                </td>
+                </td> -->
           </tr>
           <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['headquarter'])">
               <td class="collapsing"><h5>Headquarter</h5></td>
               <td>{{overviewData.company_data.overview.headquarter}}</td>
-              <td>
+              <!-- <td>
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
                 <button class="ui icon button thumbs-icon">
                     <i class="thumbs down icon"></i>
                 </button>
-                </td>
+                </td> -->
           </tr>
           <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['founded'])">
               <td class="collapsing"><h5>Founded</h5></td>
               <td>{{overviewData.company_data.overview.founded}}</td>
-              <td>
+              <!-- <td>
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
@@ -126,54 +126,54 @@
                     <i class="thumbs down icon"></i>
                 </button>
                 </td>
-          </tr>
+          </tr> -->
           <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['duns'])">
               <td class="collapsing"><h5>Duns</h5></td>
               <td>{{overviewData.company_data.overview.duns}}</td>
-              <td>
+              <!-- <td>
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
                 <button class="ui icon button thumbs-icon">
                     <i class="thumbs down icon"></i>
                 </button>
-                </td>
+                </td> -->
           </tr>
           <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['address'])">
               <td class="collapsing"><h5>Address</h5></td>
               <td>{{overviewData.company_data.overview.address}}</td>
-              <td>
+              <!-- <td>
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
                 <button class="ui icon button thumbs-icon">
                     <i class="thumbs down icon"></i>
                 </button>
-                </td>
+                </td> -->
           </tr>
           <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['geographic_presence'])">
               <td class="collapsing"><h5>Geographic Presence</h5></td>
               <td>{{overviewData.company_data.overview.geographic_presence}}</td>
-              <td>
+              <!-- <td>
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
                 <button class="ui icon button thumbs-icon">
                     <i class="thumbs down icon"></i>
                 </button>
-                </td>
+                </td> -->
           </tr>
           <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['class'])">
               <td class="collapsing"><h5>Class</h5></td>
               <td>{{overviewData.company_data.overview.class}}</td>
-              <td>
+              <!-- <td>
                 <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
                     <i class="thumbs up icon"></i>
                 </button>
                 <button class="ui icon button thumbs-icon">
                     <i class="thumbs down icon"></i>
                 </button>
-              </td>
+              </td> -->
           </tr>
         </tbody>
       </table>

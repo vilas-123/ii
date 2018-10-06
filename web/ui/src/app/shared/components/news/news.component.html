@@ -12,7 +12,7 @@
     </thead>
     <tbody>
       <tr *ngFor="let Key of KeyArr ; index as i">
-        <td>{{Key}}</td>
+        <td>{{Key | titlecase}}</td>
         <td> 
           <ul class="ui list expand-list">
               <li *ngFor="let item of ValueArr[i]">

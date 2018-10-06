@@ -38,7 +38,8 @@ export class CompanyinfoComponent implements OnInit {
   newslist: any = [];
   swotData:any;
   StrategyData:any;
-
+  TotalfinanceData:string;
+  financeDataType:string;
   showLogoAndOpp:boolean = false;
   showLogoAndOppCom:boolean = false;
   loadOverview:boolean = false;
@@ -61,7 +62,8 @@ export class CompanyinfoComponent implements OnInit {
   sharePointhasdata:boolean = false
   checked:boolean = true;
   showcheckBox:any
-
+  clickVaue:boolean = true;
+  
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService) {
    }
 
@@ -128,10 +130,12 @@ export class CompanyinfoComponent implements OnInit {
 
                 this.currentOpp = msg.opportunities_in_pipelines;
                 this.mrc = msg.mrc;
-                msg.opportunity = 1;
+                console.log('opportunity page',msg)
                 if (msg.opportunity) {
                     this.LogoAndOpphasdata = false;
                 } else {
+                  console.log('no click')
+                  this.clickVaue = msg.opportunity
                   this.LogoAndOpphasdata = true;
                 }
                 this.showLogoAndOpp = true
@@ -146,7 +150,6 @@ export class CompanyinfoComponent implements OnInit {
           //to get ICT data
           this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
               // console.log('msg.ict_data',msg.ict_data)
-              console.log('saasadsdsdsdd',msg)
               if(!this.common.isEmpty(msg) 
                 && !this.common.isEmpty(msg.ict_data) 
                 && !this.common.isEmpty(msg.ict_data.company_data)
@@ -180,10 +183,16 @@ export class CompanyinfoComponent implements OnInit {
 
           //to get Finance data
           this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
-            
-              if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.finance) && (!this.common.isEmpty(msg.finance.quarterly) || !this.common.isEmpty(msg.finance.yearly)) ) {
-                this.financeData = msg.finance;
-                this.showRevenue = true
+              // console.log('sjhndckjsndcsjc',msg);
+              
+              if(!this.common.isEmpty(msg) 
+                && !this.common.isEmpty(msg.company_data) 
+                && (!this.common.isEmpty(msg.company_data.quarterly) ||!this.common.isEmpty(msg.company_data.yearly)|| !this.common.isEmpty(msg.company_data.country_pie_dict))
+              ) {
+                this.financeData = msg;
+                this.TotalfinanceData = msg.company_data.widget_data.total_revenue; 
+                this.financeDataType = msg.company_data.format;
+                this.showRevenue = true;
               } else {
                 this.showRevenue = true
                 this.Revenuehasdata = true;
@@ -220,7 +229,6 @@ export class CompanyinfoComponent implements OnInit {
               this.sharePointData = msg.data;
               this.showsharePoint = true;
             } else {
-              console.log('showsharePoint else call')
               this.showsharePoint = true;
               this.sharePointhasdata = true;
             }

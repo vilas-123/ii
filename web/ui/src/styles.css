@@ -1479,19 +1479,22 @@ td h5{
     min-height: 90px;
 }
 .chart-btn-list{
-    display: inline-block;
+    display: block;
     float: right;
-    margin-right: 21px; 
+    margin-right: 0px; 
 }
 .chart-btn{
     background: transparent !important;
     border: 1px solid #6b6565 !important;
-    padding: 8px 14px!important;
+    padding: 11px 9px!important;
     color: #333 !important;
-    margin-right: 14px !important;
+    margin-left: 14px !important;
     font-size: 14px !important;
     font-weight: 400 !important;
     border-radius: 2px !important;
+}
+.ui.progress:first-child{
+    margin-bottom: 12px !important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

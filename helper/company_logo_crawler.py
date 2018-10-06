@@ -62,9 +62,6 @@ class LogoCrawler(Helper):
         if not image_link and company_dict.get("stripped_url", ""):
             image_link = self.get_from_discover(company_dict)
         if image_link: print "::--> image_link ---------------->", image_link
-        if not image_link:
-            image_link = "logo_images/company.jpg"
-        image_link = "../../../" + image_link
         return image_link
 
     def get_from_discover(self, company_dict):

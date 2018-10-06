@@ -310,6 +310,7 @@ class Helper(object):
             if channel in ["ui"]:
                 news_list_ = diary["replica_json"]
                 news_list_ = self.addNews(news_list_)
+                news_list_sorted = []
                 # widget_news = []
                 if news_list_:
                     news_list_sorted = sorted(news_list_,key=lambda k:datetime.datetime.strptime(k['date'], '%d/%m/%Y').date(),reverse =True)[:5]

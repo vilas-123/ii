@@ -55,6 +55,9 @@ class Opportunity(object):
             opp_data["opportunity_id"] = opportunity_id
             opp_data["account_id"] = account_id
             opp_data["logo_path"] = self.logo_crawler.get_image_link(company_dict)
+            if not opp_data["logo_path"]:
+                opp_data["logo_path"] = "logo_images/company.jpg"
+            opp_data["logo_path"] = "../../../" + opp_data["logo_path"]
 
             ########### widgets section ###################
             opp_data["contacts"] = self.get_contacts(account_id, company_dict)

@@ -1,6 +1,7 @@
 from nltk.corpus import stopwords
 import traceback
 import itertools
+import regex
 import json
 import re
 
@@ -31,6 +32,16 @@ class Cleaner(object):
 	def synonymsMatch(self, comp_name, flag = False, country_flag = True):
 		try:
 			keys = self.synonym_list.keys() + self.company_types_abbr
+			###################################################################
+			#  to handle co.pvt.ltd names
+			#  regex_expr:  (?<=co|pvt)\.(?=ltd|limited)
+			#  intentionally used regex package instaed or re.. because re was giving errors for lookbehind, lookahead operators
+			regex_pattern = regex.compile('(?<=' + '|'.join(self.synonym_list["private"] + ["p"] + self.synonym_list["company"]) + ')\.(?=' + '|'.join(self.synonym_list["limited"] + ["l$"]) + ')')
+			comp_name = regex.sub(regex_pattern, ' ', comp_name.lower())
+			regex_pattern = '(?<=' + '|'.join(self.synonym_list["company"]) + ')\.(?=' + '|'.join(self.synonym_list["private"] + ["p"]) + ')'
+			comp_name = regex.sub(regex_pattern, ' ', comp_name.lower())
+			###################################################################
+
 			comp_name = re.sub(r'\b' + r'\b|\b'.join(map(lambda x:re.escape(x),self.domain_names)) + r'\b',' ',comp_name.lower())
 			comp_name = re.sub(r'[()-]', ' ', comp_name.lower())
 			comp_name = re.sub(r'[\\\/.]', '', comp_name.lower())

@@ -1,0 +1,38 @@
+
+
+<div class="card-header color-black head-common-padd">
+  <span class="color-light-red">Weekly intent chart</span>
+  <div class="chart-btn-list">
+
+    <div class="chart-btn-list">
+      <sui-select class="selection ui primary button chart-btn" (selectedOptionChange)="changedValue($event)"
+                    [(ngModel)]="selectedOption"
+                    [options]="catList"
+                    [isSearchable]="false"
+                    [isDisabled]="false"
+                    #selectCat>
+            <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
+                               [value]="option1">
+            </sui-select-option>
+        </sui-select>
+
+        <sui-select class="selection ui primary button chart-btn" (selectedOptionChange)="changedTopicValue($event)"
+                      [(ngModel)]="selectedTopic"
+                      [options]="topicList"
+                      [isSearchable]="false"
+                      [isDisabled]="false"
+                      #selectTopic>
+              <sui-select-option *ngFor="let option of selectTopic.filteredOptions"
+                                 [value]="option">
+              </sui-select-option>
+          </sui-select>
+
+    </div>
+
+  </div>
+</div>
+
+<div class="h-100 w-100">
+  <canvas id="myChart"></canvas>
+</div>
+<!-- <div class="menu-icon absolute top-right black"><i></i></div> -->

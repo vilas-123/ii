@@ -31,22 +31,24 @@ class MbaSkoolData(object):
     def getLink(self , gjob, gdata):
         data = json.loads(gdata.data)
         companies_list = data["companies_list"]
-        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
-        print "\ncompany_list: ", company_name_list
-        # search_list = deepcopy(data["results"])
+        print "\ncompany_list: ", map(lambda x:x["SFAccounts_Name"],companies_list)
         search_list = {}
         try:
-            if not search_list:
-                for search_name in company_name_list:
-                    print "Getting search results for: ", search_name
+            for company_entity in companies_list:
+                print "Getting search results for: ", company_entity["SFAccounts_Name"]
+                link_list = []
+                for search_name in company_entity["search_names"]:
+                    print "\tSearch term: ", search_name
                     for company_name, company_url in self.company_json.items():
-                        if search_name and re.search("(?=(" + search_name + "))", company_name, re.IGNORECASE):
+                        if search_name and company_url and self.gramMatch(search_name, company_name):
                             company_name_url = {"company_name": company_name, "site_link": company_url}
+                            link_list.append(self.generate_search_dict(company_name_url, search_name))
 
-                            intermediate_results = self.searchResult(company_name_url, search_name)
-                            intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
-                            search_list[search_name] = intermediate_results
-                            self.mongo_obj.save_crawlers_search("mbaskool", search_name, intermediate_results)
+                intermediate_results = {x["site_link"]["mbaskool"]:x for x in link_list}.values()
+                intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
+                if company_entity["SFAccounts_Name"] not in search_list:
+                    search_list[company_entity["SFAccounts_Name"]] = intermediate_results
+                    self.mongo_obj.save_crawlers_search("mbaskool", company_entity["SFAccounts_Name"], intermediate_results)
 
                 print "printing first 5 search results..."
                 pprint({key: map(lambda x:(x["company_name"],x["site_link"].get("mbaskool","")),values[:5]) for key, values in search_list.items()})
@@ -59,20 +61,24 @@ class MbaSkoolData(object):
         print "------"*20
         return json.dumps({})
 
-    def searchResult(self, result_dict, company_name):
-        output = []
-        try:
-            matched_company = result_dict["company_name"]
-            details = deepcopy(self.empty_comp_dict)
-            details["company_name"] = matched_company.lower()
-            details["stripped_name"] = self.cln_obj.synonymsMatch(matched_company, True)
-            details["search_term"] = company_name
-            mbaskool_link = result_dict["site_link"]
-            if mbaskool_link: details["site_link"]["mbaskool"] = mbaskool_link
-            output.append(details)
-        except Exception as e:
-            print "Error in searchResult", e
-        return output
+    def generate_search_dict(self, result_dict, company_name):
+        matched_company = result_dict["company_name"]
+        details = deepcopy(self.empty_comp_dict)
+        details["company_name"] = matched_company.lower()
+        details["stripped_name"] = self.cln_obj.synonymsMatch(matched_company, True)
+        details["search_term"] = company_name
+        details["site_link"]["mbaskool"] = result_dict["site_link"]
+        return details
+
+    def gramMatch(self, company_name,search_result):
+        flag = False
+        company_name = company_name.strip().lower()
+        cleaned_company_name = re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', company_name))
+        pattern = r'\b' + re.escape(company_name) + r'\b'
+        cleaned_pattern = r'(\b|\s)' + re.escape(cleaned_company_name) + r'(\b|\s)'
+        if re.search(pattern,search_result, re.IGNORECASE) or re.search(cleaned_pattern,re.sub(' +',' ', re.sub('[^A-Za-z0-9 -&]', '', search_result)), re.IGNORECASE):
+            flag = True
+        return flag
 
 if __name__ == "__main__":
     ask_obj = MbaSkoolData()

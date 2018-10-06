@@ -5,6 +5,7 @@ var moment = require('moment-timezone');
 var socket_fileUpload = require("socketio-file-upload");
 var db_lib = require('./lib/db_lib');
 var common = require('./lib/common');
+var sockObj = require('./lib/socket');
 var app = express();
 var auto_req = require('request');
 var auto_re = /[\s]?[^a-zA-Z0-9&]?[^a-zA-Z0-9&]+/g;
@@ -297,26 +298,6 @@ function sendCallToPlatform(query_obj){
   var dataToSend = JSON.stringify(query_obj);
 
   var job = gearman_client.submitJob(chat_worker, dataToSend, background = true);
- //  job.on("data", function(data){
- //     var jsonContent = JSON.parse(data);
- //    //  console.log("\n data from chat worker = ",jsonContent);
- //     var socket_id = jsonContent.sessionId;
- //     if (!jsonContent.select_req) {
- //         io.to(jsonContent.sessionId).emit('resp_company', jsonContent.returnvalue)
- //     }
- //
- //     job.on("end", function(){
- //         value = JSON.parse(data);
- //         sId = value["sessionId"];
- //         console.log("ui entered");
- //
- //
- //      });
- //
- //      job.on("error", function(error){
- //         console.log(error.message);
- //      });
- // });
  job.on("error", function(error){
          console.log(error.message);
       });
@@ -852,6 +833,30 @@ app.get('/loadhtml',  function(req,res){
 /*
 * added for redirect to platform page with auth
 */
+app.get('/ui/v2',ensureAuthenticated, function(req,res){
+
+      // TODO: add auth code here
+      req.session.prev_path = ""
+      if(!config.production_server) {
+        req.session.username = 'demouser';
+        req.session.type = "analyst"
+        req.session.user_id = 1;
+        req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+    }
+      if (req.session.username && req.session.type ) {
+        //if (req.session.type == "analyst") {
+          getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
+          res.render('./web/ui/v2/index', {message: ''});
+        //} else if (req.session.type == "normal"){
+         // res.redirect("/bot");
+        //}
+
+      }
+
+});
+
+
+
 app.get('/platform',ensureAuthenticated, function(req,res){
 
       // TODO: add auth code here
@@ -1536,6 +1541,104 @@ socket.on("connected", function(data) {
   socket.on("search_comment", function(data){
 
   });
+
+  // asmi v2 events started
+
+  socket.on('send_query', function(data){
+      var dataToSend = '';
+
+      var date = new Date();
+      var input_timestamp = date.getTime();
+      console.log("data-------->", data);
+      socket.request.session.user_id = 1
+      if (socket.request.session.user_id) {
+            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'timestamp':input_timestamp};
+            query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
+            query_obj["name"] = "Vineet Anshuman"
+            if (data.account_id){
+                query_obj["account_id"] = data.account_id
+            }
+            if (data.opportunity_flag){
+                query_obj["opportunity_flag"] = data.opportunity_flag
+            }
+            if (data.opportunity_id){
+                query_obj["opportunity_id"] = data.opportunity_id
+            }
+            console.log("query_obj", query_obj);
+            sendCallToPlatform(query_obj);
+
+      }
+  });
+
+  socket.on('initial_call', function(data){
+      var dataToSend = '';
+      var date = new Date();
+      var input_timestamp = date.getTime();
+      // if (socket.request.session.user_id) {
+            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id};
+            query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
+            query_obj["name"] = "Vineet Anshuman"
+            dataToSend = JSON.stringify(query_obj);
+            console.log("----initial data----", dataToSend);
+            var job = gearman_client.submitJob('landing_page_data', dataToSend, background = true);
+                job.on("error", function(error){
+                       console.log(error.message);
+                    });
+        //     var data = {'opportunities': {
+        //        "opportunities_in_pipelines": {
+        //            "count": 6,
+        //            "mrc": 33000.0
+        //        },
+        //        "total": {
+        //            "count": 466,
+        //            "mrc": 8093840.795300002
+        //        }
+        //    },
+        //    "companies": [
+        //          {
+        //              "company_info": {
+        //                  "city": "new york city",
+        //                  "stripped_url": "morganstanley.com",
+        //                  "company_name": "morgan stanley",
+        //                  "country": "united states of america"
+        //              },
+        //              "account_id": "0012000000BSophAAD",
+        //              "opportunities_in_pipelines": 1,
+        //              "logo_path": "./assets/images/congnizant.png",
+        //              "account_name": "Morgan Stanley"
+        //          },
+        //          {
+        //              "company_info": {
+        //                  "city": "new york city",
+        //                  "stripped_url": "goldmansachs.com",
+        //                  "company_name": "the goldman sachs group inc",
+        //                  "country": "united states of america"
+        //              },
+        //              "account_id": "0012000000BSop4AAD",
+        //              "opportunities_in_pipelines": 0,
+        //              "logo_path": "../assets/images/oracle.png",
+        //              "account_name": "Goldman Sachs"
+        //          },
+        //          {
+        //              "company_info": {
+        //                  "city": "karachi",
+        //                  "stripped_url": "sc.com",
+        //                  "company_name": "standard chartered bank (pakistan) ltd",
+        //                  "country": "pakistan"
+        //              },
+        //              "account_id": "0012000000EUqpZAAT",
+        //              "opportunities_in_pipelines": 1,
+        //              "logo_path": "../assets/images/wipro.png",
+        //              "account_name": "Standard Chartered Bank"
+        //          }
+        //      ]
+        //  };
+        //      io.to(socket.id).emit("initial_data", data);
+
+
+  });
+
+  // asmi v2 event end
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';

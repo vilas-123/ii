@@ -43,19 +43,22 @@ class DiscoverLogin(Helper):
 	def run(self, gearman_job, job):
 		print "Inside DiscoverLogin"
 		data = json.loads(job.data)
-		# output = deepcopy(data["results"])
 		companies_list = data["companies_list"]
-		company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
+		print "\ncompany_list: ", map(lambda x:x["SFAccounts_Name"],companies_list)
 		output = {}
 		try:
-			if not output:
-				print "Data from worker to Discover Login"
-				print "\ncompany_list: ", company_name_list
-				for company_name in company_name_list:
-					print "Getting search results for: ", company_name
-					intermediate_results = self.discoverCall(company_name)
-					output[company_name] = intermediate_results
-					self.mongo_getstore_obj.save_crawlers_search("discover", company_name, intermediate_results)
+			for company_entity in companies_list:
+				print "Getting search results:", company_entity["SFAccounts_Name"]
+				discover_results = []
+				for company_name in company_entity["search_names"]:
+					print "\tSearch term: ", company_name
+					discover_results.extend(self.discoverCall(company_name))
+
+				intermediate_results = {i["site_link"]["discover"]:i for i in discover_results}.values()
+				intermediate_results = sorted(intermediate_results, key=lambda x: (-x["revenue"],len(x['company_name']),x["company_name"]))
+				if company_entity["SFAccounts_Name"] not in output:
+					output[company_entity["SFAccounts_Name"]] = intermediate_results
+					self.mongo_getstore_obj.save_crawlers_search("discover", company_entity["SFAccounts_Name"], intermediate_results)
 			print "printing first 5 search results..."
 			pprint({key: map(lambda x:(x["company_name"],x["city"],x["country"]),values[:5]) for key, values in output.items()})
 		except Exception as e:
@@ -111,6 +114,7 @@ class DiscoverLogin(Helper):
 						details["company_name"] = str(company_info["fullName"]).strip().lower()
 						details["stripped_name"] = cln_obj.synonymsMatch(str(details["company_name"]), True)
 						details["stripped_country"] = nameChanger(details["country"])
+						details["revenue"] = float(company_info.get("revenue",0))
 						if company_info.get("twitterHandle","") and not company_info["twitterHandle"].strip().lower().startswith("locked"):
 							details["social_media_links"]["twitter"] = company_info["twitterHandle"].strip().lower()
 						if company_info.get("linkedInUrl","") and not company_info["linkedInUrl"].strip().lower().startswith("locked"):

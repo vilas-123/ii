@@ -225,7 +225,7 @@ class IctSender(object):
             receiver_to_sender  = json_data.get("receiver_to_sender",False)
             skip_receiver_to_sender = json_data.get("skip_receiver_to_sender",False)
             sources_name = json_data["sources"]
-            
+
             if json_data["company_data"]:
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
@@ -326,12 +326,25 @@ class IctSender(object):
                 for each_socket_id,socket_data in grouped_socket_id.items():
                     channel = socket_data.get('channel','')
                     if channel in ["ui"]:
+                        try:
+                            dict_value = {}
+                            dict_value = data_Visualize_dict['byFunction']
+                            if not dict_value:
+                                dict_value = data_Visualize_dict['byChannel']
+                            if dict_value:
+                                dict_value = filter(lambda d: d['name']=='Total ICT Expenditure', dict_value)
+                                dict_value =  dict_value[0]['y']
+                        except Exception:
+                            dict_value=''
+                            
                         ui_data = {"channel":channel,
                                    "company_id": comp_id,
                                    "company_data" : data_Visualize_dict,
                                    "company_name" : original_company_name,
                                    "crawled_timestamp" : socket_data["timestamp"],
-                                   "source_name" : "kable", "replica" : {"company_data" : replica_dict}}
+                                   "source_name" : "kable", "replica" : {"company_data" : replica_dict},
+                                   "widget_data":{"total_ict_expenditure":dict_value}}
+                        print ui_data["widget_data"]
                         socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
                         print "::::::::::::::Response to Platform:::::::::::::::"
             

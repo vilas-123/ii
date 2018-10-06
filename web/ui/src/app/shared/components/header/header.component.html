@@ -1,0 +1,38 @@
+<div class="header-section">
+    <div class="ui container" id="container">
+      <div id="custom-padd">
+          <div class="custom-menu-style w-100 text-center">
+            <div class="pull-left logo-custom pointer" (click)="goToHome()">
+              <img [src]="logo_path">
+            </div>
+            <div class="custom-search-box d-inline-block">
+              <div class="ui left icon input  search-block d-inline-block w-100 relative" [ngClass]="{loading: type}">
+                <input type="text" id="search-box" #query placeholder="Search by company" (keyup)="sendQuery($event,query);">
+                <i class="search icon menu-search-icon"></i>
+                <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ query.value }}"</div>
+              </div>
+            </div>
+            <div class="pull-right user-detail">
+              <!-- <button class="ui grey basic pointing dropdown button white"  suiDropdown autoClose="disabled" id="generate-report-btn"
+                    *ngIf = "location === 'company-details'"
+                    (click)=(generateReport())>
+              Generate report
+            </button> -->
+
+              <!-- <div class="ui dark-blue-bg pointing dropdown button" suiDropdown autoClose="disabled" id="generate-report-btn"
+                  *ngIf = "location === 'company-details'"
+                  (click)=(generateReport()) >
+                  <div class="text">Generate report</div>
+                  <i class="dropdown icon"></i>
+                  <div class="menu" suiDropdownMenu>
+                      <div class="item">Item 1</div>
+                      <div class="item">Item 2</div>
+                  </div>
+              </div> -->
+              <a class="ui black large circular label">{{userName}}</a>
+            </div>
+          </div>
+      </div>
+    </div> 
+</div>   
+ 

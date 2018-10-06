@@ -1684,7 +1684,7 @@ function createSelectedCompany(data) {
 
     html += '</div><a href="#" class="deselectCompany" id="deselect_Company">x</a>';
     if (data.SFAccounts_Name){
-        html +='<b style="color:#3D86C6;">&emsp;&#10004;&nbsp;SFDC Company</b>'
+        html +='<b style="color:#3D86C6;">&emsp;&#10004;&nbsp;SFDC Company: '+data.SFAccounts_Name+'</b>'
     }else{
         html +='</div>'
     }

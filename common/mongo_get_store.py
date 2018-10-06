@@ -1,6 +1,7 @@
 from pymongo import MongoClient, DESCENDING, ASCENDING
 from pymongo.errors import DuplicateKeyError
 from sshtunnel import SSHTunnelForwarder
+from copy import deepcopy
 import traceback
 import json
 import time
@@ -18,6 +19,7 @@ class MongoGetStore(object):
             self.client = MongoClient()
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
         self.assist_db = self.client[str(self.config["mongo_assist_data_dump_db"])]
+        self.crawler_raw_db = self.client["tata_crawlers_data"]
         self.version_db = self.client["version_data_db"]
         self.newsletter_mapper = {
                 'add_edit_news': self.editActionNewsletter,
@@ -390,36 +392,37 @@ class MongoGetStore(object):
             records = collection.find({"company_name": company_name})
             for record in records:
                 search_list = record["company_data_list"]
-                # if "sorted" not in record:
-                #     search_list = self.getDistinctResults(search_list, company_name)
-                #     search_list = self.getSortedResults(search_list)
-                #     record["company_data_list"] = search_list
-                #     record["sorted"] = True
-                #     collection.update({"_id":record["_id"]}, record)
-                #     print "Sorted data and updated it in Mongo"
                 print "Data retreived for ", company_name , "from mongo."
                 break
         except:
             print "\t\t Exception in getCompanyList: ", traceback.format_exc()
         return search_list
 
-    def getSortedResults(self,search_results, need_score=False):
+    def getSortedResults(self,search_results, sfdc_dict, need_score=False):
+        sorted_results = []
         try:
-            for each_comp_dict in search_results:
-                score = len(each_comp_dict.get("site_link",{}))
-                if "ticker" in each_comp_dict and each_comp_dict["ticker"].strip():
-                    score += 1
-                if "city" in each_comp_dict and each_comp_dict["city"].strip():
-                    score += 0.1
-                if "country" in each_comp_dict and each_comp_dict["country"].strip():
-                    score += 0.1
-                each_comp_dict.update({"sorting_score":round(score,1)})
-            search_results = sorted(search_results, key=lambda x: (-x['sorting_score'],x["company_name"]))
+            ordered_search_terms = sfdc_dict["search_names"]
+            for search_term in ordered_search_terms:
+                filtered_search_res = filter(lambda x:x["search_term"] == search_term, search_results)
+                for each_comp_dict in filtered_search_res:
+                    score = len(each_comp_dict.get("site_link",{}))
+                    if "ticker" in each_comp_dict and each_comp_dict["ticker"].strip():
+                        score += 1
+                    if "city" in each_comp_dict and each_comp_dict["city"].strip():
+                        score += 0.1
+                    if "country" in each_comp_dict and each_comp_dict["country"].strip():
+                        score += 0.1
+                    each_comp_dict.update({"sorting_score":round(score,1)})
+                sorted_results.extend(sorted(filtered_search_res, key=lambda x: (-x['sorting_score'],x["company_name"])))
             if not need_score:
-                map(lambda comp_dict: comp_dict.pop('sorting_score') if 'sorting_score' in comp_dict else "", search_results)
-        except Exception:
-            print "Error in getSortedResults: ", traceback.format_exc()
-        return search_results
+                map(lambda comp_dict: comp_dict.pop('sorting_score') if 'sorting_score' in comp_dict else "", sorted_results)
+            if len(search_results) == len(sorted_results):
+                print "Function: getSortedResults ==> Search results sorted successfully."
+            else:
+                print "Function: getSortedResults ==> Something wrong in search results sorting."
+        except Exception as e:
+            print "Error in getSortedResults: ", traceback.format_exc(),e
+        return sorted_results
 
     def getDistinctResults(self, comp_results, company_name):
         #removing duplicate and filtering results that doesn't match with search term
@@ -475,44 +478,130 @@ class MongoGetStore(object):
         except Exception as e:
             print "Error in save_company_dict:\n", traceback.format_exc(), e
 
-    def get_company_dict(self, sfdc_id):
+    def get_company_dict(self, sfdc_id, sfdc_name=""):
         company_dict = {}
         try:
             collection = self.source_db["tata_company_search_sfdc"]
-            matched_dict = collection.find_one({"SFAccounts_Id":sfdc_id})
+            matched_dict = collection.find_one({"SFAccounts_Id":sfdc_id},{"_id":0})
+            same_name_dict = collection.find_one({"SFAccounts_Name":sfdc_name},{"_id":0})
             # if matched_dict and matched_dict.get("timestamp") #some condition related to timestamp
             if matched_dict:
                 company_dict = matched_dict
-            if "_id" in company_dict: del company_dict["_id"]
+            elif sfdc_name and same_name_dict:
+                same_name_dict["SFAccounts_Name"] = sfdc_name
+                same_name_dict["SFAccounts_Id"] = sfdc_id
+                print "\tFount company_dict by same name logic"
+                self.save_company_dict(same_name_dict)
+                company_dict = same_name_dict
+
             if "timestamp" in company_dict: del company_dict["timestamp"]
         except Exception as e:
             print "Error in get_company_dict:\n", traceback.format_exc(), e
         return company_dict
 
-    def save_crawlers_search(self, crawler_name, search_name, search_results):
+    def get_company_search_list(self, sfdc_name):
+        search_list = []
+        collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
+            sfdc_name = sfdc_name.strip().lower()
+            doc = collection.find_one({"account_name": sfdc_name})
+            if doc:
+                search_list = doc["search_results"]
+                print "Search results retreived for ", sfdc_name, "from mongo."
+        except Exception as e:
+            print "Error in get_company_search_list:\n", traceback.format_exc(), e
+        return search_list
+
+    def save_company_search_results(self, sfdc_name, search_results, json_data):
+        print "in mongo_get_store.storeCompanyList"
+        timestamp = str(int(time.time()))
+        source_list = json_data.get("search_resources",{}).keys()
+        collection = self.source_db[str(self.config["company_search_list_collection"])]
+        try:
+            sfdc_name = sfdc_name.strip().lower()
+            if not collection.find({"account_name": sfdc_name}).count():
+                collection.insert_one({
+                    "account_name": sfdc_name,
+                    "search_results": search_results,
+                    "timestamp":timestamp,
+                    "source_list": source_list
+                    })
+            else:
+                print "Search Data is already avaliable for: ", sfdc_name
+        except Exception as e:
+            print "Exception in save_crawlers_search:\n", traceback.format_exc(), e
+
+    def save_crawlers_search(self, crawler_name, sfdc_name, company_search_results):
+        try:
+            sfdc_name = sfdc_name.strip().lower()
+            search_results = deepcopy(company_search_results)
             index_name = "crawler_search_index"
             collection_name = "tata_crawlers_search"
             collection = self.source_db[collection_name]
             if collection_name in self.source_db.collection_names():
                 index_info = collection.index_information()
                 if index_name not in index_info.keys():
-                    collection.create_index([("search_name", ASCENDING), ("crawler_name", ASCENDING)], name=index_name, unique=True)
+                    collection.create_index([("account_name", ASCENDING), ("crawler_name", ASCENDING), ("company_name", ASCENDING)], name=index_name, unique=True)
                     print "created index: ", index_name
             else:
-                collection.create_index([("search_name", ASCENDING), ("crawler_name", ASCENDING)], name=index_name, unique=True)
+                collection.create_index([("account_name", ASCENDING), ("crawler_name", ASCENDING), ("company_name", ASCENDING)], name=index_name, unique=True)
                 print "created index: ", index_name
-            data_to_save = {
-                "search_results": search_results,
-                "crawler_name": crawler_name,
-                "search_name": search_name,
-                "timestamp": int(time.time())
-                }
-            collection.insert(data_to_save)
-        except DuplicateKeyError:
-            print "Already saved..!!", search_name
+            for company in search_results:
+                extra_info = {
+                    "crawler_name": crawler_name,
+                    "account_name": sfdc_name,
+                    "timestamp": int(time.time())
+                    }
+                company.update(extra_info)
+                try:
+                    collection.insert(company)
+                except Exception as e:
+                    print "Already saved..!!", company["company_name"], extra_info
+            print "Search results saved successfully..!!"
         except Exception as e:
             print "Error in save_crawlers_search:\n", traceback.format_exc(), e
+
+    def save_landing_page_data(self, data):
+        try:
+            data_to_save = deepcopy(data)
+            index_name = "email_id_index"
+            collection_name = "landing_page_data"
+            collection = self.source_db[collection_name]
+            if collection_name in self.source_db.collection_names():
+                index_info = collection.index_information()
+                if index_name not in index_info.keys():
+                    collection.create_index([("email_id", ASCENDING)], name=index_name, unique=True)
+                    print "created index: ", index_name
+            else:
+                collection.create_index([("email_id", ASCENDING)], name=index_name, unique=True)
+                print "created index: ", index_name
+            data_to_save["timestamp"] = int(time.time())
+            collection.insert(data_to_save)
+            print "landing page data saved successfully..!!"
+        except Exception as e:
+            print "Error in save_landing_page_data:\n", traceback.format_exc(), e
+
+    def get_landing_page_data(self, email_id):
+        data = {}
+        try:
+            collection_name = "landing_page_data"
+            collection = self.source_db[collection_name]
+            mongo_doc = collection.find_one({"email_id":email_id},{"_id":0})
+            if mongo_doc:
+                if "timestamp" in mongo_doc: del mongo_doc["timestamp"]
+                data = deepcopy(mongo_doc)
+        except Exception as e:
+            print "Error in get_landing_page_data:\n", traceback.format_exc(), e
+        return data
+
+    def get_discover_raw_data(self, discover_id):
+        doc = {}
+        try:
+            if discover_id:
+                doc = self.crawler_raw_db["discover"].find_one({"discover_id":discover_id},{"_id":0})
+        except Exception as e:
+            print "Exception in get_discover_raw_data:\n", traceback.format_exc(), e
+        return doc
 
     def readRecentBlacklist(self,company_id,url_list):
         source_collection = self.source_db["tata_recent_development_blacklist"]

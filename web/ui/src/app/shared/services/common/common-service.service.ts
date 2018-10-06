@@ -1,0 +1,56 @@
+import { Injectable } from '@angular/core';
+import { map,} from 'rxjs/operators';
+import { Observable ,BehaviorSubject} from 'rxjs';
+@Injectable({
+  providedIn: 'root'
+}) 
+export class CommonServiceService {
+  constructor() {
+  }
+
+  // changing value for loader
+  type = new BehaviorSubject(false);
+  currentType = this.type.asObservable();
+  changeType(type: boolean) {
+    this.type.next(type)
+  }
+
+  // changing value for search msg
+  searchmsg = new BehaviorSubject(false);
+  currentmsgType = this.searchmsg.asObservable();
+  changeMsgType(searchmsg: boolean) {
+    this.searchmsg.next(searchmsg)
+  }
+
+  // changing value for search msg
+  showReportBtn = new BehaviorSubject(false);
+  currentReportBtnType = this.showReportBtn.asObservable();
+  checkBoxType(showReportBtn: boolean) {
+    this.showReportBtn.next(showReportBtn)
+  }
+
+
+
+  isEmpty(object) {
+    // check empty variable
+    if(!object)
+    {
+      return true;
+    }
+    // check empty array
+    if(object instanceof Array){
+      return object.length > 0 ? false : true;
+    } else if(object instanceof Object){ //check empty object
+      if(Object.keys(object).length){
+        return false;
+      } else {
+        return true;
+      }
+    }
+    
+    return false;
+    
+  }
+
+
+}

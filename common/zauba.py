@@ -46,20 +46,20 @@ class companySearchResultsZauba(Helper):
         data = json.loads(gdata.data)
         # search_list = deepcopy(data["results"])
         companies_list = data["companies_list"]
-        company_name_list = list(set(map(lambda x:x["search_name"], companies_list)))
-        print "\ncompany_list: ", company_name_list
+        print "\ncompany_list: ", map(lambda x:x["SFAccounts_Name"],companies_list)
         search_list = {}
         try:
-            if not search_list:
-                for search_name in company_name_list:
+            for company_entity in companies_list:
+                print "Getting search results for:", company_entity["SFAccounts_Name"]
+                link_list = []
+                for search_name in company_entity["search_names"]:
                     user_company = search_name
-                    print "Getting search results for: ", user_company
+                    print "\tSearch term: ", user_company
                     url = 'https://www.zaubacorp.com/companysearchresults/'+user_company
                     _, status_code, response = self.requestHandler("zauba", url)
                     if status_code == 200:
                         soup = BeautifulSoup(response,'lxml')
                         table_data = soup.find("table",{"id":"results"})
-                        link_list = []
                         table_rows = []
                         if table_data:
                             table_rows = table_data.findAll("tr")
@@ -75,15 +75,19 @@ class companySearchResultsZauba(Helper):
                             if company_dict["company_name"] and re.search(r'\b' + user_company+ r'\b', company_dict["company_name"], re.IGNORECASE):
                                 link_list.append(company_dict)
 
-                        intermediate_results = self.searchResult(link_list, user_company)
-                        #TO GET DISTINCT SORTED RESULTS
-                        intermediate_results = {self.cln_obj.synonymsMatch(re.sub(r'\(.+?\)',' ',comp_dict['company_name']),True):comp_dict for comp_dict in intermediate_results}.values()
-                        intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
-                        search_list[search_name] = intermediate_results
-                        self.mongo_obj.save_crawlers_search("zauba", search_name, intermediate_results)
+                link_list = {x["site_link"]:x for x in link_list}.values()
+                intermediate_results = self.searchResult(link_list, user_company)
+                #TO GET DISTINCT SORTED RESULTS
+                intermediate_results = {self.cln_obj.synonymsMatch(re.sub(r'\(.+?\)',' ',comp_dict['company_name']),True):comp_dict for comp_dict in intermediate_results}.values()
+                intermediate_results = sorted(intermediate_results, key=lambda x: (len(x['company_name']),x["company_name"]))
+
+                if company_entity["SFAccounts_Name"] not in search_list:
+                    search_list[company_entity["SFAccounts_Name"]] = intermediate_results
+                    self.mongo_obj.save_crawlers_search("zauba", company_entity["SFAccounts_Name"], intermediate_results)
 
                 print "printing first 5 search results..."
-                pprint({key: map(lambda x:(x["company_name"],x["site_link"].get("zauba","")),values[:5]) for key, values in search_list.items()})
+
+            pprint({key: map(lambda x:(x["company_name"],x["site_link"].get("zauba","")),values[:5]) for key, values in search_list.items()})
         except Exception, e:
             print '\n Error in crawling the company name search', traceback.format_exc()
             self.telegramAlert(e)

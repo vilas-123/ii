@@ -347,7 +347,8 @@ class IctSender(object):
                             "company_dict": json_data["company_data"],
                             "channel":channel,
                             "query_details": socket_data.get("query_details",{}),
-                            "data" : data_Visualize_dict
+                            "data" : data_Visualize_dict,
+                            "company_coverage" : json_data.get('company_coverage',False)
                             }
                             print ":::::::::::::::::Response to BOT::::::::::::::::"
                             socketIO.emit('platform_tab_data_bot', bot_data_dict)

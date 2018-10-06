@@ -9,16 +9,16 @@ class FieldTracker(object):
         uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.tata_sfdc_data
-        self.sfdc_opp_tracking_data = self.sfdc_database["sfdc_tracking_data"]
+        self.sfdc_opp_tracking_data = self.sfdc_database["SFDCTriggerData"]
         
         self.collections = ["SFAccounts", "SFLeads", "SFDeals"]
         
         self.opportunity_mapping = {
-            "opoortunity_stage": "StageName",
+            "opportunity_stage": "StageName",
             "opportunity_bid_category": "Order_Category__c",
             "opportunity_type": "Opportunity_Type_Category__c",
             "opportunity_owner_name": "Opportunity_Owner_Name__c",
-            "opoortunity_name": "Name",
+            "opportunity_name": "Name",
             "created_date": "CreatedDate",
             "opportunity_owner_region": "Opportunity_Owner_s_Region__c",
             "opportunity_tag": "Opportunity_Tag__c"
@@ -43,7 +43,7 @@ class FieldTracker(object):
                 "mapping": {
                     "status": "Status__c",
                     "product_type": "Product_Type__c",
-                    "crfs_ompliance": "CRFS_compliance__c",
+                    "crfs_compliance": "CRFS_compliance__c",
                     "overall_circuit_status": "Overall_Circuit_Status__c",
                     "location": "Location__c"
                     },
@@ -107,7 +107,7 @@ class FieldTracker(object):
         return diff_list
     
     def deals_tracker(self, deals_records, collection_name):
-        req_keys = ["Id", "Name", "CreatedDate", "LastModifiedDate", "StageName", "Account_Owner__c", "Opportunity_Owner_Name__c"]
+        req_keys = ["Id", "AccountId", "Order_Category__c", "Opportunity_Owner_s_Region__c","Type", "Name", "CreatedDate", "LastModifiedDate", "StageName", "Account_Owner__c", "Opportunity_Owner_Name__c"]
         for new_deal in deals_records:
             if "_id" in new_deal: del new_deal["_id"]
             mongo_record = self.sfdc_database[collection_name].find_one({"Id":new_deal["Id"]})
@@ -144,12 +144,14 @@ class FieldTracker(object):
         
     def main(self):
         for collection_name in self.collections:
+            print collection_name
             new_records = self.getNewDocs(collection_name)
             if new_records:
                 if collection_name == "SFDeals":
                     self.deals_tracker(new_records, collection_name)
                 
                 self.updateCollection(collection_name, new_records)
+            
         print "Done"
 
 

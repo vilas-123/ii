@@ -71,12 +71,14 @@ export class OpportunitiespageComponent implements OnInit {
   RevenueKeyArr:any = [];
   RevenueVallArr:any = [];
   intentChart: any = {};
+  toolTipstyleOBJ:object;
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
-   }
-
+  }
+  
   ngOnInit() {
+
     this.commonHasData = true;
     this.setDefaultClasses();
     this.winHT = window.innerHeight;
@@ -134,6 +136,7 @@ export class OpportunitiespageComponent implements OnInit {
               if(!this.common.isEmpty(msg.opportunity_data.stage_name)){
                 this.stage_name = msg.opportunity_data.stage_name;
                 this.setStepFinder(this.stage_name);
+                this.customTooltip();
               } else {
                 this.stepHasData = true;
               }
@@ -161,7 +164,6 @@ export class OpportunitiespageComponent implements OnInit {
 
               if(!this.common.isEmpty(msg.opportunity_data.chase_content)){
                 this.chaseArr = msg.opportunity_data.chase_content
-                console.log(this.chaseArr)
               } else {
                 this.chaseoppHasData = true;
               }
@@ -201,7 +203,27 @@ export class OpportunitiespageComponent implements OnInit {
     });
   }
 
-  createRevenueList(object) {
+  public sendDataReq(tag){
+    tag.innerText = "Requesting...";
+    setTimeout(() => {
+      tag.innerText = "Request Sent";
+    }, 600);
+  }
+
+  public customTooltip() { 
+    setTimeout(() => {
+      console.dir(document.getElementsByClassName('active-step')[0])
+      var wt = (document.getElementsByClassName('active-step')[0].clientWidth/2) + 30;
+      var left = document.getElementsByClassName('active-step')[0].getClientRects()[0].left - wt+"px";
+      var right = document.getElementsByClassName('active-step')[0].getClientRects()[0].left - wt+"px" ;
+     
+
+      // this.toolTipstyleOBJ = {'left': left,'right': right}
+      // console.log('toolTipstyleOBJ',this.toolTipstyleOBJ)
+    }, 2000);
+  } 
+
+  public createRevenueList(object) {
     for (const key in object) {
       if (object.hasOwnProperty(key)) {
         if((key === "Total Revenue")){
@@ -214,7 +236,7 @@ export class OpportunitiespageComponent implements OnInit {
     }
   }
 
-  resetAllValue() {
+  public resetAllValue() {
     this.newHasData = false;
     this.commonHasData = false;
     this.logoHasData = false;

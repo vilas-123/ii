@@ -258,6 +258,12 @@ export class CompanyinfoComponent implements OnInit {
 
   }
 
+  public sendDataReq(tag){
+    tag.innerText = "Requesting...";
+    setTimeout(() => {
+      tag.innerText = "Request Sent";
+    }, 600);
+  }
 
   public readmore(readmoretag, divName: string) {
     if (!this.readmoreclick) {

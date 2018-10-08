@@ -134,13 +134,16 @@
 
 
 
-            <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column relative box-shadow-none" [ngClass]="{blur: stepHasData}"  style="min-height:250px"  id="custom-padd">
+            <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column relative box-shadow-none"
+               [ngClass]="{blur: stepHasData}" style="min-height:250px"  id="custom-padd">
               <div class="ui segment h-100 bg-transparent box-shadow-none"  >
                   <div class="step-section h-100">
                     <div class="steps-{{i+1}}" *ngFor="let item of stepArr; index as i" [ngClass]="stepClassObj[i]" >
                         <div class="step-text">{{item | removeUnderscore | titlecase }}</div>
-                        <div class="step-progressbar"></div>
-                        <div class="custom-tooltip">{{contractStatement}}</div>
+                        <div class="step-progressbar" #progressbar></div>
+                        
+                        <div class="custom-tooltip" 
+                          *ngIf="contractStatement" (load)="customTooltip(progressbar)" [ngStyle]="toolTipstyleOBJ">{{contractStatement}}</div>
                     </div>
                   </div>
               </div>
@@ -245,7 +248,7 @@
 
       <!-- ======================= News section================ -->
 
-            <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: contactsHasData}" id="custom-padd" #contactsTag>
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #contactsTag>
               <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
                 <div id="slideClick" class=" thumbnailShow">
                     <div class="card-header color-fff head-common-padd">Contacts</div>
@@ -300,9 +303,20 @@
                 </div>
               </div>
 
+              <div class="ui segment blue-bg not-found-section absolute top-right in small" *ngIf="contactsHasData">
+                  <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Contacts</span></div>
+                  <div class="h-100 d-table w-100 text-center not-found-block">
+                    <div class="d-table-cell">
+                      <img src="../../../../assets/images/not-found.png" alt="">
+                      <div class="not-found-text">Data not available</div>
+                      <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer">Request Data</button>
+                    </div>
+                  </div>
+                </div>
+
             </div>
 
-            <div class="eight wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: contractHasData}" id="custom-padd">
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
               <div class="ui segment h-100 green-bg full-bg"  style="overflow:hidden">
                 <div id="slideClick" class=" thumbnailShow">
                     <div class="card-header color-fff head-common-padd">Relationship Analysis</div>
@@ -311,12 +325,24 @@
                     </div>
                 </div>
               </div>
+              
+              <div class="ui segment blue-bg not-found-section absolute top-right in small" *ngIf="contractHasData">
+                <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Relationship Analysis</span></div>
+                <div class="h-100 d-table w-100 text-center not-found-block">
+                  <div class="d-table-cell">
+                    <img src="../../../../assets/images/not-found.png" alt="">
+                    <div class="not-found-text">Data not available</div>
+                    <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer">Request Data</button>
+                  </div>
+                </div>
+              </div>
+
             </div>
 
       <!-- ======================= News section================ -->
 
 
-          <div class="eleven wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: newHasData}" id="custom-padd" #newstag>
+          <div class="eleven wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #newstag>
             <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
               <div id="slideClick" class=" thumbnailShow">
                   <div class="card-header color-fff head-common-padd">News</div>
@@ -357,12 +383,24 @@
                 <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
               </div>
             </div>
+
+            <div class="ui segment blue-bg not-found-section absolute top-right in" *ngIf="newHasData">
+              <div class="card-header color-black head-common-padd absolute"><span class="color-fff">News</span></div>
+              <div class="h-100 d-table w-100 text-center not-found-block">
+                <div class="d-table-cell">
+                  <img src="../../../../assets/images/not-found.png" alt="">
+                  <div class="not-found-text">Data not available</div>
+                  <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer">Request Data</button>
+                </div>
+              </div>
+            </div>
+
           </div>
 
           <!-- ======================= Chase content section================ -->
 
 
-            <div class="five wide computer eight wide tablet sixteen wide mobile column" [ngClass]="{blur: chaseoppHasData}" id="custom-padd">
+            <div class="five wide computer eight wide tablet sixteen wide mobile column"  id="custom-padd">
               <div class="ui segment h-100 blue-bg" >
                 <div class="card-header color-black head-common-padd"><span class="color-fff">Chase content</span></div>
                 <div class="recommendations-list dotlist">
@@ -380,20 +418,45 @@
                   </ol>
                 </div>
                 <!-- <div class="menu-icon absolute top-right white"><i></i></div> -->
-
               </div>
+
+              <div class="ui segment blue-bg not-found-section absolute top-right in" *ngIf="chaseoppHasData">
+                <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Chase content</span></div>
+                <div class="h-100 d-table w-100 text-center not-found-block">
+                  <div class="d-table-cell">
+                    <img src="../../../../assets/images/not-found.png" alt="">
+                    <div class="not-found-text">Data not available</div>
+                    <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer">Request Data</button>
+                  </div>
+                </div>
+              </div>
+              
             </div>
+            <!-- </div> -->
 
 
 
 
-            <div class="ten wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{blur: weeklyHasData}">
+            <div class="ten wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" >
               <div class="ui segment h-100 white-bg"  >
                 <app-weekly-chart [chartData]="intentChart"></app-weekly-chart>
               </div>
+
+              <div class="ui segment white-bg not-found-section absolute top-right in" *ngIf="weeklyHasData">
+                <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Weekly intent chart</span></div>
+                <div class="h-100 d-table w-100 text-center not-found-block">
+                  <div class="d-table-cell">
+                    <img src="../../../../assets/images/not-found.png" alt="">
+                    <div class="not-found-text">Data not available</div>
+                    <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer">Request Data</button>
+                  </div>
+                </div>
+              </div>
+
             </div>
 
-            <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{blur: revenueHasData}">
+            <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
+
               <div class="ui segment h-100 white-bg" >
                 <div class="card-header color-black head-common-padd pull-left">
                   <span class="color-light-red">Revenue Analysis</span><br>
@@ -418,6 +481,18 @@
                   </div>
                 </div>
               </div>
+
+              <div class="ui segment white-bg not-found-section absolute top-right in" *ngIf="revenueHasData">
+                <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Revenue Analysis</span></div>
+                <div class="h-100 d-table w-100 text-center not-found-block">
+                  <div class="d-table-cell">
+                    <img src="../../../../assets/images/not-found.png" alt="">
+                    <div class="not-found-text">Data not available</div>
+                    <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer">Request Data</button>
+                  </div>
+                </div>
+              </div>
+
             </div>
 
         </div>

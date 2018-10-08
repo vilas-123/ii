@@ -212,14 +212,13 @@ export class OpportunitiespageComponent implements OnInit {
 
   public customTooltip() { 
     setTimeout(() => {
-      console.dir(document.getElementsByClassName('active-step')[0])
-      var wt = (document.getElementsByClassName('active-step')[0].clientWidth/2) + 30;
+      console.dir('tooltip dom',document.getElementsByClassName('active-step')[0])
+      var wt = (document.getElementsByClassName('active-step')[0].clientWidth/2) + 60;
       var left = document.getElementsByClassName('active-step')[0].getClientRects()[0].left - wt+"px";
       var right = document.getElementsByClassName('active-step')[0].getClientRects()[0].left - wt+"px" ;
-     
-
-      // this.toolTipstyleOBJ = {'left': left,'right': right}
-      // console.log('toolTipstyleOBJ',this.toolTipstyleOBJ)
+    
+      // this.toolTipstyleOBJ = {'left': 'auto','right': right}
+      console.log('toolTipstyleOBJ',this.toolTipstyleOBJ)
     }, 2000);
   } 
 

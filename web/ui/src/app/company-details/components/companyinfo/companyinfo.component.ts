@@ -132,6 +132,7 @@ export class CompanyinfoComponent implements OnInit {
 
                 this.currentOpp = msg.opportunities_in_pipelines;
                 this.mrc = msg.mrc;
+                // console.log('dfsfdssdf',msg)
                 if (msg.opportunity) {
                     this.LogoAndOpphasdata = false;
                 } else {

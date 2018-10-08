@@ -252,7 +252,7 @@ class HeatmapSender(object):
                 data_status=False
                 data_status_check = {k:v for k,v in heatmap_json.items() if v}
                 if len(data_status_check)== 1 and 'key_people' in data_status_check:
-                    data_status_check = {k:v for k,v in self.data_status_check['key_people'].items() if v}
+                    data_status_check = {k:v for k,v in data_status_check['key_people'].items() if v}
                 if data_status_check : data_status = True
                 # coverage_channel = 'ui'
                 # if data_dict.get('company_coverage',False) : coverage_channel='coverage'
@@ -261,8 +261,9 @@ class HeatmapSender(object):
                 coverage_data= {'query':data_dict.get('query',''),'company_id': company_id,'company_name': company_name,'tab':'heatmap','data_status': data_status,'channel' :'ui'}
                 if data_dict.get('company_coverage',False) :
                     coverage_data['channel'] ='coverage'
-                    coverage_data['source_file_name'] = data_dict.get("source_file_name","")
+                    coverage_data['source_file_name'] = data_dict.get("source_file_name","tata_top_300_5_oct_2018")
                 self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
+		print "COVERAGE CALL SENT"
 
 #            if data_dict.get("endmost", False) : self.heatmap_dict = {}
 

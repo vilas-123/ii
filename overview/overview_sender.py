@@ -163,7 +163,8 @@ class OverviewSender(object):
                 "crawler_name": "overview",
                 "company_data": instant["company_data"],
                 "channel": instant["channel"],
-                "query_details": instant.get("query_details", {})
+                "query_details": instant.get("query_details", {}),
+                "company_coverage" : instant.get('company_coverage',False)
                 }
 
             if (not ppt_found_flag and "ppt_flag" not in instant):

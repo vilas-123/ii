@@ -347,6 +347,24 @@ class IctSender(object):
                         print ui_data["widget_data"]
                         socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
                         print "::::::::::::::Response to Platform:::::::::::::::"
+            
+                    if channel in ["SFB","sfb_online"] and (endmost or receiver_to_sender) and not skip_receiver_to_sender:
+                        if "ppt_flag" in socket_data:
+                            bot_data_dict = {"timestamp": json_data["timestamp"],
+                            "socket_id": each_socket_id,
+                            "query": socket_data.get("query",""),
+                            "company_name": json_data["company_data"][0]["company_name"] if json_data["company_data"] else "" ,
+                            "tab_name": "ict",
+                            "replica_data": replica_dict,
+                            "company_id": comp_id,
+                            "company_dict": json_data["company_data"],
+                            "channel":channel,
+                            "query_details": socket_data.get("query_details",{}),
+                            "data" : data_Visualize_dict,
+                            "company_coverage" : json_data.get('company_coverage',False)
+                            }
+                            print ":::::::::::::::::Response to BOT::::::::::::::::"
+                            socketIO.emit('platform_tab_data_bot', bot_data_dict)
 
                     if (endmost or receiver_to_sender) and not skip_receiver_to_sender:
                         heatmap_dict = {

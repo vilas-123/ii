@@ -363,7 +363,8 @@ class Helper(object):
                                 "company_data": each_instant["company_data"],
                                 "channel": channel,
                                 "crawler_name":"recent_development",
-                                "query_details": each_instant.get("query_details",{})}
+                                "query_details": each_instant.get("query_details",{}),
+				"company_coverage" : each_instant.get('company_coverage',False)}
                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                 print '::::::---------HEATMAP CALL----------::::::'
             if consider_call  and diary["company_id"] and  channel =='ui' :

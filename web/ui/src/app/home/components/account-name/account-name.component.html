@@ -8,8 +8,8 @@
           <div class="search-result-block bg-fff rounded w-100 pull-left" >
             <div class="search-top-section w-100 pull-left search-common-padd">
                 <div class="pull-left search-company-logo pointer" (click)="onCardClick(columnAnim1,accountData)">
-                  <!-- <img [src]="accountData.logo_path" class="w-100 d-inline-block" alt="img"> -->
-                  <img src="./../../../../assets/images/microsoft.com.png" class="w-100 d-inline-block" alt="img">                
+                  <img [src]="accountData.logo_path" class="w-100 d-inline-block" alt="img">
+                  <!-- <img src="./../../../../assets/images/microsoft.com.png" class="w-100 d-inline-block" alt="img">                 -->
                 </div>
                 <div class="pull-right notification relative" *ngIf="accountData.notification">
                   <a class="ui mini empty circular label absolute custom-notice-dot" [ngClass]="(accountData.notificationstate=='active')?'green':'red'"></a>

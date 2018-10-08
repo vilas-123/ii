@@ -1392,6 +1392,27 @@ td h5{
     -webkit-transform: translateY(-50%);
     transform: translateY(-50%);
 }
+.custom-tooltip{
+    display: none
+}
+.active-step {
+    position: relative;
+}
+.active-step .custom-tooltip{
+    display: block;
+    background: #31378d;
+    color: #fff;
+    padding: 10px;
+    margin-top: 24px;
+    font-size: 14px;
+    width: 583px;
+    position: absolute;
+    left: 0;
+    border-radius: 4px;
+    border: 2px solid #4b4585;
+    box-shadow: 2px 3px 4px #00000052;
+}
+
 .expand-list .dotlist-msg,.expand-list .dotlist-msg a{
     font-size: 12px;
     font-weight: 400;

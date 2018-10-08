@@ -150,16 +150,18 @@ export class OpportunitiespageComponent implements OnInit {
               }
 
               if(!this.common.isEmpty(msg.opportunity_data.recent_news) 
-                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_dat) 
-                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.data)){
+                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data) 
+                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data)){
                   this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
+
                 } else {
                   this.newHasData = true;
                 }
 
               if(!this.common.isEmpty(msg.opportunity_data.chase_content)){
                 this.chaseArr = msg.opportunity_data.chase_content
+                console.log(this.chaseArr)
               } else {
                 this.chaseoppHasData = true;
               }

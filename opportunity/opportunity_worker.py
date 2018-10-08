@@ -246,7 +246,8 @@ class Opportunity(object):
             if contact_list:
                 contacts_data.update({
                     "contacts_list": contact_list,
-                    "statement": statement
+                    "statement": "We have found {number} contacts for {company_name}.".format(number=str(len(contact_list)), company_name=company_dict["SFAccounts_Name"])
+                    # "statement": statement
                     })
         except Exception as e:
             print "Error in get_contacts:\n", traceback.format_exc(),e
@@ -311,7 +312,7 @@ class Opportunity(object):
         asmi_statement = ""
         valid_lines = []
         try:
-            contract_statement = "The contract for {service_name} with {company_name} are up for renewal over the next {period}"
+            contract_statement = "The contract for {service_name} with {company_name} are up for renewal over the next {period}."
             # bandwidth_statement = "The total bandwidth being supplied to {location_names} is {bandwidth} Mbps respectively"
             service_statement = "We are providing unmanaged service to {company_name} at {location_names}, however we have the capability to provide managed services in these locations."
             service_list = list(set(filter(None,map(lambda x:x["service_type"], contracts_list))))
@@ -333,7 +334,8 @@ class Opportunity(object):
                 service_names = self.join_list(considering_services)
                 valid_lines.append(contract_statement.format(service_name=service_names, company_name=company_name, period=period_line))
             if unmanaged_services:
-                location_names = self.join_list(list(set(map(lambda x:x["a_end_city"], unmanaged_services))))
+                location_names = list(set(map(lambda x:x["a_end_city"].strip().title(), unmanaged_services)))
+                location_names = self.join_list(location_names[:4])
                 if location_names:
                     valid_lines.append(service_statement.format(location_names=location_names, company_name=company_name))
             asmi_statement = " ".join(valid_lines)

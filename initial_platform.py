@@ -40,10 +40,10 @@ class InitialPlatform(object):
 
     def get_insights(self, gjob, gdata):
         print "call received"
+
         data = json.loads(gdata.data)
         # we are considering opportunity owner will login and land here
         # person_name = data["name"]
-        person_name = data["name"]
         person_email = data["email_id"]
         insights_data = {}
         try:
@@ -92,7 +92,7 @@ class InitialPlatform(object):
                     # insights_data["all_statistics"] = self.get_general_stats(insights_data)
                     insights_data = self.filter_data(insights_data)
                     print json.dumps(insights_data, indent=4)
-                    insights_data["name"] = person_name
+                    # insights_data["name"] = person_name
                     insights_data["email_id"] = person_email
                     self.mongo_obj.save_landing_page_data(insights_data)
                     for company in insights_data["companies"]:
@@ -123,13 +123,13 @@ class InitialPlatform(object):
                     opp_stage = self.get_updated_stage(each["opportunity_stage"])
                     opp_type_info_dict.setdefault(opp_stage,Counter({"count":0,"mrc":0}))
                     opp_type_info_dict[opp_stage] += Counter({"count":1,"mrc":each["opportunity_mrc"]})
-
                 opp_type_info_dict = dict(map(lambda x:(x[0],dict(x[1])),opp_type_info_dict.items()))
                 opp_type_info_dict["total"] = dict(sum(map(lambda x:Counter(x), opp_type_info_dict.values()), Counter()))
                 for o_type in set(self.stage_mapping.values()):
                     o_type = o_type.replace(" ","_")
                     if o_type not in opp_type_info_dict:
                         opp_type_info_dict[o_type] = {"count":0,"mrc":0}
+                map(lambda x:x[1].setdefault('mrc',0),opp_type_info_dict.items())
                 opp_type_info_dict = self.convert_to_million(opp_type_info_dict)
                 opp["opportunity_details"] = opp_type_info_dict
                 opp["opportunities_in_pipelines"] = opp_type_info_dict.get("opportunities_in_pipelines",{}).get("count",0)
@@ -165,6 +165,7 @@ class InitialPlatform(object):
                 opportunity_info[opp_stage] += Counter({"count":each_stage["count"], "mrc":each_stage["mrc"]})
             user_specific_stats["total"] = dict(sum(map(lambda x:Counter(x), opportunity_info.values()), Counter()))
             user_specific_stats["opportunities_in_pipelines"] = dict(opportunity_info.get("opportunities_in_pipelines",{"count":0,"mrc":0}))
+            map(lambda x:x[1].setdefault('mrc',0),user_specific_stats.items())
             user_specific_stats = self.convert_to_million(user_specific_stats)
         except Exception as e:
             print "Error in get_user_stats:\n", traceback.format_exc(),e
@@ -209,6 +210,7 @@ class InitialPlatform(object):
     def filter_data(self, data):
         missing_compdict_docs = filter(lambda x:not x["company_info"], data["companies"])
         data["companies"] = filter(lambda x:x["company_info"], data["companies"])
+        print "Missing: ",json.dumps(missing_compdict_docs, indent=4)
         if missing_compdict_docs:
             data_to_send = {
                 "timestamp":121131,

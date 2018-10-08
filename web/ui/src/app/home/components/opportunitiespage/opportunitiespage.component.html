@@ -28,7 +28,7 @@
                     <div class="w-100 mrc-com-padd ">
                       <form class="w-100">
                           <mat-form-field class="w-100">
-                            <mat-select class="w-100" placeholder="" [(value)]="opportunity_id"  (selectionChange)="selectOpp($event.value)">
+                            <mat-select class="w-100" placeholder="Opprotunity" [(value)]="opportunity_id"  (selectionChange)="selectOpp($event.value)">
                               <mat-option *ngFor="let opprotunity of opportunitiesArr" [value]="opprotunity.opportunity_id">
                                 {{opprotunity.opportunity_name}}
                               </mat-option>
@@ -40,7 +40,7 @@
                   <div class="five wide column text-center" id="custom-padd">
                       <div class="total-mrc mrc-com-padd">
                           <div class="pull-left total-text">Total<br>MRC</div>
-                          <div class="pull-left total-mrc-text"><span class="mrc-text">${{total_mrc}}</span><br><span class="mrc-in head-sub-text">Million</span></div>
+                          <div class="pull-left total-mrc-text"><span class="mrc-text">{{total_mrc | currency: 'USD'}}</span><br><span class="mrc-in head-sub-text">Million</span></div>
                       </div>
                   </div>
                 </div>

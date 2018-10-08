@@ -99,7 +99,6 @@ export class OpportunitiespageComponent implements OnInit {
         this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
             this.commonHasData = false;
             this.resetAllValue();
-            console.log('msg',msg);
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){
 
               if(!this.common.isEmpty(msg.opportunity_data.logo_path)){
@@ -150,7 +149,9 @@ export class OpportunitiespageComponent implements OnInit {
                 this.totaloppHasData = true;
               }
 
-              if(!this.common.isEmpty(msg.opportunity_data.recent_news)) {
+              if(!this.common.isEmpty(msg.opportunity_data.recent_news) 
+                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_dat) 
+                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.data)){
                   this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
                 } else {
@@ -178,17 +179,14 @@ export class OpportunitiespageComponent implements OnInit {
 
               if(!this.common.isEmpty(msg.opportunity_data.revenue_analysis)){
                 this.total_revenue = msg.opportunity_data.revenue_analysis['Total Revenue'];
-                console.log(msg.opportunity_data.revenue_analysis)
-                this.createRevenueList(msg.opportunity_data.revenue_analysis)
+                this.createRevenueList(msg.opportunity_data.revenue_analysis);
               } else {
                 this.revenueHasData = true;
               }
 
               if (!this.common.isEmpty(msg.opportunity_data.blended_intent)) {
                   this.intentChart = msg.opportunity_data.blended_intent;
-                  console.log("=============", this.intentChart);
                   this.weeklyHasData = false;
-
               } else {
                 this.weeklyHasData = true;
               }
@@ -294,8 +292,6 @@ export class OpportunitiespageComponent implements OnInit {
 
     if (type === 'open') {
       expandtag.id = 'makefull';
-      // console.dir(expandtag.previousElementSibling.style.display = "none")
-      // console.dir(expandtag.nextElementSibling.style.display = "none")
       setTimeout(() => {
         expandtag.children[0].firstChild.classList.remove('thumbnailShow');
         expandtag.children[0].firstChild.classList.add('thumbnailHide');
@@ -315,8 +311,6 @@ export class OpportunitiespageComponent implements OnInit {
       expandtag.children[0].lastChild.classList.add('slidehide');
       setTimeout(() => {
         expandtag.id = 'custom-padd';
-        // console.dir(expandtag.previousElementSibling.style.display = "block")
-        // console.dir(expandtag.nextElementSibling.style.display = "block")
         setTimeout(() => {
           expandtag.children[0].lastChild.style.display = 'none';
           expandtag.children[0].firstChild.classList.remove('thumbnailHide');

@@ -5,6 +5,7 @@ import { Router, ActivatedRoute, Params } from '@angular/router';
 import { CompanyDetailsService } from "../../services/company-details.service";
 import { Subscription } from 'rxjs';
 import { OpportunitiesService } from "../../../shared/services/opportunities-service/opportunities.service";
+import { Pipe, PipeTransform } from '@angular/core';
 
 @Component({
   selector: 'app-companyinfo',
@@ -31,6 +32,7 @@ export class CompanyinfoComponent implements OnInit {
   recentDevelopmentData = "";
   allNewsData:any;
   ictData:any={};
+  total_ict_expenditure:number;
   financeData:any;
   sharePointData:any;
   heatmapData:any = {};
@@ -130,11 +132,9 @@ export class CompanyinfoComponent implements OnInit {
 
                 this.currentOpp = msg.opportunities_in_pipelines;
                 this.mrc = msg.mrc;
-                console.log('opportunity page',msg)
                 if (msg.opportunity) {
                     this.LogoAndOpphasdata = false;
                 } else {
-                  console.log('no click')
                   this.clickVaue = msg.opportunity
                   this.LogoAndOpphasdata = true;
                 }
@@ -149,7 +149,6 @@ export class CompanyinfoComponent implements OnInit {
 
           //to get ICT data
           this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
-              // console.log('msg.ict_data',msg.ict_data)
               if(!this.common.isEmpty(msg) 
                 && !this.common.isEmpty(msg.ict_data) 
                 && !this.common.isEmpty(msg.ict_data.company_data)
@@ -157,6 +156,7 @@ export class CompanyinfoComponent implements OnInit {
                 || !this.common.isEmpty(msg.ict_data.company_data.byFunction) 
                 || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
                 this.ictData = msg.ict_data;
+                this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                 this.showICT = true;
               } else {
                 this.showICT = true;
@@ -182,9 +182,7 @@ export class CompanyinfoComponent implements OnInit {
           })
 
           //to get Finance data
-          this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
-              // console.log('sjhndckjsndcsjc',msg);
-              
+          this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {              
               if(!this.common.isEmpty(msg) 
                 && !this.common.isEmpty(msg.company_data) 
                 && (!this.common.isEmpty(msg.company_data.quarterly) ||!this.common.isEmpty(msg.company_data.yearly)|| !this.common.isEmpty(msg.company_data.country_pie_dict))
@@ -280,8 +278,6 @@ export class CompanyinfoComponent implements OnInit {
 
     if (type === 'open') {
       expandtag.id = 'makefull';
-      // console.dir(expandtag.previousElementSibling.style.display = "none")
-      // console.dir(expandtag.nextElementSibling.style.display = "none")
       setTimeout(() => {
         expandtag.children[0].firstChild.classList.remove('thumbnailShow');
         expandtag.children[0].firstChild.classList.add('thumbnailHide');
@@ -301,8 +297,6 @@ export class CompanyinfoComponent implements OnInit {
       expandtag.children[0].lastChild.classList.add('slidehide');
       setTimeout(() => {
         expandtag.id = 'custom-padd';
-        // console.dir(expandtag.previousElementSibling.style.display = "block")
-        // console.dir(expandtag.nextElementSibling.style.display = "block")
         setTimeout(() => {
           expandtag.children[0].lastChild.style.display = 'none';
           expandtag.children[0].firstChild.classList.remove('thumbnailHide');

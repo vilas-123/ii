@@ -2,10 +2,11 @@ import { Component, OnInit,SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { Input } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
-  styleUrls: ['./account-name.component.css']
+  styleUrls: ['./account-name.component.css'],
 })
 export class AccountNameComponent implements OnInit {
   @Input() companies:any;
@@ -40,6 +41,19 @@ export class AccountNameComponent implements OnInit {
     setTimeout (() => {
       this.router.navigate(['/company-details/'+accountData.account_id]);
     }, 500);
+  }
+
+  public opportunitieClick(card,accountData) {
+    this.currentCard = card;
+    this.animateOutCard()
+    setTimeout (() => {
+      this.animateCoverUp(this.currentCard)
+    }, 200)
+
+    setTimeout (() => {
+      this.router.navigate(['/show-opportunities/'+accountData.account_id]);
+    }, 500);
+
   }
 
   public animateCoverUp(card) {

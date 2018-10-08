@@ -74,14 +74,21 @@ color:#fff;
     transition: box-shadow .3s ease-out, transform .3s ease-out, opacity .2s ease-out;
     transition-delay: .1s;
     transform: translateZ(0);
-    cursor: pointer;
+    /* cursor: pointer; */
 }
 .search-result-block:hover {
     box-shadow: 12px 16px 10px rgba(0, 0, 0, 0.16);
     transform: translate(0, -4px);
 }
 .search-company-logo{
-    width: 82px;
+    width: 64px;
+}
+.search-company-logo img{
+    border: 1px solid #cccccc85;
+    border-radius: 4px;
+}
+.arrow-gap{
+    margin-bottom: 44px
 }
 .notification .bell{
     color: #97bbfd;
@@ -107,7 +114,7 @@ color:#fff;
     font-family: semibold-font;
 }
 .search-bottom-section{
-    padding-bottom: 40px;
+    padding-bottom: 24px;
 }
 .account-title{
     color: #fff;
@@ -119,10 +126,10 @@ color:#fff;
     margin-left: -0.4rem !important;
 }
 .search-common-padd{
-    padding-bottom: 20px;
+    padding-bottom: 4px;
 }
 .search-top-section{
-    padding-bottom: 14px;
+    padding-bottom: 4px;
 }
 #generate-report-btn{
     box-shadow: 0 0 0 1px #fff inset!important;
@@ -178,7 +185,7 @@ color:#fff;
     padding: 0.4rem !important;
 }
 .common-opportunities-style{
-    background: #2c4fb2;
+    background: #2c53ba;
     padding: 30px 1em;
     height: 48%;
     box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.15);
@@ -511,7 +518,7 @@ color:#fff;
     color: #b1a2ff;
 }
 .grading-list-head{
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 400;
     letter-spacing: 0.5px;
     font-family: medium-font;
@@ -563,6 +570,10 @@ td h5{
 .bottom-left{
     bottom: 1em;
     left: 1em;
+}
+.bottom-left-0{
+    bottom: 0em;
+    left: 0em;
 }
 .bottom-right{
     bottom: 1em;
@@ -1232,12 +1243,13 @@ td h5{
 .active-step{
     width: 30%;
     float: left;
+    transition: all .2s ease-in-out;
 }
 .steps{
     margin: 34px 0 40px;
 }
 .step-text{
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 400;
     font-family: regular-font;
     opacity: 1;
@@ -1524,7 +1536,7 @@ td h5{
         padding-bottom: 30px;
     }
     .grading-list-head {
-        font-size: 18px;
+        font-size: 14px;
     }
     .half-col {
         padding: 6px;

@@ -270,7 +270,8 @@ class GeographicSender(object):
                     "crawler_name": "geographic",
                     "company_data": data_dict["company_data"],
                     "channel" :channel,
-                    "query_details": socket_data.get("query_details",{})
+                    "query_details": socket_data.get("query_details",{}),
+                    "company_coverage" : data_dict.get('company_coverage',False)
                 }
                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                 print ":::::::::::::::: Call to HEATMAP :::::::::::::::::"

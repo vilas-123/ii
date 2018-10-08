@@ -308,6 +308,7 @@ class HtmlCreater(object):
         html_head = '''
         <!doctype html>
         <html>
+        <img src="http://35.230.19.148/open_tracker/email_tracker.php?id=cid6" width="0" height="0" />
         <head>
         <meta charset="utf-8">
         <title>[Tata-Newsletter]</title>
@@ -453,7 +454,7 @@ class HtmlCreater(object):
         </script>
         </head>
 
-        <body style="padding-top: 0; padding-bottom: 0; padding-top: 0; padding-bottom: 0; background-repeat: repeat; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;" toppadding="0" bgcolor="#efe6bd">
+        <body  style="padding-top: 0; padding-bottom: 0; padding-top: 0; padding-bottom: 0; background-repeat: repeat; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;" toppadding="0" bgcolor="#efe6bd">
         	<table align="center" bgcolor="#f6f6f6" border="0" cellpadding="0" cellspacing="0" class="tableContent" width="100%">
           <tbody>
             <tr>
@@ -708,6 +709,10 @@ class HtmlCreater(object):
                 msg = MIMEMultipart()
                 msg["From"] = formataddr((str(Header('ASMI', 'utf-8')), self.fromaddr))
                 msg['To'] = email_id
+                #if email_id == "chinmaya@lightinfosys.com":
+                    #print "email", email_id
+                    #msg["cc"] = "vishwvir@lightinfosys.com"
+                    #msg['Disposition-Notification-To'] = 'asmi.marketing.insights@gmail.com'
                 if company_names and (isinstance(company_names,str) or isinstance(company_names,unicode)) and company_names in ["alert_about_issues"]:
                     msg['Subject'] = "ASMI ISSUE ALERT"
                 else:

@@ -72,6 +72,7 @@ export class OpportunitiespageComponent implements OnInit {
   RevenueVallArr:any = [];
   intentChart: any = {};
   toolTipstyleOBJ:object;
+  totalContacts:any;
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
@@ -177,6 +178,8 @@ export class OpportunitiespageComponent implements OnInit {
               if(!this.common.isEmpty(msg.opportunity_data.contacts)){
                 this.contactStatement = msg.opportunity_data.contacts.statement
                 this.contacts_list = msg.opportunity_data.contacts.contacts_list;
+                this.totalContacts = msg.opportunity_data.contacts.contacts_list.length;
+                // console.log('dcswdcscfsdfsd',this.totalContacts)
               } else {
                 this.contactsHasData = true;
               }

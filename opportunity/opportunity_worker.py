@@ -245,6 +245,7 @@ class Opportunity(object):
                             statement = "{person_name} is working at {company_name}.".format(person_name=each["Name"],company_name=company_dict["SFAccounts_Name"]) + suffix
             if contact_list:
                 contacts_data.update({
+                    "count": len(contact_list),
                     "contacts_list": contact_list,
                     "statement": "We have found {number} contacts for {company_name}.".format(number=str(len(contact_list)), company_name=company_dict["SFAccounts_Name"])
                     # "statement": statement

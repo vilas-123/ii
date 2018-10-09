@@ -82,10 +82,17 @@ color:#fff;
 }
 .search-company-logo{
     width: 64px;
-}
-.search-company-logo img{
     border: 1px solid #cccccc85;
     border-radius: 4px;
+    min-height: 64px;
+    position: relative;
+}
+.search-company-logo img{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    padding: 5px;
 }
 .arrow-gap{
     margin-bottom: 44px
@@ -1495,33 +1502,35 @@ td h5{
     padding-bottom: 10px;
 }
 .request-btn{
-    border: 1px solid #fff;
-    background: transparent;
-    color: #fff;
-    padding: 8px 18px;
-    border-radius: 4px;
-    font-size: 14px;
+    border: 1px solid #fff !important;
+    background: transparent !important;
+    color: #fff !important;
+    padding: 9px 18px !important;
+    border-radius: 4px !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    margin-top: 10px !important;
 }
 .white-bg .request-btn{
-    border: 1px solid #333;
-    background: transparent;
-    color: #333;
+    border: 1px solid #333 !important;
+    background: transparent !important;
+    color: #333 !important;
 }
 .small img{
-    width: 56px;
+    width: 56px !important;
 }
 .small .request-btn{
-    padding: 6px 14px;
-    border-radius: 2px;
-    font-size: 12px;
+    padding: 6px 14px !important;
+    border-radius: 2px !important;
+    font-size: 12px !important;
 }
 .mediam img{
     width: 64px;
 }
 mediam .request-btn{
-    padding: 6px 14px;
-    border-radius: 2px;
-    font-size: 14px;
+    padding: 6px 14px !important;
+    border-radius: 2px !important;
+    font-size: 14px !important;
 }
 .heatmapmin-ht{
     min-height: 106px; 

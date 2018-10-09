@@ -261,7 +261,11 @@ export class CompanyinfoComponent implements OnInit {
 
   public sendDataReq(tag){
     tag.innerText = "Requesting...";
+    // this.btnLoader = true;
+    tag.classList.add('loading')
     setTimeout(() => {
+      // this.btnLoader = false;
+      tag.classList.remove('loading')
       tag.innerText = "Request Sent";
     }, 600);
   }

@@ -74,6 +74,7 @@ export class OpportunitiespageComponent implements OnInit {
   toolTipstyleOBJ:object;
   totalContacts:any;
   stepTooltipHead:any;
+  btnLoader:boolean = false;
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
@@ -103,8 +104,11 @@ export class OpportunitiespageComponent implements OnInit {
         this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
             this.commonHasData = false;
             this.resetAllValue();
+
+            // to get opportunity data
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){
 
+              // to get logo and company id
               if(!this.common.isEmpty(msg.opportunity_data.logo_path)){
                 this.logo_path = msg.opportunity_data.logo_path;
                 this.company_id = msg.opportunity_data.account_id
@@ -112,29 +116,36 @@ export class OpportunitiespageComponent implements OnInit {
                 this.logoHasData = true;
               }
 
+              // to get opportunities data list
               if(!this.common.isEmpty(msg.opportunity_data.opportunities_list)){
                 this.opportunitiesArr = msg.opportunity_data.opportunities_list;
               } else {
                 this.selectOppHasData = true;
               }
 
+              // to get bid_category data
               if(!this.common.isEmpty(msg.opportunity_data.bid_category)){
                 this.bid_category= msg.opportunity_data.bid_category;
               }
+              // to get LOB Data
               if(!this.common.isEmpty(msg.opportunity_data.updated_lob)){
                 this.product_lob = msg.opportunity_data.updated_lob;
               }
+              // to get Region data
               if(!this.common.isEmpty(msg.opportunity_data.region)){
                 this.region = msg.opportunity_data.region;
               }
+              // to get Owner Name data
               if(!this.common.isEmpty(msg.opportunity_data.owner_name)){
                 this.owner_name = msg.opportunity_data.owner_name;
               }
+              // to get Total MRC data
               if(!this.common.isEmpty(msg.opportunity_data.total_mrc)){
                 this.total_mrc= msg.opportunity_data.total_mrc;
               } else {
                 this.total_mrc = 0;
               }
+              // to get Stage Name data
               if(!this.common.isEmpty(msg.opportunity_data.stage_name)){
                 this.stage_name = msg.opportunity_data.stage_name;
                 this.setStepFinder(this.stage_name);
@@ -142,9 +153,11 @@ export class OpportunitiespageComponent implements OnInit {
               } else {
                 this.stepHasData = true;
               }
+              // to get opportunity Id data
               if(!this.common.isEmpty(msg.opportunity_data.opportunity_id)){
                 this.opportunity_id = msg.opportunity_data.opportunity_id;
               }
+              // to get Insights data
               if(!this.common.isEmpty(msg.opportunity_data.insights)){
                 this.insights_total_count = msg.opportunity_data.insights.total_count;
                 this.insights_total_mrc = msg.opportunity_data.insights.total_mrc;
@@ -153,29 +166,28 @@ export class OpportunitiespageComponent implements OnInit {
               } else {
                 this.totaloppHasData = true;
               }
-
+              // to get Recent News data
               if(!this.common.isEmpty(msg.opportunity_data.recent_news) 
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data) 
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data)){
                   this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
-
-                } else {
-                  this.newHasData = true;
-                }
-
+              } else {
+                this.newHasData = true;
+              }
+              // to get Chase data
               if(!this.common.isEmpty(msg.opportunity_data.chase_content)){
                 this.chaseArr = msg.opportunity_data.chase_content
               } else {
                 this.chaseoppHasData = true;
               }
-
+              // to get Contracts data
               if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
                 this.contractStatement = msg.opportunity_data.contracts_renewal.statement
               } else {
                 this.contractHasData = true;
               }
-
+              // to get contacts data
               if(!this.common.isEmpty(msg.opportunity_data.contacts)){
                 this.contactStatement = msg.opportunity_data.contacts.statement
                 this.contacts_list = msg.opportunity_data.contacts.contacts_list;
@@ -184,49 +196,41 @@ export class OpportunitiespageComponent implements OnInit {
               } else {
                 this.contactsHasData = true;
               }
-
+              // to get Revenue Analysis data
               if(!this.common.isEmpty(msg.opportunity_data.revenue_analysis)){
                 this.total_revenue = msg.opportunity_data.revenue_analysis['Total Revenue'];
                 this.createRevenueList(msg.opportunity_data.revenue_analysis);
               } else {
                 this.revenueHasData = true;
               }
-
+              // to get Intent chart data
               if (!this.common.isEmpty(msg.opportunity_data.blended_intent)) {
                   this.intentChart = msg.opportunity_data.blended_intent;
                   this.weeklyHasData = false;
               } else {
                 this.weeklyHasData = true;
               }
-
           }
-
         });
-
       }
     });
   }
 
   public sendDataReq(tag){
     tag.innerText = "Requesting...";
+    // this.btnLoader = true;
+    tag.classList.add('loading')
     setTimeout(() => {
+      // this.btnLoader = false;
+      tag.classList.remove('loading')
       tag.innerText = "Request Sent";
     }, 600);
   }
 
   public customTooltip() { 
     setTimeout(() => {
-      // console.dir()
       let floorElements = document.getElementsByClassName('active-step') as HTMLCollectionOf<HTMLElement>;
       this.stepTooltipHead = floorElements[0].innerText;
-      
-      // var wt = (document.getElementsByClassName('active-step')[0].clientWidth/2) + 60;
-      // var left = document.getElementsByClassName('active-step')[0].getClientRects()[0].left - wt+"px";
-      // var right = document.getElementsByClassName('active-step')[0].getClientRects()[0].left - wt+"px" ;
-    
-      // this.toolTipstyleOBJ = {'left': 'auto','right': right}
-      // console.log('toolTipstyleOBJ',this.toolTipstyleOBJ)
-
     },100);
   } 
 

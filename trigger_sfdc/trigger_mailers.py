@@ -25,23 +25,28 @@ class MailerTrigger(object):
         self.sendMailersRegionWise = {
             "Americas": {
                 "to": ["Praveen.Tripathi@tatacommunications.com", "Sugandh.Srivastava@tatacommunications.com", "Sakshi.Bakshi@tatacommunications.com"],
-                "cc" : ["Raunaq.Bathija@tatacommunications.com"]
+                "cc" : ["Raunaq.Bathija@tatacommunications.com"],
+                "names": "Sakshi,Praveen,Sugandh,"
                 },
             "Europe":{
                 "to": ["Pallavi.Chauhan@tatacommunications.com", "Neeraj.Jain@tatacommunications.com"],
-                "cc" : ["Siddharth.Gautam@tatacommunications.com"]
+                "cc" : ["Siddharth.Gautam@tatacommunications.com"],
+                "names": "Pallavi,Neeraj,"
                 },
             "India": {
                 "to": ["Saptarshi.Mitra@tatacommunications.com", "Rakesh.Kumar8@tatacommunications.com"],
-                "cc" : ["Shernia.Sawhney@tatacommunications.com"]
+                "cc" : ["Shernia.Sawhney@tatacommunications.com"],
+                "names": "Saptarshi,Rakesh,"
                 },
             "APAC": {
                 "to": ["Ankita.Sinha2@tatacommunications.com", "Aritro.Chatterjee@tatacommunications.com"],
-                "cc" : ["Shernia.Sawhney@tatacommunications.com"]
+                "cc" : ["Shernia.Sawhney@tatacommunications.com"],
+                "names": "Ankita,Aritro,"
                 },
             "MECAA" : {
                 "to": ["Arihant.Arora@tatacommunications.com"],
-                "cc" : ["Shernia.Sawhney@tatacommunications.com"]
+                "cc" : ["Shernia.Sawhney@tatacommunications.com"],
+                "names": "Arihant,"
                 }            
         }
         self.test = {
@@ -100,16 +105,253 @@ class MailerTrigger(object):
                         break
         return data
         
-    def processData(self,):
-        pass
+    def getHeaderHtml(self, region):
+        html_txt = """
+         <!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title></title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style type="text/css">
+  * {margin: 0px; padding: 0px; border:0px; box-sizing: border-box;}
+  table {border:0px;}
+  </style>
+
+</head>
+<body>
+
+  <table border="0" cellpadding="0" cellspacing="0" style="width: 700px; font-family: Helvetica, sans-serif;font-size: 16px; margin:20px;">
+    <tbody>
+    <tr>
+      <td>
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border-bottom: 1px solid #DAD6E7; padding:10px 0px;">
+          <tbody>
+            <tr>
+              <td align="left"><img src="images/tataLogo.png"></td>
+              <td align="right"><img src="images/asmiLogo.png"></td>
+            </tr>
+          </tbody>
+        </table>
+      </td>      
+    </tr>  
+    <tr>
+      <td style="padding: 20px; text-align: center; font-size: 18px; font-weight:600;">
+        Opportunity update for """+ region.title() + """<br/>
+        <div style="font-size: 14px; font-weight: normal; padding: 5px 0px;">Tue, 06 March 2018</div>
+      </td>
+    </tr>  
+    <tr>
+      <td style="padding: 15px; color:#fff;
+background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 70%); background: -webkit-linear-gradient(left, #5c368d 0%,#262d7d 70%); background: linear-gradient(to right, #5c368d 0%,#262d7d 70%); filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#5c368d', endColorstr='#262d7d',GradientType=1 );">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+          <tbody>
+            <tr>
+              <td align="left">
+                <div style=" font-weight: 600; line-height: 28px;">Hi """ + self.sendMailersRegionWise[region]["names"] + """</div>
+                You have an update!
+              </td>
+            </tr>  
+        
+        """
+        return html_txt
+    
+    def getNewOppHtml(self, opp_data):
+        html_txt = """
+        
+        <tr>
+              <td style="padding: 40px 0;">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                  <tbody>
+                    <tr>
+                      <td style="padding-bottom: 5px;">
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                  <tbody>
+                    <tr>
+                      <td style="width: 18px;"><div style="width: 10px; height: 10px; border-radius: 50%; background: #E85280;"></div></td>
+                      <td style="font-weight: 600;">New Opportunities</td>
+                      <td align="right"><a href="javascript:void(0)" target="blank" style="padding: 8px 15px; border-radius: 2px; border:1px solid #fff; color:#fff; text-decoration: none; display: inline-block; float:right; font-size: 12px;">View all</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+                      </td>
+                    </tr>
+                    
+        """
+        for opp in opp_data:
+            html_txt += """
+            
+            <tr>
+                      <td style="padding: 5px 0;">
+                        <a href="#" target="blank" style="width: 100%; padding: 15px 10px; background: #31B667; border-radius: 3px; overflow: hidden; display: block; color:#fff; text-decoration: none;">
+                          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                            <tbody>
+                              <tr>
+                                <td valign="top" style="width: 15px; padding-top:5px;">
+                                  <div style="width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255,0.3)"></div>
+                                </td>
+                                <td>
+                                  <div style="font-size: 17px;">"""+ opp["Name"] + """</div>
+                                  <div style="color: #04682C; line-height: 28px; padding: 10px 0 0px 0; font-size: 14px;">Owner</div>
+                                  <div style="padding-bottom: 15px;">"""+ opp["Opportunity_Owner_Name__c"] +"""</div>
+                                  <div><img src="images/arrow.png"></div>
+                                </td>                   
+                              </tr>
+                            </tbody>
+                          </table>
+                        </a>
+                      </td>
+                    </tr>
+            
+            """
+            
+        html_txt += """
+           </tbody>
+                </table>
+              </td>
+            </tr><!-- first news ends -->       
+        
+        """
+        
+        return html_txt
+    
+    def getChangeOppHtml(self, opp_change_title, opp_change_key, opp_data):
+        html_txt = """
+        <tr>
+              <td style="padding: 40px 0;">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                  <tbody>
+                    <tr>
+                      <td style="padding-bottom: 5px;">
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                          <tbody>
+                            <tr>
+                              <td style="width: 18px;"><div style="width: 10px; height: 10px; border-radius: 50%; background: #E85280;"></div></td>
+                              <td style="font-weight: 600;">"""+opp_change_title+ """</td>
+                              <td align="right"><a href="javascript:void(0)" target="blank" style="padding: 8px 15px; border-radius: 2px; border:1px solid #fff; color:#fff; text-decoration: none; display: inline-block; float:right; font-size: 12px;">View all</a></td>
+                            </tr>
+                          </tbody>
+                </table>
+                      </td>
+                    </tr>
+                    
+        """
+        for opp in opp_data:
+            
+            html_txt += """
+              <tr>
+                      <td style="padding: 5px 0;">
+                        <a href="#" target="blank" style="width: 100%; padding: 15px 10px; background: #2C53BA; border-radius: 3px; overflow: hidden; display: block; color:#fff; text-decoration: none;">
+                          <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                            <tbody>
+                              <tr>
+                                <td valign="top" style="width: 15px; padding-top:5px;">
+                                  <div style="width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255,0.3)"></div>
+                                </td>
+                                <td>
+                                  <div style="font-size: 17px;">"""+ opp["Name"] + """</div>"""
+                                  
+            if opp_change_key in ["Stage", "Products"]:
+                if opp_change_key == "Stage":
+                    for records in opp["opportunity_updated"]:
+                        if records["field"] == "StageName":
+                            change_text = """Changed to """+ records["db_value"] +""" from """+ records["updated_value"]
+                            break
+                else:
+                    change_text = ""
+                    for product in opp["products_inserted"]:
+                        if product["Product_Type__c"]:
+                            change_text +=  product["Product_Type__c"] + " "
+                    
+                html_txt += """<div style="color: #6790FA; line-height: 28px; padding: 10px 0 0px 0; font-size: 14px;">""" + opp_change_key + """</div>
+                                  <div style="padding-bottom: 15px;">"""+change_text+"""</div>
+                                  <div><img src="images/arrow.png"></div>
+                                </td>"""
+            if opp_change_key == "Owner":
+                html_txt += """
+                <div style="color: #6790FA; line-height: 28px; padding: 10px 0 0px 0; font-size: 14px;">Owner</div>
+                                  <div style="padding-bottom: 15px;">"""+ opp["Opportunity_Owner_Name__c"] +"""</div>
+                
+                """
+            else:
+                html_txt += """<td valign="center" style="width: 100px;">
+                                  <div style="color: #6790FA; line-height: 28px;padding: 10px 0 0px 0; font-size: 14px;">Owner</div>
+                                  """+ opp["Opportunity_Owner_Name__c"] +"""
+                                </td>"""
+            
+            html_txt += """</tr>
+                            </tbody>
+                          </table>
+                        </a>
+                      </td>
+                    </tr>
+            
+            """
+            
+        html_txt += """
+        
+         </tbody>
+                </table>
+              </td>
+            </tr><!-- first news ends -->
+
+        """
+        
+        return html_txt
+    
+    def getHtmlFooter(self):
+        html_txt = """
+        
+        
+            <tr>
+              <td style="text-align: center; padding: 0px 0 20px 0; color:#8D99FF; font-size: 14px; line-height: 24px;">
+                For any feedback and queries on this newsletter please contact<br/>
+                <a href="mailto:marketing.insights@tatacommunications.com" target="blank" style="color:#8D99FF; font-size: 14px; font-weight: 600; text-decoration: none;">marketing.insights@tatacommunications.com</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </td>
+    </tr>  
+    </tbody>
+  </table>
+
+</body>
+</html>
+        
+        """
+        return html_txt
+
+    
+    def getRegionWiseHtml(self, data):
+        html_data= {}
+        for region in self.sendMailersRegionWise:
+            if data[region]:
+                html_data[region] = self.getHeaderHtml(region)
+                
+                if data[region]["OwnerChange"]:
+                    html_data[region] += self.getChangeOppHtml("New Opportunity Owner", "Owner", data[region]["OwnerChange"])
+                if data[region]["ProductsAdded"]:
+                    html_data[region] += self.getChangeOppHtml("New Products added in exisiting Opportunity", "Products" , data[region]["ProductsAdded"])
+                if data[region]["StageChange"]:
+                    html_data[region] += self.getChangeOppHtml("Opportunities with change in Stage", "Stage", data[region]["StageChange"])
+                if data[region]["NewOpportunity"]:
+                    html_data[region] += self.getNewOppHtml( data[region]["NewOpportunity"])
+                    
+                html_data[region] += self.getHtmlFooter()
+        
+        return html_data
+
     
     def main(self):
         data = {}
         for region in self.sendMailersRegionWise:
             data[region] = {}
             for category in ["OwnerChange","ProductsAdded", "StageChange", "NewOpportunity"]:
-                data = self.getOpportunities(region, data, category)
-        
+                data = self.getOpportunities(region, data, category)        
+        html_data = self.getRegionWiseHtml(data)
 
 if __name__ == '__main__':
     obj = MailerTrigger()

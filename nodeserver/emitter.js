@@ -400,11 +400,8 @@ io.sockets.on("connection", function(socket) {
     * this event added for send data resp company
     */
     socket.on("platform_return_data", function(data){
-
-          var socket_id = data.sessionId;
-          if (!data.select_req) {
-              io_redis.to(socket_id).emit('resp_company', data.returnvalue)
-          }
+          var socket_id = data.session_id;
+          io_redis.to(socket_id).emit('resp_company', data.search_results)
       });
       /*
       * this event added for send data default company

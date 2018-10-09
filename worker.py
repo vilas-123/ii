@@ -5,6 +5,8 @@ import traceback
 from pymongo import MongoClient
 from helper.cleaner import Cleaner
 from tatabot.extractor.company_identifier import CompanyIdentifier
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class Runner(object):
     def __init__(self):
@@ -31,25 +33,45 @@ class Runner(object):
         json_data = json.loads(job.data)
         companies_list = []
         try:
-            print json_data
-            if not json_data.get("opportunity_flag"):
-                if "account_id" not in json_data:
-                    companies_list = sum(self.comp_extractor_obj.getCompany(json_data["query"], json_data["email_id"]).values(),[])
+            ################# V1 SECTION ############################
+            print json.dumps(json_data, indent=4)
+            if json_data.get("email_id","") == "asmiv1@test.com" and json_data.get("uId",""):
+                if json_data.get("company_id",""):
+                    search_results = json.loads(self.redis_obj.get(json_data["uId"]))
+                    search_results = map(lambda x:dict(company_name=x["company_name"],_id=x["id"],city=x["city"],country=x["country"],SFAccounts_Name=x.get("SFAccounts_Name","")),search_results)
+                    data_to_ui = {"session_id":json_data["uId"],"search_results":search_results}
+                    socketIO.emit("platform_return_data",data_to_ui)
+                    print "search results emitted to ui"
                 else:
-                    sfdc_doc = self.sfdc_companies.find_one({"SFAccounts_Id":json_data["account_id"]},{"_id":0})
-                    if not sfdc_doc:
-                        print "\tCompany Absent: ", json_data["account_id"]
-                        #gearman call to add new company in tata_sfdc_companies
-                    companies_list.append(sfdc_doc)
-
-                companies_list = self.add_ordered_search_names(companies_list)
-                json_data["companies_list"] = companies_list
-                self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
-                print "Call to search_list_provider"
+                    if json_data.get("_id",""):
+                        self.gm_client.submit_job(str(self.config["refresh_call"]), json.dumps(json_data), background= True)
+                        print "Call to finalizer"
+                    else:
+                        companies_list = sum(self.comp_extractor_obj.getCompany(json_data["query"], json_data["email_id"]).values(),[])
+                        companies_list = self.add_ordered_search_names(companies_list)
+                        json_data["companies_list"] = companies_list
+                        self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
+                        print "Call to search_list_provider"
+            ################# V1 SECTION ENDS #########################
             else:
-                self.gm_client.submit_job("opportunity_page_call", json.dumps(json_data), background= True)
-                print "Call to opportunity worker..."
-            print "------"*15
+                if not json_data.get("opportunity_flag"):
+                    if "account_id" not in json_data:
+                        companies_list = sum(self.comp_extractor_obj.getCompany(json_data["query"], json_data["email_id"]).values(),[])
+                    else:
+                        sfdc_doc = self.sfdc_companies.find_one({"SFAccounts_Id":json_data["account_id"]},{"_id":0})
+                        if not sfdc_doc:
+                            print "\tCompany Absent: ", json_data["account_id"]
+                            #gearman call to add new company in tata_sfdc_companies
+                        companies_list.append(sfdc_doc)
+
+                    companies_list = self.add_ordered_search_names(companies_list)
+                    json_data["companies_list"] = companies_list
+                    self.gm_client.submit_job(str(self.worker_names["search_list_provider"]), json.dumps(json_data), background= True)
+                    print "Call to search_list_provider"
+                else:
+                    self.gm_client.submit_job("opportunity_page_call", json.dumps(json_data), background= True)
+                    print "Call to opportunity worker..."
+                print "------"*15
         except Exception as e:
             print "Error in run:\n", traceback.format_exc(), e
         return json.dumps({})

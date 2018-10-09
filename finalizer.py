@@ -131,11 +131,12 @@ class Finalizer(object):
                 landing_page_data.update({"sId":json_data["uId"]})
                 socketIO.emit('landing_page_data', landing_page_data)
                 print "Landing page data emitted..!!"
-                ##############################################
+            #############################################
+            if json_data["email_id"] == "asmiv1@test.com" and sfdc_companies:
                 # need to remove this block
-                # json_data["company_dict"] = sfdc_companies[0]
-                # self.loadrunner(json_data)
-                ##############################################
+                json_data["company_dict"] = sfdc_companies[0]
+                self.loadrunner(json_data)
+            #############################################
                 # if len(sfdc_companies) == 1:
                 #     json_data["company_dict"] = sfdc_companies[0]
                 #     self.loadrunner(json_data)

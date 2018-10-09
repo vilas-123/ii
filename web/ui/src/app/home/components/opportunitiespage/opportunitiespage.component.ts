@@ -73,6 +73,7 @@ export class OpportunitiespageComponent implements OnInit {
   intentChart: any = {};
   toolTipstyleOBJ:object;
   totalContacts:any;
+  stepTooltipHead:any;
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
@@ -215,14 +216,18 @@ export class OpportunitiespageComponent implements OnInit {
 
   public customTooltip() { 
     setTimeout(() => {
-      console.dir('tooltip dom',document.getElementsByClassName('active-step')[0])
-      var wt = (document.getElementsByClassName('active-step')[0].clientWidth/2) + 60;
-      var left = document.getElementsByClassName('active-step')[0].getClientRects()[0].left - wt+"px";
-      var right = document.getElementsByClassName('active-step')[0].getClientRects()[0].left - wt+"px" ;
+      // console.dir()
+      let floorElements = document.getElementsByClassName('active-step') as HTMLCollectionOf<HTMLElement>;
+      this.stepTooltipHead = floorElements[0].innerText;
+      
+      // var wt = (document.getElementsByClassName('active-step')[0].clientWidth/2) + 60;
+      // var left = document.getElementsByClassName('active-step')[0].getClientRects()[0].left - wt+"px";
+      // var right = document.getElementsByClassName('active-step')[0].getClientRects()[0].left - wt+"px" ;
     
       // this.toolTipstyleOBJ = {'left': 'auto','right': right}
-      console.log('toolTipstyleOBJ',this.toolTipstyleOBJ)
-    }, 2000);
+      // console.log('toolTipstyleOBJ',this.toolTipstyleOBJ)
+
+    },100);
   } 
 
   public createRevenueList(object) {

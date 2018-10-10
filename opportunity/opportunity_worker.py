@@ -8,6 +8,7 @@ from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.mongo_get_store import MongoGetStore
 from helper.company_logo_crawler import LogoCrawler
+from opportunity.generate_excel import get_excel_file
 
 class Opportunity(object):
 
@@ -51,7 +52,7 @@ class Opportunity(object):
                 opportunity_id = account_opportunities[0]["opportunity_id"]
             opp_data = self.get_opp_data(opportunity_id)
             opp_data["opportunities_list"] = account_opportunities
-            opp_data["insights"] = insights_data
+            # opp_data["insights"] = insights_data
             opp_data["opportunity_id"] = opportunity_id
             opp_data["account_id"] = account_id
             opp_data["logo_path"] = self.logo_crawler.get_image_link(company_dict)
@@ -63,7 +64,8 @@ class Opportunity(object):
             opp_data["contacts"] = self.get_contacts(account_id, company_dict)
             opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, company_dict)
             opp_data["chase_content"] = self.get_chase_content(opp_data)
-            opp_data["revenue_analysis"] = self.get_revenue(company_dict)
+            # opp_data["revenue_analysis"] = self.get_revenue(company_dict)
+            opp_data["case_studies"] = self.get_case_studies(company_dict)
             ########## widget section ends ################
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts"]}, indent=4)
             self.call_workers(json_data, company_dict)
@@ -127,6 +129,7 @@ class Opportunity(object):
         user_opportunities = sorted(user_opportunities, key = lambda x:(x["stage_name"],x["modified_date"], x["mrc"]), reverse= True)
         other_opportunities = sorted(other_opportunities, key = lambda x:(x["stage_name"],x["modified_date"], x["mrc"]), reverse= True)
         opportunity_list = user_opportunities + other_opportunities
+        opportunity_list = filter(lambda x:x["stage_name"] == "opportunities_in_pipelines", opportunity_list)
         insights_data = {
             "total_count":len(opportunity_list),
             "total_mrc": round(sum(map(lambda x:x["mrc"], opportunity_list))/1000000,4),
@@ -247,6 +250,7 @@ class Opportunity(object):
                 contacts_data.update({
                     "count": len(contact_list),
                     "contacts_list": contact_list,
+                    "excel_path": get_excel_file(company_dict, contact_list),
                     "statement": "We have found {number} contacts for {company_name}.".format(number=str(len(contact_list)), company_name=company_dict["SFAccounts_Name"])
                     # "statement": statement
                     })
@@ -379,6 +383,9 @@ class Opportunity(object):
         except Exception as e:
             print "Error in get_revenue:\n", traceback.format_exc(),e
         return revenue_dict
+
+    def get_case_studies(self, company_dict):
+        return []
 
     def join_list(self, str_list):
         plain_str = ""

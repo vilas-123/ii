@@ -14,6 +14,7 @@ from copy import deepcopy
 import base64
 from unidecode import unidecode
 from helper.wikipedia import Wikipedia
+from initial_platform import InitialPlatform
 from helper.company_logo_crawler import LogoCrawler
 from helper.search_results_merger import SearchResultMerger
 from socketIO_client import SocketIO
@@ -32,6 +33,7 @@ class Finalizer(object):
             self.empty_comp_dict = json.load(f)
 
         self.logo_crawler = LogoCrawler()
+        self.initial_platform_obj = InitialPlatform()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finalizer"]), self.main)
@@ -180,7 +182,8 @@ class Finalizer(object):
                         "opportunities_in_pipelines": 0,
                         "logo_path": company.get("logo_path",""),
                         "account_id": company["SFAccounts_Id"],
-                        "account_name": company["SFAccounts_Name"]
+                        "account_name": company["SFAccounts_Name"],
+                        "opportunity_page_flag": self.initial_platform_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
                     })
             for i in landing_page_companies:
                 print i["logo_path"]
@@ -419,7 +422,7 @@ class Finalizer(object):
                 "logo_path": company_dict.get("logo_path",""),
                 "opportunities_in_pipelines": 0,
                 "mrc":0,
-                "opportunity": self.sfdeals_collection.find({"AccountId":company_dict["SFAccounts_Id"]}).count()
+                "opportunity_page_flag": self.initial_platform_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"])
             }
             user_specific_stats = self.mongo_obj.get_landing_page_data(json_data["email_id"])
             user_company = filter(lambda x:x["account_id"] == company_dict["SFAccounts_Id"],user_specific_stats.get("companies",[]))

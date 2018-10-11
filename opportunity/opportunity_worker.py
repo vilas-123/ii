@@ -400,8 +400,8 @@ class Opportunity(object):
             if data_dict["region"] and data_dict["product_type"]:
                 mongo_docs = list(self.cust_reference_collection.aggregate([
                     {"$match":{
-                        'Region': {'$options': 'i', '$regex': 'India'},
-                        'Products': {'$options': 'i', '$regex': 'Global VPN'},
+                        'Region': {'$options': 'i', '$regex': '^'+ re.escape(data_dict["region"]) + r'$'},
+                        'Products': {'$options': 'i', '$regex': '^'+ re.escape(data_dict["product_type"]) + r'$'},
                         'Links to case studies / testimonials':{"$ne":[]}
                         }},
                     {"$project":{
@@ -432,6 +432,7 @@ class Opportunity(object):
         try:
             contract_info = {}
             sfdc_name = company_dict["SFAccounts_Name"]
+	    
             company_name = company_dict["company_name"]
             stripped_name = company_dict["stripped_name"]
             direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0})

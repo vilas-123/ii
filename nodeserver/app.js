@@ -1557,10 +1557,8 @@ socket.on("connected", function(data) {
 
       if (socket.request.session.user_id && socket.request.session.email) {
             var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp};
-            console.log("query_obj-------->", query_obj);
             if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
                 query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
-                query_obj["name"] = "Vineet Anshuman"
             }
             if (data.account_id){
                 query_obj["account_id"] = data.account_id
@@ -1571,7 +1569,6 @@ socket.on("connected", function(data) {
             if (data.opportunity_id){
                 query_obj["opportunity_id"] = data.opportunity_id
             }
-            console.log("UPDATED query_obj", query_obj);
             sendCallToPlatform(query_obj);
 
       } else {
@@ -1585,13 +1582,10 @@ socket.on("connected", function(data) {
       var input_timestamp = date.getTime();
        if (socket.request.session.user_id && socket.request.session.email) {
             var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase()};
-            console.log("Initial data..", query_obj);
             if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
                 query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
-                query_obj["name"] = "Vineet Anshuman"
             }
             dataToSend = JSON.stringify(query_obj);
-            console.log("UPDATED initial data..", dataToSend);
             var job = gearman_client.submitJob('landing_page_data', dataToSend, background = true);
                 job.on("error", function(error){
                        console.log(error.message);

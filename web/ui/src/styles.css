@@ -1748,13 +1748,13 @@ ul.ui.list li:last-child {
 .static.arrow{
     background:rgb(17, 9, 56) !important;
 }
-.progressLine{
+/* .progressLine{
     z-index: 999;
     width: 100%;
     position: fixed;
     left: 0;
     top: 0;
-}
+} */
 
 /*----------------------end comanyinfo css ------------------*/
 

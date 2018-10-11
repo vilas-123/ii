@@ -72,7 +72,7 @@ export class OpportunitiespageComponent implements OnInit {
   chaseArr:any = []
   contacts_list:any = [];
   revenue_analysis:any = [];
-  RevenueKeyArr:any = [];
+  RevenueKeyArr:any = []; 
   RevenueVallArr:any = [];
   intentChart: any = {};
   toolTipstyleOBJ:object;

@@ -2,6 +2,7 @@ import json
 import traceback
 from socketIO_client import SocketIO
 from gearman import GearmanWorker, GearmanClient
+from opportunity.ict_insights import generateICTinsights
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class OpportunitySender(object):
@@ -23,11 +24,17 @@ class OpportunitySender(object):
             "sId":json_data["uId"]
             }
         try:
-            for crawler_type, crawler_data in json_data["opportunity_data"].items():
+            sfdc_widgets = json_data["opportunity_data"].get("sfdc_widgets",{})
+            data_to_send["opportunity_data"].update(sfdc_widgets)
+
+            widget_keys = list(set(json_data["opportunity_data"].keys()) - set(["sfdc_widgets"]))
+            for crawler_type in widget_keys:
+                crawler_data = json_data["opportunity_data"][crawler_type]
                 if crawler_type in ["recent_news","blended_intent"]:
                     data_to_send["opportunity_data"][crawler_type] = crawler_data
-                else:
-                    data_to_send["opportunity_data"].update(crawler_data)
+                elif crawler_type in ["ict_data"]:
+                    data_to_send["opportunity_data"][crawler_type] = generateICTinsights(crawler_data,sfdc_widgets.get("updated_lob",""))
+                    print data_to_send["opportunity_data"][crawler_type]
         except Exception as e:
             print "Error in opp_sender:\n", traceback.format_exc(),e
         socketIO.emit('opportunity_page_data', data_to_send)

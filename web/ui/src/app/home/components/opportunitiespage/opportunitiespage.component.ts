@@ -62,6 +62,7 @@ export class OpportunitiespageComponent implements OnInit {
   revenueHasData:boolean = false;
   stepHasData:boolean = false;
   productsHasData:boolean = false;
+  casestudiesHasData:boolean = false;
   
   products:any[];
   opportunitiesArr:any = [];
@@ -79,6 +80,7 @@ export class OpportunitiespageComponent implements OnInit {
   totalContacts:any;
   btnLoader:boolean = false;
   LOBArr:any = [ "MSS", "TDM", "OOJ"];
+  case_studies:any;
   
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
@@ -219,12 +221,19 @@ export class OpportunitiespageComponent implements OnInit {
               } else {
                 this.weeklyHasData = true;
               }
-               // to get products list data
-               if (!this.common.isEmpty(msg.opportunity_data.product_names)) {
+              // to get products list data
+              if (!this.common.isEmpty(msg.opportunity_data.product_names)) {
                 this.products = msg.opportunity_data.product_names;
                 this.productsHasData = false;
               } else {
                 this.productsHasData = true;
+              }
+              // to get case_studies data
+              if (!this.common.isEmpty(msg.opportunity_data.case_studies)) {
+                this.case_studies = msg.opportunity_data.case_studies;
+                this.casestudiesHasData = false;
+              } else {
+                this.casestudiesHasData = true;
               }
           }
         });

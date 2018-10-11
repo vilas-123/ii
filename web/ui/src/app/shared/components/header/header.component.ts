@@ -58,7 +58,7 @@ export class HeaderComponent implements OnInit {
   }
 
   sendQuery(event, query){
-    this.common.changeMsgType(false)
+      this.common.changeMsgType(false)
     if(event.keyCode == 13 && !this.common.isEmpty(query)){
       this.common.changeType(true)
       let data = {"query": query.value};

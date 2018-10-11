@@ -319,7 +319,7 @@
               </div>
           </div>
           <div id="slideSection" class="slidehide">
-            <div class="close pointer color-fff absolute top-right" (click)="expandanim(newstag,'close')">&times;</div>
+            <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(newstag,'close')">&times;</div>
             <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
           </div>
         </div>

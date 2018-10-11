@@ -61,7 +61,7 @@ opSubscription : Subscription;
                 this.common.changeMsgType(false);
                 this.common.changeType(false)
                 this.allData = msg;  
-                // console.log('allData',this.allData)
+                console.log('allData',this.allData)
               } else {
                 this.common.changeMsgType(true);
                 setTimeout(() => {

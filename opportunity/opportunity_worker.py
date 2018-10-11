@@ -75,7 +75,7 @@ class Opportunity(object):
             opp_data["contracts_info"] = self.get_contracts(company_dict)
             opp_data["predictive_data"] = self.get_predictive_data(company_dict)
             ########## widget section ends ################
-            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts"]}, indent=4)
+            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data"]}, indent=4)
             self.call_workers(json_data, company_dict)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
@@ -459,7 +459,8 @@ class Opportunity(object):
                         for key, val in contract.items():
                             if isinstance(val,datetime):
                                 contract[key] = val.strftime("%d-%m-%Y")
-                    contract_data[section] = c_list
+		    if c_list:
+                        contract_data[section] = c_list
         except Exception as e:
             print "Error in get_contracts:\n", traceback.format_exc(),e
         return contract_data

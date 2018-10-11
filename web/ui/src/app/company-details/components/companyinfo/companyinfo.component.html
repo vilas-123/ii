@@ -26,7 +26,7 @@
       </div>
 
       <div class="five wide computer eight wide tablet sixteen wide mobile column relative " 
-          (click)="clickVaue > 0 && showOpportunity()" [ngClass]="{pointer: !LogoAndOpphasdata}"  
+          (click)="clickVaue && showOpportunity()" [ngClass]="{pointer: !LogoAndOpphasdata}"  
           id="custom-padd">
         <div class="ui segment h-100 blue-bg icon-in-bg doler" [ngClass]="{loading: !showLogoAndOpp}">
             <div class="half-col w-100 d-table h-100">
@@ -225,7 +225,7 @@
             </div>
           </div>
           <div id="slideSection" class="slidehide">
-            <div class="close pointer color-fff absolute top-right" (click)="expandanim(Revenuetag,'close')">&times;</div>
+            <div class="close pointer color-fff absolute top-right" style="top:0" (click)="expandanim(Revenuetag,'close')">&times;</div>
             <app-total-revenue [revenueR]="financeData" *ngIf="financeData"></app-total-revenue>
           </div>
         </div>

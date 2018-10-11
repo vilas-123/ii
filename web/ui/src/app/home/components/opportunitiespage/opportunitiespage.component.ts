@@ -42,6 +42,8 @@ export class OpportunitiespageComponent implements OnInit {
   contactStatement:any;
   logo_path:any;
   total_revenue:any;
+  excel_link:any;
+  commonLength:number = 4;
 
   newHasData:boolean = false;
   commonHasData:boolean = false;
@@ -59,7 +61,9 @@ export class OpportunitiespageComponent implements OnInit {
   RevenueHasData:boolean = false;
   revenueHasData:boolean = false;
   stepHasData:boolean = false;
-
+  productsHasData:boolean = false;
+  
+  products:any[];
   opportunitiesArr:any = [];
   stepArr:any = [];
   showstep  = false;
@@ -73,9 +77,9 @@ export class OpportunitiespageComponent implements OnInit {
   intentChart: any = {};
   toolTipstyleOBJ:object;
   totalContacts:any;
-  stepTooltipHead:any;
   btnLoader:boolean = false;
-
+  LOBArr:any = [ "MSS", "TDM", "OOJ"];
+  
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
   }
@@ -148,8 +152,9 @@ export class OpportunitiespageComponent implements OnInit {
               // to get Stage Name data
               if(!this.common.isEmpty(msg.opportunity_data.stage_name)){
                 this.stage_name = msg.opportunity_data.stage_name;
-                this.setStepFinder(this.stage_name);
-                this.customTooltip();
+                setTimeout(() => {
+                  this.setStepFinder(this.stage_name);                  
+                }, 1000);
               } else {
                 this.stepHasData = true;
               }
@@ -189,9 +194,13 @@ export class OpportunitiespageComponent implements OnInit {
               }
               // to get contacts data
               if(!this.common.isEmpty(msg.opportunity_data.contacts)){
+                console.log(msg)
+                // let excel_path = "samplepath.pdf"
                 this.contactStatement = msg.opportunity_data.contacts.statement
                 this.contacts_list = msg.opportunity_data.contacts.contacts_list;
-                this.totalContacts = msg.opportunity_data.contacts.contacts_list.length;
+                this.totalContacts = msg.opportunity_data.contacts.count;
+                this.excel_link = msg.opportunity_data.contacts.excel_path;
+                console.log('sssss',this.excel_link);
                 // console.log('dcswdcscfsdfsd',this.totalContacts)
               } else {
                 this.contactsHasData = true;
@@ -205,10 +214,17 @@ export class OpportunitiespageComponent implements OnInit {
               }
               // to get Intent chart data
               if (!this.common.isEmpty(msg.opportunity_data.blended_intent)) {
-                  this.intentChart = msg.opportunity_data.blended_intent;
-                  this.weeklyHasData = false;
+                this.intentChart = msg.opportunity_data.blended_intent;
+                this.weeklyHasData = false;
               } else {
                 this.weeklyHasData = true;
+              }
+               // to get products list data
+               if (!this.common.isEmpty(msg.opportunity_data.product_names)) {
+                this.products = msg.opportunity_data.product_names;
+                this.productsHasData = false;
+              } else {
+                this.productsHasData = true;
               }
           }
         });
@@ -218,21 +234,14 @@ export class OpportunitiespageComponent implements OnInit {
 
   public sendDataReq(tag){
     tag.innerText = "Requesting...";
-    // this.btnLoader = true;
     tag.classList.add('loading')
     setTimeout(() => {
-      // this.btnLoader = false;
       tag.classList.remove('loading')
       tag.innerText = "Request Sent";
     }, 600);
   }
 
-  public customTooltip() { 
-    setTimeout(() => {
-      let floorElements = document.getElementsByClassName('active-step') as HTMLCollectionOf<HTMLElement>;
-      this.stepTooltipHead = floorElements[0].innerText;
-    },100);
-  } 
+
 
   public createRevenueList(object) {
     for (const key in object) {

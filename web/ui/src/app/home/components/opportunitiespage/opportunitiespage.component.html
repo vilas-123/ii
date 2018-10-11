@@ -6,6 +6,7 @@
 </div>
 
 
+
 <div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace">
 
         <div class="ui doubling stackable grid container"  id="container">
@@ -17,8 +18,8 @@
                 </div>
               </a>
             </div>
-
-
+ 
+ 
             <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
 
               <div class="ui segment blue-bg segment-mb"  [ngClass]="{blur: selectOppHasData}">
@@ -46,54 +47,80 @@
               </div>
 
 
-              <div class="ui segment dark-blue-bg segment-mt segment-min-ht"  [ngClass]="{blur: productHasData}">
+              <div class="ui segment dark-blue-bg segment-mt segment-min-ht relative" style="z-index: 9;"  [ngClass]="{blur: productHasData}">
                 <div class="ui four column grid m-0 stat-padd" >
                     <div class="column p-0 h-100" *ngIf="product_lob">
-                        <div class="w-100 d-table h-100">
+                      <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100" >
+                            <!-- *ngIf="LOBArr.length < 0 ;else moreThenOneLOB" -->
+                          <div class="ForOneLOB-block w-100">
                             <div class="d-table m-auto">
-                            <div class="grading-list-head color-fff">{{product_lob | titlecase}}</div>
-                            <div class="grading-list-subhead color-light-blue">LOB</div>
+                              <div class="grading-list-head color-fff">{{product_lob | titlecase}}</div>
+                              <div class="grading-list-subhead color-light-blue">LOB</div>
                             </div>
+                          </div>
+                          <!-- <ng-template #moreThenOneLOB>
+                            <div class="moreThenOneLOB-block ">
+                              <div class="d-table m-auto">
+                                <form class="w-100">
+                                  <mat-form-field class="w-100">
+                                    <mat-select class="w-100" placeholder="Select LOB">
+                                        <mat-option *ngFor="let lob of LOBArr" [value]="lob">
+                                            {{lob}}
+                                          </mat-option>
+                                    </mat-select>
+                                  </mat-form-field>
+                                </form>
+                              </div>
+                            </div>
+                          </ng-template> -->
                         </div>
-                        </div>
+                      </div>
                     </div>
+
                     <div class="column p-0 h-100" *ngIf="region">
-                        <div class="w-100 d-table h-100">
+                      <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
-                            <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">{{region | titlecase}}</div>
-                                <div class="grading-list-subhead color-light-blue">Region</div>
-                            </div>
+                          <div class="d-table m-auto">
+                            <div class="grading-list-head color-fff">{{region | titlecase}}</div>
+                            <div class="grading-list-subhead color-light-blue">Region</div>
+                          </div>
                         </div>
-                        </div>
+                      </div>
                     </div>
                     <div class="column p-0 h-100" *ngIf="owner_name">
-                        <div class="w-100 d-table h-100">
+                      <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
-                            <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">{{owner_name | titlecase}}</div>
-                                <div class="grading-list-subhead color-light-blue">Opportunity Owner</div>
-                            </div>
+                          <div class="d-table m-auto">
+                            <div class="grading-list-head color-fff">{{owner_name | titlecase}}</div>
+                            <div class="grading-list-subhead color-light-blue">Opportunity Owner</div>
+                          </div>
                         </div>
-                        </div>
+                      </div>
                     </div>
                     <div class="column p-0 h-100" *ngIf="bid_category">
-                        <div class="w-100 d-table h-100">
+                      <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
-                            <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">{{bid_category | titlecase}}</div>
-                                <div class="grading-list-subhead color-light-blue"> Bid category</div>
-                            </div>
+                          <div class="d-table m-auto">
+                            <div class="grading-list-head color-fff">{{bid_category | titlecase}}</div>
+                            <div class="grading-list-subhead color-light-blue"> Bid category</div>
+                          </div>
                         </div>
-                        </div>
+                      </div>
                     </div>
                 </div>
+                
+                <!-- <div class="LOBTooltip absolute arrow-up">
+                  <div class="pull-left"><i class="exclamation circle icon" style="color: #b7b6c3;"></i></div>
+                  <p class="pull-left m-0 LOBTooltip-text">This opportunity has multiple LOB's. Please select to see my insigths</p>
+                  <div class="pull-left close pointer color-fff">×</div>
+                </div> -->
+
               </div>
 
             </div>
             <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none"  id="custom-padd">
-              <div class="ui segment bg-transparent box-shadow-none m-0 p-0 "  [ngClass]="{blur: totaloppHasData}">
+              <!-- <div class="ui segment bg-transparent box-shadow-none m-0 p-0 "  [ngClass]="{blur: totaloppHasData}">
 
                   <div class="column card-anm segment-mb" >
                     <div class="opportunities-secton w-100" >
@@ -113,23 +140,50 @@
                   </div>
 
                   <div class="column card-anm segment-mt" >
-                      <div class="opportunities-secton w-100">
-                        <div class="total-opportunities-secton rounded common-opportunities-style w-100 opportunities-style">
-                          <div class="ui two column grid m-0">
-                            <div class="column p-0 m-0">
-                              <div class="opportunities-count opportunities-common-style search-heads-vall color-light-green ">{{insights_user_opportunities_count}}</div>
-                              <div class="opportunities-count-head search-heads opportunities-min-ht color-fff">My Total opportunities</div>
-                            </div>
-                            <div class="column p-0 m-0">
-                              <div class="opportunities-value opportunities-common-style search-heads-vall color-light-red">${{insights_user_opportunities_mrc}}</div>
-                              <div class="opportunities-value-head search-heads opportunities-min-ht color-light-red"> Million </div>
-                            </div>
+                    <div class="opportunities-secton w-100">
+                      <div class="total-opportunities-secton rounded common-opportunities-style w-100 opportunities-style">
+                        <div class="ui two column grid m-0">
+                          <div class="column p-0 m-0">
+                            <div class="opportunities-count opportunities-common-style search-heads-vall color-light-green ">{{insights_user_opportunities_count}}</div>
+                            <div class="opportunities-count-head search-heads opportunities-min-ht color-fff">My Total opportunities</div>
+                          </div>
+                          <div class="column p-0 m-0">
+                            <div class="opportunities-value opportunities-common-style search-heads-vall color-light-red">${{insights_user_opportunities_mrc}}</div>
+                            <div class="opportunities-value-head search-heads opportunities-min-ht color-light-red"> Million </div>
                           </div>
                         </div>
                       </div>
                     </div>
+                  </div>
 
+              </div> -->
+
+              <div class="ui segment h-100 blue-bg">
+                <div class="card-header color-fff head-common-padd" style="padding-bottom: 16px;">
+                  Products 
+                  <span *ngIf="products">
+                      <span class="count" *ngIf="products.length > commonLength">({{products.length}})</span>
+                  </span>
+                </div>
+                <div class="sharepoint-list ng-star-inserted">
+                  <ol class="ui list color-fff list-Products-ht" *ngIf="products">
+                    <li *ngFor="let product of products">{{product}}</li>
+                  </ol>
+                </div>
               </div>
+
+              <div class="ui segment blue-bg not-found-section absolute top-right in" *ngIf="productsHasData">
+                <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Products</span></div>
+                <div class="h-100 d-table w-100 text-center not-found-block">
+                  <div class="d-table-cell">
+                    <!-- <img src="assets/images/not-found.png" alt=""> -->
+                    <div class="not-found-text">No Data Available</div>
+                    <!-- <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button> -->
+                  </div>
+                </div>
+              </div>
+
+
             </div>
 
 
@@ -138,7 +192,7 @@
                [ngClass]="{blur: stepHasData}"  id="custom-padd">
               <div class="ui segment h-100 bg-transparent box-shadow-none"  >
                   <div class="w-100 pull-left">
-                    <div class="step-section">
+                    <div class="step-section" *ngIf="stepArr">
                       <div class="steps-{{i+1}}" *ngFor="let item of stepArr; index as i" [ngClass]="stepClassObj[i]" >
                           <div class="step-text">{{item | removeUnderscore | titlecase }}</div>
                           <div class="step-progressbar" #progressbar></div>
@@ -146,11 +200,16 @@
                     </div>
                   </div>
                   <div class="w-100 pull-left" *ngIf="contractStatement">
-                    <div class="custom-tooltip">
-                        <div class="fix-step-text">{{stepTooltipHead}} :</div>
-                        <p>
-                            {{contractStatement}}
-                        </p>
+                    <div class="custom-tooltip text-left">
+                        <div class="pull-left tip-icon text-center">
+                          <img src="assets/images/star-icon.png" alt="">
+                        </div>
+                        <div class="pull-left tip-section">
+                            <div class="fix-step-text">Hot Tip</div>
+                            <p>
+                                {{contractStatement}}
+                            </p>
+                        </div>
                     </div>
                   </div>
               </div>
@@ -287,8 +346,12 @@
                   <div class="close pointer color-fff absolute top-right" (click)="expandanim(contactsTag,'close')">&times;</div>
                   <div class="ui one column grid">
                     <div class="column">
-                        <div class="card-header color-black head-common-padd">
+                        <div class="card-header color-black head-common-padd" style="padding-top:10px">
                           <span class="color-light-red">Contact List</span>
+                          <a href="{{excel_link}}" class="ui basic button pull-right Download-file" target="_blank"> 
+                            <i class="download icon"></i>
+                            Download
+                          </a>
                         </div>
                         <table class="ui celled table">
                           <thead>
@@ -371,7 +434,11 @@
           <div class="eleven wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #newstag>
             <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
               <div id="slideClick" class=" thumbnailShow">
-                  <div class="card-header color-fff head-common-padd">News</div>
+                  <div class="card-header color-fff head-common-padd">News 
+                    <span *ngIf="newslist">
+                      <span class="count" *ngIf="newslist.length > commonLength">({{newslist.length}})</span>
+                    </span>
+                  </div>
                   <div class="news-list color-fff dotlist">
                     <ul class="ui list list-common-ht">
                       <li *ngFor="let item of newslist">
@@ -405,7 +472,7 @@
                   </div>
               </div>
               <div id="slideSection" class="slidehide">
-                <div class="close pointer color-fff absolute top-right" (click)="expandanim(newstag,'close')">&times;</div>
+                <div class="close pointer color-fff absolute top-right" style="top:0" (click)="expandanim(newstag,'close')">&times;</div>
                 <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
               </div>
             </div>
@@ -458,7 +525,6 @@
               </div>
               
             </div>
-            <!-- </div> -->
 
 
 
@@ -480,7 +546,7 @@
               </div>
 
             </div>
-
+<!-- 
             <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
 
               <div class="ui segment h-100 white-bg" >
@@ -518,10 +584,19 @@
                   </div>
                 </div>
               </div>
+  
+            </div> -->
 
-            </div>
+            <!-- <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" >
+                <div class="ui segment h-100 white-bg"  >
+                  <app-weekly-chart [chartData]="intentChart"></app-weekly-chart>
+                </div>
+            </div> -->
 
         </div>
+
+        
+
 
         <div class="ui doubling stackable grid container" id="container">
           <div class="sixteen wide column" id="custom-padd">

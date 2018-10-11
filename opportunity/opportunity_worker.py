@@ -28,7 +28,8 @@ class Opportunity(object):
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.lob_mapping_collection = mongo_conn["tata_sfdc_data"]["lob_mapping"]
         self.chase_content_collection = mongo_conn["tata_sfdc_data"]["ChaseContent"]
-        self.heatmap_collection = mongo_conn["tata_company_data"]["tata_heatmap_excel_collection"]
+        self.cust_reference_collection = mongo_conn["tata_sfdc_data"]["CustomerRefrences"]
+        # self.heatmap_collection = mongo_conn["tata_company_data"]["tata_heatmap_excel_collection"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("opportunity_page_call",self.main)
@@ -65,7 +66,7 @@ class Opportunity(object):
             opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, company_dict)
             opp_data["chase_content"] = self.get_chase_content(opp_data)
             # opp_data["revenue_analysis"] = self.get_revenue(company_dict)
-            opp_data["case_studies"] = self.get_case_studies(company_dict)
+            opp_data["case_studies"] = self.get_case_studies(opp_data)
             ########## widget section ends ################
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts"]}, indent=4)
             self.call_workers(json_data, company_dict)
@@ -165,6 +166,7 @@ class Opportunity(object):
             "region":self.region_mapping[data_dict["db_region"]],
             "stage_name_updated": self.platform_obj.get_updated_stage(data_dict["db_stage_name"]),
             "stage_name": self.get_clean_stagename(data_dict["db_stage_name"]),
+            "product_names":[],
             "product_type": "",
             "product_lob": "",
             "service_type": "",
@@ -179,7 +181,7 @@ class Opportunity(object):
                 "updated_lob":self.get_updated_lob(product_dict)
                 })
         if product_info_list:
-            print json.dumps(product_info_list, indent=4)
+            data_dict["product_names"] = map(lambda x:x["product_type"], product_info_list)
             data_dict.update(product_info_list[0])
         del data_dict["product_info_list"]
         del data_dict["service_info_list"]
@@ -374,18 +376,48 @@ class Opportunity(object):
             print "Error in get_chase_content:\n", traceback.format_exc(),e
         return chase_content
 
-    def get_revenue(self, company_dict):
-        revenue_dict = {}
-        try:
-            matched_doc = self.heatmap_collection.find_one({"sfdc_name":company_dict["SFAccounts_Name"]})
-            if matched_doc:
-                revenue_dict = matched_doc.get("revenue_dist",{})
-        except Exception as e:
-            print "Error in get_revenue:\n", traceback.format_exc(),e
-        return revenue_dict
+    # def get_revenue(self, company_dict):
+    #     revenue_dict = {}
+    #     try:
+    #         matched_doc = self.heatmap_collection.find_one({"sfdc_name":company_dict["SFAccounts_Name"]})
+    #         if matched_doc:
+    #             revenue_dict = matched_doc.get("revenue_dist",{})
+    #     except Exception as e:
+    #         print "Error in get_revenue:\n", traceback.format_exc(),e
+    #     return revenue_dict
 
-    def get_case_studies(self, company_dict):
-        return []
+    def get_case_studies(self, data_dict):
+        case_studies = []
+        try:
+            if data_dict["region"] and data_dict["product_type"]:
+                mongo_docs = list(self.cust_reference_collection.aggregate([
+                    {"$match":{
+                        'Region': {'$options': 'i', '$regex': 'India'},
+                        'Products': {'$options': 'i', '$regex': 'Global VPN'},
+                        'Links to case studies / testimonials':{"$ne":[]}
+                        }},
+                    {"$project":{
+                        "customer_name":"$Customer",
+                        "customer_quotes":"$Customer quote.Customer quote",
+                        "case_studies_links":"$Links to case studies / testimonials",
+                        "chase_links":"$Chase Links",
+                        "_id":0
+                        }}
+                    ]))
+                for study_doc in mongo_docs:
+                    study_doc["text_quote"] = ""
+                    study_doc["video_quote"] = ""
+                    study_doc["chase_link"] = study_doc["chase_links"][0] if study_doc["chase_links"] else ""
+                    for i in study_doc["customer_quotes"]:
+                        if i.startswith("http"):
+                            study_doc["video_quote"] = i
+                        else:
+                            study_doc["text_quote"] = i
+                    del study_doc["customer_quotes"]
+                    case_studies.append(study_doc)
+        except Exception as e:
+            print "Error in get_case_studies:\n", traceback.format_exc(), e
+        return case_studies
 
     def join_list(self, str_list):
         plain_str = ""

@@ -4,11 +4,13 @@ import traceback
 from copy import deepcopy
 from datetime import datetime
 from pymongo import MongoClient
+from unidecode import unidecode
 from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.mongo_get_store import MongoGetStore
 from helper.company_logo_crawler import LogoCrawler
 from opportunity.generate_excel import get_excel_file
+from tatabot.extractor.add_new_sfdc_companies import AddResolution
 
 class Opportunity(object):
 
@@ -24,11 +26,13 @@ class Opportunity(object):
         self.logo_crawler = LogoCrawler()
         self.platform_obj = InitialPlatform()
         self.mongo_obj = MongoGetStore()
+        self.resolution_obj = AddResolution()
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.lob_mapping_collection = mongo_conn["tata_sfdc_data"]["lob_mapping"]
         self.chase_content_collection = mongo_conn["tata_sfdc_data"]["ChaseContent"]
         self.cust_reference_collection = mongo_conn["tata_sfdc_data"]["CustomerRefrences"]
+        self.contracts_collection = mongo_conn["tata_sfdc_data"]["ContractsData"]
         # self.heatmap_collection = mongo_conn["tata_company_data"]["tata_heatmap_excel_collection"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -67,6 +71,7 @@ class Opportunity(object):
             opp_data["chase_content"] = self.get_chase_content(opp_data)
             # opp_data["revenue_analysis"] = self.get_revenue(company_dict)
             opp_data["case_studies"] = self.get_case_studies(opp_data)
+            opp_data["contracts_info"] = self.get_contracts(company_dict)
             ########## widget section ends ################
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts"]}, indent=4)
             self.call_workers(json_data, company_dict)
@@ -418,6 +423,56 @@ class Opportunity(object):
         except Exception as e:
             print "Error in get_case_studies:\n", traceback.format_exc(), e
         return case_studies
+
+    def get_contracts(self, company_dict):
+        contract_data = {}
+        try:
+            contract_info = {}
+            sfdc_name = company_dict["SFAccounts_Name"]
+            company_name = company_dict["company_name"]
+            stripped_name = company_dict["stripped_name"]
+            direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0})
+            company_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"}},{"_id":0})
+            stripped_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"}},{"_id":0})
+            loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(stripped_name),"$options":"i"}},{"_id":0}))
+            if not loose_match:
+                loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(company_name),"$options":"i"}},{"_id":0}))
+            if direct_match:
+                contract_info = direct_match
+            elif company_match:
+                contract_info = company_match
+            elif stripped_match:
+                contract_info = stripped_match
+            elif loose_match:
+                company_mapping = self.get_comp_mapping(loose_match)
+                for cleaned_name, info_dict in company_mapping.items():
+                    if company_name == cleaned_name or stripped_name == cleaned_name:
+                        contract_info = info_dict
+                        break
+            for section, c_list in contract_info.items():
+                if section in ["it_contracts","iot_deployment","telecom_contracts"]:
+                    for contract in c_list:
+                        for key, val in contract.items():
+                            if isinstance(val,datetime):
+                                contract[key] = val.strftime("%d-%m-%Y")
+                    contract_data[section] = c_list
+        except Exception as e:
+            print "Error in get_contracts:\n", traceback.format_exc(),e
+        return contract_data
+
+    def get_comp_mapping(self, companies_list):
+        mapping_dict = {}
+        try:
+            for comp in companies_list:
+                cleaned_name, _ = self.resolution_obj.process_bracket_text(unidecode(comp["account_name"]))
+                cleaned_name = re.sub("\'s", " ", cleaned_name).strip()
+                cleaned_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name)
+                stripped_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name, True)
+                mapping_dict[cleaned_name] = comp
+                mapping_dict[stripped_name] = comp
+        except Exception as e:
+            print "Error in get_comp_mapping:\n", traceback.format_exc(), e
+        return mapping_dict
 
     def join_list(self, str_list):
         plain_str = ""

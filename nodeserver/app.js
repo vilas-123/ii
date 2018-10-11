@@ -1554,13 +1554,14 @@ socket.on("connected", function(data) {
       var dataToSend = '';
       var date = new Date();
       var input_timestamp = date.getTime();
-
+      if (!config.production_server){
+        socket.request.session.user_id = 1
+        socket.request.session.email = "sanjeev.nair2@tatacommunications.com"
+      }
       if (socket.request.session.user_id && socket.request.session.email) {
             var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp};
-            console.log("query_obj-------->", query_obj);
             if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
                 query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
-                query_obj["name"] = "Vineet Anshuman"
             }
             if (data.account_id){
                 query_obj["account_id"] = data.account_id
@@ -1571,7 +1572,6 @@ socket.on("connected", function(data) {
             if (data.opportunity_id){
                 query_obj["opportunity_id"] = data.opportunity_id
             }
-            console.log("UPDATED query_obj", query_obj);
             sendCallToPlatform(query_obj);
 
       } else {
@@ -1583,69 +1583,20 @@ socket.on("connected", function(data) {
       var dataToSend = '';
       var date = new Date();
       var input_timestamp = date.getTime();
+      if (!config.production_server){
+        socket.request.session.user_id = 1
+        socket.request.session.email = "sanjeev.nair2@tatacommunications.com"
+      }
        if (socket.request.session.user_id && socket.request.session.email) {
             var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase()};
-            console.log("Initial data..", query_obj);
             if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
                 query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
-                query_obj["name"] = "Vineet Anshuman"
             }
             dataToSend = JSON.stringify(query_obj);
-            console.log("UPDATED initial data..", dataToSend);
             var job = gearman_client.submitJob('landing_page_data', dataToSend, background = true);
                 job.on("error", function(error){
                        console.log(error.message);
                     });
-        //     var data = {'opportunities': {
-        //        "opportunities_in_pipelines": {
-        //            "count": 6,
-        //            "mrc": 33000.0
-        //        },
-        //        "total": {
-        //            "count": 466,
-        //            "mrc": 8093840.795300002
-        //        }
-        //    },
-        //    "companies": [
-        //          {
-        //              "company_info": {
-        //                  "city": "new york city",
-        //                  "stripped_url": "morganstanley.com",
-        //                  "company_name": "morgan stanley",
-        //                  "country": "united states of america"
-        //              },
-        //              "account_id": "0012000000BSophAAD",
-        //              "opportunities_in_pipelines": 1,
-        //              "logo_path": "./assets/images/congnizant.png",
-        //              "account_name": "Morgan Stanley"
-        //          },
-        //          {
-        //              "company_info": {
-        //                  "city": "new york city",
-        //                  "stripped_url": "goldmansachs.com",
-        //                  "company_name": "the goldman sachs group inc",
-        //                  "country": "united states of america"
-        //              },
-        //              "account_id": "0012000000BSop4AAD",
-        //              "opportunities_in_pipelines": 0,
-        //              "logo_path": "../assets/images/oracle.png",
-        //              "account_name": "Goldman Sachs"
-        //          },
-        //          {
-        //              "company_info": {
-        //                  "city": "karachi",
-        //                  "stripped_url": "sc.com",
-        //                  "company_name": "standard chartered bank (pakistan) ltd",
-        //                  "country": "pakistan"
-        //              },
-        //              "account_id": "0012000000EUqpZAAT",
-        //              "opportunities_in_pipelines": 1,
-        //              "logo_path": "../assets/images/wipro.png",
-        //              "account_name": "Standard Chartered Bank"
-        //          }
-        //      ]
-        //  };
-        //      io.to(socket.id).emit("initial_data", data);
 	   } else {
 			io.to(socket.id).emit("initial_data", data); // check event name here and  send fail session response
 	  }

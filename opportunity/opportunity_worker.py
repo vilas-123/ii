@@ -75,7 +75,7 @@ class Opportunity(object):
             opp_data["contracts_info"] = self.get_contracts(company_dict)
             opp_data["predictive_data"] = self.get_predictive_data(company_dict)
             ########## widget section ends ################
-            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts"]}, indent=4)
+            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data"]}, indent=4)
             self.call_workers(json_data, company_dict)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
@@ -400,8 +400,8 @@ class Opportunity(object):
             if data_dict["region"] and data_dict["product_type"]:
                 mongo_docs = list(self.cust_reference_collection.aggregate([
                     {"$match":{
-                        'Region': {'$options': 'i', '$regex': 'India'},
-                        'Products': {'$options': 'i', '$regex': 'Global VPN'},
+                        'Region': {'$options': 'i', '$regex': '^'+ re.escape(data_dict["region"]) + r'$'},
+                        'Products': {'$options': 'i', '$regex': '^'+ re.escape(data_dict["product_type"]) + r'$'},
                         'Links to case studies / testimonials':{"$ne":[]}
                         }},
                     {"$project":{
@@ -432,6 +432,7 @@ class Opportunity(object):
         try:
             contract_info = {}
             sfdc_name = company_dict["SFAccounts_Name"]
+	    
             company_name = company_dict["company_name"]
             stripped_name = company_dict["stripped_name"]
             direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0})
@@ -458,7 +459,8 @@ class Opportunity(object):
                         for key, val in contract.items():
                             if isinstance(val,datetime):
                                 contract[key] = val.strftime("%d-%m-%Y")
-                    contract_data[section] = c_list
+		    if c_list:
+                        contract_data[section] = c_list
         except Exception as e:
             print "Error in get_contracts:\n", traceback.format_exc(),e
         return contract_data

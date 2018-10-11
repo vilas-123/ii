@@ -33,6 +33,7 @@ class Opportunity(object):
         self.chase_content_collection = mongo_conn["tata_sfdc_data"]["ChaseContent"]
         self.cust_reference_collection = mongo_conn["tata_sfdc_data"]["CustomerRefrences"]
         self.contracts_collection = mongo_conn["tata_sfdc_data"]["ContractsData"]
+        self.maroon_scores_collections = mongo_conn["tata_sfdc_data"]["maroonScore"]
         # self.heatmap_collection = mongo_conn["tata_company_data"]["tata_heatmap_excel_collection"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -72,6 +73,7 @@ class Opportunity(object):
             # opp_data["revenue_analysis"] = self.get_revenue(company_dict)
             opp_data["case_studies"] = self.get_case_studies(opp_data)
             opp_data["contracts_info"] = self.get_contracts(company_dict)
+            opp_data["predictive_data"] = self.get_predictive_data(company_dict)
             ########## widget section ends ################
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts"]}, indent=4)
             self.call_workers(json_data, company_dict)
@@ -473,6 +475,32 @@ class Opportunity(object):
         except Exception as e:
             print "Error in get_comp_mapping:\n", traceback.format_exc(), e
         return mapping_dict
+
+    def get_predictive_data(self, company_dict):
+        predictions = []
+        try:
+            mongo_doc = list(self.maroon_scores_collections.aggregate([
+                {"$match":{"SFDC Id":company_dict["SFAccounts_Id"]}},
+                {"$project":
+                    {"product_list":
+                        {"$map":
+                            {"input": "$products",
+                            "as": "products",
+                            "in": {
+                                "product_name": {"$ifNull":["$$products.ProductName",""]},
+                                "score": {"$ifNull":["$$products.maroonScore",""]}
+                            }
+                            }
+                        }
+                    }
+                }
+                ]))
+            if mongo_doc:
+                predictions = mongo_doc[0]["product_list"]
+                predictions = sorted(predictions, key=lambda x:x["score"])
+        except Exception as e:
+            print "Error in get_predictive_data:\n", traceback.format_exc(),e
+        return predictions
 
     def join_list(self, str_list):
         plain_str = ""

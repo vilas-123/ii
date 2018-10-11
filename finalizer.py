@@ -16,6 +16,7 @@ from unidecode import unidecode
 from helper.wikipedia import Wikipedia
 from helper.company_logo_crawler import LogoCrawler
 from helper.search_results_merger import SearchResultMerger
+from tatabot.extractor.add_new_sfdc_companies import AddResolution
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -32,6 +33,7 @@ class Finalizer(object):
             self.empty_comp_dict = json.load(f)
 
         self.logo_crawler = LogoCrawler()
+	self.resolution_obj = AddResolution()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finalizer"]), self.main)
@@ -539,8 +541,8 @@ class Finalizer(object):
                 for each_name in comp["Account Name"].split("/"):
                     cleaned_name, _ = self.resolution_obj.process_bracket_text(unidecode(each_name))
                     cleaned_name = re.sub("\'s", " ", cleaned_name).strip()
-                    cleaned_name = self.cleaner_obj.synonymsMatch(cleaned_name)
-                    stripped_name = self.cleaner_obj.synonymsMatch(cleaned_name, True)
+                    cleaned_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name)
+                    stripped_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name, True)
                     mapping_dict[cleaned_name] = comp
                     mapping_dict[stripped_name] = comp
         except Exception as e:

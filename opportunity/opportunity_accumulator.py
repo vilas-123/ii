@@ -16,7 +16,7 @@ class OpportunityAccumulator(object):
         self.gm_worker.register_task("opportunity_page_accumulator", self.opportunity_accumulator)
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=1)
         self.ttl = 800000
-        self.total_sources = ["blended_intent","sfdc_widgets","recent_news"]
+        self.total_sources = ["blended_intent","sfdc_widgets","recent_news","ict_data"]
 
     def opportunity_accumulator(self, gjob, gdata):
         try:

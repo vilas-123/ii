@@ -136,12 +136,31 @@ class InitialPlatform(object):
                 # del opp["opportunity_details"]
                 company_dict = self.mongo_obj.get_company_dict(opp["account_id"], opp["account_name"])
                 opp["company_info"] = dict(filter(lambda x:x[0] in ["company_name","city","country"],company_dict.items())) if company_dict else {}
+                opp["opportunity_page_flag"] = self.get_opportunity_page_flag(opp["account_id"])
                 opp["logo_path"] = self.logo_crawler.get_image_link(company_dict)
                 company_specific_stats.append(opp)
             # company_specific_stats = sorted(company_specific_stats, key=lambda x:(x["opportunity_stats"]["opportunities_in_pipelines"],x["opportunity_stats"]["total_opportunities_mrc"],x["opportunity_stats"]["closed_won"]), reverse=True)
         except Exception as e:
             print "Error in get_statistics:\n", traceback.format_exc(), e
         return company_specific_stats
+
+    def get_opportunity_page_flag(self, account_id):
+        flag_val = False
+        try:
+            account_deals_count = list(self.sfdeals_collection.aggregate([
+                {"$match": {"AccountId":account_id}},
+                {"$group": {
+                    "_id": {"stage_name":"$StageName"},
+                    "stage_name":{"$first":"$StageName"},
+                    "count": {"$sum":1}
+                    }
+                }
+                ]))
+            vaild_opps = filter(lambda x:self.get_updated_stage(x["stage_name"]) == "opportunities_in_pipelines", account_deals_count)
+            flag_val = bool(sum(map(lambda x:x['count'],vaild_opps)))
+        except Exception as e:
+            print "Error in get_opportunity_page_flag:\n", traceback.format_exc(), e
+        return flag_val
 
     def get_user_stats(self,data, email_id):
         user_specific_stats = {}

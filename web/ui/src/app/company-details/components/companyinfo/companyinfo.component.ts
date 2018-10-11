@@ -132,11 +132,12 @@ export class CompanyinfoComponent implements OnInit {
 
                 this.currentOpp = msg.opportunities_in_pipelines;
                 this.mrc = msg.mrc;
-                // console.log('dfsfdssdf',msg)
-                if (msg.opportunity) {
+                console.log('swdsdsds',msg);
+                this.clickVaue = msg.opportunity_page_flag
+                if (msg.opportunity_page_flag) {
                     this.LogoAndOpphasdata = false;
                 } else {
-                  this.clickVaue = msg.opportunity
+                  this.clickVaue = msg.opportunity_page_flag
                   this.LogoAndOpphasdata = true;
                 }
                 this.showLogoAndOpp = true
@@ -261,7 +262,11 @@ export class CompanyinfoComponent implements OnInit {
 
   public sendDataReq(tag){
     tag.innerText = "Requesting...";
+    // this.btnLoader = true;
+    tag.classList.add('loading')
     setTimeout(() => {
+      // this.btnLoader = false;
+      tag.classList.remove('loading')
       tag.innerText = "Request Sent";
     }, 600);
   }

@@ -22,7 +22,7 @@ class IctSender(object):
         self.gm_worker.register_task("ict_sender", self.main)
         print "LOADED ICT Sender Worker....."
 
-    
+
     def storeInMongo(self,source,diary):
             self.mongo_obj.storeCompanyData({
                     "collection_name" : "tata_ict_collection",
@@ -32,15 +32,15 @@ class IctSender(object):
                     "source_name": source,
                     "crawled_timestamp":diary["timestamp"]
                     })
-    
+
     def getCrawledTimestamp(self, ict_dict, crawled_timestamp_dict):
         for source, source_val in ict_dict.items():
             if "_crawled_timestamp" in source:
                 temp_source = source.split("_crawled_timestamp")[0]
                 crawled_timestamp_dict[temp_source] = source_val
         return crawled_timestamp_dict
-    
-    
+
+
     def createSubReplica(self, key_name, source_name):
         try:
             sub_replica = {"upvote" : 0, "downvote" : 0, "id" : "", "net_result" : 0}
@@ -55,7 +55,7 @@ class IctSender(object):
             print "\n Error in createSubReplica : ", traceback.format_exc()
         return sub_replica
 
-    
+
     def updateTime(self,source,diary):
         self.mongo_obj.updateTimestamp({
                     "collection_name" : "tata_ict_collection",
@@ -68,7 +68,7 @@ class IctSender(object):
     def sender_format(self,instant,record):
         source = record["source_name"]
         instant["data"][source] = record["company_data"]
-        
+
     def storeBlankInMongo(self,diary,dict_blank):
         for source_name,miss_value in dict_blank.items():
             if diary['data'][source_name]:
@@ -79,8 +79,8 @@ class IctSender(object):
                         "missing_fields" : miss_value,
                         "source_name":source_name,
                         "crawled_timestamp":diary["timestamp"]
-                        },"tata_crawler_failed_status")    
-    
+                        },"tata_crawler_failed_status")
+
     def cleanData(self, input_dict, source_name):
         try:
             replica_dict = {}
@@ -117,8 +117,8 @@ class IctSender(object):
                         pivotal_dict = di["pivotal"][pivotal_key[0]]
                         pivotal_selected_keys = filter(lambda key:pivotal_dict[key] or key in ["source_link"],pivotal_dict.keys())
                         di["pivotal"][pivotal_key[0]] = dict(list(map(lambda selected_key : (selected_key,pivotal_dict[selected_key]),pivotal_selected_keys)))
-                        source_name, data_dict = "pivotal", di["pivotal"]        
-            
+                        source_name, data_dict = "pivotal", di["pivotal"]
+
             if source_name and data_dict:
                 if source_name=="kable":
                     if self.threshold >  int(di["kable"].keys()[0].split("net_result:")[1].split("@#@")[0]):
@@ -126,7 +126,7 @@ class IctSender(object):
                 else:
                     if self.threshold >  int(di["pivotal"].keys()[0].split("net_result:")[1].split("@#@")[0]):
                         data_dict = {}
-       
+
         except Exception as e:
             print "\n Error in sort Data : ", traceback.format_exc()
         return source_name, data_dict
@@ -198,9 +198,9 @@ class IctSender(object):
                     key = record["company_data"].keys()[0]
                     if isinstance(record["company_data"][key],dict) and record["company_data"][key]:
                         sources_present.append(record["source_name"])
-    
+
         return sources_present
-    
+
     def main(self, job, gearman_job):
         print "Call received"
         try:
@@ -234,7 +234,7 @@ class IctSender(object):
 
             try:
                 sources_present = []
-                no_data = [] 
+                no_data = []
                 sources_update = []
 
                 if not json_data["redis_data"]:
@@ -242,34 +242,34 @@ class IctSender(object):
                         for source in sources_name:
                             if not json_data['data'][source]:
                                 no_data.append(source)
-                                 
+
                     if "data_from_mongo" in json_data and json_data["data_from_mongo"]:
                         records = self.mongo_obj.getCompanyData({"collection_name": self.config["ict_collection"],  "company_id": comp_id })
                         if records:
                             json_data['stored_data'] = records
                             sources_present = self.checkSourceOfData(records)
-                            
+
                     if sources_present and no_data:
                         sources_update.extend(list(set(sources_present).intersection(set(no_data))))
-                        
+
                     if not ("receiver_to_sender" in json_data and json_data["receiver_to_sender"]):
                         json_data["data"],data_changed,no_compr, dict_blank = self.data_analyzer_obj.analyzer(json_data["stored_data"], json_data["data"])
                         crawled_timestamp_dict = self.getCrawledTimestamp(json_data["data"], crawled_timestamp_dict)
                     else:
-                        map(lambda d: self.sender_format(json_data,d) ,json_data["stored_data"])      
-                    
+                        map(lambda d: self.sender_format(json_data,d) ,json_data["stored_data"])
+
                     if "kable" in json_data["data"] and "pivotal" in json_data["data"]:
                         source_name, source_data = self.sortData(json_data["data"])
                         if source_name and source_data:
                             source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] else source_data
                             data_Visualize_dict, replica_dict  = self.cleanData(source_data, source_name)
-                    
+
                     elif "kable" in json_data["data"] or "pivotal" in json_data["data"]:
                         source_name, source_data = ("kable",json_data["data"]["kable"]) if "kable" in json_data["data"] else ("pivotal" ,json_data["data"]["pivotal"])
                         if source_name and source_data:
                             source_data =  self.onSourceChanges(source_data,source_name) if source_data and source_name in ["pivotal"] else source_data
                             data_Visualize_dict, replica_dict  = self.cleanData(source_data, source_name)
-                    
+
                     if "endmost" in json_data and json_data["endmost"]:
                         if sources_update:
                             map(lambda d: self.updateTime(d,json_data),sources_update)
@@ -279,11 +279,11 @@ class IctSender(object):
                             map(lambda d: self.storeInMongo(d,json_data),sources_toSave)
                         else:
                              map(lambda d: self.updateTime(d,json_data),sources_toSave)
-                        
+
                         if not no_compr and data_changed[0]:
                             if dict_blank:
                                 self.storeBlankInMongo(json_data,dict_blank)
-                    if not skip_receiver_to_sender:            
+                    if not skip_receiver_to_sender:
                         self.cache_obj.storeTabData("ict", comp_id, data_Visualize_dict, replica_dict, crawled_timestamp_dict)
                 else:
                     data_Visualize_dict = json_data["redis_data"]["company_data"]
@@ -293,10 +293,10 @@ class IctSender(object):
             except Exception as e:
                 print "Exception in ict sender",traceback.format_exc()
 
-            
+
             source_link_list = data_Visualize_dict.get('source_link',[])
             if source_link_list : data_Visualize_dict['source_link'] = [SourceLink(link) for link in source_link_list]
-            
+
             if not self.config["source_link"]:
                 print "Removing source link"
                 data_Visualize_dict['source_link'] = []
@@ -312,16 +312,13 @@ class IctSender(object):
                             "tab_label" : "ict",
                             "channel" : json_data["channel"],
                             "socket_id" : json_data["socket_id"],
-                            "req_obj_kable" : json_data["req_obj_kable"],
-                            "req_obj_iv" : json_data["req_obj_iv"],
-                            "req_obj_discover" : json_data["req_obj_discover"],
                             "feedback_flag": feedback_flag,
                             "update_flag": update_flag,
                             "grouped_socket_id":grouped_socket_id
                     }
                     print "::::::::::CALL TO PPT WORKER:::::::::::"
                     self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
-            
+
             if (endmost or receiver_to_sender):
                 for each_socket_id,socket_data in grouped_socket_id.items():
                     channel = socket_data.get('channel','')
@@ -336,7 +333,7 @@ class IctSender(object):
                                 dict_value =  dict_value[0]['y']
                         except Exception:
                             dict_value=''
-                            
+
                         ui_data = {"channel":channel,
                                    "company_id": comp_id,
                                    "company_data" : data_Visualize_dict,
@@ -344,10 +341,20 @@ class IctSender(object):
                                    "crawled_timestamp" : socket_data["timestamp"],
                                    "source_name" : "kable", "replica" : {"company_data" : replica_dict},
                                    "widget_data":{"total_ict_expenditure":dict_value}}
-                        print ui_data["widget_data"]
-                        socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
-                        print "::::::::::::::Response to Platform:::::::::::::::"
-            
+
+                        if socket_data.get("opportunity_page_call", False):
+                            data_for_opportunity = {
+                                "timestamp": socket_data["timestamp"],
+                                "uId":each_socket_id,
+                                "opportunity_data":{"ict_data":ui_data if data_Visualize_dict else {}}
+                            }
+                            self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
+                            print "\tCall to opportunity_page_accumulator"
+                        else:
+                            socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
+                            # print json.dumps(ui_data,indent=4)
+                            print "::::::::::::::Response to Platform:::::::::::::::"
+
                     if channel in ["SFB","sfb_online"] and (endmost or receiver_to_sender) and not skip_receiver_to_sender:
                         if "ppt_flag" in socket_data:
                             bot_data_dict = {"timestamp": json_data["timestamp"],
@@ -382,7 +389,7 @@ class IctSender(object):
                          }
                         self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                         print ":::::::::::::::::Call to Heatmap::::::::::::::::::"
-                
+
                 if (endmost or receiver_to_sender) and not skip_receiver_to_sender and comp_id and json_data["channel"] == 'ui':
                     data_status = True if data_Visualize_dict else False
                     coverage_data= {'query':json_data.get('query',''),'company_id': comp_id,"company_name" : original_company_name,'tab':'ict','data_status': data_status,'channel' : 'ui'}
@@ -391,13 +398,13 @@ class IctSender(object):
                         coverage_data['source_file_name'] = json_data.get("source_file_name","")
                     print "coverage call sent ......"
                     self.gm_client.submit_job('tata_coverage_mongo_operations',json.dumps(coverage_data),background= True)
-            
+
         except Exception as e:
             print "\n Error in ICT sender main  : ", traceback.format_exc()
 
         return json.dumps({})
 
-    
+
 
 if __name__ == "__main__":
     IctSender().gm_worker.work()

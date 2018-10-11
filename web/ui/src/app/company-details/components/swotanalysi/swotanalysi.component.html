@@ -35,10 +35,10 @@
         <span class="pull-right overlay-close pointer" (click)='closeLayer()'>&times;</span>
         </div>
         <div class="overlay-block">
-          <ul class="ui list popup-list" *ngIf="showOverlay">
-            <li *ngFor="let item of popupArr">
+          <ul class="ui list popup-list innerlist" *ngIf="showOverlay">
+            <li *ngFor="let item of popupArr ">
               <div class="dotlist-div">
-                <div class="dotlist-msg">{{item.Description}}</div>
+                <div class="dotlist-msg" style="font-family: regular-font;font-weight: 400">{{item.Description}}</div>
               </div>
             </li>
           </ul>

@@ -10,7 +10,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 })
 export class AccountNameComponent implements OnInit {
   @Input() companies:any;
-  title = "Account Name";
+  title = "Your Account";
 
   pageIsOpen = false;
   windowWidth;
@@ -26,7 +26,7 @@ export class AccountNameComponent implements OnInit {
   ngOnInit() {
     this.windowWidth = window.innerWidth;
     this.windowHeight = window.innerHeight;
-    this.cover = document.getElementById('cover');
+    this.cover = document.getElementById('cover'); 
   } 
 
  

@@ -14,6 +14,7 @@ from copy import deepcopy
 import base64
 from unidecode import unidecode
 from helper.wikipedia import Wikipedia
+from initial_platform import InitialPlatform
 from helper.company_logo_crawler import LogoCrawler
 from helper.search_results_merger import SearchResultMerger
 from tatabot.extractor.add_new_sfdc_companies import AddResolution
@@ -34,6 +35,7 @@ class Finalizer(object):
 
         self.logo_crawler = LogoCrawler()
 	self.resolution_obj = AddResolution()
+        self.initial_platform_obj = InitialPlatform()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finalizer"]), self.main)
@@ -133,11 +135,15 @@ class Finalizer(object):
                 landing_page_data.update({"sId":json_data["uId"]})
                 socketIO.emit('landing_page_data', landing_page_data)
                 print "Landing page data emitted..!!"
-                ##############################################
-                # need to remove this block
-                # json_data["company_dict"] = sfdc_companies[0]
-                # self.loadrunner(json_data)
-                ##############################################
+            ################# V1 SECTION ############################
+            if json_data["email_id"] == "asmiv1@test.com":
+                if sfdc_companies or results:
+                    json_data["company_dict"] = sfdc_companies[0] if sfdc_companies else results[0]
+                    self.loadrunner(json_data)
+                else:
+                    data_to_ui = {"session_id":json_data["uId"],"search_results":results}
+                    socketIO.emit("platform_return_data",data_to_ui)
+            ################ V1 SECTION ENDS ########################
                 # if len(sfdc_companies) == 1:
                 #     json_data["company_dict"] = sfdc_companies[0]
                 #     self.loadrunner(json_data)
@@ -178,7 +184,8 @@ class Finalizer(object):
                         "opportunities_in_pipelines": 0,
                         "logo_path": company.get("logo_path",""),
                         "account_id": company["SFAccounts_Id"],
-                        "account_name": company["SFAccounts_Name"]
+                        "account_name": company["SFAccounts_Name"],
+                        "opportunity_page_flag": self.initial_platform_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
                     })
             for i in landing_page_companies:
                 print i["logo_path"]
@@ -417,7 +424,7 @@ class Finalizer(object):
                 "logo_path": company_dict.get("logo_path",""),
                 "opportunities_in_pipelines": 0,
                 "mrc":0,
-                "opportunity": self.sfdeals_collection.find({"AccountId":company_dict["SFAccounts_Id"]}).count()
+                "opportunity_page_flag": self.initial_platform_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"])
             }
             user_specific_stats = self.mongo_obj.get_landing_page_data(json_data["email_id"])
             user_company = filter(lambda x:x["account_id"] == company_dict["SFAccounts_Id"],user_specific_stats.get("companies",[]))

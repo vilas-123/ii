@@ -18,12 +18,13 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   temp_max: any;
   temp_min: any;
   alldates: any;
-  weatherDates: any;
+  weatherDates: any; 
   catList: any = [];
   topicList: any = [];
 
   selectedOption : any;
   selectedTopic: any;
+  filteredOptions:any[] = ['a','b','c','d']
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
 

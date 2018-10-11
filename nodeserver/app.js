@@ -265,7 +265,8 @@ app.use('/js',express.static('../web/js'));
 
 
 function ensureAuthenticated(req, res, next) {
-    if (req.path == '/bot' || req.path == '/platform'){
+    console.log("==?>",  req.path, req.originalUrl);
+    if (req.path == '/bot' || req.path == '/platform' || req.path == '/ui/v2/' || req.path == '/ui/v2'){
         req.session.prev_path = req.originalUrl
         console.log("Originated from:", req.originalUrl);
     }
@@ -276,6 +277,7 @@ function ensureAuthenticated(req, res, next) {
     req.session.companyId  = '';
     req.session.tabName = '';
   }
+  console.log("login flag ==>", config.production_server);
    if (config.production_server){                //explicity for server
       if (req.isAuthenticated()) {
 
@@ -468,7 +470,7 @@ app.get('/', function(req, res){
      passport.authenticate('azure_ad_oauth2',{
      })(req,res);
    }else {
-    res.redirect("/platform");
+    res.redirect("/ui/v2");
    }
 });
 
@@ -604,6 +606,10 @@ app.post('/auth/openid/return',
                         req.session.type = sdata.type;
                         req.session.username = sdata.name;
                         req.session.user_id = sdata.user_id;
+						if(data.upn) {
+							req.session.email = data.upn;
+						}
+
                         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
                         // console.log("uid",uid);
@@ -731,6 +737,9 @@ app.post('/auth/openid/return',
                         req.session.type = sdata.type;
                         req.session.username = sdata.name;
                         req.session.user_id = sdata.user_id;
+						if(data.upn) {
+							req.session.email = data.upn;
+						}
                         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
 
                         console.log("uid",uid);
@@ -834,7 +843,6 @@ app.get('/loadhtml',  function(req,res){
 * added for redirect to platform page with auth
 */
 app.get('/ui/v2',ensureAuthenticated, function(req,res){
-
       // TODO: add auth code here
       req.session.prev_path = ""
       if(!config.production_server) {
@@ -846,7 +854,7 @@ app.get('/ui/v2',ensureAuthenticated, function(req,res){
       if (req.session.username && req.session.type ) {
         //if (req.session.type == "analyst") {
           getStore.userDb.setSessionLog({user_id:req.session.user_id, session_id:req.session.id},function(err){});
-          res.render('./web/ui/v2/index', {message: ''});
+          res.render('asmiv2', {message: ''});
         //} else if (req.session.type == "normal"){
          // res.redirect("/bot");
         //}
@@ -1542,19 +1550,19 @@ socket.on("connected", function(data) {
 
   });
 
-  // asmi v2 events started
-
   socket.on('send_query', function(data){
       var dataToSend = '';
-
       var date = new Date();
       var input_timestamp = date.getTime();
-      console.log("data-------->", data);
-      socket.request.session.user_id = 1
-      if (socket.request.session.user_id) {
-            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'timestamp':input_timestamp};
-            query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
-            query_obj["name"] = "Vineet Anshuman"
+      if (!config.production_server){
+        socket.request.session.user_id = 1
+        socket.request.session.email = "sanjeev.nair2@tatacommunications.com"
+      }
+      if (socket.request.session.user_id && socket.request.session.email) {
+            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp};
+            if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
+                query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
+            }
             if (data.account_id){
                 query_obj["account_id"] = data.account_id
             }
@@ -1564,77 +1572,34 @@ socket.on("connected", function(data) {
             if (data.opportunity_id){
                 query_obj["opportunity_id"] = data.opportunity_id
             }
-            console.log("query_obj", query_obj);
             sendCallToPlatform(query_obj);
 
-      }
+      } else {
+			io.to(socket.id).emit("initial_data", data); // check event name here and  send fail session response
+	  }
   });
 
   socket.on('initial_call', function(data){
       var dataToSend = '';
       var date = new Date();
       var input_timestamp = date.getTime();
-      // if (socket.request.session.user_id) {
-            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id};
-            query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
-            query_obj["name"] = "Vineet Anshuman"
+      if (!config.production_server){
+        socket.request.session.user_id = 1
+        socket.request.session.email = "sanjeev.nair2@tatacommunications.com"
+      }
+       if (socket.request.session.user_id && socket.request.session.email) {
+            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase()};
+            if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
+                query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
+            }
             dataToSend = JSON.stringify(query_obj);
-            console.log("----initial data----", dataToSend);
             var job = gearman_client.submitJob('landing_page_data', dataToSend, background = true);
                 job.on("error", function(error){
                        console.log(error.message);
                     });
-        //     var data = {'opportunities': {
-        //        "opportunities_in_pipelines": {
-        //            "count": 6,
-        //            "mrc": 33000.0
-        //        },
-        //        "total": {
-        //            "count": 466,
-        //            "mrc": 8093840.795300002
-        //        }
-        //    },
-        //    "companies": [
-        //          {
-        //              "company_info": {
-        //                  "city": "new york city",
-        //                  "stripped_url": "morganstanley.com",
-        //                  "company_name": "morgan stanley",
-        //                  "country": "united states of america"
-        //              },
-        //              "account_id": "0012000000BSophAAD",
-        //              "opportunities_in_pipelines": 1,
-        //              "logo_path": "./assets/images/congnizant.png",
-        //              "account_name": "Morgan Stanley"
-        //          },
-        //          {
-        //              "company_info": {
-        //                  "city": "new york city",
-        //                  "stripped_url": "goldmansachs.com",
-        //                  "company_name": "the goldman sachs group inc",
-        //                  "country": "united states of america"
-        //              },
-        //              "account_id": "0012000000BSop4AAD",
-        //              "opportunities_in_pipelines": 0,
-        //              "logo_path": "../assets/images/oracle.png",
-        //              "account_name": "Goldman Sachs"
-        //          },
-        //          {
-        //              "company_info": {
-        //                  "city": "karachi",
-        //                  "stripped_url": "sc.com",
-        //                  "company_name": "standard chartered bank (pakistan) ltd",
-        //                  "country": "pakistan"
-        //              },
-        //              "account_id": "0012000000EUqpZAAT",
-        //              "opportunities_in_pipelines": 1,
-        //              "logo_path": "../assets/images/wipro.png",
-        //              "account_name": "Standard Chartered Bank"
-        //          }
-        //      ]
-        //  };
-        //      io.to(socket.id).emit("initial_data", data);
-
+	   } else {
+			io.to(socket.id).emit("initial_data", data); // check event name here and  send fail session response
+	  }
 
   });
 
@@ -1645,6 +1610,7 @@ socket.on("connected", function(data) {
 
       var date = new Date();
       var input_timestamp = date.getTime();
+      console.log("v1 data", data);
       if (socket.request.session.user_id) {
              if(!data.query){
               var query_obj = {'query':data.query, 'user': 'customer', 'timestamp':input_timestamp, "uId": socket.id, "channel": "ui","_id":data._id, "remote_ip":data.remote_ip, user_id:socket.request.session.user_id};
@@ -1657,7 +1623,7 @@ socket.on("connected", function(data) {
                     // used for sending resolve company name after not this company
                     query_obj['resolved_company_name'] = data.resolved_company_name;
                 }
-
+                query_obj["email_id"] = "asmiv1@test.com"
                 sendCallToPlatform(query_obj);
               }  else {
                   common.getQueryIdForPlatform(data.query, socket.request.session.user_id, socket.request.session.id, "platform", getStore, function(err, qid){
@@ -1673,7 +1639,7 @@ socket.on("connected", function(data) {
                     // used for sending resolve company name after not this company
                     query_obj['resolved_company_name'] = data.resolved_company_name;
                 }
-                //console.log("query_obj", query_obj)
+                query_obj["email_id"] = "asmiv1@test.com"
                 sendCallToPlatform(query_obj);
                  });
               }

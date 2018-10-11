@@ -19,7 +19,9 @@ export class TotalRevenueComponent implements OnInit{
   quarterlychardHead:any = [];
   public barChartOptions:any = {
     scaleShowVerticalLines: false,
-    responsive: true
+    responsive: true,
+    showInLegend: true,
+    indexLabelPlacement: "outside"
   };
   public barChartType:string = 'bar';
   public barChartLegend:boolean = true;

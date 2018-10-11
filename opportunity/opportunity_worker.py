@@ -105,7 +105,8 @@ class Opportunity(object):
                 "opportunity_page_call": True
                 }
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background=True)
-            print "Call to recent_development receiver"
+            self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background=True)
+            print "Call to recent_development, ICT receiver"
         except Exception as e:
             print "Error in call_workers:\n", traceback.format_exc(),e
 

@@ -29,6 +29,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   menuClasses: any = {};
   catCount: any = {};
   mainCatCount: any = {};
+  // filteredOptions:any[] = ['a','b','c','d']; 
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
 
@@ -38,7 +39,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     //
     //       this.createCatList(this.chartData);
     // }
-    
+
   }
   ngOnChanges(){
     console.log("================iiiiiiiiiiiiiikkkkkkkkk", this.chartData);

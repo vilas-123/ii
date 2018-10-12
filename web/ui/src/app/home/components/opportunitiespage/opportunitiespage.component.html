@@ -6,6 +6,7 @@
 </div>
 
 
+
 <div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace">
 
         <div class="ui doubling stackable grid container"  id="container">
@@ -17,8 +18,8 @@
                 </div>
               </a>
             </div>
-
-
+ 
+ 
             <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
 
               <div class="ui segment blue-bg segment-mb"  [ngClass]="{blur: selectOppHasData}">
@@ -46,54 +47,80 @@
               </div>
 
 
-              <div class="ui segment dark-blue-bg segment-mt segment-min-ht"  [ngClass]="{blur: productHasData}">
+              <div class="ui segment dark-blue-bg segment-mt segment-min-ht relative" style="z-index: 9;"  [ngClass]="{blur: productHasData}">
                 <div class="ui four column grid m-0 stat-padd" >
                     <div class="column p-0 h-100" *ngIf="product_lob">
-                        <div class="w-100 d-table h-100">
+                      <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100" >
+                            <!-- *ngIf="LOBArr.length < 0 ;else moreThenOneLOB" -->
+                          <div class="ForOneLOB-block w-100">
                             <div class="d-table m-auto">
-                            <div class="grading-list-head color-fff">{{product_lob | titlecase}}</div>
-                            <div class="grading-list-subhead color-light-blue">LOB</div>
+                              <div class="grading-list-head color-fff">{{product_lob | titlecase}}</div>
+                              <div class="grading-list-subhead color-light-blue">LOB</div>
                             </div>
+                          </div>
+                          <!-- <ng-template #moreThenOneLOB>
+                            <div class="moreThenOneLOB-block ">
+                              <div class="d-table m-auto">
+                                <form class="w-100">
+                                  <mat-form-field class="w-100">
+                                    <mat-select class="w-100" placeholder="Select LOB">
+                                        <mat-option *ngFor="let lob of LOBArr" [value]="lob">
+                                            {{lob}}
+                                          </mat-option>
+                                    </mat-select>
+                                  </mat-form-field>
+                                </form>
+                              </div>
+                            </div>
+                          </ng-template> -->
                         </div>
-                        </div>
+                      </div>
                     </div>
+
                     <div class="column p-0 h-100" *ngIf="region">
-                        <div class="w-100 d-table h-100">
+                      <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
-                            <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">{{region | titlecase}}</div>
-                                <div class="grading-list-subhead color-light-blue">Region</div>
-                            </div>
+                          <div class="d-table m-auto">
+                            <div class="grading-list-head color-fff">{{region | titlecase}}</div>
+                            <div class="grading-list-subhead color-light-blue">Region</div>
+                          </div>
                         </div>
-                        </div>
+                      </div>
                     </div>
                     <div class="column p-0 h-100" *ngIf="owner_name">
-                        <div class="w-100 d-table h-100">
+                      <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
-                            <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">{{owner_name | titlecase}}</div>
-                                <div class="grading-list-subhead color-light-blue">Opportunity Owner</div>
-                            </div>
+                          <div class="d-table m-auto">
+                            <div class="grading-list-head color-fff">{{owner_name | titlecase}}</div>
+                            <div class="grading-list-subhead color-light-blue">Opportunity Owner</div>
+                          </div>
                         </div>
-                        </div>
+                      </div>
                     </div>
                     <div class="column p-0 h-100" *ngIf="bid_category">
-                        <div class="w-100 d-table h-100">
+                      <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
-                            <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">{{bid_category | titlecase}}</div>
-                                <div class="grading-list-subhead color-light-blue"> Bid category</div>
-                            </div>
+                          <div class="d-table m-auto">
+                            <div class="grading-list-head color-fff">{{bid_category | titlecase}}</div>
+                            <div class="grading-list-subhead color-light-blue"> Bid category</div>
+                          </div>
                         </div>
-                        </div>
+                      </div>
                     </div>
                 </div>
+                
+                <!-- <div class="LOBTooltip absolute arrow-up">
+                  <div class="pull-left"><i class="exclamation circle icon" style="color: #b7b6c3;"></i></div>
+                  <p class="pull-left m-0 LOBTooltip-text">This opportunity has multiple LOB's. Please select to see my insigths</p>
+                  <div class="pull-left close pointer color-fff">×</div>
+                </div> -->
+
               </div>
 
             </div>
             <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none"  id="custom-padd">
-              <div class="ui segment bg-transparent box-shadow-none m-0 p-0 "  [ngClass]="{blur: totaloppHasData}">
+              <!-- <div class="ui segment bg-transparent box-shadow-none m-0 p-0 "  [ngClass]="{blur: totaloppHasData}">
 
                   <div class="column card-anm segment-mb" >
                     <div class="opportunities-secton w-100" >
@@ -113,23 +140,50 @@
                   </div>
 
                   <div class="column card-anm segment-mt" >
-                      <div class="opportunities-secton w-100">
-                        <div class="total-opportunities-secton rounded common-opportunities-style w-100 opportunities-style">
-                          <div class="ui two column grid m-0">
-                            <div class="column p-0 m-0">
-                              <div class="opportunities-count opportunities-common-style search-heads-vall color-light-green ">{{insights_user_opportunities_count}}</div>
-                              <div class="opportunities-count-head search-heads opportunities-min-ht color-fff">My Total opportunities</div>
-                            </div>
-                            <div class="column p-0 m-0">
-                              <div class="opportunities-value opportunities-common-style search-heads-vall color-light-red">${{insights_user_opportunities_mrc}}</div>
-                              <div class="opportunities-value-head search-heads opportunities-min-ht color-light-red"> Million </div>
-                            </div>
+                    <div class="opportunities-secton w-100">
+                      <div class="total-opportunities-secton rounded common-opportunities-style w-100 opportunities-style">
+                        <div class="ui two column grid m-0">
+                          <div class="column p-0 m-0">
+                            <div class="opportunities-count opportunities-common-style search-heads-vall color-light-green ">{{insights_user_opportunities_count}}</div>
+                            <div class="opportunities-count-head search-heads opportunities-min-ht color-fff">My Total opportunities</div>
+                          </div>
+                          <div class="column p-0 m-0">
+                            <div class="opportunities-value opportunities-common-style search-heads-vall color-light-red">${{insights_user_opportunities_mrc}}</div>
+                            <div class="opportunities-value-head search-heads opportunities-min-ht color-light-red"> Million </div>
                           </div>
                         </div>
                       </div>
                     </div>
+                  </div>
 
+              </div> -->
+
+              <div class="ui segment h-100 blue-bg">
+                <div class="card-header color-fff head-common-padd" style="padding-bottom: 16px;">
+                  Products 
+                  <span *ngIf="products">
+                      <span class="count" *ngIf="products.length > commonLength">({{products.length}})</span>
+                  </span>
+                </div>
+                <div class="sharepoint-list ng-star-inserted">
+                  <ol class="ui list color-fff list-Products-ht" *ngIf="products">
+                    <li *ngFor="let product of products">{{product}}</li>
+                  </ol>
+                </div>
               </div>
+
+              <div class="ui segment blue-bg not-found-section absolute top-right in" *ngIf="productsHasData">
+                <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Products</span></div>
+                <div class="h-100 d-table w-100 text-center not-found-block">
+                  <div class="d-table-cell">
+                    <!-- <img src="assets/images/not-found.png" alt=""> -->
+                    <div class="not-found-text">No Data Available</div>
+                    <!-- <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button> -->
+                  </div>
+                </div>
+              </div>
+
+
             </div>
 
 
@@ -138,51 +192,97 @@
                [ngClass]="{blur: stepHasData}"  id="custom-padd">
               <div class="ui segment h-100 bg-transparent box-shadow-none"  >
                   <div class="w-100 pull-left">
-                    <div class="step-section">
+                    <div class="step-section" *ngIf="stepArr">
                       <div class="steps-{{i+1}}" *ngFor="let item of stepArr; index as i" [ngClass]="stepClassObj[i]" >
                           <div class="step-text">{{item | removeUnderscore | titlecase }}</div>
                           <div class="step-progressbar" #progressbar></div>
                       </div>
                     </div>
                   </div>
-                  <div class="w-100 pull-left" *ngIf="contractStatement">
-                    <div class="custom-tooltip">
-                        <div class="fix-step-text">{{stepTooltipHead}} :</div>
-                        <p>
-                            {{contractStatement}}
-                        </p>
+                  <div class="w-100 pull-left" *ngIf="contractStatement || ict_data">
+                    <div class="custom-tooltip text-left">
+                        <div class="pull-left tip-icon text-center">
+                          <img src="assets/images/star-icon.png" alt="">
+                        </div>
+                        <div class="pull-left tip-section">
+                            <div class="fix-step-text">Hot Tip</div>
+                            <ul  class="ui list custom-tooltiplist">
+                              <li style="padding-bottom:10px" *ngIf="contractStatement">
+                                {{contractStatement}}
+                              </li>
+                              <li *ngIf="ict_data">
+                                {{ict_data.statement}}
+                              </li>
+                          </ul>
+                        </div>
                     </div>
                   </div>
               </div>
 
             </div>
 
-            <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
-              id="custom-padd" [ngClass]="{blur: ICPHasData}" style="display:none">
-              <div class="ui segment h-100 w-100 green-bg icon-in-bg product-icp" >
-                  <div class="card-header color-black head-common-padd">
-                    <span class="color-fff lh-28">Potential to sell<br>products based on ICP</span><br>
-                    <span class="new-point color-fff">
-                      <a class="ui mini empty circular label light-red" id="point-status"></a> 2 NEW
-                    </span>
+
+          <div class="five wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
+            #icptag  id="custom-padd" >
+            <div class="ui segment h-100 w-100 green-bg icon-in-bg  product-icp full-bg">
+              <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(icptag,'open')">
+                <div class="card-header color-black head-common-padd">
+                  <span class="color-fff lh-28">Potential to sell<br>products based on ICP</span><br>
+                  <span class="new-point color-fff" *ngIf="icp_data">
+                    <a class="ui mini empty circular label light-red" id="point-status"></a> {{icp_data.length}} NEW
+                  </span>
+                </div>
+                <div class="arrow bottom-left-0 absolute">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                    <defs>
+                      <style>
+                        .cls-1 {
+                          fill: #4c4c4c;
+                          fill-rule: evenodd;
+                        }
+                      </style>
+                    </defs>
+                    <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                  </svg>
+                </div>
+              </div>
+              <div id="slideSection" class="slidehide">
+                <div class="close pointer color-fff absolute top-right" (click)="expandanim(icptag,'close')">&times;</div>
+                <div class="ui one column grid ng-star-inserted">
+                  <div class="column">
+                    <div class="card-header color-black head-common-padd"><span class="color-light-red">Potential to sell products based on ICP</span></div>
+                    <table class="ui selectable celled table">
+                      <thead>
+                        <tr>
+                          <th>Product Name</th>
+                          <th>score</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let item of icp_data">
+                          <td>{{item.product_name}}</td>
+                          <td>{{item.score}}</td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
-                  <div class="arrow bottom-left absolute">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
-                      <defs>
-                        <style>
-                          .cls-1 {
-                            fill: #4c4c4c;
-                            fill-rule: evenodd;
-                          }
-                        </style>
-                      </defs>
-                      <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
-                    </svg>
-                  </div>
+                </div>
               </div>
             </div>
+            <div class="ui segment blue-bg not-found-section absolute top-right in mediam"  *ngIf="ICPHasData">
+              <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Potential to sell<br>products based on ICP</span></div>
+              <div class="h-100 d-table w-100 text-center not-found-block">
+                <div class="d-table-cell" style="padding-top:24px" >
+                  <!-- <img src="assets/images/not-found.png" alt=""> -->
+                  <div class="not-found-text" >No Data Available</div>
+                    <!-- <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button" >Request Data</button> -->
+                </div>
+              </div>
+            </div>
+        </div>
 
-            <div class="eight wide computer eight wide tablet sixteen wide mobile column minht-180" id="custom-padd" style="display:none" [ngClass]="{blur: analystHasData}">
+
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column minht-180" style="display:none" id="custom-padd" [ngClass]="{blur: analystHasData}">
               <div class="ui segment h-100 white-bg" >
                   <div class="card-header color-black head-common-padd">
                     <span class="color-light-red">Analyst Recommendations</span><br>
@@ -254,9 +354,8 @@
               </div>
             </div>
 
-      <!-- ======================= News section================ -->
 
-            <div class="eight wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" style="min-height: 164px;" #contactsTag>
+            <div class="five wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" style="min-height: 164px;" #contactsTag>
               <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
                 <div id="slideClick " class=" thumbnailShow h-100">
                     <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
@@ -287,8 +386,12 @@
                   <div class="close pointer color-fff absolute top-right" (click)="expandanim(contactsTag,'close')">&times;</div>
                   <div class="ui one column grid">
                     <div class="column">
-                        <div class="card-header color-black head-common-padd">
+                        <div class="card-header color-black head-common-padd" style="padding-top:10px">
                           <span class="color-light-red">Contact List</span>
+                          <a href="{{excel_link}}" class="ui basic button pull-right Download-file" target="_blank"> 
+                            <i class="download icon"></i>
+                            Download
+                          </a>
                         </div>
                         <table class="ui celled table">
                           <thead>
@@ -330,17 +433,40 @@
               </div>
 
               <div class="ui segment blue-bg not-found-section absolute top-right in small" *ngIf="contactsHasData">
-                  <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Contacts</span></div>
-                  <div class="h-100 d-table w-100 text-center not-found-block">
-                    <div class="d-table-cell">
-                      <!-- <img src="assets/images/not-found.png" alt=""> -->
-                      <div class="not-found-text">No Data Available</div>
-                      <!-- <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button> -->
-                    </div>
+                <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Contacts</span></div>
+                <div class="h-100 d-table w-100 text-center not-found-block">
+                  <div class="d-table-cell">
+                    <!-- <img src="assets/images/not-found.png" alt=""> -->
+                    <div class="not-found-text">No Data Available</div>
+                    <!-- <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button> -->
                   </div>
                 </div>
+              </div>
+          </div>
+
+            <div class="six wide computer eight wide tablet sixteen wide mobile column" style="min-height: 164px;" id="custom-padd">
+              <div class="ui segment h-100 green-bg full-bg"  style="overflow:hidden">
+                <div id="slideClick" class=" thumbnailShow">
+                    <div class="card-header color-fff head-common-padd">ICT Expense</div>
+                    <div class="news-list color-fff" *ngIf="ict_data">
+                      <p class="description" style="color:#fff">{{ict_data.statement}}</p>
+                    </div>
+                </div>
+              </div>
+              
+              <div class="ui segment blue-bg not-found-section absolute top-right in small" *ngIf="ICTHasData">
+                <div class="card-header color-black head-common-padd absolute"><span class="color-fff">ICT Expense</span></div>
+                <div class="h-100 d-table w-100 text-center not-found-block">
+                  <div class="d-table-cell">
+                    <!-- <img src="assets/images/not-found.png" alt=""> -->
+                    <div class="not-found-text">No Data Available</div>
+                    <!-- <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button> -->
+                  </div>
+                </div>
+              </div>
 
             </div>
+
 
             <div class="eight wide computer eight wide tablet sixteen wide mobile column" style="min-height: 164px;" id="custom-padd">
               <div class="ui segment h-100 green-bg full-bg"  style="overflow:hidden">
@@ -365,13 +491,96 @@
 
             </div>
 
+            <div class="eight wide computer eight wide tablet sixteen wide mobile column" id="custom-padd"  #contracts_info_dataTag>
+              <div class="ui segment h-100 white-bg full-bg"  style="overflow:hidden">
+                <div id="slideClick " class=" thumbnailShow h-100">
+                    <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
+                        <span class=" lh-28">Contracts</span><br>
+                        <!-- <span class="new-point">
+                          <a class="ui mini empty circular label light-red" id="point-status"></a> 257 NEW 
+                        </span> -->
+                    </div>
+                    <div class="news-list">
+                        <ul class="ui list" style="padding-bottom: 20px;">
+                          <li class="ng-star-inserted" *ngFor="let item of contractsKey; index as i">
+                            <div class="dotlist-div">
+                              <div class="dotlist-msg" (click)="selectContractNme(i)">
+                               {{item | removeUnderscore | titlecase}}
+                              </div>
+                            </div>  
+                          </li>
+                        </ul>
+                    </div>
+                    <div class="arrow forexpamd-bottom-left absolute black pointer" (click)="expandanim(contracts_info_dataTag,'open')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                          <defs>
+                            <style>
+                              .cls-1 {
+                                fill: #4c4c4c;
+                                fill-rule: evenodd;
+                              }
+                            </style>
+                          </defs>
+                          <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                        </svg>
+                    </div>
+                    <!-- <div class="read-more" >Read More</div> -->
+                </div>
+                <div id="slideSection" class="slidehide">
+                  <div class="close pointer color-fff absolute top-right" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
+                  <div class="ui one column grid">
+                    <div class="column" *ngFor="let item of contractsKeySelected; index as i">
+                        <div class="card-header color-black head-common-padd" style="padding-top:10px">
+                          <span class="color-light-red">{{item | removeUnderscore | titlecase}}</span>
+                        </div>
+                        <div style="overflow-y: scroll;max-height: 649px;overflow-x: auto">
+                          <table class="ui celled table headsticky" style="overflow: scroll;width: 384pc">
+                            <thead>
+                              <tr>
+                                <th *ngFor="let heading of contractHeadings[item];">
+                                    <h5>{{heading}}</h5>
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let item1 of contractRows[item]; let i=index;">
+                                <td *ngFor="let heading of contractHeadings[item];">
+                                    {{item1[heading]}}
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                </div>
+              </div>
+
+              <div class="ui segment white-bg not-found-section absolute top-right in small" *ngIf="contractsinfoHasData">
+                <div class="card-header color-black head-common-padd absolute"><span>Contracts</span></div>
+                <div class="h-100 d-table w-100 text-center not-found-block">
+                  <div class="d-table-cell">
+                    <!-- <img src="assets/images/not-found.png" alt=""> -->
+                    <div class="not-found-text">No Data Available</div>
+                    <!-- <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button> -->
+                  </div>
+                </div>
+              </div>
+          </div>
+
+            
+
       <!-- ======================= News section================ -->
 
 
           <div class="eleven wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #newstag>
             <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
               <div id="slideClick" class=" thumbnailShow">
-                  <div class="card-header color-fff head-common-padd">News</div>
+                  <div class="card-header color-fff head-common-padd">News 
+                    <span *ngIf="newslist">
+                      <span class="count" *ngIf="newslist.length > commonLength">({{newslist.length}})</span>
+                    </span>
+                  </div>
                   <div class="news-list color-fff dotlist">
                     <ul class="ui list list-common-ht">
                       <li *ngFor="let item of newslist">
@@ -405,7 +614,7 @@
                   </div>
               </div>
               <div id="slideSection" class="slidehide">
-                <div class="close pointer color-fff absolute top-right" (click)="expandanim(newstag,'close')">&times;</div>
+                <div class="close pointer color-fff absolute top-right" style="top:0" (click)="expandanim(newstag,'close')">&times;</div>
                 <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
               </div>
             </div>
@@ -458,9 +667,115 @@
               </div>
               
             </div>
-            <!-- </div> -->
 
 
+                        <!-- ======================= case_studies section================ -->
+
+
+            <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" style="min-height: 164px;" #casestudiesTag>
+              <div class="ui segment h-100 green-bg full-bg"  style="overflow:hidden">
+                <div id="slideClick " class=" thumbnailShow h-100">
+                    <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
+                      <span class="color-fff lh-28">Case Studies</span><br>
+                      <span class="new-point color-fff" *ngIf="case_studies">
+                        <a class="ui mini empty circular label light-red" id="point-status"></a> {{case_studies.length}} NEW 
+                      </span>
+                      </div>
+                    <div class="news-list color-fff ">
+                      <ol class="ui list list-common-ht" style="height: 280px;">
+                        <li *ngFor="let item of case_studies " >
+                          <div class="dotlist-div" >
+                            <div class="dotlist-msg">{{item.customer_name}}</div>
+                            <div class="dotlist-detail">
+                              <span class="dotlisted-name color-black">
+                                <a [href]="item.case_studies_links" target="_blank" class="color-fff">Case Studies Link</a>
+                              </span>
+                            </div>
+                          </div>
+                        </li>
+                      </ol>
+                    </div>
+                    <div class="arrow forexpamd-bottom-left absolute white pointer" (click)="expandanim(casestudiesTag,'open')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                          <defs>
+                            <style>
+                              .cls-1 {
+                                fill: #4c4c4c;
+                                fill-rule: evenodd;
+                              }
+                            </style>
+                          </defs>
+                          <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                        </svg>
+                      </div>
+                    <!-- <div class="read-more" >Read More</div> -->
+                </div>
+                <div id="slideSection" class="slidehide">
+                  <div class="close pointer color-fff absolute top-right" (click)="expandanim(casestudiesTag,'close')">&times;</div>
+                  <div class="ui one column grid">
+                    <div class="column">
+                        <div class="card-header color-black head-common-padd" style="padding-top:10px">
+                          <span class="color-light-red">Case Studies</span>
+                        </div>
+                        <table class="ui celled table">
+                          <thead>
+                            <tr>
+                              <th width="30%">
+                                  <h5>Customer Name</h5>
+                              </th>
+                              <th width="20%">
+                                  <h5>Case studies Links</h5>
+                              </th>
+                              <th width="20%">
+                                  <h5>Chase Links</h5>
+                              </th>
+                              <th width="30%">
+                                  <h5>Text Quote</h5>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let item of case_studies; let i=index;">
+                              <td>
+                                  {{item.customer_name}}
+                              </td>
+                              <td>
+                                  <ul class="ui list">
+                                    <li *ngFor="let link of item.case_studies_links">
+                                      <a [href]="link" target="_blank" style="word-break: break-all;">{{link}}</a>
+                                    </li>
+                                  </ul>
+                              </td>
+                              <td>
+                                  <ul class="ui list">
+                                    <li class="ng-star-inserted" *ngFor="let link of item.chase_links">
+                                      <a [href]="link" target="_blank" style="word-break: break-all;">{{link}}</a>
+                                    </li>
+                                  </ul>
+                              </td>
+                              <td>
+                                  {{item.text_quote}}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                </div>
+              </div>
+
+              <div class="ui segment blue-bg not-found-section absolute top-right in" *ngIf="casestudiesHasData">
+                  <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Case Studies</span></div>
+                  <div class="h-100 d-table w-100 text-center not-found-block">
+                    <div class="d-table-cell">
+                      <img src="assets/images/not-found.png" alt="">
+                      <div class="not-found-text">No Data Available</div>
+                      <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button>
+                    </div>
+                  </div>
+                </div>
+
+            </div>
 
 
             <div class="ten wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" >
@@ -480,7 +795,7 @@
               </div>
 
             </div>
-
+<!-- 
             <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
 
               <div class="ui segment h-100 white-bg" >
@@ -518,10 +833,22 @@
                   </div>
                 </div>
               </div>
+  
+            </div> -->
 
-            </div>
+            <!-- <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" >
+                <div class="ui segment h-100 white-bg"  >
+                  <app-weekly-chart [chartData]="intentChart"></app-weekly-chart>
+                </div>
+            </div> -->
+
+
+
 
         </div>
+
+        
+
 
         <div class="ui doubling stackable grid container" id="container">
           <div class="sixteen wide column" id="custom-padd">

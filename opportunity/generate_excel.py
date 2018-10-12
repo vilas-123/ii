@@ -37,6 +37,8 @@ def get_excel_file(company_dict, results=[]):
             for col_num,col_width in enumerate(columnn_width):
                 worksheet.set_column(col_num, col_num, col_width)
             workbook.close()
+        if excel_link:
+            excel_link = "../../" + excel_link.lstrip("web")
     except Exception as e:
         print "Error in write_horizontal_results:\n",traceback.format_exc(),e
     return excel_link

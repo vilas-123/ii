@@ -5,27 +5,31 @@
   <div class="chart-btn-list">
 
     <div class="chart-btn-list">
-      <sui-select class="selection ui primary button chart-btn" (selectedOptionChange)="changedValue($event)"
+      <sui-select class="selection ui primary button chart-btn" (selectedOptionChange)="changedMainValue($event)"
                     [(ngModel)]="selectedOption"
-                    [options]="catList"
+                    [options]="mainCatList"
                     [isSearchable]="false"
                     [isDisabled]="false"
                     #selectCat>
             <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
                                [value]="option1">
-            </sui-select-option>
+        </sui-select-option>
         </sui-select>
 
-        <sui-select class="selection ui primary button chart-btn" (selectedOptionChange)="changedTopicValue($event)"
-                      [(ngModel)]="selectedTopic"
-                      [options]="topicList"
-                      [isSearchable]="false"
-                      [isDisabled]="false"
-                      #selectTopic>
-              <sui-select-option *ngFor="let option of selectTopic.filteredOptions"
-                                 [value]="option">
-              </sui-select-option>
-          </sui-select>
+
+
+    </div>
+  <div class="ui secondary pointing menu">
+    <a [ngClass]="menuClasses[i]" (click)="changedValue(cat, i)" *ngFor="let cat of catList; let i=index;">
+      {{cat}} ({{catCount[i]}})
+    </a>
+</div>
+
+    <div>
+
+
+
+      <button class="ui button" *ngFor="let legend of legends; let i=index;" (click)="legendAction(i)" >{{legend}}</button>
 
     </div>
 
@@ -33,6 +37,9 @@
 </div>
 
 <div class="h-100 w-100">
-  <canvas id="myChart"></canvas>
+  <canvas id="first_chart"></canvas>
+</div>
+<div class="h-100 w-100">
+  <canvas id="third_chart"></canvas>
 </div>
 <!-- <div class="menu-icon absolute top-right black"><i></i></div> -->

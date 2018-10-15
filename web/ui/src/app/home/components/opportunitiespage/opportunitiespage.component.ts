@@ -90,7 +90,8 @@ export class OpportunitiespageComponent implements OnInit {
   contractRows: any = {};
   contractsKeySelected: any;
   contracts_info_dataTag: any;
-
+  contractsKey:any = [];
+  hotTipArr:any = [];
   
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
@@ -201,6 +202,7 @@ export class OpportunitiespageComponent implements OnInit {
               // to get Contracts data
               if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
                 this.contractStatement = msg.opportunity_data.contracts_renewal.statement
+                this.hotTipArr.push(this.contractStatement);
               } else {
                 this.contractHasData = true;
               }
@@ -256,12 +258,13 @@ export class OpportunitiespageComponent implements OnInit {
               // to get ict_data data
               if (!this.common.isEmpty(msg.opportunity_data.ict_data) && !this.common.isEmpty(msg.opportunity_data.ict_data.statement)) {
                 this.ict_data = msg.opportunity_data.ict_data;
+                this.hotTipArr.push(msg.opportunity_data.ict_data.statement);
                 this.ICTHasData = false;
               } else {
                 this.ICTHasData = true;
               } 
 
-              // to get ict_data data
+              // to get contracts data
               if (!this.common.isEmpty(msg.opportunity_data.contracts_info) 
               && (!this.common.isEmpty(msg.opportunity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.opportunity_data.contracts_info.it_contracts) || !this.common.isEmpty(msg.opportunity_data.contracts_info.telecom_contracts) )) {
                 this.contracts_info_data = msg.opportunity_data.contracts_info;
@@ -270,16 +273,15 @@ export class OpportunitiespageComponent implements OnInit {
               } else {
                 this.contractsinfoHasData = true;
               } 
-
           }
         });
       }
     });
   }
 
-  contractsKey:any = []
+  
   public createContractTable(object){
-    console.log('contracts_info_data',object);
+    // console.log('contracts_info_data',object);
     for (const key in object) {
       if (object.hasOwnProperty(key)) {
         const keyValue = key;
@@ -291,7 +293,7 @@ export class OpportunitiespageComponent implements OnInit {
       }
     }
     this.contractsKeySelected = this.contractsKey;
-    console.log('contractsLable',this.contractsKey, this.contractHeadings, this.contractRows );
+    // console.log('contractsLable',this.contractsKey, this.contractHeadings, this.contractRows );
   }
   // set selected contract
   selectContractNme(index: any) {
@@ -377,6 +379,8 @@ export class OpportunitiespageComponent implements OnInit {
     this.stepClassObj = {};
     this.setDefaultClasses();
     this.contractsKey = [];
+    this.contractsKey = [];
+    this.hotTipArr = [];
   }
 
 

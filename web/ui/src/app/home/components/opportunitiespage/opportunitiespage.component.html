@@ -199,7 +199,7 @@
                       </div>
                     </div>
                   </div>
-                  <div class="w-100 pull-left" *ngIf="contractStatement || ict_data">
+                  <div class="w-100 pull-left" *ngIf="hotTipArr.length">
                     <div class="custom-tooltip text-left">
                         <div class="pull-left tip-icon text-center">
                           <img src="assets/images/star-icon.png" alt="">
@@ -207,11 +207,8 @@
                         <div class="pull-left tip-section">
                             <div class="fix-step-text">Hot Tip</div>
                             <ul  class="ui list custom-tooltiplist">
-                              <li style="padding-bottom:10px" *ngIf="contractStatement">
-                                {{contractStatement}}
-                              </li>
-                              <li *ngIf="ict_data">
-                                {{ict_data.statement}}
+                              <li style="padding-bottom:10px" *ngFor="let item of hotTipArr">
+                                {{item}}
                               </li>
                           </ul>
                         </div>
@@ -534,7 +531,7 @@
                           <span class="color-light-red">{{item | removeUnderscore | titlecase}}</span>
                         </div>
                         <div style="overflow-y: scroll;max-height: 649px;overflow-x: auto">
-                          <table class="ui celled table headsticky" style="overflow: scroll;width: 384pc">
+                          <table class="ui small table headsticky" style="overflow: scroll;width: 384pc">
                             <thead>
                               <tr>
                                 <th *ngFor="let heading of contractHeadings[item];">
@@ -544,7 +541,7 @@
                             </thead>
                             <tbody>
                               <tr *ngFor="let item1 of contractRows[item]; let i=index;">
-                                <td *ngFor="let heading of contractHeadings[item];">
+                                <td *ngFor="let heading of contractHeadings[item];" >
                                     {{item1[heading]}}
                                 </td>
                               </tr>

@@ -52,6 +52,7 @@ export class CompanyinfoComponent implements OnInit {
   showNewsBlock:boolean = false;
   ShowswotData:boolean = false;
   ShowStrategyData:boolean = false;
+  commonLength:number = 4;
 
   Strategyhasdat:boolean = false;
   swothasdata:boolean = false;

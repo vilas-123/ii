@@ -32,6 +32,9 @@
     <div class="ui segment h-100 white-bg in">
         <div class="overlay-head w-100 card-header color-black head-common-padd">
         <span class="color-light-red">{{overlayHead}}</span>
+        <span *ngIf="popupArr">
+            <span class="count" *ngIf="popupArr.length > commonLength">({{popupArr.length}})</span>
+        </span> 
         <span class="pull-right overlay-close pointer" (click)='closeLayer()'>&times;</span>
         </div>
         <div class="overlay-block">
@@ -42,7 +45,7 @@
               </div>
             </li>
           </ul>
-        </div>
+        </div> 
     </div>
 </div>
  

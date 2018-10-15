@@ -63,7 +63,10 @@ export class OpportunitiespageComponent implements OnInit {
   stepHasData:boolean = false;
   productsHasData:boolean = false;
   casestudiesHasData:boolean = false;
+  ICTHasData:boolean = false ;
+  contractsinfoHasData:boolean= false;
   
+  ict_data:any
   products:any[];
   opportunitiesArr:any = [];
   stepArr:any = [];
@@ -80,7 +83,15 @@ export class OpportunitiespageComponent implements OnInit {
   totalContacts:any;
   btnLoader:boolean = false;
   LOBArr:any = [ "MSS", "TDM", "OOJ"];
-  case_studies:any;
+  case_studies:any = [];
+  icp_data:any; 
+  contracts_info_data:any;
+  contractHeadings: any = {};
+  contractRows: any = {};
+  contractsKeySelected: any;
+  contracts_info_dataTag: any;
+  contractsKey:any = [];
+  hotTipArr:any = [];
   
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
@@ -191,6 +202,7 @@ export class OpportunitiespageComponent implements OnInit {
               // to get Contracts data
               if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
                 this.contractStatement = msg.opportunity_data.contracts_renewal.statement
+                this.hotTipArr.push(this.contractStatement);
               } else {
                 this.contractHasData = true;
               }
@@ -202,7 +214,6 @@ export class OpportunitiespageComponent implements OnInit {
                 this.contacts_list = msg.opportunity_data.contacts.contacts_list;
                 this.totalContacts = msg.opportunity_data.contacts.count;
                 this.excel_link = msg.opportunity_data.contacts.excel_path;
-                console.log('sssss',this.excel_link);
                 // console.log('dcswdcscfsdfsd',this.totalContacts)
               } else {
                 this.contactsHasData = true;
@@ -230,15 +241,82 @@ export class OpportunitiespageComponent implements OnInit {
               }
               // to get case_studies data
               if (!this.common.isEmpty(msg.opportunity_data.case_studies)) {
+                console.log("case sudies", msg.opportunity_data.case_studies);
+                
                 this.case_studies = msg.opportunity_data.case_studies;
                 this.casestudiesHasData = false;
               } else {
                 this.casestudiesHasData = true;
               }
+              // to get ICP data
+              if (!this.common.isEmpty(msg.opportunity_data.predictive_data)) {
+                this.icp_data = msg.opportunity_data.predictive_data;
+                this.ICPHasData = false;
+              } else {
+                this.ICPHasData = true;
+              }
+              // to get ict_data data
+              if (!this.common.isEmpty(msg.opportunity_data.ict_data) && !this.common.isEmpty(msg.opportunity_data.ict_data.statement)) {
+                this.ict_data = msg.opportunity_data.ict_data;
+                this.hotTipArr.push(msg.opportunity_data.ict_data.statement);
+                this.ICTHasData = false;
+              } else {
+                this.ICTHasData = true;
+              } 
+
+              // to get contracts data
+              if (!this.common.isEmpty(msg.opportunity_data.contracts_info) 
+              && (!this.common.isEmpty(msg.opportunity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.opportunity_data.contracts_info.it_contracts) || !this.common.isEmpty(msg.opportunity_data.contracts_info.telecom_contracts) )) {
+                this.contracts_info_data = msg.opportunity_data.contracts_info;
+                this.createContractTable(this.contracts_info_data);
+                this.contractsinfoHasData = false;
+              } else {
+                this.contractsinfoHasData = true;
+              } 
           }
         });
       }
     });
+  }
+
+  
+  public createContractTable(object){
+    // console.log('contracts_info_data',object);
+    for (const key in object) {
+      if (object.hasOwnProperty(key)) {
+        const keyValue = key;
+        this.contractsKey.push(keyValue);
+        this.contractHeadings[keyValue] = [];
+        this.contractHeadings[keyValue] = this.createHeadings(object[key]);
+        this.contractRows[keyValue] = [];
+        this.contractRows[keyValue] = object[key];
+      }
+    }
+    this.contractsKeySelected = this.contractsKey;
+    // console.log('contractsLable',this.contractsKey, this.contractHeadings, this.contractRows );
+  }
+  // set selected contract
+  selectContractNme(index: any) {
+     
+      if(!this.common.isEmpty(this.contracts_info_data) && !this.common.isEmpty(this.contracts_info_data[index])) {
+          // for (const row in this.contracts_info_data[index]) {
+              this.contractsKeySelected = [this.contractsKey[index]];
+              this.expandanim(this.contracts_info_dataTag,'open');
+          // }
+
+      }
+  }
+
+  createContactData() {
+    
+  }
+
+  createHeadings(data) {
+    let headings = [];
+    if(!this.common.isEmpty(data) && !this.common.isEmpty(data[0])){
+      headings = Object.keys(data[0]);
+    }
+    return headings;
   }
 
   public sendDataReq(tag){
@@ -283,10 +361,10 @@ export class OpportunitiespageComponent implements OnInit {
     this.revenueHasData = false;
     this.stepHasData = false;
     this.showstep  = false;
+    this.contractsinfoHasData = false;
 
     this.opportunitiesArr = [];
     this.stepArr = [];
-
     this.stepClassArr = [];
     this.stepClassObj = {};
     this.chaseArr = []
@@ -294,11 +372,15 @@ export class OpportunitiespageComponent implements OnInit {
     this.revenue_analysis = [];
     this.RevenueKeyArr = [];
     this.RevenueVallArr = [];
+    this.case_studies = [];
 
     this.stepArr = ['identified','qualified','shortlisted','proposal sent','verbal agreement'];
     this.stepClassArr = ['steps', 'steps-1', 'relative', 'Unidentied-step'];
     this.stepClassObj = {};
     this.setDefaultClasses();
+    this.contractsKey = [];
+    this.contractsKey = [];
+    this.hotTipArr = [];
   }
 
 
@@ -342,7 +424,9 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   public expandanim(expandtag, type) {
-
+    
+    
+    this.setTypeExpand(expandtag, type);
     if (type === 'open') {
       expandtag.id = 'makefull';
       setTimeout(() => {
@@ -373,6 +457,23 @@ export class OpportunitiespageComponent implements OnInit {
           expandtag.children[0].firstChild.style.display = 'block';
         }, 100);
       }, 400);
+    }
+  }
+
+  setTypeExpand(key , type) {
+
+    switch (key) {
+      case "contracts_info_dataTag":
+          // this.selectContractNme
+          if(type == "open") {
+            // this.contractsKeySelected = this.contractsKey;
+          } else {
+            this.contractsKeySelected = this.contractsKey;
+          }
+        break;
+    
+      default:
+        break;
     }
   }
 

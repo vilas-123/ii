@@ -558,6 +558,7 @@ td h5{
 }
 .head-common-padd{
     padding-bottom: 22px;
+    text-transform: capitalize;
 }
 .expense-and-revenue-minHT{
     min-height: 210px;
@@ -658,7 +659,7 @@ td h5{
 }
 .ui.ordered.list .list>.item:before, .ui.ordered.list>.item:before, ol.ui.list li:before{
     counter-increment: ordered;
-    content: counters(ordered , ".") ". ";
+    content: counters(ordered , ".") " . ";
     opacity: 1;
 }
 .sharepoint-list .ui.ordered.list .list>.item:before,.sharepoint-list .ui.ordered.list>.item:before, ol.ui.list li:before{
@@ -1015,15 +1016,15 @@ td h5{
 .expense:hover::before{
     transform: rotate(90deg); 
 } */
-/* 
-.ui.table thead th{
+
+.headsticky thead th{
     background: white;
     position: -webkit-sticky;
     position: sticky;
-    top: 84px;
+    top:0px;
     z-index: 1;
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.07);
-} */
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+}
 .baseChartstyle{
     background: #fff;
     border-radius: 4px;
@@ -1037,7 +1038,7 @@ td h5{
 #makefull{
     width: 100% !important;
     padding: 0.4rem !important;
-    min-height: 600px;
+    min-height: 350px;
     
 }
 #makefull .full-bg {
@@ -1187,7 +1188,7 @@ td h5{
     letter-spacing: 0.5px;
 }
 .mrc-in{
-    color: #dfe1ed;
+    color: #8caaf8;
 }
 
 .opportunities-style {
@@ -1433,11 +1434,12 @@ td h5{
     color: #fff;
     padding: 10px;
     font-size: 14px;
-    max-width: 583px;
+    max-width: 70%;
     margin: 0px 0px 16px;
     margin-left: 1%;
     float: left;
 }
+
 .tip-icon img{
     padding-top: 4px;
 }
@@ -1450,10 +1452,10 @@ td h5{
     margin-bottom: 10px;
 }
 .tip-icon{
-    width: 6%;
+    width: 4%;
 }
 .tip-section{
-    width: 94%;
+    width: 96%;
 }
 
 .steps .step-progressbar::before{
@@ -1515,7 +1517,7 @@ td h5{
     color: #333;
 }
 .expand-list .dotlist .ui.bulleted.list .expand-list .list>.item:before, .expand-list .ui.bulleted.list> .expand-list .item:before, ul.ui.list li:before{
-    top: 2px;
+    top: 6px;
     background-color: #cecece;
     width: 6px;
     height: 6px;
@@ -1755,6 +1757,12 @@ ul.ui.list li:last-child {
     left: 0;
     top: 0;
 } */
+.custom-tooltiplist li:before{
+    background: #fff !important;
+}
+.custom-tooltiplist li{
+    line-height: 20px !important;
+}
 
 /*----------------------end comanyinfo css ------------------*/
 

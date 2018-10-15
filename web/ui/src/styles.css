@@ -1452,10 +1452,10 @@ td h5{
     margin-bottom: 10px;
 }
 .tip-icon{
-    width: 4%;
+    width: 32px;
 }
 .tip-section{
-    width: 96%;
+    width: auto;
 }
 
 .steps .step-progressbar::before{
@@ -1648,9 +1648,10 @@ ul.ui.list li:last-child {
 }
 .chart-btn-list{
     display: block;
-    float: right;
+    float: left;
     margin-right: 0px; 
 }
+
 .chart-btn{
     background: transparent !important;
     border: 1px solid #6b6565 !important;
@@ -1763,7 +1764,110 @@ ul.ui.list li:last-child {
 .custom-tooltiplist li{
     line-height: 20px !important;
 }
-
+.m-0{
+    margin: 0 !important;
+}
+.pt-0{
+    padding-top: 0 !important;
+}
+.box-shadow-0{
+    box-shadow: none !important;
+}
+.mt-0{
+    margin-top: 0 !important;
+}
+.pointing-cutom-css{
+    margin-left: 8% !important;
+    position: relative;
+    top: -7px;
+}
+.pointing-cutom-css a{
+    padding: 10px 24px !important;
+}
+.button-list{
+    font-size: 14px;
+    background: transparent;
+    font-weight: 400;
+    border: 1px solid #919191;
+    color: #535355;
+    border-radius: 2px;
+    padding: 8px 16px;
+    margin-right: 11px;
+    margin-bottom: 10px;
+    position: relative;
+    padding-left: 32px;
+    cursor: pointer;
+    display: inline-block;
+    min-height: 1em;
+    outline: 0;
+    vertical-align: baseline;
+    text-transform: none;
+    text-shadow: none;
+    user-select: none;
+    will-change: '';
+    -webkit-tap-highlight-color: transparent;
+}
+.CustomlabelField{
+    position: absolute;
+    top: -20px;
+    color: #333333;
+    font-size: 14px !important;
+}
+.chart-select .CustomlabelField{
+    top: -23px;
+}
+.pointing-cutom-css,.chart-select{
+    margin-top: 40px !important;
+    margin-bottom: 24px;
+}
+.chart-select  .ui.selection.dropdown{
+    border: none !important;
+    border-bottom: 1px solid #557fed !important;
+    border-radius: 0 !important;
+}
+.ui.secondary.pointing.menu .active.item{
+    background-color: #eff3ff !important;
+    box-shadow: none !important;
+    border-color: #557fed !important;
+    font-weight: 400 !important;
+    color: #212121 !important;
+}
+.chart-select:focus-within .CustomlabelField{
+    color: #557fed;
+}
+.ui.dropdown .menu{
+    top: 104% !important;
+}
+.ui.dropdown .menu>.item{
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    color: #333 !important;
+}
+.ui.dropdown .menu .active.item{
+    background-color: #eff3ff !important;
+    box-shadow: none !important;
+    font-weight: 400 !important;
+    color: #212121 !important;
+}
+.ui.selection.active.dropdown:hover .menu,.ui.selection.active.dropdown:focus .menu{
+    border-color: rgba(34,36,38,.25) !important;
+}
+.Topics-head{
+    color: #000;
+    margin-bottom: 20px;
+    font-weight: 400 !important;
+    font-family: regular-font !important
+}
+.legend-bg{
+    display: inline-block;
+    height: 14px;
+    width: 14px;
+    border-radius: 2px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 10px;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {
@@ -1856,10 +1960,6 @@ ul.ui.list li:last-child {
         padding-bottom: 6px !important;
         margin: 18px 8px 3px!important;
     }
-    #custom-padd {
-        padding: 0.4rem 0rem!important;
-    }
-
 }
 html, body { height: 100%; }
 body { margin: 0; font-family: 'Roboto', sans-serif; }

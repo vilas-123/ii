@@ -25,12 +25,15 @@ class IntentData(object):
         valid_headings = ["Engage","Compete","Increase Awareness","Monitor"]
         try:
             if company_dict and company_dict["stripped_url"]:
-                start_date = datetime.today() - timedelta(days=28)
                 all_dates = self.blended_intent_collection.distinct("from_date")
+                # start_date = datetime.today() - timedelta(days=28)
+                start_date = max(all_dates) - timedelta(days=28)
+                print "Start date: ", start_date
                 weekdates = map(lambda x:(x,(start_date-x).days),all_dates)
                 weekdates = sorted(filter(lambda x:x[1]>=0, weekdates), key=lambda y:y[1])
                 threshold_date = weekdates[0][0] if weekdates else ""
                 date_range = map(lambda x:datetime.strftime(x,"%d-%m-%Y"),filter(lambda y:y >= threshold_date,all_dates))
+                print "Date Range: ", date_range
                 # if company_dict["stripped_url"]:
                 match_condition = {"Domain":company_dict["stripped_url"],"from_date":{"$gte":threshold_date}}
                 # else:

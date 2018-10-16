@@ -43,6 +43,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     if (!this.common.isEmpty(this.chartData)) {
       this.createMainList(this.chartData);
     }
+    console.log('topicClasses',this.topicClasses);
+    
   }
 
   createMainList(data, type=''){
@@ -191,12 +193,18 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               let thrd_score =intentList.map(x => { return x.t_score; });
               let fst_score = intentList.map(x => { return x.f_score; });
               let flag = true;
-              this.topicClasses[i] = {border: '1px solid #919191' };
+              this.topicClasses[i] = {
+                border: '1px solid rgba(145, 145, 145, 0.66)',
+                background: 'transparent',
+                'box-shadow': '0px 0px 0px rgba(0, 0, 0,0.2)'
+              };
               if(i <= 2){
-                this.topicClasses[i] = {border:  '1px solid ' +this.dynamicColosrArr[i]  };
+                this.topicClasses[i] = {
+                  border:  '1px solid ' +this.dynamicColosrArr[i],
+                  background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[i]+' 280%)',
+                  'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
+                };
                 flag = false;
-                console.log('iiiiiiii =====',i);
-                
               }
               let tDataFirst = this.createDataset(data, fst_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               let tDataThird = this.createDataset(data, thrd_score, this.topicList[i],this.dynamicColosrArr[i],flag);
@@ -224,7 +232,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         fill: false,
         pointStyle: 'rectRot'
       };
-      console.log(dataSet);
+      // console.log(dataSet);
       
     return dataSet;
   }
@@ -238,10 +246,18 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       if (!this.chart || !this.thirdChart) {
           return;   
       }
-      if(this.topicClasses[index].border != '1px solid #919191'){
-        this.topicClasses[index] = {border: '1px solid #919191' };
+      if(this.topicClasses[index].border != '1px solid rgba(145, 145, 145, 0.66)'){
+        this.topicClasses[index] = {
+          border: '1px solid rgba(145, 145, 145, 0.66)',
+          background: 'transparent',
+          'box-shadow': '0px 0px 0px rgba(0, 0, 0,0.2)'
+        };
       }else{
-        this.topicClasses[index] = {border: '1px solid '+this.dynamicColosrArr[index]  };
+        this.topicClasses[index] = {
+          border: '1px solid '+this.dynamicColosrArr[index],
+          background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[index]+' 280%)',
+          'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
+        };
       }
       let data = this.chart.data;
       this.updateChartDatasetItem(this.chart, index);
@@ -255,7 +271,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
    updateChartDatasetItem(ci, elementIndex) {
     var meta = ci.getDatasetMeta(elementIndex);
     if (meta.dataset) {
-        console.log("first call"); 
+        // console.log("first call"); 
         meta.hidden = !meta.hidden; //hidden whole dataset
     }
     else {

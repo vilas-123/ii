@@ -27,16 +27,16 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   selectedOption : any;
   selectedTopic: any;
   menuClasses: any = {};
-  topicClasses: any = {};  
+  topicClasses: any = {};
   catCount: any = {};
   mainCatCount: any = {};
   dynamicColosrArr:any[] = [];
-  // filteredOptions:any[] = ['a','b','c','d']; 
+  // filteredOptions:any[] = ['a','b','c','d'];
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
 
   ngOnInit() {
-    
+
   }
 
   ngOnChanges(){
@@ -44,7 +44,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       this.createMainList(this.chartData);
     }
     console.log('topicClasses',this.topicClasses);
-    
+
   }
 
   createMainList(data, type=''){
@@ -153,15 +153,15 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
       // console.log("==============", this.catList, this.topicList);
   }
-  
+
   dynamicColors () {
     var r = Math.floor(Math.random() * 255);
     var g = Math.floor(Math.random() * 255);
     var b = Math.floor(Math.random() * 255);
     return "rgb(" + r + "," + g + "," + b + ",0.8)";
   };
-  
-  
+
+
 
   generateColorsArr(){
     let color = this.dynamicColors();
@@ -174,7 +174,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     }
   }
 
-  
+
 
   createLabel(data, topic){
     // console.log("dattatatatata", data);
@@ -233,7 +233,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         pointStyle: 'rectRot'
       };
       // console.log(dataSet);
-      
+
     return dataSet;
   }
 
@@ -244,7 +244,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   legendAction(index){
 
       if (!this.chart || !this.thirdChart) {
-          return;   
+          return;
       }
       if(this.topicClasses[index].border != '1px solid rgba(145, 145, 145, 0.66)'){
         this.topicClasses[index] = {
@@ -261,22 +261,22 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       }
       let data = this.chart.data;
       this.updateChartDatasetItem(this.chart, index);
-      this.chart.update();
+      // this.chart.update();
       // update third chart
       data = this.thirdChart.data;
       this.updateChartDatasetItem(this.thirdChart, index);
-      this.thirdChart.update();
+      // this.thirdChart.update();
   }
 
    updateChartDatasetItem(ci, elementIndex) {
     var meta = ci.getDatasetMeta(elementIndex);
     if (meta.dataset) {
-        // console.log("first call"); 
-        meta.hidden = !meta.hidden; //hidden whole dataset
+        meta.hidden = meta.hidden === null ? !ci.data.datasets[elementIndex].hidden : null;
     }
     else {
         meta.data[elementIndex].hidden = !meta.data[elementIndex].hidden;
     }
+    ci.update();
 }
 
  public chartinIt (dataSet, labels, type) {
@@ -328,7 +328,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
          display: false,
          text: 'Dummay Text'
        },
-       legend: { 
+       legend: {
          display: false,
          labels: {
            usePointStyle: false,

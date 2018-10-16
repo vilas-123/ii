@@ -31,7 +31,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   catCount: any = {};
   mainCatCount: any = {};
   dynamicColosrArr:any[] = [];
-  // filteredOptions:any[] = ['a','b','c','d'];
+
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
 
@@ -43,20 +43,23 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     if (!this.common.isEmpty(this.chartData)) {
       this.createMainList(this.chartData);
     }
-    console.log('topicClasses',this.topicClasses);
-
+    // console.log('topicClasses',this.topicClasses);
   }
 
   createMainList(data, type=''){
-    let list = Object.keys(data);
+    var list = Object.keys(data);
     let list1 = [];
     let listCount ={};
     let cnt = 0;
     for (let i = 0; i < list.length; i++) {
+      if (!this.common.isEmpty(data[list[i]])) {
         list1.push(list[i]);
         cnt ++;
+      }
     }
+
     this.mainCatList = list1;
+
     if (!this.common.isEmpty(data)) {
       for (let i = 0; i < this.mainCatList.length; i++) {
           if (!this.common.isEmpty(data[this.mainCatList[i]])) {
@@ -101,7 +104,11 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   changedValue(e, index,parenttab,childtab){
     if (this.selectedOption && e) {
       let data = this.chartData[this.selectedOption];
+      console.log("before ======", this.topicList);
+      
       this.topicList = data[e].map(x => x.topic_name);
+      console.log("after ======", data[e]);
+      this.legends = this.topicList;
       this.changeClasses(index);
       this.createLabel(data[e], this.topicList[0]);
     }
@@ -155,9 +162,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   }
 
   dynamicColors () {
-    var r = Math.floor(Math.random() * 255);
-    var g = Math.floor(Math.random() * 255);
-    var b = Math.floor(Math.random() * 255);
+    var r = Math.floor(Math.random() * 256);
+    var g = Math.floor(Math.random() * 256);
+    var b = Math.floor(Math.random() * 256);
     return "rgb(" + r + "," + g + "," + b + ",0.8)";
   };
 
@@ -192,19 +199,12 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               labels = intentList.map(x => { return x.from_date });
               let thrd_score =intentList.map(x => { return x.t_score; });
               let fst_score = intentList.map(x => { return x.f_score; });
-              let flag = true;
-              this.topicClasses[i] = {
-                border: '1px solid rgba(145, 145, 145, 0.66)',
-                background: 'transparent',
-                'box-shadow': '0px 0px 0px rgba(0, 0, 0,0.2)'
-              };
-              if(i <= 2){
+              let flag = false;
                 this.topicClasses[i] = {
-                  border:  '1px solid ' +this.dynamicColosrArr[i],
-                  background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[i]+' 280%)',
-                  'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
-                };
-                flag = false;
+                  // border:  '1px solid ' +this.dynamicColosrArr[i],
+                  // background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[i]+' 280%)',
+                  // 'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
+                  'text-decoration': 'none'
               }
               let tDataFirst = this.createDataset(data, fst_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               let tDataThird = this.createDataset(data, thrd_score, this.topicList[i],this.dynamicColosrArr[i],flag);
@@ -213,10 +213,10 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         }
         // create chart fom first Score
         if(!this.common.isEmpty(dataSetFirst)) {
-          this.chartinIt(dataSetFirst, labels, 'First Score');
+          this.chartinIt(dataSetFirst, labels, 'Relative intrest on Tata Communications website');
         }
         if(!this.common.isEmpty(dataSetThird)) {
-          this.chartinIt(dataSetThird, labels, 'Third Score');
+          this.chartinIt(dataSetThird, labels, 'Relative intrest on Third Party website');
         }
     }
   }
@@ -229,8 +229,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         data: fst_score,
         borderColor: color,
         hidden: flag,
-        fill: false,
-        pointStyle: 'rectRot'
+        fill: false
       };
       // console.log(dataSet);
 
@@ -246,17 +245,19 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       if (!this.chart || !this.thirdChart) {
           return;
       }
-      if(this.topicClasses[index].border != '1px solid rgba(145, 145, 145, 0.66)'){
+      if(this.topicClasses[index]['text-decoration'] != 'line-through'){
         this.topicClasses[index] = {
-          border: '1px solid rgba(145, 145, 145, 0.66)',
-          background: 'transparent',
-          'box-shadow': '0px 0px 0px rgba(0, 0, 0,0.2)'
+          // border: '1px solid rgba(145, 145, 145, 0.66)',
+          // background: 'transparent',
+          // 'box-shadow': '0px 0px 0px rgba(0, 0, 0,0.2)'
+          'text-decoration': 'line-through'
         };
       }else{
         this.topicClasses[index] = {
-          border: '1px solid '+this.dynamicColosrArr[index],
-          background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[index]+' 280%)',
-          'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
+          // border: '1px solid '+this.dynamicColosrArr[index],
+          // background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[index]+' 280%)',
+          // 'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
+          'text-decoration': 'none'
         };
       }
       let data = this.chart.data;
@@ -286,7 +287,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
    Chart.defaults.global.pointHitDetectionRadius = 1;
 
 
-   if(type == 'First Score') {
+   if(type == 'Relative intrest on Tata Communications website') {
       divId = 'first_chart';
       if (this.chart) {
            this.chart.destroy();
@@ -363,7 +364,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
    });
 
 
-   if(type == 'First Score') {
+   if(type == 'Relative intrest on Tata Communications website') {
       this.chart = chartObject;
    } else {
      this.thirdChart = chartObject;

@@ -1788,14 +1788,14 @@ ul.ui.list li:last-child {
     font-size: 14px;
     background: transparent;
     font-weight: 400;
-    border: 1px solid rgba(145, 145, 145, 0.66);
+    border: none;
     color: #535355;
     border-radius: 2px;
-    padding: 8px 16px;
+    padding: 0;
     margin-right: 11px;
     margin-bottom: 10px;
     position: relative;
-    padding-left: 32px;
+    padding-left: 20px;
     cursor: pointer;
     display: inline-block;
     min-height: 1em;
@@ -1806,6 +1806,7 @@ ul.ui.list li:last-child {
     user-select: none;
     will-change: '';
     -webkit-tap-highlight-color: transparent;
+    transition: all .3s ease-in-out;
 }
 .CustomlabelField{
     position: absolute;
@@ -1854,7 +1855,7 @@ ul.ui.list li:last-child {
 }
 .Topics-head{
     color: #000;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
     font-weight: 400 !important;
     font-family: regular-font !important
 }
@@ -1866,7 +1867,15 @@ ul.ui.list li:last-child {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    left: 10px;
+    left: 1px;
+}
+.weekly::before {
+    bottom: 10%;
+    right: 1em;
+    height: 96px;
+    width: 96px;
+    z-index: 0;
+    background-image: url('./assets/images/icp.png');
 }
 /*----------------------end comanyinfo css ------------------*/
 

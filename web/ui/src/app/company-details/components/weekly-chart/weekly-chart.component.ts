@@ -189,7 +189,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               this.generateColorsArr();
               /////////////////////
               intentList = data[i].intent_list;
-              labels = intentList.map(x => { return x.from_date + " to "+ x.to_date});
+              labels = intentList.map(x => { return x.from_date });
               let thrd_score =intentList.map(x => { return x.t_score; });
               let fst_score = intentList.map(x => { return x.f_score; });
               let flag = true;

@@ -149,7 +149,7 @@ class MailerTrigger(object):
     </tr>  
     <tr>
       <td style="padding: 20px; text-align: center; font-size: 16px; font-weight:600;">
-        Opportunity update for """+ region.title() + """<br/>
+        Opportunity update for """+ region + """<br/>
         <div style="font-size: 14px; font-weight: normal; padding: 5px 0px;">"""+ date_txt +"""</div>
       </td>
     </tr>  
@@ -363,13 +363,14 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                 data = self.getOpportunities(region, data, category)        
         html_data = self.getRegionWiseHtml(data)
         
-        data = {"html_txt": html_data["India"], "toaddrs_dict": self.test, "subject": "test opp mailer"}
+        for region, toaddrs_dict  in self.sendMailersRegionWise.items():
+            if region in html_data and html_data[region]:
+                mailer_data = {"html_txt": html_data[region], "toaddrs_dict": toaddrs_dict, "subject": "test opp mailer"}
+                # mailer_data["toaddrs_dict"] = self.test
+                print json.dumps(mailer_data, indent = 4)
+                print "\n\n\n\n"
+                # job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(mailer_data))
         
-        import pdb
-        pdb.set_trace()
-        job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(data))
-        
-        #TODO call send mailer worker
 
 if __name__ == '__main__':
     obj = MailerTrigger()

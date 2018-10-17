@@ -4,6 +4,7 @@ import gearman
 import traceback
 from pymongo import MongoClient
 from ict.ict_kable_crawler import IctKableCrawler
+from opportunity.ict_insights import generateICTinsights
 
 class KableICTInsights(object):
     def __init__(self):
@@ -26,6 +27,8 @@ class KableICTInsights(object):
         print "Recieved"
         json_data = json.loads(gearman_job.data)
         timestamp = json_data["timestamp"]
+        lob =  json_data.get("oppurtunity_page_data",{}).get("updated_lob","")
+       
         if json_data["company_data"]:
             kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
             if "company_name" in json_data["company_data"][0]: company_name = json_data["company_data"][0]["company_name"]
@@ -42,10 +45,18 @@ class KableICTInsights(object):
             jsonFormat_raw,jsonFormat = self.ict_data.scrap(page_number,company_name_search,comp_id_kable,company_id)
             if jsonFormat:
                 self.coll_name.insert_one({"pid":comp_id_kable,"kable_id":kable_id,"ict_data":jsonFormat,"crawled_timestamp":timestamp,"page_number":page_number})
+        
+        if jsonFormat:
+            insight_present,insight_future,future_dict = generateICTinsights(lob,jsonFormat)
+            insights_data = {}
+            insights_data["statement"] = insight_present
+            insights_data["statement_predictive"] = insight_future
+            insights_data["data"] = future_dict
+        
         data_for_opportunity = {
                                 "timestamp": json_data["timestamp"],
                                 "uId":json_data['socket_id'],
-                                "opportunity_data":{"ict_data":jsonFormat}
+                                "opportunity_data":{"ict_data":insights_data}
                             }
         self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
         print "\tCall to opportunity_page_accumulator"

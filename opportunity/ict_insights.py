@@ -2,12 +2,14 @@ import traceback
 import json
 
 with open("./opportunity/mapping.json") as file1 : mapping_json=json.load(file1)
-def finalDict(main_key,f_dict,jsonFormat,future_pred_dict):
+def finalDict(main_key,f_dict,jsonFormat,future_pred_dict,predicted_percentage=''):
         if main_key not in future_pred_dict:
                 future_pred_dict[main_key]={}
         for key,value in f_dict.items():
                 if key in jsonFormat:
                         future_pred_dict[main_key][value] = round(float(jsonFormat[key]),2)
+        if predicted_percentage:
+                future_pred_dict[main_key][main_key] =  round(float( predicted_percentage),2)
         return future_pred_dict
   
 def generateICTinsights(LOB,jsonFormat):
@@ -37,7 +39,7 @@ def generateICTinsights(LOB,jsonFormat):
                     predicted_percentage = jsonFormat['P_TPNTW_P']       
                     insight_present  = "The company's spending budget for Network and Communications is $"+str(round(total_value,2))+" million of which "+str(round(percentage_spent,2))+"% is allocted to network services (SD-WAN, Broadband, and Network Services)"      
                     insight_future = "The likelihood of the company investing in Network (services) over the next 2 years is "+ str(round(float(predicted_percentage),2)) +"%."
-                    future_dict = finalDict('Network(Service)',f_dict,jsonFormat,future_dict)
+                    future_dict = finalDict('Network(Service)',f_dict,jsonFormat,future_dict,predicted_percentage)
         
                             
                 elif LOB=="cloud & mhs":
@@ -63,18 +65,18 @@ def generateICTinsights(LOB,jsonFormat):
                     
                     insight_present  ="The company's spending budget for ICT Services is $"+ str(round(total_value,2))+" million of which "+ str(round(percentage_spent,2))+"% is allocted to cloud and DC services (Hosting & Data Center Services, Storage Services, and Cloud Management Services)"
                     insight_future = "The likelihood of the company investing in Cloud Computing and Data Center & Virtualization (services) over the next 2 years is "+ str(round(float(predicted_percentage_cloud),2))+" and " +str(round(float(predicted_percentage_data_centre),2)) +" respectively."
-                    future_dict = finalDict('Data center & virtualization(Service)',f_dict,jsonFormat,future_dict)
-                    future_dict = finalDict('Cloud computing',f_dict_1,jsonFormat,future_dict)
+                    future_dict = finalDict('Data center & virtualization(Service)',f_dict,jsonFormat,future_dict,predicted_percentage_data_centre)
+                    future_dict = finalDict('Cloud computing',f_dict_1,jsonFormat,future_dict,predicted_percentage_cloud)
             
-                elif LOB=='mobility & iot':
+                elif LOB=='mobility':
                     predicted_percentage = jsonFormat['P_TPIOTP_A']
                     f_dict = mapping_json['Internet of things (IoT)-Connectivity']
                     f_dict_1 = mapping_json['Internet of things (IoT)-Software']
                     f_dict_2 = mapping_json['Internet of things (IoT)-Hardware']
                     insight_present = ''
-                    future_dict = finalDict('Internet of things (IoT)-Connectivity',f_dict,jsonFormat,future_dict)
-                    future_dict = finalDict('Internet of things (IoT)-Software',f_dict_1,jsonFormat,future_dict)
-                    future_dict = finalDict('Internet of things (IoT)-Hardware',f_dict_2,jsonFormat,future_dict)
+                    future_dict = finalDict('Internet of things (IoT)-Connectivity',f_dict,jsonFormat,future_dict,predicted_percentage)
+                    future_dict = finalDict('Internet of things (IoT)-Software',f_dict_1,jsonFormat,future_dict,predicted_percentage)
+                    future_dict = finalDict('Internet of things (IoT)-Hardware',f_dict_2,jsonFormat,future_dict,predicted_percentage)
                     insight_future = "The likelihood of the company investing in Internet of things over the next 2 years is "+ str(round(float(predicted_percentage),2))+"%."   
                 
                 elif LOB=='mss':
@@ -86,17 +88,17 @@ def generateICTinsights(LOB,jsonFormat):
                     total_value = float(jsonFormat['P_EITBP_Srv'])
                     value_spent = value_dict['security_private_services']
                     
-                    f_dict = mapping_json['Security(Software']
+                    f_dict = mapping_json['Security(Software)']
                     f_dict_1 = mapping_json['Security(Service)']
                     
-                    percentage_spent = ((value_spent/float(total_value))*100)
+                    percentage_spent = ((float(value_spent)/float(total_value))*100)
                     predicted_percentage_security = jsonFormat['P_TPSrty_P']
           
                     insight_present = "The company's spending budget for ICT Services is $"+str(round(total_value,2))+ " million of which "+str(round(percentage_spent,2))+ "% is allocted to Security & Privacy Services."
                     insight_future = "The likelihood of the company investing in Security over the next 2 years is "+str(round(float(predicted_percentage_security),2)) +"%."
                     
-                    future_dict = finalDict('Security(Software)',f_dict,jsonFormat,future_dict)
-                    future_dict = finalDict('Security(Service)',f_dict_1,jsonFormat,future_dict)
+                    future_dict = finalDict('Security(Software)',f_dict,jsonFormat,future_dict,predicted_percentage_security)
+                    future_dict = finalDict('Security(Service)',f_dict_1,jsonFormat,future_dict,predicted_percentage_security)
                     
                     
                 elif LOB=='ucc':
@@ -121,7 +123,7 @@ def generateICTinsights(LOB,jsonFormat):
                     
                     insight_present = "The company's spending budget for Network and Communications is $"+str(round(total_value,2))+" million of which "+str(round(percentage_spent,2))+"% is allocted to Communications (Managed IP Telephony, Fixed Voice, Conferencing Services)"
                     insight_future = "The likelihood of the company investing in Communications & Collaboration over the next 2 years is "+ str(round(float(predicted_percentage),2)) +"%."
-                    future_dict = finalDict('Communications & collaboration',f_dict,jsonFormat,future_dict)
+                    future_dict = finalDict('Communications & collaboration',f_dict,jsonFormat,future_dict,predicted_percentage)
                 else:
                         if "P_FITB_P" in jsonFormat:
                                 insight_present = "Total ICT Expenditure of the Company for this year is $"+ jsonFormat["P_FITB_P"]+" millions."

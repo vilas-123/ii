@@ -114,6 +114,7 @@ class IctKableCrawler(Helper):
     def searchCompanyData(self, intermediate_res = {}, companyName = "" , company_id = "", comp_id = ""):
         try:
             jsonFormat = {}
+            jsonFormat_raw = {}
             if intermediate_res:
                 companyList = intermediate_res['ClientProspectors']
                 companyData = {}
@@ -135,6 +136,7 @@ class IctKableCrawler(Helper):
     def scrap(self, pageNo = "", companyName = "", company_id = "",comp_id = ""):
         try:
             jsonFormat = {}
+            jsonFormat_raw = {}
             company_search_param = {
                                         "DimensionIdNumber" : "",
                                         "AppliedDimensions" : "",

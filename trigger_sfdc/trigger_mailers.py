@@ -1,6 +1,9 @@
 import time
+import datetime
 import json
 import traceback
+import gearman
+
 from pymongo import MongoClient
 
 
@@ -11,6 +14,11 @@ class MailerTrigger(object):
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.tata_sfdc_data
         self.sfdc_opp_tracking_data = self.sfdc_database["SFDCTriggerData"]
+        
+        self.gm_client = gearman.GearmanClient([ "localhost:4730" ])
+        
+        self.server_path = 'http://52.163.95.175:7054/'
+        
         self.region_mapping = {
             "Americas": ["Americas", "NAM"],
             "Europe": ["Europe"],
@@ -106,6 +114,8 @@ class MailerTrigger(object):
         return data
         
     def getHeaderHtml(self, region):
+        now = datetime.datetime.now()
+        date_txt = now.strftime("%a") +", " + str(now.day) + " "+ now.strftime("%b") + " "+ str(now.year)
         html_txt = """
          <!DOCTYPE html>
 <html>
@@ -123,24 +133,24 @@ class MailerTrigger(object):
 </head>
 <body>
 
-  <table border="0" cellpadding="0" cellspacing="0" style="width: 700px; font-family: Helvetica, sans-serif;font-size: 16px; margin:20px;">
+  <table border="0" cellpadding="0" cellspacing="0" style="width: 700px; font-family: Helvetica, sans-serif;font-size: 14px; margin:20px auto;">
     <tbody>
     <tr>
       <td>
         <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border-bottom: 1px solid #DAD6E7; padding:10px 0px;">
           <tbody>
             <tr>
-              <td align="left"><img src="images/tataLogo.png"></td>
-              <td align="right"><img src="images/asmiLogo.png"></td>
+              <td align="left"><img src=" """+ self.server_path + """images/opportunityMailer/tataLogo.png"></td>
+              <td align="right"><img src=" """+ self.server_path + """images/opportunityMailer/asmiLogo.png"></td>
             </tr>
           </tbody>
         </table>
       </td>      
     </tr>  
     <tr>
-      <td style="padding: 20px; text-align: center; font-size: 18px; font-weight:600;">
-        Opportunity update for """+ region.title() + """<br/>
-        <div style="font-size: 14px; font-weight: normal; padding: 5px 0px;">Tue, 06 March 2018</div>
+      <td style="padding: 20px; text-align: center; font-size: 16px; font-weight:600;">
+        Opportunity update for """+ region + """<br/>
+        <div style="font-size: 14px; font-weight: normal; padding: 5px 0px;">"""+ date_txt +"""</div>
       </td>
     </tr>  
     <tr>
@@ -150,8 +160,8 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
           <tbody>
             <tr>
               <td align="left">
-                <div style=" font-weight: 600; line-height: 28px;">Hi """ + self.sendMailersRegionWise[region]["names"] + """</div>
-                You have an update!
+                <div style=" font-weight: 600; line-height: 28px; font-size: 16px;">Hi """ + self.sendMailersRegionWise[region]["names"] + """</div>
+                <span style="font-size: 14px;">You have an update!</span>
               </td>
             </tr>  
         
@@ -171,7 +181,7 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                   <tbody>
                     <tr>
                       <td style="width: 18px;"><div style="width: 10px; height: 10px; border-radius: 50%; background: #E85280;"></div></td>
-                      <td style="font-weight: 600;">New Opportunities</td>
+                      <td style="font-weight: 600; font-size:16px;">New Opportunities</td>
                       <td align="right"><a href="javascript:void(0)" target="blank" style="padding: 8px 15px; border-radius: 2px; border:1px solid #fff; color:#fff; text-decoration: none; display: inline-block; float:right; font-size: 12px;">View all</a></td>
                     </tr>
                   </tbody>
@@ -193,10 +203,10 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                                   <div style="width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255,0.3)"></div>
                                 </td>
                                 <td>
-                                  <div style="font-size: 17px;">"""+ opp["Name"] + """</div>
-                                  <div style="color: #04682C; line-height: 28px; padding: 10px 0 0px 0; font-size: 14px;">Owner</div>
+                                  <div style="font-size: 16px;">"""+ opp["Name"] + """</div>
+                                  <div style="color: #04682C; line-height: 28px; padding: 10px 0 0px 0; font-size: 12px;">Owner</div>
                                   <div style="padding-bottom: 15px;">"""+ opp["Opportunity_Owner_Name__c"] +"""</div>
-                                  <div><img src="images/arrow.png"></div>
+                                  <div><img src=" """+ self.server_path + """images/opportunityMailer/arrow.png"></div>
                                 </td>                   
                               </tr>
                             </tbody>
@@ -229,7 +239,7 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                           <tbody>
                             <tr>
                               <td style="width: 18px;"><div style="width: 10px; height: 10px; border-radius: 50%; background: #E85280;"></div></td>
-                              <td style="font-weight: 600;">"""+opp_change_title+ """</td>
+                              <td style="font-weight: 600; font-size:16px;">"""+opp_change_title+ """</td>
                               <td align="right"><a href="javascript:void(0)" target="blank" style="padding: 8px 15px; border-radius: 2px; border:1px solid #fff; color:#fff; text-decoration: none; display: inline-block; float:right; font-size: 12px;">View all</a></td>
                             </tr>
                           </tbody>
@@ -251,7 +261,7 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                                   <div style="width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255,0.3)"></div>
                                 </td>
                                 <td>
-                                  <div style="font-size: 17px;">"""+ opp["Name"] + """</div>"""
+                                  <div style="font-size: 16px;">"""+ opp["Name"] + """</div>"""
                                   
             if opp_change_key in ["Stage", "Products"]:
                 if opp_change_key == "Stage":
@@ -265,19 +275,19 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                         if product["Product_Type__c"]:
                             change_text +=  product["Product_Type__c"] + " "
                     
-                html_txt += """<div style="color: #6790FA; line-height: 28px; padding: 10px 0 0px 0; font-size: 14px;">""" + opp_change_key + """</div>
+                html_txt += """<div style="color: #6790FA; line-height: 28px; padding: 10px 0 0px 0; font-size: 12px;">""" + opp_change_key + """</div>
                                   <div style="padding-bottom: 15px;">"""+change_text+"""</div>
-                                  <div><img src="images/arrow.png"></div>
+                                  <div><img src=" """+ self.server_path + """images/opportunityMailer/arrow.png"></div>
                                 </td>"""
             if opp_change_key == "Owner":
                 html_txt += """
-                <div style="color: #6790FA; line-height: 28px; padding: 10px 0 0px 0; font-size: 14px;">Owner</div>
+                <div style="color: #6790FA; line-height: 28px; padding: 10px 0 0px 0; font-size: 12px;">Owner</div>
                                   <div style="padding-bottom: 15px;">"""+ opp["Opportunity_Owner_Name__c"] +"""</div>
                 
                 """
             else:
                 html_txt += """<td valign="center" style="width: 100px;">
-                                  <div style="color: #6790FA; line-height: 28px;padding: 10px 0 0px 0; font-size: 14px;">Owner</div>
+                                  <div style="color: #6790FA; line-height: 28px;padding: 10px 0 0px 0; font-size: 12px;">Owner</div>
                                   """+ opp["Opportunity_Owner_Name__c"] +"""
                                 </td>"""
             
@@ -352,6 +362,15 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
             for category in ["OwnerChange","ProductsAdded", "StageChange", "NewOpportunity"]:
                 data = self.getOpportunities(region, data, category)        
         html_data = self.getRegionWiseHtml(data)
+        
+        for region, toaddrs_dict  in self.sendMailersRegionWise.items():
+            if region in html_data and html_data[region]:
+                mailer_data = {"html_txt": html_data[region], "toaddrs_dict": toaddrs_dict, "subject": "test opp mailer"}
+                # mailer_data["toaddrs_dict"] = self.test
+                print json.dumps(mailer_data, indent = 4)
+                print "\n\n\n\n"
+                # job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(mailer_data))
+        
 
 if __name__ == '__main__':
     obj = MailerTrigger()

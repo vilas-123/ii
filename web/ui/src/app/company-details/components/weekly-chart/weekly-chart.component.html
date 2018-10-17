@@ -1,46 +1,71 @@
 
+<div style="padding:1em 1em">
 
-<div class="card-header color-black head-common-padd">
-  <span class="color-light-red">Weekly intent chart</span>
-  <div class="chart-btn-list">
+<div class="ui doubling stackable grid">
 
-    <div class="chart-btn-list">
-      <sui-select class="selection ui primary button chart-btn" (selectedOptionChange)="changedMainValue($event)"
+  <div class="card-header color-black head-common-padd w-100" id="custom-padd">
+    <span class="color-light-red">Weekly intent chart</span> 
+  </div>
+
+  <div class="w-100" id="custom-padd">
+    <div class="chart-select pull-left relative">
+      <div class="W-100 CustomlabelField">Intent Category</div>
+      <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0" (selectedOptionChange)="changedMainValue($event)"
                     [(ngModel)]="selectedOption"
                     [options]="mainCatList"
                     [isSearchable]="false"
                     [isDisabled]="false"
                     #selectCat>
-            <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
-                               [value]="option1">
+        <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
+                              [value]="option1">
         </sui-select-option>
-        </sui-select>
-
-
-
+      </sui-select>
+      
     </div>
-  <div class="ui secondary pointing menu">
-    <a [ngClass]="menuClasses[i]" (click)="changedValue(cat, i)" *ngFor="let cat of catList; let i=index;">
-      {{cat}} ({{catCount[i]}})
-    </a>
-</div>
+    
 
-    <div>
-
-
-
-      <button class="ui button" *ngFor="let legend of legends; let i=index;" (click)="legendAction(i)" >{{legend}}</button>
-
+    <div class="ui secondary pointing menu pull-left pointing-cutom-css relative ">
+      <div class="W-100 CustomlabelField">Actions Recommended</div>
+        <a tab class="pull-left" 
+          [ngClass]="menuClasses[i]" 
+          (click)="catCount[i] > 0 && changedValue(cat, i)"
+          [ngStyle]="catCount[i] === 0 ? {'opacity':'0.6','cursor': 'not-allowed'}:{'opacity':'1','cursor': 'pointer'}" 
+          *ngFor="let cat of catList; let i=index;">
+          {{cat}} - <span style="color:#6a6e73"> ({{catCount[i]}}) </span>
+        </a>
     </div>
-
   </div>
-</div>
 
-<div class="h-100 w-100">
-  <canvas id="first_chart"></canvas>
-</div>
-<div class="h-100 w-100">
-  <canvas id="third_chart"></canvas>
+  <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
+    <div class="ui segment h-100 box-shadow-0">
+      <div class="w-100 Topics-head">Topics</div>
+      <button class="button-list"
+        *ngFor="let legend of legends; let i=index;"
+        (click)="legendAction(i)"
+        [ngStyle]="topicClasses[i]"
+        
+        >
+        <span class="legend-bg" [ngStyle]="{'background': dynamicColosrArr[i]}"></span>{{legend}}
+      </button>
+    </div>
+  </div>
+
+  <div class="eight wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
+    <div class="ui segment h-100 box-shadow-0">
+      <div class="h-100 w-100">
+        <canvas id="first_chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="eight wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
+      <div class="ui segment h-100 box-shadow-0">
+        <div class="h-100 w-100">
+          <canvas id="third_chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- <div class="card-header color-black head-common-padd">

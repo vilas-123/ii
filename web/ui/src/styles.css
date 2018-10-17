@@ -659,7 +659,7 @@ td h5{
 }
 .ui.ordered.list .list>.item:before, .ui.ordered.list>.item:before, ol.ui.list li:before{
     counter-increment: ordered;
-    content: counters(ordered , ".") ". ";
+    content: counters(ordered , ".") " . ";
     opacity: 1;
 }
 .sharepoint-list .ui.ordered.list .list>.item:before,.sharepoint-list .ui.ordered.list>.item:before, ol.ui.list li:before{
@@ -1038,7 +1038,7 @@ td h5{
 #makefull{
     width: 100% !important;
     padding: 0.4rem !important;
-    min-height: 600px;
+    min-height: 350px;
     
 }
 #makefull .full-bg {
@@ -1188,7 +1188,7 @@ td h5{
     letter-spacing: 0.5px;
 }
 .mrc-in{
-    color: #dfe1ed;
+    color: #8caaf8;
 }
 
 .opportunities-style {
@@ -1434,7 +1434,7 @@ td h5{
     color: #fff;
     padding: 10px;
     font-size: 14px;
-    max-width: 90%;
+    max-width: 70%;
     margin: 0px 0px 16px;
     margin-left: 1%;
     float: left;
@@ -1452,10 +1452,10 @@ td h5{
     margin-bottom: 10px;
 }
 .tip-icon{
-    width: 6%;
+    width: 32px;
 }
 .tip-section{
-    width: 94%;
+    width: 80%;
 }
 
 .steps .step-progressbar::before{
@@ -1517,7 +1517,7 @@ td h5{
     color: #333;
 }
 .expand-list .dotlist .ui.bulleted.list .expand-list .list>.item:before, .expand-list .ui.bulleted.list> .expand-list .item:before, ul.ui.list li:before{
-    top: 4px;
+    top: 6px;
     background-color: #cecece;
     width: 6px;
     height: 6px;
@@ -1648,9 +1648,10 @@ ul.ui.list li:last-child {
 }
 .chart-btn-list{
     display: block;
-    float: right;
+    float: left;
     margin-right: 0px; 
 }
+
 .chart-btn{
     background: transparent !important;
     border: 1px solid #6b6565 !important;
@@ -1760,6 +1761,122 @@ ul.ui.list li:last-child {
 .custom-tooltiplist li:before{
     background: #fff !important;
 }
+.custom-tooltiplist li{
+    line-height: 20px !important;
+}
+.m-0{
+    margin: 0 !important;
+}
+.pt-0{
+    padding-top: 0 !important;
+}
+.box-shadow-0{
+    box-shadow: none !important;
+}
+.mt-0{
+    margin-top: 0 !important;
+}
+.pointing-cutom-css{
+    margin-left: 8% !important;
+    position: relative;
+    top: -7px;
+}
+.pointing-cutom-css a{
+    padding: 10px 24px !important;
+}
+.button-list{
+    font-size: 14px;
+    background: transparent;
+    font-weight: 400;
+    border: none;
+    color: #535355;
+    border-radius: 2px;
+    padding: 0;
+    margin-right: 11px;
+    margin-bottom: 10px;
+    position: relative;
+    padding-left: 20px;
+    cursor: pointer;
+    display: inline-block;
+    min-height: 1em;
+    outline: 0;
+    vertical-align: baseline;
+    text-transform: none;
+    text-shadow: none;
+    user-select: none;
+    will-change: '';
+    -webkit-tap-highlight-color: transparent;
+    transition: all .3s ease-in-out;
+}
+.CustomlabelField{
+    position: absolute;
+    top: -20px;
+    color: #333333;
+    font-size: 14px !important;
+}
+.chart-select .CustomlabelField{
+    top: -23px;
+}
+.pointing-cutom-css,.chart-select{
+    margin-top: 40px !important;
+    margin-bottom: 24px;
+}
+.chart-select  .ui.selection.dropdown{
+    border: none !important;
+    border-bottom: 1px solid #557fed !important;
+    border-radius: 0 !important;
+}
+.ui.secondary.pointing.menu .active.item{
+    background-color: #eff3ff !important;
+    box-shadow: none !important;
+    border-color: #557fed !important;
+    font-weight: 400 !important;
+    color: #212121 !important;
+}
+.chart-select:focus-within .CustomlabelField{
+    color: #557fed;
+}
+.ui.dropdown .menu{
+    top: 104% !important;
+}
+.ui.dropdown .menu>.item{
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    color: #333 !important;
+}
+.ui.dropdown .menu .active.item{
+    background-color: #eff3ff !important;
+    box-shadow: none !important;
+    font-weight: 400 !important;
+    color: #212121 !important;
+}
+.ui.selection.active.dropdown:hover .menu,.ui.selection.active.dropdown:focus .menu{
+    border-color: rgba(34,36,38,.25) !important;
+}
+.Topics-head{
+    color: #000;
+    margin-bottom: 12px;
+    font-weight: 400 !important;
+    font-family: regular-font !important
+}
+.legend-bg{
+    display: inline-block;
+    height: 14px;
+    width: 14px;
+    border-radius: 2px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 1px;
+}
+.weekly::before {
+    bottom: 10%;
+    right: 1em;
+    height: 96px;
+    width: 96px;
+    z-index: 0;
+    background-image: url('./assets/images/intent.png');
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {
@@ -1852,10 +1969,6 @@ ul.ui.list li:last-child {
         padding-bottom: 6px !important;
         margin: 18px 8px 3px!important;
     }
-    #custom-padd {
-        padding: 0.4rem 0rem!important;
-    }
-
 }
 html, body { height: 100%; }
 body { margin: 0; font-family: 'Roboto', sans-serif; }

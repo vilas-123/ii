@@ -27,46 +27,39 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   selectedOption : any;
   selectedTopic: any;
   menuClasses: any = {};
+  topicClasses: any = {};
   catCount: any = {};
   mainCatCount: any = {};
-  // filteredOptions:any[] = ['a','b','c','d']; 
+  dynamicColosrArr:any[] = [];
+
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
 
   ngOnInit() {
-    // if (!this.common.isEmpty(this.chartData)) {
-    //
-    //
-    //       this.createCatList(this.chartData);
-    // }
 
   }
+
   ngOnChanges(){
-    console.log("================iiiiiiiiiiiiiikkkkkkkkk", this.chartData);
-
     if (!this.common.isEmpty(this.chartData)) {
-          this.createMainList(this.chartData);
-          // this.createCatList(this.chartData);
+      this.createMainList(this.chartData);
     }
-
+    // console.log('topicClasses',this.topicClasses);
   }
 
   createMainList(data, type=''){
-    let list = Object.keys(data);
+    var list = Object.keys(data);
     let list1 = [];
     let listCount ={};
     let cnt = 0;
     for (let i = 0; i < list.length; i++) {
-          // if (!this.common.isEmpty(data[list[i]])) {
-              list1.push(list[i]);
-
-
-              cnt ++;
-          // } else {
-
-          // }
+      if (!this.common.isEmpty(data[list[i]])) {
+        list1.push(list[i]);
+        cnt ++;
+      }
     }
+
     this.mainCatList = list1;
+
     if (!this.common.isEmpty(data)) {
       for (let i = 0; i < this.mainCatList.length; i++) {
           if (!this.common.isEmpty(data[this.mainCatList[i]])) {
@@ -107,10 +100,16 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
           this.createMainList(this.chartData, e)
       }
   }
-  changedValue(e, index){
+
+  changedValue(e, index,parenttab,childtab){
     if (this.selectedOption && e) {
       let data = this.chartData[this.selectedOption];
+      console.log("before ======", this.topicList);
+      
       this.topicList = data[e].map(x => x.topic_name);
+      console.log("after ======", data[e]);
+      this.legends = this.topicList;
+      this.changeClasses(index);
       this.createLabel(data[e], this.topicList[0]);
     }
   }
@@ -123,7 +122,10 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               this.menuClasses[key] = ["item"];
             }
       }
+      console.log('menuClasses',this.menuClasses);
   }
+
+
   changedTopicValue(e) {
       if(this.selectedOption && e) {
           this.createLabel(this.chartData[this.selectedOption], e);
@@ -137,14 +139,10 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         let listCount ={};
         let cnt = 0;
         for (let i = 0; i < list.length; i++) {
-              if (!this.common.isEmpty(data[list[i]])) {
-                  list1.push(list[i]);
-                  listCount[cnt] = data[list[i]].length;
-                  this.menuClasses[cnt] = ["item"];
-                  cnt ++;
-              } else {
-
-              }
+            list1.push(list[i]);
+            listCount[cnt] = data[list[i]].length;
+            this.menuClasses[cnt] = ["item"];
+            cnt ++;
         }
         this.catList = list1;
         this.catCount = listCount;
@@ -152,7 +150,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         for (let i = 0; i < this.catList.length; i++) {
             if (!this.common.isEmpty(data[this.catList[i]])) {
               this.menuClasses[i].push("active");
-
               this.topicList = data[this.catList[i]].map(x => x.topic_name);
               this.legends = this.topicList;
               this.createLabel(data[this.catList[i]], this.topicList[0]);
@@ -163,12 +160,28 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
       // console.log("==============", this.catList, this.topicList);
   }
-   dynamicColors () {
-            var r = Math.floor(Math.random() * 255);
-            var g = Math.floor(Math.random() * 255);
-            var b = Math.floor(Math.random() * 255);
-            return "rgb(" + r + "," + g + "," + b + ")";
-         };
+
+  dynamicColors () {
+    var r = Math.floor(Math.random() * 256);
+    var g = Math.floor(Math.random() * 256);
+    var b = Math.floor(Math.random() * 256);
+    return "rgb(" + r + "," + g + "," + b + ",0.8)";
+  };
+
+
+
+  generateColorsArr(){
+    let color = this.dynamicColors();
+    if(this.dynamicColosrArr.indexOf(color) === -1){
+      this.dynamicColosrArr.push(color);
+      // console.log('color ====',color)
+      return;
+    }else{
+      this.generateColorsArr();
+    }
+  }
+
+
 
   createLabel(data, topic){
     // console.log("dattatatatata", data);
@@ -179,68 +192,92 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     let labels = [];
     if (!this.common.isEmpty(data)) {
       for (let i = 0; i < this.topicList.length; i++) {
-          // if (!this.common.isEmpty(data[i].topic_name == topic)) {
+              // to generate color
+              this.generateColorsArr();
+              /////////////////////
               intentList = data[i].intent_list;
-              labels = intentList.map(x => { return x.from_date + " to "+ x.to_date});
+              labels = intentList.map(x => { return x.from_date });
               let thrd_score =intentList.map(x => { return x.t_score; });
               let fst_score = intentList.map(x => { return x.f_score; });
-              let tDataFirst = this.createDataset(data, fst_score, this.topicList[i]);
-              let tDataThird = this.createDataset(data, thrd_score, this.topicList[i]);
+              let flag = false;
+                this.topicClasses[i] = {
+                  // border:  '1px solid ' +this.dynamicColosrArr[i],
+                  // background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[i]+' 280%)',
+                  // 'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
+                  'text-decoration': 'none'
+              }
+              let tDataFirst = this.createDataset(data, fst_score, this.topicList[i],this.dynamicColosrArr[i],flag);
+              let tDataThird = this.createDataset(data, thrd_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               dataSetFirst.push(tDataFirst);
               dataSetThird.push(tDataThird);
-
-          // }
         }
-
         // create chart fom first Score
         if(!this.common.isEmpty(dataSetFirst)) {
-          this.chartinIt(dataSetFirst, labels, 'First Score');
+          this.chartinIt(dataSetFirst, labels, 'Relative intrest on Tata Communications website');
         }
         if(!this.common.isEmpty(dataSetThird)) {
-          this.chartinIt(dataSetThird, labels, 'Third Score');
+          this.chartinIt(dataSetThird, labels, 'Relative intrest on Third Party website');
         }
     }
   }
 
-  createDataset(data, fst_score, type){
-      let dataSet = {};
-
-      let cl = this.dynamicColors();
+  createDataset(data, fst_score, type,color,flag){
+    let dataSet = {};
         dataSet = {
-          label: type,
-          backgroundColor: cl,
-          data: fst_score,
-          borderColor: cl,
-          fill: false,
-          pointStyle: 'rectRot'
-        };
+        label: type,
+        backgroundColor: color,
+        data: fst_score,
+        borderColor: color,
+        hidden: flag,
+        fill: false
+      };
+      // console.log(dataSet);
 
-      return dataSet;
+    return dataSet;
   }
+
+  getTopicClass(index){
+    return  this.topicClasses[index];
+  }
+
   legendAction(index){
-      console.log("here index ", index);
-      // TODO: need to add
-      //set hidden attribute for meta data
+
       if (!this.chart || !this.thirdChart) {
           return;
       }
+      if(this.topicClasses[index]['text-decoration'] != 'line-through'){
+        this.topicClasses[index] = {
+          // border: '1px solid rgba(145, 145, 145, 0.66)',
+          // background: 'transparent',
+          // 'box-shadow': '0px 0px 0px rgba(0, 0, 0,0.2)'
+          'text-decoration': 'line-through'
+        };
+      }else{
+        this.topicClasses[index] = {
+          // border: '1px solid '+this.dynamicColosrArr[index],
+          // background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[index]+' 280%)',
+          // 'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
+          'text-decoration': 'none'
+        };
+      }
       let data = this.chart.data;
       this.updateChartDatasetItem(this.chart, index);
-      this.chart.update();
+      // this.chart.update();
       // update third chart
       data = this.thirdChart.data;
       this.updateChartDatasetItem(this.thirdChart, index);
-      this.thirdChart.update();
+      // this.thirdChart.update();
   }
 
    updateChartDatasetItem(ci, elementIndex) {
     var meta = ci.getDatasetMeta(elementIndex);
     if (meta.dataset) {
-        meta.hidden = !meta.hidden; //hidden whole dataset
+        meta.hidden = meta.hidden === null ? !ci.data.datasets[elementIndex].hidden : null;
     }
     else {
         meta.data[elementIndex].hidden = !meta.data[elementIndex].hidden;
     }
+    ci.update();
 }
 
  public chartinIt (dataSet, labels, type) {
@@ -250,7 +287,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
    Chart.defaults.global.pointHitDetectionRadius = 1;
 
 
-   if(type == 'First Score') {
+   if(type == 'Relative intrest on Tata Communications website') {
       divId = 'first_chart';
       if (this.chart) {
            this.chart.destroy();
@@ -279,76 +316,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
        tooltips: {
         mode: 'point',
          enabled: true,
-           // custom: function(tooltipModel) {
-           //      // Tooltip Element
-           //      let tooltipEl:any = document.getElementById('chartjs-tooltip');
-           //      console.log("00000000000000",tooltipEl);
-           //      // Create element on first render
-           //      if (!tooltipEl) {
-           //          tooltipEl = document.createElement('div');
-           //          tooltipEl.id = 'chartjs-tooltip';
-           //          tooltipEl.innerHTML = "<table></table>";
-           //          document.body.appendChild(tooltipEl);
-           //      }
-           //
-           //      // Hide if no tooltip
-           //      if (tooltipModel.opacity === 0) {
-           //          tooltipEl.style.opacity = 0;
-           //          return;
-           //      }
-           //
-           //      // Set caret Position
-           //      tooltipEl.classList.remove('above', 'below', 'no-transform');
-           //      if (tooltipModel.yAlign) {
-           //          tooltipEl.classList.add(tooltipModel.yAlign);
-           //      } else {
-           //          tooltipEl.classList.add('no-transform');
-           //      }
-           //
-           //      function getBody(bodyItem) {
-           //          return bodyItem.lines;
-           //      }
-           //
-           //      // Set Text
-           //      if (tooltipModel.body) {
-           //          var titleLines = tooltipModel.title || [];
-           //          var bodyLines = tooltipModel.body.map(getBody);
-           //
-           //          var innerHtml = '<thead>';
-           //
-           //          titleLines.forEach(function(title) {
-           //              innerHtml += '<tr><th>' + title + '</th></tr>';
-           //          });
-           //          innerHtml += '</thead><tbody>';
-           //
-           //          bodyLines.forEach(function(body, i) {
-           //              var colors = tooltipModel.labelColors[i];
-           //              var style = 'background:' + colors.backgroundColor;
-           //              style += '; border-color:' + colors.borderColor;
-           //              style += '; border-width: 2px';
-           //              var span = '<span style="' + style + '"></span>';
-           //              innerHtml += '<tr><td>sdfsdfdf' + span + body + '</td></tr>';
-           //          });
-           //          innerHtml += '</tbody>';
-           //
-           //          var tableRoot = tooltipEl.querySelector('table');
-           //          tableRoot.innerHTML = innerHtml;
-           //      }
-           //
-           //      // `this` will be the overall tooltip
-           //      var position = this._chart.canvas.getBoundingClientRect();
-           //
-           //      // Display, position, and set styles for font
-           //      tooltipEl.style.opacity = 1;
-           //      tooltipEl.style.position = 'absolute';
-           //      tooltipEl.style.left = position.left + tooltipModel.caretX  + 'px';
-           //      tooltipEl.style.top = position.top + tooltipModel.caretY + 30+ 'px';
-           //      tooltipEl.style.fontFamily = tooltipModel._bodyFontFamily;
-           //      tooltipEl.style.fontSize = tooltipModel.bodyFontSize + 'px';
-           //      tooltipEl.style.fontStyle = tooltipModel._bodyFontStyle;
-           //      tooltipEl.style.padding = tooltipModel.yPadding + 'px ' + tooltipModel.xPadding + 'px';
-           //  }
-
        },
        layout: {
             padding: {
@@ -371,14 +338,11 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
        },
        legendCallback: function(chart) {
             var text = [];
-
             for (var i = 0; i < chart.data.datasets.length; i++) {
               if (chart.data.datasets[i].label) {
                   text.push(chart.data.datasets[i].label);
                 }
             }
-            // this.legends = text;
-
             return text;
           },
        scales: {
@@ -394,18 +358,13 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
              display: true,
              labelString: type
            }
-           // ticks: {
-           //   min: 0,
-           //   max: 100,
-           //   stepSize: 10
-           // }
          }],
        }
      }
    });
-   // this.legends = chartObject.generateLegend();
 
-   if(type == 'First Score') {
+
+   if(type == 'Relative intrest on Tata Communications website') {
       this.chart = chartObject;
    } else {
      this.thirdChart = chartObject;

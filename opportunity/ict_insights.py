@@ -126,7 +126,7 @@ def generateICTinsights(LOB,jsonFormat):
                     future_dict = finalDict('Communications & collaboration',f_dict,jsonFormat,future_dict,predicted_percentage)
                 else:
                         if "P_FITB_P" in jsonFormat:
-                                insight_present = "Total ICT Expenditure of the Company for this year is $"+ jsonFormat["P_FITB_P"]+" millions."
+                                insight_present = "Total ICT Expenditure of the Company for this year is $"+ round(float(jsonFormat["P_FITB_P"]),2)+" millions."
         except Exception as e:
             print  "Error in generateICTinsights:\n", traceback.format_exc(),e
         return insight_present,insight_future,future_dict

@@ -33,8 +33,14 @@ class OpportunitySender(object):
                 if crawler_type in ["recent_news","blended_intent"]:
                     data_to_send["opportunity_data"][crawler_type] = crawler_data
                 elif crawler_type in ["ict_data"]:
-                    data_to_send["opportunity_data"][crawler_type] = generateICTinsights(crawler_data,sfdc_widgets.get("updated_lob",""))
-                    print data_to_send["opportunity_data"][crawler_type]
+                    lob = sfdc_widgets.get("updated_lob","")
+                    insight_present,insight_future,future_dict = generateICTinsights(lob,crawler_data)
+                    insights_data = {}
+                    insights_data["statement_present"] = insight_present
+                    insights_data["statement_predictive"] = insight_future
+                    insights_data["data"] = future_dict
+                    data_to_send["opportunity_data"][crawler_type] = insights_data
+                    
         except Exception as e:
             print "Error in opp_sender:\n", traceback.format_exc(),e
         socketIO.emit('opportunity_page_data', data_to_send)

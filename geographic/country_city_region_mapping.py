@@ -22,7 +22,7 @@ class CountryCityRegionMapping(object):
         country_syn = {}
         folder_path = './geographic/country_city_data/'
         json_files = [pos_json for pos_json in os.listdir(folder_path) if pos_json.endswith('.json')]
-        exclude_cities=['media','home','see','center','english','post','holiday','university','august','sales']
+        exclude_cities=['media','home','see','center','english','post','holiday','university','august','sales','enterprise','mobile','bath','welcome','republic','hill','mission']
         for file_name in json_files:
             
             try:

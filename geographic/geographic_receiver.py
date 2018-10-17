@@ -64,7 +64,8 @@ class GeographicReceiver():
         source = record["source_name"]
         instant[module]["module_data"][source] = {'source_link': record.get('source_link',[]),'country_list':record.get('company_data',{}),'location_info':record.get('location_info',{})}                       
         instant[module]["module_data"][source]["crawled_timestamp"] = record["crawled_timestamp"]
-        diary["crawl_status_list"].append(retreiveCrawlStatus(record, source, module))
+        if source == "analyst" : diary["crawl_status_list"].append(False)
+        else : diary["crawl_status_list"].append(retreiveCrawlStatus(record, source, module))
 
     def set_crawl_status(self,instant,diary):
         diary["sub_write_operation"] = True

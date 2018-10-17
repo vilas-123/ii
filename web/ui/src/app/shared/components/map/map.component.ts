@@ -354,7 +354,7 @@ export class MapComponent implements OnInit {
     //  console.log("++++++",data);
 
 
-    var width = 1100,
+    var width = '100%',
     height = 400;
 
     var projection = d3.geoMercator()
@@ -376,9 +376,53 @@ export class MapComponent implements OnInit {
 
     var g = svg.append("g");
       
-    var topology,error;
     // load and display the World
-    d3.json('assets/js/world-110m2.json', this.topologifun(error, topology,g));
+    // d3.json('assets/js/world-110m2.json', (error, topology) => {
+
+    // // console.log("-----",topology);
+    // // load and display the cities
+
+    // g.selectAll("path")
+    // .data(topojson.object(topology, topology.objects.countries)
+    //     .geometries)
+    // .enter()
+    // .append("path")
+    // .attr("d", path);
+
+    // g.selectAll("circle")
+    //   .data(data)
+
+    //   .enter()
+    //   //.append("a")
+    //   //   .attr("xlink:href", function(d) {
+    //   //     return "https://www.google.com/search?q="+d.city;}
+    //   //   )
+    //   .append("circle")
+    //   .attr("cx", function(d) {
+    //           return projection([d.longitude, d.latitude])[0];
+    //   })
+    //   .attr("cy", function(d) {
+    //           return projection([d.longitude, d.latitude])[1];
+    //   })
+    //   .on("mouseover", function(d) {
+    //       div.transition()
+    //           .duration(200)
+    //           .style("opacity", .9);
+    //       div	.html("Presence:" + "<br/>"  + d.name)
+    //           .style("left", (d3.event.pageX) + "px")
+    //           .style("top", (d3.event.pageY - 28) + "px");
+    //       })
+    //   .on("mouseout", function(d) {
+    //       div.transition()
+    //           .duration(500)
+    //           .style("opacity", 0);
+    //   })
+    //   .attr("r", 7)
+    //   .style("fill", "rgba(124,181,236,0.5)")
+    //   .style("stroke" , "#7cb5ec");
+    //   // console.log("+++",data)
+
+    // });
 
 
     // zoom and pan
@@ -395,51 +439,4 @@ export class MapComponent implements OnInit {
 
     svg.call(zoom)
   } 
-
-
-  topologifun (error, topology,g) {
-    // console.log("-----",topology);
-    // load and display the cities
-
-    g.selectAll("path")
-    .data(topojson.object(topology, topology.objects.countries)
-        .geometries)
-    .enter()
-    .append("path")
-    .attr("d", path);
-
-    g.selectAll("circle")
-      .data(data)
-
-      .enter()
-      //.append("a")
-      //   .attr("xlink:href", function(d) {
-      //     return "https://www.google.com/search?q="+d.city;}
-      //   )
-      .append("circle")
-      .attr("cx", function(d) {
-              return projection([d.longitude, d.latitude])[0];
-      })
-      .attr("cy", function(d) {
-              return projection([d.longitude, d.latitude])[1];
-      })
-      .on("mouseover", function(d) {
-          div.transition()
-              .duration(200)
-              .style("opacity", .9);
-          div	.html("Presence:" + "<br/>"  + d.name)
-              .style("left", (d3.event.pageX) + "px")
-              .style("top", (d3.event.pageY - 28) + "px");
-          })
-      .on("mouseout", function(d) {
-          div.transition()
-              .duration(500)
-              .style("opacity", 0);
-      })
-      .attr("r", 7)
-      .style("fill", "rgba(124,181,236,0.5)")
-      .style("stroke" , "#7cb5ec");
-      // console.log("+++",data)
-      return ;
-    }
 }

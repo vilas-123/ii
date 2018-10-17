@@ -9,7 +9,7 @@ import { FormsModule } from '@angular/forms'
 import {SuiModule} from 'ng2-semantic-ui';
 import {MatSelectModule} from '@angular/material/select';
 import { RemoveUnderscorePipe } from '../shared/pipes/removenderscore.pipe';
-
+import { MapComponent } from '../shared/components/map/map.component';
 
 
 
@@ -22,6 +22,6 @@ import { RemoveUnderscorePipe } from '../shared/pipes/removenderscore.pipe';
     FormsModule,
     MatSelectModule
   ],
-  declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent,RemoveUnderscorePipe]
+  declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent,RemoveUnderscorePipe,MapComponent]
 })
 export class HomeModule { }

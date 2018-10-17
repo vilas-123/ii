@@ -1877,6 +1877,48 @@ ul.ui.list li:last-child {
     z-index: 0;
     background-image: url('./assets/images/intent.png');
 }
+.relationship::before {
+    bottom: 10%;
+    right: 1em;
+    height: 96px;
+    width: 96px;
+    z-index: 0;
+    background-image: url('./assets/images/relationship.png');
+}
+.insights-head{
+    font-size: 18px;
+    font-weight: 400;
+    font-family: semibold-font;
+    opacity: 1;
+    color: #212121;
+    margin-bottom: 10px;
+}
+.icon-block{
+    width: 28px;
+}
+.insights-block {
+    width: 85%;
+    font-size: 14px;
+    color: #212121;
+    margin-bottom: 30px;
+}
+.custom-panel{
+    margin-bottom: 10px !important;
+    border: 1px solid #919191 !important;
+    box-shadow: none !important;
+}
+.custom-title{
+    font-family: regular-font !important;
+    font-weight: 400 !important;
+    color: #212121 !important;
+}
+.activePanel{
+    border: 1px solid #2d53b8 !important;
+    border-left: 6px solid #2d53b8 !important;
+}
+.map-section{
+    background: #eff0f5 !important;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

@@ -65,6 +65,7 @@ export class OpportunitiespageComponent implements OnInit {
   casestudiesHasData:boolean = false;
   ICTHasData:boolean = false ;
   contractsinfoHasData:boolean= false;
+  relationshipTagHasData:boolean = false;
   
   ict_data:any
   products:any[];
@@ -272,7 +273,11 @@ export class OpportunitiespageComponent implements OnInit {
                 this.contractsinfoHasData = false;
               } else {
                 this.contractsinfoHasData = true;
-              } 
+              }
+              
+              // to get relationship data
+
+
           }
         });
       }

@@ -1,9 +1,9 @@
-
+<!-- 
 <div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;" *ngIf="commonHasData">
   <div class="ui active dimmer">
     <div class="ui text loader">Analyzing the opportunities and Setting best opportunity as default...</div>
   </div>
-</div>
+</div> -->
 
 
 
@@ -572,7 +572,7 @@
 
           <div class="six wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #newstag>
             <div class="ui segment h-100 blue-bg full-bg"  style="overflow:hidden">
-              <div id="slideClick" class=" thumbnailShow">
+              <div id="slideClick" class=" thumbnailShow h-100">
                   <div class="card-header color-fff head-common-padd">News 
                     <span *ngIf="newslist">
                       <span class="count" *ngIf="newslist.length > commonLength">({{newslist.length}})</span>
@@ -843,7 +843,7 @@
 
                   
 
-                  <div class="ui segment white-bg not-found-section absolute top-right in small" *ngIf="relationshipTagHasData">
+                  <div class="ui segment white-bg not-found-section absolute top-right in small" *ngIf="relationshipHasData">
                     <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Relationship Analysis</span></div>
                     <div class="h-100 d-table w-100 text-center not-found-block">
                       <div class="d-table-cell">
@@ -866,39 +866,24 @@
                         <div class="icon-block pull-left"><i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;"></i></div>
                         <div class="insights-block pull-left">
                           <div class="insights-head">Insights</div>
-                          <div class="insights-dis">The contract for Global VPN with Starbucks are up for renewal over the next 5 months.
-                              The ICT budget of starbucks corporation for Network services is 9.41 Million USD for year 2018.The Company has mainly focused on Broadband with a budget of 10.44 Million USD.</div>
+                          <div class="insights-dis">
+                            <ol class="ui list insightsList " *ngIf="relationshipInsightsArr">
+                              <li *ngFor="let item of relationshipInsightsArr">{{item}}</li>
+                            </ol>
+                          </div>
                         </div>
                       </div>
                     </div>
                     <div class="w-100 pull-left">
 
-                      <div class="ui styled fluid accordion custom-panel activePanel">
-                        <div class="title custom-title">
-                          See the existing inventory with Cognizant Technology Solutions CDC
-                        </div>
-                      </div>
-
-                      <div class="ui styled fluid accordion custom-panel">
-                        <div class="title custom-title">
-                          See the deployment of Ethernet in customers like Cognizant Technology Solutions CDC 
-                        </div>
-                      </div>
-
-                      <div class="ui styled fluid accordion custom-panel">
-                        <div class="title custom-title">
-                          See the location where we can deploy Cognizant Technology Solutions CDC
-                        </div>
-                      </div>
-
-                      <div class="ui styled fluid accordion custom-panel">
-                        <div class="title custom-title">
-                          See the contracts expiring in next 6-12 months
+                      <div class="ui styled fluid accordion custom-panel activePanel" *ngFor="let item of relationshipHeadArr; index as i">
+                        <div class="title custom-title" (click)="initMapData(item.type,i)">
+                          {{item.heading}}
                         </div>
                       </div>
 
                       <div class="ui placeholder segment map-section box-shadow-none" style="min-height:480px">
-                          <app-map class="h-100"></app-map>
+                        <app-map class="h-100 w-100" [locationData]="mapData"></app-map>
                       </div>
 
                       <sui-accordion class="styled fluid custom-panel">
@@ -908,7 +893,42 @@
                                   See the product sold for this account
                               </div>
                               <div content>
-                                  <p>Content</p>
+                                  <!-- {{relationshipDataTable}} -->
+                                  <div class="ui one column grid">
+                                    <div class="column" >
+                                        <div class="card-header color-black head-common-padd" style="padding-bottom:0px">
+                                          <span class="color-light-red">Products Sold</span>
+                                        </div>
+                                        <table class="ui celled table">
+                                          <thead>
+                                            <tr>
+                                              <th width="30%">
+                                                  <h5>Product</h5>
+                                              </th>
+                                              <th width="20%">
+                                                  <h5>Regions</h5>
+                                              </th>
+                                              <th width="20%">
+                                                  <h5>mrc</h5>
+                                              </th>
+                                            </tr>
+                                          </thead>
+                                          <tbody>
+                                            <tr *ngFor="let item of relationshipDataTable; let i=index;">
+                                              <td>
+                                                  {{item.product}}
+                                              </td>
+                                              <td>
+                                                  {{item.region}}
+                                              </td>
+                                              <td>
+                                                  {{item.mrc}}
+                                              </td>
+                                            </tr>
+                                          </tbody>
+                                        </table>
+                                      </div>
+                                    </div>
                               </div>
                           </sui-accordion-panel>
                       </sui-accordion>

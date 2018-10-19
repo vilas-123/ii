@@ -26,7 +26,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   legends: any = [];
   selectedOption : any;
   selectedTopic: any;
-  menuClasses: any = {};
+  menuClasses: any = {}; 
   topicClasses: any = {};
   catCount: any = {};
   mainCatCount: any = {};
@@ -73,7 +73,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               this.createCatList(data[this.mainCatList[i]]);
               break;
             }
-
 
           }
       }
@@ -124,7 +123,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       }
       console.log('menuClasses',this.menuClasses);
   }
-
+ 
 
   changedTopicValue(e) {
       if(this.selectedOption && e) {

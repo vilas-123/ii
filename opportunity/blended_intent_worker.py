@@ -76,6 +76,7 @@ class IntentData(object):
                             heading = recent_date_info[0] if recent_date_info else topic_info[0]["heading"]
                             topic_info["heading"] = heading
                             topic_info["intent_list"] = sorted(topic_info["intent_list"], key=lambda x:datetime.strptime(x["from_date"],"%d-%m-%Y"))
+                            topic_info["intent_list"] = self.update_date_format(topic_info["intent_list"])
                             if category_name in intent_categories and heading in valid_headings and len(topic_info["intent_list"])>=1:
                                 blended_intent.setdefault(category_name,{}).setdefault(heading,[]).append(topic_info)
                     if category_name in blended_intent:
@@ -89,6 +90,12 @@ class IntentData(object):
         except Exception as e:
             print "Error in get_blended_intent:\n", traceback.format_exc(), e
         return blended_intent
+
+    def update_date_format(self, data_list):
+        for i in data_list:
+            i["from_date"] = datetime.strftime(datetime.strptime(i["from_date"],"%d-%m-%Y"), "%d %B")
+            i["to_date"] = datetime.strftime(datetime.strptime(i["to_date"],"%d-%m-%Y"), "%d %B")
+        return data_list
 
     def add_missing_data(self, date_range):
         default_data = []

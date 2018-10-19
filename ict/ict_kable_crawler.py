@@ -44,14 +44,14 @@ class Helper(object):
             source_session = pickle.loads(login_obj["session"])
         del login_obj
         return source_session
-    
+
     def requestHandler(self,source_name,url,timeout=10,headers={},params={},type_json=False,session_obj_needed=False):
        source_req_obj = self.sourceSessionObject(source_name) if session_obj_needed else requests
        hostname = url.split("//")[-1].split("/")[0].split('?')[0].split(':')[0]
        request_status = 400
        if url.startswith("http:") or url.startswith("https:"):
            try:
-               
+
                if headers and params:
                    response = source_req_obj.get(url,proxies=self.proxy_dict,headers = headers,params = params,timeout= timeout)
                elif params:
@@ -105,7 +105,7 @@ class IctKableCrawler(Helper):
             self.config = json.load(filename)
         with open('./ict/ict_flat.json','r') as json_d:
             self.json_data = json.load(json_d)
-            
+
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("ict_kable", self.ictKableCrawler)
@@ -114,6 +114,7 @@ class IctKableCrawler(Helper):
     def searchCompanyData(self, intermediate_res = {}, companyName = "" , company_id = "", comp_id = ""):
         try:
             jsonFormat = {}
+            jsonFormat_raw = {}
             if intermediate_res:
                 companyList = intermediate_res['ClientProspectors']
                 companyData = {}
@@ -124,16 +125,18 @@ class IctKableCrawler(Helper):
                 if not companyData:
                     print "\n No Data Found for company : ", companyData
                 if companyData:
+                    jsonFormat_raw = companyData
                     for key in self.json_data:
                         if key in companyData:
                             jsonFormat.setdefault(key,self.json_data[key])['budget_numerical'] = companyData[key]
         except Exception as e:
             print "\n Error in ICT searchCompanyData : ", traceback.format_exc()
-        return jsonFormat
+        return jsonFormat,jsonFormat_raw
 
     def scrap(self, pageNo = "", companyName = "", company_id = "",comp_id = ""):
         try:
             jsonFormat = {}
+            jsonFormat_raw = {}
             company_search_param = {
                                         "DimensionIdNumber" : "",
                                         "AppliedDimensions" : "",
@@ -156,12 +159,13 @@ class IctKableCrawler(Helper):
             companyName = companyName.lower()
             company_search_param["SearchTerms"] = companyName
             company_search_param["PageNumber"] = pageNo
-            _,status_code,intermediate_res = self.requestHandler("kable",self.company_search_link,30,{},company_search_param,True,True)     
-            jsonFormat = self.searchCompanyData(intermediate_res, companyName ,company_id, comp_id)
+            _,status_code,intermediate_res = self.requestHandler("kable",self.company_search_link,30,{},company_search_param,True,True)
+
+            jsonFormat ,jsonFormat_raw= self.searchCompanyData(intermediate_res, companyName ,company_id, comp_id)
         except Exception as e:
             print "\n Error in ICT scrap : ", traceback.format_exc()
-        return jsonFormat    
-        
+        return jsonFormat,jsonFormat_raw
+
     def ictKableCrawler(self, job, gearman_job):
         json_data = json.loads(gearman_job.data)
         data_Visualize_dict = {}
@@ -183,7 +187,7 @@ class IctKableCrawler(Helper):
             if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
             if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])
             crawler_data = {"crawled_timestamp": timestamp, "source_name" : "kable", "collection_name" : self.config["ict_collection"],"company_id" : comp_id,"company_name" : original_company_name, "company_data" : {}}
-             
+
         dataToVisualise = {
             "byChannel" : [] ,
             "byFunction" : [] ,
@@ -195,36 +199,37 @@ class IctKableCrawler(Helper):
             if "company_data" in json_data:
                 company_dict = json_data["company_data"]
                 if company_dict and company_dict[0]:
-                    page_number = str(company_dict[0]['result_page']).lower().strip()
-                    company_name = str(company_dict[0]['search_term']).lower().strip()
-                    company_id = str(company_dict[0]['pid']).lower().strip()
+                    page_number = str(company_dict[0].get('result_page',1))
+                    company_name = str(company_dict[0].get('search_term',''))
+                    company_id = str(company_dict[0].get('pid',''))
                     if "company_name" in company_dict[0] and company_dict[0]['company_name']:
                         query_name = str(company_dict[0]['company_name']).lower().strip()
                         source = "http://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q=" + query_name + "&n=" + company_id
                     else:
                         source = "Kable"
                 print "company name :",query_name
-                jsonFormat = self.scrap(page_number,company_name,company_id,comp_id)
+
+                jsonFormat,jsonFormat_raw = self.scrap(page_number,company_name,company_id,comp_id)
                 if jsonFormat:
                     data_to_dump={"crawled_timestamp": timestamp,"collection_name":self.coll_name,"company_id":comp_id,"company_name":original_company_name,"company_data":jsonFormat,"source_name":"kable"}
-                    self.mongo_obj.storeCompanyData(data_to_dump)     
+                    self.mongo_obj.storeCompanyData(data_to_dump)
                     processed_dict = self.ict_data_transformation.main(jsonFormat)
                     data_Visualize_dict = self.display_data.main(processed_dict,source)
 
                 if ("byChannel" in data_Visualize_dict and not data_Visualize_dict["byChannel"]) and ("byFunction" in data_Visualize_dict and not data_Visualize_dict["byFunction"]) and ("bySegment" in data_Visualize_dict and not data_Visualize_dict["bySegment"]):
                     data_Visualize_dict = {}
                     print "no data found"
-                
+
                 if data_Visualize_dict:
                     company_data ={"ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_kable" : data_Visualize_dict}
                 else:
                     company_data = {}
-                
+
                 crawler_data = {"crawled_timestamp": timestamp, "source_name" : "kable",
                                 "collection_name" : self.config["ict_collection"],"company_id" : comp_id,
                                 "company_name" : original_company_name,
                                 "company_data" : company_data}
-        
+
         except Exception as e:
             print "\n Error in ICT main : ", traceback.format_exc()
             print "ERROR !!! data not sent"

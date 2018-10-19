@@ -1,0 +1,501 @@
+import re
+import json
+import shelve
+import traceback
+from collections import defaultdict
+from datetime import datetime, timedelta
+from time import sleep
+from gearman import GearmanClient, GearmanWorker
+from geopy.geocoders import Nominatim
+from pymongo import MongoClient
+
+from common.platform_redis import PlatfromCacheDb
+
+
+class GeoInsights(object):
+
+    def __init__(self):
+        with open("web/config.json","r") as f:
+            self.config = json.load(f)
+        if self.config["mongo_security_flag"]:
+            client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            client = MongoClient()
+        self.cache_obj = PlatfromCacheDb()
+        sfdc_db = client.tata_sfdc_data
+        self.sfdeals_collection = sfdc_db.SFDeals
+        self.sfaccounts_collection = sfdc_db.SFAccounts
+        self.pop_info_collection = sfdc_db.PoPInfo
+        self.data_cachedb_col = sfdc_db.geography_insights
+        self.distinct_products = self.sfdeals_collection.distinct('Products_Services__r.records.Product_Type__c')
+        self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
+        self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
+        self.gm_worker.register_task("geography_insights",self.main)
+        # shelf_file = shelve.open('opportunity/location_shelf_v3.db')
+        shelf_file = shelve.open('opportunity/location_shelf.db')
+        self.location_data = {key: shelf_file[key] for key in shelf_file}
+        shelf_file.close()
+        self.geolocator = Nominatim(user_agent='country_find')
+
+    def get_customer_inventory(self, company_dict):
+        inventory_data = {}
+        try:
+            temp_set = []
+            res = self.sfdeals_collection.aggregate([
+                {'$match': {
+                    'AccountId': company_dict["SFAccounts_Id"],
+                    'Products_Services__r.records.Product_Type__c': {'$in': self.distinct_products}
+                    }},
+                {'$project': {
+                    'response': {
+                        '$filter': {
+                            'input': '$Service_Records__r.records',
+                            'as': 'item',
+                            'cond': {'$and': [
+                                {'$in': ['$$item.Type_of_Service__c', self.distinct_products]},
+                                {'$not': {'$eq': ['$$item.A_End_City__c', None]}}
+                                ]
+                                }}
+                                },
+                    'Products_Services__r.records': 1,
+                    'Opportunity_Owner_s_Region__c': 1,
+                    'StageName':1
+                    }},
+                {'$match': {'response': {'$nin': [[], None]}}}
+                ])
+
+            for doc in res:
+                mrc_dict = {}
+                for record in doc['Products_Services__r']['records']:
+                    if record['Product_Type__c'] not in mrc_dict:
+                        mrc_dict[record['Product_Type__c']] = record['Product_Total_MRC__c']
+                    else:
+                        mrc_dict[record['Product_Type__c']] += record['Product_Total_MRC__c']
+
+                for record in doc['response']:
+                    _record = {
+                            'city': record['A_End_City__c'].title(),
+                            'product': record['Type_of_Service__c'],
+                            'region': doc['Opportunity_Owner_s_Region__c'],
+                            'stage_name': doc['StageName'],
+                            'total_mrc': mrc_dict.get(record['Type_of_Service__c'], 0),
+                        }
+                    country_code, latitude, longitude = self.get_lat_long(_record['city'])
+
+                    if not country_code:
+                        continue
+
+                    _record['latitude'] = latitude
+                    _record['longitude'] = longitude
+                    _record['country_code'] = country_code
+
+                    if _record not in temp_set:
+                        temp_set.append(_record)
+            if temp_set:
+                inventory_data["locations"] = temp_set
+                inventory_data["add_checkbox"] = ["company_locations"]
+                inventory_data["heading"] = "See the existing inventory."
+                inventory_data["statement"] = "dummy statement"
+                inventory_data["filters"] = {
+                            "region": list(set(map(lambda x: x["region"], temp_set))),
+                            "product": list(set(map(lambda x: x["product"], temp_set)))
+                        }
+        except Exception as e:
+            print "Error in get_customer_inventory:\n", traceback.format_exc(),e
+        return inventory_data
+
+
+    def get_similar_comp_deployments(self, product, company_dict):
+        similar_deployments = {}
+        try:
+            deployment_locations = []
+            account = self.sfaccounts_collection.find_one({'Id': company_dict["SFAccounts_Id"]})
+            similar_accounts = self.sfaccounts_collection.find({
+                'Account_RTM__c': account['Account_RTM__c'],
+                'Account_Manager_Region__c': account['Account_Manager_Region__c']
+                })
+            similar_accounts = {acc['Id']: (acc['Name'], acc['Industry']) for acc in similar_accounts}
+
+            res = self.sfdeals_collection.aggregate([
+                {'$match': {
+                    'Products_Services__r.records.Product_Type__c': product,
+                    'AccountId': {'$in': list(similar_accounts.keys())}
+                    }},
+                {'$project': {
+                    'response': {'$filter': {
+                        'input': '$Service_Records__r.records',
+                        'as': 'item',
+                        'cond': {'$and': [
+                            {'$eq': ['$$item.Type_of_Service__c', product]},
+                            {'$not': {'$eq': ['$$item.A_End_City__c', None]}}
+                            ]}
+                        }},
+                    'Opportunity_Owner_s_Region__c': 1,
+                    'AccountId': 1
+                    }},
+                {'$match': {'response': {'$nin': [[], None]}}},
+                ])
+
+            for doc in res:
+                for record in doc['response']:
+                    _record = {
+                        'city': record['A_End_City__c'].title(),
+                        'product': record['Type_of_Service__c'],
+                        'account_id': doc['AccountId'],
+                        'account_name': similar_accounts[doc['AccountId']][0],
+                        'industry': similar_accounts[doc['AccountId']][1],
+                        'region': doc['Opportunity_Owner_s_Region__c']
+                        }
+
+                    country_code, latitude, longitude = self.get_lat_long(_record['city'])
+                    if not country_code:
+                        continue
+
+                    _record['latitude'] = latitude
+                    _record['longitude'] = longitude
+                    _record['country_code'] = country_code
+
+                    if _record not in deployment_locations:
+                        deployment_locations.append(_record)
+
+            if deployment_locations:
+                similar_deployments["locations"] = deployment_locations
+                similar_deployments["add_checkbox"] = ["company_locations"]
+                similar_deployments["heading"] = "See the deployment of {product_name} in customers like {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
+                similar_deployments["statement"] = "dummy statement"
+                similar_deployments["filters"] = {
+                    "region": list(set(map(lambda x: x["region"], deployment_locations))),
+                    # "product": list(set(map(lambda x: x["product"], deployment_locations))),
+                    "industry": list(set(map(lambda x: x["industry"], deployment_locations))),
+                    }
+        except Exception as e:
+            print "Error in get_similar_comp_deployments:\n", traceback.format_exc(), e
+        return similar_deployments
+
+    def get_lat_long(self, location_name):
+        country_code, latitude, longitude = "", "", ""
+        geodata = {}
+        try:
+            location_name = location_name.strip().title()
+            if self.location_data.get(location_name,""):
+                geodata = self.location_data[location_name]
+            elif location_name not in self.location_data:
+                print '\tNot in cache.. Getting from Nominatim: ', location_name
+                for i in range(2):
+                    try:
+                        location_obj = self.geolocator.geocode(location_name, addressdetails=True)
+                        geodata = {
+                            "raw": location_obj.raw,
+                            "latitude": location_obj.latitude,
+                            "longitude": location_obj.longitude
+                            }
+                        self.location_data[location_name] = geodata
+                    except Exception:
+                        self.location_data[location_name] = None
+                        print '\t\titer -- {}'.format(i)
+                        sleep_time = 5 + 0 * i
+                        print "\tSleeping..", sleep_time
+                        sleep(sleep_time)
+                        continue
+                    break
+            if geodata:
+                country_code = geodata['raw']['address']['country_code'].upper()
+                latitude = geodata['latitude']
+                longitude = geodata['longitude']
+        except Exception as e:
+            print "Error in get_lat_long:\n", traceback.format_exc(), e
+        return country_code, latitude, longitude
+
+# Possible locations where <product> can be deployed for
+# <company>
+    def get_feasible_product_locations(self, product, company_dict, geo_insights_data):
+        feasible_data = {}
+        try:
+            product_locations = []
+            cmp_locations = filter(None, map(lambda x:x["city"], geo_insights_data["company_locations"]))
+            inventory_data_locations = geo_insights_data["inventory_data"].get("locations",[])
+            similar_company_locations = geo_insights_data["similar_companies"].get("locations",[])
+            cmp_locations_dict = defaultdict(list)
+            for record in inventory_data_locations:
+                if record['city'] not in cmp_locations_dict[record['country_code']]:
+                    cmp_locations_dict[record['country_code']].append(record['city'])
+
+            for record in similar_company_locations:
+                if record['city'] not in cmp_locations_dict[record['country_code']]\
+                        and record['city'] in cmp_locations:
+                            _record = {
+                                'city': record['city'],
+                                'country_code': record['country_code'],
+                                'product': record['product'],
+                                'latitude': record['latitude'],
+                                'longitude': record['longitude']
+                                }
+                            if _record not in product_locations:
+                                product_locations.append(_record)
+            if product_locations:
+                feasible_data["locations"] = product_locations
+                feasible_data["add_checkbox"] = ["pop_info"]
+                feasible_data["heading"] = "See the locations where we can deploy {product_name} for {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
+                feasible_data["statement"] = "We can deploy {product_name}".format(product_name=product)
+                feasible_data["filters"] = {
+                    "product": list(set(map(lambda x: x["product"], product_locations)))
+                    }
+        except Exception as e:
+            print "Error in feasible_prod_deployment_loc:\n", traceback.format_exc(),e
+        return feasible_data
+
+
+    def get_contract_list(self, company_dict):
+        contract_data = {}
+        try:
+            company_name = company_dict["SFAccounts_Name"]
+            account_id = company_dict["SFAccounts_Id"]
+            res = self.sfdeals_collection.aggregate([
+                {'$match': {'AccountId': account_id}},
+                {'$project': {
+                    'response': {
+                        '$filter': {
+                            'input': '$Service_Records__r.records',
+                            'as': 'item',
+                            'cond': {'$and': [
+                                {'$not': {'$eq': ['$$item.A_End_City__c', None]}},
+                                {'$not': {'$eq': ['$$item.Contract_Expiry_Date__c', None]}},
+                                {'$not': {'$eq': ['$$item.Service_Status__c', 'Closed']}}
+                            ]}
+                        }
+                    },
+                    'Opportunity_Owner_s_Region__c': 1
+                }},
+                {'$match': {'response': {'$nin': [[], None]}}},
+            ])
+
+            today = datetime.today()
+            # from_date = today + timedelta(180)  # from 6 months
+            to_date = today + timedelta(365)  # to 12 months
+            res_list = []
+            for doc in res:
+                for record in doc['response']:
+                    #expiry_date = parse(record['Contract_Expiry_Date__c']).date()
+                    expiry_date = datetime.strptime(record['Contract_Expiry_Date__c'], '%Y-%m-%d')
+                    days_diff = (expiry_date - datetime.today()).days
+                    if expiry_date >= today and expiry_date <= to_date:
+                        _record = {
+                                'city': record['A_End_City__c'].title(),
+                                'product': record['Type_of_Service__c'],
+                                'expiry_date': record['Contract_Expiry_Date__c'],
+                                'address': record['A_End_Address__c'],
+                                'contract_id': record['Name'],
+                                'region': doc['Opportunity_Owner_s_Region__c'],
+                                'service_option': record['Service_Option__c'] if record['Service_Option__c'] else "",
+                                'bandwidth': record['Port_Bandwidth__c'],
+                                'remaining_days': days_diff
+                            }
+
+                        country_code, latitude, longitude = self.get_lat_long(_record['city'])
+                        if not country_code:
+                            continue
+
+                        _record['country_code'] = country_code
+                        _record['latitude'] = latitude
+                        _record['longitude'] = longitude
+
+                        if _record not in res_list and _record['latitude'] and _record['longitude']:
+                            res_list.append(_record)
+            if res_list:
+                contract_data["locations"] = res_list
+                contract_data["statement"] = self.create_renewal_statement(res_list,company_name)
+                contract_data["heading"] = "See the contracts expiring in the next 6-12 months"
+                contract_data["filters"] = {
+                            "region": list(set(map(lambda x: x["region"], contract_data["locations"]))),
+                            "product": list(set(map(lambda x: x["product"], contract_data["locations"])))
+                        }
+        except Exception as e:
+            print "Error in get_contract_list:\n", traceback.format_exc(), e
+        return contract_data
+
+    def create_renewal_statement(self, contracts_list, company_name):
+        asmi_statement = ""
+        valid_lines = []
+        try:
+            contract_statement = "The contract for {service_name} with {company_name} are up for renewal over the next {period}."
+            # bandwidth_statement = "The total bandwidth being supplied to {location_names} is {bandwidth} Mbps respectively"
+            service_statement = "We are providing unmanaged service to {company_name} at {location_names}, however we have the capability to provide managed services in these locations."
+            service_list = list(set(filter(None,map(lambda x:x["product"], contracts_list))))
+            unmanaged_services = filter(lambda x:re.match(r"unmanaged",x["service_option"],flags=re.I),contracts_list)
+            if service_list:
+                period_line = "6-12 months."
+                considering_services = service_list[:4]
+                remaining_days = map(lambda x:x["remaining_days"], filter(lambda x:x["product"] in considering_services, contracts_list))
+                if remaining_days:
+                    near, far = min(remaining_days), max(remaining_days)
+                    if near != far:
+                        period_line = self.days_to_string(near) + " to " + self.days_to_string(far)
+                        match = re.search(r'\d+\s(?P<time>months?|days?|weeks?)\sto\s\d+\s(\1)', period_line, flags=re.I)
+                        if match and match.groupdict().get("time"):
+                            time_val = match.groupdict()["time"]
+                            period_line = re.sub(r' ' + time_val + r' to ',"-", period_line)
+                    else:
+                        period_line = self.days_to_string(near)
+                service_names = self.join_list(considering_services)
+                valid_lines.append(contract_statement.format(service_name=service_names, company_name=company_name, period=period_line))
+            if unmanaged_services:
+                location_names = list(set(map(lambda x:x["city"].strip().title(), unmanaged_services)))
+                location_names = self.join_list(location_names[:4])
+                if location_names:
+                    valid_lines.append(service_statement.format(location_names=location_names, company_name=company_name))
+            asmi_statement = " ".join(valid_lines)
+        except Exception as e:
+            print "Error in create_renewal_statement:\n", traceback.format_exc(), e
+        return asmi_statement
+
+    def days_to_string(self, day_num):
+        day_str = str(day_num) + " days"
+        if day_num in range(7,30):
+            day_str = str(day_num/7) + " weeks"
+        elif day_num >= 30:
+            day_str = str(day_num/30) + " months"
+        return day_str
+
+    def join_list(self, str_list):
+        plain_str = ""
+        str_list = map(lambda x: ' '.join([w.title() if w.islower() else w for w in str(x).split()]),str_list)
+        if len(str_list) > 2:
+            plain_str = ", ".join(str_list[:len(str_list)-2]) + ", " + " and ".join(str_list[len(str_list)-2:])
+        else:
+            plain_str = " and ".join(str_list)
+        plain_str = plain_str.replace("_", " ")
+        return plain_str.strip()
+
+    def get_pop_info(self, company_locations):
+        pop_info = []
+        company_locs = filter(None, map(lambda x:x["country_code"], company_locations))
+        if company_locs:
+            res = self.pop_info_collection.aggregate([
+                {'$match': {'country_code': {'$in': company_locs}}},
+                {'$group': {
+                    '_id': '$country_code',
+                    'GVPN_PoP': {'$push': {'$cond': [
+                        {'$eq': ['$type', 'GVPN_PoP']},
+                        '$services',
+                        None
+                        ]}},
+                    'IZO_PoP': {'$push': {'$cond': [
+                        {'$eq': ['$type', 'IZO_PoP']},
+                        '$services',
+                        None
+                        ]}}
+                    }},
+                {'$project': {
+                    'country_code': '$_id',
+                    'GVPN_PoP': {'$filter': {
+                        'input': '$GVPN_PoP',
+                        'as': 'item',
+                        'cond': {'$and': [
+                            {'$not': {'$eq': ['$$item', None]}}
+                            ]}
+                        }},
+                    'IZO_PoP': {'$filter': {
+                        'input': '$IZO_PoP',
+                        'as': 'item',
+                        'cond': {'$and': [
+                            {'$not': {'$eq': ['$$item', None]}}
+                            ]}
+                        }},
+                    '_id': 0
+                    }}
+                ])
+            for each in res:
+                country_code, latitude, longitude = self.get_lat_long(each["country_code"])
+                if latitude and longitude:
+                    pop_data = {
+                        "city":"",
+                        "country_code":each["country_code"],
+                        "latitude":latitude,
+                        "longitude": longitude,
+                        "GVPN_info":each["GVPN_PoP"],
+                        "IZO_info": each["IZO_PoP"]}
+                    pop_info.append(pop_data)
+        return pop_info
+
+    def store_in_mongo(data):
+        if not get_from_mongo(data):
+            res = {
+                    'AccountID': data['SFAccounts_Id'],
+                    'cmp_locations': data['cmp_locations'],
+                    'customer_inventory': data['customer_inventory'],
+                    'similar_accounts_data': [
+                        {'product': data['product_type'], 'data': data['similar_acc_data']}
+                        ],
+                    'feasible_product_locs': [
+                        {'product': data['product_type'], 'data': data['feasible_product_locs']}
+                        ],
+                    'contract_list': data['contract_list']
+                    }
+            data_cachedb_col.insert(res)
+        else:
+            data_cachedb_col.update()
+
+    def get_company_locations(self, data_dict):
+        locations = []
+        try:
+            company_id = data_dict['company_dict']["id"]
+            address_details = self.cache_obj.getTabData("geographic_address_details", company_id).get("company_data",{})
+            geo_presence = data_dict.get("geography_data",{})
+            if "source_link" in geo_presence: del geo_presence["source_link"]
+            geo_presence = sum(geo_presence.values(),[])
+            print "Geo presence: ", geo_presence[:2]
+            for each in geo_presence:
+                if each.get("count","") and each["code"] in address_details:
+                    for city_name in address_details[each["code"]].keys():
+                        city_data = {"city": city_name}
+                        city_data["country_code"], city_data["latitude"], city_data["longitude"] = self.get_lat_long(city_name)
+                        if city_data["latitude"] and city_data["longitude"]:
+                            locations.append(city_data)
+                else:
+                    locations.append({
+                        "city": "",
+                        "latitude": each["latitude"],
+                        "longitude": each["longitude"],
+                        "country_code": each["code"]
+                        })
+        except Exception as e:
+            print "Error in get_company_locations:\n", traceback.format_exc(), e
+        return locations
+
+    def main(self, gjob, gdata):
+        print "call received.."
+        json_data = json.loads(gdata.data)
+        geo_insights_data = {}
+        try:
+            company_dict = json_data['company_dict']
+            product_name = json_data.get('opportunity_page_data',{}).get('product_type',"")
+            company_locations = self.get_company_locations(json_data)
+
+            geo_insights_data['company_locations'] = company_locations
+            geo_insights_data['pop_info'] = self.get_pop_info(company_locations)
+
+            geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict)
+            geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_name, company_dict)
+            geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(product_name, company_dict, geo_insights_data)
+            geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
+        except Exception as e:
+            print "Error in main:\n", traceback.format_exc(), e
+        json_data["opportunity_data"] = {
+            "relationship_analysis": geo_insights_data
+            }
+        self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(json_data), background=True)
+        print "Call to opportunity accumulator"
+        print "-----"*15
+        return json.dumps({})
+
+if __name__ == '__main__':
+    # sample_data = {}
+    # sample_data['LOB'] = 'nws'
+    # sample_data['product_type'] = 'Internet Access Service'
+    # res = main(sample_data)
+    obj = GeoInsights()
+    print "Waiting for call.."
+    obj.gm_worker.work()
+    # with open("opportunity/geo_insights.json") as f:
+    #     json_data = json.load(f)
+    # obj.main(json_data)

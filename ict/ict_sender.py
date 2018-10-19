@@ -342,18 +342,18 @@ class IctSender(object):
                                    "source_name" : "kable", "replica" : {"company_data" : replica_dict},
                                    "widget_data":{"total_ict_expenditure":dict_value}}
 
-                        if socket_data.get("opportunity_page_call", False):
-                            data_for_opportunity = {
-                                "timestamp": socket_data["timestamp"],
-                                "uId":each_socket_id,
-                                "opportunity_data":{"ict_data":ui_data if data_Visualize_dict else {}}
-                            }
-                            self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
-                            print "\tCall to opportunity_page_accumulator"
-                        else:
-                            socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
-                            # print json.dumps(ui_data,indent=4)
-                            print "::::::::::::::Response to Platform:::::::::::::::"
+                        # if socket_data.get("opportunity_page_call", False):
+                        #     data_for_opportunity = {
+                        #         "timestamp": socket_data["timestamp"],
+                        #         "uId":each_socket_id,
+                        #         "opportunity_data":{"ict_data":ui_data if data_Visualize_dict else {}}
+                        #     }
+                        #     self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
+                        #     print "\tCall to opportunity_page_accumulator"
+                        # else:
+                        socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
+                        # print json.dumps(ui_data,indent=4)
+                        print "::::::::::::::Response to Platform:::::::::::::::"
 
                     if channel in ["SFB","sfb_online"] and (endmost or receiver_to_sender) and not skip_receiver_to_sender:
                         if "ppt_flag" in socket_data:

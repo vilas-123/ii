@@ -12,7 +12,6 @@ import { RemoveUnderscorePipe } from '../shared/pipes/removenderscore.pipe';
 
 
 
-
 @NgModule({
   imports: [
     CommonModule,

@@ -6,6 +6,7 @@ import { WeeklyChartComponent } from '../company-details/components/weekly-chart
 import { NewsComponent } from './components/news/news.component';
 import {SuiModule} from 'ng2-semantic-ui';
 import { FormsModule } from '@angular/forms'
+import { MapComponent } from './components/map/map.component';
 
 @NgModule({
   imports: [
@@ -13,7 +14,7 @@ import { FormsModule } from '@angular/forms'
     SuiModule,
     FormsModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent],
-  exports : [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent]
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent],
+  exports : [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent]
 })
 export class SharedModule { }

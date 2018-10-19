@@ -468,6 +468,7 @@ class GeoInsights(object):
                         "region": region,
                         "mrc": mrc
                         })
+            data_list = sorted(data_list, key=lambda x:-x.get("mrc",0))
         except Exception as e:
             print "Error in get_products_sold:\n", traceback.format_exc(), e
         return data_list

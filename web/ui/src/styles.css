@@ -1919,6 +1919,10 @@ ul.ui.list li:last-child {
 .map-section{
     background: #eff0f5 !important;
 }
+.insightsList li:before{
+    color: #212121 !important;
+}
+
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

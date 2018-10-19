@@ -1,3 +1,16 @@
-<div id="geographical_presence_graph" class="w-100 h-100">
-    
+<div id="geographical_presence_graph" class="h-100 w-100">
+
 </div>
+<div *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;" >
+    <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0" (selectedOptionChange)="changedMainValue($event, filters)"
+                        [(ngModel)]="filterValueList[i]"
+                        [options]="fitersObj[filters]"
+                        [isSearchable]="false"
+                        [isDisabled]="false"
+                        #selectCat>
+            <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
+                                [value]="option1">
+            </sui-select-option>
+    </sui-select>
+</div>     
+ 

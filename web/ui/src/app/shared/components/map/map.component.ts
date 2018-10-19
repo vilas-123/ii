@@ -4,6 +4,7 @@ import * as d3 from 'd3';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 
 import { feature, object } from 'ts-topojson';
+import { OnChanges } from '@angular/core';
 let g:any;
 // declare var topojson:any;
 
@@ -12,7 +13,7 @@ let g:any;
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.css']
 })
-export class MapComponent implements OnInit {
+export class MapComponent implements OnInit , OnChanges{
     // private svg;
     title ="map cmp"
     data: any = {};
@@ -20,7 +21,7 @@ export class MapComponent implements OnInit {
     filterValueList: any = [];
     fitersObj: any = {};
     fffff;
-    @Input() locationData: any; 
+    @Input() locationData: any;
     constructor(private common : CommonServiceService) { }
 
     ngOnInit() {
@@ -30,12 +31,12 @@ export class MapComponent implements OnInit {
       d3.select('#p').style('color', 'red');
     }
 
-    ngOnChanges(changes: SimpleChanges){ 
-        console.log("in mappp", this.locationData);
+    ngOnChanges(changes: SimpleChanges){
+        console.log("in mappp",changes);
         if(!this.common.isEmpty(this.locationData) && !this.common.isEmpty(this.locationData.data)) {
-            this.createFilters(this.locationData.data[this.locationData.key]);  
+            this.createFilters(this.locationData.data[this.locationData.key]);
         }
-        console.log('locationData',this.locationData);
+        // console.log('locationData',this.locationData);
     }
     trackByIndex(index: number, obj: any): any {
       return index;
@@ -47,36 +48,51 @@ export class MapComponent implements OnInit {
                 for(let subrow in data.filters) {
                   filerts.push(subrow);
                 }
-                console.log("asdasdasdasdadsasdf difihgsdfiugh jkdfshglkjsdf kjlsdgh",this.filterList);
-                
+
                 this.filterList = Object.assign([], filerts);
                 this.filterValueList = Object.assign([], filerts);;
                 this.fitersObj = data.filters;
                 this.fffff = "Internet Access Service";
-                //this.changedMainValue("asdsad", this.filterList[0]);
+                // console.log("asdasdasdasdadsasdf difihgsdfiugh jkdfshglkjsdf kjlsdgh",this.filterList);
+
+                this.changedMainValue("asdsad", this.filterList[0]);
             }
     }
 
     changedMainValue(value, filterValue) {
-      //console.log("this.filterValueList[cnt] ffgdfgdfgdfg", this.filterValueList[cnt], this.fffff);
-      console.log("asdasdasdasd", this.filterList, this.filterValueList);
-      
+
       if(!this.common.isEmpty(this.locationData.data[this.locationData.key]) && !this.common.isEmpty(this.locationData.data[this.locationData.key].locations)) {
-        let loc = [];  
-        let index = this.locationData.data[this.locationData.key].locations.map(x => { 
+        let loc = [];
+        let index = this.locationData.data[this.locationData.key].locations.map(x => {
             let cnt = 0;
             let flag: boolean = false;
             for(let row of this.filterList) {
-                 if(this.filterValueList[cnt].indexOf(x[row]) !== -1 ) {
-                    flag = true;                
+                  // console.log("----------------------------",this.filterValueList[cnt], row);
+                 if(this.filterValueList[cnt] != row  && this.filterValueList[cnt].indexOf(x[row]) !== -1 ) {
+                    if( cnt > 0 && this.filterValueList[cnt -1] != row && !flag) {
+                        flag =false;
+                    } else {
+                        flag = true;
+                    }
+
                  } else {
-                  flag = false;
+                    if(this.filterValueList[cnt] != row){
+                        if(flag) {
+                          flag = false;
+                        }
+                    } else {
+
+                    }
+
                  }
-                cnt++;  
+                cnt++;
             }
-            loc.push(x);
+            // console.log("====================",flag, x);
+            if(flag) {
+              loc.push(x);
+            }
         });
-        console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
+        // console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
         this.geograph(loc);
       }
     }
@@ -109,8 +125,9 @@ export class MapComponent implements OnInit {
             .style("position", "absolute")
             .style("opacity", 0);
       console.log("hgfhgdfjh dfjhfgjhdfgdhg");
-      
+
     d3.json("/assets/js/world-110m2.json").then(function(us:any){
+
       g.selectAll("path")
             .data(object(us, us.objects.countries).geometries)
             .enter()

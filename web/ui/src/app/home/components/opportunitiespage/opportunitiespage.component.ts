@@ -66,7 +66,7 @@ export class OpportunitiespageComponent implements OnInit {
   ICTHasData:boolean = false ;
   contractsinfoHasData:boolean= false;
   relationshipTagHasData:boolean = false;
-  
+
   ict_data:any
   products:any[];
   opportunitiesArr:any = [];
@@ -77,16 +77,16 @@ export class OpportunitiespageComponent implements OnInit {
   chaseArr:any = []
   contacts_list:any = [];
   revenue_analysis:any = [];
-  RevenueKeyArr:any = []; 
+  RevenueKeyArr:any = [];
   RevenueVallArr:any = [];
   intentChart: any = {};
   toolTipstyleOBJ:object;
   totalContacts:any;
   btnLoader:boolean = false;
   LOBArr:any = [ "MSS", "TDM", "OOJ"];
-  
+
   case_studies:any = [];
-  icp_data:any; 
+  icp_data:any;
   contracts_info_data:any;
   contractHeadings: any = {};
   contractRows: any = {};
@@ -97,588 +97,588 @@ export class OpportunitiespageComponent implements OnInit {
   relationshipData:any = {
     "pop_info": [
         {
-            "city": "", 
-            "longitude": 103.8520359, 
-            "country_code": "SG", 
-            "latitude": 1.2904753, 
+            "city": "",
+            "longitude": 103.8520359,
+            "country_code": "SG",
+            "latitude": 1.2904753,
             "IZO_info": [
-                "MSFT Azure(Microsoft Azure)", 
-                "AWS(Amazon Web Service)", 
+                "MSFT Azure(Microsoft Azure)",
+                "AWS(Amazon Web Service)",
                 "Equinix Cloud Exchange"
-            ], 
+            ],
             "GVPN_info": [
-                "Priority Ethernet", 
-                "TP Ready", 
+                "Priority Ethernet",
+                "TP Ready",
                 "GVPN"
             ]
-        }, 
+        },
         {
-            "city": "", 
-            "longitude": 13.8520359, 
-            "country_code": "IN", 
-            "latitude": 11.2904753, 
-            "IZO_info": [], 
+            "city": "",
+            "longitude": 13.8520359,
+            "country_code": "IN",
+            "latitude": 11.2904753,
+            "IZO_info": [],
             "GVPN_info": [
-                "Priority Ethernet", 
+                "Priority Ethernet",
                 "GVPN"
             ]
-        }, 
+        },
         {
-            "city": "", 
-            "longitude": 63.8520359, 
-            "country_code": "US", 
-            "latitude": 81.2904753, 
+            "city": "",
+            "longitude": 63.8520359,
+            "country_code": "US",
+            "latitude": 81.2904753,
             "IZO_info": [
-                "AWS(Amazon Web Service)", 
+                "AWS(Amazon Web Service)",
                 "Equinix Cloud Exchange"
-            ], 
+            ],
             "GVPN_info": []
-        }, 
+        },
         {
-            "city": "", 
-            "longitude": 3.8520359, 
-            "country_code": "SL", 
-            "latitude": 91.2904753, 
+            "city": "",
+            "longitude": 3.8520359,
+            "country_code": "SL",
+            "latitude": 91.2904753,
             "IZO_info": [
-                "MSFT Azure(Microsoft Azure)", 
+                "MSFT Azure(Microsoft Azure)",
                 "Equinix Cloud Exchange"
-            ], 
+            ],
             "GVPN_info": [
                 "Priority Ethernet"
             ]
         }
-    ], 
+    ],
     "feasible_product_locations": {
         "filters": {
             "product": [
                 "Internet Access Service"
             ]
-        }, 
+        },
         "add_checkbox":["pop_info"],
-	"heading": "see the feasible product locations", 
-        "statement": "We can deploy IZO WAN in Pune, Mumbai etc.", 
+	"heading": "see the feasible product locations",
+        "statement": "We can deploy IZO WAN in Pune, Mumbai etc.",
         "locations": [
             {
-                "latitude": 22.5677459, 
-                "city": "Kolkata", 
-                "product": "Internet Access Service", 
-                "longitude": 88.3476023, 
+                "latitude": 22.5677459,
+                "city": "Kolkata",
+                "product": "Internet Access Service",
+                "longitude": 88.3476023,
                 "country_code": "IN"
             }
         ]
-    }, 
+    },
     "company_locations": [
         {
-            "latitude": 1.2904753, 
-            "city": "Singapore", 
-            "country_code": "SG", 
+            "latitude": 1.2904753,
+            "city": "Singapore",
+            "country_code": "SG",
             "longitude": 103.8520359
-        }, 
+        },
         {
-            "latitude": 13.0801721, 
-            "city": "Kolkata", 
-            "country_code": "IN", 
+            "latitude": 13.0801721,
+            "city": "Kolkata",
+            "country_code": "IN",
             "longitude": 80.2838331
-        }, 
+        },
         {
-            "latitude": 12.9791198, 
-            "city": "Bangalore", 
-            "country_code": "IN", 
+            "latitude": 12.9791198,
+            "city": "Bangalore",
+            "country_code": "IN",
             "longitude": 77.5912997
-        }, 
+        },
         {
-            "latitude": 17.3616079, 
-            "city": "Hyderabad", 
-            "country_code": "IN", 
+            "latitude": 17.3616079,
+            "city": "Hyderabad",
+            "country_code": "IN",
             "longitude": 78.4746286
-        }, 
+        },
         {
-            "latitude": 39.0437192, 
-            "city": "", 
-            "country_code": "US", 
+            "latitude": 39.0437192,
+            "city": "",
+            "country_code": "US",
             "longitude": -77.4874899
-        }, 
+        },
         {
-            "latitude": -33.8548157, 
-            "city": "Sydney", 
-            "country_code": "AU", 
+            "latitude": -33.8548157,
+            "city": "Sydney",
+            "country_code": "AU",
             "longitude": 151.2164539
-        }, 
+        },
         {
-            "latitude": 55.7029296, 
-            "city": "", 
-            "country_code": "SE", 
+            "latitude": 55.7029296,
+            "city": "",
+            "country_code": "SE",
             "longitude": 13.1929449
-        }, 
+        },
         {
-            "latitude": 22.2793278, 
-            "city": "Hong Kong", 
-            "country_code": "CN", 
+            "latitude": 22.2793278,
+            "city": "Hong Kong",
+            "country_code": "CN",
             "longitude": 114.1628131
         }
-    ], 
+    ],
     "similar_companies": {
         "filters": {
             "region": [
-                "Europe", 
-                "India", 
+                "Europe",
+                "India",
                 "Americas"
-            ], 
+            ],
             "industry": [
-                "Financial", 
+                "Financial",
                 "Information Technology"
-            ], 
+            ],
             "product": [
                 "Internet Access Service"
             ]
         },
-       	
-        "add_checkbox": ["company_locations"], 
-        "heading": "see the deployment of IZO WAN in similar companies", 
-        "statement": "we can deploy IZO SDWAN in APAC", 
+
+        "add_checkbox": ["company_locations"],
+        "heading": "see the deployment of IZO WAN in similar companies",
+        "statement": "we can deploy IZO SDWAN in APAC",
         "locations": [
             {
-                "city": "Cochin", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSoiIAAT", 
-                "region": "India", 
-                "longitude": 76.2536614, 
-                "account_name": "JP Morgan Chase & Co", 
-                "country_code": "IN", 
-                "latitude": 9.9633864, 
+                "city": "Cochin",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSoiIAAT",
+                "region": "India",
+                "longitude": 76.2536614,
+                "account_name": "JP Morgan Chase & Co",
+                "country_code": "IN",
+                "latitude": 9.9633864,
                 "industry": "Financial"
-            }, 
+            },
             {
-                "city": "Mumbai", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSoiIAAT", 
-                "region": "India", 
-                "longitude": 72.8353355, 
-                "account_name": "JP Morgan Chase & Co", 
-                "country_code": "IN", 
-                "latitude": 18.9387711, 
+                "city": "Mumbai",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSoiIAAT",
+                "region": "India",
+                "longitude": 72.8353355,
+                "account_name": "JP Morgan Chase & Co",
+                "country_code": "IN",
+                "latitude": 18.9387711,
                 "industry": "Financial"
-            }, 
+            },
             {
-                "city": "Mumbai", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "India", 
-                "longitude": 72.8353355, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 18.9387711, 
+                "city": "Mumbai",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "India",
+                "longitude": 72.8353355,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 18.9387711,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Bengaluru", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "India", 
-                "longitude": 77.5912997, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 12.9791198, 
+                "city": "Bengaluru",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "India",
+                "longitude": 77.5912997,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 12.9791198,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Chennai", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "India", 
-                "longitude": 80.2838331, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 13.0801721, 
+                "city": "Chennai",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "India",
+                "longitude": 80.2838331,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 13.0801721,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Gurgaon", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "India", 
-                "longitude": 77.0299194, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 28.4646148, 
+                "city": "Gurgaon",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "India",
+                "longitude": 77.0299194,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 28.4646148,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "New Delhi", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "India", 
-                "longitude": 77.2022662, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 28.6141793, 
+                "city": "New Delhi",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "India",
+                "longitude": 77.2022662,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 28.6141793,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Hyderabad", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "India", 
-                "longitude": 78.4746286, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 17.3616079, 
+                "city": "Hyderabad",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "India",
+                "longitude": 78.4746286,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 17.3616079,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Chennai", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "Americas", 
-                "longitude": 80.2838331, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 13.0801721, 
+                "city": "Chennai",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "Americas",
+                "longitude": 80.2838331,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 13.0801721,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Mumbai", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "Americas", 
-                "longitude": 72.8353355, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 18.9387711, 
+                "city": "Mumbai",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "Americas",
+                "longitude": 72.8353355,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 18.9387711,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Pune", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "Americas", 
-                "longitude": 73.8543185, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 18.5203062, 
+                "city": "Pune",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "Americas",
+                "longitude": 73.8543185,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 18.5203062,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "New Delhi", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "Americas", 
-                "longitude": 77.2022662, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 28.6141793, 
+                "city": "New Delhi",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "Americas",
+                "longitude": 77.2022662,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 28.6141793,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "New York", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "Europe", 
-                "longitude": -73.9871558, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "US", 
-                "latitude": 40.7308619, 
+                "city": "New York",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "Europe",
+                "longitude": -73.9871558,
+                "account_name": "Microsoft Corporation",
+                "country_code": "US",
+                "latitude": 40.7308619,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Singapore", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "Europe", 
-                "longitude": 103.8520359, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "SG", 
-                "latitude": 1.2904753, 
+                "city": "Singapore",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "Europe",
+                "longitude": 103.8520359,
+                "account_name": "Microsoft Corporation",
+                "country_code": "SG",
+                "latitude": 1.2904753,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Delhi", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "Americas", 
-                "longitude": 77.1716954, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 28.6273928, 
+                "city": "Delhi",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "Americas",
+                "longitude": 77.1716954,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 28.6273928,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Bangalore", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "India", 
-                "longitude": 77.5912997, 
-                "account_name": "Microsoft Corporation", 
-                "country_code": "IN", 
-                "latitude": 12.9791198, 
+                "city": "Bangalore",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSom3AAD",
+                "region": "India",
+                "longitude": 77.5912997,
+                "account_name": "Microsoft Corporation",
+                "country_code": "IN",
+                "latitude": 12.9791198,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Bengaluru", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSooMAAT", 
-                "region": "India", 
-                "longitude": 77.5912997, 
-                "account_name": "Cisco Systems", 
-                "country_code": "IN", 
-                "latitude": 12.9791198, 
+                "city": "Bengaluru",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSooMAAT",
+                "region": "India",
+                "longitude": 77.5912997,
+                "account_name": "Cisco Systems",
+                "country_code": "IN",
+                "latitude": 12.9791198,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Bangalore Rural", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSooMAAT", 
-                "region": "Europe", 
-                "longitude": 77.3361225, 
-                "account_name": "Cisco Systems", 
-                "country_code": "IN", 
-                "latitude": 13.0010872, 
+                "city": "Bangalore Rural",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSooMAAT",
+                "region": "Europe",
+                "longitude": 77.3361225,
+                "account_name": "Cisco Systems",
+                "country_code": "IN",
+                "latitude": 13.0010872,
                 "industry": "Information Technology"
-            }, 
+            },
             {
-                "city": "Bengaluru", 
-                "product": "Internet Access Service", 
-                "account_id": "0012000000BSooMAAT", 
-                "region": "Europe", 
-                "longitude": 77.5912997, 
-                "account_name": "Cisco Systems", 
-                "country_code": "IN", 
-                "latitude": 12.9791198, 
+                "city": "Bengaluru",
+                "product": "Internet Access Service",
+                "account_id": "0012000000BSooMAAT",
+                "region": "Europe",
+                "longitude": 77.5912997,
+                "account_name": "Cisco Systems",
+                "country_code": "IN",
+                "latitude": 12.9791198,
                 "industry": "Information Technology"
             }
         ]
-    }, 
+    },
     "contract_expiry_data": {
         "filters": {
             "region": [
                 "Americas"
-            ], 
+            ],
             "product": [
                 "Global IPVC"
             ]
-        }, 
-        "heading": "These are the location where contract expiry_date is near", 
-        "statement": "We provide unmanaged service in Pune, Mumbai and Kolhapur. However, we have capability to provide managed service at these location", 
+        },
+        "heading": "These are the location where contract expiry_date is near",
+        "statement": "We provide unmanaged service in Pune, Mumbai and Kolhapur. However, we have capability to provide managed service at these location",
         "locations": [
             {
-                "city": "Singapore", 
-                "product": "Global IPVC", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "Americas", 
-                "longitude": 88.3476023, 
-                "expiry_date": "2018-10-29", 
-                "country_code": "SG", 
-                "address": "Microsoft c/o Equinix 15 Pioneer Walk #03-03", 
-                "latitude": 22.5677459, 
+                "city": "Singapore",
+                "product": "Global IPVC",
+                "account_id": "0012000000BSom3AAD",
+                "region": "Americas",
+                "longitude": 88.3476023,
+                "expiry_date": "2018-10-29",
+                "country_code": "SG",
+                "address": "Microsoft c/o Equinix 15 Pioneer Walk #03-03",
+                "latitude": 22.5677459,
                 "account_name": "Microsoft Corporation"
-            }, 
+            },
             {
-                "city": "Amsterdam", 
-                "product": "Global IPVC", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "Americas", 
-                "longitude": 88.3476023, 
-                "expiry_date": "2018-10-29", 
-                "country_code": "NL", 
-                "address": "Telecity Schepenbergweg 42  1105 AT Zuidoost", 
-                "latitude": 85.5677459, 
+                "city": "Amsterdam",
+                "product": "Global IPVC",
+                "account_id": "0012000000BSom3AAD",
+                "region": "Americas",
+                "longitude": 88.3476023,
+                "expiry_date": "2018-10-29",
+                "country_code": "NL",
+                "address": "Telecity Schepenbergweg 42  1105 AT Zuidoost",
+                "latitude": 85.5677459,
                 "account_name": "Microsoft Corporation"
-            }, 
+            },
             {
-                "city": "London", 
-                "product": "Global IPVC", 
-                "account_id": "0012000000BSom3AAD", 
-                "region": "Americas", 
-                "longitude": 58.3476023, 
-                "expiry_date": "2018-10-29", 
-                "country_code": "GB", 
-                "address": "227 Marsh Wall  London  Building: Suite A  5th Floor", 
-                "latitude": 12.5677459, 
+                "city": "London",
+                "product": "Global IPVC",
+                "account_id": "0012000000BSom3AAD",
+                "region": "Americas",
+                "longitude": 58.3476023,
+                "expiry_date": "2018-10-29",
+                "country_code": "GB",
+                "address": "227 Marsh Wall  London  Building: Suite A  5th Floor",
+                "latitude": 12.5677459,
                 "account_name": "Microsoft Corporation"
             }
         ]
-    }, 
+    },
     "inventory_data": {
         "filters": {
             "product": [
-                "Internet Access Service", 
+                "Internet Access Service",
                 "Global VPN"
-            ], 
+            ],
             "region": [
-                "Americas", 
-                "Europe", 
+                "Americas",
+                "Europe",
                 "APAC"
             ]
-        }, 
-        "add_checkbox":["company_locations"],	
-        "heading": "see the existing inventory with oracle.", 
-        "statement": "We have sold Global VPN in Americas and Asia", 
+        },
+        "add_checkbox":["company_locations"],
+        "heading": "see the existing inventory with oracle.",
+        "statement": "We have sold Global VPN in Americas and Asia",
         "locations": [
             {
-                "city": "Beijing", 
-                "product": "Global VPN", 
-                "country_code": "CN", 
-                "region": "Americas", 
-                "longitude": 116.391248, 
-                "total_mrc": -53953.86, 
+                "city": "Beijing",
+                "product": "Global VPN",
+                "country_code": "CN",
+                "region": "Americas",
+                "longitude": 116.391248,
+                "total_mrc": -53953.86,
                 "latitude": 39.9059631
-            }, 
+            },
             {
-                "city": "Helsinki", 
-                "product": "Global VPN", 
-                "country_code": "FI", 
-                "region": "Americas", 
-                "longitude": 24.9425683, 
-                "total_mrc": 6992.37, 
+                "city": "Helsinki",
+                "product": "Global VPN",
+                "country_code": "FI",
+                "region": "Americas",
+                "longitude": 24.9425683,
+                "total_mrc": 6992.37,
                 "latitude": 60.1674086
-            }, 
+            },
             {
-                "city": "Helsinki", 
-                "product": "Global VPN", 
-                "country_code": "FI", 
-                "region": "Europe", 
-                "longitude": 24.9425683, 
-                "total_mrc": 0.0, 
+                "city": "Helsinki",
+                "product": "Global VPN",
+                "country_code": "FI",
+                "region": "Europe",
+                "longitude": 24.9425683,
+                "total_mrc": 0.0,
                 "latitude": 60.1674086
-            }, 
+            },
             {
-                "city": "Miami", 
-                "product": "Global VPN", 
-                "country_code": "US", 
-                "region": "Americas", 
-                "longitude": -80.1936589, 
-                "total_mrc": 1500.0, 
+                "city": "Miami",
+                "product": "Global VPN",
+                "country_code": "US",
+                "region": "Americas",
+                "longitude": -80.1936589,
+                "total_mrc": 1500.0,
                 "latitude": 25.7742658
-            }, 
+            },
             {
-                "city": "Dubai", 
-                "product": "Global VPN", 
-                "country_code": "AE", 
-                "region": "Europe", 
-                "longitude": 55.1887608818332, 
-                "total_mrc": 115799.2, 
+                "city": "Dubai",
+                "product": "Global VPN",
+                "country_code": "AE",
+                "region": "Europe",
+                "longitude": 55.1887608818332,
+                "total_mrc": 115799.2,
                 "latitude": 25.0750095
-            }, 
+            },
             {
-                "city": "Chennai", 
-                "product": "Internet Access Service", 
-                "country_code": "IN", 
-                "region": "Americas", 
-                "longitude": 80.2838331, 
-                "total_mrc": 0.0, 
+                "city": "Chennai",
+                "product": "Internet Access Service",
+                "country_code": "IN",
+                "region": "Americas",
+                "longitude": 80.2838331,
+                "total_mrc": 0.0,
                 "latitude": 13.0801721
-            }, 
+            },
             {
-                "city": "Delhi", 
-                "product": "Internet Access Service", 
-                "country_code": "IN", 
-                "region": "Americas", 
-                "longitude": 77.1716954, 
-                "total_mrc": 0.0, 
+                "city": "Delhi",
+                "product": "Internet Access Service",
+                "country_code": "IN",
+                "region": "Americas",
+                "longitude": 77.1716954,
+                "total_mrc": 0.0,
                 "latitude": 28.6273928
-            }, 
+            },
             {
-                "city": "Mumbai", 
-                "product": "Internet Access Service", 
-                "country_code": "IN", 
-                "region": "Americas", 
-                "longitude": 72.8353355, 
-                "total_mrc": 0.0, 
+                "city": "Mumbai",
+                "product": "Internet Access Service",
+                "country_code": "IN",
+                "region": "Americas",
+                "longitude": 72.8353355,
+                "total_mrc": 0.0,
                 "latitude": 18.9387711
-            }, 
+            },
             {
-                "city": "Jaipur", 
-                "product": "Global VPN", 
-                "country_code": "IN", 
-                "region": "APAC", 
-                "longitude": 75.820349, 
-                "total_mrc": 191388.75, 
+                "city": "Jaipur",
+                "product": "Global VPN",
+                "country_code": "IN",
+                "region": "APAC",
+                "longitude": 75.820349,
+                "total_mrc": 191388.75,
                 "latitude": 26.916194
-            }, 
+            },
             {
-                "city": "Muntinlupa", 
-                "product": "Global VPN", 
-                "country_code": "PH", 
-                "region": "APAC", 
-                "longitude": 121.0410436, 
-                "total_mrc": 2630.0, 
+                "city": "Muntinlupa",
+                "product": "Global VPN",
+                "country_code": "PH",
+                "region": "APAC",
+                "longitude": 121.0410436,
+                "total_mrc": 2630.0,
                 "latitude": 14.3940614
-            }, 
+            },
             {
-                "city": "Singapore", 
-                "product": "Global VPN", 
-                "country_code": "SG", 
-                "region": "APAC", 
-                "longitude": 103.8520359, 
-                "total_mrc": 6177.0, 
+                "city": "Singapore",
+                "product": "Global VPN",
+                "country_code": "SG",
+                "region": "APAC",
+                "longitude": 103.8520359,
+                "total_mrc": 6177.0,
                 "latitude": 1.2904753
-            }, 
+            },
             {
-                "city": "Sydney", 
-                "product": "Global VPN", 
-                "country_code": "AU", 
-                "region": "APAC", 
-                "longitude": 151.2164539, 
-                "total_mrc": 6177.0, 
+                "city": "Sydney",
+                "product": "Global VPN",
+                "country_code": "AU",
+                "region": "APAC",
+                "longitude": 151.2164539,
+                "total_mrc": 6177.0,
                 "latitude": -33.8548157
-            }, 
+            },
             {
-                "city": "Karachi", 
-                "product": "Global VPN", 
-                "country_code": "PK", 
-                "region": "Americas", 
-                "longitude": 67.1821931713384, 
-                "total_mrc": 4690.6, 
+                "city": "Karachi",
+                "product": "Global VPN",
+                "country_code": "PK",
+                "region": "Americas",
+                "longitude": 67.1821931713384,
+                "total_mrc": 4690.6,
                 "latitude": 25.147872
-            }, 
+            },
             {
-                "city": "Singapore", 
-                "product": "Global VPN", 
-                "country_code": "SG", 
-                "region": "APAC", 
-                "longitude": 103.8520359, 
-                "total_mrc": 1333.0, 
+                "city": "Singapore",
+                "product": "Global VPN",
+                "country_code": "SG",
+                "region": "APAC",
+                "longitude": 103.8520359,
+                "total_mrc": 1333.0,
                 "latitude": 1.2904753
-            }, 
+            },
             {
-                "city": "Sydney", 
-                "product": "Global VPN", 
-                "country_code": "AU", 
-                "region": "APAC", 
-                "longitude": 151.2164539, 
-                "total_mrc": 1333.0, 
+                "city": "Sydney",
+                "product": "Global VPN",
+                "country_code": "AU",
+                "region": "APAC",
+                "longitude": 151.2164539,
+                "total_mrc": 1333.0,
                 "latitude": -33.8548157
-            }, 
+            },
             {
-                "city": "Karachi", 
-                "product": "Global VPN", 
-                "country_code": "PK", 
-                "region": "Europe", 
-                "longitude": 67.1821931713384, 
-                "total_mrc": 62982.3, 
+                "city": "Karachi",
+                "product": "Global VPN",
+                "country_code": "PK",
+                "region": "Europe",
+                "longitude": 67.1821931713384,
+                "total_mrc": 62982.3,
                 "latitude": 25.147872
             }
         ]
-    }, 
+    },
     "products_sold_data": [
         {
-            "product": "Global VPN", 
-            "region": "India", 
+            "product": "Global VPN",
+            "region": "India",
             "mrc": 45
-        }, 
+        },
         {
-            "product": "Ethernet", 
-            "region": "APAC", 
+            "product": "Ethernet",
+            "region": "APAC",
             "mrc": 13
-        }, 
+        },
         {
-            "product": "IZO SDWAN", 
-            "region": "India", 
+            "product": "IZO SDWAN",
+            "region": "India",
             "mrc": 0.5
-        }, 
+        },
         {
-            "product": "Cloud Storage", 
-            "region": "Asia", 
+            "product": "Cloud Storage",
+            "region": "Asia",
             "mrc": 87
         }
     ]
@@ -689,11 +689,11 @@ export class OpportunitiespageComponent implements OnInit {
   relationshipHeadArr: any[];
   relationshipInsightsArr: any[];
   mapData : any = {};
-  
+
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
   }
-  
+
   ngOnInit() {
 
     this.commonHasData = true;
@@ -772,7 +772,7 @@ export class OpportunitiespageComponent implements OnInit {
               if(!this.common.isEmpty(msg.opportunity_data.stage_name)){
                 this.stage_name = msg.opportunity_data.stage_name;
                 setTimeout(() => {
-                  this.setStepFinder(this.stage_name);                  
+                  this.setStepFinder(this.stage_name);
                 }, 1000);
               } else {
                 this.stepHasData = true;
@@ -791,8 +791,8 @@ export class OpportunitiespageComponent implements OnInit {
                 this.totaloppHasData = true;
               }
               // to get Recent News data
-              if(!this.common.isEmpty(msg.opportunity_data.recent_news) 
-                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data) 
+              if(!this.common.isEmpty(msg.opportunity_data.recent_news)
+                && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data)
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data)){
                   this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
@@ -848,7 +848,7 @@ export class OpportunitiespageComponent implements OnInit {
               // to get case_studies data
               if (!this.common.isEmpty(msg.opportunity_data.case_studies)) {
                 console.log("case sudies", msg.opportunity_data.case_studies);
-                
+
                 this.case_studies = msg.opportunity_data.case_studies;
                 this.casestudiesHasData = false;
               } else {
@@ -868,10 +868,10 @@ export class OpportunitiespageComponent implements OnInit {
                 this.ICTHasData = false;
               } else {
                 this.ICTHasData = true;
-              } 
+              }
 
               // to get contracts data
-              if (!this.common.isEmpty(msg.opportunity_data.contracts_info) 
+              if (!this.common.isEmpty(msg.opportunity_data.contracts_info)
               && (!this.common.isEmpty(msg.opportunity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.opportunity_data.contracts_info.it_contracts) || !this.common.isEmpty(msg.opportunity_data.contracts_info.telecom_contracts) )) {
                 this.contracts_info_data = msg.opportunity_data.contracts_info;
                 this.createContractTable(this.contracts_info_data);
@@ -879,7 +879,7 @@ export class OpportunitiespageComponent implements OnInit {
               } else {
                 this.contractsinfoHasData = true;
               }
-              
+
               // to get geo map data
               if (!this.common.isEmpty(this.relationshipData)) {
                 console.log('relationshipData',this.relationshipData);
@@ -893,7 +893,7 @@ export class OpportunitiespageComponent implements OnInit {
       }
     });
   }
-  
+
   public initRelationshipData(object) {
     this.relationshipHeadArr = [];
     this.relationshipInsightsArr = [];
@@ -911,20 +911,22 @@ export class OpportunitiespageComponent implements OnInit {
           this.relationshipInsightsArr.push(insights);
           this.relationshipHeadArr.push({'type':type,'heading': head,'insights': insights,'filters': filters,'locations': locations})
         }
-      } 
+      }
     }
     this.initMapData(this.relationshipHeadArr[0].type);
     console.log('relationshipHeadArr',this.relationshipHeadArr);
   }
 
   public initMapData(type) {
-    console.log('type',type);
+    console.log('type000000000000000',type);
+
     if(!this.common.isEmpty(type) &&  !this.common.isEmpty(this.relationshipData) && !this.common.isEmpty(this.relationshipData[type])) {
+        this.mapData = {};
         this.mapData['data'] = this.relationshipData;
         this.mapData['key'] = type;
     }
    console.log('mapData',this.mapData);
-   
+
   }
 
 
@@ -946,7 +948,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
   // set selected contract
   selectContractNme(index: any) {
-     
+
       if(!this.common.isEmpty(this.contracts_info_data) && !this.common.isEmpty(this.contracts_info_data[index])) {
           // for (const row in this.contracts_info_data[index]) {
               this.contractsKeySelected = [this.contractsKey[index]];
@@ -957,7 +959,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   createContactData() {
-    
+
   }
 
   createHeadings(data) {
@@ -1073,8 +1075,8 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   public expandanim(expandtag, type) {
-    
-    
+
+
     this.setTypeExpand(expandtag, type);
     if (type === 'open') {
       expandtag.id = 'makefull';
@@ -1120,7 +1122,7 @@ export class OpportunitiespageComponent implements OnInit {
             this.contractsKeySelected = this.contractsKey;
           }
         break;
-    
+
       default:
         break;
     }

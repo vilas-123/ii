@@ -1,9 +1,9 @@
-<div id="geographical_presence_graph" class="h-100 w-100">
+<div id="geographical_presence_graph" class="h-100 w-100 in">
 
 </div>
 <div class="mapfiltersection">
     <div *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
-        <label style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;">Industry</label>
+        <label style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;">{{filters | titlecase}}</label>
         <sui-select style="padding-left: 12px !important;background: #eef7fe !important;border: 1px solid #3765dd !important;"
          class="selection ui primary button chart-btn m-0"
                 (selectedOptionChange)="changedMainValue($event, filters)"
@@ -17,9 +17,9 @@
             </sui-select-option>
         </sui-select>   
     </div> 
-    <div class="popcheckbox">
+    <!-- <div class="popcheckbox">
         <sui-checkbox [(ngModel)]= "checked" class="">See POP Loaction</sui-checkbox>
-    </div> 
+    </div>  -->
 </div>
    
  

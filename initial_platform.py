@@ -36,7 +36,6 @@ class InitialPlatform(object):
             }
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("landing_page_data",self.get_insights)
-        print "Waiting for call.."
 
     def get_insights(self, gjob, gdata):
         print "call received"
@@ -241,4 +240,5 @@ class InitialPlatform(object):
 
 if __name__ == '__main__':
     obj = InitialPlatform()
+    print "Waiting for call.."
     obj.gm_worker.work()

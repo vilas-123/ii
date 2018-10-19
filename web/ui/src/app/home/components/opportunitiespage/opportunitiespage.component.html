@@ -1,9 +1,9 @@
-<!-- 
+
 <div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;" *ngIf="commonHasData">
   <div class="ui active dimmer">
     <div class="ui text loader">Analyzing the opportunities and Setting best opportunity as default...</div>
   </div>
-</div> -->
+</div>
 
 
 
@@ -880,11 +880,14 @@
                       </div>
                       <div class="w-100 pull-left">
 
-                        <div class="ui styled fluid accordion custom-panel activePanel in" *ngFor="let item of relationshipHeadArr; index as i">
-                          <div class="title custom-title" (click)="initMapData(item.type,i)">
+                        <div [ngClass]="pannelClass[i]" *ngFor="let item of relationshipHeadArr; let i=index;">
+                          <div class="title custom-title" (click)="initMapData(item.type,i)" >
                             {{item.heading}}
+                            <div class="pull-right" style="height: 24px;width: 22px;" *ngIf="item.insights" suiPopup popupText="{{item.insights}}" popupPlacement="bottom right">
+                                <i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;" ></i>
+                            </div>
                           </div>
-                        </div>  
+                        </div> 
       
                         <div class="ui placeholder segment map-section box-shadow-none relative in" style="min-height:480px">
                           <app-map class="h-100 w-100 relative" [locationData]="mapData"></app-map>

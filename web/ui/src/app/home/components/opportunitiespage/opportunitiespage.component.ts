@@ -687,9 +687,11 @@ export class OpportunitiespageComponent implements OnInit {
   relationshipHasData: boolean;
   relationshipDataTable: any;
   relationshipHeadArr: any[];
+  pannelClass:any = [];
   relationshipInsightsArr: any[];
   mapData : any = {};
   shoeRelationpop:boolean = false;
+  activeIndex = 0;
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
@@ -911,20 +913,22 @@ export class OpportunitiespageComponent implements OnInit {
           let type = key;
           let head = heading;
           let insights = element.statement;
-          let filters = element.filters;
-          let locations = element.locations;
           this.relationshipInsightsArr.push(insights);
-          this.relationshipHeadArr.push({'type':type,'heading': head,'insights': insights,'filters': filters,'locations': locations})
+          this.relationshipHeadArr.push({'type':type,'heading': head,'insights': insights})
+          this.pannelClass.push('ui styled fluid accordion custom-panel in');
         }
       }
     }
-    this.initMapData(this.relationshipHeadArr[0].type);
-    // console.log('relationshipHeadArr',this.relationshipHeadArr);
+    this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel activePanel in';
+    this.initMapData(this.relationshipHeadArr[0].type,0);
   }
 
-  public initMapData(type) {
-    // console.log('type000000000000000',type);
+  public initMapData(type,i) {
+    this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel in';
+    this.pannelClass[i] = 'ui styled fluid accordion custom-panel activePanel in';
 
+    this.activeIndex = i;
+    
     if(!this.common.isEmpty(type) &&  !this.common.isEmpty(this.relationshipData) && !this.common.isEmpty(this.relationshipData[type])) {
         this.mapData = {};
         this.mapData['data'] = this.relationshipData;

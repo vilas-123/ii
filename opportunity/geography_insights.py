@@ -467,7 +467,6 @@ class GeoInsights(object):
         try:
             company_dict = json_data['company_dict']
             product_name = json_data.get('opportunity_page_data',{}).get('product_type',"")
-            import pdb; pdb.set_trace()
             company_locations = self.get_company_locations(json_data)
 
             geo_insights_data['company_locations'] = company_locations

@@ -1,5 +1,4 @@
 import json
-import sys
 import gearman
 import traceback
 from pymongo import MongoClient
@@ -27,7 +26,7 @@ class KableICTInsights(object):
         print "Recieved"
         json_data = json.loads(gearman_job.data)
         timestamp = json_data["timestamp"]
-        lob =  json_data.get("oppurtunity_page_data",{}).get("updated_lob","")
+        LOB =  json_data.get("opportunity_page_data",{}).get("updated_lob","")
        
         if json_data["company_data"]:
             kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
@@ -47,7 +46,7 @@ class KableICTInsights(object):
                 self.coll_name.insert_one({"pid":comp_id_kable,"kable_id":kable_id,"ict_data":jsonFormat,"crawled_timestamp":timestamp,"page_number":page_number})
         
         if jsonFormat:
-            insight_present,insight_future,future_dict = generateICTinsights(lob,jsonFormat)
+            insight_present,insight_future,future_dict = generateICTinsights(LOB,jsonFormat)
             insights_data = {}
             insights_data["statement"] = insight_present
             insights_data["statement_predictive"] = insight_future

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, SimpleChanges } from '@angular/core';
 import { ActivatedRoute, Params } from '@angular/router';
 import { CompanyDetailsService } from '../../../company-details/services/company-details.service';
 import { Subscription } from 'rxjs';

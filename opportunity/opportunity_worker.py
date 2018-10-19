@@ -72,7 +72,7 @@ class Opportunity(object):
             opp_data["chase_content"] = self.get_chase_content(opp_data)
             # opp_data["revenue_analysis"] = self.get_revenue(company_dict)
             opp_data["case_studies"] = self.get_case_studies(opp_data)
-            opp_data["contracts_info"] = self.get_contracts(company_dict)
+            # opp_data["contracts_info"] = self.get_contracts(company_dict)
             opp_data["predictive_data"] = self.get_predictive_data(company_dict)
             ########## widget section ends ################
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data"]}, indent=4)

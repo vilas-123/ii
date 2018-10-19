@@ -152,7 +152,7 @@ class GeographicSender(object):
                                 if region not in geo_json[sk]["country_list"]:
                                     geo_json[sk]["country_list"][region]= val_list
                                 else :geo_json[sk]["country_list"][region].extend(val_list)
-                    
+
                     analyst_flag = []
                     for crawler_name in self.active_sources:
                         source_data_dct = geo_json.get(crawler_name,{})
@@ -169,7 +169,7 @@ class GeographicSender(object):
                             })
                         print '::::: ::::: SAVED DATA IN MONGO FOR :', crawler_name
                         if source_data_dct.get("country_list", {}) or source_data_dct.get("location_info", {}).get('countryWiseCityCount') or source_data_dct.get("location_info", {}).get('CountryCodeWiseCount'): analyst_flag.append(crawler_name)
-                    
+
                     if not analyst_flag:
                         self.mongo_obj.storeCompanyData({
                             "location_info" : {"countryWiseCityCount" : {},"address_details" : {},"CountryCodeWiseCount" : {}},
@@ -182,7 +182,7 @@ class GeographicSender(object):
                             "crawled_timestamp" : timestamp
                             })
                         print '::::: ::::: SAVED DATA IN MONGO FOR : analyst'
-                        
+
                 old_geo_with_latlong,replica_geo,Count_data,merged_address_list = self.mergeGeographyData(geo_json)
                 if Count_data: old_geo_with_latlong, Count_data = self.GetCountryCount(old_geo_with_latlong, Count_data)
                 # self.cache_obj.storeTabData("geographic_address_details", company_id, merged_address_list, {}, crawled_timestamp_dict, [])
@@ -269,8 +269,19 @@ class GeographicSender(object):
                 else:
                     platform_data = {'geographic_presence_data': {}, "sId" : each_socket_id,"company_id": company_id}
                 # print json.dumps(platform_data)
-                socketIO.emit('tata_geographic_presence',platform_data)
-                print "::::::::::: Emitting data to PLATFORM ::::::::::::",each_socket_id
+                if socket_data.get("opportunity_page_call", False):
+                    data_for_opp = {
+                        "company_dict": socket_data['company_data'][0],
+                        "opportunity_page_data": socket_data.get("opportunity_page_data",{}),
+                        "geography_data": old_geo_with_latlong,
+                        "timestamp": socket_data["timestamp"],
+                        "uId": socket_data["socket_id"],
+                        }
+                    self.gm_client.submit_job("geography_insights", json.dumps(data_for_opp), background=True)
+                    print "\tCall to geography insights worker for opportunity page."
+                else:
+                    socketIO.emit('tata_geographic_presence', platform_data)
+                    print "::::::::::: Emitting data to PLATFORM ::::::::::::", each_socket_id
 
             if acmlr_endmost_call and not skip_call:
 

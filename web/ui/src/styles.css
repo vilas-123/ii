@@ -1922,7 +1922,58 @@ ul.ui.list li:last-child {
 .insightsList li:before{
     color: #212121 !important;
 }
-
+.mapfiltersection{
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    padding: 12px;
+    z-index: 99;
+    background: #eff0f5;
+    border-radius: 4px;
+}
+.maptooltip{
+    background: #203560 !important;
+    color: #fff !important; 
+}
+.maptooltip thead th{
+    background: #203560 !important;
+    color: #fff !important;
+    font-family: regular-font !important;
+    font-weight: 400 !important;
+}
+.maptooltip thead th,.maptooltip td{
+    padding: 4px 6px !important;
+}
+.popcheckbox{
+    margin-top: 10px;
+}
+.maptooltip tr td {
+    border-top: 1px solid rgb(239, 240, 245) !important;
+}
+.maptooltip{
+    border: 1px solid rgb(239, 240, 245);
+}
+.maptooltip tr td, .maptooltip tr th {
+    border-left: 1px solid rgb(239, 240, 245) !important;
+}
+.ui.celled.table tr td:first-child, .ui.celled.table tr th:first-child{
+    border-left: none !important;
+}
+.reddot{
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: #e13a65;
+    border-radius: 50%;
+    margin-right: 6px;
+    position: relative;
+    top: -1px;
+}
+.cityText{
+    font-size: 14px !important;
+    font-weight: 400;
+    font-family: semibold-font;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

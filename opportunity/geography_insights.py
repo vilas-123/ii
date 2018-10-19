@@ -179,7 +179,7 @@ class GeoInsights(object):
             location_name = location_name.strip().title()
             if self.location_data.get(location_name,""):
                 geodata = self.location_data[location_name]
-            else:
+            elif location_name not in self.location_data:
                 print '\tNot in cache.. Getting from Nominatim: ', location_name
                 for i in range(2):
                     try:
@@ -189,7 +189,9 @@ class GeoInsights(object):
                             "latitude": location_obj.latitude,
                             "longitude": location_obj.longitude
                             }
+                        self.location_data[location_name] = geodata
                     except Exception:
+                        self.location_data[location_name] = None
                         print '\t\titer -- {}'.format(i)
                         sleep_time = 5 + 0 * i
                         print "\tSleeping..", sleep_time

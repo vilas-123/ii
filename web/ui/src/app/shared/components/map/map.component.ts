@@ -1,9 +1,9 @@
 import { Component, OnInit, Input, SimpleChanges} from '@angular/core';
-import { map } from 'rxjs/operators';
 import * as d3 from 'd3';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 
 import { feature, object } from 'ts-topojson';
+import { OnChanges } from '@angular/core';
 let g:any;
 // declare var topojson:any;
 
@@ -12,7 +12,7 @@ let g:any;
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.css']
 })
-export class MapComponent implements OnInit {
+export class MapComponent implements OnInit , OnChanges{
     // private svg;
     title ="map cmp"
     data: any = {};
@@ -20,22 +20,23 @@ export class MapComponent implements OnInit {
     filterValueList: any = [];
     fitersObj: any = {};
     fffff;
-    @Input() locationData: any; 
+    @Input() locationData: any;
     constructor(private common : CommonServiceService) { }
 
     ngOnInit() {
+        console.log("in mappp", this.locationData);
     }
 
     ngAfterContentInit() {
       d3.select('#p').style('color', 'red');
     }
 
-    ngOnChanges(changes: SimpleChanges){ 
-        console.log("in mappp", this.locationData);
+    ngOnChanges(changes: SimpleChanges){
+        console.log("in mappp",changes);
         if(!this.common.isEmpty(this.locationData) && !this.common.isEmpty(this.locationData.data)) {
-            this.createFilters(this.locationData.data[this.locationData.key]);  
+            this.createFilters(this.locationData.data[this.locationData.key]);
         }
-        console.log('locationData',this.locationData);
+        // console.log('locationData',this.locationData);
     }
     trackByIndex(index: number, obj: any): any {
       return index;
@@ -47,43 +48,58 @@ export class MapComponent implements OnInit {
                 for(let subrow in data.filters) {
                   filerts.push(subrow);
                 }
-                console.log("asdasdasdasdadsasdf difihgsdfiugh jkdfshglkjsdf kjlsdgh",this.filterList);
-                
+
                 this.filterList = Object.assign([], filerts);
                 this.filterValueList = Object.assign([], filerts);;
                 this.fitersObj = data.filters;
                 this.fffff = "Internet Access Service";
-                //this.changedMainValue("asdsad", this.filterList[0]);
+                // console.log("asdasdasdasdadsasdf difihgsdfiugh jkdfshglkjsdf kjlsdgh",this.filterList);
+
+                this.changedMainValue("asdsad", this.filterList[0]);
             }
     }
 
     changedMainValue(value, filterValue) {
-      //console.log("this.filterValueList[cnt] ffgdfgdfgdfg", this.filterValueList[cnt], this.fffff);
-      console.log("asdasdasdasd", this.filterList, this.filterValueList);
-      
+
       if(!this.common.isEmpty(this.locationData.data[this.locationData.key]) && !this.common.isEmpty(this.locationData.data[this.locationData.key].locations)) {
-        let loc = [];  
-        let index = this.locationData.data[this.locationData.key].locations.map(x => { 
+        let loc = [];
+        let index = this.locationData.data[this.locationData.key].locations.map(x => {
             let cnt = 0;
             let flag: boolean = false;
             for(let row of this.filterList) {
-                 if(this.filterValueList[cnt].indexOf(x[row]) !== -1 ) {
-                    flag = true;                
+                  // console.log("----------------------------",this.filterValueList[cnt], row);
+                 if(this.filterValueList[cnt] != row  && this.filterValueList[cnt].indexOf(x[row]) !== -1 ) {
+                    if( cnt > 0 && this.filterValueList[cnt -1] != row && !flag) {
+                        flag =false;
+                    } else {
+                        flag = true;
+                    }
+
                  } else {
-                  flag = false;
+                    if(this.filterValueList[cnt] != row){
+                        if(flag) {
+                          flag = false;
+                        }
+                    } else {
+
+                    }
+
                  }
-                cnt++;  
+                cnt++;
             }
-            loc.push(x);
+            // console.log("====================",flag, x);
+            if(flag) {
+              loc.push(x);
+            }
         });
-        console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
+        // console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
         this.geograph(loc);
       }
     }
 
 
     geograph(data){
-      let width = "100%",height = 700;
+      let width = "100%",height = 480;
 
       let projection = d3.geoMercator()
           .center([0, 5 ])
@@ -100,21 +116,19 @@ export class MapComponent implements OnInit {
         // Define the div for the tooltip
         let div = d3.select("body").append("div")
             .attr("class", "tooltip2")
-            .style("color", "#222")
-            .style("background", "#000")
+            .style("color", "#fff")
             .style("border-radius", "3px")
             .style("box-shadow", "0px 0px 2px 0px #a6a6a6")
-            .style("padding", ".2em")
-            .style("text-shadow", "#f5f5f5 0 1px 0")
             .style("position", "absolute")
             .style("opacity", 0);
       console.log("hgfhgdfjh dfjhfgjhdfgdhg");
-      
+
     d3.json("/assets/js/world-110m2.json").then(function(us:any){
+
       g.selectAll("path")
             .data(object(us, us.objects.countries).geometries)
             .enter()
-            .append("path").style("fill","#0f71bb").style("stroke", "#71afb8")
+            .append("path").style("fill","#0f71bb").style("stroke", "#7bb4dc").style('stroke-width','1px')
             .attr("d", path);
 
           g.selectAll("circle")
@@ -129,21 +143,52 @@ export class MapComponent implements OnInit {
                      return projection([d.longitude, d.latitude])[1];
              })
              .on("mouseover", function(d) {
+                    var city;
+                    var product;
+                    var region;
+                    var total_mrc;
+                    var country_code;
+                    if(d.city != undefined){
+                        city = d.city;
+                    }else {
+                        city = '-'
+                    }
+                    if(d.product != undefined){
+                        product = d.product;
+                    }else {
+                        product = '-'
+                    }
+                    if(d.region != undefined){
+                        region = d.region;
+                    }else {
+                        region ='-'
+                    }
+                    if(d.total_mrc != undefined){
+                        total_mrc = d.total_mrc;
+                    }else {
+                        total_mrc = '-';
+                    }
+                    if(d.country_code != undefined){
+                        country_code = d.country_code;
+                    }else {
+                        country_code = '-';
+                    }
                   div.transition()
                       .duration(200)
-                      .style("opacity", .9);
-                  div.html('<table class="ui celled striped table"><thead><tr><th colspan="2">'+d.city+'</th></tr></thead><tbody><tr><td>Product</td><td>'+d.product+'</td></tr><tr><td>Region</td><td>'+d.region+'</td></tr><tr><td>Total MRC</td><td>'+d.total_mrc+'</td></tr><tr><td>Country Code</td><td>'+d.country_code+'</td></tr></table>')
-                      .style("left", (d3.event.pageX) + "px")
-                      .style("top", (d3.event.pageY - 28) + "px");
+                      .style("opacity", 1);
+                  div.html('<table class="ui celled striped table maptooltip"><thead><tr><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></tr></thead><tbody><tr><td>Product</td><td>'+product+'</td></tr><tr><td>Region</td><td>'+region+'</td></tr><tr><td>Total MRC</td><td>'+total_mrc+'</td></tr><tr><td>Country Code</td><td>'+country_code+'</td></tr></table>')
+                      .style("left", (d3.event.pageX + 15) + "px")
+                      .style("top", (d3.event.pageY - 10) + "px");
                   })
-              .on("mouseout", function(d) {
-                  div.transition()
-                      .duration(500)
-                      .style("opacity", 0);
-              })
-             .attr("r", 7)
-             .style("fill", "#e13a65")
-             .style("stroke" , "#7cb5ec")
+                .on("mouseout", function(d) {
+                    div.transition()
+                        .duration(500)
+                        .style("opacity", 0);
+                })
+             .attr("r", 4)
+             .style("fill", "#fff")
+             .style("stroke" , "#e13a65")
+             .style('stroke-width','3px')
              .style("cursor" , "pointer");
     });
 

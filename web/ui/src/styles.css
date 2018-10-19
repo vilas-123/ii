@@ -1902,20 +1902,32 @@ ul.ui.list li:last-child {
     color: #212121;
     margin-bottom: 30px;
 }
+.analysisPopup{
+    background: linear-gradient(to left, #262d7d, #5c368d);
+    position: fixed;
+    left: 0;
+    overflow-y: scroll;
+    height: 100%;
+    z-index: 9999;
+    margin-top: 0 ;
+    padding-top: 30px;
+    padding-bottom: 118px;
+}
 .custom-panel{
     margin-bottom: 10px !important;
     border: 1px solid #919191 !important;
     box-shadow: none !important;
+}
+.activePanel{
+    border: 1px solid #2d53b8 !important;
+    border-left: 6px solid #2d53b8 !important;
 }
 .custom-title{
     font-family: regular-font !important;
     font-weight: 400 !important;
     color: #212121 !important;
 }
-.activePanel{
-    border: 1px solid #2d53b8 !important;
-    border-left: 6px solid #2d53b8 !important;
-}
+
 .map-section{
     background: #eff0f5 !important;
 }
@@ -1973,6 +1985,9 @@ ul.ui.list li:last-child {
     font-size: 14px !important;
     font-weight: 400;
     font-family: semibold-font;
+}
+.popup{
+    z-index: 99999 !important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

@@ -97,12 +97,12 @@ class GeoInsights(object):
             if temp_set:
                 inventory_data["locations"] = temp_set
                 inventory_data["add_checkbox"] = ["company_locations"]
-                inventory_data["heading"] = "See the existing inventory."
-                inventory_data["statement"] = "dummy statement"
+                inventory_data["heading"] = "See the existing inventory with {company_name}".format(company_dict["SFAccounts_Name"])
+                inventory_data["statement"] = ""
                 inventory_data["filters"] = {
-                            "region": list(set(map(lambda x: x["region"], temp_set))),
-                            "product": list(set(map(lambda x: x["product"], temp_set)))
-                        }
+                    "region": list(set(map(lambda x: x["region"], temp_set))),
+                    "product": list(set(map(lambda x: x["product"], temp_set)))
+                    }
         except Exception as e:
             print "Error in get_customer_inventory:\n", traceback.format_exc(),e
         return inventory_data
@@ -165,7 +165,7 @@ class GeoInsights(object):
                 similar_deployments["locations"] = deployment_locations
                 similar_deployments["add_checkbox"] = ["company_locations"]
                 similar_deployments["heading"] = "See the deployment of {product_name} in customers like {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
-                similar_deployments["statement"] = "dummy statement"
+                similar_deployments["statement"] = ""
                 similar_deployments["filters"] = {
                     "region": list(set(map(lambda x: x["region"], deployment_locations))),
                     # "product": list(set(map(lambda x: x["product"], deployment_locations))),
@@ -242,7 +242,7 @@ class GeoInsights(object):
                 feasible_data["locations"] = product_locations
                 feasible_data["add_checkbox"] = ["pop_info"]
                 feasible_data["heading"] = "See the locations where we can deploy {product_name} for {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
-                feasible_data["statement"] = "We can deploy {product_name}".format(product_name=product)
+                feasible_data["statement"] = ""
                 feasible_data["filters"] = {
                     "product": list(set(map(lambda x: x["product"], product_locations)))
                     }
@@ -310,7 +310,7 @@ class GeoInsights(object):
             if res_list:
                 contract_data["locations"] = res_list
                 contract_data["statement"] = self.create_renewal_statement(res_list,company_name)
-                contract_data["heading"] = "See the contracts expiring in the next 6-12 months"
+                contract_data["heading"] = "See the contracts expiring within a year"
                 contract_data["filters"] = {
                             "region": list(set(map(lambda x: x["region"], contract_data["locations"]))),
                             "product": list(set(map(lambda x: x["product"], contract_data["locations"])))

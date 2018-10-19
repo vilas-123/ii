@@ -114,7 +114,7 @@ export class MapComponent implements OnInit {
       g.selectAll("path")
             .data(object(us, us.objects.countries).geometries)
             .enter()
-            .append("path").style("fill","#0f71bb").style("stroke", "#71afd8")
+            .append("path").style("fill","#0f71bb").style("stroke", "#7bb4dc").style('stroke-width','1px')
             .attr("d", path);
 
           g.selectAll("circle")
@@ -160,7 +160,7 @@ export class MapComponent implements OnInit {
                         country_code = '-';
                     }
                   div.transition()
-                      .duration(200)
+                      .duration(200) 
                       .style("opacity", 1);
                   div.html('<table class="ui celled striped table maptooltip"><thead><tr><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></tr></thead><tbody><tr><td>Product</td><td>'+product+'</td></tr><tr><td>Region</td><td>'+region+'</td></tr><tr><td>Total MRC</td><td>'+total_mrc+'</td></tr><tr><td>Country Code</td><td>'+country_code+'</td></tr></table>')
                       .style("left", (d3.event.pageX + 15) + "px")

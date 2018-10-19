@@ -1928,10 +1928,12 @@ ul.ui.list li:last-child {
     left: 0;
     padding: 12px;
     z-index: 99;
+    background: #eff0f5;
+    border-radius: 4px;
 }
 .maptooltip{
     background: #203560 !important;
-    color: #fff !important;
+    color: #fff !important; 
 }
 .maptooltip thead th{
     background: #203560 !important;

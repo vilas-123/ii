@@ -1016,7 +1016,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.contractsinfoHasData = false;
 
     this.opportunitiesArr = [];
-    this.stepArr = [];
+    this.stepArr = []; 
     this.stepClassArr = [];
     this.stepClassObj = {};
     this.chaseArr = []

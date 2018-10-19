@@ -76,7 +76,7 @@ class Opportunity(object):
             opp_data["predictive_data"] = self.get_predictive_data(company_dict)
             ########## widget section ends ################
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data"]}, indent=4)
-            self.call_workers(json_data, company_dict)
+            self.call_workers(json_data, company_dict, opp_data)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
 
@@ -86,7 +86,7 @@ class Opportunity(object):
         print "------"*15
         return json.dumps({})
 
-    def call_workers(self, json_data, company_dict):
+    def call_workers(self, json_data, company_dict, opp_data):
         try:
             data_for_intent = deepcopy(json_data)
             data_for_intent["company_dict"] = company_dict
@@ -102,11 +102,13 @@ class Opportunity(object):
                 "ppt_found": False,
                 "feedback_flag": json_data.get("feedback_flag", False),
                 "query": json_data.get("query",""),
+                "opportunity_page_data": opp_data,
                 "opportunity_page_call": True
                 }
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background=True)
+            self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background=True)
             self.gm_client.submit_job("ict_insights", json.dumps(data_to_send), background=True)
-            print "Call to recent_development, ICT receiver"
+            print "Call to recent_development, ict_insights receiver"
         except Exception as e:
             print "Error in call_workers:\n", traceback.format_exc(),e
 
@@ -432,7 +434,7 @@ class Opportunity(object):
         try:
             contract_info = {}
             sfdc_name = company_dict["SFAccounts_Name"]
-	    
+
             company_name = company_dict["company_name"]
             stripped_name = company_dict["stripped_name"]
             direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0})

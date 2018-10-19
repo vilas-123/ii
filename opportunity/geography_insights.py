@@ -53,7 +53,8 @@ class GeoInsights(object):
             res = self.sfdeals_collection.aggregate([
                 {'$match': {
                     'AccountId': company_dict["SFAccounts_Id"],
-                    'Products_Services__r.records.Product_Type__c': {'$in': self.distinct_products}
+                    'Products_Services__r.records.Product_Type__c': {'$in': self.distinct_products},
+		    'Opportunity_Owner_s_Region__c':{'$exists':True}
                     }},
                 {'$project': {
                     'response': {
@@ -104,7 +105,7 @@ class GeoInsights(object):
                 inventory_data["locations"] = temp_set
                 inventory_data["add_checkbox"] = ["company_locations"]
 
-                inventory_data["heading"] = "See the existing inventory with {company_name}".format(company_dict["SFAccounts_Name"])
+                inventory_data["heading"] = "See the existing inventory with {company_name}".format(company_name=company_dict["SFAccounts_Name"])
                 inventory_data["statement"] = self.inventory_statement(
                         company_dict["SFAccounts_Name"],
                         deepcopy(temp_set),
@@ -135,7 +136,8 @@ class GeoInsights(object):
             res = self.sfdeals_collection.aggregate([
                 {'$match': {
                     'Products_Services__r.records.Product_Type__c': product,
-                    'AccountId': {'$in': list(similar_accounts.keys())}
+                    'AccountId': {'$in': list(similar_accounts.keys())},
+		    'Opportunity_Owner_s_Region__c':{'$exists':True}
                     }},
                 {'$project': {
                     'response': {'$filter': {
@@ -269,7 +271,8 @@ class GeoInsights(object):
             company_name = company_dict["SFAccounts_Name"]
             account_id = company_dict["SFAccounts_Id"]
             res = self.sfdeals_collection.aggregate([
-                {'$match': {'AccountId': account_id}},
+                {'$match': {'AccountId': account_id,
+		    'Opportunity_Owner_s_Region__c':{'$exists':True}}},
                 {'$project': {
                     'response': {
                         '$filter': {

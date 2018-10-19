@@ -460,14 +460,14 @@ class GeoInsights(object):
                     product_dict.setdefault(product_info["product"],{})
                     product_dict[product_info["product"]].setdefault(product_info["region"],0)
                     product_dict[product_info["product"]][product_info["region"]] += product_info.get("total_mrc",0)
+                    product_dict[product_info["product"]][product_info["region"]] = round(product_dict[product_info["product"]][product_info["region"]],2)
             for name, info in product_dict.items():
-                import pdb; pdb.set_trace()
                 for region, mrc in info.items():
                     data_list.append({
                         "product": name,
                         "region": region,
                         "mrc": mrc
-                    })
+                        })
         except Exception as e:
             print "Error in get_products_sold:\n", traceback.format_exc(), e
         return data_list

@@ -4,6 +4,7 @@ import json
 from common.network_IO_requests import Helper
 from geographic.common import getCountryDetails
 import traceback
+from common.mongo_get_store import MongoGetStore
 
 class GeographicKableCrawler(Helper):
     def __init__(self):
@@ -15,14 +16,28 @@ class GeographicKableCrawler(Helper):
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["geographic_kable"]), self.main )
+        self.mongo_obj = MongoGetStore()
+        self.country_syn = self.getCountrySyn()
 
+    def getCountrySyn(self,):
+        try:
+            country_syn = self.mongo_obj.getCountryCityRegion('country_code_name_mapped')
+            country_syn = country_syn.get('country_code_name_mapped',{})
+            country_syn = {str(name):code for code,name in country_syn.iteritems()}
+        except Exception as e:
+            print "Error: country_syn",traceback.format_exc()
+            country_syn={}
+        return country_syn
+    
     def format_data(self,data_list,countryWiseCityCount,address_details):
         for each in data_list:
             try:
-                city,country = '',''              
+                city,country,country_code = '','',''              
                 if 'City' in each and each.get('City',''): city = each.get('City','').strip().lower() 
                 if 'Country' in each and each.get('Country',''): country = each.get('Country','').strip().title()
-                if country : country_code = getCountryDetails(country).get('country_code')
+                if country : country_code = self.country_syn.get(country.lower())
+                if country_code : country_code = country_code.split('|')[0]
+                # if country : country_code = getCountryDetails(country).get('country_code')
                 if country_code :                
                     address = [each.get(key,'').strip() for key in ["AddressLine1", "AddressLine2", "AddressLine3","City","State","Country","ZipCode"] if each.get(key,'')]
                     if address and city and country :
@@ -53,12 +68,12 @@ class GeographicKableCrawler(Helper):
             countryWiseCityCount,address_details = self.format_data(data_list,countryWiseCityCount,address_details)
 
         if countryWiseCityCount :
-            source_url = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+company_name+"&n="+pid        
-        
+            source_url = "https://technology.globaldata.com/ict-client-prospector/#/prospectorDetails?q="+company_name+"&n="+pid
+  
         return countryWiseCityCount,address_details,source_url
         
     def main(self, gjob,gdata):
-        print ":::-----------CALL RECIVED------------::::"
+        print ":::-----------CALL RECIVED------------::::",
         results = []
         data_dic = json.loads(gdata.data)
         data_dic["module_data"] = { "source_link" : [], "country_list": [], "location_info":{}}
@@ -73,7 +88,7 @@ class GeographicKableCrawler(Helper):
             kable_url = str(company_dict[0]["site_link"].get("kable", ""))
             if kable_url :
                 countryWiseCityCount,address_details,kable_source = self.getData(kable_url,str(company_dict[0]["company_name"]),str(company_dict[0].get("pid",'')))
-
+            else : print 'No kable_url FOUND'
         except Exception as e:
             print "Exception in extractCountrykable", traceback.format_exc, e
         

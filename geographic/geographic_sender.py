@@ -152,7 +152,8 @@ class GeographicSender(object):
                                 if region not in geo_json[sk]["country_list"]:
                                     geo_json[sk]["country_list"][region]= val_list
                                 else :geo_json[sk]["country_list"][region].extend(val_list)
-
+                    
+                    analyst_flag = []
                     for crawler_name in self.active_sources:
                         source_data_dct = geo_json.get(crawler_name,{})
                         crawled_timestamp_dict[crawler_name] = timestamp
@@ -167,7 +168,21 @@ class GeographicSender(object):
                                 "company_id" : company_id,
                             })
                         print '::::: ::::: SAVED DATA IN MONGO FOR :', crawler_name
-
+                        if source_data_dct.get("country_list", {}) or source_data_dct.get("location_info", {}).get('countryWiseCityCount') or source_data_dct.get("location_info", {}).get('CountryCodeWiseCount'): analyst_flag.append(crawler_name)
+                    
+                    if not analyst_flag:
+                        self.mongo_obj.storeCompanyData({
+                            "location_info" : {"countryWiseCityCount" : {},"address_details" : {},"CountryCodeWiseCount" : {}},
+                            "source_name" : "analyst",
+                            "company_name" : company_name,
+                            "source_link" : [],
+                            "collection_name" : "tata_geographic_collection",
+                            "company_data" : {},
+                            "company_id" : company_id,
+                            "crawled_timestamp" : timestamp
+                            })
+                        print '::::: ::::: SAVED DATA IN MONGO FOR : analyst'
+                        
                 old_geo_with_latlong,replica_geo,Count_data,merged_address_list = self.mergeGeographyData(geo_json)
                 if Count_data: old_geo_with_latlong, Count_data = self.GetCountryCount(old_geo_with_latlong, Count_data)
                 # self.cache_obj.storeTabData("geographic_address_details", company_id, merged_address_list, {}, crawled_timestamp_dict, [])
@@ -270,8 +285,7 @@ class GeographicSender(object):
                     "crawler_name": "geographic",
                     "company_data": data_dict["company_data"],
                     "channel" :channel,
-                    "query_details": socket_data.get("query_details",{}),
-                    "company_coverage" : data_dict.get('company_coverage',False)
+                    "query_details": socket_data.get("query_details",{})
                 }
                 self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
                 print ":::::::::::::::: Call to HEATMAP :::::::::::::::::"

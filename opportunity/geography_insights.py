@@ -1,13 +1,15 @@
 import re
 import json
 import shelve
+import signal
 import traceback
+from time import sleep
 from collections import defaultdict
 from datetime import datetime, timedelta
-from time import sleep
-from gearman import GearmanClient, GearmanWorker
-from geopy.geocoders import Nominatim
+
 from pymongo import MongoClient
+from geopy.geocoders import Nominatim
+from gearman import GearmanClient, GearmanWorker
 
 from common.platform_redis import PlatfromCacheDb
 
@@ -15,7 +17,7 @@ from common.platform_redis import PlatfromCacheDb
 class GeoInsights(object):
 
     def __init__(self):
-        with open("web/config.json","r") as f:
+        with open("web/config.json", "r") as f:
             self.config = json.load(f)
         if self.config["mongo_security_flag"]:
             client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
@@ -30,12 +32,13 @@ class GeoInsights(object):
         self.distinct_products = self.sfdeals_collection.distinct('Products_Services__r.records.Product_Type__c')
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker.register_task("geography_insights",self.main)
+        self.gm_worker.register_task("geography_insights", self.main)
         # shelf_file = shelve.open('opportunity/location_shelf_v3.db')
         shelf_file = shelve.open('opportunity/location_shelf.db')
         self.location_data = {key: shelf_file[key] for key in shelf_file}
         shelf_file.close()
         self.geolocator = Nominatim(user_agent='country_find')
+        self.new_locations = {}
 
     def get_customer_inventory(self, company_dict):
         inventory_data = {}
@@ -190,14 +193,17 @@ class GeoInsights(object):
                             "longitude": location_obj.longitude
                             }
                         self.location_data[location_name] = geodata
+                        self.new_locations[location_name] = geodata
                     except Exception:
                         self.location_data[location_name] = None
+                        self.new_locations[location_name] = None
                         print '\t\titer -- {}'.format(i)
                         sleep_time = 5 + 0 * i
                         print "\tSleeping..", sleep_time
                         sleep(sleep_time)
                         continue
                     break
+                sleep(1)
             if geodata:
                 country_code = geodata['raw']['address']['country_code'].upper()
                 latitude = geodata['latitude']
@@ -462,6 +468,15 @@ class GeoInsights(object):
             print "Error in get_company_locations:\n", traceback.format_exc(), e
         return locations
 
+    def shelve_locations(self):
+        print('Shelving to opportunity/location_shelf.db..')
+        shelf_file = shelve.open('opportunity/location_shelf.db')
+        for loc in self.new_locations:
+            shelf_file[loc] = self.new_locations[loc]
+        shelf_file.close()
+
+        self.new_locations = {}
+
     def main(self, gjob, gdata):
         print "call received.."
         json_data = json.loads(gdata.data)
@@ -478,6 +493,12 @@ class GeoInsights(object):
             geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_name, company_dict)
             geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(product_name, company_dict, geo_insights_data)
             geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
+
+            shelf_file = shelve.open('opportunity/location_shelf.db')
+            for loc in self.new_locations:
+                shelf_file[loc] = self.new_locations[loc]
+            shelf_file.close()
+            self.new_locations = {}
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
         json_data["opportunity_data"] = {
@@ -488,14 +509,19 @@ class GeoInsights(object):
         print "-----"*15
         return json.dumps({})
 
+
 if __name__ == '__main__':
     # sample_data = {}
     # sample_data['LOB'] = 'nws'
     # sample_data['product_type'] = 'Internet Access Service'
     # res = main(sample_data)
-    obj = GeoInsights()
-    print "Waiting for call.."
-    obj.gm_worker.work()
-    # with open("opportunity/geo_insights.json") as f:
-    #     json_data = json.load(f)
-    # obj.main(json_data)
+    print("Waiting for call..")
+    try:
+        obj = GeoInsights()
+        signal.signal(signal.SIGTERM, obj.shelve_locations)
+        obj.gm_worker.work()
+        # with open("opportunity/geo_insights.json") as f:
+        #     json_data = json.load(f)
+        # obj.main(json_data)
+    except KeyboardInterrupt:
+        obj.shelve_locations()

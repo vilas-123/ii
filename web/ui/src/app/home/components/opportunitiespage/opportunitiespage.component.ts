@@ -859,7 +859,12 @@ export class OpportunitiespageComponent implements OnInit {
               // to get ict_data data
               if (!this.common.isEmpty(msg.opportunity_data.ict_data) && !this.common.isEmpty(msg.opportunity_data.ict_data.statement)) {
                 this.ict_data = msg.opportunity_data.ict_data;
-                this.hotTipArr.push(msg.opportunity_data.ict_data.statement);
+                if(!this.common.isEmpty(msg.opportunity_data.ict_data.statement)){
+                  this.hotTipArr.push(msg.opportunity_data.ict_data.statement);
+                }
+                if(!this.common.isEmpty(msg.opportunity_data.ict_data.statement_predictive)){
+                  this.hotTipArr.push(msg.opportunity_data.ict_data.statement_predictive);
+                }
                 this.ICTHasData = false;
               } else {
                 this.ICTHasData = true;

@@ -4,9 +4,12 @@ import shelve
 import signal
 import traceback
 from time import sleep
+from copy import deepcopy
+from random import shuffle
 from collections import defaultdict
 from datetime import datetime, timedelta
 
+from unidecode import unidecode
 from pymongo import MongoClient
 from geopy.geocoders import Nominatim
 from gearman import GearmanClient, GearmanWorker
@@ -40,7 +43,7 @@ class GeoInsights(object):
         self.geolocator = Nominatim(user_agent='country_find')
         self.new_locations = {}
 
-    def get_customer_inventory(self, company_dict):
+    def get_customer_inventory(self, company_dict, geo_insights_data):
         inventory_data = {}
         try:
             temp_set = []
@@ -98,7 +101,13 @@ class GeoInsights(object):
                 inventory_data["locations"] = temp_set
                 inventory_data["add_checkbox"] = ["company_locations"]
                 inventory_data["heading"] = "See the existing inventory."
-                inventory_data["statement"] = "dummy statement"
+
+                inventory_data["statement"] = self.inventory_statement(
+                        company_dict["SFAccounts_Name"],
+                        deepcopy(temp_set),
+                        geo_insights_data['pop_info'],
+                        geo_insights_data['company_locations'])
+
                 inventory_data["filters"] = {
                             "region": list(set(map(lambda x: x["region"], temp_set))),
                             "product": list(set(map(lambda x: x["product"], temp_set)))
@@ -179,8 +188,8 @@ class GeoInsights(object):
         country_code, latitude, longitude = "", "", ""
         geodata = {}
         try:
-            location_name = location_name.strip().title()
-            if self.location_data.get(location_name,""):
+            location_name = unidecode(location_name.strip().title())
+            if self.location_data.get(location_name, ""):
                 geodata = self.location_data[location_name]
             elif location_name not in self.location_data:
                 print '\tNot in cache.. Getting from Nominatim: ', location_name
@@ -198,7 +207,7 @@ class GeoInsights(object):
                         self.location_data[location_name] = None
                         self.new_locations[location_name] = None
                         print '\t\titer -- {}'.format(i)
-                        sleep_time = 5 + 0 * i
+                        sleep_time = 5 * i
                         print "\tSleeping..", sleep_time
                         sleep(sleep_time)
                         continue
@@ -250,7 +259,6 @@ class GeoInsights(object):
             print "Error in feasible_prod_deployment_loc:\n", traceback.format_exc(),e
         return feasible_data
 
-
     def get_contract_list(self, company_dict):
         contract_data = {}
         try:
@@ -281,7 +289,6 @@ class GeoInsights(object):
             res_list = []
             for doc in res:
                 for record in doc['response']:
-                    #expiry_date = parse(record['Contract_Expiry_Date__c']).date()
                     expiry_date = datetime.strptime(record['Contract_Expiry_Date__c'], '%Y-%m-%d')
                     days_diff = (expiry_date - datetime.today()).days
                     if expiry_date >= today and expiry_date <= to_date:
@@ -309,7 +316,7 @@ class GeoInsights(object):
                             res_list.append(_record)
             if res_list:
                 contract_data["locations"] = res_list
-                contract_data["statement"] = self.create_renewal_statement(res_list,company_name)
+                contract_data["statement"] = self.create_renewal_statement(res_list, company_name)
                 contract_data["heading"] = "See the contracts expiring in the next 6-12 months"
                 contract_data["filters"] = {
                             "region": list(set(map(lambda x: x["region"], contract_data["locations"]))),
@@ -319,6 +326,51 @@ class GeoInsights(object):
             print "Error in get_contract_list:\n", traceback.format_exc(), e
         return contract_data
 
+    def inventory_statement(self, company_name, res_list, pop_info, cmp_locations):
+        pop_prod_dict = defaultdict(list)
+        for record in pop_info:
+            for label in ['GVPN_info', 'IZO_info']:
+                if not record[label]:
+                    continue
+                for prod in record[label][0]:
+                    pop_prod_dict[prod].append(record['country_code'])
+
+        res = defaultdict(list)
+        for record in res_list:
+            res[record['product']].append(record['country_code'])
+
+        common_prods = set(res.keys()) & set(pop_prod_dict.keys())
+
+        _res = {}
+        _res_prods = []
+        for prod in common_prods:
+            diff = set(pop_prod_dict[prod]) - set(res[prod])
+            if diff:
+                _res[prod] = list(diff)
+                _res_prods.append(prod)
+
+        shuffle(_res_prods)
+        if _res_prods:
+            product = _res_prods[0]
+            exist_loc = res[product][0]
+            feasible_loc = _res[prod][0]
+
+            statement = 'We are providing {product} to {company} in {exist_loc} but '\
+                        'not in {feasible_loc}, although {company} has significant '\
+                        'presence in {feasible_loc}, and we have the capability to '\
+                        'provide {product} in {feasible_loc} as well. This is evident '\
+                        'from the fact the we are providing {product} to {company} '\
+                        'competitors in {feasible_loc}'.format(
+                            company=company_name,
+                            exist_loc=exist_loc,
+                            feasible_loc=feasible_loc,
+                            product=product
+                            )
+        else:
+            statement = ''
+
+        return statement
+
     def create_renewal_statement(self, contracts_list, company_name):
         asmi_statement = ""
         valid_lines = []
@@ -326,8 +378,8 @@ class GeoInsights(object):
             contract_statement = "The contract for {service_name} with {company_name} are up for renewal over the next {period}."
             # bandwidth_statement = "The total bandwidth being supplied to {location_names} is {bandwidth} Mbps respectively"
             service_statement = "We are providing unmanaged service to {company_name} at {location_names}, however we have the capability to provide managed services in these locations."
-            service_list = list(set(filter(None,map(lambda x:x["product"], contracts_list))))
-            unmanaged_services = filter(lambda x:re.match(r"unmanaged",x["service_option"],flags=re.I),contracts_list)
+            service_list = list(set(filter(None, map(lambda x: x["product"], contracts_list))))
+            unmanaged_services = filter(lambda x: re.match(r"unmanaged", x["service_option"], flags=re.I), contracts_list)
             if service_list:
                 period_line = "6-12 months."
                 considering_services = service_list[:4]
@@ -489,7 +541,8 @@ class GeoInsights(object):
             geo_insights_data['company_locations'] = company_locations
             geo_insights_data['pop_info'] = self.get_pop_info(company_locations)
 
-            geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict)
+            geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict,  geo_insights_data)
+
             geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_name, company_dict)
             geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(product_name, company_dict, geo_insights_data)
             geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
@@ -509,6 +562,13 @@ class GeoInsights(object):
         print "-----"*15
         return json.dumps({})
 
+    def shelve_new_locations(self, data):
+        for loc in data:
+            print('loc ----- > : ', loc)
+            country_code, latitude, longitude = self.get_lat_long(loc)
+
+        obj.shelve_locations()
+
 
 if __name__ == '__main__':
     # sample_data = {}
@@ -520,8 +580,13 @@ if __name__ == '__main__':
         obj = GeoInsights()
         signal.signal(signal.SIGTERM, obj.shelve_locations)
         obj.gm_worker.work()
+
         # with open("opportunity/geo_insights.json") as f:
         #     json_data = json.load(f)
         # obj.main(json_data)
+
+        # with open("opportunity/cities.json") as f:
+        #     data = json.load(f)
+        # obj.shelve_new_locations(data)
     except KeyboardInterrupt:
         obj.shelve_locations()

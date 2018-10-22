@@ -43,7 +43,7 @@ class IntentData(object):
                     comp_name = self.get_matched_company_name(company_dict)
                     if comp_name:
                         print "\tMatched Name: ", comp_name
-                        match_condition = {"Account Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}}
+                        match_condition = {"Account Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}, "from_date":{"$gte":threshold_date}}
                         matched_docs = self.get_mongo_results(match_condition)
 
                 for intent_cat_info in matched_docs:

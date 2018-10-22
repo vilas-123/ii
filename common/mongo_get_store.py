@@ -473,10 +473,10 @@ class MongoGetStore(object):
             company_dict.update({"timestamp": timestamp})
             collection.insert_one(company_dict)
             print "Saved company dict: ", company_dict["company_name"]
-            if "_id" in company_dict: del company_dict["_id"]
-            if "timestamp" in company_dict: del company_dict["timestamp"]
         except Exception as e:
             print "Error in save_company_dict:\n", traceback.format_exc(), e
+        if "_id" in company_dict: del company_dict["_id"]
+        if "timestamp" in company_dict: del company_dict["timestamp"]
 
     def get_company_dict(self, sfdc_id, sfdc_name=""):
         company_dict = {}

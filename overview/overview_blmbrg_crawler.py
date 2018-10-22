@@ -28,6 +28,7 @@ class OverviewBloombergCrawler():
         data_dict["data"] = {}
         data_dict["crawler_type"] = "overview"
         data_dict["crawler_name"] = "bloomberg"
+        data_dict["module_name"] = "overview"
 
         company_data_list = data_dict["company_data"]
         unique_id = data_dict["unique_id"]
@@ -43,9 +44,7 @@ class OverviewBloombergCrawler():
 
         if "us" in country_code.lower():
             try:
-                data_sent = {"company_name": company_name, "ticker_list": ticker_list, "country_code":"US", 'type': "company_overview"}
-                blmbrg_intermediate_data = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_sent)).result)
-
+                blmbrg_intermediate_data = json.loads(self.gm_client.submit_job("bloomberg_request", json.dumps(data_dict)).result)
                 if blmbrg_intermediate_data and len(blmbrg_intermediate_data.keys())>1:
                     overview_json = json.load(open("./overview/overview.json", "r"))
                     blmbrg_data = self.bloombergMerger(overview_json, blmbrg_intermediate_data)

@@ -102,7 +102,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
                 matched_companies = dict(focus_word)
                 # best_match_comp = self.getBestMatch(focus_word_dict, query)
                 # best_match_comp = self.city_comp_obj.filterCities(doc, best_match_comp)
-                # print "==>", best_match_comp
+                # print "==>", matched_companies
         except Exception:
             print "Error in run:\n", traceback.format_exc(),e
         return matched_companies
@@ -196,68 +196,131 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         if filter(lambda word: word not in stop_on,word_tokenize(query.lower())):flag = False
         return flag
 
+    # def getCompany(self, query, email_id):
+    #     query, _, _ = self.city_comp_obj.remove_existing_city_country(query)
+    #     original_query = query
+    #     query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
+    #     matched_companies = {}
+    # 
+    #     # lemmatize_query = [ self.lemmatizer.lemmatize(i) for i in query.lower().split() ]
+    #     # if (set(lemmatize_query) <= set(self.blacklist) or " ".join(lemmatize_query) in self.blacklist) and channel != "ui":
+    #     #     query = ""
+    # 
+    #     print "Query for company identification: ", query
+    #     cleaned_query, _ = self.resolution_obj.process_bracket_text(unidecode(original_query))
+    #     cleaned_query = re.sub("\'s", " ", cleaned_query).strip()
+    #     cleaned_query = self.cleaner_obj.synonymsMatch(cleaned_query)
+    #     stripped_query = self.cleaner_obj.synonymsMatch(cleaned_query, True)
+    #     direct_match = self.comp_resolution_collection.find({"SFAccounts_Name":{"$regex":"^" + re.escape(original_query) + "$", "$options":"i"}}, {"_id":0})
+    # 
+    #     if direct_match.count():
+    #         matched_companies[original_query.strip().lower()] = list(direct_match)
+    # 
+    #     if not matched_companies and cleaned_query:
+    #         cleaned_match = self.comp_resolution_collection.find({"company_name":cleaned_query}, {"_id":0})
+    #         if cleaned_match.count():
+    #             matched_companies[cleaned_query.strip().lower()] = list(cleaned_match)
+    # 
+    #     if not matched_companies and stripped_query:
+    #         stripped_match = self.comp_resolution_collection.find({"stripped_name":stripped_query}, {"_id":0})
+    #         if stripped_match.count():
+    #             matched_companies[stripped_query.strip().lower()] = list(stripped_match)
+    # 
+    #     if not matched_companies and cleaned_query:
+    #         variation_match = self.comp_resolution_collection.find({"variations": {"$in": [cleaned_query]}}, {"_id":0})
+    #         if variation_match.count():
+    #             matched_companies[cleaned_query.strip().lower()] = list(variation_match)
+    # 
+    #     if not matched_companies:
+    #         matched_companies = self.run(query)
+    # 
+    # 
+    #     from pprint import pprint
+    #     matched_companies = self.filter_matched_companies(matched_companies, email_id)
+    #     pprint(matched_companies)
+    # 
+    #     # if query and not self.allStopwordQuery(query):
+    #     #
+    #     #
+    #     #     if self.comp_resolution_collection.find({"company_name":direct_match_query}).count():
+    #     #         matched_company_dict[direct_match_query] = [direct_match_query]
+    #     #         print "Direct match Tata_all_companies: ", direct_match_query
+    #     #     if not matched_company_dict and self.decider_obj.main(query):
+    #     #         matched_company_dict = self.run(query)
+    #     #     if not matched_company_dict and channel == "ui":
+    #     #         var_match = self.main(query)
+    #     #         matched_company_dict = dict([var_match]) if var_match else {}
+    # 
+    #     # matched_company_dict = self.modifyMatchedDict(matched_company_dict, query)
+    #     # print "Resolved Company ==>", matched_company_dict
+    #     #
+    #     # if channel == "ui":
+    #     #     return list(itertools.chain.from_iterable(matched_company_dict.values()))
+    #     # else:
+    #     #     return matched_company_dict
+    #     return matched_companies
+    
     def getCompany(self, query, email_id):
         query, _, _ = self.city_comp_obj.remove_existing_city_country(query)
         original_query = query
         query = re.sub(r"\s+"," ", re.sub(r"[^A-Za-z0-9&\-\.' ]", " ", unidecode(query))).strip()
         matched_companies = {}
-
-        # lemmatize_query = [ self.lemmatizer.lemmatize(i) for i in query.lower().split() ]
-        # if (set(lemmatize_query) <= set(self.blacklist) or " ".join(lemmatize_query) in self.blacklist) and channel != "ui":
-        #     query = ""
-
         print "Query for company identification: ", query
         cleaned_query, _ = self.resolution_obj.process_bracket_text(unidecode(original_query))
         cleaned_query = re.sub("\'s", " ", cleaned_query).strip()
         cleaned_query = self.cleaner_obj.synonymsMatch(cleaned_query)
         stripped_query = self.cleaner_obj.synonymsMatch(cleaned_query, True)
-        direct_match = self.comp_resolution_collection.find({"SFAccounts_Name":{"$regex":"^" + re.escape(original_query) + "$", "$options":"i"}}, {"_id":0})
-
-        if direct_match.count():
-            matched_companies[original_query.strip().lower()] = list(direct_match)
-
-        if not matched_companies and cleaned_query:
+        possible_match = []
+        if original_query:
+            direct_match = self.comp_resolution_collection.find({"SFAccounts_Name":{"$regex":"^" + re.escape(original_query) + "$", "$options":"i"}}, {"_id":0})    
+            if direct_match.count():
+                # matched_companies["direct_match"] = list(direct_match)
+                matched_companies.setdefault("variation_match",[]).extend(list(direct_match))
+        if cleaned_query:
             cleaned_match = self.comp_resolution_collection.find({"company_name":cleaned_query}, {"_id":0})
             if cleaned_match.count():
-                matched_companies[cleaned_query.strip().lower()] = list(cleaned_match)
-
-        if not matched_companies and stripped_query:
-            stripped_match = self.comp_resolution_collection.find({"stripped_name":stripped_query}, {"_id":0})
-            if stripped_match.count():
-                matched_companies[stripped_query.strip().lower()] = list(stripped_match)
-
-        if not matched_companies and cleaned_query:
+                # matched_companies["cleaned_match"] = list(cleaned_match)
+                matched_companies.setdefault("variation_match",[]).extend(list(cleaned_match))
             variation_match = self.comp_resolution_collection.find({"variations": {"$in": [cleaned_query]}}, {"_id":0})
             if variation_match.count():
-                matched_companies[cleaned_query.strip().lower()] = list(variation_match)
-
+                matched_companies.setdefault("variation_match",[]).extend(list(variation_match))
+        if stripped_query:
+            stripped_match = self.comp_resolution_collection.find({"stripped_name":stripped_query}, {"_id":0})
+            if stripped_match.count():
+                # matched_companies["stripped_match"] = list(stripped_match)
+                matched_companies.setdefault("variation_match",[]).extend(list(stripped_match))
         if not matched_companies:
-            matched_companies = self.run(query)
-
-
-        from pprint import pprint
+            possible_match = self.run(query)
+            if possible_match:
+                matched_companies = possible_match       
+        print "1----------------->",json.dumps(matched_companies,indent = 2)
         matched_companies = self.filter_matched_companies(matched_companies, email_id)
-        pprint(matched_companies)
-
-        # if query and not self.allStopwordQuery(query):
-        #
-        #
-        #     if self.comp_resolution_collection.find({"company_name":direct_match_query}).count():
-        #         matched_company_dict[direct_match_query] = [direct_match_query]
-        #         print "Direct match Tata_all_companies: ", direct_match_query
-        #     if not matched_company_dict and self.decider_obj.main(query):
-        #         matched_company_dict = self.run(query)
-        #     if not matched_company_dict and channel == "ui":
-        #         var_match = self.main(query)
-        #         matched_company_dict = dict([var_match]) if var_match else {}
-
-        # matched_company_dict = self.modifyMatchedDict(matched_company_dict, query)
-        # print "Resolved Company ==>", matched_company_dict
-        #
-        # if channel == "ui":
-        #     return list(itertools.chain.from_iterable(matched_company_dict.values()))
-        # else:
-        #     return matched_company_dict
+        # print "2----------------->",json.dumps(matched_companies,indent = 2)
+        # import pdb; pdb.set_trace()
+        if original_query and not any(sum(matched_companies.values(),[])):
+            direct_match = self.comp_resolution_collection.find({"SFAccounts_Name":{"$regex":"^" + re.escape(original_query) + "$", "$options":"i"}}, {"_id":0})    
+            if direct_match.count():
+                # matched_companies["direct_match"] = list(direct_match)
+                matched_companies.setdefault("direct_match",[]).extend(list(direct_match))
+            if matched_companies.get("direct_match"):
+                matched_companies = self.filter_matched_companies(matched_companies, email_id)
+        mapping = [
+            ["direct_match", original_query.strip().lower()],
+            ["cleaned_match" , cleaned_query.strip().lower()],
+            ["stripped_match", stripped_query.strip().lower()],
+            ["variation_match" , cleaned_query.strip().lower()]
+        ]
+        print "mapping : ",json.dumps(mapping,indent = 2)
+        temp_matched_companies_ids = []
+        if not possible_match:
+            for each_ in mapping:
+                if each_[0] in matched_companies and matched_companies[each_[0]]:    
+                    companies = matched_companies.pop(each_[0])
+                    for c in companies:
+                        if c["SFAccounts_Id"] not in temp_matched_companies_ids:
+                            temp_matched_companies_ids.append(c["SFAccounts_Id"])
+                            matched_companies.setdefault(each_[1],[]).append(c)
+        print "--------->",json.dumps(matched_companies,indent = 2)
         return matched_companies
 
     def filter_matched_companies(self,matched_companies, email_id):
@@ -293,7 +356,7 @@ class CompanyIdentifier(FocusWord, CompanyNameFinder):
         try:
             company_id_list = map(lambda x:x["SFAccounts_Id"], company_list)
             invalid_companies = []
-            valid_segments = ["Enterprise","Service Provider","MES","Next - Gen","GVS","Enterprise;SMB","GMS","Enterprise;Internal","Enterprise;MES","Next - Gen;MES"]
+            valid_segments = ["Enterprise","Service Provider","MES","Next - Gen","GVS","Enterprise;SMB","GMS","Enterprise;Internal","Enterprise;MES","Next - Gen;MES","Mobile"]
             sfdc_info = list(self.sfaccounts_collection.find({
                 "Id":{"$in":company_id_list}},
                 {"Total_TCV_Closed__c":1,"Id":1,"Name":1,"Count_Opportunity__c":1, "Segment__c":1}

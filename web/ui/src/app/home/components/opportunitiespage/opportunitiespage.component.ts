@@ -11,7 +11,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
   styleUrls: ['./opportunitiespage.component.css']
 })
 
-
+ 
 
 export class OpportunitiespageComponent implements OnInit {
   weeklyHasData: boolean = false;

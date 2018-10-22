@@ -13,7 +13,11 @@
         "industry_type" : "",
         "subsidiary": {},
         "duns" : "",
-        "cuid" : ""
+        "cuid" : "",
+        "client_sites":"",
+        "global_footprint":"",
+        "account_rtm":"",
+        "tier":""
     },
     "clients" : [ ],
     "key_financials":{},

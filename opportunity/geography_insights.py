@@ -244,7 +244,8 @@ class GeoInsights(object):
                             'country_code': record['country_code'],
                             'product': record['product'],
                             'latitude': record['latitude'],
-                            'longitude': record['longitude']
+                            'longitude': record['longitude'],
+                            'account_name': record['account_name']
                             }
                         if f_product not in product_locations:
                             product_locations.append(f_product)
@@ -253,7 +254,12 @@ class GeoInsights(object):
                 feasible_data["locations"] = product_locations
                 feasible_data["add_checkbox"] = ["pop_info"]
                 feasible_data["heading"] = "See the locations where we can deploy {product_name} for {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
-                feasible_data["statement"] = ""
+                feasible_data["statement"] = "We are providing {product} service to {other_company} at {location_name} which presents a case to position this services to {company_name} as well".format(
+                    product=product_locations[0]["product"],
+                    other_company=product_locations[0]["account_name"],
+                    location_name=product_locations[0]["city"] if product_locations[0]["city"] else product_locations[0]["product"],
+                    company_name=company_dict["SFAccounts_Name"]
+                    )
                 feasible_data["filters"] = {
                     "product": list(set(map(lambda x: x["product"], product_locations)))
                     }

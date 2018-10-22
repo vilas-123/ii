@@ -12,6 +12,7 @@ export class AnalystPageComponent implements OnInit {
   headerHt: number;
   resultHT: number;
   headSpace: number;
+  storeIcon = "assets/images/store-icon.png"
 
 
   constructor() { }

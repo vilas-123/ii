@@ -2183,6 +2183,7 @@ ul.ui.list li:last-child {
     border-radius: 4px;
     padding: 7px 16px;
     cursor: pointer;
+    outline: none;
 }   
 .opportunities-td{
     width: 35%;

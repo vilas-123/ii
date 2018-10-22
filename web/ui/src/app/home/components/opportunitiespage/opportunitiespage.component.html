@@ -224,7 +224,7 @@
             <div class="ui segment h-100 w-100 green-bg icon-in-bg  product-icp full-bg">
               <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(icptag,'open')">
                 <div class="card-header color-black head-common-padd">
-                  <span class="color-fff lh-28">Potential to sell<br>products based on ICP</span><br>
+                  <span class="color-fff lh-28">Products with potential sell</span><br>
                   <span class="new-point color-fff" *ngIf="icp_data">
                     <a class="ui mini empty circular label light-red" id="point-status"></a> {{icp_data.length}} NEW
                   </span>
@@ -247,7 +247,7 @@
                 <div class="close pointer color-fff absolute top-right" (click)="expandanim(icptag,'close')">&times;</div>
                 <div class="ui one column grid ng-star-inserted">
                   <div class="column">
-                    <div class="card-header color-black head-common-padd"><span class="color-light-red">Potential to sell products based on ICP</span></div>
+                    <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential sell</span></div>
                     <table class="ui selectable celled table">
                       <thead>
                         <tr>
@@ -267,7 +267,7 @@
               </div>
             </div>
             <div class="ui segment blue-bg not-found-section absolute top-right in mediam"  *ngIf="ICPHasData">
-              <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Potential to sell<br>products based on ICP</span></div>
+              <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Products with potential sell</span></div>
               <div class="h-100 d-table w-100 text-center not-found-block">
                 <div class="d-table-cell" style="padding-top:24px" >
                   <!-- <img src="assets/images/not-found.png" alt=""> -->
@@ -493,9 +493,9 @@
   
                 <div class="ui segment blue-bg not-found-section absolute top-right in" *ngIf="chaseoppHasData">
                   <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Chase content</span></div>
-                  <div class="h-100 d-table w-100 text-center not-found-block">
+                  <div class="h-100 d-table w-100 text-center not-found-block small">
                     <div class="d-table-cell">
-                      <img src="assets/images/not-found.png" alt="">
+                      <!-- <img src="assets/images/not-found.png" alt=""> -->
                       <div class="not-found-text">No Data Available</div>
                       <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer ui button">Request Data</button>
                     </div>
@@ -874,7 +874,7 @@
                           </div>
                         </div> 
       
-                        <div class="ui placeholder segment map-section box-shadow-none relative in" style="min-height:480px">
+                        <div class="ui placeholder segment map-section box-shadow-none relative in" style="min-height:480px;z-index: 99;position: relative;">
                           <app-map class="h-100 w-100 relative" [locationData]="mapData"></app-map>
                         </div>
 

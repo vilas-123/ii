@@ -1,6 +1,7 @@
 import json
 import redis
 import gearman
+from copy import deepcopy
 
 class OverviewAccumulator(object):
     def __init__(self):
@@ -33,9 +34,9 @@ class OverviewAccumulator(object):
         return redis_data
 
     def overviewSender(self, queued_instant, redis_data):
-        queued_instant["overview"].update({
-            "data": redis_data["overview"]
-        })
+        # queued_instant["overview"].update({
+        #     "data": redis_data["overview"]
+        # })
         self.gm_client.submit_job("tata_overview_sender", json.dumps(queued_instant), background= True)
         print "sender---->"
 
@@ -45,6 +46,8 @@ class OverviewAccumulator(object):
         key_in_redis = instant["company_data"][0]["id"]
         crawler_name = instant["crawler_name"]
         unique_id = instant["unique_id"]
+        endmost  = False
+        module_name = "overview"
         if instant["crawler_name"] in ["receiver"]:
             instant["receiver_to_accumulator"] = True
         response_to = self.getSetCall(key_in_redis, unique_id, instant)
@@ -60,20 +63,27 @@ class OverviewAccumulator(object):
 
         rule_primary = bool(redis_data["crawler_call"])
         rule_overview_all = bool(len(list(set(instant["sources"])-set(redis_data['crawler_call']))) == 0)
-        #print "waiting for:: ", set(instant["sources"])-set(redis_data['crawler_call'])
+        print "waiting for:: ", set(instant["sources"])-set(redis_data['crawler_call'])
         if rule_primary:
-            for unique_id, queued_instant in response_to.items():
-                rule_ping = bool(set(redis_data["crawler_call"]).difference(set(redis_data["notified_to_with"][unique_id])))
-                if rule_ping and rule_overview_all:
-                    queued_instant["endmost"] = True
+                crawled_all_data_flag = {}                           
+                for unique_id,queued_instant in response_to.items():
+                    rule_ping = bool(set(redis_data["crawler_call"]).difference(set(redis_data["notified_to_with"].get(unique_id,[]))))
+                    crawled_all_data_flag[str(queued_instant['socket_id'])] = deepcopy({k:v for k,v in queued_instant.items() if k not in ['redis_data','module_data','stored_data','ict']})           
+                    if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
+                    if rule_ping and rule_overview_all: endmost = True
+                if endmost:
+                    queued_instant["endmost"]=endmost
+                    queued_instant["redis_data"] = deepcopy(queued_instant[module_name]["redis_data"])
+                    queued_instant["stored_data"] = deepcopy(queued_instant[module_name]["stored_data"])
+                    queued_instant["data"] = deepcopy(redis_data[module_name])
+                    queued_instant[module_name] = {}
+                    queued_instant["grouped_socket_id"] = crawled_all_data_flag
                     self.overviewSender(queued_instant,redis_data)
-                    print "---------------ALL----------------"
-                if rule_ping: redis_data["notified_to_with"][unique_id] = redis_data["crawler_call"]
-            if rule_overview_all:
-                self.redis_obj.delete(key_in_redis+self.call_link)
-        instant = {}
-        self.redis_obj.setex(key_in_redis+ self.crawl_link, self.ttl, json.dumps(redis_data))
-        print "DONE WITH JOB"
+                if rule_overview_all:self.redis_obj.delete(key_in_redis+self.call_link)
+                instant = {}
+                self.redis_obj.setex(key_in_redis+ self.crawl_link, self.ttl, json.dumps(redis_data))
+                print "DONE WITH JOB"
+                if queued_instant.get("endmost",False):print "---------------ALL----------------"
         return ""
 
 

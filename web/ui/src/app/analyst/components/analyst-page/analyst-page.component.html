@@ -1,3 +1,111 @@
-<p>
-  analyst-page works!
-</p>
+
+<div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace">
+
+  <div class="ui doubling stackable grid container"  id="container">
+
+    <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd">
+      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0" >
+        <div class="select-box-section pull-left">
+            <label class="select-lable">Opportunity Region</label>
+            <sui-select class="selection transparent-select-box bg-transparent"
+                        [(ngModel)]="selectedOption"
+                        [options]="options"
+                        labelField="name"
+                        [isSearchable]="searchable"
+                        [isDisabled]="disabled"
+                        #select>
+                <sui-select-option *ngFor="let option of select.filteredOptions"
+                                    [value]="option">
+                </sui-select-option>
+            </sui-select>
+        </div>
+
+        <div class="select-box-section pull-left">
+            <label class="select-lable w-100">Opportunity Owner</label>
+            <sui-select class="selection w-100 transparent-select-box bg-transparent"
+                        [(ngModel)]="selectedOption"
+                        [options]="options"
+                        labelField="name"
+                        [isSearchable]="searchable"
+                        [isDisabled]="disabled"
+                        #select>
+                <sui-select-option *ngFor="let option of select.filteredOptions"
+                                   [value]="option">
+                </sui-select-option>
+            </sui-select>
+        </div>
+
+      </div>
+    </div>
+    <div class="sixteen wide computer four wide tablet sixteen wide mobile column pageing-section" id="custom-padd">
+        <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 left-section">
+            <ul class="analyst-opportunity-list">
+              <li>
+                <div class="analyst-list-section">
+                  <div class="analyst-list-head">Opportunities with new Owner</div>
+                  <div class="analyst-list-head-count">25</div>
+                </div>
+              </li>
+              <li>
+                <div class="analyst-list-section active">
+                  <div class="analyst-list-head">Opportunities with new stage</div>
+                  <div class="analyst-list-head-count">20</div>
+                </div>
+              </li>
+              <li>
+                <div class="analyst-list-section">
+                  <div class="analyst-list-head">New Opportunities</div>
+                  <div class="analyst-list-head-count">15</div>
+                </div>
+              </li>
+              <li>
+                <div class="analyst-list-section">
+                  <div class="analyst-list-head">Opportunities with new product</div>
+                  <div class="analyst-list-head-count">80</div>
+                </div>
+              </li>
+            </ul>
+        </div>
+        <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 right-section">
+            <div class="w-100 pull-left" style="margin-bottom:20px;">
+              <div class="card-header color-fff head-common-padd pull-left" style="padding-bottom:0px !important;padding-top:6px !important">opportunities with change in stage</div>
+              <div class="pull-right page-and-tab-section">
+                <div class="pull-right analyst-pagination-section">
+                  <div class="ui borderless menu" >
+                    <a class="item"><i class="caret left icon"></i></a>
+                    <a class="item">1</a>
+                    <a class="item active">2</a>
+                    <a class="item">3</a>
+                    <a class="item">4</a>
+                    <a class="item"><i class="caret right icon"></i></a>
+                  </div>
+                </div>
+                <div class="ui pointing secondary menu analyst-tab-section pull-right m-0">
+                    <a tab class="pull-left item active">Show Newest</a>
+                    <a tab class="pull-left item ">Show Oldest</a> 
+                </div>
+              </div>
+            </div>
+            <div class="w-100 pull-left">
+                <div class="ui segment bg-transparent box-shadow-none opportunities-main-list color-fff" style="min-height:60px;">
+                  <div class="pull-left h-100">
+                      <span class="list-dot"></span>
+                      <span>Hyderabad IP_Uber Technologies, Inc</span>
+                  </div>
+                  <div class="pull-right h-100">
+                    <span>icon</span>
+                    <span class="list-date">Oct 11</span>
+                  </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  </div>
+
+  
+</div>
+
+
+
+ 

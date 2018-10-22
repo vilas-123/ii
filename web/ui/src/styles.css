@@ -8,9 +8,9 @@ body,html{
     font-family: regular-font;
     background: #262d7d;
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
-    background: linear-gradient(to left, #262d7d, #5c368d); 
+    background: linear-gradient(to left, #262d7d, #5c368d);
 }
- 
+
 @font-face {
     font-family: semibold-font;
     src: url(./assets/font/NotoSans-SemiBold.ttf);
@@ -30,7 +30,7 @@ body,html{
 
 .b-0{
     border: 0 !important;
-} 
+}
 .news-hover:hover{
 color:#fff;
 }
@@ -151,7 +151,7 @@ color:#fff;
     background: #fff !important;
 }
 
-/* 
+/*
 .search-result-arrow{
     position: relative;
     height: 40px;
@@ -173,7 +173,7 @@ color:#fff;
     top: 50%;
     left: 50%;
     -webkit-transform: translate(-50%,-50%);
-    transform: translate(-50%,-50%); 
+    transform: translate(-50%,-50%);
     position: absolute;
     z-index: 1;
     width: 100%;
@@ -309,7 +309,7 @@ color:#fff;
 }
 .user-detail{
     position: relative;
-    top: 3px; 
+    top: 3px;
 }
 .user-detail .ui.black.label{
     background: #131443;
@@ -466,7 +466,7 @@ color:#fff;
 }
 .d-inline{
     display: inline-block;
-} 
+}
 .m-auto{
     margin-left: auto;
     margin-right: auto;
@@ -626,7 +626,7 @@ td h5{
 }
 .search-result-block:hover .hover-blue .cls-1{
     fill: #5c368d !important;
-} 
+}
 
 
 .expense::before{
@@ -936,7 +936,7 @@ td h5{
 } */
 /* .add-icon:hover{
     transform: rotate(0deg);
-    transition: all 0.3s ease; 
+    transition: all 0.3s ease;
 } */
 
 
@@ -1014,7 +1014,7 @@ td h5{
     transition: all 0.3s ease;
 }
 .expense:hover::before{
-    transform: rotate(90deg); 
+    transform: rotate(90deg);
 } */
 
 .headsticky thead th{
@@ -1039,7 +1039,7 @@ td h5{
     width: 100% !important;
     padding: 0.4rem !important;
     min-height: 350px;
-    
+
 }
 #makefull .full-bg {
      transition : all 0.4s ease-in-out;
@@ -1223,7 +1223,7 @@ td h5{
     height: 64px;
     width: 64px;
     z-index: 0;
-    background-image: url('./assets/images/Conversation-Points.png');  
+    background-image: url('./assets/images/Conversation-Points.png');
 }
 .Revenue-total-font{
     font-size: 20px !important;
@@ -1434,7 +1434,8 @@ td h5{
     color: #fff;
     padding: 10px;
     font-size: 14px;
-    max-width: 70%;
+    max-width: 98%;
+    width: 100%;
     margin: 0px 0px 16px;
     margin-left: 1%;
     float: left;
@@ -1455,7 +1456,7 @@ td h5{
     width: 32px;
 }
 .tip-section{
-    width: 80%;
+    width: calc(100% - 38px);
 }
 
 .steps .step-progressbar::before{
@@ -1619,7 +1620,7 @@ mediam .request-btn{
     font-size: 14px !important;
 }
 .heatmapmin-ht{
-    min-height: 106px; 
+    min-height: 106px;
 }
 .searchmsg{
     padding: 10px;
@@ -1649,7 +1650,7 @@ ul.ui.list li:last-child {
 .chart-btn-list{
     display: block;
     float: left;
-    margin-right: 0px; 
+    margin-right: 0px;
 }
 
 .chart-btn{
@@ -1738,7 +1739,7 @@ ul.ui.list li:last-child {
 }
 .notallowed{
     cursor: not-allowed;
-}   
+}
 .popup {
     background: rgb(17, 9, 56) !important;
     border-radius: 4px !important;
@@ -1945,7 +1946,7 @@ ul.ui.list li:last-child {
 }
 .maptooltip{
     background: #203560 !important;
-    color: #fff !important; 
+    color: #fff !important;
 }
 .maptooltip thead th{
     background: #203560 !important;
@@ -2133,7 +2134,7 @@ ul.ui.list li:last-child {
     .search-result-block{
         min-height: 235px;
     }
-    
+
     .custom-menu-style {
         padding: 14px 6px;
     }

@@ -120,7 +120,7 @@ export class OpportunitiespageComponent implements OnInit {
     } else {
       this.headSpace = this.headerHt;
     }
-   
+
 
     this.classAddRemovefun('segment', 'add');
     //get routing parameters
@@ -293,7 +293,7 @@ export class OpportunitiespageComponent implements OnInit {
 
               // to get geo map data
               if (!this.common.isEmpty(msg.opportunity_data.relationship_analysis)
-              && (!this.common.isEmpty(msg.opportunity_data.relationship_analysis.feasible_product_locations) 
+              && (!this.common.isEmpty(msg.opportunity_data.relationship_analysis.feasible_product_locations)
                 || !this.common.isEmpty(msg.opportunity_data.relationship_analysis.inventory_data)
                 || !this.common.isEmpty(msg.opportunity_data.relationship_analysis.pop_info)
                 || !this.common.isEmpty(msg.opportunity_data.relationship_analysis.similar_companies) )) {
@@ -321,11 +321,11 @@ export class OpportunitiespageComponent implements OnInit {
     this.relationshipHeadArr = [];
     this.relationshipInsightsArr = [];
     for (const key in object) {
-      if (object.hasOwnProperty(key)) {
+      if (!this.common.isEmpty(object[key])) {
         const element = object[key];
         let heading = element.heading
         if(heading != undefined){
-          // console.log('type',key)
+          console.log('type',key)
           let type = key;
           let head = heading;
           let insights = element.statement;
@@ -344,7 +344,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.pannelClass[i] = 'ui styled fluid accordion custom-panel activePanel in';
 
     this.activeIndex = i;
-    
+
     if(!this.common.isEmpty(type) &&  !this.common.isEmpty(this.relationshipData) && !this.common.isEmpty(this.relationshipData[type])) {
         this.mapData = {};
         this.mapData['data'] = this.relationshipData;

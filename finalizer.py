@@ -34,7 +34,7 @@ class Finalizer(object):
             self.empty_comp_dict = json.load(f)
 
         self.logo_crawler = LogoCrawler()
-	self.resolution_obj = AddResolution()
+        self.resolution_obj = AddResolution()
         self.initial_platform_obj = InitialPlatform()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])

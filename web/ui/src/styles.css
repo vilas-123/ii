@@ -1986,6 +1986,9 @@ ul.ui.list li:last-child {
     font-weight: 400;
     font-family: semibold-font;
 }
+.popup{
+    z-index: 99999 !important;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

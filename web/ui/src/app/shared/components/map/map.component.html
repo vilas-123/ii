@@ -3,7 +3,7 @@
 </div>
 <div class="mapfiltersection">
     <div *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
-        <label style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block; text-transform:capitalize;">{{filters}}</label>
+        <label style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;">{{filters | titlecase}}</label>
         <sui-select style="padding-left: 12px !important;background: #eef7fe !important;border: 1px solid #3765dd !important;"
          class="selection ui primary button chart-btn m-0"
                 (selectedOptionChange)="changedMainValue($event, filters)"

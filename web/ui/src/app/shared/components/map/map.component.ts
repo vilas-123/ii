@@ -152,13 +152,13 @@ export class MapComponent implements OnInit , OnChanges{
 
              .enter()
              .append("circle")
-             .attr("cx", function(d) {
+             .attr("cx", function(d:any) {
                      return projection([d.longitude, d.latitude])[0];
              })
-             .attr("cy", function(d) {
+             .attr("cy", function(d:any) {
                      return projection([d.longitude, d.latitude])[1];
              })
-             .on("mouseover", function(d) {
+             .on("mouseover", function(d:any) {
                     console.log('scscscsc call');
                     var city;
                     var product;
@@ -204,7 +204,7 @@ export class MapComponent implements OnInit , OnChanges{
                         .duration(500)
                         .style("opacity", 0);
                 })
-             .attr("r", 5)
+             .attr("r", 4)
              .style("fill", "#fff")
              .style("stroke" , "#e13a65")
              .style('stroke-width','3px')

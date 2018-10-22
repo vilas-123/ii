@@ -4,15 +4,16 @@ import shelve
 import signal
 import traceback
 from time import sleep
-from collections import defaultdict
-from datetime import datetime, timedelta
-
+from copy import deepcopy
+from random import shuffle
+from unidecode import unidecode
 from pymongo import MongoClient
+from collections import defaultdict
 from geopy.geocoders import Nominatim
+from datetime import datetime, timedelta
+from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
-
 from common.platform_redis import PlatfromCacheDb
-
 
 class GeoInsights(object):
 
@@ -24,30 +25,31 @@ class GeoInsights(object):
         else:
             client = MongoClient()
         self.cache_obj = PlatfromCacheDb()
+        self.platform_obj = InitialPlatform()
         sfdc_db = client.tata_sfdc_data
         self.sfdeals_collection = sfdc_db.SFDeals
         self.sfaccounts_collection = sfdc_db.SFAccounts
         self.pop_info_collection = sfdc_db.PoPInfo
-        self.data_cachedb_col = sfdc_db.geography_insights
+        self.geo_insights_collection = client.tata_company_data.geography_insights_data
         self.distinct_products = self.sfdeals_collection.distinct('Products_Services__r.records.Product_Type__c')
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("geography_insights", self.main)
-        # shelf_file = shelve.open('opportunity/location_shelf_v3.db')
         shelf_file = shelve.open('opportunity/location_shelf.db')
         self.location_data = {key: shelf_file[key] for key in shelf_file}
         shelf_file.close()
         self.geolocator = Nominatim(user_agent='country_find')
         self.new_locations = {}
 
-    def get_customer_inventory(self, company_dict):
+    def get_customer_inventory(self, company_dict, geo_insights_data):
         inventory_data = {}
         try:
             temp_set = []
             res = self.sfdeals_collection.aggregate([
                 {'$match': {
                     'AccountId': company_dict["SFAccounts_Id"],
-                    'Products_Services__r.records.Product_Type__c': {'$in': self.distinct_products}
+                    'Products_Services__r.records.Product_Type__c': {'$in': self.distinct_products},
+                    'Opportunity_Owner_s_Region__c':{'$exists':True}
                     }},
                 {'$project': {
                     'response': {
@@ -77,11 +79,11 @@ class GeoInsights(object):
 
                 for record in doc['response']:
                     _record = {
-                            'city': record['A_End_City__c'].title(),
-                            'product': record['Type_of_Service__c'],
-                            'region': doc['Opportunity_Owner_s_Region__c'],
-                            'stage_name': doc['StageName'],
-                            'total_mrc': mrc_dict.get(record['Type_of_Service__c'], 0),
+                        'city': record['A_End_City__c'].title(),
+                        'product': record['Type_of_Service__c'],
+                        'region': doc['Opportunity_Owner_s_Region__c'],
+                        'stage_name': doc['StageName'],
+                        'total_mrc': mrc_dict.get(record['Type_of_Service__c'], 0),
                         }
                     country_code, latitude, longitude = self.get_lat_long(_record['city'])
 
@@ -97,12 +99,17 @@ class GeoInsights(object):
             if temp_set:
                 inventory_data["locations"] = temp_set
                 inventory_data["add_checkbox"] = ["company_locations"]
-                inventory_data["heading"] = "See the existing inventory."
-                inventory_data["statement"] = "dummy statement"
+
+                inventory_data["heading"] = "See the existing inventory with {company_name}".format(company_name=company_dict["SFAccounts_Name"])
+                inventory_data["statement"] = self.inventory_statement(
+                    company_dict["SFAccounts_Name"],
+                    deepcopy(temp_set),
+                    geo_insights_data['pop_info'],
+                    geo_insights_data['company_locations'])
                 inventory_data["filters"] = {
-                            "region": list(set(map(lambda x: x["region"], temp_set))),
-                            "product": list(set(map(lambda x: x["product"], temp_set)))
-                        }
+                    "region": list(set(map(lambda x: x["region"], temp_set))),
+                    "product": list(set(map(lambda x: x["product"], temp_set)))
+                    }
         except Exception as e:
             print "Error in get_customer_inventory:\n", traceback.format_exc(),e
         return inventory_data
@@ -121,8 +128,8 @@ class GeoInsights(object):
 
             res = self.sfdeals_collection.aggregate([
                 {'$match': {
-                    'Products_Services__r.records.Product_Type__c': product,
-                    'AccountId': {'$in': list(similar_accounts.keys())}
+                    'AccountId': {'$in': list(similar_accounts.keys())},
+                    'Opportunity_Owner_s_Region__c':{'$exists':True}
                     }},
                 {'$project': {
                     'response': {'$filter': {
@@ -130,7 +137,8 @@ class GeoInsights(object):
                         'as': 'item',
                         'cond': {'$and': [
                             {'$eq': ['$$item.Type_of_Service__c', product]},
-                            {'$not': {'$eq': ['$$item.A_End_City__c', None]}}
+                            {'$not': {'$eq': ['$$item.A_End_City__c', None]}},
+                            {'$not': {'$eq': ['$$item.Product_Type__c', None]}}
                             ]}
                         }},
                     'Opportunity_Owner_s_Region__c': 1,
@@ -138,7 +146,6 @@ class GeoInsights(object):
                     }},
                 {'$match': {'response': {'$nin': [[], None]}}},
                 ])
-
             for doc in res:
                 for record in doc['response']:
                     _record = {
@@ -165,11 +172,11 @@ class GeoInsights(object):
                 similar_deployments["locations"] = deployment_locations
                 similar_deployments["add_checkbox"] = ["company_locations"]
                 similar_deployments["heading"] = "See the deployment of {product_name} in customers like {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
-                similar_deployments["statement"] = "dummy statement"
+                similar_deployments["statement"] = ""
                 similar_deployments["filters"] = {
                     "region": list(set(map(lambda x: x["region"], deployment_locations))),
-                    # "product": list(set(map(lambda x: x["product"], deployment_locations))),
-                    "industry": list(set(map(lambda x: x["industry"], deployment_locations))),
+                    "product": list(set(map(lambda x: x["product"], deployment_locations))),
+                    "industry": list(set(map(lambda x: x["industry"], deployment_locations)))
                     }
         except Exception as e:
             print "Error in get_similar_comp_deployments:\n", traceback.format_exc(), e
@@ -179,8 +186,8 @@ class GeoInsights(object):
         country_code, latitude, longitude = "", "", ""
         geodata = {}
         try:
-            location_name = location_name.strip().title()
-            if self.location_data.get(location_name,""):
+            location_name = unidecode(location_name.strip().title())
+            if self.location_data.get(location_name, ""):
                 geodata = self.location_data[location_name]
             elif location_name not in self.location_data:
                 print '\tNot in cache.. Getting from Nominatim: ', location_name
@@ -198,7 +205,7 @@ class GeoInsights(object):
                         self.location_data[location_name] = None
                         self.new_locations[location_name] = None
                         print '\t\titer -- {}'.format(i)
-                        sleep_time = 5 + 0 * i
+                        sleep_time = 5 * i
                         print "\tSleeping..", sleep_time
                         sleep(sleep_time)
                         continue
@@ -218,31 +225,35 @@ class GeoInsights(object):
         feasible_data = {}
         try:
             product_locations = []
-            cmp_locations = filter(None, map(lambda x:x["city"], geo_insights_data["company_locations"]))
-            inventory_data_locations = geo_insights_data["inventory_data"].get("locations",[])
             similar_company_locations = geo_insights_data["similar_companies"].get("locations",[])
-            cmp_locations_dict = defaultdict(list)
-            for record in inventory_data_locations:
-                if record['city'] not in cmp_locations_dict[record['country_code']]:
-                    cmp_locations_dict[record['country_code']].append(record['city'])
+            inventory_data_locations = deepcopy(geo_insights_data["inventory_data"].get("locations",[]))
+            company_locations = deepcopy(geo_insights_data["company_locations"])
+            inventory_lat_log = map(lambda x:(x['latitude'],x['longitude']), inventory_data_locations)
+            for loc in company_locations:
+                if tuple((loc["latitude"], loc["longitude"])) not in inventory_lat_log:
+                    inventory_data_locations.append(loc)
+
+            product_info = {"_".join([str(x["latitude"]), str(x["longitude"])]): x.get('product','') for x in inventory_data_locations}
 
             for record in similar_company_locations:
-                if record['city'] not in cmp_locations_dict[record['country_code']]\
-                        and record['city'] in cmp_locations:
-                            _record = {
-                                'city': record['city'],
-                                'country_code': record['country_code'],
-                                'product': record['product'],
-                                'latitude': record['latitude'],
-                                'longitude': record['longitude']
-                                }
-                            if _record not in product_locations:
-                                product_locations.append(_record)
+                key_name = "_".join([str(record["latitude"]), str(record["longitude"])])
+                if key_name in product_info:
+                    if not product_info[key_name] or product_info[key_name] != record["product"]:
+                        f_product = {
+                            'city': record['city'],
+                            'country_code': record['country_code'],
+                            'product': record['product'],
+                            'latitude': record['latitude'],
+                            'longitude': record['longitude']
+                            }
+                        if f_product not in product_locations:
+                            product_locations.append(f_product)
+
             if product_locations:
                 feasible_data["locations"] = product_locations
                 feasible_data["add_checkbox"] = ["pop_info"]
                 feasible_data["heading"] = "See the locations where we can deploy {product_name} for {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
-                feasible_data["statement"] = "We can deploy {product_name}".format(product_name=product)
+                feasible_data["statement"] = ""
                 feasible_data["filters"] = {
                     "product": list(set(map(lambda x: x["product"], product_locations)))
                     }
@@ -250,14 +261,14 @@ class GeoInsights(object):
             print "Error in feasible_prod_deployment_loc:\n", traceback.format_exc(),e
         return feasible_data
 
-
     def get_contract_list(self, company_dict):
         contract_data = {}
         try:
             company_name = company_dict["SFAccounts_Name"]
             account_id = company_dict["SFAccounts_Id"]
             res = self.sfdeals_collection.aggregate([
-                {'$match': {'AccountId': account_id}},
+                {'$match': {'AccountId': account_id,
+                'Opportunity_Owner_s_Region__c':{'$exists':True}}},
                 {'$project': {
                     'response': {
                         '$filter': {
@@ -281,20 +292,19 @@ class GeoInsights(object):
             res_list = []
             for doc in res:
                 for record in doc['response']:
-                    #expiry_date = parse(record['Contract_Expiry_Date__c']).date()
                     expiry_date = datetime.strptime(record['Contract_Expiry_Date__c'], '%Y-%m-%d')
                     days_diff = (expiry_date - datetime.today()).days
                     if expiry_date >= today and expiry_date <= to_date:
                         _record = {
-                                'city': record['A_End_City__c'].title(),
-                                'product': record['Type_of_Service__c'],
-                                'expiry_date': record['Contract_Expiry_Date__c'],
-                                'address': record['A_End_Address__c'],
-                                'contract_id': record['Name'],
-                                'region': doc['Opportunity_Owner_s_Region__c'],
-                                'service_option': record['Service_Option__c'] if record['Service_Option__c'] else "",
-                                'bandwidth': record['Port_Bandwidth__c'],
-                                'remaining_days': days_diff
+                            'city': record['A_End_City__c'].title(),
+                            'product': record['Type_of_Service__c'],
+                            'expiry_date': record['Contract_Expiry_Date__c'],
+                            'address': record['A_End_Address__c'],
+                            'contract_id': record['Name'],
+                            'region': doc['Opportunity_Owner_s_Region__c'],
+                            'service_option': record['Service_Option__c'] if record['Service_Option__c'] else "",
+                            'bandwidth': record['Port_Bandwidth__c'],
+                            'remaining_days': days_diff
                             }
 
                         country_code, latitude, longitude = self.get_lat_long(_record['city'])
@@ -309,15 +319,60 @@ class GeoInsights(object):
                             res_list.append(_record)
             if res_list:
                 contract_data["locations"] = res_list
-                contract_data["statement"] = self.create_renewal_statement(res_list,company_name)
-                contract_data["heading"] = "See the contracts expiring in the next 6-12 months"
+                contract_data["statement"] = self.create_renewal_statement(res_list, company_name)
+                contract_data["heading"] = "See the contracts expiring within a year"
                 contract_data["filters"] = {
-                            "region": list(set(map(lambda x: x["region"], contract_data["locations"]))),
-                            "product": list(set(map(lambda x: x["product"], contract_data["locations"])))
-                        }
+                    "region": list(set(map(lambda x: x["region"], contract_data["locations"]))),
+                    "product": list(set(map(lambda x: x["product"], contract_data["locations"])))
+                    }
         except Exception as e:
             print "Error in get_contract_list:\n", traceback.format_exc(), e
         return contract_data
+
+    def inventory_statement(self, company_name, res_list, pop_info, cmp_locations):
+        pop_prod_dict = defaultdict(list)
+        for record in pop_info:
+            for label in ['GVPN_info', 'IZO_info']:
+                if not record[label]:
+                    continue
+                for prod in record[label][0]:
+                    pop_prod_dict[prod].append(record['country_code'])
+
+        res = defaultdict(list)
+        for record in res_list:
+            res[record['product']].append(record['country_code'])
+
+        common_prods = set(res.keys()) & set(pop_prod_dict.keys())
+
+        _res = {}
+        _res_prods = []
+        for prod in common_prods:
+            diff = set(pop_prod_dict[prod]) - set(res[prod])
+            if diff:
+                _res[prod] = list(diff)
+                _res_prods.append(prod)
+
+        shuffle(_res_prods)
+        if _res_prods:
+            product = _res_prods[0]
+            exist_loc = res[product][0]
+            feasible_loc = _res[prod][0]
+
+            statement = 'We are providing {product} to {company} in {exist_loc} but '\
+                        'not in {feasible_loc}, although {company} has significant '\
+                        'presence in {feasible_loc}, and we have the capability to '\
+                        'provide {product} in {feasible_loc} as well. This is evident '\
+                        'from the fact the we are providing {product} to {company} '\
+                        'competitors in {feasible_loc}'.format(
+                            company=company_name,
+                            exist_loc=exist_loc,
+                            feasible_loc=feasible_loc,
+                            product=product
+                            )
+        else:
+            statement = ''
+
+        return statement
 
     def create_renewal_statement(self, contracts_list, company_name):
         asmi_statement = ""
@@ -326,8 +381,8 @@ class GeoInsights(object):
             contract_statement = "The contract for {service_name} with {company_name} are up for renewal over the next {period}."
             # bandwidth_statement = "The total bandwidth being supplied to {location_names} is {bandwidth} Mbps respectively"
             service_statement = "We are providing unmanaged service to {company_name} at {location_names}, however we have the capability to provide managed services in these locations."
-            service_list = list(set(filter(None,map(lambda x:x["product"], contracts_list))))
-            unmanaged_services = filter(lambda x:re.match(r"unmanaged",x["service_option"],flags=re.I),contracts_list)
+            service_list = list(set(filter(None, map(lambda x: x["product"], contracts_list))))
+            unmanaged_services = filter(lambda x: re.match(r"unmanaged", x["service_option"], flags=re.I), contracts_list)
             if service_list:
                 period_line = "6-12 months."
                 considering_services = service_list[:4]
@@ -423,24 +478,6 @@ class GeoInsights(object):
                     pop_info.append(pop_data)
         return pop_info
 
-    def store_in_mongo(data):
-        if not get_from_mongo(data):
-            res = {
-                    'AccountID': data['SFAccounts_Id'],
-                    'cmp_locations': data['cmp_locations'],
-                    'customer_inventory': data['customer_inventory'],
-                    'similar_accounts_data': [
-                        {'product': data['product_type'], 'data': data['similar_acc_data']}
-                        ],
-                    'feasible_product_locs': [
-                        {'product': data['product_type'], 'data': data['feasible_product_locs']}
-                        ],
-                    'contract_list': data['contract_list']
-                    }
-            data_cachedb_col.insert(res)
-        else:
-            data_cachedb_col.update()
-
     def get_company_locations(self, data_dict):
         locations = []
         try:
@@ -468,14 +505,69 @@ class GeoInsights(object):
             print "Error in get_company_locations:\n", traceback.format_exc(), e
         return locations
 
-    def shelve_locations(self):
-        print('Shelving to opportunity/location_shelf.db..')
-        shelf_file = shelve.open('opportunity/location_shelf.db')
-        for loc in self.new_locations:
-            shelf_file[loc] = self.new_locations[loc]
-        shelf_file.close()
+    def get_products_sold(self, inventory_data):
+        data_list = []
+        try:
+            product_dict = {}
+            for product_info in inventory_data.get("locations",[]):
+                updated_stage_name = self.platform_obj.get_updated_stage(product_info["stage_name"])
+                if updated_stage_name == "closed_won":
+                    product_dict.setdefault(product_info["product"],{})
+                    product_dict[product_info["product"]].setdefault(product_info["region"],0)
+                    product_dict[product_info["product"]][product_info["region"]] += product_info.get("total_mrc",0)
+                    product_dict[product_info["product"]][product_info["region"]] = round(product_dict[product_info["product"]][product_info["region"]],2)
+            for name, info in product_dict.items():
+                for region, mrc in info.items():
+                    data_list.append({
+                        "product": name,
+                        "region": region,
+                        "mrc": mrc
+                        })
+            data_list = sorted(data_list, key=lambda x:-x.get("mrc",0))
+        except Exception as e:
+            print "Error in get_products_sold:\n", traceback.format_exc(), e
+        return data_list
 
+    def shelve_locations(self):
+        try:
+            print('Shelving to opportunity/location_shelf.db..')
+            shelf_file = shelve.open('opportunity/location_shelf.db')
+            for loc in self.new_locations:
+                shelf_file[loc] = self.new_locations[loc]
+            shelf_file.close()
+        except Exception as e:
+            print "Error in shelve_locations:\n", traceback.format_exc(), e
         self.new_locations = {}
+
+    def get_geo_insights(self, company_dict, product_name):
+        valid_data = {}
+        try:
+            mongo_doc = self.geo_insights_collection.find_one({"account_id":company_dict["SFAccounts_Id"]})
+            days_diff = (datetime.today() - datetime.utcfromtimestamp(mongo_doc.get("timestamp",0))).days if mongo_doc else ""
+            if mongo_doc and mongo_doc.get("insights_data",{}) and days_diff <= 6:
+                valid_data = mongo_doc["insights_data"]
+                valid_data["similar_companies"] = valid_data["similar_companies"].get(product_name,{})
+                valid_data["feasible_product_locations"] = valid_data["feasible_product_locations"].get(product_name,{})
+        except Exception as e:
+            print "Error in get_geo_insights:\n", traceback.format_exc(), e
+        return valid_data
+
+    def save_geo_insights(self, data_dict, company_dict, product_name):
+        try:
+            data_to_save = {
+                "account_id": company_dict['SFAccounts_Id'],
+                "account_name": company_dict["SFAccounts_Name"],
+                "insights_data":{
+                    "company_locations": data_dict["company_locations"],
+                    "contract_expiry_data": data_dict["contract_expiry_data"],
+                    "inventory_data": data_dict["inventory_data"],
+                    "pop_info": data_dict["pop_info"],
+                    "similar_companies":{product_name: data_dict["similar_companies"]},
+                    "feasible_product_locations":{product_name: data_dict["feasible_product_locations"]}
+                    }
+                }
+        except Exception as e:
+            print "Error in save_geo_insights:\n", traceback.format_exc(), e
 
     def main(self, gjob, gdata):
         print "call received.."
@@ -489,18 +581,18 @@ class GeoInsights(object):
             geo_insights_data['company_locations'] = company_locations
             geo_insights_data['pop_info'] = self.get_pop_info(company_locations)
 
-            geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict)
+            geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict, geo_insights_data)
+
             geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_name, company_dict)
             geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(product_name, company_dict, geo_insights_data)
             geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
-
-            shelf_file = shelve.open('opportunity/location_shelf.db')
-            for loc in self.new_locations:
-                shelf_file[loc] = self.new_locations[loc]
-            shelf_file.close()
-            self.new_locations = {}
+            geo_insights_data["products_sold_data"] = self.get_products_sold(geo_insights_data["inventory_data"])
+            self.shelve_locations()
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
+        data_exists = filter(lambda x: x[0] not in ["pop_info","company_locations"] and x[1], geo_insights_data.items())
+        if not data_exists:
+            geo_insights_data = {}
         json_data["opportunity_data"] = {
             "relationship_analysis": geo_insights_data
             }
@@ -508,6 +600,13 @@ class GeoInsights(object):
         print "Call to opportunity accumulator"
         print "-----"*15
         return json.dumps({})
+
+    def shelve_new_locations(self, data):
+        for loc in data:
+            print('loc ----- > : ', loc)
+            country_code, latitude, longitude = self.get_lat_long(loc)
+
+        obj.shelve_locations()
 
 
 if __name__ == '__main__':
@@ -520,8 +619,13 @@ if __name__ == '__main__':
         obj = GeoInsights()
         signal.signal(signal.SIGTERM, obj.shelve_locations)
         obj.gm_worker.work()
+
         # with open("opportunity/geo_insights.json") as f:
         #     json_data = json.load(f)
         # obj.main(json_data)
+
+        # with open("opportunity/cities.json") as f:
+        #     data = json.load(f)
+        # obj.shelve_new_locations(data)
     except KeyboardInterrupt:
         obj.shelve_locations()

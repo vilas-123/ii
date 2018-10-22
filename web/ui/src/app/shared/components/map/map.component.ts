@@ -19,6 +19,9 @@ export class MapComponent implements OnInit , OnChanges{
     filterList: any = [];
     filterValueList: any = [];
     fitersObj: any = {};
+    checkBoxList: any = [];
+    checkBoxListValue: any = [];
+    lastData: any = [];
     fffff;
     @Input() locationData: any;
     constructor(private common : CommonServiceService) { }
@@ -44,6 +47,11 @@ export class MapComponent implements OnInit , OnChanges{
 
     createFilters(data:any) {
         let filerts = [];
+        this.checkBoxList= [];
+            if(!this.common.isEmpty(data.add_checkbox)) {
+                this.checkBoxList = data.add_checkbox;
+                this.checkBoxListValue = data.add_checkbox;
+            }
             if( !this.common.isEmpty(data.filters)){
                 for(let subrow in data.filters) {
                   filerts.push(subrow);
@@ -63,6 +71,7 @@ export class MapComponent implements OnInit , OnChanges{
 
       if(!this.common.isEmpty(this.locationData.data[this.locationData.key]) && !this.common.isEmpty(this.locationData.data[this.locationData.key].locations)) {
         let loc = [];
+        this.lastData = [];
         let index = this.locationData.data[this.locationData.key].locations.map(x => {
             let cnt = 0;
             let flag: boolean = false;
@@ -92,7 +101,8 @@ export class MapComponent implements OnInit , OnChanges{
             }
         });
         // console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
-        this.geograph(loc);
+        this.lastData = loc;
+        this.geograph(this.lastData);
       }
     }
 
@@ -108,10 +118,10 @@ export class MapComponent implements OnInit , OnChanges{
       document.getElementById('geographical_presence_graph').innerHTML = "";
       var element = document.getElementById('tooltip2');
       console.log('element',element);
-      
+
        if(element){
         element.parentNode.removeChild(element);
-       } 
+       }
       let svg = d3.select("#geographical_presence_graph").append("svg")
         .attr("width", width)
         .attr("height", height);
@@ -127,7 +137,7 @@ export class MapComponent implements OnInit , OnChanges{
             .style("position", "absolute")
             .style("opacity", 0)
             .style('z-index','99999');
-      
+
 
     d3.json("/assets/js/world-110m2.json").then(function(us:any){
 
@@ -181,7 +191,7 @@ export class MapComponent implements OnInit , OnChanges{
                         country_code = '-';
                     }
                     console.log('div',div);
-                    
+
                   div.transition()
                       .duration(200)
                       .style("opacity", 1);

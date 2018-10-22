@@ -104,7 +104,7 @@ class GeoInsights(object):
                 inventory_data["locations"] = temp_set
                 inventory_data["add_checkbox"] = ["company_locations"]
 
-                inventory_data["heading"] = "See the existing inventory with {company_name}".format(company_dict["SFAccounts_Name"])
+                inventory_data["heading"] = "See the existing inventory with {company_name}".format(company_name=company_dict["SFAccounts_Name"])
                 inventory_data["statement"] = self.inventory_statement(
                         company_dict["SFAccounts_Name"],
                         deepcopy(temp_set),
@@ -591,6 +591,9 @@ class GeoInsights(object):
             self.shelve_locations()
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
+        data_exists = filter(lambda x: x[0] not in ["pop_info","company_locations"] and x[1], geo_insights_data.items())
+        if not data_exists:
+            geo_insights_data = {}
         json_data["opportunity_data"] = {
             "relationship_analysis": geo_insights_data
             }

@@ -2126,7 +2126,7 @@ ul.ui.list li:last-child {
 }
 .list-date{
     color: rgba(255, 255, 255, 0.45);
-    padding-left: 14px;
+    padding-left: 14%;
     position: relative;
     top: -4px;
 }
@@ -2138,6 +2138,7 @@ ul.ui.list li:last-child {
     position: relative;
     padding-right: 26px;
     height: 20px;
+    margin-left: 10px;
     display: inline-block;
 }
 .icon-count{
@@ -2155,24 +2156,57 @@ ul.ui.list li:last-child {
     padding-left: 3px;
     padding-top: 1px;
 }
-.ui.table.opportunities-table{
-    border-color: #9785b9 !important;
+
+.div-table{
+    color: #fff;
+    font-size: 16px; 
+    /* display: table; */
 }
-.ui.table.opportunities-table thead th{
-    background: transparent !important;
+.div-tr,.div-th-row{
+    border: 1px solid #9785b9;
+    min-height: 44px;
+    width: 100%;
+    margin-bottom: 16px;    
+    display: table;
+    border-radius: 4px;
 }
-.ui.table.opportunities-table thead tr th,.ui.table.opportunities-table tbody tr td{
-    border-color: #9785b9 !important;
-    color: #fff !important;
-    font-size: 16px;
+.div-td{
+    display: table-cell;
+    vertical-align: middle;
+    padding: 10px;
 }
 
 .table-buttton{
     background: transparent;
-    border: 1px solid #fff !important;
+    border: 1px solid #fff;
     color: #fff;
     border-radius: 4px;
     padding: 7px 16px;
+    cursor: pointer;
+}   
+.opportunities-td{
+    width: 35%;
+}
+.Products-td{
+    width: 20%;
+}
+.MRC-td{
+    width: 20%;
+}
+.Data-td{
+    width: 25%;
+}
+.div-th{
+    font-family: semibold-font;
+    font-weight: 400;
+    text-transform: capitalize;
+    color: rgba(255, 255, 255, 0.64);
+}
+.div-tr:hover{
+    background: rgba(255, 255, 255, 0.16);
+}
+.tr-active{
+    background: rgba(255, 255, 255, 0.16);
 }
 /*----------------------end comanyinfo css ------------------*/
 

@@ -34,7 +34,7 @@ class Finalizer(object):
             self.empty_comp_dict = json.load(f)
 
         self.logo_crawler = LogoCrawler()
-	self.resolution_obj = AddResolution()
+        self.resolution_obj = AddResolution()
         self.initial_platform_obj = InitialPlatform()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -234,6 +234,14 @@ class Finalizer(object):
             "headquarter": [],
             "stripped_name": []
             }
+        searched_comp_city = ""
+        for each_search_term in sfdc_dict.get("search_names",[]):    
+            searched_comp_city = self.wikipedia_obj.get_headquarter(each_search_term)
+            if searched_comp_city:
+                print "For ",each_search_term," ::: headquater city : ",searched_comp_city
+                break
+            else:
+                print "Missed to get headquarter city : ",each_search_term
         priority_order = ["company_name","SFAccounts_Name","country_present_stripped","wiki_headquarter","headquarter","stripped_name"]
         kable_ict_all = self.mongo_obj.client["tata_crawlers_data"]["kable_ict"]
         for search_dict in search_results:
@@ -251,6 +259,8 @@ class Finalizer(object):
             # import pdb; pdb.set_trace()
             # if self.wikipedia_obj.main(search_dict):
             #     priority_dict["wiki_headquarter"].append(search_dict)
+            if searched_comp_city and self.wikipedia_obj.get_match_status(searched_comp_city,search_dict):
+                priority_dict["wiki_headquarter"].append(search_dict)
             if (stripped_name == search_dict["stripped_name"].strip().lower() if stripped_name else ""):
                 priority_dict["stripped_name"].append(search_dict)
 
@@ -394,7 +404,7 @@ class Finalizer(object):
 
     def call_top_companies(self, json_data, data_to_send):
         try:
-	    print "Geting Top 5 companies"
+            print "Geting Top 5 companies"
             top_five_companies = []
             if json_data.get("uId") in self.redis_obj.keys():
                 redis_data = json.loads(self.redis_obj.get(json_data["uId"]))

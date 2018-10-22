@@ -2017,11 +2017,11 @@ ul.ui.list li:last-child {
     color: rgba(255, 255, 255, 0.52) !important;
 }
 .left-section{
-    width: 18%;
+    width: 15%;
     float: left;
 }
 .right-section{
-    width: 82%;
+    width: 85%;
     float: left;
 }
 .pageing-section{
@@ -2079,8 +2079,8 @@ ul.ui.list li:last-child {
     height: 42px !important;
 }
 .ui.secondary.pointing.menu.analyst-tab-section{
-    margin-top: -6px !important;
-    margin-right: 12px !important;
+    margin-top: 12px !important;
+    margin-right: 0 !important;
 }
 .ui.secondary.pointing.menu.analyst-tab-section .active.item{
     background: transparent !important;
@@ -2126,7 +2126,53 @@ ul.ui.list li:last-child {
 }
 .list-date{
     color: rgba(255, 255, 255, 0.45);
-    padding-left: 10px;
+    padding-left: 14px;
+    position: relative;
+    top: -4px;
+}
+.stor-icon img{
+    position: relative;
+    z-index: 1;
+}
+.stor-icon{
+    position: relative;
+    padding-right: 26px;
+    height: 20px;
+    display: inline-block;
+}
+.icon-count{
+    position: absolute;
+    background: #5265cc;
+    border-radius: 50%;
+    height: 26px;
+    width: 26px;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: center;
+    top: -5px;
+    left: 10px;
+    z-index: 0;
+    padding-left: 3px;
+    padding-top: 1px;
+}
+.ui.table.opportunities-table{
+    border-color: #9785b9 !important;
+}
+.ui.table.opportunities-table thead th{
+    background: transparent !important;
+}
+.ui.table.opportunities-table thead tr th,.ui.table.opportunities-table tbody tr td{
+    border-color: #9785b9 !important;
+    color: #fff !important;
+    font-size: 16px;
+}
+
+.table-buttton{
+    background: transparent;
+    border: 1px solid #fff !important;
+    color: #fff;
+    border-radius: 4px;
+    padding: 7px 16px;
 }
 /*----------------------end comanyinfo css ------------------*/
 

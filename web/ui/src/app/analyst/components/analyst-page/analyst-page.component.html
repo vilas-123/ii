@@ -5,9 +5,9 @@
 
     <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd">
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0" >
-       
-        <div class="pull-left">
-          <div class="select-box-section pull-left">
+
+        <div class="pull-left" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
+          <!-- <div class="select-box-section pull-left">
               <label class="select-lable">Opportunity Region</label>
               <sui-select class="selection transparent-select-box bg-transparent"
                           [(ngModel)]="selectedOption"
@@ -20,9 +20,24 @@
                                       [value]="option">
                   </sui-select-option>
               </sui-select>
-          </div>
+          </div> -->
 
           <div class="select-box-section pull-left">
+              <label class="select-lable">{{filters | titlecase}}</label>
+              <sui-select class="selection transparent-select-box bg-transparent"
+                      (selectedOptionChange)="changedMainValue($event, filters)"
+                      [(ngModel)]="filterValueList[i]"
+                      [options]="fitersObj[filters]"
+                      [isSearchable]="false"
+                      [isDisabled]="false"
+                      #select>
+                  <sui-select-option *ngFor="let option1 of select.filteredOptions"                                 [value]="option1">
+                  </sui-select-option>
+              </sui-select>
+            </div>
+
+
+          <!-- <div class="select-box-section pull-left">
               <label class="select-lable w-100">Opportunity Owner</label>
               <sui-select class="selection w-100 transparent-select-box bg-transparent"
                           [(ngModel)]="selectedOption"
@@ -50,14 +65,14 @@
                                       [value]="option">
                   </sui-select-option>
               </sui-select>
-          </div>
+          </div> -->
 
         </div>
 
         <div class="pull-right page-and-tab-section">
             <div class="ui pointing secondary menu analyst-tab-section m-0">
                 <a tab class="pull-left item active">Show Newest</a>
-                <a tab class="pull-left item ">Show Oldest</a> 
+                <a tab class="pull-left item ">Show Oldest</a>
             </div>
           </div>
 
@@ -65,14 +80,16 @@
     </div>
     <div class="sixteen wide computer four wide tablet sixteen wide mobile column pageing-section" id="custom-padd">
         <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 left-section">
-            <ul class="analyst-opportunity-list">
+
+            <ul class="analyst-opportunity-list" *ngFor="let item of keysArr">
+
               <li>
-                <div class="analyst-list-section">
-                  <div class="analyst-list-head">Opportunities with new Owner</div>
-                  <div class="analyst-list-head-count">25</div>
+                <div class="{{item.class}}">
+                  <div class="analyst-list-head">{{item.name}}</div>
+                  <div class="analyst-list-head-count">{{item.count}}</div>
                 </div>
               </li>
-              <li>
+              <!-- <li>
                 <div class="analyst-list-section active">
                   <div class="analyst-list-head">Opportunities with new stage</div>
                   <div class="analyst-list-head-count">20</div>
@@ -89,7 +106,7 @@
                   <div class="analyst-list-head">Opportunities with new product</div>
                   <div class="analyst-list-head-count">80</div>
                 </div>
-              </li>
+              </li> -->
             </ul>
         </div>
         <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 right-section">
@@ -101,7 +118,7 @@
                 <div class="div-th">Total MRC (in Millions)</div>
                 <div class="div-th">Data Request</div>
               </div>
-  
+
               <div class="div-tr">
                 <div class="div-td">
                   <span class="list-dot"></span>
@@ -136,9 +153,5 @@
 
   </div>
 
-  
+
 </div>
-
-
-
- 

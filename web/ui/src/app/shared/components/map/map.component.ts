@@ -19,6 +19,9 @@ export class MapComponent implements OnInit , OnChanges{
     filterList: any = [];
     filterValueList: any = [];
     fitersObj: any = {};
+    checkBoxList: any = [];
+    checkBoxListValue: any = [];
+    lastData: any = [];
     fffff;
     @Input() locationData: any;
     constructor(private common : CommonServiceService) { }
@@ -44,6 +47,11 @@ export class MapComponent implements OnInit , OnChanges{
 
     createFilters(data:any) {
         let filerts = [];
+        this.checkBoxList= [];
+            if(!this.common.isEmpty(data.add_checkbox)) {
+                this.checkBoxList = data.add_checkbox;
+                this.checkBoxListValue = data.add_checkbox;
+            }
             if( !this.common.isEmpty(data.filters)){
                 for(let subrow in data.filters) {
                   filerts.push(subrow);
@@ -54,7 +62,7 @@ export class MapComponent implements OnInit , OnChanges{
                 this.fitersObj = data.filters;
                 this.fffff = "Internet Access Service";
                 // console.log("asdasdasdasdadsasdf difihgsdfiugh jkdfshglkjsdf kjlsdgh",this.filterList);
-
+                this.filterValueList[0] = data.filters[this.filterList[0]][0];
                 this.changedMainValue("asdsad", this.filterList[0]);
             }
     }
@@ -63,6 +71,7 @@ export class MapComponent implements OnInit , OnChanges{
 
       if(!this.common.isEmpty(this.locationData.data[this.locationData.key]) && !this.common.isEmpty(this.locationData.data[this.locationData.key].locations)) {
         let loc = [];
+        this.lastData = [];
         let index = this.locationData.data[this.locationData.key].locations.map(x => {
             let cnt = 0;
             let flag: boolean = false;
@@ -83,7 +92,6 @@ export class MapComponent implements OnInit , OnChanges{
                     } else {
 
                     }
-
                  }
                 cnt++;
             }
@@ -93,7 +101,8 @@ export class MapComponent implements OnInit , OnChanges{
             }
         });
         // console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
-        this.geograph(loc);
+        this.lastData = loc;
+        this.geograph(this.lastData);
       }
     }
 
@@ -103,10 +112,16 @@ export class MapComponent implements OnInit , OnChanges{
 
       let projection = d3.geoMercator()
           .center([0, 5 ])
-          .scale(100);
+          .scale(140);
 
       let path = d3.geoPath().projection(projection);
       document.getElementById('geographical_presence_graph').innerHTML = "";
+      var element = document.getElementById('tooltip2');
+      console.log('element',element);
+
+       if(element){
+        element.parentNode.removeChild(element);
+       }
       let svg = d3.select("#geographical_presence_graph").append("svg")
         .attr("width", width)
         .attr("height", height);
@@ -115,13 +130,14 @@ export class MapComponent implements OnInit , OnChanges{
 
         // Define the div for the tooltip
         let div = d3.select("body").append("div")
-            .attr("class", "tooltip2")
+            .attr("id", "tooltip2")
             .style("color", "#fff")
             .style("border-radius", "3px")
             .style("box-shadow", "0px 0px 2px 0px #a6a6a6")
             .style("position", "absolute")
-            .style("opacity", 0);
-      console.log("hgfhgdfjh dfjhfgjhdfgdhg");
+            .style("opacity", 0)
+            .style('z-index','99999');
+
 
     d3.json("/assets/js/world-110m2.json").then(function(us:any){
 
@@ -143,36 +159,39 @@ export class MapComponent implements OnInit , OnChanges{
                      return projection([d.longitude, d.latitude])[1];
              })
              .on("mouseover", function(d) {
+                    console.log('scscscsc call');
                     var city;
                     var product;
                     var region;
                     var total_mrc;
                     var country_code;
-                    if(d.city != undefined){
+                    if(d.city){
                         city = d.city;
                     }else {
                         city = '-'
                     }
-                    if(d.product != undefined){
+                    if(d.product){
                         product = d.product;
                     }else {
                         product = '-'
                     }
-                    if(d.region != undefined){
+                    if(d.region){
                         region = d.region;
                     }else {
                         region ='-'
                     }
-                    if(d.total_mrc != undefined){
+                    if(d.total_mrc){
                         total_mrc = d.total_mrc;
                     }else {
                         total_mrc = '-';
                     }
-                    if(d.country_code != undefined){
+                    if(d.country_code){
                         country_code = d.country_code;
                     }else {
                         country_code = '-';
                     }
+                    console.log('div',div);
+
                   div.transition()
                       .duration(200)
                       .style("opacity", 1);
@@ -185,11 +204,11 @@ export class MapComponent implements OnInit , OnChanges{
                         .duration(500)
                         .style("opacity", 0);
                 })
-             .attr("r", 4)
+             .attr("r", 5)
              .style("fill", "#fff")
              .style("stroke" , "#e13a65")
              .style('stroke-width','3px')
-             .style("cursor" , "pointer");
+             .style("cursor" , "pointer")
     });
 
     // zoom and pan

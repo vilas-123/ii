@@ -47,9 +47,7 @@ export class CommonServiceService {
         return true;
       }
     }
-    
     return false;
-    
   }
 
 

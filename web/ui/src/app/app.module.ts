@@ -10,6 +10,7 @@ import { CompanyDetailsModule } from './company-details/company-details.module';
 import { SocketIoModule, SocketIoConfig } from 'ngx-socket-io';
 import { environment } from '../environments/environment';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { AnalystModule } from './analyst/analyst.module';
 
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
@@ -26,7 +27,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
     HomeModule,
     SocketIoModule.forRoot(config),
     CompanyDetailsModule,
-    BrowserAnimationsModule
+    BrowserAnimationsModule,
+    AnalystModule
   ],
   providers: [],
   bootstrap: [AppComponent]

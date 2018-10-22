@@ -2,6 +2,7 @@ import time
 import json
 import traceback
 from pymongo import MongoClient
+from tqdm import tqdm
 
 class FieldTracker(object):
 
@@ -10,8 +11,8 @@ class FieldTracker(object):
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.tata_sfdc_data
         self.sfdc_opp_tracking_data = self.sfdc_database["SFDCTriggerData"]
-        
-        self.collections = ["SFAccounts", "SFLeads", "SFDeals"]
+        # 
+        self.collections = ["SFAccounts", "SFDeals", "SFLeads"]
         
         self.opportunity_mapping = {
             "opportunity_stage": "StageName",
@@ -106,9 +107,18 @@ class FieldTracker(object):
                 diff_list.append(diff_dict)
         return diff_list
     
+    def get_products(self, new_deal):
+        product_type = []
+        if new_deal and "Products_Services__r" in new_deal and new_deal["Products_Services__r"] and "records" in new_deal["Products_Services__r"] and new_deal["Products_Services__r"]["records"]:
+            for doc in new_deal["Products_Services__r"]["records"]:
+                if "Product_Type__c" in doc and doc["Product_Type__c"]:
+                    product_type.append(doc["Product_Type__c"])
+        return product_type
+
     def deals_tracker(self, deals_records, collection_name):
-        req_keys = ["Id", "AccountId", "Order_Category__c", "Opportunity_Owner_s_Region__c","Type", "Name", "CreatedDate", "LastModifiedDate", "StageName", "Account_Owner__c", "Opportunity_Owner_Name__c"]
-        for new_deal in deals_records:
+        print "Tracking Modifications ..."
+        req_keys = ["Id", "Total_MRC__c", "AccountId", "Order_Category__c", "Opportunity_Owner_s_Region__c","Type", "Name", "CreatedDate", "LastModifiedDate", "StageName", "Account_Owner__c", "Opportunity_Owner_Name__c"]
+        for new_deal in tqdm(deals_records, total = len(deals_records) ):
             if "_id" in new_deal: del new_deal["_id"]
             mongo_record = self.sfdc_database[collection_name].find_one({"Id":new_deal["Id"]})
             if mongo_record:
@@ -124,34 +134,36 @@ class FieldTracker(object):
                     data_to_insert.update({key:new_deal.get(key,"") for key in req_keys})
                     data_to_insert["timestamp"] = int(time.time())
                     data_to_insert["opportunity_inserted"] = False
-                    self.sfdc_opp_tracking_data.insert(data_to_insert)
+                    data_to_insert["product_type"] = self.get_products(new_deal)
+                    # self.sfdc_opp_tracking_data.insert(data_to_insert)
+                    self.sfdc_opp_tracking_data.update({ "Id": data_to_insert["Id"] }, data_to_insert ,upsert= True)
             else:
                 data_to_insert = {key:new_deal.get(key,"") for key in req_keys}
                 data_to_insert["opportunity_inserted"] = True
                 data_to_insert["timestamp"] = int(time.time())
-                self.sfdc_opp_tracking_data.insert(data_to_insert)
+                data_to_insert["product_type"] = self.get_products(new_deal)
+                # self.sfdc_opp_tracking_data.insert(data_to_insert)
+                self.sfdc_opp_tracking_data.update({ "Id": data_to_insert["Id"] }, data_to_insert ,upsert= True)
             
     def getNewDocs(self, collection):
+        print "reading new records for ", collection
         data = []
         with open("newDocumentsData/NewDocs_" + collection + ".json", "r") as f:
             data = json.load(f)
         return data
     
     def updateCollection(self, collection_name, records):
-        for record in records:
+        print "updating records..."
+        for record in tqdm(records, total = len(records) ):
             self.sfdc_database[collection_name].update({ "Id": record["Id"] }, record ,upsert= True)
-        
-        
+
     def main(self):
         for collection_name in self.collections:
-            print collection_name
             new_records = self.getNewDocs(collection_name)
             if new_records:
                 if collection_name == "SFDeals":
                     self.deals_tracker(new_records, collection_name)
-                
                 self.updateCollection(collection_name, new_records)
-            
         print "Done"
 
 

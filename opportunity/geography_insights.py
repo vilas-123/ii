@@ -128,7 +128,6 @@ class GeoInsights(object):
 
             res = self.sfdeals_collection.aggregate([
                 {'$match': {
-                    'Products_Services__r.records.Product_Type__c': product,
                     'AccountId': {'$in': list(similar_accounts.keys())},
                     'Opportunity_Owner_s_Region__c':{'$exists':True}
                     }},
@@ -138,7 +137,8 @@ class GeoInsights(object):
                         'as': 'item',
                         'cond': {'$and': [
                             {'$eq': ['$$item.Type_of_Service__c', product]},
-                            {'$not': {'$eq': ['$$item.A_End_City__c', None]}}
+                            {'$not': {'$eq': ['$$item.A_End_City__c', None]}},
+                            {'$not': {'$eq': ['$$item.Product_Type__c', None]}}
                             ]}
                         }},
                     'Opportunity_Owner_s_Region__c': 1,
@@ -146,7 +146,6 @@ class GeoInsights(object):
                     }},
                 {'$match': {'response': {'$nin': [[], None]}}},
                 ])
-
             for doc in res:
                 for record in doc['response']:
                     _record = {
@@ -176,8 +175,8 @@ class GeoInsights(object):
                 similar_deployments["statement"] = ""
                 similar_deployments["filters"] = {
                     "region": list(set(map(lambda x: x["region"], deployment_locations))),
-                    # "product": list(set(map(lambda x: x["product"], deployment_locations))),
-                    "industry": list(set(map(lambda x: x["industry"], deployment_locations))),
+                    "product": list(set(map(lambda x: x["product"], deployment_locations))),
+                    "industry": list(set(map(lambda x: x["industry"], deployment_locations)))
                     }
         except Exception as e:
             print "Error in get_similar_comp_deployments:\n", traceback.format_exc(), e
@@ -226,26 +225,30 @@ class GeoInsights(object):
         feasible_data = {}
         try:
             product_locations = []
-            cmp_locations = filter(None, map(lambda x:x["city"], geo_insights_data["company_locations"]))
-            inventory_data_locations = geo_insights_data["inventory_data"].get("locations",[])
             similar_company_locations = geo_insights_data["similar_companies"].get("locations",[])
-            cmp_locations_dict = defaultdict(list)
-            for record in inventory_data_locations:
-                if record['city'] not in cmp_locations_dict[record['country_code']]:
-                    cmp_locations_dict[record['country_code']].append(record['city'])
+            inventory_data_locations = deepcopy(geo_insights_data["inventory_data"].get("locations",[]))
+            company_locations = deepcopy(geo_insights_data["company_locations"])
+            inventory_lat_log = map(lambda x:(x['latitude'],x['longitude']), inventory_data_locations)
+            for loc in company_locations:
+                if tuple((loc["latitude"], loc["longitude"])) not in inventory_lat_log:
+                    inventory_data_locations.append(loc)
+
+            product_info = {"_".join([str(x["latitude"]), str(x["longitude"])]): x.get('product','') for x in inventory_data_locations}
 
             for record in similar_company_locations:
-                if record['city'] not in cmp_locations_dict[record['country_code']]\
-                        and record['city'] in cmp_locations:
-                            _record = {
-                                'city': record['city'],
-                                'country_code': record['country_code'],
-                                'product': record['product'],
-                                'latitude': record['latitude'],
-                                'longitude': record['longitude']
-                                }
-                            if _record not in product_locations:
-                                product_locations.append(_record)
+                key_name = "_".join([str(record["latitude"]), str(record["longitude"])])
+                if key_name in product_info:
+                    if not product_info[key_name] or product_info[key_name] != record["product"]:
+                        f_product = {
+                            'city': record['city'],
+                            'country_code': record['country_code'],
+                            'product': record['product'],
+                            'latitude': record['latitude'],
+                            'longitude': record['longitude']
+                            }
+                        if f_product not in product_locations:
+                            product_locations.append(f_product)
+
             if product_locations:
                 feasible_data["locations"] = product_locations
                 feasible_data["add_checkbox"] = ["pop_info"]
@@ -578,7 +581,7 @@ class GeoInsights(object):
             geo_insights_data['company_locations'] = company_locations
             geo_insights_data['pop_info'] = self.get_pop_info(company_locations)
 
-            geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict,  geo_insights_data)
+            geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict, geo_insights_data)
 
             geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_name, company_dict)
             geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(product_name, company_dict, geo_insights_data)

@@ -24,39 +24,41 @@ class KableICTInsights(object):
 
     def getICTData(self,job,gearman_job):
         print "Recieved"
-        json_data = json.loads(gearman_job.data)
-        timestamp = json_data["timestamp"]
-        LOB =  json_data.get("opportunity_page_data",{}).get("updated_lob","")
+        insights_data = {}
+        try:
+            json_data = json.loads(gearman_job.data)
+            timestamp = json_data["timestamp"]
+            LOB = json_data.get("opportunity_page_data",{}).get("updated_lob","")
 
-        if json_data["company_data"]:
-            kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
-            if "company_name" in json_data["company_data"][0]: company_name = json_data["company_data"][0]["company_name"]
-            if "id" in json_data["company_data"][0]: company_id = str(json_data["company_data"][0]["id"])
-            company_dict = json_data["company_data"]
-            page_number = str(company_dict[0].get('result_page',1))
-            company_name_search = str(company_dict[0].get('search_term',''))
-            comp_id_kable = str(company_dict[0].get('pid',''))
-        jsonFormat = self.coll_name.find_one({"kable_id":kable_id})
-        if jsonFormat:
-            jsonFormat = jsonFormat["ict_data"]
-
-        if not jsonFormat:
-            jsonFormat_raw,jsonFormat = self.ict_data.scrap(page_number,company_name_search,comp_id_kable,company_id)
+            if json_data["company_data"]:
+                kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
+                if "company_name" in json_data["company_data"][0]: company_name = json_data["company_data"][0]["company_name"]
+                if "id" in json_data["company_data"][0]: company_id = str(json_data["company_data"][0]["id"])
+                company_dict = json_data["company_data"]
+                page_number = str(company_dict[0].get('result_page',1))
+                company_name_search = str(company_dict[0].get('search_term',''))
+                comp_id_kable = str(company_dict[0].get('pid',''))
+            jsonFormat = self.coll_name.find_one({"kable_id":kable_id})
             if jsonFormat:
-                self.coll_name.insert_one({"pid":comp_id_kable,"kable_id":kable_id,"ict_data":jsonFormat,"crawled_timestamp":timestamp,"page_number":page_number})
+                jsonFormat = jsonFormat["ict_data"]
 
-        if jsonFormat:
-            insight_present,insight_future,future_dict = generateICTinsights(LOB,jsonFormat)
-            insights_data = {}
-            insights_data["statement"] = insight_present
-            insights_data["statement_predictive"] = insight_future
-            insights_data["data"] = future_dict
+            if not jsonFormat:
+                jsonFormat_raw,jsonFormat = self.ict_data.scrap(page_number,company_name_search,comp_id_kable,company_id)
+                if jsonFormat:
+                    self.coll_name.insert_one({"pid":comp_id_kable,"kable_id":kable_id,"ict_data":jsonFormat,"crawled_timestamp":timestamp,"page_number":page_number})
 
+            if jsonFormat:
+                insight_present,insight_future,future_dict = generateICTinsights(LOB,jsonFormat)
+                insights_data["statement"] = insight_present
+                insights_data["statement_predictive"] = insight_future
+                insights_data["data"] = future_dict
+        except Exception as e:
+            print "Error in getICTData:\n", traceback.format_exc(), e
         data_for_opportunity = {
-                                "timestamp": json_data["timestamp"],
-                                "uId":json_data['socket_id'],
-                                "opportunity_data":{"ict_data":insights_data}
-                            }
+            "timestamp": json_data["timestamp"],
+            "uId":json_data['socket_id'],
+            "opportunity_data":{"ict_data":insights_data}
+            }
         self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
         print "\tCall to opportunity_page_accumulator"
         return ""

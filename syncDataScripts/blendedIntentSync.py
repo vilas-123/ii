@@ -37,7 +37,6 @@ if __name__ == '__main__':
     month_mapping = {"Jan":"01","Feb":"02","Mar":"03","Apr":"04","May":"05","Jun":"06","Jul":"07","Aug":"08","Sep":"09","Oct":"10","Nov":"11","Dec":"12"}
     print "!!!! Caution: Blendend Intent Collection will be dropped..!!"
     folder_path = raw_input("Enter foler path: ")
-    folder_path = "/home/shashank/Downloads/Blended Intent"
 
     if blended_intent_collection.find_one():
         blended_intent_collection.delete_many({})

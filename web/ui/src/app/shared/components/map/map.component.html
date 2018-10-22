@@ -15,11 +15,9 @@
             <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
                                 [value]="option1">
             </sui-select-option>
-        </sui-select>   
-    </div> 
-    <!-- <div class="popcheckbox">
-        <sui-checkbox [(ngModel)]= "checked" class="">See POP Loaction</sui-checkbox>
-    </div>  -->
+        </sui-select>
+    </div>
+    <div class="popcheckbox">
+        <sui-checkbox *ngFor="let box of checkBoxList; let i = index; trackBy:trackByIndex;" [(ngModel)]="checkBoxListValue[i]" class="">{{box}}</sui-checkbox>
+    </div>
 </div>
-   
- 

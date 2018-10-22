@@ -15,7 +15,7 @@ class OverviewReceiver():
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_overview", self.overviewReceiver )
-        self.source_names = self.config["overview_sources"]
+        self.source_names = ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal", "zaubacorp", "reuters","economics_times","sfdc"]
 
     def receptionist(self,instant,diary):
         try:
@@ -81,6 +81,7 @@ class OverviewReceiver():
         self.gm_client.submit_job("tata_overview_zaubacorp", json.dumps(instant), background= True)
         self.gm_client.submit_job("tata_overview_reuters", json.dumps(instant), background= True)
         self.gm_client.submit_job("tata_overview_economic_times", json.dumps(instant), background= True)
+        self.gm_client.submit_job("tata_sfdc", json.dumps(instant), background= True)
         print ":::-----CALL TO CRAWLER------::::"
 
     def confirm_crawl_status(self,instant,diary):

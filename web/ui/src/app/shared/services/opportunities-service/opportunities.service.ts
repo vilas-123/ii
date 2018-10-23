@@ -21,4 +21,14 @@ export class OpportunitiesService {
      this.socket.emit("initial_call", query);
 
    }
+
+   checkLoginAndUser(){
+     this.socket.emit("check_login", {});
+   }
+
+   getLoginAndUser(){
+     return this.socket
+         .fromEvent("get_login")
+         .pipe(map( data => { return data; } ));
+   }
 }

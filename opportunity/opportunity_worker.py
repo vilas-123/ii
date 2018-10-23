@@ -72,7 +72,7 @@ class Opportunity(object):
             opp_data["chase_content"] = self.get_chase_content(opp_data)
             # opp_data["revenue_analysis"] = self.get_revenue(company_dict)
             opp_data["case_studies"] = self.get_case_studies(opp_data)
-            # opp_data["contracts_info"] = self.get_contracts(company_dict)
+            opp_data["contracts_info"] = self.get_contracts(company_dict)
             opp_data["predictive_data"] = self.get_predictive_data(company_dict)
             ########## widget section ends ################
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data"]}, indent=4)
@@ -108,6 +108,7 @@ class Opportunity(object):
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background=True)
             self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background=True)
             self.gm_client.submit_job("ict_insights", json.dumps(data_to_send), background=True)
+            self.gm_client.submit_job("vendor_insights", json.dumps(data_to_send), background=True)
             print "Call to recent_development, ict_insights receiver"
         except Exception as e:
             print "Error in call_workers:\n", traceback.format_exc(),e
@@ -379,7 +380,7 @@ class Opportunity(object):
                 ]},{"_id":0})
             if db_content:
                 db_content = {k.strip().lower():v for k,v in db_content.items()}
-                db_content = db_content[stage_name].values()
+                db_content = db_content[stage_name]
                 db_content = filter(lambda x:x.get("link",""), db_content)
                 chase_content.extend(db_content)
         except Exception as e:
@@ -434,15 +435,14 @@ class Opportunity(object):
         try:
             contract_info = {}
             sfdc_name = company_dict["SFAccounts_Name"]
-
             company_name = company_dict["company_name"]
             stripped_name = company_dict["stripped_name"]
-            direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0})
-            company_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"}},{"_id":0})
-            stripped_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"}},{"_id":0})
-            loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(stripped_name),"$options":"i"}},{"_id":0}))
+            direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
+            company_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
+            stripped_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
+            loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(stripped_name),"$options":"i"}},{"_id":0, "account_name":0}))
             if not loose_match:
-                loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(company_name),"$options":"i"}},{"_id":0}))
+                loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(company_name),"$options":"i"}},{"_id":0, "account_name":0}))
             if direct_match:
                 contract_info = direct_match
             elif company_match:
@@ -461,8 +461,12 @@ class Opportunity(object):
                         for key, val in contract.items():
                             if isinstance(val,datetime):
                                 contract[key] = val.strftime("%d-%m-%Y")
-		    if c_list:
-                        contract_data[section] = c_list
+                if c_list:
+                    if section in ["it_contracts","telecom_contracts"]:
+                        section = "contracts"
+                        c_list = [dict(filter(lambda x:x[0].strip().lower() in ["client name","end date","primary vendor","primary it service type"], i.items())) for i in c_list]
+                        c_list = [dict(map(lambda x:(x[0].title(),x[1]), i.items())) for i in c_list]
+                    contract_data.setdefault(section,[]).extend(c_list)
         except Exception as e:
             print "Error in get_contracts:\n", traceback.format_exc(),e
         return contract_data

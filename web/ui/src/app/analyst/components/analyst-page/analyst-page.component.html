@@ -5,7 +5,6 @@
 
     <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd">
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0" >
-
         <div class="pull-left" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
 
           <div class="select-box-section pull-left">
@@ -65,8 +64,9 @@
                 <div class="div-td Products-td"><button class="table-buttton">Ethernet</button></div>
                 <div class="div-td MRC-td">${{item.total_mrc}}</div>
                 <div class="div-td Data-td text-right">
-                  <span class="stor-icon"><img [src]="storeIcon" alt=""><span class="icon-count">23</span></span>
-                  <span class="list-date">Oct 11</span>
+                  <!-- <span class="stor-icon"><img [src]="storeIcon" alt=""><span class="icon-count">23</span></span>
+                  <span class="list-date">Oct 11</span> -->
+                  {{item.modified_date| date :'mediumDate'}}
                 </div>
               </div>
 

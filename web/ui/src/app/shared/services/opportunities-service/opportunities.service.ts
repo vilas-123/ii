@@ -21,4 +21,10 @@ export class OpportunitiesService {
      this.socket.emit("initial_call", query);
 
    }
+
+   getAnalystData() {
+        return this.socket
+            .fromEvent("analyst_page_data")
+            .pipe(map( data => { return data; } ));
+    }
 }

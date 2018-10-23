@@ -272,14 +272,14 @@ export class CompanyinfoComponent implements OnInit {
     }, 600);
   }
 
-  public readmore(readmoretag, divName: string) {
-    if (!this.readmoreclick) {
-      readmoretag.innerText = 'Read Less';
-      this.readmoreclick = true;
-    } else {
-      readmoretag.innerText = 'Read More';
-      this.readmoreclick = false;
-    }
+  public readmore(divName: string) {
+    // if (!this.readmoreclick) {
+    //   readmoretag.innerText = 'Read Less';
+    //   this.readmoreclick = true;
+    // } else {
+    //   readmoretag.innerText = 'Read More';
+    //   this.readmoreclick = false;
+    // }
 
     if (divName === 'overview-div') {
       this.animationState = this.animationState === 'out' ? 'in' : 'out';

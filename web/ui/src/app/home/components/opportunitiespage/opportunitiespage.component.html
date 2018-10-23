@@ -194,7 +194,7 @@
                   <div class="w-100 pull-left">
                     <div class="step-section" *ngIf="stepArr">
                       <div class="steps-{{i+1}}" *ngFor="let item of stepArr; index as i" [ngClass]="stepClassObj[i]" >
-                          <div class="step-text">{{item | removeUnderscore | titlecase }}</div>
+                          <div class="step-text">{{item | removeUnderscore | titlecase }}</div> 
                           <div class="step-progressbar" #progressbar></div>
                       </div>
                     </div>
@@ -809,24 +809,14 @@
                     (click)="showpop()"
                     style="overflow:hidden;min-height: 180px">
                     <div id="slideClick" class="pointer thumbnailShow h-100">
-                      <div class="card-header color-black head-common-padd" id="custom-padd">
-                        <span class="color-fff">Relationship Analysis </span>
-                        <!-- <span class="count" *ngIf="relationshipHeadArr.length">({{relationshipHeadArr.length}})</span> -->
-                        <div class="news-list color-fff dotlist">
-                          <ul class="ui list list-common-ht">
-                            <li *ngFor="let item of relationshipHeadArr">
-                              <div class="dotlist-div">
-                                <div class="dotlist-div">
-                                  <div class="dotlist-msg">
-                                    <a href="" class="color-fff news-hover" target="_blank">{{item.heading}}</a>
-                                  </div>
-                                </div>
-                              </div>
-                            </li>
-                          </ul>
-                        </div>
-                      </div>
-
+                      <div class="card-header color-fff head-common-padd">Relationship Analysis  </div>
+                      <!-- <div class="news-list color-fff dotlist">
+                        <ul class="ui list">
+                          <li *ngFor="let item of relationshipHeadArr">
+                              {{item.heading}}
+                          </li>
+                        </ul>
+                      </div> -->
                       <div class="arrow bottom-left-0 absolute">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                           <defs>
@@ -1007,10 +997,10 @@
 
 
 
-        <div class="ui doubling stackable grid container" id="container">
+        <!-- <div class="ui doubling stackable grid container" id="container">
           <div class="sixteen wide column" id="custom-padd">
-            <!-- <app-map></app-map> -->
+            <app-map></app-map>
           </div>
-        </div>
+        </div> -->
 
       </div>

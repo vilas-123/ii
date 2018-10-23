@@ -27,6 +27,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   activeIndex = -1;
   activeCategoryClass = "analyst-list-section active";
   categoryClass = "analyst-list-section";
+  storeIcon = "./assets/images/stor-icon.png"
   sortBy = "asc";
   recordCount = 0;
   recordOffset = 0;

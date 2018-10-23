@@ -22,6 +22,15 @@ export class OpportunitiesService {
 
    }
 
+   checkLoginAndUser(){
+     this.socket.emit("check_login", {});
+   }
+
+   getLoginAndUser(){
+     return this.socket
+         .fromEvent("get_login")
+         .pipe(map( data => { return data; } ));
+   }
    getAnalystData() {
         return this.socket
             .fromEvent("analyst_page_data")

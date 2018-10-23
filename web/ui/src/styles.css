@@ -667,7 +667,7 @@ td h5{
 }
 .sharepoint-list ol li{
     font-size: 14px;
-    padding-bottom: 4px !important
+    /* padding-bottom: 4px !important */
 }
 .sharepoint::before{
     bottom: 10%;
@@ -2208,6 +2208,13 @@ ul.ui.list li:last-child {
 }
 .tr-active{
     background: rgba(255, 255, 255, 0.16);
+}
+li{
+    padding-bottom: 8px !important;
+}
+.mapfiltersection .dropdown.icon{
+    background: #eff0f5 !important;
+    opacity: 0.9 !important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

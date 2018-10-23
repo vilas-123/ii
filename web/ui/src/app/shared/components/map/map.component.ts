@@ -226,8 +226,7 @@ export class MapComponent implements OnInit , OnChanges{
             .on("mouseout", function(d) {
                 div.transition()
                     .duration(500)
-                    .style("opacity", 0)
-                    .html("");
+                    .style("opacity", 0);
             })
          .attr("r", 3)
          .style("fill", "#fff")

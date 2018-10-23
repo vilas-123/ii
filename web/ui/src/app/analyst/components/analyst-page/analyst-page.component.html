@@ -4,12 +4,12 @@
   <div class="ui doubling stackable grid container"  id="container">
 
     <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd">
-      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0" >
+      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index">
 
         <div class="pull-left" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
 
           <div class="select-box-section pull-left">
-              <label class="select-lable">{{filters | titlecase}}</label>
+              <label class="select-lable">{{filters | removeUnderscore | titlecase  }}</label>
               <sui-select class="selection transparent-select-box bg-transparent"
                       (selectedOptionChange)="changedMainValue($event, filters)"
                       [(ngModel)]="filterValueList[i]"
@@ -40,7 +40,7 @@
 
               <li *ngFor="let item of keysArr; let pointIndex=index">
                 <div class="{{item.class}}" (click)="setActiveCategory(item, pointIndex)">
-                  <div class="analyst-list-head">{{item.name}}</div>
+                  <div class="analyst-list-head">{{item.name | removeUnderscore | titlecase}}</div>
                   <div class="analyst-list-head-count">{{item.count}}</div>
                 </div>
               </li>
@@ -60,42 +60,15 @@
 
                 <div class="div-td opportunities-td">
                   <span class="list-dot"></span>
-                  <span>{{item.opportunity_name}}</span>
+                  <span>{{item.opportunity_name | truncate : 30 : '...' | removeUnderscore | titlecase}}</span>
                 </div>
                 <div class="div-td Products-td"><button class="table-buttton">Ethernet</button></div>
                 <div class="div-td MRC-td">${{item.total_mrc}}</div>
                 <div class="div-td Data-td text-right">
-                  <span class="stor-icon"><img [src]="storeIcon" alt=""><span class="icon-count">23</span></span>
+                  <span class="stor-icon"><img src="../../../../assets/images/store-icon.png" alt=""><span class="icon-count">23</span></span>
                   <span class="list-date">Oct 11</span>
                 </div>
               </div>
-
-              <!-- <div class="div-tr">
-                <div class="div-td opportunities-td">
-                  <span class="list-dot"></span>
-                  <span>Hyderabad IP_Uber Technologies, Inc</span>
-                </div>
-                <div class="div-td Products-td"><button class="table-buttton">Ethernet</button></div>
-                <div class="div-td MRC-td">$2560.33</div>
-                <div class="div-td Data-td text-right">
-                  <span class="stor-icon"><img [src]="storeIcon" alt=""><span class="icon-count">23</span></span>
-                  <span class="list-date">Oct 11</span>
-                </div>
-              </div> -->
-
-              <!-- <div class="div-tr">
-                <div class="div-td opportunities-td">
-                  <span class="list-dot"></span>
-                  <span>Hyderabad IP_Uber Technologies, Inc</span>
-                </div>
-                <div class="div-td Products-td"><button class="table-buttton">Ethernet</button></div>
-                <div class="div-td MRC-td">$2560.33</div>
-                <div class="div-td Data-td text-right">
-                  <span class="stor-icon"><img [src]="storeIcon" alt=""><span class="icon-count">23</span></span>
-                  <span class="list-date">Oct 11</span>
-                </div>
-              </div> -->
-
 
             </div>
           </div>

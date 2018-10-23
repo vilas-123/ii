@@ -31,4 +31,9 @@ export class OpportunitiesService {
          .fromEvent("get_login")
          .pipe(map( data => { return data; } ));
    }
+   getAnalystData() {
+        return this.socket
+            .fromEvent("analyst_page_data")
+            .pipe(map( data => { return data; } ));
+    }
 }

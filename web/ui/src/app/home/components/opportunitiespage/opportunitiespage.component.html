@@ -194,7 +194,7 @@
                   <div class="w-100 pull-left">
                     <div class="step-section" *ngIf="stepArr">
                       <div class="steps-{{i+1}}" *ngFor="let item of stepArr; index as i" [ngClass]="stepClassObj[i]" >
-                          <div class="step-text">{{item | removeUnderscore | titlecase }}</div>
+                          <div class="step-text">{{item | removeUnderscore | titlecase }}</div> 
                           <div class="step-progressbar" #progressbar></div>
                       </div>
                     </div>

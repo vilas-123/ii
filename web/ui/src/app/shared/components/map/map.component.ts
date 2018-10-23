@@ -150,7 +150,7 @@ export class MapComponent implements OnInit , OnChanges{
           .scale(140);
 
       let path = d3.geoPath().projection(projection);
-      // document.getElementById('geographical_presence_graph').innerHTML = "";
+      document.getElementById('geographical_presence_graph').innerHTML = "";
       var element = document.getElementById('tooltip2');
        if(element){
         element.parentNode.removeChild(element);
@@ -227,6 +227,7 @@ export class MapComponent implements OnInit , OnChanges{
                 div.transition()
                     .duration(500)
                     .style("opacity", 0);
+                    // .html("");
             })
          .attr("r", 3)
          .style("fill", "#fff")

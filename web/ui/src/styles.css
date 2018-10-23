@@ -2216,8 +2216,12 @@ li{
     background: #eff0f5 !important;
     opacity: 0.9 !important;
 }
+.block-index{
+    position: relative;
+    z-index: 99;
+}
 /*----------------------end comanyinfo css ------------------*/
-
+ 
 @media only screen and (max-width: 768px) {
     .search-result-block{
         min-height: 235px;

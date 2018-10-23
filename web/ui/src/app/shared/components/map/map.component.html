@@ -18,6 +18,6 @@
         </sui-select>
     </div>
     <div class="popcheckbox">
-        <sui-checkbox *ngFor="let box of checkBoxList; let i = index; trackBy:trackByIndex;" [(ngModel)]="checkBoxListValue[i]" class="">{{box}}</sui-checkbox>
+        <sui-checkbox *ngFor="let box of checkBoxList; let i = index; trackBy:trackByIndex;" (checkChange)="changedMainValue('', '')" [(ngModel)]="checkBoxListValue[i]" class="">{{box | removeUnderscore | titlecase}}</sui-checkbox>
     </div>
 </div>

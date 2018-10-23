@@ -20,7 +20,20 @@
               <div class="description color-fff" style="height: 45px;overflow: hidden;">
                 {{aboutCompany | words : 20 : ' ...'}}
               </div>
-              <div class="read-more" #readmoretag (click)="readmore(readmoretag,'overview-div')">Read More</div>
+              <!-- <div class="read-more" #readmoretag (click)="readmore(readmoretag,'overview-div')">Read More</div> -->
+              <div class="arrow bottom-left absolute pointer hover-blue" (click)="readmore('overview-div')">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
+                    <defs>
+                      <style>
+                        .cls-1 {
+                          fill: #4c4c4c;
+                          fill-rule: evenodd;
+                        }
+                      </style>
+                    </defs>
+                    <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
+                  </svg>
+                </div>
           </div>
         </div>
       </div>
@@ -63,7 +76,7 @@
 
       <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column"  id="custom-padd"  [@slideInOut]="animationState">
         <div class="ui segment h-100 white-bg in">
-          <div class="close pointer color-fff pull-right" style="margin-bottom: 18px;margin-right: 4px;"  (click)="readmore(readmoretag,'overview-div')">&times;</div>
+          <div class="close pointer color-fff pull-right" style="margin-bottom: 18px;margin-right: 4px;"  (click)="readmore('overview-div')">&times;</div>
             <app-overview [overviewData] = "companyOverView"></app-overview>
         </div>
       </div>

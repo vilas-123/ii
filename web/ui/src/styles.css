@@ -667,7 +667,7 @@ td h5{
 }
 .sharepoint-list ol li{
     font-size: 14px;
-    padding-bottom: 4px !important
+    /* padding-bottom: 4px !important */
 }
 .sharepoint::before{
     bottom: 10%;
@@ -2017,11 +2017,11 @@ ul.ui.list li:last-child {
     color: rgba(255, 255, 255, 0.52) !important;
 }
 .left-section{
-    width: 18%;
+    width: 15%;
     float: left;
 }
 .right-section{
-    width: 82%;
+    width: 85%;
     float: left;
 }
 .pageing-section{
@@ -2079,8 +2079,8 @@ ul.ui.list li:last-child {
     height: 42px !important;
 }
 .ui.secondary.pointing.menu.analyst-tab-section{
-    margin-top: -6px !important;
-    margin-right: 12px !important;
+    margin-top: 12px !important;
+    margin-right: 0 !important;
 }
 .ui.secondary.pointing.menu.analyst-tab-section .active.item{
     background: transparent !important;
@@ -2126,10 +2126,102 @@ ul.ui.list li:last-child {
 }
 .list-date{
     color: rgba(255, 255, 255, 0.45);
-    padding-left: 10px;
+    padding-left: 14%;
+    position: relative;
+    top: -4px;
+}
+.stor-icon img{
+    position: relative;
+    z-index: 1;
+}
+.stor-icon{
+    position: relative;
+    padding-right: 26px;
+    height: 20px;
+    margin-left: 10px;
+    display: inline-block;
+}
+.icon-count{
+    position: absolute;
+    background: #5265cc;
+    border-radius: 50%;
+    height: 26px;
+    width: 26px;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: center;
+    top: -5px;
+    left: 10px;
+    z-index: 0;
+    padding-left: 3px;
+    padding-top: 1px;
+}
+
+.div-table{
+    color: #fff;
+    font-size: 16px; 
+    /* display: table; */
+}
+.div-tr,.div-th-row{
+    border: 1px solid #9785b9;
+    min-height: 44px;
+    width: 100%;
+    margin-bottom: 16px;    
+    display: table;
+    border-radius: 4px;
+}
+.div-td{
+    display: table-cell;
+    vertical-align: middle;
+    padding: 10px;
+}
+
+.table-buttton{
+    background: transparent;
+    border: 1px solid #fff;
+    color: #fff;
+    border-radius: 4px;
+    padding: 7px 16px;
+    cursor: pointer;
+    outline: none;
+}   
+.opportunities-td{
+    width: 35%;
+}
+.Products-td{
+    width: 20%;
+}
+.MRC-td{
+    width: 20%;
+}
+.Data-td{
+    width: 25%;
+}
+.div-th{
+    font-family: semibold-font;
+    font-weight: 400;
+    text-transform: capitalize;
+    color: rgba(255, 255, 255, 0.64);
+}
+.div-tr:hover{
+    background: rgba(255, 255, 255, 0.16);
+}
+.tr-active{
+    background: rgba(255, 255, 255, 0.16);
+}
+li{
+    padding-bottom: 8px !important;
+}
+.mapfiltersection .dropdown.icon{
+    background: #eff0f5 !important;
+    opacity: 0.9 !important;
+}
+.block-index{
+    position: relative;
+    z-index: 99;
 }
 /*----------------------end comanyinfo css ------------------*/
-
+ 
 @media only screen and (max-width: 768px) {
     .search-result-block{
         min-height: 235px;

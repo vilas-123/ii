@@ -35,8 +35,8 @@ class SearchListProvider(object):
                 if search_data:
                     mongo_data_found.append(True)
                     json_data["companies_list"].remove(company_dict)
-                    if search_data["id"] not in map(lambda x:x["id"], results):
-                        results.append(search_data)
+                    #if search_data["id"] not in map(lambda x:x["id"], results):
+                    results.append(search_data)
                     if self.display_company_options:
                         search_results = self.mongo_obj.getSortedResults(self.mongo_obj.get_company_search_list(company_dict["SFAccounts_Name"]), company_dict)
                         reference_results.extend([i for i in search_results if i["id"] != search_data["id"]])

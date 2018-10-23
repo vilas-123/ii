@@ -19,6 +19,11 @@ export class AnalystPageComponent implements OnInit {
   filterValueList: any = [];
   fitersObj: any = {};
   keysArr: any = [];
+  valuesArr: any = [];
+  activeIndex = -1;
+  activeCategoryClass = "analyst-list-section active";
+  categoryClass = "analyst-list-section";
+
 
   constructor(private common : CommonServiceService) { }
 
@@ -474,20 +479,22 @@ export class AnalystPageComponent implements OnInit {
     if(!this.common.isEmpty(this.analystData)) {
       for(let key in this.analystData){
         let addClass = "";
-        if(!this.common.isEmpty(this.analystData[key].opportunities_list) && this.common.isEmpty(activeCat)){
+        if(!this.common.isEmpty(this.analystData[key].opportunities_list) && this.activeIndex == -1){
           this.createFilters(this.analystData[key].filters);
           activeCat = key;
-          addClass = "analyst-list-section active";
+          this.activeIndex = i;
+          addClass = this.activeCategoryClass;
         } else {
-          addClass = "analyst-list-section";
+          addClass = this.categoryClass;
         }
         let count = (!this.common.isEmpty(this.analystData[key].count)) ? this.analystData[key].count : 0;
         this.keysArr[i] = { "name" : key, "count": count, "class": addClass};
+        if(!this.common.isEmpty(this.analystData[key]['opportunities_list'])){
+          this.valuesArr = this.analystData[key]['opportunities_list'];
+        }
         i++;
       }
     }
-
-    console.log("keysArr",this.keysArr);
 
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -500,6 +507,18 @@ export class AnalystPageComponent implements OnInit {
     this.classAddRemovefun('segment', 'add');
   }
 
+  //set active category
+  setActiveCategory(item, index){
+    this.keysArr[this.activeIndex]['class'] = this.categoryClass;
+    this.keysArr[index]['class'] = this.activeCategoryClass;
+    this.activeIndex = index;
+
+    this.createFilters(this.analystData[item['name']].filters);
+    this.valuesArr = [];
+    this.valuesArr = this.analystData[item['name']]['opportunities_list'];
+
+  }
+
   //create filters
   createFilters(data){
     let filters = [];
@@ -508,14 +527,31 @@ export class AnalystPageComponent implements OnInit {
       for(let subrow in data) {
               filters.push(subrow);
       }
-      this.filterList = Object.assign([], filters);
-      this.filterValueList = Object.assign([], filters);
-      this.fitersObj = data;
-
-      //set first filter
-      this.filterValueList[0] = data[this.filterList[0]][0];
     }
 
+    this.filterList = Object.assign([], filters);
+    this.filterValueList = Object.assign([], filters);
+    this.fitersObj = data;
+
+    //set first filter
+    // if(!this.common.isEmpty(data)){
+    //   this.filterValueList[0] = data[this.filterList[0]][0];
+    // }
+
+  }
+
+  //when filter value changed
+  changedMainValue(value, filterValue) {
+    let activeCat = this.keysArr[this.activeIndex].name;
+    if(!this.common.isEmpty(this.analystData[activeCat].filters) && !this.common.isEmpty(this.analystData[activeCat].filters.filterValue)) {
+    //   let loc = [];
+    //   this.lastData = [];
+    //
+    //   // console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
+    //   this.lastData = this.getFilteredData(this.locationData.data[this.locationData.key].locations);
+    //   // this.geograph(this.lastData);
+    //   this.changeAdditionalData()
+    }
   }
 
 

@@ -1592,6 +1592,9 @@ socket.on("connected", function(data) {
             if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
                 query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
             }
+            if (data.filters){
+                query_obj["filters"] = data["filters"]
+            }
             dataToSend = JSON.stringify(query_obj);
             var job = gearman_client.submitJob('landing_page_data', dataToSend, background = true);
                 job.on("error", function(error){

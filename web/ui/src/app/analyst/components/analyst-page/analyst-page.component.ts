@@ -13,7 +13,7 @@ export class AnalystPageComponent implements OnInit {
   headerHt: number;
   resultHT: number;
   headSpace: number;
-
+ 
   analystData = {};
   filterList: any = [];
   filterValueList: any = [];
@@ -23,6 +23,7 @@ export class AnalystPageComponent implements OnInit {
   activeIndex = -1;
   activeCategoryClass = "analyst-list-section active";
   categoryClass = "analyst-list-section";
+  storeIcon = "./assets/images/stor-icon.png"
 
 
   constructor(private common : CommonServiceService) { }

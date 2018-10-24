@@ -68,13 +68,13 @@ export class HeaderComponent implements OnInit {
       this.common.changeType(true)
       let data = {"query": query.value};
       this.headerService.sendQuery(data);
-       this.router.navigate(['/']);
+       this.router.navigate(['/home']);
     }
   }
 
   //go to home
   goToHome(){
-    this.router.navigate(['/']);
+    this.router.navigate(['/home']);
   }
 
 }

@@ -75,7 +75,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
   //set active category
   setActiveCategory(item, index){
-    this.selectedFilters = {};
+    // this.selectedFilters = {};
     if(this.activeIndex != -1){
       this.keysArr[this.activeIndex]['class'] = this.categoryClass;
     }

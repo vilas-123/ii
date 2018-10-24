@@ -8,6 +8,7 @@ import {SuiModule} from 'ng2-semantic-ui';
 import { FormsModule } from '@angular/forms'
 import { MapComponent } from './components/map/map.component';
 import { RemoveUnderscorePipe } from './pipes/removenderscore.pipe';
+import { MailerComponent } from './components/mailer/mailer.component';
 
 @NgModule({
   imports: [
@@ -16,7 +17,7 @@ import { RemoveUnderscorePipe } from './pipes/removenderscore.pipe';
     FormsModule
 
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent,RemoveUnderscorePipe],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent,RemoveUnderscorePipe, MailerComponent],
   exports : [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent, RemoveUnderscorePipe]
 })
 export class SharedModule { }

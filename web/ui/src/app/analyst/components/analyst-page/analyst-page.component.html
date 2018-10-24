@@ -17,7 +17,7 @@
                       [isSearchable]="false"
                       [isDisabled]="false"
                       #select>
-                  <sui-select-option *ngFor="let option1 of select.filteredOptions"                                 [value]="option1">
+                  <sui-select-option *ngFor="let option1 of select.filteredOptions" [value]="option1">
                   </sui-select-option>
               </sui-select>
             </div>
@@ -25,9 +25,8 @@
         </div>
 
         <div class="pull-right page-and-tab-section">
-            <div class="ui pointing secondary menu analyst-tab-section m-0">
-                <a tab class="pull-left item active">Show Newest</a>
-                <a tab class="pull-left item ">Show Oldest</a>
+            <div class="ui pointing secondary menu analyst-tab-section m-0" *ngIf="sortByArray.length">
+                <a *ngFor="let item of sortByArray; let pointIndex=index" tab class="{{item.class}}" (click)="changeSortBy(pointIndex)">{{item.name}}</a>
             </div>
           </div>
 
@@ -62,11 +61,24 @@
                   <span class="list-dot"></span>
                   <span>{{item.opportunity_name | truncate : 30 : '...' | removeUnderscore | titlecase}}</span>
                 </div>
-                <div class="div-td Products-td"><button class="table-buttton">Ethernet</button></div>
+                <div class="div-td Products-td"><button class="table-buttton" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">Ethernet</button>
+                  <ng-template let-popup #popupTemplate>
+                    <div class="content">
+                        <ul>
+                          <li *ngFor="let product of item.product_names">
+                            {{product}}
+                          </li>
+                        </ul>
+                    </div>
+                  </ng-template>
+                </div>
+
+
+
                 <div class="div-td MRC-td">${{item.total_mrc}}</div>
                 <div class="div-td Data-td text-right">
-                  <span class="stor-icon"><img src="../../../../assets/images/store-icon.png" alt=""><span class="icon-count">23</span></span>
-                  <span class="list-date">Oct 11</span>
+                  <span class="stor-icon" *ngIf="item.data_requests"><img src="../../../../assets/images/store-icon.png" alt=""><span class="icon-count">{{item.data_requests}}</span></span>
+                  <span class="list-date">{{ item.modified_date }}</span>
                 </div>
               </div>
 
@@ -79,12 +91,11 @@
       <div class="pull-right page-and-tab-section">
         <div class="pull-right analyst-pagination-section">
           <div class="ui borderless menu" >
-            <a class="item"><i class="caret left icon"></i></a>
-            <a class="item">1</a>
-            <a class="item active">2</a>
-            <a class="item">3</a>
-            <a class="item">4</a>
-            <a class="item"><i class="caret right icon"></i></a>
+            <a class="item" (click)="setPagination('prev')" [ngStyle]="(disablePrevArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret left icon"></i></a>
+
+            <a *ngFor="let item of paginationArray; let pointIndex=index" class="{{item.class}}" (click)="changePage(item, pointIndex)">{{item.name}}</a>
+
+            <a class="item" (click)="setPagination('next')" [ngStyle]="(disableNextArrow) ? {'pointer-events':'none','cursor': 'default'}:{}"><i class="caret right icon"></i></a>
           </div>
         </div>
       </div>

@@ -108,6 +108,8 @@ export class CompanyinfoComponent implements OnInit {
         this.opSubscription = this.companyDetailsService.getOverview().subscribe(
             (msg: any)  => {
                  this.companyOverView = msg;
+                 console.log('companyOverViewddddddddddddddddd',msg);
+                 
                  if(msg && msg.hasOwnProperty('company_name') &&
                   msg.hasOwnProperty('company_data') &&
                   msg.company_data.hasOwnProperty('overview') &&

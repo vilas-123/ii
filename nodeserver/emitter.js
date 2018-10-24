@@ -235,6 +235,17 @@ io.sockets.on("connection", function(socket) {
      });
 
      /*
+     * this event added for send landing page data on platform
+     */
+     socket.on('analyst_landing_page_data', function(analyst_page_data){
+         var socket_id = analyst_page_data.sId
+         delete analyst_page_data.sId
+         console.log("socket_id",  socket_id);
+         console.log("\nanalyst_page_data", analyst_page_data)
+         io_redis.to(socket_id).emit("analyst_page_data", analyst_page_data);
+     });
+
+     /*
      * this event added for send Company Logo and opportunities on platform
      */
      socket.on('logo_and_opp', function(logo_opp_data){

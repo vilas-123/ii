@@ -166,15 +166,11 @@
           <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['class'])">
               <td class="collapsing"><h5>Class</h5></td>
               <td>{{overviewData.company_data.overview.class}}</td>
-              <!-- <td>
-                <button class="ui icon button thumbs-icon" style="margin-bottom:10px">
-                    <i class="thumbs up icon"></i>
-                </button>
-                <button class="ui icon button thumbs-icon">
-                    <i class="thumbs down icon"></i>
-                </button>
-              </td> -->
           </tr>
+          <tr *ngIf="(overviewData['company_data'] && overviewData['company_data']['overview'] && overviewData['company_data']['overview']['industry_type'])">
+                <td class="collapsing"><h5>Industry Type</h5></td>
+                <td>{{overviewData.company_data.overview.industry_type}}</td>
+            </tr>
         </tbody>
       </table>
 </div>

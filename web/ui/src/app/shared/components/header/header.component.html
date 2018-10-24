@@ -31,7 +31,7 @@
               </div> -->
               <!-- <a class="ui black large circular label">{{userName}}</a> -->
               <ng-template let-popup #popupTemplate>
-                <button class="ui button headCustomBtn addbtn pointer" (click)="addMailer()">Add Mailer</button>
+                <button class="ui button headCustomBtn addbtn pointer" (click)="addMailer() || popup.close()">Add Mailer</button>
                 <div class="content">
                   <div class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
                   <table  class="ui small table headsticky">
@@ -69,5 +69,29 @@
           </div>
       </div>
     </div> 
-</div>   
+</div>
+
+
+<div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="mailerpopup">
+  <div class="ui doubling stackable grid container"  id="container">
+    <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
+    <div class="ui segment h-100 white-bg in">
+      <div class="close pointer color-fff absolute top-right" style="top: 0.8rem;right: 0.8rem;" (click)="addMailer()">&times;</div>
+      <div class="card-header color-fff head-common-padd"><span class="color-light-red">Edit Emailer</span></div>
+        <div class="w-100 pull-left">
+          <div class="mailerHead">Asmi Recommendations</div>
+          <div class="mailer-headlist-section w-100">
+            <ul class="mailer-headlist w-100">
+              <li class="w-100">
+                <div class="field">
+                    <sui-checkbox [(ngModel)]="eCheckReadonly">1st checkbox read-only?</sui-checkbox>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
  

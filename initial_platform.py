@@ -43,13 +43,15 @@ class InitialPlatform(object):
 
     def get_insights(self, gjob, gdata):
         print "call received"
-        analyst_mail_ids = ["vineet.anshuman@tatacommunications.com"]
         data = json.loads(gdata.data)
         person_email = data["email_id"]
         insights_data = {}
         try:
-            print "Email: ", person_email
-            if person_email not in analyst_mail_ids:
+            if data["user_type"] == "analyst":
+                print json.dumps(data, indent=4)
+                filters = data.get("filters",{})
+                self.get_analyst_page(data, filters)
+            else:
                 insights_data = self.mongo_obj.get_landing_page_data(person_email)
                 if not insights_data:
                     opportunity_info = self.sfdeals_collection.aggregate([
@@ -109,10 +111,6 @@ class InitialPlatform(object):
                 print json.dumps(insights_data, indent=4)
                 print "Landing page data emitted..!!"
                 print "-------"*10
-            else:
-                print json.dumps(data, indent=4)
-                filters = data.get("filters",{})
-                self.get_analyst_page(data, filters)
         except Exception as e:
             print "Exception in get_insights:\n", traceback.format_exc(),e
         return json.dumps({})
@@ -245,7 +243,6 @@ class InitialPlatform(object):
 
     ############################################  ANALYST PAGE SECTION STARTS ############################################################################
     def get_analyst_page(self, data, filter_inputs):
-        print "Filters: ", json.dumps(filter_inputs, indent=4)
         analyst_page_data = {}
         main_category = filter_inputs.get("category","new_owners")
         try:

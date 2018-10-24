@@ -2737,6 +2737,7 @@ var AuthGuard = /** @class */ (function () {
         this.opService.checkLoginAndUser();
         return this.opService.getLoginAndUser().
             pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) {
+            console.log("gggg");
             if (data['login'] === true) {
                 // this.router.navigate(['/']);
                 _this.common.setLocalData(data, 0);
@@ -2767,9 +2768,11 @@ var AuthGuardHome = /** @class */ (function () {
         this.opService.checkLoginAndUser();
         return this.opService.getLoginAndUser().
             pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) {
+            console.log("gggg");
             if (data['login']) {
                 _this.common.setLocalData(data, 0);
-                if (data['userType'] === 'analyst') {
+                if (data['usertype'] === 'analyst') {
+                    console.log("gggg");
                     _this.router.navigate(['/analyst-page']);
                 }
                 else {
@@ -4644,7 +4647,7 @@ var OpportunitiesService = /** @class */ (function () {
     OpportunitiesService.prototype.getLoginAndUser = function () {
         return this.socket
             .fromEvent("get_login")
-            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { return data; }));
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_2__["map"])(function (data) { console.log("login", data); return data; }));
     };
     OpportunitiesService.prototype.getAnalystData = function () {
         return this.socket
@@ -4748,8 +4751,8 @@ __webpack_require__.r(__webpack_exports__);
 var environment = {
     production: false,
     // ws_url: "https://asmiuat.com" // asmiuat patha
-    ws_url: "http://35.230.19.148:8054" // server patha
-    // ws_url: "http://192.168.1.186:8054" // shashank path
+    // ws_url: "http://35.230.19.148:8054" // server patha
+    ws_url: "http://192.168.1.186:8054" // shashank path
     // ws_url: "http://localhost:8054"
 };
 /*
@@ -4796,7 +4799,7 @@ Object(_angular_platform_browser_dynamic__WEBPACK_IMPORTED_MODULE_1__["platformB
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! /home/ratan/projects/tata/web/ui/src/main.ts */"./src/main.ts");
+module.exports = __webpack_require__(/*! /home/light1/tata/web/ui/src/main.ts */"./src/main.ts");
 
 
 /***/ }),

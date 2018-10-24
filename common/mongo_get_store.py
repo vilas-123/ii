@@ -455,9 +455,10 @@ class MongoGetStore(object):
             print "Error in getCompanyDict:\n", traceback.format_exc(),e
         return company_dict
 
-    def save_company_dict(self,company_dict):
+    def save_company_dict(self,company_data):
         try:
             ## need to  change collection
+	    company_dict = deepcopy(company_data)
             index_name = "sfdc_account_id"
             collection_name = "tata_company_search_sfdc"
             collection = self.source_db[collection_name]
@@ -513,13 +514,13 @@ class MongoGetStore(object):
         return search_list
 
     def save_company_search_results(self, sfdc_name, search_results, json_data):
-        print "in mongo_get_store.storeCompanyList"
+        print "in save_company_search_results"
         timestamp = str(int(time.time()))
         source_list = json_data.get("search_resources",{}).keys()
         collection = self.source_db[str(self.config["company_search_list_collection"])]
         try:
             sfdc_name = sfdc_name.strip().lower()
-            if not collection.find({"account_name": sfdc_name}).count():
+            if not collection.find({"account_name": sfdc_name},{"_id":0}).count():
                 collection.insert_one({
                     "account_name": sfdc_name,
                     "search_results": search_results,

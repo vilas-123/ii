@@ -10,7 +10,7 @@ class KableICTInsights(object):
         print "\nInside ICT Insights Data"
         self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.source_db = self.mongo_obj["tata_crawlers_data"]
-        self.coll_name = self.source_db["kable_ict"]
+        self.coll_name = self.source_db["kable_ict_data"]
         self.ict_data = IctKableCrawler()
         with open("./web/config.json") as filename:self.config = json.load(filename)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])

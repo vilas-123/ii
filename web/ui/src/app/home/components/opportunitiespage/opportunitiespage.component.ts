@@ -11,7 +11,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
   styleUrls: ['./opportunitiespage.component.css']
 })
 
-
+ 
 
 export class OpportunitiespageComponent implements OnInit {
   weeklyHasData: boolean = false;
@@ -103,13 +103,14 @@ export class OpportunitiespageComponent implements OnInit {
   mapData : any = {};
   shoeRelationpop:boolean = false;
   activeIndex = 0;
-
+ 
   SoftwareInstall: boolean = false;
   ICTContracts: boolean = false;
   vendorData:any;
   activeProductCategory = "Product-button-list active ui button";
   deactiveProductCategory = "Product-button-list unactive ui button";
 
+  
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
   }
@@ -293,7 +294,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.contracts_info_data = msg.opportunity_data.contracts_info;
                 this.createContractTable(this.contracts_info_data);
                 // console.log('contracts_info_data ===========',this.contracts_info_data);
-
+                
                 this.contractsinfoHasData = false;
               } else {
                 this.contractsinfoHasData = true;
@@ -505,9 +506,9 @@ export class OpportunitiespageComponent implements OnInit {
 
     console.log('accountsInfoArr=-===',this.accountsInfoArr)
   }
+ 
 
-
-
+  
 
   public sendDataReq(tag){
     tag.innerText = "Requesting...";

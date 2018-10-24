@@ -21,8 +21,10 @@ export class HeaderComponent implements OnInit {
   type:any;
   showmsg:any = false;
   showcheckbox = false;
-   opSubscription : Subscription;
-  constructor(
+  opSubscription : Subscription;
+  mailerpopup:boolean = false;
+  
+  constructor( 
     private  router: Router,
     private _routerAct: ActivatedRoute,
     private headerService : HeaderService,
@@ -52,6 +54,9 @@ export class HeaderComponent implements OnInit {
       });
   }
 
+  addMailer() {
+    this.mailerpopup = !this.mailerpopup
+  }
   generateReport() {
     this.showcheckbox = !this.showcheckbox;
     this.common.checkBoxType(this.showcheckbox);

@@ -52,7 +52,7 @@ export class OpportunitiespageComponent implements OnInit {
   productHasData:boolean = false;
   totaloppHasData:boolean = false;
   chaseoppHasData:boolean = false;
-  contactsHasData:boolean = false;
+  contactsHasData:boolean = false;mailerpopup
   contractHasData:boolean = false;
   ICPHasData:boolean = false;
   analystHasData:boolean = false;
@@ -107,6 +107,7 @@ export class OpportunitiespageComponent implements OnInit {
   SoftwareInstall: boolean = false;
   ICTContracts: boolean = false;
   vendorData:any;
+  // mailerpopup = false;
   
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
@@ -329,6 +330,11 @@ export class OpportunitiespageComponent implements OnInit {
     });
 
   }
+
+  // public addMailer() {
+  //   this.mailerpopup = !this.mailerpopup
+  // }
+
 
   public showpop() {
     this.shoeRelationpop = !this.shoeRelationpop;

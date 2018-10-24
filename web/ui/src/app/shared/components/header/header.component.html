@@ -30,6 +30,41 @@
                   </div>
               </div> -->
               <!-- <a class="ui black large circular label">{{userName}}</a> -->
+              <ng-template let-popup #popupTemplate>
+                <button class="ui button headCustomBtn addbtn pointer" (click)="addMailer()">Add Mailer</button>
+                <div class="content">
+                  <div class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+                  <table  class="ui small table headsticky">
+                    <thead>
+                      <tr>
+                        <th>Send to</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>NameOfUser</td>
+                        <td>11/09/2018,12.00AM</td>
+                        <td>Read</td>
+                      </tr>
+                      <tr>
+                        <td>NameOf User</td>
+                        <td>11/09/2018, 12.00AM</td>
+                        <td>Read</td>
+                      </tr>
+                      <tr>
+                          <td>Name OfUser</td>
+                          <td>11/09/2018, 12.00AM</td>
+                          <td>Read</td>
+                        </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </ng-template>
+              <button class="ui button headCustomBtn" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
+                Manage Emailers
+              </button>
             </div>
           </div>
       </div>

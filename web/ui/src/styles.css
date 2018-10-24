@@ -1741,16 +1741,16 @@ ul.ui.list li:last-child {
     cursor: not-allowed;
 }
 .popup {
-    background: rgb(17, 9, 56) !important;
+    /* background: rgb(17, 9, 56) !important; */
     border-radius: 4px !important;
-    color: #fff !important;
+    /* color: #fff !important; */
     padding: 7px 14px !important;
     font-size: 14px !important;
-    border: 0 !important;
-    margin: 0 !important;
+    /* border: 0 !important;
+    margin: 0 !important; */
 }
 .static.arrow{
-    background:rgb(17, 9, 56) !important;
+    /* background:rgb(17, 9, 56) !important; */
 }
 /* .progressLine{
     z-index: 999;
@@ -2260,6 +2260,26 @@ li{
     border-radius: 2px !important;
     cursor: default !important;
 }
+.headCustomBtn{
+    padding: 8px 11px!important;
+    min-height: 14px !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    margin-right: 10px !important;
+    text-transform: capitalize !important;
+    border-radius: 2px !important;
+    cursor: default !important;
+    margin-top: 4px !important;
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.69) !important;
+}
+.addbtn{
+    color: #383183 !important;
+    margin-bottom: 10px;
+    border: 1px solid #373182 !important;
+}
+
 /*----------------------end comanyinfo css ------------------*/
  
 @media only screen and (max-width: 768px) {

@@ -1592,6 +1592,9 @@ socket.on("connected", function(data) {
             if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
                 query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
             }
+            if (data.filters){
+                query_obj["filters"] = data["filters"]
+            }
             dataToSend = JSON.stringify(query_obj);
             var job = gearman_client.submitJob('landing_page_data', dataToSend, background = true);
                 job.on("error", function(error){
@@ -1604,6 +1607,22 @@ socket.on("connected", function(data) {
   });
 
   // asmi v2 event end
+  //check login
+  socket.on('check_login', function(data){
+      var data = {};
+      if (socket.request.session.user_id) {
+             data = {
+                "usertype" : socket.request.session.type,
+                "email" : socket.request.session.email,
+                "login" : true
+            };
+
+      } else {
+          data = { "login" : false };
+      }
+
+      io.to(socket.id).emit("get_login" , data);
+  });
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';

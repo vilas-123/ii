@@ -2,6 +2,7 @@ import re
 import json
 import traceback
 from copy import deepcopy
+from bs4 import BeautifulSoup
 from datetime import datetime
 from pymongo import MongoClient
 from unidecode import unidecode
@@ -490,15 +491,30 @@ class Opportunity(object):
         try:
             mongo_doc = list(self.maroon_scores_collections.aggregate([
                 {"$match":{"SFDC Id":company_dict["SFAccounts_Id"]}},
+                {"$project":{
+                    "products":{
+                        "$filter":{
+                            "input":"$$ROOT.products",
+                            "as":"product_data",
+                            "cond":{"$in":["$$product_data.maroonScore",["A","B","C"]]}
+                            }}
+                    }
+                },
                 {"$project":
                     {"product_list":
-                        {"$map":
-                            {"input": "$products",
+                        {"$map":{
+                            "input": "$products",
                             "as": "products",
                             "in": {
                                 "product_name": {"$ifNull":["$$products.ProductName",""]},
-                                "score": {"$ifNull":["$$products.maroonScore",""]}
-                            }
+                                "score": {"$ifNull":["$$products.maroonScore",""]},
+                                "insights": {
+                                    "$filter":{
+                                        'input': '$$products.insights',
+                                        'as': 'statements',
+                                        'cond': {'$in':["Green","$$statements"]}
+                                    }}
+                                }
                             }
                         }
                     }
@@ -506,10 +522,22 @@ class Opportunity(object):
                 ]))
             if mongo_doc:
                 predictions = mongo_doc[0]["product_list"]
+                for each in predictions:
+                    each["insights"] = list(set(map(lambda x:x[1], each["insights"])))[:5]
+                    each["insights"] = filter(None,map(lambda x:self.clean_html(x), each["insights"]))
                 predictions = sorted(predictions, key=lambda x:x["score"])
         except Exception as e:
             print "Error in get_predictive_data:\n", traceback.format_exc(),e
         return predictions
+
+    def clean_html(self, statement):
+        clean_statement = ""
+        try:
+            soup_obj = BeautifulSoup(statement,"lxml")
+            clean_statement = unidecode(soup_obj.text)
+        except Exception as e:
+            print "Error in clean_html:\n", traceback.format_exc(), e
+        return clean_statement
 
     def join_list(self, str_list):
         plain_str = ""

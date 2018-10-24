@@ -2,6 +2,7 @@ import re
 import json
 import traceback
 from copy import deepcopy
+from bs4 import BeautifulSoup
 from datetime import datetime
 from pymongo import MongoClient
 from unidecode import unidecode
@@ -72,7 +73,7 @@ class Opportunity(object):
             opp_data["chase_content"] = self.get_chase_content(opp_data)
             # opp_data["revenue_analysis"] = self.get_revenue(company_dict)
             opp_data["case_studies"] = self.get_case_studies(opp_data)
-            # opp_data["contracts_info"] = self.get_contracts(company_dict)
+            opp_data["contracts_info"] = self.get_contracts(company_dict)
             opp_data["predictive_data"] = self.get_predictive_data(company_dict)
             ########## widget section ends ################
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data"]}, indent=4)
@@ -108,6 +109,7 @@ class Opportunity(object):
             self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background=True)
             self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background=True)
             self.gm_client.submit_job("ict_insights", json.dumps(data_to_send), background=True)
+            self.gm_client.submit_job("vendor_insights", json.dumps(data_to_send), background=True)
             print "Call to recent_development, ict_insights receiver"
         except Exception as e:
             print "Error in call_workers:\n", traceback.format_exc(),e
@@ -379,7 +381,7 @@ class Opportunity(object):
                 ]},{"_id":0})
             if db_content:
                 db_content = {k.strip().lower():v for k,v in db_content.items()}
-                db_content = db_content[stage_name].values()
+                db_content = db_content[stage_name]
                 db_content = filter(lambda x:x.get("link",""), db_content)
                 chase_content.extend(db_content)
         except Exception as e:
@@ -434,15 +436,14 @@ class Opportunity(object):
         try:
             contract_info = {}
             sfdc_name = company_dict["SFAccounts_Name"]
-
             company_name = company_dict["company_name"]
             stripped_name = company_dict["stripped_name"]
-            direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0})
-            company_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"}},{"_id":0})
-            stripped_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"}},{"_id":0})
-            loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(stripped_name),"$options":"i"}},{"_id":0}))
+            direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
+            company_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
+            stripped_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
+            loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(stripped_name),"$options":"i"}},{"_id":0, "account_name":0}))
             if not loose_match:
-                loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(company_name),"$options":"i"}},{"_id":0}))
+                loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(company_name),"$options":"i"}},{"_id":0, "account_name":0}))
             if direct_match:
                 contract_info = direct_match
             elif company_match:
@@ -461,8 +462,12 @@ class Opportunity(object):
                         for key, val in contract.items():
                             if isinstance(val,datetime):
                                 contract[key] = val.strftime("%d-%m-%Y")
-		    if c_list:
-                        contract_data[section] = c_list
+                if c_list:
+                    if section in ["it_contracts","telecom_contracts"]:
+                        section = "contracts"
+                        c_list = [dict(filter(lambda x:x[0].strip().lower() in ["client name","end date","primary vendor","primary it service type"], i.items())) for i in c_list]
+                        c_list = [dict(map(lambda x:(x[0].title(),x[1]), i.items())) for i in c_list]
+                    contract_data.setdefault(section,[]).extend(c_list)
         except Exception as e:
             print "Error in get_contracts:\n", traceback.format_exc(),e
         return contract_data
@@ -486,15 +491,30 @@ class Opportunity(object):
         try:
             mongo_doc = list(self.maroon_scores_collections.aggregate([
                 {"$match":{"SFDC Id":company_dict["SFAccounts_Id"]}},
+                {"$project":{
+                    "products":{
+                        "$filter":{
+                            "input":"$$ROOT.products",
+                            "as":"product_data",
+                            "cond":{"$in":["$$product_data.maroonScore",["A","B","C"]]}
+                            }}
+                    }
+                },
                 {"$project":
                     {"product_list":
-                        {"$map":
-                            {"input": "$products",
+                        {"$map":{
+                            "input": "$products",
                             "as": "products",
                             "in": {
                                 "product_name": {"$ifNull":["$$products.ProductName",""]},
-                                "score": {"$ifNull":["$$products.maroonScore",""]}
-                            }
+                                "score": {"$ifNull":["$$products.maroonScore",""]},
+                                "insights": {
+                                    "$filter":{
+                                        'input': '$$products.insights',
+                                        'as': 'statements',
+                                        'cond': {'$in':["Green","$$statements"]}
+                                    }}
+                                }
                             }
                         }
                     }
@@ -502,10 +522,22 @@ class Opportunity(object):
                 ]))
             if mongo_doc:
                 predictions = mongo_doc[0]["product_list"]
+                for each in predictions:
+                    each["insights"] = list(set(map(lambda x:x[1], each["insights"])))[:5]
+                    each["insights"] = filter(None,map(lambda x:self.clean_html(x), each["insights"]))
                 predictions = sorted(predictions, key=lambda x:x["score"])
         except Exception as e:
             print "Error in get_predictive_data:\n", traceback.format_exc(),e
         return predictions
+
+    def clean_html(self, statement):
+        clean_statement = ""
+        try:
+            soup_obj = BeautifulSoup(statement,"lxml")
+            clean_statement = unidecode(soup_obj.text)
+        except Exception as e:
+            print "Error in clean_html:\n", traceback.format_exc(), e
+        return clean_statement
 
     def join_list(self, str_list):
         plain_str = ""

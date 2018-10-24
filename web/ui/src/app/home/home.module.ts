@@ -9,7 +9,7 @@ import { FormsModule } from '@angular/forms'
 import {SuiModule} from 'ng2-semantic-ui';
 import {MatSelectModule} from '@angular/material/select';
 
-
+import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 
 
 @NgModule({

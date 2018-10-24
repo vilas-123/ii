@@ -18,7 +18,7 @@ class SfdcCrawler(Helper):
         self.gm_worker.register_task("tata_sfdc", self.main )
         if self.config["mongo_security_flag"]: self.client = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else: self.client = MongoClient()
-        self.quest_mongo_collection = self.client.tata_company_data.New_Quest_September
+        self.quest_mongo_collection = self.client.tata_company_data.new_quest_september
         self.heat_mongo_collection = self.client.tata_company_data.tata_heatmap_excel_collection
         self.sfaccounts_mongo_collection = self.client.tata_sfdc_data.SFAccounts
 

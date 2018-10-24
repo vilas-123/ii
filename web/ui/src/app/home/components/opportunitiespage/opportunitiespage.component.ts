@@ -11,7 +11,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
   styleUrls: ['./opportunitiespage.component.css']
 })
 
- 
+
 
 export class OpportunitiespageComponent implements OnInit {
   weeklyHasData: boolean = false;
@@ -52,7 +52,7 @@ export class OpportunitiespageComponent implements OnInit {
   productHasData:boolean = false;
   totaloppHasData:boolean = false;
   chaseoppHasData:boolean = false;
-  contactsHasData:boolean = false;mailerpopup
+  contactsHasData:boolean = false;
   contractHasData:boolean = false;
   ICPHasData:boolean = false;
   analystHasData:boolean = false;
@@ -103,12 +103,13 @@ export class OpportunitiespageComponent implements OnInit {
   mapData : any = {};
   shoeRelationpop:boolean = false;
   activeIndex = 0;
- 
+
   SoftwareInstall: boolean = false;
   ICTContracts: boolean = false;
   vendorData:any;
-  // mailerpopup = false;
-  
+  activeProductCategory = "Product-button-list active ui button";
+  deactiveProductCategory = "Product-button-list unactive ui button";
+
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
   }
@@ -292,7 +293,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.contracts_info_data = msg.opportunity_data.contracts_info;
                 this.createContractTable(this.contracts_info_data);
                 // console.log('contracts_info_data ===========',this.contracts_info_data);
-                
+
                 this.contractsinfoHasData = false;
               } else {
                 this.contractsinfoHasData = true;
@@ -330,11 +331,6 @@ export class OpportunitiespageComponent implements OnInit {
     });
 
   }
-
-  // public addMailer() {
-  //   this.mailerpopup = !this.mailerpopup
-  // }
-
 
   public showpop() {
     this.shoeRelationpop = !this.shoeRelationpop;
@@ -435,7 +431,9 @@ export class OpportunitiespageComponent implements OnInit {
         let accountsTempArr = object[key]['accounts_info'];
         if(!this.common.isEmpty(productTempArr) && !this.common.isEmpty(accountsTempArr)){
           for (let index = 0; index < productTempArr.length; index++) {
-            this.productCategaryArr.push(productTempArr[index])
+            let obj = {"name": productTempArr[index], "class": this.activeProductCategory}
+            // this.productCategaryArr.push(productTempArr[index])
+            this.productCategaryArr.push(obj);
           }
           for (let index = 0; index < accountsTempArr.length; index++) {
             this.accountsInfoArr.push(accountsTempArr[index])
@@ -464,7 +462,7 @@ export class OpportunitiespageComponent implements OnInit {
           let productTempArr = this.vendorData[key]['product_categories'];
           let accountsTempArr = this.vendorData[key]['accounts_info'];
           if(!this.common.isEmpty(productTempArr) && !this.common.isEmpty(accountsTempArr)){
-              this.productCategaryArr = productTempArr; 
+              this.productCategaryArr = productTempArr;
               for (let index = 0; index < accountsTempArr.length; index++) {
                 this.accountsInfoArr.push(accountsTempArr[index])
               }
@@ -476,32 +474,40 @@ export class OpportunitiespageComponent implements OnInit {
     // console.log('accountsTempArr',this.accountsInfoArr);
   }
 
-  vandarCategaryFilter(type){
-    console.log('==== type',type);
+  vandarCategaryFilter(item){
+    console.log('==== type',item);
     console.log('======= accountsInfoArr',this.accountsInfoArr);
+    console.log('========productCategaryArr',this.productCategaryArr);
     let tempdata = this.accountsInfoArr;
 
+    item.class = (item.class == this.deactiveProductCategory) ? this.activeProductCategory : this.deactiveProductCategory;
+
     this.accountsInfoArr = [];
-    tempdata.map(data => {
-      let tempArr = data.products_list
-      let cnt = 0
-      tempArr.map( res => {
-        // console.log(res.category_name)
-        if(!(type == res.category_name)){
-          if(cnt == 0){
-            console.log(data);
-            this.accountsInfoArr.push(data)
-            cnt++
-          }
-        }
-      });
-    })
+    // tempdata.map(data => {
+    //   let tempArr = data.products_list
+    //   let cnt = 0
+    //   tempArr.map( res => {
+    //     console.log("res",res);
+    //     // console.log(res.category_name)
+    //     if(item.name != res.category_name){
+    //       if(cnt == 0){
+    //         console.log(data);
+    //         this.accountsInfoArr.push(data)
+    //         cnt++
+    //       }
+    //     }
+    //   });
+    // })
+
+    tempdata.forEach(element => {
+      console.log("element",element);
+    });
 
     console.log('accountsInfoArr=-===',this.accountsInfoArr)
   }
- 
 
-  
+
+
 
   public sendDataReq(tag){
     tag.innerText = "Requesting...";

@@ -28,11 +28,29 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   activeCategoryClass = "analyst-list-section active";
   categoryClass = "analyst-list-section";
   storeIcon = "./assets/images/stor-icon.png"
-  sortBy = "asc";
+  sortBy = "desc";
   recordCount = 0;
   recordOffset = 0;
   recordLimit = 10;
   selectedFilters = {};
+
+  //classes & data for sort
+  activeClassForSort = "pull-left item active";
+  classForSort = "pull-left item";
+  sortByArray = [
+    {"name": "Show Newest", "class": this.activeClassForSort},
+    {"name": "Show Oldest", "class": this.classForSort}
+  ];
+
+  //classes & data for pagination
+  activeClassForPagination = "item active";
+  classForPagination = "item";
+  paginationArray = [];
+  showNumbers = 4;
+  pageNumber = 1;
+  checkPaginationFlag: String = "";
+  disableNextArrow = false;
+  disablePrevArrow = false;
 
 
   constructor(private common : CommonServiceService, private opService: OpportunitiesService) { }
@@ -57,6 +75,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
   //set active category
   setActiveCategory(item, index){
+    this.selectedFilters = {};
     if(this.activeIndex != -1){
       this.keysArr[this.activeIndex]['class'] = this.categoryClass;
     }
@@ -64,21 +83,32 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     this.keysArr[index]['class'] = this.activeCategoryClass;
     this.activeIndex = index;
 
-    this.createFilters(this.analystData[item['name']].filters);
-    this.valuesArr = [];
-    this.valuesArr = this.analystData[item['name']]['opportunities_list'];
+    //reset pagination
+    this.resetPagination();
 
+    this.selectedFilters['category'] = item['name'];
+    this.selectedFilters['sortBy'] = this.sortBy;
+    this.getAnalystData(this.selectedFilters);
+
+  }
+
+  resetPagination(){
+    this.recordOffset = 0;
+    this.pageNumber = 1;
+    this.paginationArray = [];
+
+    this.selectedFilters['limit'] = this.recordLimit;
+    this.selectedFilters['offset'] = this.recordOffset;
   }
 
   //create filters
   createFilters(data){
     let filters = [];
 
-
     if(!this.common.isEmpty(data)){
       for(let subrow in data) {
         filters.push(subrow);
-        data[subrow].unshift('all');
+        data[subrow].unshift('All');
       }
     }
 
@@ -88,7 +118,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
     this.fitersObj = data;
 
-    if(!this.common.isEmpty(this.selectedFilters)){
+    if(!this.common.isEmpty(this.selectedFilters) && (this.filterList[0] in this.selectedFilters)){
       for(let subrow in this.selectedFilters) {
         if(subrow != "category" && subrow != "limit" && subrow != "offset" && subrow != "sortBy"){
           let value = (this.selectedFilters[subrow]) ? this.selectedFilters[subrow] : "";
@@ -99,23 +129,21 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
             this.filterValueList[index] = value;
 
+          } else {
+            this.filterValueList[index] = data[this.filterList[index]][0];
           }
 
         }
       }
 
     } else {
+      //set all for filters
       if(!this.common.isEmpty(data)){
-
-        this.filterValueList[0] = data[this.filterList[0]][0];
-        this.filterValueList[1] = data[this.filterList[1]][0];
+        for(let i=0; i< this.filterValueList.length; i++){
+          this.filterValueList[i] = data[this.filterList[i]][0];
+        }
       }
     }
-
-    //set first filter
-    // if(!this.common.isEmpty(data)){
-    //   this.filterValueList[0] = data[this.filterList[0]][0];
-    // }
 
   }
 
@@ -127,7 +155,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
       let allFilters = this.analystData[activeCat].filters;
       let index = 0;
       for(let key in allFilters){
-        if(this.filterValueList[index] != key){
+        if(this.filterValueList[index] != key && this.filterValueList[index] != 'All'){
           this.selectedFilters[key] = this.filterValueList[index];
           this.filterValueList[index] = this.filterValueList[index];
         } else {
@@ -137,30 +165,16 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
         index++;
       }
     }
+    this.resetPagination();
     this.selectedFilters['category'] = activeCat;
     this.selectedFilters['sortBy'] = this.sortBy;
-    this.selectedFilters['limit'] = this.recordLimit;
-    this.selectedFilters['offset'] = this.recordOffset;
     this.getAnalystData(this.selectedFilters);
-
-    if(!this.common.isEmpty(this.selectedFilters)){
-      for(let subrow in this.selectedFilters) {
-        if(subrow != "category" && subrow != "limit" && subrow != "offset" && subrow != "sortBy"){
-          let value = (this.selectedFilters[subrow]) ? this.selectedFilters[subrow] : "";
-
-          let index = this.filterValueList.indexOf(subrow);
-
-          if(index !== -1 && value){
-            this.filterValueList[index] = value;
-          }
-        }
-      }
-    }
 
   }
 
   getAnalystData(filters= <any>{}){
-    this.opService.sendInit({"filters": filters});
+    console.log("filters", filters);
+    this.opService.sendInit({"filters": filters, "flag":"analyst_page"});
     if(this.getSub){
       this.getSub.unsubscribe();
     }
@@ -168,8 +182,10 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
         (msg: any)  => {
             if(!this.common.isEmpty(msg)){
               this.analystData = msg;//get data
+              console.log("main data",msg);
               let i=0;
-              this.activeIndex = -1;
+              let activeKey = "";//to get active category
+              // this.activeIndex = -1;
               if(!this.common.isEmpty(this.analystData)) {
                 for(let key in this.analystData){
                   let addClass = "";
@@ -177,27 +193,85 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
                   //get count
                   let count = (!this.common.isEmpty(this.analystData[key].count)) ? this.analystData[key].count : 0;
 
-                  if(!this.common.isEmpty(this.analystData[key].opportunities_list) && this.activeIndex == -1){
+                  if(!this.common.isEmpty(this.analystData[key].opportunities_list)){
                     this.createFilters(this.analystData[key].filters);
                     this.activeIndex = i;
                     addClass = this.activeCategoryClass;
                     this.recordCount = count;
+                    activeKey = key; // set active category for get values
                   } else {
                     addClass = this.categoryClass;
                   }
 
-
-
                   this.keysArr[i] = { "name" : key, "count": count, "class": addClass};
-                  if(!this.common.isEmpty(this.analystData[key]['opportunities_list'])){
-                    this.valuesArr = this.analystData[key]['opportunities_list'];
-                  }
                   i++;
                 }
+
+                //set opportunity values array according to active category
+                if(!this.common.isEmpty(activeKey) && !this.common.isEmpty(this.analystData[activeKey]['opportunities_list'])){
+                  this.valuesArr = this.analystData[activeKey]['opportunities_list'];
+                } else {
+                  this.valuesArr = [];
+                }
+
               }
+
+
+              //add active class
+              this.keysArr[this.activeIndex]['class'] = this.activeCategoryClass;
+
+              //add pagination
+              this.createPagination();
+
             }
          }
       );
+  }
+
+  createPagination(){
+    let last_item = this.setPaginationSpan();
+    this.paginationArray = [];
+    // this.checkPaginationFlag = "";
+
+    if(this.recordCount){
+      let j=last_item;
+      for(let i=0; ((i< Math.ceil(this.recordCount/this.recordLimit)) && j <= Math.ceil(this.recordCount/this.recordLimit)); i++){
+        if(i == 0 || (i% this.showNumbers != 0) ){
+          let obj = {"name": j};
+          if(j == this.pageNumber && (this.checkPaginationFlag == "" || this.checkPaginationFlag == "next")){
+            obj['class'] = this.activeClassForPagination;
+          } else {
+            obj['class'] = this.classForPagination;
+          }
+
+          this.paginationArray.push(obj);
+          j++;
+        } else {
+          break;
+        }
+
+      }
+
+      //add active for last page when click on prev button
+      if(this.checkPaginationFlag == "prev"){
+        this.paginationArray[this.paginationArray.length - 1].class = this.activeClassForPagination;
+      }
+
+      //disable next arrow key
+      if(j > Math.ceil(this.recordCount/this.recordLimit)){
+        this.disableNextArrow = true;
+      } else {
+        this.disableNextArrow = false;
+      }
+
+      //disable previous arrow key
+      if(j <= (this.showNumbers + 1)){
+        this.disablePrevArrow = true;
+      } else {
+        this.disablePrevArrow = false;
+      }
+    }
+    this.checkPaginationFlag = "";
   }
 
 
@@ -229,4 +303,81 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     }, 60 * i);
   }
 
+  //change sort by
+  changeSortBy(index){
+    if(index > 0){
+      this.sortByArray[0]['class'] = this.classForSort;
+      this.sortByArray[index]['class'] = this.activeClassForSort;
+    } else {
+      this.sortByArray[1]['class'] = this.classForSort;
+      this.sortByArray[index]['class'] = this.activeClassForSort;
+    }
+
+    this.sortBy = (this.sortBy == "desc") ? "asc" : "desc";
+    this.resetPagination();
+    this.selectedFilters['sortBy'] = this.sortBy;
+    this.getAnalystData(this.selectedFilters);
+
+  }
+
+  //change page number
+  changePage(item,index ){
+    index=parseInt(index);
+    if(!this.common.isEmpty(this.paginationArray)){
+      for(let i=0; i< this.paginationArray.length; i++){
+        if(i == index){
+          this.paginationArray[i]['class'] = this.activeClassForPagination;
+        } else {
+          this.paginationArray[i]['class'] = this.classForPagination;
+        }
+      }
+    }
+
+    this.pageNumber = item.name;
+
+    this.recordOffset = (this.pageNumber == 1) ? 0 : ((this.pageNumber -1 ) * this.recordLimit);
+    this.selectedFilters['offset'] = this.recordOffset;
+    this.selectedFilters['limit'] = this.recordLimit;
+    this.getAnalystData(this.selectedFilters);
+  }
+
+  //set previous next
+  setPagination(flag){
+    this.checkPaginationFlag = flag;
+    this.pageNumber = this.setPaginationSpan();
+
+    if(flag == "prev"){
+      this.recordOffset = (this.paginationArray[0].name - 2) * this.recordLimit;
+    } else {
+      this.recordOffset = (this.pageNumber == 1) ? 0 : ((this.pageNumber -1 ) * this.recordLimit);
+    }
+
+    this.selectedFilters['offset'] = this.recordOffset;
+    this.selectedFilters['limit'] = this.recordLimit;
+    this.getAnalystData(this.selectedFilters);
+  }
+
+  setPaginationSpan(){
+
+    let last_item = 1;
+    if(this.checkPaginationFlag != "prev" && this.checkPaginationFlag != "next"){
+      return this.paginationArray[0] ? this.paginationArray[0].name : 1;
+    }
+
+    if(!this.common.isEmpty(this.paginationArray)){
+      if(this.checkPaginationFlag == "next"){
+        last_item = this.paginationArray[this.paginationArray.length - 1].name + 1;
+
+      } else{
+        last_item = this.paginationArray[0].name;
+
+        if(last_item > this.showNumbers){
+           last_item = last_item - this.showNumbers;
+        } else {
+
+        }
+      }
+    }
+    return last_item;
+  }
 }

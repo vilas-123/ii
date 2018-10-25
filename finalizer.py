@@ -408,7 +408,6 @@ class Finalizer(object):
                 pass
 
             if json_data.get("opportunity_page_call", False):
-                self.gm_client.submit_job("ict_insights", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("vendor_insights", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("get_blended_intent", json.dumps(data_to_send), background=True)
                 print "call to all opportunity insights workers"

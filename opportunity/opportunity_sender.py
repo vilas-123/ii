@@ -29,8 +29,12 @@ class OpportunitySender(object):
             data_to_send["opportunity_data"].update(sfdc_widgets)
             widget_keys = list(set(json_data["opportunity_data"].keys()) - set(["sfdc_widgets"]))
             for crawler_type in widget_keys:
-                crawler_data = json_data["opportunity_data"][crawler_type]
-                data_to_send["opportunity_data"][crawler_type] = crawler_data
+                if crawler_type in ["vendor_landscape"]:
+                    for k,v in json_data["opportunity_data"][crawler_type].items():
+                        data_to_send["opportunity_data"][k] = v
+                else:
+                    crawler_data = json_data["opportunity_data"][crawler_type]
+                    data_to_send["opportunity_data"][crawler_type] = crawler_data
         except Exception as e:
             print "Error in opp_sender:\n", traceback.format_exc(),e
         socketIO.emit('opportunity_page_data', data_to_send)

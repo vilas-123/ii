@@ -9,9 +9,7 @@ from unidecode import unidecode
 from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.mongo_get_store import MongoGetStore
-from helper.company_logo_crawler import LogoCrawler
 from opportunity.generate_excel import get_excel_file
-from tatabot.extractor.add_new_sfdc_companies import AddResolution
 
 class Opportunity(object):
 
@@ -24,25 +22,19 @@ class Opportunity(object):
             mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
             mongo_conn = MongoClient()
-        self.logo_crawler = LogoCrawler()
         self.platform_obj = InitialPlatform()
         self.mongo_obj = MongoGetStore()
-        self.resolution_obj = AddResolution()
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.lob_mapping_collection = mongo_conn["tata_sfdc_data"]["lob_mapping"]
         self.chase_content_collection = mongo_conn["tata_sfdc_data"]["ChaseContent"]
         self.cust_reference_collection = mongo_conn["tata_sfdc_data"]["CustomerRefrences"]
-        self.contracts_collection = mongo_conn["tata_sfdc_data"]["ContractsData"]
         self.maroon_scores_collections = mongo_conn["tata_sfdc_data"]["maroonScore"]
-        # self.heatmap_collection = mongo_conn["tata_company_data"]["tata_heatmap_excel_collection"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("opportunity_page_call",self.main)
         with open("opportunity/region_mapping.json") as f:
             self.region_mapping = json.load(f)
-
-    # def main(self, json_data):
 
     def main(self,gjob,gdata):
         print "Call received..!!"
@@ -63,17 +55,11 @@ class Opportunity(object):
             # opp_data["insights"] = insights_data
             opp_data["opportunity_id"] = opportunity_id
             opp_data["account_id"] = account_id
-            # opp_data["logo_path"] = self.logo_crawler.get_image_link(company_dict)
-            # if not opp_data["logo_path"]:
-            #     opp_data["logo_path"] = "logo_images/company.jpg"
-            # opp_data["logo_path"] = "../../../" + opp_data["logo_path"]
-
             ########### widgets section ###################
             opp_data["contacts"] = self.get_contacts(account_id, account_name)
             opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, account_name)
             opp_data["chase_content"] = self.get_chase_content(opp_data)
             opp_data["case_studies"] = self.get_case_studies(opp_data)
-            # opp_data["contracts_info"] = self.get_contracts(company_dict)
             opp_data["predictive_data"] = self.get_predictive_data(account_id)
             ########## widget section ends ################
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data"]}, indent=4)
@@ -424,61 +410,6 @@ class Opportunity(object):
         except Exception as e:
             print "Error in get_case_studies:\n", traceback.format_exc(), e
         return case_studies
-
-    def get_contracts(self, company_dict):
-        contract_data = {}
-        try:
-            contract_info = {}
-            sfdc_name = company_dict["SFAccounts_Name"]
-            company_name = company_dict["company_name"]
-            stripped_name = company_dict["stripped_name"]
-            direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
-            company_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
-            stripped_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
-            loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(stripped_name),"$options":"i"}},{"_id":0, "account_name":0}))
-            if not loose_match:
-                loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(company_name),"$options":"i"}},{"_id":0, "account_name":0}))
-            if direct_match:
-                contract_info = direct_match
-            elif company_match:
-                contract_info = company_match
-            elif stripped_match:
-                contract_info = stripped_match
-            elif loose_match:
-                company_mapping = self.get_comp_mapping(loose_match)
-                for cleaned_name, info_dict in company_mapping.items():
-                    if company_name == cleaned_name or stripped_name == cleaned_name:
-                        contract_info = info_dict
-                        break
-            for section, c_list in contract_info.items():
-                if section in ["it_contracts","iot_deployment","telecom_contracts"]:
-                    for contract in c_list:
-                        for key, val in contract.items():
-                            if isinstance(val,datetime):
-                                contract[key] = val.strftime("%d-%m-%Y")
-                if c_list:
-                    if section in ["it_contracts","telecom_contracts"]:
-                        section = "contracts"
-                        c_list = [dict(filter(lambda x:x[0].strip().lower() in ["client name","end date","primary vendor","primary it service type"], i.items())) for i in c_list]
-                        c_list = [dict(map(lambda x:(x[0].title(),x[1]), i.items())) for i in c_list]
-                    contract_data.setdefault(section,[]).extend(c_list)
-        except Exception as e:
-            print "Error in get_contracts:\n", traceback.format_exc(),e
-        return contract_data
-
-    def get_comp_mapping(self, companies_list):
-        mapping_dict = {}
-        try:
-            for comp in companies_list:
-                cleaned_name, _ = self.resolution_obj.process_bracket_text(unidecode(comp["account_name"]))
-                cleaned_name = re.sub("\'s", " ", cleaned_name).strip()
-                cleaned_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name)
-                stripped_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name, True)
-                mapping_dict[cleaned_name] = comp
-                mapping_dict[stripped_name] = comp
-        except Exception as e:
-            print "Error in get_comp_mapping:\n", traceback.format_exc(), e
-        return mapping_dict
 
     def get_predictive_data(self, account_id):
         predictions = []

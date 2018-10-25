@@ -106,7 +106,7 @@ class Opportunity(object):
                     }
                 self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background=True)
-                self.gm_client.submit_job("ict_insights", json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job(str(self.worker_names["ict"]), json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("vendor_insights", json.dumps(data_to_send), background=True)
                 self.gm_client.submit_job("get_blended_intent", json.dumps(data_to_send), background=True)
             else:

@@ -1,3 +1,10 @@
+<!--start div for loader-->
+<div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;" *ngIf="showAnalystLoader">
+  <div class="ui active dimmer">
+    <div class="ui text loader">Loading...</div>
+  </div>
+</div>
+<!--end div for loader-->
 
 <div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace">
 
@@ -24,11 +31,11 @@
 
         </div>
 
-        
+
 
         <div class="pull-right page-and-tab-section">
             <div class="ui pointing secondary menu analyst-tab-section m-0" *ngIf="sortByArray.length">
-                <a *ngFor="let item of sortByArray; let pointIndex=index" tab class="{{item.class}}" (click)="changeSortBy(pointIndex)">{{item.name}}</a>
+                <a *ngFor="let item of sortByArray; let pointIndex=index" tab class="{{item.class}}" (click)="changeSortBy(item,pointIndex)">{{item.name}}</a>
             </div>
           </div>
 
@@ -59,9 +66,9 @@
 
               <div class="div-tr tr-active" *ngFor="let item of valuesArr">
 
-                <div class="div-td opportunities-td">
+                <div class="div-td opportunities-td" (click)="showOpportunityDetails(item)">
                   <span class="list-dot"></span>
-                  <span>{{item.opportunity_name | truncate : 30 : '...' | removeUnderscore | titlecase}}</span>
+                  <span  suiPopup popupText="{{item.opportunity_name}}" popupPlacement="bottom">{{item.opportunity_name | truncate : 20 : '...' | removeUnderscore | titlecase}}</span>
                 </div>
                 <div class="div-td Products-td">
                   <button class="table-buttton" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" *ngIf="item.product_names.length">

@@ -252,7 +252,7 @@ color:#fff;
     min-height: 38px;
 } */
 .color-fff{
-    color: #fff !important
+    color: #fff
 }
 .color-light-green{
     color: #30bd60
@@ -1993,7 +1993,7 @@ ul.ui.list li:last-child {
 .select-lable{
     color: rgba(255, 255, 255, 0.52);
     font-family: regular-font;
-    padding-bottom: 4px; 
+    padding-bottom: 4px;
     display: block;
     font-size: 14px;
 }
@@ -2007,7 +2007,7 @@ ul.ui.list li:last-child {
     min-height: 14px !important;
     font-size: 14px !important;
 }
-.select-box-section:focus-within .transparent-select-box{ 
+.select-box-section:focus-within .transparent-select-box{
     border: 1px solid #e0d3f9 !important;
     background: rgba(255, 255, 255, 0.11) !important;
     color: #fff;
@@ -2159,14 +2159,14 @@ ul.ui.list li:last-child {
 
 .div-table{
     color: #fff;
-    font-size: 16px; 
+    font-size: 16px;
     /* display: table; */
 }
 .div-tr,.div-th-row{
     border: 1px solid #9785b9;
     min-height: 44px;
     width: 100%;
-    margin-bottom: 16px;    
+    margin-bottom: 16px;
     display: table;
     border-radius: 4px;
 }
@@ -2185,7 +2185,7 @@ ul.ui.list li:last-child {
     cursor: pointer;
     outline: none;
     width: 140px;
-}   
+}
 .opportunities-td{
     width: 35%;
 }
@@ -2254,7 +2254,7 @@ li{
 .default-btn{
     padding: 8px 11px!important;
     min-height: 14px !important;
-    font-size: 14px !important;  
+    font-size: 14px !important;
     font-weight: 400 !important;
     margin-right: 10px !important;
     text-transform: capitalize !important;
@@ -2341,7 +2341,7 @@ li{
     width: auto;
 }
 /*----------------------end comanyinfo css ------------------*/
- 
+
 @media only screen and (max-width: 768px) {
     .search-result-block{
         min-height: 235px;

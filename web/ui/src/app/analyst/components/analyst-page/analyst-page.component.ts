@@ -3,6 +3,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
 import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 import { Subscription } from 'rxjs';
 import { OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-analyst-page',
@@ -38,8 +39,8 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   activeClassForSort = "pull-left item active";
   classForSort = "pull-left item";
   sortByArray = [
-    {"name": "Show Newest", "class": this.activeClassForSort},
-    {"name": "Show Oldest", "class": this.classForSort}
+    {"name": "Show Newest", "class": this.activeClassForSort, "flag": "desc"},
+    {"name": "Show Oldest", "class": this.classForSort, "flag": "asc"}
   ];
 
   //classes & data for pagination
@@ -55,7 +56,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   //show loader
   showAnalystLoader = true;
 
-  constructor(private common : CommonServiceService, private opService: OpportunitiesService) { }
+  constructor(private common : CommonServiceService, private opService: OpportunitiesService, private router: Router) { }
   ngOnDestroy(){
     if(this.getSub){
       this.getSub.unsubscribe();
@@ -180,7 +181,6 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   getAnalystData(filters= <any>{}){
     console.log("filters", filters);
     this.opService.sendInit({"filters": filters, "flag":"analyst_page"});
-    console.log("call sent");
     if(this.getSub){
       this.getSub.unsubscribe();
     }
@@ -188,9 +188,8 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
         (msg: any)  => {
             this.showAnalystLoader = false;
             if(!this.common.isEmpty(msg)){
-              console.log("call received");
               this.analystData = msg;//get data
-              console.log("main data",msg);
+              console.log("main data",JSON.stringify(msg));
               let i=0;
               let activeKey = "";//to get active category
               // this.activeIndex = -1;
@@ -314,7 +313,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   }
 
   //change sort by
-  changeSortBy(index){
+  changeSortBy(item,index){
     this.showAnalystLoader = true;
     if(index > 0){
       this.sortByArray[0]['class'] = this.classForSort;
@@ -324,7 +323,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
       this.sortByArray[index]['class'] = this.activeClassForSort;
     }
 
-    this.sortBy = (this.sortBy == "desc") ? "asc" : "desc";
+    this.sortBy = item.flag;
     this.resetPagination();
     this.selectedFilters['sortBy'] = this.sortBy;
     this.getAnalystData(this.selectedFilters);
@@ -422,5 +421,10 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     this.selectedFilters['category'] = selectedCat;
     this.selectedFilters['sortBy'] = this.sortBy;
     this.getAnalystData(this.selectedFilters);
+  }
+
+  //redirect opportunity details page
+  showOpportunityDetails(item){
+    this.router.navigate(['/show-opportunities/'+item.account_id+'/'+item.opportunity_id]);
   }
 }

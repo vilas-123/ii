@@ -4,6 +4,7 @@ import { CompanyDetailsService } from '../../../company-details/services/company
 import { Subscription } from 'rxjs';
 import {FormControl} from '@angular/forms';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-opportunitiespage',
@@ -113,7 +114,7 @@ export class OpportunitiespageComponent implements OnInit {
   deactivateCategoryArr = [];
 
 
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router) {
 
   }
 
@@ -134,10 +135,10 @@ export class OpportunitiespageComponent implements OnInit {
     this.classAddRemovefun('segment', 'add');
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
-      if(params['id']){
-        this.accId = params['id'];
+      if(params['accId'] && params['oppId']){
+        this.accId = params['accId'];
         //send init
-        this.companyDetailsService.sendInit({"query": "", "account_id": params['id'], "opportunity_flag": true, "opportunity_id": ""});
+        this.companyDetailsService.sendInit({"query": "", "account_id": params['accId'], "opportunity_flag": true, "opportunity_id": params['oppId']});
 
         this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
             this.commonHasData = false;
@@ -635,7 +636,8 @@ export class OpportunitiespageComponent implements OnInit {
 
 
   selectOpp(value){
-    this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": value});
+    // this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": value});
+    this.router.navigate(['/show-opportunities/'+this.accId+'/'+value]);
   }
 
   public expandanim(expandtag, type) {

@@ -52,6 +52,8 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   disableNextArrow = false;
   disablePrevArrow = false;
 
+  //show loader
+  showAnalystLoader = true;
 
   constructor(private common : CommonServiceService, private opService: OpportunitiesService) { }
   ngOnDestroy(){
@@ -76,6 +78,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   //set active category
   setActiveCategory(item, index){
     // this.selectedFilters = {};
+    this.showAnalystLoader = true;
     if(this.activeIndex != -1){
       this.keysArr[this.activeIndex]['class'] = this.categoryClass;
     }
@@ -150,6 +153,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
   //when filter value changed
   changedMainValue(value, filterValue) {
+    this.showAnalystLoader = true;
     this.selectedFilters = {};
     let activeCat = this.keysArr[this.activeIndex].name;
     if(!this.common.isEmpty(this.analystData[activeCat].filters)) {
@@ -182,6 +186,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     }
     this.getSub = this.opService.getAnalystData().subscribe(
         (msg: any)  => {
+            this.showAnalystLoader = false;
             if(!this.common.isEmpty(msg)){
               console.log("call received");
               this.analystData = msg;//get data
@@ -310,6 +315,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
   //change sort by
   changeSortBy(index){
+    this.showAnalystLoader = true;
     if(index > 0){
       this.sortByArray[0]['class'] = this.classForSort;
       this.sortByArray[index]['class'] = this.activeClassForSort;
@@ -327,6 +333,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
   //change page number
   changePage(item,index ){
+    this.showAnalystLoader = true;
     index=parseInt(index);
     if(!this.common.isEmpty(this.paginationArray)){
       for(let i=0; i< this.paginationArray.length; i++){
@@ -348,6 +355,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
   //set previous next
   setPagination(flag){
+    this.showAnalystLoader = true;
     this.checkPaginationFlag = flag;
     this.pageNumber = this.setPaginationSpan();
 
@@ -388,6 +396,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
   //clear filters
   clearFilters(){
+    this.showAnalystLoader = true;
     let index = -1;
     let selectedCat = "";
     // console.log("category",this.selectedFilters['category'], this.keysArr);

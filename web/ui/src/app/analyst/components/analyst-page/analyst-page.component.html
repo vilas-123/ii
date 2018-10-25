@@ -1,3 +1,8 @@
+<div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;" *ngIf="showAnalystLoader">
+  <div class="ui active dimmer">
+    <div class="ui text loader">Loading...</div>
+  </div>
+</div>
 
 <div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace">
 
@@ -24,7 +29,7 @@
 
         </div>
 
-        
+
 
         <div class="pull-right page-and-tab-section">
             <div class="ui pointing secondary menu analyst-tab-section m-0" *ngIf="sortByArray.length">

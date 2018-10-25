@@ -1,8 +1,8 @@
 import json
 import traceback
 from socketIO_client import SocketIO
+from common.mongo_get_store import MongoGetStore
 from gearman import GearmanWorker, GearmanClient
-
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class OpportunitySender(object):
@@ -12,8 +12,9 @@ class OpportunitySender(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-        self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
-        self.gm_client = GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.mongo_obj = MongoGetStore()
+        self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
+        self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("opportunity_page_sender", self.opp_sender)
 
     def opp_sender(self, gjob, gdata):
@@ -34,8 +35,50 @@ class OpportunitySender(object):
             print "Error in opp_sender:\n", traceback.format_exc(),e
         socketIO.emit('opportunity_page_data', data_to_send)
         print "Emitted to ui..!!", json_data["uId"]
+        self.extract_statements(data_to_send["opportunity_data"])
         print "-----"*10
         return json.dumps({})
+
+    def extract_statements(self, opp_data):
+        all_statements = {}
+        try:
+            opportunity_id = opp_data["opportunity_id"]
+            statements_mapping = {
+                "contacts": ["statement"],
+                "contracts_renewal": ["statement"],
+                "ict_data": ["statement", "statement_predictive"],
+                "relationship_analysis": {
+                    "inventory_data":["statement"],
+                    "similar_companies":["statement"],
+                    "feasible_product_locations":["statement"],
+                    "contract_expiry_data":["statement"],
+                    }
+                }
+            for widget_name, key_data in statements_mapping.items():
+                if opp_data.get(widget_name,{}):
+                    if isinstance(key_data, list):
+                        for key in key_data:
+                            if opp_data[widget_name].get(key,""):
+                                all_statements.setdefault(widget_name,[]).append({
+                                    "key_name":key,
+                                    "outer_key":"",
+                                    "statement":opp_data[widget_name][key]})
+                    elif isinstance(key_data, dict):
+                        for outer_key, key_names in key_data.items():
+                            for key in key_names:
+                                if opp_data[widget_name].get(outer_key,{}).get(key,""):
+                                    all_statements.setdefault(widget_name,[]).append({
+                                        "key_name":key,
+                                        "outer_key":outer_key,
+                                        "statement":opp_data[widget_name][outer_key][key]})
+            if all_statements:
+                data_to_save = {
+                    "opportunity_id": opportunity_id,
+                    "asmi_statements_data": all_statements
+                    }
+                self.mongo_obj.save_asmi_statements(data_to_save)
+        except Exception as e:
+            print "Error in save_asmi_statements:\n", traceback.format_exc(), e
 
 
 if __name__ == '__main__':

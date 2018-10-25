@@ -52,7 +52,8 @@ class Opportunity(object):
         try:
             email_id = json_data["email_id"]
             account_id = json_data["account_id"]
-            company_dict = self.mongo_obj.get_company_dict(json_data["account_id"])
+            account_name = self.sfaccounts_collection.find_one({"Id":account_id},{"Name":1,"_id":0})["Name"]
+
             opportunity_id = json_data.get("opportunity_id","")
             account_opportunities, insights_data = self.get_opportunities(account_id, email_id)
             if not opportunity_id:
@@ -62,22 +63,21 @@ class Opportunity(object):
             # opp_data["insights"] = insights_data
             opp_data["opportunity_id"] = opportunity_id
             opp_data["account_id"] = account_id
-            opp_data["logo_path"] = self.logo_crawler.get_image_link(company_dict)
-            if not opp_data["logo_path"]:
-                opp_data["logo_path"] = "logo_images/company.jpg"
-            opp_data["logo_path"] = "../../../" + opp_data["logo_path"]
+            # opp_data["logo_path"] = self.logo_crawler.get_image_link(company_dict)
+            # if not opp_data["logo_path"]:
+            #     opp_data["logo_path"] = "logo_images/company.jpg"
+            # opp_data["logo_path"] = "../../../" + opp_data["logo_path"]
 
             ########### widgets section ###################
-            opp_data["contacts"] = self.get_contacts(account_id, company_dict)
-            opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, company_dict)
+            opp_data["contacts"] = self.get_contacts(account_id, account_name)
+            opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, account_name)
             opp_data["chase_content"] = self.get_chase_content(opp_data)
-            # opp_data["revenue_analysis"] = self.get_revenue(company_dict)
             opp_data["case_studies"] = self.get_case_studies(opp_data)
-            opp_data["contracts_info"] = self.get_contracts(company_dict)
-            opp_data["predictive_data"] = self.get_predictive_data(company_dict)
+            # opp_data["contracts_info"] = self.get_contracts(company_dict)
+            opp_data["predictive_data"] = self.get_predictive_data(account_id)
             ########## widget section ends ################
             print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data"]}, indent=4)
-            self.call_workers(json_data, company_dict, opp_data)
+            self.call_workers(json_data, account_id, opp_data)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
 
@@ -87,30 +87,35 @@ class Opportunity(object):
         print "------"*15
         return json.dumps({})
 
-    def call_workers(self, json_data, company_dict, opp_data):
+    def call_workers(self, json_data, account_id, opp_data):
         try:
-            data_for_intent = deepcopy(json_data)
-            data_for_intent["company_dict"] = company_dict
-            self.gm_client.submit_job("get_blended_intent", json.dumps(data_for_intent), background=True)
-            print "Call to blended_intent"
-
-            data_to_send = {
-                "user_id":json_data.get("user_id",1),
-                "company_data": [company_dict],
-                "socket_id": json_data["uId"],
-                "channel":json_data["channel"],
-                "timestamp": str(json_data["timestamp"]),
-                "ppt_found": False,
-                "feedback_flag": json_data.get("feedback_flag", False),
-                "query": json_data.get("query",""),
-                "opportunity_page_data": opp_data,
-                "opportunity_page_call": True
-                }
-            self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background=True)
-            self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background=True)
-            self.gm_client.submit_job("ict_insights", json.dumps(data_to_send), background=True)
-            self.gm_client.submit_job("vendor_insights", json.dumps(data_to_send), background=True)
-            print "Call to recent_development, ict_insights receiver"
+            data_dict = deepcopy(json_data)
+            company_dict = self.mongo_obj.get_company_dict(account_id)
+            if company_dict:
+                data_to_send = {
+                    "user_id":data_dict.get("user_id",1),
+                    "company_data": [company_dict],
+                    "socket_id": data_dict["uId"],
+                    "channel":data_dict["channel"],
+                    "timestamp": str(data_dict["timestamp"]),
+                    "ppt_found": False,
+                    "feedback_flag": data_dict.get("feedback_flag", False),
+                    "query": data_dict.get("query",""),
+                    "opportunity_page_data": opp_data,
+                    "opportunity_page_call": True
+                    }
+                self.gm_client.submit_job(str(self.worker_names["recent_development"]), json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job(str(self.worker_names["geographic"]), json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("ict_insights", json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("vendor_insights", json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("get_blended_intent", json.dumps(data_to_send), background=True)
+            else:
+                print "\t Warning: company_dict not present, redirecting through company name identification."
+                if "opportunity_flag" in data_dict: del data_dict["opportunity_flag"]
+                if "opportunity_data" in data_dict: del data_dict["opportunity_data"]
+                data_dict["opportunity_page_call"] = True
+                data_dict["opportunity_page_data"] = opp_data
+                self.gm_client.submit_job(str(self.config["chat_worker"]), json.dumps(data_dict), background=True)
         except Exception as e:
             print "Error in call_workers:\n", traceback.format_exc(),e
 
@@ -224,7 +229,7 @@ class Opportunity(object):
             print "Error in get_updated_lob:\n", traceback.format_exc(), e
         return lob_name
 
-    def get_contacts(self,account_id, company_dict):
+    def get_contacts(self,account_id, account_name):
         contacts_data = {}
         statement = ""
         contact_list = []
@@ -252,32 +257,31 @@ class Opportunity(object):
             if mongo_doc:
                 contact_list = mongo_doc[0]["contact_list"]
                 suffix = " It would be apt to get in touch with him/her for this opportunity if we are not connected to him/her already."
-                if company_dict:
+                if account_name:
                     for each in contact_list:
                         if each["Name"] and each["Title"]:
-                            statement = "{person_name} is the {desg} at {company_name}.".format(person_name=each["Name"],desg=each["Title"],company_name=company_dict["SFAccounts_Name"]) + suffix
+                            statement = "{person_name} is the {desg} at {company_name}.".format(person_name=each["Name"],desg=each["Title"],company_name=account_name) + suffix
                             break
                     else:
                         if contact_list:
-                            statement = "{person_name} is working at {company_name}.".format(person_name=each["Name"],company_name=company_dict["SFAccounts_Name"]) + suffix
+                            statement = "{person_name} is working at {company_name}.".format(person_name=each["Name"],company_name=account_name) + suffix
             if contact_list:
                 contacts_data.update({
                     "count": len(contact_list),
                     "contacts_list": contact_list,
-                    "excel_path": get_excel_file(company_dict, contact_list),
-                    "statement": "We have found {number} contacts for {company_name}.".format(number=str(len(contact_list)), company_name=company_dict["SFAccounts_Name"])
+                    "excel_path": get_excel_file(account_id, account_name, contact_list),
+                    "statement": "We have found {number} contacts for {company_name}.".format(number=str(len(contact_list)), company_name=account_name)
                     # "statement": statement
                     })
         except Exception as e:
             print "Error in get_contacts:\n", traceback.format_exc(),e
         return contacts_data
 
-    def get_contract_renewal(self, account_id, company_dict):
+    def get_contract_renewal(self, account_id, account_name):
         data_dict = {}
         renewal_list = []
         try:
-            if company_dict:
-                company_name = company_dict["SFAccounts_Name"]
+            if account_name:
                 contracts_data = list(self.sfdeals_collection.aggregate([
                     {"$match":{"AccountId":account_id,"Service_Records__r":{"$ne":None}}},
                     {"$project":{
@@ -322,7 +326,7 @@ class Opportunity(object):
                 renewal_list = sorted(renewal_list, key=lambda x:x["remaining_days"])
                 if renewal_list:
                     # data_dict["renewal_contracts"] = renewal_list
-                    data_dict["statement"] = self.create_renewal_statement(renewal_list, company_name)
+                    data_dict["statement"] = self.create_renewal_statement(renewal_list, account_name)
         except Exception as e:
             print "Error in get_contract_renewal:\n", traceback.format_exc(), e
         return data_dict
@@ -387,16 +391,6 @@ class Opportunity(object):
         except Exception as e:
             print "Error in get_chase_content:\n", traceback.format_exc(),e
         return chase_content
-
-    # def get_revenue(self, company_dict):
-    #     revenue_dict = {}
-    #     try:
-    #         matched_doc = self.heatmap_collection.find_one({"sfdc_name":company_dict["SFAccounts_Name"]})
-    #         if matched_doc:
-    #             revenue_dict = matched_doc.get("revenue_dist",{})
-    #     except Exception as e:
-    #         print "Error in get_revenue:\n", traceback.format_exc(),e
-    #     return revenue_dict
 
     def get_case_studies(self, data_dict):
         case_studies = []
@@ -486,11 +480,11 @@ class Opportunity(object):
             print "Error in get_comp_mapping:\n", traceback.format_exc(), e
         return mapping_dict
 
-    def get_predictive_data(self, company_dict):
+    def get_predictive_data(self, account_id):
         predictions = []
         try:
             mongo_doc = list(self.maroon_scores_collections.aggregate([
-                {"$match":{"SFDC Id":company_dict["SFAccounts_Id"]}},
+                {"$match":{"SFDC Id":account_id}},
                 {"$project":{
                     "products":{
                         "$filter":{

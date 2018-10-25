@@ -594,6 +594,33 @@ class MongoGetStore(object):
             print "Error in get_landing_page_data:\n", traceback.format_exc(), e
         return data
 
+    def save_asmi_statements(self, data):
+        try:
+            data_to_save = deepcopy(data)
+            collection_name = "opportunity_statements"
+            collection = self.source_db[collection_name]
+            if collection.find_one({"opportunity_id": data_to_save["opportunity_id"]}):
+                collection.remove({"opportunity_id": data_to_save["opportunity_id"]})
+                print "\tDeleted old ASMI statements"
+            data_to_save["timestamp"] = int(time.time())
+            collection.insert(data_to_save)
+            print "\tASMI statements saved successfully..!!"
+        except Exception as e:
+            print "Error in save_asmi_statements:\n", traceback.format_exc(), e
+
+    def get_asmi_statements(self, opportunity_id):
+        data = {}
+        try:
+            collection_name = "opportunity_statements"
+            collection = self.source_db[collection_name]
+            mongo_doc = collection.find_one({"opportunity_id":opportunity_id},{"_id":0})
+            if mongo_doc:
+                if "timestamp" in mongo_doc: del mongo_doc["timestamp"]
+                data = deepcopy(mongo_doc)
+        except Exception as e:
+            print "Error in get_asmi_statements:\n", traceback.format_exc(), e
+        return data
+
     def get_discover_raw_data(self, discover_id):
         doc = {}
         try:

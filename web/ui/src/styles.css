@@ -252,7 +252,7 @@ color:#fff;
     min-height: 38px;
 } */
 .color-fff{
-    color: #fff
+    color: #fff !important
 }
 .color-light-green{
     color: #30bd60
@@ -2184,6 +2184,7 @@ ul.ui.list li:last-child {
     padding: 7px 16px;
     cursor: pointer;
     outline: none;
+    width: 140px;
 }   
 .opportunities-td{
     width: 35%;
@@ -2330,6 +2331,14 @@ li{
 .checkboxinnertext{
     line-height: 18px;
     font-size: 15px;
+}
+.clearFilters{
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.39);
+    color: rgba(255, 255, 255, 0.54);
+    margin-top: 28px;
+    padding: 8px 16px;
+    width: auto;
 }
 /*----------------------end comanyinfo css ------------------*/
  

@@ -103,6 +103,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
   //create filters
   createFilters(data){
+
     let filters = [];
 
     if(!this.common.isEmpty(data)){
@@ -175,12 +176,14 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   getAnalystData(filters= <any>{}){
     console.log("filters", filters);
     this.opService.sendInit({"filters": filters, "flag":"analyst_page"});
+    console.log("call sent");
     if(this.getSub){
       this.getSub.unsubscribe();
     }
     this.getSub = this.opService.getAnalystData().subscribe(
         (msg: any)  => {
             if(!this.common.isEmpty(msg)){
+              console.log("call received");
               this.analystData = msg;//get data
               console.log("main data",msg);
               let i=0;
@@ -188,6 +191,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
               // this.activeIndex = -1;
               if(!this.common.isEmpty(this.analystData)) {
                 for(let key in this.analystData){
+
                   let addClass = "";
 
                   //get count
@@ -199,6 +203,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
                     addClass = this.activeCategoryClass;
                     this.recordCount = count;
                     activeKey = key; // set active category for get values
+                    this.selectedFilters['category'] = key;
                   } else {
                     addClass = this.categoryClass;
                   }
@@ -379,5 +384,34 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
       }
     }
     return last_item;
+  }
+
+  //clear filters
+  clearFilters(){
+    let index = -1;
+    let selectedCat = "";
+    // console.log("category",this.selectedFilters['category'], this.keysArr);
+    this.keysArr.forEach(element => {
+      if(element.name == this.selectedFilters['category']){
+        index = this.keysArr.indexOf(element);
+        selectedCat = element.name;
+      }
+    });
+
+    this.selectedFilters = {};
+
+    if(this.activeIndex != -1){
+      this.keysArr[this.activeIndex]['class'] = this.categoryClass;
+    }
+
+    this.keysArr[index]['class'] = this.activeCategoryClass;
+    this.activeIndex = index;
+
+    //reset pagination
+    this.resetPagination();
+
+    this.selectedFilters['category'] = selectedCat;
+    this.selectedFilters['sortBy'] = this.sortBy;
+    this.getAnalystData(this.selectedFilters);
   }
 }

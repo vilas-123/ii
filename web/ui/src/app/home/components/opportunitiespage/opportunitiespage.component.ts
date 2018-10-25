@@ -11,7 +11,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
   styleUrls: ['./opportunitiespage.component.css']
 })
 
- 
+
 
 export class OpportunitiespageComponent implements OnInit {
   weeklyHasData: boolean = false;
@@ -103,14 +103,14 @@ export class OpportunitiespageComponent implements OnInit {
   mapData : any = {};
   shoeRelationpop:boolean = false;
   activeIndex = 0;
- 
+
   SoftwareInstall: boolean = false;
   ICTContracts: boolean = false;
   vendorData:any;
   activeProductCategory = "Product-button-list active ui button";
   deactiveProductCategory = "Product-button-list unactive ui button";
 
-  
+
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
   }
@@ -294,7 +294,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.contracts_info_data = msg.opportunity_data.contracts_info;
                 this.createContractTable(this.contracts_info_data);
                 // console.log('contracts_info_data ===========',this.contracts_info_data);
-                
+
                 this.contractsinfoHasData = false;
               } else {
                 this.contractsinfoHasData = true;
@@ -419,6 +419,7 @@ export class OpportunitiespageComponent implements OnInit {
   vendersFiltertArr:any = [];
   productCategaryArr:any = [];
   accountsInfoArr:any = [];
+  mainAccountsInfoArr:any = [];
 
   setVendorData(object) {
     console.log('===== vendorData =====',object);
@@ -437,7 +438,8 @@ export class OpportunitiespageComponent implements OnInit {
             this.productCategaryArr.push(obj);
           }
           for (let index = 0; index < accountsTempArr.length; index++) {
-            this.accountsInfoArr.push(accountsTempArr[index])
+            this.accountsInfoArr.push(accountsTempArr[index]);
+            this.mainAccountsInfoArr.push(accountsTempArr[index]);
           }
         }
       }
@@ -477,13 +479,13 @@ export class OpportunitiespageComponent implements OnInit {
 
   vandarCategaryFilter(item){
     console.log('==== type',item);
-    console.log('======= accountsInfoArr',this.accountsInfoArr);
+    console.log('======= accountsInfoArr',JSON.stringify(this.accountsInfoArr));
     console.log('========productCategaryArr',this.productCategaryArr);
     let tempdata = this.accountsInfoArr;
 
     item.class = (item.class == this.deactiveProductCategory) ? this.activeProductCategory : this.deactiveProductCategory;
 
-    this.accountsInfoArr = [];
+    // this.accountsInfoArr = [];
     // tempdata.map(data => {
     //   let tempArr = data.products_list
     //   let cnt = 0
@@ -501,14 +503,26 @@ export class OpportunitiespageComponent implements OnInit {
     // })
 
     tempdata.forEach(element => {
-      console.log("element",element);
+      let tempArr = element.products_list;
+      tempArr.forEach(product => {
+        if((product.category_name == item.name) && (item.class == this.deactiveProductCategory)){
+          // this.accountsInfoArr.push(product);
+          let index = element.products_list.indexOf(product);
+          element.products_list.splice(index,1);
+        } else if(item.class == this.activeProductCategory){
+          let index = this.mainAccountsInfoArr.indexOf(element);
+          element.product_list = this.mainAccountsInfoArr[index].product_list;
+
+          // this.accountsInfoArr.push(product);
+        }
+      });
     });
 
-    console.log('accountsInfoArr=-===',this.accountsInfoArr)
+    console.log('accountsInfoArr=-===',JSON.stringify(this.accountsInfoArr));
   }
- 
 
-  
+
+
 
   public sendDataReq(tag){
     tag.innerText = "Requesting...";

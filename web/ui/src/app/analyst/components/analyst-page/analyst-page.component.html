@@ -7,7 +7,6 @@
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index">
 
         <div class="pull-left" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
-
           <div class="select-box-section pull-left">
               <label class="select-lable">{{filters | removeUnderscore | titlecase  }}</label>
               <sui-select class="selection transparent-select-box bg-transparent"
@@ -23,6 +22,8 @@
             </div>
 
         </div>
+
+        <button class="table-buttton pull-left" (click)="clearFilters()">Clear Filters</button>
 
         <div class="pull-right page-and-tab-section">
             <div class="ui pointing secondary menu analyst-tab-section m-0" *ngIf="sortByArray.length">
@@ -61,7 +62,12 @@
                   <span class="list-dot"></span>
                   <span>{{item.opportunity_name | truncate : 30 : '...' | removeUnderscore | titlecase}}</span>
                 </div>
-                <div class="div-td Products-td"><button class="table-buttton" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">Ethernet</button>
+                <div class="div-td Products-td"><button class="table-buttton" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" *ngIf="item.product_names.length">
+                  <span *ngIf="(item.product_names.length == 1)">{{item.product_names[0]}}</span>
+
+                  <span *ngIf="(item.product_names.length > 1)">+{{item.product_names.length}}</span>
+
+                </button>
                   <ng-template let-popup #popupTemplate>
                     <div class="content">
                         <ul>

@@ -110,6 +110,8 @@ export class OpportunitiespageComponent implements OnInit {
   activeProductCategory = "Product-button-list active ui button";
   deactiveProductCategory = "Product-button-list unactive ui button";
 
+  deactivateCategoryArr = [];
+
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
@@ -290,7 +292,7 @@ export class OpportunitiespageComponent implements OnInit {
 
               // to get contracts data
               if (!this.common.isEmpty(msg.opportunity_data.contracts_info)
-              && (!this.common.isEmpty(msg.opportunity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.opportunity_data.contracts_info.it_contracts) || !this.common.isEmpty(msg.opportunity_data.contracts_info.telecom_contracts) )) {
+              && (!this.common.isEmpty(msg.opportunity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.opportunity_data.contracts_info.contracts)) ) {
                 this.contracts_info_data = msg.opportunity_data.contracts_info;
                 this.createContractTable(this.contracts_info_data);
                 // console.log('contracts_info_data ===========',this.contracts_info_data);
@@ -321,9 +323,9 @@ export class OpportunitiespageComponent implements OnInit {
                 this.vendorData = msg.opportunity_data.vendor_data;
                 console.log('sdsdsdsdsdsd vendorData',this.vendorData);
                 this.setVendorData(this.vendorData)
-                // this.ICPHasData = false;
+                this.contractsinfoHasData = false;
               } else {
-                // this.ICPHasData = true;
+                this.contractsinfoHasData = true;
               }
 
           }
@@ -479,25 +481,39 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   vandarCategaryFilter(item){
+
+    console.log("main arr", JSON.stringify(this.mainAccountsInfoArr));
+
     //create empty arr
     this.accountsInfoArr = [];
 
     //change class
     item.class = (item.class == this.deactiveProductCategory) ? this.activeProductCategory : this.deactiveProductCategory;
 
+    //add & remove deactivate category from deactivateCategoryArr
+    if((item.class == this.deactiveProductCategory) && this.deactivateCategoryArr.indexOf(item.name) == -1){
+      this.deactivateCategoryArr.push(item.name);
+    } else if((item.class == this.activeProductCategory) && this.deactivateCategoryArr.indexOf(item.name) != -1){
+
+      let elementIndex = this.deactivateCategoryArr.indexOf(item.name);
+      this.deactivateCategoryArr.splice(elementIndex, 1);
+    }
+
     //create new accountsInfoArr
     this.mainAccountsInfoArr.forEach(element => {
       let tempArr = element.products_list;
 
-      if(item.class == this.activeProductCategory){
-        console.log("element",element);
-      }
-
       let productArr = [];
       tempArr.forEach(product => {
         if((item.class == this.activeProductCategory)){
-          productArr.push(product);
-        } else if((item.class == this.deactiveProductCategory) && (product.category_name !== item.name)){
+
+          if(this.deactivateCategoryArr.length == 0){
+            productArr.push(product);
+          } else if(!this.common.isEmpty(this.deactivateCategoryArr) && (this.deactivateCategoryArr.indexOf(product.category_name) == -1)){
+            productArr.push(product);
+          }
+
+        } else if((item.class == this.deactiveProductCategory) && (this.deactivateCategoryArr.indexOf(product.category_name) == -1)){
           productArr.push(product);
         }
       });

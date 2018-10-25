@@ -8,6 +8,9 @@ from common.update_sourcelink import SourceLink
 from common.mongo_get_store import MongoGetStore
 from common.platform_redis import PlatfromCacheDb
 from common.crawl_status_provider import cleanData
+from opportunity.ict_insights import generateICTinsights
+
+
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 class IctSender(object):
     def __init__(self):
@@ -341,54 +344,49 @@ class IctSender(object):
                                    "crawled_timestamp" : socket_data["timestamp"],
                                    "source_name" : "kable", "replica" : {"company_data" : replica_dict},
                                    "widget_data":{"total_ict_expenditure":dict_value}}
+                        if socket_data.get("opportunity_page_call", False):
+                            kable_id = json_data["company_data"][0].get("site_link",{}).get("kable","")
+                            jsonFormat = self.mongo_obj.getKableRawData(kable_id)
+                            LOB = json_data.get("opportunity_page_data",{}).get("updated_lob","")
+                            insights_data = {}
+                            if jsonFormat:
+                                jsonFormat = jsonFormat["ict_data"]
+                                insight_present,insight_future,future_dict = generateICTinsights(LOB,jsonFormat)
+                            else:
+                                insight_future,future_dict = '',{}
+                                if dict_value:
+                                    insight_present =  "Total ICT Expenditure of the Company for this year is $"+ str(dict_value)+" millions."
+                                else: insight_present = ''
+                            insights_data["statement"] = insight_present
+                            insights_data["statement_predictive"] = insight_future
+                            insights_data["data"] = future_dict
 
-                        # if socket_data.get("opportunity_page_call", False):
-                        #     data_for_opportunity = {
-                        #         "timestamp": socket_data["timestamp"],
-                        #         "uId":each_socket_id,
-                        #         "opportunity_data":{"ict_data":ui_data if data_Visualize_dict else {}}
-                        #     }
-                        #     self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
-                        #     print "\tCall to opportunity_page_accumulator"
-                        # else:
-                        socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
-                        # print json.dumps(ui_data,indent=4)
-                        print "::::::::::::::Response to Platform:::::::::::::::"
-
-                    if channel in ["SFB","sfb_online"] and (endmost or receiver_to_sender) and not skip_receiver_to_sender:
-                        if "ppt_flag" in socket_data:
-                            bot_data_dict = {"timestamp": json_data["timestamp"],
-                            "socket_id": each_socket_id,
-                            "query": socket_data.get("query",""),
-                            "company_name": json_data["company_data"][0]["company_name"] if json_data["company_data"] else "" ,
-                            "tab_name": "ict",
-                            "replica_data": replica_dict,
-                            "company_id": comp_id,
-                            "company_dict": json_data["company_data"],
-                            "channel":channel,
-                            "query_details": socket_data.get("query_details",{}),
-                            "data" : data_Visualize_dict,
-                            "company_coverage" : json_data.get('company_coverage',False)
-                            }
-                            print ":::::::::::::::::Response to BOT::::::::::::::::"
-                            socketIO.emit('platform_tab_data_bot', bot_data_dict)
-
-                    if (endmost or receiver_to_sender) and not skip_receiver_to_sender:
-                        heatmap_dict = {
-                        "timestamp": socket_data["timestamp"],
-                        "socket_id": socket_data["socket_id"],
-                        "query": socket_data["query"],
-                        "data": data_Visualize_dict,
-                        "company_id": comp_id,
-                        "unique_id":unique_id,
-                        "tab_name": "ict",
-                        "crawler_name": "ict",
-                        "company_data": json_data["company_data"],
-                        "channel" :channel,
-                        "query_details": socket_data.get("query_details",{})
-                         }
-                        self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
-                        print ":::::::::::::::::Call to Heatmap::::::::::::::::::"
+                            data_for_opportunity = {
+                                                    "timestamp": json_data["timestamp"],
+                                                    "uId":each_socket_id,
+                                                    "opportunity_data":{"ict_data":insights_data}
+                                                    }
+                            self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
+                            print "\tCall to opportunity_page_accumulator"
+                        else:
+                            socketIO.emit('tata_ict', {'ict_data': ui_data, "sId" : each_socket_id})
+                            print "::::::::::::::Response to Platform:::::::::::::::"
+                            if (endmost or receiver_to_sender) and not skip_receiver_to_sender:
+                                heatmap_dict = {
+                                "timestamp": socket_data["timestamp"],
+                                "socket_id": socket_data["socket_id"],
+                                "query": socket_data["query"],
+                                "data": data_Visualize_dict,
+                                "company_id": comp_id,
+                                "unique_id":unique_id,
+                                "tab_name": "ict",
+                                "crawler_name": "ict",
+                                "company_data": json_data["company_data"],
+                                "channel" :channel,
+                                "query_details": socket_data.get("query_details",{})
+                                 }
+                                self.gm_client.submit_job('tata_heatmap_accumulator',json.dumps(heatmap_dict), background=True)
+                                print ":::::::::::::::::Call to Heatmap::::::::::::::::::"
 
                 if (endmost or receiver_to_sender) and not skip_receiver_to_sender and comp_id and json_data["channel"] == 'ui':
                     data_status = True if data_Visualize_dict else False

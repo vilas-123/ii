@@ -57,6 +57,9 @@ export class HeaderComponent implements OnInit {
   addMailer() {
     this.mailerpopup = !this.mailerpopup
   }
+  hideMailerPopup(vall) {
+    this.mailerpopup = vall;
+  }
   generateReport() {
     this.showcheckbox = !this.showcheckbox;
     this.common.checkBoxType(this.showcheckbox);

@@ -3,8 +3,6 @@ from copy import deepcopy
 import traceback
 from common.mongo_get_store import MongoGetStore
 from helper.country_abbr import nameChanger
-from socketIO_client import SocketIO
-socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 import redis
 import gearman
 import re
@@ -14,6 +12,9 @@ from common.platform_redis import PlatfromCacheDb
 from common.update_sourcelink import SourceLink
 from tatabot.telegram_alarm.telegram_alarm import TelegramAlarm
 from incf.countryutils.datatypes import Country
+from opportunity.geography_insights import GeoInsights
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class GeographicSender(object):
     def __init__(self):
@@ -23,6 +24,7 @@ class GeographicSender(object):
         self.cache_obj = PlatfromCacheDb()
         self.data_analyzer_obj = DataAnalyzer()
         self.mongo_obj = MongoGetStore()
+        self.geo_insights_obj = GeoInsights()
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=12)
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"])+ ":" +str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"])+ ":" +str(self.config["gearmanport"]) ])
@@ -244,7 +246,7 @@ class GeographicSender(object):
                 if data_status  :
                     platform_data = {
                         'geographic_presence_data':  {
-                            "company_data" : old_geo_with_latlong
+                            "company_data" : old_geo_with_latlong,
                         },
                         "replica" : {
                             "company_data": replica_geo,
@@ -269,17 +271,19 @@ class GeographicSender(object):
                 else:
                     platform_data = {'geographic_presence_data': {}, "sId" : each_socket_id,"company_id": company_id}
                 # print json.dumps(platform_data)
+                data_for_opp = {
+                    "company_dict": socket_data['company_data'][0],
+                    "opportunity_page_data": socket_data.get("opportunity_page_data",{}),
+                    "geography_data": old_geo_with_latlong,
+                    "timestamp": socket_data["timestamp"],
+                    "uId": socket_data["socket_id"],
+                    }
                 if socket_data.get("opportunity_page_call", False):
-                    data_for_opp = {
-                        "company_dict": socket_data['company_data'][0],
-                        "opportunity_page_data": socket_data.get("opportunity_page_data",{}),
-                        "geography_data": old_geo_with_latlong,
-                        "timestamp": socket_data["timestamp"],
-                        "uId": socket_data["socket_id"],
-                        }
                     self.gm_client.submit_job("geography_insights", json.dumps(data_for_opp), background=True)
                     print "\tCall to geography insights worker for opportunity page."
                 else:
+                    platform_data["geographic_presence_data"]["company_data_v2"] = self.geo_insights_obj.get_company_locations(data_for_opp)
+                    print "\tDATA PRESENT --->>", bool(old_geo_with_latlong)
                     socketIO.emit('tata_geographic_presence', platform_data)
                     print "::::::::::: Emitting data to PLATFORM ::::::::::::", each_socket_id
 

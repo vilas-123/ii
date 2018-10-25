@@ -422,7 +422,6 @@ export class OpportunitiespageComponent implements OnInit {
   mainAccountsInfoArr:any = [];
 
   setVendorData(object) {
-    console.log('===== vendorData =====',object);
     this.vendersFiltertArr = ['All'];
     this.productCategaryArr = [];
     this.accountsInfoArr = [];
@@ -456,6 +455,7 @@ export class OpportunitiespageComponent implements OnInit {
   changeProductCategaryArr(value){
     this.productCategaryArr = [];
     this.accountsInfoArr = [];
+    this.mainAccountsInfoArr = [];
     if(('All' === value)){
       this.setVendorData(this.vendorData);
     } else{
@@ -467,7 +467,8 @@ export class OpportunitiespageComponent implements OnInit {
           if(!this.common.isEmpty(productTempArr) && !this.common.isEmpty(accountsTempArr)){
               this.productCategaryArr = productTempArr;
               for (let index = 0; index < accountsTempArr.length; index++) {
-                this.accountsInfoArr.push(accountsTempArr[index])
+                this.accountsInfoArr.push(accountsTempArr[index]);
+                this.mainAccountsInfoArr.push(accountsTempArr[index]);
               }
           }
         }
@@ -478,47 +479,38 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   vandarCategaryFilter(item){
-    console.log('==== type',item);
-    console.log('======= accountsInfoArr',JSON.stringify(this.accountsInfoArr));
-    console.log('========productCategaryArr',this.productCategaryArr);
-    let tempdata = this.accountsInfoArr;
+    //create empty arr
+    this.accountsInfoArr = [];
 
+    //change class
     item.class = (item.class == this.deactiveProductCategory) ? this.activeProductCategory : this.deactiveProductCategory;
 
-    // this.accountsInfoArr = [];
-    // tempdata.map(data => {
-    //   let tempArr = data.products_list
-    //   let cnt = 0
-    //   tempArr.map( res => {
-    //     console.log("res",res);
-    //     // console.log(res.category_name)
-    //     if(item.name != res.category_name){
-    //       if(cnt == 0){
-    //         console.log(data);
-    //         this.accountsInfoArr.push(data)
-    //         cnt++
-    //       }
-    //     }
-    //   });
-    // })
-
-    tempdata.forEach(element => {
+    //create new accountsInfoArr
+    this.mainAccountsInfoArr.forEach(element => {
       let tempArr = element.products_list;
-      tempArr.forEach(product => {
-        if((product.category_name == item.name) && (item.class == this.deactiveProductCategory)){
-          // this.accountsInfoArr.push(product);
-          let index = element.products_list.indexOf(product);
-          element.products_list.splice(index,1);
-        } else if(item.class == this.activeProductCategory){
-          let index = this.mainAccountsInfoArr.indexOf(element);
-          element.product_list = this.mainAccountsInfoArr[index].product_list;
 
-          // this.accountsInfoArr.push(product);
+      if(item.class == this.activeProductCategory){
+        console.log("element",element);
+      }
+
+      let productArr = [];
+      tempArr.forEach(product => {
+        if((item.class == this.activeProductCategory)){
+          productArr.push(product);
+        } else if((item.class == this.deactiveProductCategory) && (product.category_name !== item.name)){
+          productArr.push(product);
         }
       });
+
+      if(productArr.length){
+        let obj ={};
+        obj['vendor_name'] = element.vendor_name;
+        obj['products_list'] = productArr;
+        this.accountsInfoArr.push(obj);
+      }
+
     });
 
-    console.log('accountsInfoArr=-===',JSON.stringify(this.accountsInfoArr));
   }
 
 

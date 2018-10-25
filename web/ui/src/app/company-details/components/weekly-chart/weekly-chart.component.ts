@@ -26,7 +26,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   legends: any = [];
   selectedOption : any;
   selectedTopic: any;
-  menuClasses: any = {}; 
+  menuClasses: any = {};  
   topicClasses: any = {};
   catCount: any = {};
   mainCatCount: any = {};

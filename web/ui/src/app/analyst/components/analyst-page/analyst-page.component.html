@@ -1,9 +1,9 @@
 <!--start div for loader-->
-<div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;" *ngIf="showAnalystLoader">
+<!-- <div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;" *ngIf="showAnalystLoader">
   <div class="ui active dimmer">
     <div class="ui text loader">Loading...</div>
   </div>
-</div>
+</div> -->
 <!--end div for loader-->
 
 <div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace">
@@ -54,9 +54,9 @@
               </li>
             </ul>
         </div>
-        <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 right-section">
+        <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 right-section loadingcustom" [ngClass]="{loading: showAnalystLoader}">
           <div class="w-100">
-            <div class="div-table">
+            <div class="div-table"> 
               <div class="div-th-row">
                 <div class="div-td opportunities-td div-th">opportunities</div>
                 <div class="div-td Products-td div-th" >Products</div>

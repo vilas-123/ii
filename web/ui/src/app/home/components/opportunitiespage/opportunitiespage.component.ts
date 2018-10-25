@@ -112,6 +112,8 @@ export class OpportunitiespageComponent implements OnInit {
   deactiveProductCategory = "Product-button-list unactive ui button";
 
   deactivateCategoryArr = [];
+  hidevender: boolean = true;
+  hidecontractict: boolean = true;
 
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router) {
@@ -129,9 +131,9 @@ export class OpportunitiespageComponent implements OnInit {
       this.headSpace = this.headerHt + 30;
     } else {
       this.headSpace = this.headerHt;
-    }
-
-
+    } 
+  
+ 
     this.classAddRemovefun('segment', 'add');
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
@@ -297,10 +299,11 @@ export class OpportunitiespageComponent implements OnInit {
                 this.contracts_info_data = msg.opportunity_data.contracts_info;
                 this.createContractTable(this.contracts_info_data);
                 // console.log('contracts_info_data ===========',this.contracts_info_data);
-
+                this.hidecontractict = false;
                 this.contractsinfoHasData = false;
               } else {
                 this.contractsinfoHasData = true;
+                this.hidecontractict = true;
               }
 
               // to get geo map data
@@ -325,8 +328,10 @@ export class OpportunitiespageComponent implements OnInit {
                 console.log('sdsdsdsdsdsd vendorData',this.vendorData);
                 this.setVendorData(this.vendorData)
                 this.contractsinfoHasData = false;
+                this.hidevender = false;
               } else {
                 this.contractsinfoHasData = true;
+                this.hidevender = true
               }
 
           }
@@ -392,7 +397,6 @@ export class OpportunitiespageComponent implements OnInit {
       }
     }
     this.contractsKeySelected = this.contractsKey;
-    // console.log('contractsLable',this.contractsKey, this.contractHeadings, this.contractRows );
   }
 
 
@@ -436,7 +440,6 @@ export class OpportunitiespageComponent implements OnInit {
         if(!this.common.isEmpty(productTempArr) && !this.common.isEmpty(accountsTempArr)){
           for (let index = 0; index < productTempArr.length; index++) {
             let obj = {"name": productTempArr[index], "class": this.activeProductCategory}
-            // this.productCategaryArr.push(productTempArr[index])
             this.productCategaryArr.push(obj);
           }
           for (let index = 0; index < accountsTempArr.length; index++) {
@@ -446,8 +449,6 @@ export class OpportunitiespageComponent implements OnInit {
         }
       }
     }
-    // console.log('accountsTempArr',this.accountsInfoArr);
-    // console.log('productCategaryArr',this.productCategaryArr);
   }
 
   changedvendersValue(e){
@@ -464,11 +465,13 @@ export class OpportunitiespageComponent implements OnInit {
     } else{
       for (const key in this.vendorData) {
         if (!this.common.isEmpty(key) && (key == value)) {
-          // console.log('fsfsfsfsfsffsf value',this.vendorData[key]);
           let productTempArr = this.vendorData[key]['product_categories'];
           let accountsTempArr = this.vendorData[key]['accounts_info'];
           if(!this.common.isEmpty(productTempArr) && !this.common.isEmpty(accountsTempArr)){
-              this.productCategaryArr = productTempArr;
+              for (let index = 0; index < productTempArr.length; index++) {
+                let obj = {"name": productTempArr[index], "class": this.activeProductCategory}
+                this.productCategaryArr.push(obj);
+              }
               for (let index = 0; index < accountsTempArr.length; index++) {
                 this.accountsInfoArr.push(accountsTempArr[index]);
                 this.mainAccountsInfoArr.push(accountsTempArr[index]);
@@ -477,15 +480,10 @@ export class OpportunitiespageComponent implements OnInit {
         }
       }
     }
-    // console.log('productCategaryArr',this.productCategaryArr);
-    // console.log('accountsTempArr',this.accountsInfoArr);
   }
 
   vandarCategaryFilter(item){
 
-    console.log("main arr", JSON.stringify(this.mainAccountsInfoArr));
-
-    //create empty arr
     this.accountsInfoArr = [];
 
     //change class
@@ -495,7 +493,6 @@ export class OpportunitiespageComponent implements OnInit {
     if((item.class == this.deactiveProductCategory) && this.deactivateCategoryArr.indexOf(item.name) == -1){
       this.deactivateCategoryArr.push(item.name);
     } else if((item.class == this.activeProductCategory) && this.deactivateCategoryArr.indexOf(item.name) != -1){
-
       let elementIndex = this.deactivateCategoryArr.indexOf(item.name);
       this.deactivateCategoryArr.splice(elementIndex, 1);
     }
@@ -597,6 +594,8 @@ export class OpportunitiespageComponent implements OnInit {
     this.hotTipArr = [];
     this.SoftwareInstall = false;
     this.ICTContracts = false;
+    this.hidevender = true;
+    this.hidecontractict = true;
   }
 
 

@@ -41,7 +41,7 @@ export class CompanyinfoComponent implements OnInit {
   swotData:any;
   StrategyData:any;
   TotalfinanceData:string;
-  financeDataType:string;
+  financeDataType:string; 
   showLogoAndOpp:boolean = false;
   showLogoAndOppCom:boolean = false;
   loadOverview:boolean = false;

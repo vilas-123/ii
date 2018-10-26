@@ -4,6 +4,7 @@ import json
 import traceback
 import gearman
 import base64
+import MySQLdb
 
 from pymongo import MongoClient
 
@@ -15,6 +16,10 @@ class OpportunityMailer(object):
         self.sfdc_database = self.client.tata_sfdc_data
         self.opportunitymailer = self.sfdc_database["opportunitymailer"]
         
+        self.db = MySQLdb.connect("localhost", "root", "root" , "tataDb", charset='utf8', use_unicode=True)
+        self.db.ping(True)
+        self.cursor = self.db.cursor()
+        
         self.gm_client = gearman.GearmanClient([ "localhost:4730" ])
         
         self.server_path = 'http://52.163.95.175:7054/'
@@ -25,7 +30,7 @@ class OpportunityMailer(object):
             data = json.load(data)
         return data
     
-    def getHeaderHtml(self, owner_name, logo_link, account_name, opportunity_name):
+    def getHeaderHtml(self, owner_name, logo_link, account_name, opportunity_name, mail_id =""):
         now = datetime.datetime.now()
         date_txt = now.strftime("%a") +", " + str(now.day) + " "+ now.strftime("%b") + " "+ str(now.year)
         
@@ -198,7 +203,10 @@ class OpportunityMailer(object):
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
           </tr>
         """
-        
+        if mail_id:
+            tracker_img = '<img src="https://asmiuat.com/open_tracker/email_tracker.php?id='+mail_id+'" width="0" height="0" />'
+            html_text += tracker_img
+            
         return html_text
     
         
@@ -338,13 +346,26 @@ class OpportunityMailer(object):
         
     def getNewID(self):
         self.id_count +=1
-        txt = str(round(time.time() * 1000)) + "_oppurtinity_mailer_" + str(self.id_count)
-        return base64.b64encode(txt)
+        txt = str(round(time.time() * 1000)) + "_" + str(self.id_count)
+        return str(base64.b64encode(txt))
     
+    def updateEmailTrackerDB(self, mail_id):
+        query = "INSERT INTO emailTracker (id, status) VALUES ('" + mail_id + "', 'no');"
+        self.cursor.execute(query)
+        self.db.commit()
+        
+        
     def main(self):
+        mailer_details = {}
+        mailer_details["id"] = self.getNewID()
+        
         data = self.getDummyData()
+        
         logo_link = self.server_path + data["logo_path"]
-        html_text = self.getHeaderHtml(data["opp_owner_name"], logo_link, data["account_name"],data["opportunity_name"])
+        if data["call_type"] == "send":
+            html_text = self.getHeaderHtml(data["opp_owner_name"], logo_link, data["account_name"],data["opportunity_name"], mailer_details["id"])
+        else:
+            html_text = self.getHeaderHtml(data["opp_owner_name"], logo_link, data["account_name"],data["opportunity_name"])
         if "asmi_statements" in data and data["asmi_statements"]:
             html_text += self.getRecommendationHtml("asmi", data["asmi_statements"], str(data.get("asmi_statement_count", "")))
         if "analyst_recommendations" in data and data["analyst_recommendations"]:
@@ -354,13 +375,13 @@ class OpportunityMailer(object):
         html_text += self.getFooterHtml()
         
         if data["call_type"] == "send":
-            mailer_details = {}
             mailer_details["html_text"] = html_text
             mailer_details["data_received"] = data
-            mailer_details["id"] = self.getNewID()
             mailer_details["toaddrs_dict"] = {"to": [data["opp_owner_email"]], "cc" : [data["analyst_email"]]} 
             mailer_details["subject"] =  "ASMI Opportunity Update!"
             self.saveOpportunityMailer(mailer_details)
+            
+            self.updateEmailTrackerDB(mailer_details["id"])
             
             send_dict = {
                 "html_txt": mailer_details["html_text"],
@@ -369,10 +390,7 @@ class OpportunityMailer(object):
                 }
             job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict))            
         
-        return html_text
-
-                # job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(mailer_data))
-        
+        return html_text        
 
 if __name__ == '__main__':
     obj = OpportunityMailer()

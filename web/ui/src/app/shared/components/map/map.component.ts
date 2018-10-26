@@ -189,7 +189,7 @@ export class MapComponent implements OnInit , OnChanges{
                  return projection([d.longitude, d.latitude])[1];
          })
          .on("mouseover", function(d:any) {
-                let htmlContent = '<table class="ui celled striped table maptooltip">';
+                let htmlContent = '<div class="min-wt-table"><table class="ui celled striped table maptooltip" >';
                 let keysArr = [];
                 let valuesArr = [];
                 let city = "";
@@ -211,7 +211,6 @@ export class MapComponent implements OnInit , OnChanges{
                     } else {
                       valuesArr.push(d[key])
                     }
-
                   }
                 }
 
@@ -219,48 +218,14 @@ export class MapComponent implements OnInit , OnChanges{
                   htmlContent += '<tbody>';
                   let index = 0;
                   keysArr.forEach(element => {
-                    htmlContent += '<tr><td>'+element+'</td><td>'+valuesArr[index]+'</td>                    </tr>';
+                    htmlContent += '<tr><td>'+element+'</td><td>'+valuesArr[index]+'</td></tr>';
                     index++;
                   });
-                  htmlContent += '<tbody>';
+                  htmlContent += '</tbody></table></div>';
                 }
-
-                // var city;
-                // var product;
-                // var region;
-                // var total_mrc;
-                // var country_code;
-                // if(d.city){
-                //     city = d.city;
-                // }else {
-                //     city = '-'
-                // }
-                // if(d.product){
-                //     product = d.product;
-                // }else {
-                //     product = '-'
-                // }
-                // if(d.region){
-                //     region = d.region;
-                // }else {
-                //     region ='-'
-                // }
-                // if(d.total_mrc){
-                //     total_mrc = d.total_mrc;
-                // }else {
-                //     total_mrc = '-';
-                // }
-                // if(d.country_code){
-                //     country_code = d.country_code;
-                // }else {
-                //     country_code = '-';
-                // }
-
-
               div.transition()
                   .duration(200)
                   .style("opacity", 1);
-              // div.html('<table class="ui celled striped table maptooltip"><thead><tr><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></tr></thead><tbody><tr><td>Product</td><td>'+product+'</td></tr><tr><td>Region</td><td>'+region+'</td></tr><tr><td>Total MRC</td><td>'+total_mrc+'</td></tr><tr><td>Country Code</td><td>'+country_code+'</td></tr></table>')
               div.html(htmlContent)
                   .style("left", (d3.event.pageX + 15) + "px")
                   .style("top", (d3.event.pageY - 10) + "px");

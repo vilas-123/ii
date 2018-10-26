@@ -30,6 +30,7 @@ export class MailerComponent implements OnInit, OnChanges {
   widgetsValue: any = [];
   asmiStatValue: any = [];
   analystStatValue: any = [];
+  mainLoader: boolean = false;
     public size:ModalSize = ModalSize.Small;
   constructor(
     private common: CommonServiceService,
@@ -53,6 +54,7 @@ export class MailerComponent implements OnInit, OnChanges {
     }
 
     this.opSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
+        this.mainLoader = false;
         this.open(msg);
     });
 
@@ -74,11 +76,11 @@ export class MailerComponent implements OnInit, OnChanges {
         if (!this.common.isEmpty(this.emailer.widgets)) {
           this.widgetsValue =  Object.assign([], this.emailer.widgets);
         }
-        if (!this.common.isEmpty(this.emailer.asmi_statement)) {
-          this.asmiStatValue =  Object.assign([], this.emailer.asmi_statement);
+        if (!this.common.isEmpty(this.emailer.asmi_statements)) {
+          this.asmiStatValue =  Object.assign([], this.emailer.asmi_statements);
         }
-        if (!this.common.isEmpty(this.emailer.analyst_statement)) {
-          this.analystStatValue =  Object.assign([], this.emailer.analyst_statement);
+        if (!this.common.isEmpty(this.emailer.analyst_recommendations)) {
+          this.analystStatValue =  Object.assign([], this.emailer.analyst_recommendations);
         }
     }
 
@@ -90,8 +92,9 @@ export class MailerComponent implements OnInit, OnChanges {
 
   saveEmailer(){
     let data = {};
-    data['analyst_statement'] = this.getFilterData(this.analystStatValue, this.emailer.analyst_statement);
-    data['asmi_statement'] = this.getFilterData(this.asmiStatValue, this.emailer.asmi_statement);
+    this.mainLoader = true;
+    data['analyst_recommendations'] = this.getFilterData(this.analystStatValue, this.emailer.analyst_recommendations);
+    data['asmi_statements'] = this.getFilterData(this.asmiStatValue, this.emailer.asmi_statements);
     data['widgets'] = this.getFilterData(this.widgetsValue, this.emailer.widgets);
     data['opportunityId'] = this.common.opportunityId;
     this.opService.setEmailerData(data);

@@ -1,7 +1,9 @@
 
 <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" >
   <div class="ui doubling stackable grid container"  id="container">
-
+    <div class="ui active dimmer" *ngIf="mainLoader">
+        <div class="ui text loader">Loading</div>
+    </div>
     <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
     <div class="ui segment h-100 white-bg in">
       <div class="close pointer color-fff absolute top-right" style="top: 0.8rem;right: 0.8rem;" (click)="hideMailerPopup()">&times;</div>
@@ -11,7 +13,7 @@
           <div class="mailerHead pull-left">Asmi Recommendations</div>
           <div class="mailer-headlist-section w-100 pull-left">
             <ul class="mailer-headlist w-100 pull-left">
-              <li class="w-100 pull-left" *ngFor="let asmi of emailer.asmi_statement; let cnt = index;">
+              <li class="w-100 pull-left" *ngFor="let asmi of emailer.asmi_statements; let cnt = index;">
                   <div class="checkbox-section">
                       <sui-checkbox [(ngModel)]="asmiStatValue[cnt]" (checkChange)="changedValue()"></sui-checkbox>
                   </div>
@@ -26,12 +28,12 @@
             <div class="mailerHead pull-left">Analyst Statements</div>
             <div class="mailer-headlist-section w-100 pull-left">
               <ul class="mailer-headlist w-100 pull-left">
-                <li class="w-100 pull-left"  *ngFor="let analyst_stat of emailer.analyst_statement; let cnt = index;">
+                <li class="w-100 pull-left"  *ngFor="let analyst_stat of emailer.analyst_recommendations; let cnt = index;">
                     <div class="checkbox-section">
                         <sui-checkbox [(ngModel)]="analystStatValue[cnt]" (checkChange)="changedValue()"></sui-checkbox>
                     </div>
                     <p class="checkbox-dis">{{analyst_stat.statement}}
-                        <br><span class="mailerdate">{{analyst_stat.username}} {{analyst_stat.time | date :'medium'}}</span>
+                        <br><span class="mailerdate">{{analyst_stat.analyst_name}} {{analyst_stat.time | date :'medium'}}</span>
                     </p>
                 </li>
               </ul>

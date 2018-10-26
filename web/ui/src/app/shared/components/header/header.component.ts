@@ -8,6 +8,7 @@ import { Params } from '@angular/router';
 import { map,} from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { OnDestroy } from '@angular/core';
+import { IPopup } from 'ng2-semantic-ui';
 
 declare function require(path: string);
 @Component({
@@ -31,6 +32,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   allEmailerData: any = {};
   btnClases: any = [];
   mainBtnClases: any = [];
+  mainLoader: boolean = true;
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -54,16 +56,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
+    this.mainLoader = true;
     let userData: any = this.common.getLocalData(0);
     if(!this.common.isEmpty(userData)) {
         if(userData.usertype){
           this.userType = userData.usertype;
           // call for email data
+          this.emailerData = [];
           if (this.userType = "analyst") {
-              this.mainBtnClases.push("loading");
-              this.opService.requestEmailerList(this.common.opportunityId);
 
-              this.opListSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
+
+              this.opListSubscription = this.opService.getEmailerList().subscribe((msg: any)  => {
+                    this.mainLoader = false;
+                    console.log("===============", msg);
                     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
                     this.emailerData = msg;
               });
@@ -114,13 +119,17 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   addMailer() {
 
-      this.opService.requestEmailerData(this.common.opportunityId);
-      this.btnClases.push("loading");
+        console.log("hsadgf sdfgjsdfh asdhfgsdf asdhgfjhsdfg");
         this.allEmailerData['analyst_statement'] = [];
         this.allEmailerData['asmi_statement'] = [];
+        this.btnClases.push("loading");
+        this.opService.requestEmailerData(this.common.opportunityId);
       this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
+
+            console.log("===============", msg);
           if (!this.common.isEmpty(msg)) {
               this.allEmailerData = msg;
+
               this.allEmailerData['widgets'] = this.common.opportunityPageDataStatus;
               this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
               this.mailerpopup = !this.mailerpopup
@@ -153,6 +162,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // ];
     // console.log("------------------------",  this.common.opportunityPageDataStatus);
 
+
+  }
+  getList(popup:IPopup) {
+    this.mainLoader = true;
+    this.opService.requestEmailerList(this.common.opportunityId);
 
   }
   hideMailerPopup(vall) {

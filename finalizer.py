@@ -305,6 +305,8 @@ class Finalizer(object):
             final_dict["id"] = base64.b64encode(final_dict["company_name"].strip().lower() + "_" + final_dict["city"].strip().lower() + "_" + final_dict["country"].strip().lower())
         if not final_dict["company_url"]:
             final_dict = self.add_company_domain(final_dict)
+        if not final_dict["company_url"]:
+            final_dict = self.add_company_domain(final_dict,True)
         return final_dict
 
     def tickerFinder(self, valz):
@@ -532,10 +534,13 @@ class Finalizer(object):
 
         self.gm_client.submit_job(str(self.config["login_request"]), json.dumps({}), background= True)
 
-    def add_company_domain(self, company_dict):
+    def add_company_domain(self, company_dict,collection_change = False):
         url = ""
         try:
-            domain_collection = self.mongo_obj.client["tata_sfdc_data"]["Top7000_domains_collection"]
+            if collection_change:
+                domain_collection = self.mongo_obj.client["tata_sfdc_data"]["Top300_domains_collection"]
+            else:
+                domain_collection = self.mongo_obj.client["tata_sfdc_data"]["Top7000_domains_collection"]
             sfdc_name = company_dict["SFAccounts_Name"]
             company_name = company_dict["company_name"]
             stripped_name = company_dict["stripped_name"]

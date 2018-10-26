@@ -73,6 +73,7 @@ export class CompanyinfoComponent implements OnInit {
    }
 
   ngOnInit() {
+
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -167,7 +168,11 @@ export class CompanyinfoComponent implements OnInit {
                 && ( !this.common.isEmpty(msg.ict_data.company_data.byChannel)
                 || !this.common.isEmpty(msg.ict_data.company_data.byFunction)
                 || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
+
                 this.ictData = msg.ict_data;
+
+                this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
+
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                 this.showICT = true;
               } else {

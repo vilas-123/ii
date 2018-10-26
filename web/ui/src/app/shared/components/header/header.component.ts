@@ -23,8 +23,8 @@ export class HeaderComponent implements OnInit {
   showcheckbox = false;
   opSubscription : Subscription;
   mailerpopup:boolean = false;
-  
-  constructor( 
+
+  constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
     private headerService : HeaderService,

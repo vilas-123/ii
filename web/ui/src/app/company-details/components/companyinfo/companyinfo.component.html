@@ -38,8 +38,8 @@
         </div>
       </div>
 
-      <div class="five wide computer eight wide tablet sixteen wide mobile column relative " 
-          (click)="clickVaue && showOpportunity()" [ngClass]="{pointer: !LogoAndOpphasdata}"  
+      <div class="five wide computer eight wide tablet sixteen wide mobile column relative "
+          (click)="clickVaue && showOpportunity()" [ngClass]="{pointer: !LogoAndOpphasdata}"
           id="custom-padd">
         <div class="ui segment h-100 blue-bg icon-in-bg doler" [ngClass]="{loading: !showLogoAndOpp}">
             <div class="half-col w-100 d-table h-100">
@@ -302,7 +302,7 @@
                 <sui-checkbox [(ngModel)]= "checked"  class="report-checkBox" *ngIf="showcheckBox"></sui-checkbox>News
                 <span *ngIf="newslist">
                     <span class="count" *ngIf="newslist.length > commonLength">({{newslist.length}})</span>
-                </span> 
+                </span>
               </div>
               <div class="news-list color-fff dotlist">
                 <ul class="ui list list-common-ht">
@@ -380,7 +380,7 @@
               <sui-checkbox [(ngModel)]= "checked"  class="report-checkBox" *ngIf="showcheckBox"></sui-checkbox>Strategy Data
               <span *ngIf="StrategyData">
                   <span class="count" *ngIf="StrategyData.length > commonLength">({{StrategyData.length}})</span>
-              </span> 
+              </span>
             </div>
               <div class="news-list color-fff dotlist Strategy-list">
                 <ul class="ui list list-common-ht">

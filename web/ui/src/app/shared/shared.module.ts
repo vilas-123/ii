@@ -5,19 +5,20 @@ import { OpportunitiesComponent } from './components/opportunities/opportunities
 import { WeeklyChartComponent } from '../company-details/components/weekly-chart/weekly-chart.component';
 import { NewsComponent } from './components/news/news.component';
 import {SuiModule} from 'ng2-semantic-ui';
-import { FormsModule } from '@angular/forms'
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { MapComponent } from './components/map/map.component';
 import { RemoveUnderscorePipe } from './pipes/removenderscore.pipe';
 import { MailerComponent } from './components/mailer/mailer.component';
+import { RecommendationComponent } from './components/recommendation/recommendation.component';
 
 @NgModule({
   imports: [
     CommonModule,
     SuiModule,
-    FormsModule
-
+    FormsModule,
+    ReactiveFormsModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent,RemoveUnderscorePipe, MailerComponent],
-  exports : [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent, RemoveUnderscorePipe]
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent,RemoveUnderscorePipe, MailerComponent, RecommendationComponent],
+  exports : [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent, RemoveUnderscorePipe, RecommendationComponent]
 })
 export class SharedModule { }

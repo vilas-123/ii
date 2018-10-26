@@ -2206,6 +2206,7 @@ ul.ui.list li:last-child {
 }
 .div-tr:hover{
     background: rgba(255, 255, 255, 0.16);
+    cursor: pointer;
 }
 .tr-active{
     background: rgba(255, 255, 255, 0.16);

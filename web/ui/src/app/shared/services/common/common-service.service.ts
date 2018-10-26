@@ -3,7 +3,7 @@ import { map,} from 'rxjs/operators';
 import { Observable ,BehaviorSubject} from 'rxjs';
 @Injectable({
   providedIn: 'root'
-}) 
+})
 export class CommonServiceService {
   constructor() {
   }
@@ -29,7 +29,31 @@ export class CommonServiceService {
     this.showReportBtn.next(showReportBtn)
   }
 
+  setLocalData(data, index){
+  // true to store
+       if(data){
+           data = JSON.stringify(data);
+           localStorage.setItem("=="+index, data);
+       }
+  }
 
+
+  getLocalData(index){
+     // true to store
+
+     let data = localStorage.getItem("=="+index);
+
+     if (data) {
+       data = JSON.parse(data);
+
+     }
+     return data;
+  }
+
+  delLocalData(index){
+      // true to store
+      localStorage.removeItem("=="+index);
+  }
 
   isEmpty(object) {
     // check empty variable

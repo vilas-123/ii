@@ -14,10 +14,10 @@ from copy import deepcopy
 import base64
 from unidecode import unidecode
 from helper.wikipedia import Wikipedia
-from initial_platform import InitialPlatform
 from helper.company_logo_crawler import LogoCrawler
 from helper.search_results_merger import SearchResultMerger
 from tatabot.extractor.add_new_sfdc_companies import AddResolution
+from opportunity.opportunity_worker import Opportunity
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -35,7 +35,7 @@ class Finalizer(object):
 
         self.logo_crawler = LogoCrawler()
         self.resolution_obj = AddResolution()
-        self.initial_platform_obj = InitialPlatform()
+        self.opportunity_obj = Opportunity()
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task(str(self.worker_names["finalizer"]), self.main)
@@ -180,15 +180,18 @@ class Finalizer(object):
                             "city": company["city"],
                             "company_name": company["company_name"],
                             "country": company["country"]
-                        },
+                            },
                         "opportunities_in_pipelines": 0,
                         "logo_path": company.get("logo_path",""),
                         "account_id": company["SFAccounts_Id"],
                         "account_name": company["SFAccounts_Name"],
-                        "opportunity_page_flag": self.initial_platform_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
-                    })
+                        "opportunity_page_flag": self.opportunity_obj.platform_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
+                        })
+
             for i in landing_page_companies:
-                print i["logo_path"]
+                if i["opportunity_page_flag"]:
+                    opportunities, _ = self.opportunity_obj.get_opportunities(company["SFAccounts_Id"], email_id)
+                    i["opportunity_id"] = opportunities[0]["opportunity_id"]
                 if not i["logo_path"]:
                     i["logo_path"] = "logo_images/company.jpg"
                 i["logo_path"] = "../../../" + i["logo_path"]
@@ -235,7 +238,7 @@ class Finalizer(object):
             "stripped_name": []
             }
         searched_comp_city = ""
-        for each_search_term in sfdc_dict.get("search_names",[]):    
+        for each_search_term in sfdc_dict.get("search_names",[]):
             searched_comp_city = self.wikipedia_obj.get_headquarter(each_search_term)
             if searched_comp_city:
                 print "For ",each_search_term," ::: headquater city : ",searched_comp_city
@@ -373,7 +376,9 @@ class Finalizer(object):
                         "timestamp" : str(json_data["timestamp"]),
                         "ppt_found" : found_flag,
                         "feedback_flag" : json_data.get("feedback_flag", False),
-                        "query" : json_data.get("query","")
+                        "query" : json_data.get("query",""),
+                        "opportunity_page_data": json_data.get("opportunity_page_data",{}),
+                        "opportunity_page_call": json_data.get("opportunity_page_call", False)
                         }
         if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
             data_to_send['company_coverage'] = True
@@ -403,6 +408,11 @@ class Finalizer(object):
             if json_data['uId'] == 'TESTING_COMP_SEARCH_FLOW':
                 # self.call_top_companies(json_data,data_to_send)
                 pass
+
+            if json_data.get("opportunity_page_call", False):
+                self.gm_client.submit_job("vendor_insights", json.dumps(data_to_send), background=True)
+                self.gm_client.submit_job("get_blended_intent", json.dumps(data_to_send), background=True)
+                print "call to all opportunity insights workers"
 
     def call_top_companies(self, json_data, data_to_send):
         try:
@@ -436,8 +446,11 @@ class Finalizer(object):
                 "logo_path": company_dict.get("logo_path",""),
                 "opportunities_in_pipelines": 0,
                 "mrc":0,
-                "opportunity_page_flag": self.initial_platform_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"])
-            }
+                "opportunity_page_flag": self.opportunity_obj.platform_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"])
+                }
+            if data_to_send["opportunity_page_flag"]:
+                opportunities, _ = self.opportunity_obj.get_opportunities(company_dict["SFAccounts_Id"], json_data["email_id"])
+                data_to_send["opportunity_id"] = opportunities[0]["opportunity_id"]
             user_specific_stats = self.mongo_obj.get_landing_page_data(json_data["email_id"])
             user_company = filter(lambda x:x["account_id"] == company_dict["SFAccounts_Id"],user_specific_stats.get("companies",[]))
             if user_company:
@@ -448,7 +461,7 @@ class Finalizer(object):
                 data_to_send["logo_path"] = "logo_images/company.jpg"
             data_to_send["logo_path"] = "../../../" + data_to_send["logo_path"]
             socketIO.emit("logo_and_opp", data_to_send)
-            print "Logo and opportunities emitted to ui"
+            # print "Logo and opportunities emitted to ui",data_to_send
         except Exception as e:
             print "Error in emit_company_data:\n", traceback.format_exc(), e
 

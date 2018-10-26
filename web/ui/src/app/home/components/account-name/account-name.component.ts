@@ -17,19 +17,19 @@ export class AccountNameComponent implements OnInit {
   windowHeight;
   currentCard;
   nCards;
-  cards; 
+  cards;
   cover:any;
 
- 
+
   constructor(private router: Router,private common : CommonServiceService) { }
 
   ngOnInit() {
     this.windowWidth = window.innerWidth;
     this.windowHeight = window.innerHeight;
-    this.cover = document.getElementById('cover'); 
-  } 
+    this.cover = document.getElementById('cover');
+  }
 
- 
+
   /* When a card is clicked */
   public onCardClick(card, accountData) {
     this.currentCard = card;
@@ -51,7 +51,7 @@ export class AccountNameComponent implements OnInit {
     }, 200)
 
     setTimeout (() => {
-      this.router.navigate(['/show-opportunities/'+accountData.account_id]);
+      this.router.navigate(['/show-opportunities/'+accountData.account_id+'/'+accountData.opportunity_id]);
     }, 500);
 
   }

@@ -85,7 +85,7 @@ class OverviewSender(object):
                                                              "company_data": data_val, "source_name": data_key})
 
                     source_link_list = overview_json.get('source_link', [])
-                    if source_link_list: overview_json['source_link'] = [self.source_link(link) for link in source_link_list]
+                    if source_link_list: overview_json['source_link'] = [self.source_link(link) for link in source_link_list if link]
                     if acmlr_endmost_call and not skip_receiver_to_sender and not instant.get("receiver_to_accumulator",False):
                         self.cache_obj.storeTabData("overview", company_id, overview_json, replica_json, crawled_timestamp_dict)
                 except Exception as er1:

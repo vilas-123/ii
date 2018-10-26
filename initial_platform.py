@@ -1,5 +1,8 @@
 import json
 import traceback
+from copy import deepcopy
+from itertools import islice
+from datetime import datetime
 from unidecode import unidecode
 from collections import Counter
 from socketIO_client import SocketIO
@@ -17,6 +20,7 @@ class InitialPlatform(object):
         self.mongo_obj = MongoGetStore()
         self.logo_crawler = LogoCrawler()
         self.sfdeals_collection = self.mongo_obj.client["tata_sfdc_data"]["SFDeals"]
+        self.triggers_collection = self.mongo_obj.client["tata_sfdc_data"]["SFDCTriggerData"]
         self.stage_mapping = {
             'qualified opportunity': 'opportunities in pipelines',
             'closed duplicate': 'closed duplicate',
@@ -39,76 +43,74 @@ class InitialPlatform(object):
 
     def get_insights(self, gjob, gdata):
         print "call received"
-
         data = json.loads(gdata.data)
-        # we are considering opportunity owner will login and land here
-        # person_name = data["name"]
         person_email = data["email_id"]
         insights_data = {}
         try:
-            insights_data = self.mongo_obj.get_landing_page_data(person_email)
-            if not insights_data:
-                opportunity_info = self.sfdeals_collection.aggregate([
-                    {"$match": {"Opportunity_Owner_Email__c":person_email}},
-                    {"$group": {
-                        "_id": {"account_id":"$AccountId"},
-                        "account_id":{"$first":"$AccountId"},
-                        "opportunity_details":{"$push":
-                            {
-                               "opportunity_stage": "$StageName",
-                               "opportunity_bid_category": "$Order_Category__c",
-                               "opportunity_type": "$Opportunity_Type_Category__c",
-                               "opportunity_name": "$Name",
-                               "created_date": "$CreatedDate",
-                               "opportunity_owner_region": "$Opportunity_Owner_s_Region__c",
-                               "opportunity_tag": "$Opportunity_Tag__c",
-                               "opportunity_mrc": { "$ifNull": [ "$Opportunity_MRC__c", 0 ] }
+            if data["user_type"] == "analyst":
+                print json.dumps(data, indent=4)
+                filters = data.get("filters",{})
+                self.get_analyst_page(data, filters)
+            else:
+                insights_data = self.mongo_obj.get_landing_page_data(person_email)
+                if not insights_data:
+                    opportunity_info = self.sfdeals_collection.aggregate([
+                        {"$match": {"Opportunity_Owner_Email__c":person_email}},
+                        {"$group": {
+                            "_id": {"account_id":"$AccountId"},
+                            "account_id":{"$first":"$AccountId"},
+                            "opportunity_details":{"$push":
+                                {
+                                   "opportunity_stage": "$StageName",
+                                   "opportunity_bid_category": "$Order_Category__c",
+                                   "opportunity_type": "$Opportunity_Type_Category__c",
+                                   "opportunity_name": "$Name",
+                                   "created_date": "$CreatedDate",
+                                   "opportunity_owner_region": "$Opportunity_Owner_s_Region__c",
+                                   "opportunity_tag": "$Opportunity_Tag__c",
+                                   "opportunity_mrc": { "$ifNull": [ "$Opportunity_MRC__c", 0 ] }
+                                }
+                            }
+                            }
+                        },
+                        {"$lookup": {
+                            "from": "SFAccounts",
+                            "localField": "_id.account_id",
+                            "foreignField": "Id",
+                            "as": "account_data"
+                            },
+                        },
+                        {"$project":{
+                            "account_name":{"$arrayElemAt":["$account_data.Name",0]},
+                            "opportunity_details":1,
+                            "account_id":1,
+                            "_id":0
                             }
                         }
-                        }
-                    },
-                    {"$lookup": {
-                        "from": "SFAccounts",
-                        "localField": "_id.account_id",
-                        "foreignField": "Id",
-                        "as": "account_data"
-                        },
-                    },
-                    {"$project":{
-                        "account_name":{"$arrayElemAt":["$account_data.Name",0]},
-                        "opportunity_details":1,
-                        "account_id":1,
-                        "_id":0
-                        }
-                    }
 
-                ])
-                opportunity_info = list(opportunity_info)
-                if opportunity_info:
-                    # opportunity owner logs in
-                    insights_data["companies"] = self.get_company_stats(opportunity_info)
-                    insights_data["user_statistics"] = self.get_user_stats(insights_data, person_email)
-                    # insights_data["all_statistics"] = self.get_general_stats(insights_data)
-                    insights_data = self.filter_data(insights_data)
-                    print json.dumps(insights_data, indent=4)
-                    # insights_data["name"] = person_name
-                    insights_data["email_id"] = person_email
-                    self.mongo_obj.save_landing_page_data(insights_data)
-                    for company in insights_data["companies"]:
-                        if "opportunity_details" in company:
-                            del company["opportunity_details"]
-                else:
-                    # analyst logs in
-                    pass
-            insights_data.update({"sId":data["uId"]})
-            for i in insights_data["companies"]:
-                 if not i["logo_path"]:
-                     i["logo_path"] = "logo_images/company.jpg"
-                 i["logo_path"] = "../../../" + i["logo_path"]
-            socketIO.emit('landing_page_data', insights_data)
-            print json.dumps(insights_data, indent=4)
-            print "Landing page data emitted..!!"
-            print "-------"*10
+                    ])
+                    opportunity_info = list(opportunity_info)
+                    if opportunity_info:
+                        # opportunity owner logs in
+                        insights_data["companies"] = self.get_company_stats(opportunity_info)
+                        insights_data["user_statistics"] = self.get_user_stats(insights_data, person_email)
+                        # insights_data["all_statistics"] = self.get_general_stats(insights_data)
+                        insights_data = self.filter_data(insights_data)
+                        # insights_data["name"] = person_name
+                        insights_data["email_id"] = person_email
+                        self.mongo_obj.save_landing_page_data(insights_data)
+                        for company in insights_data["companies"]:
+                            if "opportunity_details" in company:
+                                del company["opportunity_details"]
+                insights_data.update({"sId":data["uId"]})
+                for i in insights_data["companies"]:
+                     if not i["logo_path"]:
+                         i["logo_path"] = "logo_images/company.jpg"
+                     i["logo_path"] = "../../../" + i["logo_path"]
+                socketIO.emit('landing_page_data', insights_data)
+                print json.dumps(insights_data, indent=4)
+                print "Landing page data emitted..!!"
+                print "-------"*10
         except Exception as e:
             print "Exception in get_insights:\n", traceback.format_exc(),e
         return json.dumps({})
@@ -238,7 +240,110 @@ class InitialPlatform(object):
             # self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background= True)
         return data
 
+
+    ############################################  ANALYST PAGE SECTION STARTS ############################################################################
+    def get_analyst_page(self, data, filter_inputs):
+        analyst_page_data = {}
+        main_category = filter_inputs.get("category","new_owners")
+        try:
+            triggers_mapping = {
+                "new_owners": {"opportunity_updated.field": "Opportunity_Owner_Name__c"},
+                "new_stage_names": {"opportunity_updated.field": "StageName"},
+                "new_opportunities": {"opportunity_inserted":True},
+                "new_products": {"products_inserted":{"$ne":None}}
+            }
+            for trigger_type, mongo_query in triggers_mapping.items():
+                if main_category == trigger_type:
+                    analyst_page_data[trigger_type] = self.get_trigger_data(mongo_query, filter_inputs, all_data=True)
+                else:
+                    analyst_page_data[trigger_type] = self.get_trigger_data(mongo_query, filter_inputs)
+        except Exception as e:
+            print "Error in get_analyst_page:\n", traceback.format_exc(), e
+
+        print json.dumps({k:v.get("count","") for k,v in analyst_page_data.items()}, indent=4)
+        analyst_page_data.update({"sId":data["uId"]})
+        socketIO.emit("analyst_landing_page_data", analyst_page_data)
+        print "Analyst landing page data emitted"
+        print "-----"*15
+        return analyst_page_data
+
+    def get_trigger_data(self, match_condition, filter_inputs, all_data=False):
+        return_data = {"count":0}
+        try:
+            match_condition.update({"Type": "New Order"})
+            filter_condition = self.get_filter_query(filter_inputs)
+            filter_match_condition = self.add_dicts(match_condition, filter_condition)
+            group_condition = {"_id":None,"count":{"$sum":1}}
+            if all_data:
+                return_data["opportunities_list"] = []
+                group_condition.update({
+                    "opportunities_list":{"$push": {
+                        "opportunity_name":"$Name",
+                        "opportunity_id":"$Id",
+                        "account_id":"$AccountId",
+                        "account_name":"$sfdc_name",
+                        "modified_date":"$LastModifiedDate",
+                        "total_mrc":"$Total_MRC__c",
+                        "product_names":"$product_type",
+                        "data_requests": 0
+                        }}})
+
+            mongo_docs = list(self.triggers_collection.aggregate([
+                {"$match":filter_match_condition},
+                {"$group":group_condition},
+                {"$project":{"_id":0}}
+                ]))
+            if mongo_docs:
+                return_data = mongo_docs[0]
+                if return_data.get("opportunities_list"):
+                    for opp_data in return_data["opportunities_list"]:
+                        if not opp_data["total_mrc"]: opp_data["total_mrc"] = 0
+                        opp_data["modified_date"] = datetime.strftime(datetime.strptime(opp_data["modified_date"].split("T")[0],"%Y-%m-%d"),"%b %d, %Y")
+
+                    return_data["opportunities_list"] = sorted(return_data["opportunities_list"], key=lambda x:(datetime.strptime(x["modified_date"],"%b %d, %Y"), x["total_mrc"], x["opportunity_name"]), reverse=(False if filter_inputs.get("sortBy","") == "asc" else True))
+                    return_data["opportunities_list"] = self.sampling(return_data["opportunities_list"], filter_inputs)
+                if all_data:
+                    owner_name_condition = dict(filter(lambda x:x[0] in ["Opportunity_Owner_s_Region__c","sfdc_name"], filter_condition.items()))
+                    account_name_condition = dict(filter(lambda x:x[0] in ["Opportunity_Owner_Name__c", "Opportunity_Owner_s_Region__c"], filter_condition.items()))
+                    region_condition = dict(filter(lambda x:x[0] in ["Opportunity_Owner_Name__c", "sfdc_name"], filter_condition.items()))
+
+                    return_data["filters"] = {
+                        "opportunity_owner_regions": self.triggers_collection.distinct("Opportunity_Owner_s_Region__c", self.add_dicts(match_condition,region_condition)),
+                        "opportunity_owner_names": self.triggers_collection.distinct("Opportunity_Owner_Name__c", self.add_dicts(match_condition, owner_name_condition)),
+                        "account_names": self.triggers_collection.distinct("sfdc_name", self.add_dicts(match_condition, account_name_condition)),
+                        }
+                    # print "Filter ----> ", json.dumps({k:v[:5] for k,v in return_data["filters"].items()}, indent=4)
+        except Exception as e:
+            print "Error in get_trigger_data:\n", traceback.format_exc(), e
+        return return_data
+
+    def get_filter_query(self, filter_inputs):
+        query = {}
+        try:
+            mapping_dict = {
+                "opportunity_owner_regions": "Opportunity_Owner_s_Region__c",
+                "opportunity_owner_names": "Opportunity_Owner_Name__c",
+                "account_names": "sfdc_name"
+                }
+            for key, value in filter_inputs.items():
+                if key in mapping_dict and value:
+                    query[mapping_dict[key]] = value
+        except Exception as e:
+            print "Error in get_filter_query:\n", traceback.format_exc(), e
+        return query
+
+    def sampling(self, data_list, filter_inputs):
+        offset = filter_inputs.get("offset",0)
+        limit = filter_inputs.get("limit",10)
+        return list(islice(islice(data_list, offset, None), limit))
+
+    def add_dicts(self, dict1, dict2):
+        result_dict = deepcopy(dict1)
+        result_dict.update(dict2)
+        return result_dict
+
 if __name__ == '__main__':
     obj = InitialPlatform()
     print "Waiting for call.."
     obj.gm_worker.work()
+    # obj.get_analyst_page({})

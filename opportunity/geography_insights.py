@@ -492,17 +492,21 @@ class GeoInsights(object):
             geo_presence = data_dict.get("geography_data",{})
             if "source_link" in geo_presence: del geo_presence["source_link"]
             geo_presence = sum(geo_presence.values(),[])
-            print "Geo presence: ", geo_presence[:2]
+            # print "Geo presence: ", geo_presence[:2]
             for each in geo_presence:
                 if each.get("count","") and each["code"] in address_details:
-                    for city_name in address_details[each["code"]].keys():
-                        city_data = {"city": city_name}
+                    for city_name, address_list in address_details[each["code"]].items():
+                        city_data = {
+                            "city": city_name,
+                            "address": ", ".join(address_list)
+                            }
                         city_data["country_code"], city_data["latitude"], city_data["longitude"] = self.get_lat_long(city_name)
                         if city_data["latitude"] and city_data["longitude"]:
                             locations.append(city_data)
                 else:
                     locations.append({
                         "city": "",
+                        "address": "",
                         "latitude": each["latitude"],
                         "longitude": each["longitude"],
                         "country_code": each["code"]

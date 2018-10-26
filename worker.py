@@ -34,7 +34,9 @@ class Runner(object):
         companies_list = []
         try:
             ################# V1 SECTION ############################
-            print json.dumps(json_data, indent=4)
+            print "\tEmail: ", json_data.get("email_id","")
+            print "\tType: ", json_data.get("user_type","")
+            print "\tSocket_id: ", json_data.get("uId","")
             if json_data.get("email_id","") == "asmiv1@test.com" and json_data.get("uId",""):
                 if json_data.get("company_id",""):
                     search_results = json.loads(self.redis_obj.get(json_data["uId"]))

@@ -21,7 +21,9 @@ export class HeaderComponent implements OnInit {
   type:any;
   showmsg:any = false;
   showcheckbox = false;
-   opSubscription : Subscription;
+  opSubscription : Subscription;
+  mailerpopup:boolean = false;
+
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
@@ -52,6 +54,12 @@ export class HeaderComponent implements OnInit {
       });
   }
 
+  addMailer() {
+    this.mailerpopup = !this.mailerpopup
+  }
+  hideMailerPopup(vall) {
+    this.mailerpopup = vall;
+  }
   generateReport() {
     this.showcheckbox = !this.showcheckbox;
     this.common.checkBoxType(this.showcheckbox);
@@ -63,13 +71,13 @@ export class HeaderComponent implements OnInit {
       this.common.changeType(true)
       let data = {"query": query.value};
       this.headerService.sendQuery(data);
-       this.router.navigate(['/']);
+       this.router.navigate(['/home']);
     }
   }
 
   //go to home
   goToHome(){
-    this.router.navigate(['/']);
+    this.router.navigate(['/home']);
   }
 
 }

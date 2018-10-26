@@ -2134,7 +2134,7 @@ ul.ui.list li:last-child {
 }
 .list-date{
     color: rgba(255, 255, 255, 0.45);
-    padding-left: 14%;
+    /* padding-left: 14%; */
     position: relative;
     top: -4px;
 }

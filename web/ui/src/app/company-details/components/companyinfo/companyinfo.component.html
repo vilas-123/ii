@@ -416,10 +416,15 @@
   </div>
 
    <!-- ======================= Map section================ -->
-  <div class="ui doubling stackable grid container" id="container">
-    <div class="sixteen wide column" id="map-custom-css">
-      <app-map class="h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map>
-    </div>
+   <div class="ui doubling stackable grid container" id="container" *ngIf="mapData">
+      <div class="sixteen wide computer eight wide tablet sixteen wide mobile column"   id="custom-padd">
+      <div class="ui segment white-bg in">
+          <div class="card-header color-black head-common-padd"><span class="color-light-red">Geographical Presence</span></div>
+          <div class="w-100 text-center" style="border: 1px solid #ccc; padding: 12px; border-radius: 4px;">
+              <app-map class="h-100 w-100 relative" [locationData]="mapData" *ngIf="mapData"></app-map>
+            </div>
+      </div>
+      </div>
   </div>
 
 </div>

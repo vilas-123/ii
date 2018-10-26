@@ -12,7 +12,4 @@ export class RecommendationService {
      // this.socket.emit("send_query", query);
    }
 
-   deleteRecommendation(query){
-     // this.socket.emit("send_query", query);
-   }
 }

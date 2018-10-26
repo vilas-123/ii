@@ -10,6 +10,7 @@ import {SuiModule} from 'ng2-semantic-ui';
 import {MatSelectModule} from '@angular/material/select';
 
 import { AuthGuardHome, AuthGuard } from './auth.gaurd';
+import { ModalPopupComponent } from '../shared/components/modal-popup/modal-popup.component';
 
 
 @NgModule({
@@ -21,6 +22,7 @@ import { AuthGuardHome, AuthGuard } from './auth.gaurd';
     FormsModule,
     MatSelectModule
   ],
-  declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent]
+  declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent],
+  entryComponents: [ModalPopupComponent]
 })
 export class HomeModule { }

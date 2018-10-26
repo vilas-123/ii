@@ -1,15 +1,15 @@
 var moment = require('moment-timezone');
 var firebase = require("firebase-admin");
 var asyncLoop = require('node-async-loop');
-var serviceAccount = require("../serviceAccountKey.json");
+// var serviceAccount = require("../serviceAccountKey.json");
 var req = require('request');
 const regex_newsletter_comp = /([^A-Za-z0-9&\-\.' ])/g;
 
 // Initialize the app with a service account, granting admin privileges
-firebase.initializeApp({
-  credential: firebase.credential.cert(serviceAccount),
-  databaseURL: "https://projects04-78fff.firebaseio.com"
-});
+// firebase.initializeApp({
+//   credential: firebase.credential.cert(serviceAccount),
+//   databaseURL: "https://projects04-78fff.firebaseio.com"
+// });
 
 console.log("Firebase initialization passed");
 

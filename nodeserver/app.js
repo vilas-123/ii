@@ -306,6 +306,17 @@ function sendCallToPlatform(query_obj){
 
 }
 
+//used for send call to platform worker
+function sendCallToEmailer(query_obj){
+  var dataToSend = JSON.stringify(query_obj);
+
+  var job = gearman_client.submitJob("emailer_worker", dataToSend, background = true);
+ job.on("error", function(error){
+         console.log(error.message);
+      });
+
+}
+
 
 //used for send call to heatmap worker
 function sendCallToHeatmap(query_obj){
@@ -1616,6 +1627,41 @@ socket.on("connected", function(data) {
       }
       io.to(socket.id).emit("get_login" , data);
   });
+  // emailer events
+  // send call to emailer worker
+  socket.on('get_emailer_data', function(data){
+    if(data) {
+      var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId};
+      sendCallToEmailer(query_obj);
+    }
+  });
+  // get emailer preview
+  socket.on('get_emailer_preview', function(data){
+    if(data) {
+      var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId, emailer_id : data.emailer_id};
+      sendCallToEmailer(query_obj);
+    }
+  });
+
+  // send call to emailer worker
+  socket.on('get_emailer_list', function(data){
+    if(data) {
+      var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId};
+      sendCallToEmailer(query_obj);
+    }
+  });
+
+
+  // event for save email data
+  socket.on('save_emailer', function(data){
+    if(data) {
+      data['uId'] = socket.id;
+      data['userId'] = socket.request.session.user_id;
+      data['email'] = socket.request.session.email;
+      sendCallToEmailer(data);
+    }
+  });
+
   //Message Event
   socket.on('message', function(data){
       var dataToSend = '';

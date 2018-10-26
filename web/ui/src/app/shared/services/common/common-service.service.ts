@@ -5,7 +5,12 @@ import { Observable ,BehaviorSubject} from 'rxjs';
   providedIn: 'root'
 })
 export class CommonServiceService {
+
+  opportunityPageDataStatus : any = []; // added for get data status for emailer
+  opportunityId : string = "";
   constructor() {
+    this.opportunityPageDataStatus = [];
+    this.opportunityId = "";
   }
 
   // changing value for loader

@@ -32,7 +32,7 @@ body,html{
     border: 0 !important;
 }
 .news-hover:hover{
-color:#fff;
+    color:#fff;
 }
 .p-0{
     padding: 0 !important;
@@ -1096,7 +1096,8 @@ td h5{
     z-index: 9;
     top: 0.4em;
     right: 0;
-    color: #212121
+    color: #212121;
+    font-family: light-font;
 }
 .report-barchart-section{
     padding: 40px 36px;
@@ -1955,6 +1956,10 @@ ul.ui.list li:last-child {
 .maptooltip{
     background: #203560 !important;
     color: #fff !important;
+    
+}
+.min-wt-table{
+    width: 200px !important;
 }
 .maptooltip thead th{
     background: #203560 !important;
@@ -1963,19 +1968,20 @@ ul.ui.list li:last-child {
     font-weight: 400 !important;
 }
 .maptooltip thead th,.maptooltip td{
-    padding: 4px 6px !important;
+    padding: 6px 9px !important
 }
 .popcheckbox{
     margin-top: 10px;
 }
 .maptooltip tr td {
-    border-top: 1px solid rgb(239, 240, 245) !important;
+    border-top: 1px solid #334972 !important;
+    line-height: 16px;
 }
 .maptooltip{
-    border: 1px solid rgb(239, 240, 245);
+    border: 1px solid #334972 !important;
 }
 .maptooltip tr td, .maptooltip tr th {
-    border-left: 1px solid rgb(239, 240, 245) !important;
+    border-left: 1px solid #334972 !important;
 }
 .ui.celled.table tr td:first-child, .ui.celled.table tr th:first-child{
     border-left: none !important;

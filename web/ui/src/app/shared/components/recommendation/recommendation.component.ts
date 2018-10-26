@@ -12,6 +12,8 @@ export class RecommendationComponent implements OnChanges {
   @Input() recommendations: any;
   recommendationsList = [];
   recommendationForm: FormGroup;
+  opportunityId = 0;
+  widget_key = "";
 
   constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
 
@@ -24,6 +26,8 @@ export class RecommendationComponent implements OnChanges {
     if(!this.common.isEmpty(this.recommendations)){
       if(!this.common.isEmpty(this.recommendations['recommendations'])){
         this.recommendationsList = this.recommendations['recommendations'];
+        this.opportunityId = this.recommendations['opportunity_id'];
+        this.widget_key = this.recommendations['widget_key'];
       }
       this.createForm();
     }
@@ -35,23 +39,27 @@ export class RecommendationComponent implements OnChanges {
     this.recommendationForm = this.fb.group({
       recommendation: '',
       hotTip: false,
+      time: ''
     });
   }
 
   //save recommendation details
-  saveRecommendation(e){
-    const recommendationObj = this.recommendationForm.value;
-    this.recommendationService.sendInit({"statement": recommendationObj.recommendation, "flag": recommendationObj.hotTip, "opportunity_id": this.recommendations['opportunity_id'], "widget_name": this.recommendations['widget_name']});
+  saveRecommendation(obj = {}){
+    const recommendationObj = (!this.common.isEmpty(obj)) ?  obj: this.recommendationForm.value;
+    this.recommendationService.sendInit({"statement": recommendationObj.recommendation, "flag": (!this.common.isEmpty(recommendationObj.hotTip)) ? recommendationObj.hotTip : false, "opportunity_id": this.opportunityId, "widget_key": this.widget_key, "time": recommendationObj.time});
   }
 
   //delete recommendation
-  deleteRecommendation(){
-    console.log("dddd");
-    this.recommendationService.deleteRecommendation({"statement_id": 0});
+  deleteRecommendation(item){
+    let obj = {};
+    obj['recommendation'] = item.statement;
+    obj['time'] = item.time;
+    this.saveRecommendation(obj);
   }
 
   //edit recommendation
-  editRecommendation(){
-    this.recommendationForm.get('recommendation').setValue("hhhhh");
+  editRecommendation(item){
+    this.recommendationForm.get('recommendation').setValue(item.statement);
+    this.recommendationForm.get('time').setValue(item.time);
   }
 }

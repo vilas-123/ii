@@ -115,12 +115,18 @@ export class OpportunitiespageComponent implements OnInit {
   hidevender: boolean = true;
   hidecontractict: boolean = true;
 
+  recommendationData = {};
+  opportunityId = 0;
+
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router) {
 
   }
 
   ngOnInit() {
+
+    this.recommendationData['predictive_data'] = {};
+    this.recommendationData['contacts'] = {};
 
     this.commonHasData = true;
     this.setDefaultClasses();
@@ -131,14 +137,15 @@ export class OpportunitiespageComponent implements OnInit {
       this.headSpace = this.headerHt + 30;
     } else {
       this.headSpace = this.headerHt;
-    } 
-  
- 
+    }
+
+
     this.classAddRemovefun('segment', 'add');
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
       if(params['accId'] && params['oppId']){
         this.accId = params['accId'];
+        this.opportunityId = params['oppId'];
         //send init
         this.companyDetailsService.sendInit({"query": "", "account_id": params['accId'], "opportunity_flag": true, "opportunity_id": params['oppId']});
 
@@ -232,12 +239,19 @@ export class OpportunitiespageComponent implements OnInit {
               }
               // to get contacts data
               if(!this.common.isEmpty(msg.opportunity_data.contacts)){
-                console.log(msg)
+                console.log("msg",msg)
                 // let excel_path = "samplepath.pdf"
                 this.contactStatement = msg.opportunity_data.contacts.statement
                 this.contacts_list = msg.opportunity_data.contacts.contacts_list;
                 this.totalContacts = msg.opportunity_data.contacts.count;
                 this.excel_link = msg.opportunity_data.contacts.excel_path;
+
+                //show recommendation
+                if(!this.common.isEmpty(msg.opportunity_data.contacts['analyst_recommendations']))
+                {
+                  this.recommendationData['contacts'] = this.createRecommendations("contacts", msg.opportunity_data.contacts['analyst_recommendations']);
+                }
+
                 // console.log('dcswdcscfsdfsd',this.totalContacts)
               } else {
                 this.contactsHasData = true;
@@ -273,9 +287,17 @@ export class OpportunitiespageComponent implements OnInit {
                 this.casestudiesHasData = true;
               }
               // to get ICP data
-              if (!this.common.isEmpty(msg.opportunity_data.predictive_data)) {
-                this.icp_data = msg.opportunity_data.predictive_data;
+              if (!this.common.isEmpty(msg.opportunity_data.predictive_data) && !this.common.isEmpty(msg.opportunity_data.predictive_data['product_list'])) {
+                this.icp_data = msg.opportunity_data.predictive_data['product_list'];
                 this.ICPHasData = false;
+
+                //show recommendation
+                if(!this.common.isEmpty(msg.opportunity_data.predictive_data['analyst_recommendations']))
+                {
+                  this.recommendationData['predictive_data'] = this.createRecommendations("predictive_data", msg.opportunity_data.predictive_data['analyst_recommendations']);
+                }
+
+
               } else {
                 this.ICPHasData = true;
               }
@@ -339,6 +361,16 @@ export class OpportunitiespageComponent implements OnInit {
       }
     });
 
+  }
+
+  //create recommendation data
+  createRecommendations(key, data){
+
+    let obj = {};
+    obj['opportunity_id'] = this.opportunityId;
+    obj['widget_key'] = key;
+    obj['recommendations'] = data;
+    return obj;
   }
 
   public showpop() {

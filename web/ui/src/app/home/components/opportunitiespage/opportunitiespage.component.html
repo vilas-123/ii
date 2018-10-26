@@ -248,6 +248,9 @@
                 <div class="ui one column grid ng-star-inserted">
                   <div class="column">
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
+
+                    <app-recommendation [recommendations] = 'recommendationData["predictive_data"]'></app-recommendation><!--for recommendation-->
+
                     <table class="ui selectable celled table">
                       <thead>
                         <tr>
@@ -390,6 +393,9 @@
                             Download
                           </a>
                         </div>
+
+                        <app-recommendation [recommendations] = 'recommendationData["contacts"]'></app-recommendation><!--for recommendation-->
+
                         <table class="ui celled table">
                           <thead>
                             <tr>
@@ -916,9 +922,9 @@
                         </svg>
                       </div>
                     </div>
-                  </div> 
+                  </div>
 
- 
+
 
                   <div class="ui segment white-bg not-found-section absolute top-right in small" *ngIf="relationshipHasData">
                     <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Relationship Analysis</span></div>
@@ -948,7 +954,7 @@
                             <div class="insights-dis" *ngIf="relationshipInsightsArr">
                               <ol class="ui list insightsList" *ngFor="let item of relationshipInsightsArr">
                                 <li *ngIf="item">
-                                  {{item}} 
+                                  {{item}}
                                 </li>
                               </ol>
                             </div>

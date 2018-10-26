@@ -561,7 +561,7 @@
                               </table>
                             </div>
                         </div>
-                        
+
                         <div class="four wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                             <div class="ui segment h-100 box-shadow-0 in b-0" style="padding-left: 0 !important;">
                               <div class="w-100 inner-side-tiles">
@@ -1067,9 +1067,9 @@
                         </svg>
                       </div>
                     </div>
-                  </div> 
+                  </div>
 
- 
+
 
                   <div class="ui segment white-bg not-found-section absolute top-right in small" *ngIf="relationshipHasData">
                     <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Relationship Analysis</span></div>
@@ -1095,15 +1095,19 @@
                         <div class="insights-block">
                           <div class="icon-block pull-left"><i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;"></i></div>
                           <div class="insights-block pull-left">
+                            <!--for recommendation-->
+
+                            <!-- <app-recommendation [recommendations] = 'recommendationData["predictive_data"]'></app-recommendation>-->
+
                             <div class="insights-head">Insights</div>
                             <div class="insights-dis" *ngIf="relationshipInsightsArr">
                               <ol class="ui list insightsList" >
                                 <span *ngFor="let item of relationshipInsightsArr">
                                     <li *ngIf="item">
-                                        {{item}} 
+                                        {{item}}
                                     </li>
                                 </span>
-                                
+
                               </ol>
                             </div>
                           </div>

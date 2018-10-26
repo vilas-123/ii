@@ -225,6 +225,16 @@ export class OpportunitiespageComponent implements OnInit {
                   this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
                   this.setDataStatus("Recent news");
+
+                  if(!this.common.isEmpty(msg.opportunity_data.recent_news['analyst_recommendations']))
+                  {
+                    this.allNewsData['analyst_recommendations'] = msg.opportunity_data.recent_news['analyst_recommendations'];
+                    this.allNewsData['opportunity_id'] = this.opportunityId;
+                  } else {
+                    this.allNewsData['analyst_recommendations'] = [];
+                    this.allNewsData['opportunity_id'] = this.opportunityId;
+                  }
+
               } else {
                 this.newHasData = true;
               }

@@ -1,13 +1,11 @@
-<div class="ui placeholder segment">
+<div class="ui placeholder in">
   <div style="float:left;">
     <span><i class="info circle icon"></i></span>
     <span>Analyst Recommendations</span>
-    <button class="ui primary basic button" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;">
+    <button class="ui primary basic button" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;" *ngIf="this.userType == 'analyst'">
       <span>Add Recommendation</span>
     </button>
   </div>
-
-
 
     <ul class="list" *ngIf="recommendationsList.length">
       <li *ngFor="let item of recommendationsList">

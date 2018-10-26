@@ -43,13 +43,17 @@ class OverviewSender(object):
         instant = json.loads(gdata.data)
         timestamp = instant["timestamp"]
         skip_receiver_to_sender = instant.get("skip_receiver_to_sender", False)
-        overview_dict = deepcopy(instant["overview"]["data"])
+        overview_dict = deepcopy(instant["data"])
         bypass_crawler = instant.get("receiver_to_sender", False)
         data_status = False
         ppt_found_flag = instant.get("ppt_found", False)
         acmlr_endmost_call = instant.get("endmost", False)
         company_data = instant["company_data"]
-        socket_id = instant["socket_id"]
+        socket_id = instant.get("socket_id")
+        grouped_socket_id = instant.get('grouped_socket_id',{socket_id:instant})
+       
+        
+        #socket_id = instant["socket_id"]
         company_name, company_id = "", ""
         crawled_timestamp_dict, source_crawled_status = {}, {}
         feedback_flag = instant.get("feedback_flag", False)
@@ -61,14 +65,14 @@ class OverviewSender(object):
             company_id = company_data[0]["id"]
 
         try:
-            if not instant["overview"]["redis_data"]:
+            if not instant["redis_data"]:
                 try:
                     #need change for timestamp
                     crawled_timestamp_dict, overview_dict = self.getCrawledTimestamp(overview_dict, crawled_timestamp_dict)
                     # add condition for mongo data
                     if acmlr_endmost_call and not skip_receiver_to_sender:
                         overview_dict = self.data_conversion_overview(overview_dict, company_name, timestamp)
-                        overview_dict, source_crawled_status,data_change = self.data_analyzer_obj.overviewAnalyzer(instant["overview"]["stored_data"], overview_dict)
+                        overview_dict, source_crawled_status,data_change = self.data_analyzer_obj.overviewAnalyzer(instant["stored_data"], overview_dict)
                         if any(data_change):update_flag = True
 
                     overview_json, replica_json, mongo_json = self.merge_overview(overview_dict)
@@ -81,7 +85,7 @@ class OverviewSender(object):
                                                              "company_data": data_val, "source_name": data_key})
 
                     source_link_list = overview_json.get('source_link', [])
-                    if source_link_list: overview_json['source_link'] = [self.source_link(link) for link in source_link_list]
+                    if source_link_list: overview_json['source_link'] = [self.source_link(link) for link in source_link_list if link]
                     if acmlr_endmost_call and not skip_receiver_to_sender and not instant.get("receiver_to_accumulator",False):
                         self.cache_obj.storeTabData("overview", company_id, overview_json, replica_json, crawled_timestamp_dict)
                 except Exception as er1:
@@ -89,9 +93,9 @@ class OverviewSender(object):
                     self.telegramAlert(er1)
 
             else:
-                overview_json = instant["overview"]["redis_data"]["company_data"]
-                replica_json = instant["overview"]["redis_data"]["replica"]
-                company_id = instant["overview"]["redis_data"]["company_id"]
+                overview_json = instant["redis_data"]["company_data"]
+                replica_json = instant["redis_data"]["replica"]
+                company_id = instant["redis_data"]["company_id"]
 
         except Exception as e:
             print "Exception in overview sender", e
@@ -111,79 +115,56 @@ class OverviewSender(object):
 
         except Exception as e:
             print "Exception in overview_tag", e
-
-
-        if (acmlr_endmost_call or bypass_crawler) and instant["channel"] in ["ui"]:
-            new_instant = {
-                "company_data": overview_json,
-                "replica": {"company_data": replica_json,
-                            "company_name": company_name},
-                "company_name": company_name,
-                "crawled_timestamp": timestamp,
-                "source_name": "kable",
-                "sId": socket_id,
-                "company_id": company_id
-                }
-            print "call sent on platform ........"
-            socketIO.emit('tata_overview', new_instant)
-
         if (acmlr_endmost_call or bypass_crawler) and not skip_receiver_to_sender:
-            data_for_ppt = {
-                "company_data": company_data,
-                "ppt_name": instant["timestamp"],
-                "tab_label": "overview",
-                "channel": instant["channel"],
-                "socket_id": instant["socket_id"],
-                "feedback_flag": feedback_flag,
-                "update_flag": update_flag
-                }
-
-            bot_instant = {
-                "timestamp": instant["timestamp"],
-                "socket_id": instant["socket_id"],
-                "query": instant["query"],
-                "company_name": company_name,
-                "data": overview_json,
-                "replica_data": replica_json,
-                "company_id": company_id,
-                "tab_name": "overview",
-                "company_dict": company_data,
-                "channel": instant["channel"],
-                "query_details": instant.get("query_details", {})
-                }
-
-            heatmap_dict = {
-                "timestamp": instant["timestamp"],
-                "socket_id": instant["socket_id"],
-                "query": instant["query"],
-                "data": overview_json,
-                "company_id": company_id,
-                "unique_id": instant["socket_id"]+"_"+str(instant["timestamp"]),
-                "tab_name": "overview",
-                "crawler_name": "overview",
-                "company_data": instant["company_data"],
-                "channel": instant["channel"],
-                "query_details": instant.get("query_details", {}),
-                "company_coverage" : instant.get('company_coverage',False)
-                }
-
-            if (not ppt_found_flag and "ppt_flag" not in instant):
+            if not ppt_found_flag and not "ppt_flag" in instant:
                 overview_to_ppt = deepcopy(overview_json)
                 if not ("overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values()))):
                     overview_to_ppt = {}
-                # if instant.get("receiver_to_accumulator",False):
-                #     data_for_ppt["update_flag"] = False
-                data_for_ppt["data"] = overview_to_ppt
-                print "call sent on ppt worker ....."
-                self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background=True)
+                data_for_ppt = {
+                        "data" : overview_to_ppt,
+                        "company_data": instant.get("company_data",[]),
+                        "ppt_name" : instant["timestamp"],
+                        "tab_label" : "overview",
+                        "channel" : instant["channel"],
+                        "socket_id" : instant["socket_id"],
+                        "grouped_socket_id":grouped_socket_id
+                }
+                print "::::::::::CALL TO PPT WORKER:::::::::::"
+                self.gm_client.submit_job("tata_ppt", json.dumps(data_for_ppt), background= True)
 
-            if instant["channel"] in ["SFB", "sfb_online"] and "classifier" in instant and instant["classifier"] in ["overview"] :#and not instant.get("receiver_to_accumulator",False):
-                if "ppt_flag" in instant:
-                    if "person_ppt_call" in instant: bot_instant["person_ppt_call"] = True
-                    print "call sent on bot ........"
-                    socketIO.emit('platform_tab_data_bot', bot_instant)
-
-            if instant["channel"] in ["ui"] :#and not instant.get("receiver_to_accumulator",False):
+        if (acmlr_endmost_call or bypass_crawler) and instant["channel"] in ["ui"]:
+            for each_socket_id,socket_data in grouped_socket_id.items():
+                new_instant = {
+                    "company_data": overview_json,
+                    "replica": {"company_data": replica_json,
+                                "company_name": company_name},
+                    "company_name": company_name,
+                    "crawled_timestamp": socket_data["timestamp"],
+                    "source_name": "kable",
+                    "sId": each_socket_id,
+                    "company_id": company_id
+                    }
+                print "call sent on platform ........"
+                socketIO.emit('tata_overview', new_instant)
+                
+                heatmap_dict = {
+                    "timestamp": instant["timestamp"],
+                    "socket_id": each_socket_id,
+                    "query": instant["query"],
+                    "data": overview_json,
+                    "company_id": company_id,
+                    "unique_id": instant["socket_id"]+"_"+str(instant["timestamp"]),
+                    "tab_name": "overview",
+                    "crawler_name": "overview",
+                    "company_data": instant["company_data"],
+                    "channel": socket_data["channel"],
+                    "query_details": socket_data.get("query_details", {}),
+                    "company_coverage" : instant.get('company_coverage',False)
+                    }
+                self.gm_client.submit_job('tata_heatmap_accumulator', json.dumps(heatmap_dict), background=True)
+                print 'data sent to heatmap'                
+                
+            if instant["channel"] in ["ui"]:
                 if "overview" in overview_json and (overview_json["overview"] and any(value for value in overview_json["overview"].values())):
                     data_status = True
                 coverage_data = {'query': instant.get('query', ''), 'company_id': company_id, "company_name": company_name, 'tab': 'overview', 'data_status': data_status, 'channel': 'ui'}
@@ -192,8 +173,7 @@ class OverviewSender(object):
                     coverage_data['source_file_name'] = instant.get("source_file_name", "")
                 self.gm_client.submit_job('tata_coverage_mongo_operations', json.dumps(coverage_data), background=True)
 
-            self.gm_client.submit_job('tata_heatmap_accumulator', json.dumps(heatmap_dict), background=True)
-            print 'data sent to heatmap'
+           
             if source_crawled_status and not instant.get("receiver_to_accumulator",False) : self.storeBlankInMongo(instant, source_crawled_status)
 
         return json.dumps({})
@@ -274,7 +254,7 @@ class OverviewSender(object):
         return overview_json, replica_json, mongo_json
 
     def sort_overview(self, sort_dict):
-        source_priority = ['pivotal', 'economics_times', 'iv', 'ask_search', 'bloomberg', 'reuters', 'zaubacorp', 'wikipedia', 'kable']
+        source_priority = ['wikipedia', 'pivotal', 'economics_times', 'iv', 'ask_search', 'bloomberg', 'reuters', 'zaubacorp','sfdc','kable']
         source_dict = {}
         tmp_dct = {}
         return_dict = {}

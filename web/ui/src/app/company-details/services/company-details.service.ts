@@ -86,6 +86,13 @@ export class CompanyDetailsService {
         .pipe(map( data => { return data; } ));
     }
 
+    //get company location map details
+    getLocationMap() {
+      return this.socket
+        .fromEvent("tata_geographic_presence_to_ui")
+        .pipe(map( data => { return data; } ));
+    }
+
    sendInit(query){
      this.socket.emit("send_query", query);
    }

@@ -2,8 +2,10 @@ import re
 import json
 import traceback
 from pymongo import MongoClient
+from unidecode import unidecode
 from datetime import datetime, timedelta
 from gearman import GearmanClient, GearmanWorker
+from tatabot.extractor.add_new_sfdc_companies import AddResolution
 
 class IntentData(object):
 
@@ -14,6 +16,7 @@ class IntentData(object):
             mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
             mongo_conn = MongoClient()
+        self.resolution_obj = AddResolution()
         self.blended_intent_collection = mongo_conn["tata_sfdc_data"]["blended_intent"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -34,38 +37,15 @@ class IntentData(object):
                 threshold_date = weekdates[0][0] if weekdates else ""
                 date_range = map(lambda x:datetime.strftime(x,"%d-%m-%Y"),filter(lambda y:y >= threshold_date,all_dates))
                 print "Date Range: ", date_range
-                # if company_dict["stripped_url"]:
                 match_condition = {"Domain":company_dict["stripped_url"],"from_date":{"$gte":threshold_date}}
-                # else:
-                #     match_condition = {"Account Name":{"$regex":r"|".join(map(lambda x:re.escape(x), company_dict["SFAccounts_Name"].split())),"$options":"i"},"from_date":{"$gte":threshold_date}}
-                #     partial_name_match = True
-                matched_docs = list(self.blended_intent_collection.aggregate([
-                    {"$match":match_condition},
-                    {"$group":{
-                        "_id":{"category_name":"$Intent Category","topic_name":"$Intent Topic"},
-                        "intent_data":{
-                            "$push":{
+                matched_docs = self.get_mongo_results(match_condition)
+                if not matched_docs:
+                    comp_name = self.get_matched_company_name(company_dict)
+                    if comp_name:
+                        print "\tMatched Name: ", comp_name
+                        match_condition = {"Account Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}, "from_date":{"$gte":threshold_date}}
+                        matched_docs = self.get_mongo_results(match_condition)
 
-                                "heading":{"$ifNull":["$$ROOT.Category",""]},
-                                "f_score":{"$ifNull":["$$ROOT.1st Score",0]},
-                                "t_score":{"$ifNull":["$$ROOT.3rd Score",0]},
-                                "from_date":{"$dateToString":{"format":"%d-%m-%Y","date":"$$ROOT.from_date"}},
-                                "to_date":{"$dateToString":{"format":"%d-%m-%Y","date":"$$ROOT.to_date"}}
-                                }
-                            }
-                        }},
-                    {"$project":{"category_name":"$_id.category_name","topic_name":"$_id.topic_name","intent_data":1,"_id":0}},
-                    {"$group":{
-                        "_id":{"category_name":"$category_name"},
-                        "intent_data":{
-                            "$push":{
-                                "intent_list":"$intent_data",
-                                "topic_name":"$topic_name"
-                                }}
-                        }},
-                    {"$project":{"category_name":"$_id.category_name","intent_data":1,"_id":0}},
-                    ]))
-                matched_docs = matched_docs[:3]
                 for intent_cat_info in matched_docs:
                     category_name = intent_cat_info["category_name"]
                     for topic_info in intent_cat_info["intent_data"]:
@@ -90,6 +70,83 @@ class IntentData(object):
         except Exception as e:
             print "Error in get_blended_intent:\n", traceback.format_exc(), e
         return blended_intent
+
+    def get_mongo_results(self, match_condition):
+        matched_docs = []
+        try:
+            matched_docs = list(self.blended_intent_collection.aggregate([
+                {"$match":match_condition},
+                {"$group":{
+                    "_id":{"category_name":"$Intent Category","topic_name":"$Intent Topic"},
+                    "intent_data":{
+                        "$push":{
+
+                            "heading":{"$ifNull":["$$ROOT.Category",""]},
+                            "f_score":{"$ifNull":["$$ROOT.1st Score",0]},
+                            "t_score":{"$ifNull":["$$ROOT.3rd Score",0]},
+                            "from_date":{"$dateToString":{"format":"%d-%m-%Y","date":"$$ROOT.from_date"}},
+                            "to_date":{"$dateToString":{"format":"%d-%m-%Y","date":"$$ROOT.to_date"}}
+                            }
+                        }
+                    }},
+                {"$project":{"category_name":"$_id.category_name","topic_name":"$_id.topic_name","intent_data":1,"_id":0}},
+                {"$group":{
+                    "_id":{"category_name":"$category_name"},
+                    "intent_data":{
+                        "$push":{
+                            "intent_list":"$intent_data",
+                            "topic_name":"$topic_name"
+                            }}
+                    }},
+                {"$project":{"category_name":"$_id.category_name","intent_data":1,"_id":0}},
+                ]))
+        except Exception as e:
+            print "Error in get_mongo_results:\n", traceback.format_exc(), e
+        return matched_docs
+
+    def get_matched_company_name(self, company_dict):
+        valid_name = ""
+        try:
+            sfdc_name = company_dict["SFAccounts_Name"].strip().lower()
+            company_name = company_dict["company_name"].strip().lower()
+            stripped_name = company_dict["stripped_name"].strip().lower()
+            all_account_names = self.blended_intent_collection.distinct("Account Name")
+            priority_order = ["direct_match", "company_match","stripped_match","loose_match"]
+            priority_dict = {
+                "direct_match": [],
+                "company_match": [],
+                "stripped_match": [],
+            }
+            for account_name in all_account_names:
+                if re.search(r'^' + re.escape(sfdc_name) + r'$', account_name, flags=re.I):
+                    priority_dict["direct_match"].append(account_name)
+
+                if re.search(r'^' + re.escape(company_name) + r'$', account_name, flags=re.I):
+                    priority_dict["company_match"].append(account_name)
+
+                if re.search(r'^' + re.escape(stripped_name) + r'$', account_name, flags=re.I):
+                    priority_dict["stripped_match"].append(account_name)
+
+            for match_type in priority_order:
+                if priority_dict.get(match_type):
+                    valid_name = priority_dict[match_type][0]
+                    break
+
+            if not valid_name:
+                loose_match = filter(lambda x:re.search(re.escape(stripped_name),x, flags=re.I), all_account_names)
+                if not loose_match:
+                    loose_match = filter(lambda x:re.search(re.escape(company_name),x, flags=re.I), all_account_names)
+                for comp in loose_match:
+                    cleaned_name, _ = self.resolution_obj.process_bracket_text(unidecode(comp))
+                    cleaned_name = re.sub("\'s", " ", cleaned_name).strip()
+                    cleaned_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name)
+                    stripped_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name, True)
+                    if set([cleaned_name,stripped_name]).intersection([company_name, sfdc_name]):
+                        valid_name = comp
+                        break
+        except Exception as e:
+            print "Error in get_matched_company_name:\n", traceback.format_exc(), e
+        return valid_name
 
     def update_date_format(self, data_list):
         for i in data_list:
@@ -116,16 +173,19 @@ class IntentData(object):
     def main(self, gjob, gdata):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
-        json_data["opportunity_data"] = {}
         intent_data = {}
         try:
-            company_dict = json_data["company_dict"]
+            company_dict = json_data["company_data"][0]
             if company_dict:
                 intent_data = self.get_blended_intent(company_dict)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
-        json_data["opportunity_data"]["blended_intent"] = intent_data
-        self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(json_data), background=True)
+        data_for_opportunity = {
+            "timestamp": json_data["timestamp"],
+            "uId":json_data['socket_id'],
+            "opportunity_data":{"blended_intent":intent_data}
+            }
+        self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
         print "Call to opportunity accumulator"
         print "-----"*15
         return json.dumps({})

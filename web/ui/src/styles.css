@@ -5,7 +5,7 @@ body,html{
     line-height: 24px;
     font-size: 16px;
     font-weight: normal;
-    font-family: regular-font;
+    font-family: regular-font !important;
     background: #262d7d;
     background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
     background: linear-gradient(to left, #262d7d, #5c368d);
@@ -191,6 +191,14 @@ color:#fff;
 #custom-padd{
     padding: 0.4rem !important;
 }
+
+#map-custom-css{
+  z-index: 99;
+  position: relative;
+  background: #eff0f5;
+  padding: 1em 1em;
+}
+
 .common-opportunities-style{
     background: #2c53ba;
     padding: 30px 1em;
@@ -383,7 +391,7 @@ color:#fff;
     left: 50%;
     transform: translate(-50%,-50%);
     width: auto !important;
-    max-width: 80px !important;
+    max-width: 100px !important;
 }
 
 .comanyinfo-section{
@@ -667,7 +675,7 @@ td h5{
 }
 .sharepoint-list ol li{
     font-size: 14px;
-    padding-bottom: 4px !important
+    /* padding-bottom: 4px !important */
 }
 .sharepoint::before{
     bottom: 10%;
@@ -1741,16 +1749,16 @@ ul.ui.list li:last-child {
     cursor: not-allowed;
 }
 .popup {
-    background: rgb(17, 9, 56) !important;
+    /* background: rgb(17, 9, 56) !important; */
     border-radius: 4px !important;
-    color: #fff !important;
+    /* color: #fff !important; */
     padding: 7px 14px !important;
     font-size: 14px !important;
-    border: 0 !important;
-    margin: 0 !important;
+    /* border: 0 !important;
+    margin: 0 !important; */
 }
 .static.arrow{
-    background:rgb(17, 9, 56) !important;
+    /* background:rgb(17, 9, 56) !important; */
 }
 /* .progressLine{
     z-index: 999;
@@ -1989,6 +1997,378 @@ ul.ui.list li:last-child {
 }
 .popup{
     z-index: 99999 !important;
+}
+.select-lable{
+    color: rgba(255, 255, 255, 0.52);
+    font-family: regular-font;
+    padding-bottom: 4px;
+    display: block;
+    font-size: 14px;
+}
+.select-box-section{
+    padding-right: 20px;
+}
+
+.transparent-select-box{
+    border: 1px solid #9785b9 !important;
+    padding: 10px !important;
+    min-height: 14px !important;
+    font-size: 14px !important;
+}
+.select-box-section:focus-within .transparent-select-box{
+    border: 1px solid #e0d3f9 !important;
+    background: rgba(255, 255, 255, 0.11) !important;
+    color: #fff;
+}
+.transparent-select-box>.dropdown.icon{
+    padding: 10px !important;
+    color: rgba(255, 255, 255, 0.52) !important;
+}
+.left-section{
+    width: 15%;
+    float: left;
+}
+.right-section{
+    width: 85%;
+    float: left;
+}
+.pageing-section{
+    margin-top: 20px !important;
+}
+.analyst-opportunity-list{
+    padding-left: 0;
+    list-style-type: none;
+    margin-top: 0;
+
+}
+.analyst-opportunity-list li{
+    padding-bottom: 20px;
+}
+.analyst-list-section{
+    border-radius: 4px;
+    border: 1px solid #9785b9 !important;
+    color: #fff;
+    padding: 1em 1em;
+    position: relative;
+    min-height: 130px;
+    cursor: pointer;
+}
+
+.analyst-list-head-count{
+    position: absolute;
+    bottom: 18px;
+    left: 14px;
+    color: #9464dc;
+    font-weight: 600;
+    font-size: 36px;
+    line-height: 24px;
+    font-family: semibold-font;
+}
+.analyst-list-section.active{
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    background: #22194e;
+}
+.analyst-list-section.active:before{
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 9px solid #fff;
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translate(4px,-50%) rotate(-90deg);
+    content: "";
+}
+.ui.secondary.pointing.menu.analyst-tab-section .item{
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.55) !important;
+    height: 42px !important;
+}
+.ui.secondary.pointing.menu.analyst-tab-section{
+    margin-top: 12px !important;
+    margin-right: 0 !important;
+}
+.ui.secondary.pointing.menu.analyst-tab-section .active.item{
+    background: transparent !important;
+    color: #fff !important;
+    padding: 12px 10px;
+    display: inline-block;
+    border-color: #1870b7 !important;
+}
+.analyst-pagination-section .ui.menu .item{
+    color: rgba(255, 255, 255, 0.53) !important;
+    padding: 8px 10px !important;
+}
+.analyst-pagination-section .ui.menu .item{
+    border-right: 1px solid #545ea3;
+}
+.analyst-pagination-section .ui.menu .item:last-child{
+    border-right: 0 !important;
+}
+.analyst-pagination-section .ui.menu{
+    background: transparent;
+    border: 1px solid #545ea3;
+    min-height: 40px !important;
+}
+.analyst-pagination-section .ui.menu .item.active{
+    color: #fff !important;
+}
+.right-section{
+    padding-left: 20px !important;
+}
+.left-section{
+    padding-right: 20px;
+}
+.opportunities-main-list{
+    border: 1px solid #9785b9 !important;
+}
+.list-dot{
+    height: 10px;
+    width: 10px;
+    background: rgba(255, 255, 255, 0.33);
+    display: inline-block;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+.list-date{
+    color: rgba(255, 255, 255, 0.45);
+    /* padding-left: 14%; */
+    position: relative;
+    top: -4px;
+}
+.stor-icon img{
+    position: relative;
+    z-index: 1;
+}
+.stor-icon{
+    position: relative;
+    padding-right: 26px;
+    height: 20px;
+    margin-left: 10px;
+    display: inline-block;
+}
+.icon-count{
+    position: absolute;
+    background: #5265cc;
+    border-radius: 50%;
+    height: 26px;
+    width: 26px;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: center;
+    top: -5px;
+    left: 10px;
+    z-index: 0;
+    padding-left: 3px;
+    padding-top: 1px;
+}
+
+.div-table{
+    color: #fff;
+    font-size: 16px;
+    /* display: table; */
+}
+.div-tr,.div-th-row{
+    border: 1px solid #9785b9;
+    min-height: 44px;
+    width: 100%;
+    margin-bottom: 16px;
+    display: table;
+    border-radius: 4px;
+}
+.div-td{
+    display: table-cell;
+    vertical-align: middle;
+    padding: 10px;
+}
+
+.table-buttton{
+    background: transparent;
+    border: 1px solid #fff;
+    color: #fff;
+    border-radius: 4px;
+    padding: 7px 16px;
+    cursor: pointer;
+    outline: none;
+    width: 140px;
+}
+.opportunities-td{
+    width: 35%;
+}
+.Products-td{
+    width: 20%;
+}
+.MRC-td{
+    width: 20%;
+}
+.Data-td{
+    width: 25%;
+}
+.div-th{
+    font-family: semibold-font;
+    font-weight: 400;
+    text-transform: capitalize;
+    color: rgba(255, 255, 255, 0.64);
+}
+
+.tr-active{
+    background: rgba(255, 255, 255, 0.06);
+}
+.div-tr:hover{
+    background: rgba(255, 255, 255, 0.20) !important;
+    cursor: pointer;
+}
+li{
+    padding-bottom: 8px !important;
+}
+.mapfiltersection .dropdown.icon{
+    background: #eff0f5 !important;
+    opacity: 0.9 !important;
+}
+.block-index{
+    position: relative;
+    z-index: 99;
+}
+.Product-button-list{
+    border: 1px solid #333 !important;
+    padding: 8px 11px!important;
+    min-height: 14px !important;
+    font-size: 14px !important;
+    text-transform: capitalize !important;
+    background: #fff !important;
+    border-radius: 2px !important;
+    color: #333 !important;
+    font-weight: 400 !important;
+    margin-right: 10px !important;
+    margin-bottom: 10px !important;
+}
+.Product-button-list.active{
+    border: 1px solid #e95180 !important;
+    color: #e95180 !important;
+    background: #fff6f9 !important;
+}
+.Product-button-list.disable{
+    border: 1px solid #d2d2d2 !important;
+    color: #d2d2d2 !important;
+    background: #fff !important;
+    cursor: not-allowed !important;
+}
+.Product-button-list.unactive{
+    border: 1px solid transparent !important;
+    color: #333 !important;
+    background: #fff !important;
+    text-decoration: line-through;
+}
+.default-btn{
+    padding: 8px 11px!important;
+    min-height: 14px !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    margin-right: 10px !important;
+    text-transform: capitalize !important;
+    border-radius: 2px !important;
+    cursor: default !important;
+}
+.headCustomBtn{
+    padding: 8px 11px!important;
+    min-height: 14px !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    margin-right: 10px !important;
+    text-transform: capitalize !important;
+    border-radius: 2px !important;
+    margin-top: 4px !important;
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.69) !important;
+}
+.addbtn{
+    color: #2e4eb9 !important;
+    margin-bottom: 2px !important;
+    border: 1px solid #2e4eb9!important;
+}
+.mailerHead{
+    font-weight: 600;
+    font-family: semibold-font;
+    font-size: 18px;
+}
+.mailer-headlist{
+    list-style-type: none !important;
+    padding-left: 10px !important;
+}
+.mailerdate{
+    display: inline-block;
+    padding-top: 5px;
+    color: #9E9E9E;
+}
+.checkbox-dis{
+    line-height: 20px;
+    font-size: 15px;
+    float: left;
+    width: calc(100% - 30px);
+}
+.checkbox-section{
+    width: 30px;
+    margin-top: 3px;
+    float: left;
+}
+.mailer-headlist li {
+    padding-bottom: 16px !important;
+}
+.custom-widgt{
+    width: 32%;
+    float: left;
+    margin: 8px 0;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-right: 1.3%;
+}
+.custom-widgt:nth-child(3n + 3){
+    margin-right: 0px !important;
+}
+.custom-widgt.active{
+    border: 1px solid #2e4eb9!important;
+}
+.ui.checkbox input:checked~.box:before, .ui.checkbox input:checked~label:before{
+    border-color: rgb(46, 78, 185) !important;
+}
+.ui.checkbox input:checked~.box:after, .ui.checkbox input:checked~label:after {
+    color: rgb(46, 78, 185) !important;
+}
+.checkboxinnertext{
+    line-height: 18px;
+    font-size: 15px;
+}
+.clearFilters{
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.39);
+    color: rgba(255, 255, 255, 0.54);
+    margin-top: 28px;
+    padding: 8px 16px;
+    width: auto;
+}
+.ui.loading.segment.loadingcustom:before{
+    width: calc(100% - 20px ) !important;
+    left: 20px !important;
+    background: linear-gradient(to left, rgba(38, 45, 125, 0.93), rgba(92, 54, 141, 0.8)) !important;
+    top:-1px !important;
+}
+.inner-side-tiles ol.ui.list li:before{
+    color: rgba(0,0,0,.87) !important;
+}
+.inner-side-tiles{
+    border: 1px solid #4183c4;
+    padding: 12px;
+    border-radius: 4px;
+}
+.color-fff-imp{
+    color: #fff !important;
+}
+.ui.selection.visible.dropdown.color-fff-imp>.text:not(.default){
+    color: #fff !important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

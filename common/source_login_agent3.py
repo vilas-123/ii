@@ -151,8 +151,8 @@ class Agent3SourceLogin(object):
                     payload = {
                             'ReturnUrl': returnUrl,
                             '__RequestVerificationToken': xsrf,
-                            'Email': "tanvi.anand@tatacommunications.com",
-                            'Password': "Coldplay2017",
+                            'Email': "Raunaq.bathija@tatacommunications.com",
+                            'Password': "password123$"
                     }
                     time.sleep(1)
                     req = session.post("https://tata.login.agent3.net/ids/account/login?returnUrl={}".format(returnUrl),proxies = self.proxy_dict, data=payload, timeout=diary["timeout"])

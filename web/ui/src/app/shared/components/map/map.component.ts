@@ -27,7 +27,7 @@ export class MapComponent implements OnInit , OnChanges{
     constructor(private common : CommonServiceService) { }
 
     ngOnInit() {
-        console.log("in mappp", this.locationData);
+        // console.log("in mappp", this.locationData);
     }
 
     ngAfterContentInit() {
@@ -35,9 +35,14 @@ export class MapComponent implements OnInit , OnChanges{
     }
 
     ngOnChanges(changes: SimpleChanges){
-        console.log("in mappp",changes);
         if(!this.common.isEmpty(this.locationData) && !this.common.isEmpty(this.locationData.data)) {
-            this.createFilters(this.locationData.data[this.locationData.key]);
+            //if key present then create filters for opportunity page ow show location
+            if(!this.common.isEmpty(this.locationData.key)){
+              this.createFilters(this.locationData.data[this.locationData.key]);
+            } else {
+              this.geograph(this.locationData.data);
+            }
+
         }
         // console.log('locationData',this.locationData);
     }
@@ -49,9 +54,10 @@ export class MapComponent implements OnInit , OnChanges{
         let filerts = [];
         this.checkBoxList= [];
             if(!this.common.isEmpty(data.add_checkbox)) {
-                this.checkBoxList = data.add_checkbox;
-                this.checkBoxListValue = data.add_checkbox;
+                this.checkBoxList =  Object.assign([], data.add_checkbox);
+                this.checkBoxListValue =  Object.assign([], data.add_checkbox);
             }
+            this.checkBoxListValue[0] = true;
             if( !this.common.isEmpty(data.filters)){
                 for(let subrow in data.filters) {
                   filerts.push(subrow);
@@ -67,45 +73,79 @@ export class MapComponent implements OnInit , OnChanges{
             }
     }
 
+    getFilteredData(allData: any) {
+      let loc = [];
+      let index = allData.map(x => {
+          let cnt = 0;
+          let flag: boolean = false;
+          for(let row of this.filterList) {
+                // console.log("----------------------------",this.filterValueList[cnt], row);
+               if(this.filterValueList[cnt] != row  && this.filterValueList[cnt].indexOf(x[row]) !== -1 ) {
+                  if( cnt > 0 && this.filterValueList[cnt -1] != row && !flag) {
+                      flag =false;
+                  } else {
+                      flag = true;
+                  }
+
+               } else {
+                  if(this.filterValueList[cnt] != row){
+                      if(flag) {
+                        flag = false;
+                      }
+                  } else {
+
+                  }
+               }
+              cnt++;
+          }
+          // console.log("====================",flag, x);
+          if(flag) {
+            loc.push(x);
+          }
+      });
+      return loc;
+    }
+
     changedMainValue(value, filterValue) {
 
       if(!this.common.isEmpty(this.locationData.data[this.locationData.key]) && !this.common.isEmpty(this.locationData.data[this.locationData.key].locations)) {
         let loc = [];
         this.lastData = [];
-        let index = this.locationData.data[this.locationData.key].locations.map(x => {
-            let cnt = 0;
-            let flag: boolean = false;
-            for(let row of this.filterList) {
-                  // console.log("----------------------------",this.filterValueList[cnt], row);
-                 if(this.filterValueList[cnt] != row  && this.filterValueList[cnt].indexOf(x[row]) !== -1 ) {
-                    if( cnt > 0 && this.filterValueList[cnt -1] != row && !flag) {
-                        flag =false;
-                    } else {
-                        flag = true;
-                    }
 
-                 } else {
-                    if(this.filterValueList[cnt] != row){
-                        if(flag) {
-                          flag = false;
-                        }
-                    } else {
-
-                    }
-                 }
-                cnt++;
-            }
-            // console.log("====================",flag, x);
-            if(flag) {
-              loc.push(x);
-            }
-        });
         // console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
-        this.lastData = loc;
-        this.geograph(this.lastData);
+        this.lastData = this.getFilteredData(this.locationData.data[this.locationData.key].locations);
+        // this.geograph(this.lastData);
+        this.changeAdditionalData()
       }
     }
+    changeAdditionalData(){
+        console.log("dasdasdasasd asasdsad", this.checkBoxListValue);
+        if(!this.common.isEmpty(this.locationData)) {
+            let data  = this.locationData.data[this.locationData.key];
+            let addtionalData = [];
+            for (let i = 0; i < this.checkBoxList.length; i++) {
+                if(this.checkBoxListValue[i] != this.checkBoxList[i]) {
+                  if(this.checkBoxListValue[i] === true) {
+                    if(data["add_checkbox"].indexOf(this.checkBoxList[i]) !==-1) {
+                        if(this.locationData.data[this.checkBoxList[i]]) {
+                          addtionalData = addtionalData.concat(this.locationData.data[this.checkBoxList[i]]);
+                          console.log("asd sadsad assdsa hhhhhhh1111111111111",addtionalData, this.locationData.data[this.checkBoxList[i]]);
+                        }
+                    }
+                  } else {
 
+                  }
+
+                }
+            }
+
+            let allData =  this.lastData.concat(addtionalData);
+            // let filData = this.getFilteredData(allData);
+            console.log("asd sadsad assdsa hhhhhhh",allData);
+            this.geograph(allData);
+        // console.log("dasdasdasasd after -----------",this.lastData);
+        }
+    }
 
     geograph(data){
       let width = "100%",height = 480;
@@ -117,8 +157,6 @@ export class MapComponent implements OnInit , OnChanges{
       let path = d3.geoPath().projection(projection);
       document.getElementById('geographical_presence_graph').innerHTML = "";
       var element = document.getElementById('tooltip2');
-      console.log('element',element);
-
        if(element){
         element.parentNode.removeChild(element);
        }
@@ -138,77 +176,116 @@ export class MapComponent implements OnInit , OnChanges{
             .style("opacity", 0)
             .style('z-index','99999');
 
+    function drawMap(data) {
+      g.selectAll("circle")
+         .data(data)
+
+         .enter()
+         .append("circle")
+         .attr("cx", function(d:any) {
+                 return projection([d.longitude, d.latitude])[0];
+         })
+         .attr("cy", function(d:any) {
+                 return projection([d.longitude, d.latitude])[1];
+         })
+         .on("mouseover", function(d:any) {
+                let htmlContent = '<table class="ui celled striped table maptooltip">';
+                let keysArr = [];
+                let valuesArr = [];
+                let city = "";
+
+                if(d.city){
+                    city = d.city;
+                }else {
+                    city = '-'
+                }
+
+                htmlContent += '<thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></thead>';
+
+                for(let key in d){
+                  if(d[key] != "" && key != 'city' && key != "latitude" && key != "longitude"){
+                    let newKey = key.split('_').join(' ');
+                    keysArr.push(newKey.charAt(0).toUpperCase() + newKey.slice(1));
+                    if(Array.isArray(d[key])){
+                      valuesArr.push(d[key].toString());
+                    } else {
+                      valuesArr.push(d[key])
+                    }
+
+                  }
+                }
+
+                if(keysArr.length){
+                  htmlContent += '<tbody>';
+                  let index = 0;
+                  keysArr.forEach(element => {
+                    htmlContent += '<tr><td>'+element+'</td><td>'+valuesArr[index]+'</td>                    </tr>';
+                    index++;
+                  });
+                  htmlContent += '<tbody>';
+                }
+
+                // var city;
+                // var product;
+                // var region;
+                // var total_mrc;
+                // var country_code;
+                // if(d.city){
+                //     city = d.city;
+                // }else {
+                //     city = '-'
+                // }
+                // if(d.product){
+                //     product = d.product;
+                // }else {
+                //     product = '-'
+                // }
+                // if(d.region){
+                //     region = d.region;
+                // }else {
+                //     region ='-'
+                // }
+                // if(d.total_mrc){
+                //     total_mrc = d.total_mrc;
+                // }else {
+                //     total_mrc = '-';
+                // }
+                // if(d.country_code){
+                //     country_code = d.country_code;
+                // }else {
+                //     country_code = '-';
+                // }
+
+
+              div.transition()
+                  .duration(200)
+                  .style("opacity", 1);
+              // div.html('<table class="ui celled striped table maptooltip"><thead><tr><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></tr></thead><tbody><tr><td>Product</td><td>'+product+'</td></tr><tr><td>Region</td><td>'+region+'</td></tr><tr><td>Total MRC</td><td>'+total_mrc+'</td></tr><tr><td>Country Code</td><td>'+country_code+'</td></tr></table>')
+              div.html(htmlContent)
+                  .style("left", (d3.event.pageX + 15) + "px")
+                  .style("top", (d3.event.pageY - 10) + "px");
+              })
+            .on("mouseout", function(d) {
+                div.transition()
+                    .duration(500)
+                    .style("opacity", 0);
+                    // .html("");
+            })
+         .attr("r", 3)
+         .style("fill", "#fff")
+         .style("stroke" , "#e13a65")
+         .style('stroke-width','2px')
+         .style("cursor" , "pointer")
+    }
 
     d3.json("/assets/js/world-110m2.json").then(function(us:any){
-
       g.selectAll("path")
             .data(object(us, us.objects.countries).geometries)
             .enter()
             .append("path").style("fill","#0f71bb").style("stroke", "#7bb4dc").style('stroke-width','1px')
             .attr("d", path);
+            drawMap(data);
 
-          g.selectAll("circle")
-             .data(data)
-
-             .enter()
-             .append("circle")
-             .attr("cx", function(d:any) {
-                     return projection([d.longitude, d.latitude])[0];
-             })
-             .attr("cy", function(d:any) {
-                     return projection([d.longitude, d.latitude])[1];
-             })
-             .on("mouseover", function(d:any) {
-                    console.log('scscscsc call');
-                    var city;
-                    var product;
-                    var region;
-                    var total_mrc;
-                    var country_code;
-                    if(d.city){
-                        city = d.city;
-                    }else {
-                        city = '-'
-                    }
-                    if(d.product){
-                        product = d.product;
-                    }else {
-                        product = '-'
-                    }
-                    if(d.region){
-                        region = d.region;
-                    }else {
-                        region ='-'
-                    }
-                    if(d.total_mrc){
-                        total_mrc = d.total_mrc;
-                    }else {
-                        total_mrc = '-';
-                    }
-                    if(d.country_code){
-                        country_code = d.country_code;
-                    }else {
-                        country_code = '-';
-                    }
-                    console.log('div',div);
-
-                  div.transition()
-                      .duration(200)
-                      .style("opacity", 1);
-                  div.html('<table class="ui celled striped table maptooltip"><thead><tr><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></tr></thead><tbody><tr><td>Product</td><td>'+product+'</td></tr><tr><td>Region</td><td>'+region+'</td></tr><tr><td>Total MRC</td><td>'+total_mrc+'</td></tr><tr><td>Country Code</td><td>'+country_code+'</td></tr></table>')
-                      .style("left", (d3.event.pageX + 15) + "px")
-                      .style("top", (d3.event.pageY - 10) + "px");
-                  })
-                .on("mouseout", function(d) {
-                    div.transition()
-                        .duration(500)
-                        .style("opacity", 0);
-                })
-             .attr("r", 4)
-             .style("fill", "#fff")
-             .style("stroke" , "#e13a65")
-             .style('stroke-width','3px')
-             .style("cursor" , "pointer")
     });
 
     // zoom and pan

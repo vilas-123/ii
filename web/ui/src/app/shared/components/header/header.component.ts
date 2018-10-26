@@ -116,6 +116,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
       this.opService.requestEmailerData(this.common.opportunityId);
       this.btnClases.push("loading");
+        this.allEmailerData['analyst_statement'] = [];
+        this.allEmailerData['asmi_statement'] = [];
       this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
           if (!this.common.isEmpty(msg)) {
               this.allEmailerData = msg;

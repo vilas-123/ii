@@ -385,7 +385,6 @@ export class OpportunitiespageComponent implements OnInit {
     if(this.common.opportunityPageDataStatus.indexOf(tabName) === -1) {
         this.common.opportunityPageDataStatus.push(tabName);
     }
-    console.log("kkkkkkkkkkkkkkkkkkk", this.common.opportunityPageDataStatus);
   }
 
   //create recommendation data

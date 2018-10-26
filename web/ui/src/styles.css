@@ -191,6 +191,14 @@ color:#fff;
 #custom-padd{
     padding: 0.4rem !important;
 }
+
+#map-custom-css{
+  z-index: 99;
+  position: relative;
+  background: #eff0f5;
+  padding: 1em 1em;
+}
+
 .common-opportunities-style{
     background: #2c53ba;
     padding: 30px 1em;

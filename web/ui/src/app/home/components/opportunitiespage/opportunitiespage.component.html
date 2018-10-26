@@ -544,7 +544,7 @@
                       </div>
                 </div>
                 <div id="slideSection" class="slidehide" id="custom-padd">
-                  <div class="close pointer color-fff absolute top-right" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
+                  <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
                     <!-- ================ See Software Install ================= -->
                     <div class="ui one column grid" *ngIf="ICTContracts">
                         <div class="card-header color-black head-common-padd" style="padding-top:10px">
@@ -588,7 +588,7 @@
                           </div>
                           <div class="w-100" id="custom-padd">
                             <div class=" pull-left relative" style="margin-top: 20px;margin-bottom: 16px;">
-                              <div class="W-100 CustomlabelField" style="top: -27px;">Vendor's</div>
+                              <div class="W-100 CustomlabelField" style="top: -27px;">LOB</div>
                               <sui-select style="padding-left: 6px !important;" class="selection ui primary button chart-btn m-0" (selectedOptionChange)="changedvendersValue($event)"
                                             [(ngModel)]="selectedOption"
                                             [options]="vendersFiltertArr"
@@ -618,8 +618,8 @@
                                 legend
                               </button> -->
                               <!-- {{productCategaryArr | json}} -->
-                              <button class="{{item.class}}" *ngFor="let item of productCategaryArr" >
-                                <span (click)="vandarCategaryFilter(item)" class="h-100 w-100 d-block">{{item.name}}</span>
+                              <button class="{{item.class}}" *ngFor="let item of productCategaryArr" (click)="vandarCategaryFilter(item)">
+                                <span  class="h-100 w-100 d-block">{{item.name}}</span>
                               </button>
                             </div>
                           </div>

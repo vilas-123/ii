@@ -66,11 +66,16 @@ export class CompanyinfoComponent implements OnInit {
   checked:boolean = true;
   showcheckBox:any
   clickVaue:boolean = true;
-  
+
+  opportunityId = "" //to redirect show opportunity page
+
+  mapData : any = {};//to show map
+
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService) {
    }
 
   ngOnInit() {
+
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -108,8 +113,8 @@ export class CompanyinfoComponent implements OnInit {
         this.opSubscription = this.companyDetailsService.getOverview().subscribe(
             (msg: any)  => {
                  this.companyOverView = msg;
-                 console.log('companyOverViewddddddddddddddddd',msg);
-                 
+                 console.log('companyOverViewddddddddddddddddd',JSON.stringify(msg));
+
                  if(msg && msg.hasOwnProperty('company_name') &&
                   msg.hasOwnProperty('company_data') &&
                   msg.company_data.hasOwnProperty('overview') &&
@@ -135,8 +140,13 @@ export class CompanyinfoComponent implements OnInit {
 
                 this.currentOpp = msg.opportunities_in_pipelines;
                 this.mrc = msg.mrc;
-                console.log('swdsdsds',msg);
+                console.log('swdsdsds',JSON.stringify(msg));
                 this.clickVaue = msg.opportunity_page_flag
+
+                if(msg.opportunity_id){
+                  this.opportunityId = msg.opportunity_id;
+                }
+
                 if (msg.opportunity_page_flag) {
                     this.LogoAndOpphasdata = false;
                 } else {
@@ -154,13 +164,17 @@ export class CompanyinfoComponent implements OnInit {
 
           //to get ICT data
           this.opSubscription = this.companyDetailsService.getIctData().subscribe((msg: any)  => {
-              if(!this.common.isEmpty(msg) 
-                && !this.common.isEmpty(msg.ict_data) 
+              if(!this.common.isEmpty(msg)
+                && !this.common.isEmpty(msg.ict_data)
                 && !this.common.isEmpty(msg.ict_data.company_data)
-                && ( !this.common.isEmpty(msg.ict_data.company_data.byChannel) 
-                || !this.common.isEmpty(msg.ict_data.company_data.byFunction) 
+                && ( !this.common.isEmpty(msg.ict_data.company_data.byChannel)
+                || !this.common.isEmpty(msg.ict_data.company_data.byFunction)
                 || !this.common.isEmpty(msg.ict_data.company_data.bySegment))) {
+
                 this.ictData = msg.ict_data;
+
+                this.ictData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
+
                 this.total_ict_expenditure = msg.ict_data.widget_data.total_ict_expenditure;
                 this.showICT = true;
               } else {
@@ -187,13 +201,13 @@ export class CompanyinfoComponent implements OnInit {
           })
 
           //to get Finance data
-          this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {              
-              if(!this.common.isEmpty(msg) 
-                && !this.common.isEmpty(msg.company_data) 
+          this.opSubscription = this.companyDetailsService.getFinanceData().subscribe((msg: any)  => {
+              if(!this.common.isEmpty(msg)
+                && !this.common.isEmpty(msg.company_data)
                 && (!this.common.isEmpty(msg.company_data.quarterly) ||!this.common.isEmpty(msg.company_data.yearly)|| !this.common.isEmpty(msg.company_data.country_pie_dict))
               ) {
                 this.financeData = msg;
-                this.TotalfinanceData = msg.company_data.widget_data.total_revenue; 
+                this.TotalfinanceData = msg.company_data.widget_data.total_revenue;
                 this.financeDataType = msg.company_data.format;
                 this.showRevenue = true;
               } else {
@@ -255,6 +269,21 @@ export class CompanyinfoComponent implements OnInit {
                 this.common.changeType(false)
               }
           });
+
+          //get location map data
+          this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
+              (msg: any)  => {
+                    this.mapData = {};
+                   if(msg && msg.hasOwnProperty('geographic_presence_data') &&
+                    msg.geographic_presence_data.hasOwnProperty('company_data_v2')){
+                      this.mapData.key = "";
+                      this.mapData.data = msg.geographic_presence_data['company_data_v2'];
+                   }else {
+                      this.mapData.key = "";
+                      this.mapData.data = [];
+                   }
+               }
+            );
 
       } else {
         this.router.navigate(['/']);
@@ -354,7 +383,10 @@ export class CompanyinfoComponent implements OnInit {
 
   //show opportunities
   showOpportunity(){
-     this.router.navigate(['/show-opportunities/'+this.accId]);
+     if(this.opportunityId){
+       this.router.navigate(['/show-opportunities/'+this.accId+'/'+this.opportunityId]);
+     }
+
     // this.router.navigateByUrl('/show-opportunities');
     // let data = {"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": ""};
     // this.companyDetailsService.sendInit(data);

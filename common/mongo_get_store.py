@@ -19,6 +19,7 @@ class MongoGetStore(object):
             self.client = MongoClient()
         self.source_db = self.client[str(self.config["mongo_data_dump_db"])]
         self.assist_db = self.client[str(self.config["mongo_assist_data_dump_db"])]
+        self.sfdc_db = self.client["tata_sfdc_data"]
         self.crawler_raw_db = self.client["tata_crawlers_data"]
         self.version_db = self.client["version_data_db"]
         self.newsletter_mapper = {
@@ -55,6 +56,35 @@ class MongoGetStore(object):
         except:
             print "\t\t Exception in getCompanyData: ", traceback.format_exc()
         return result
+
+    def getSpendViewDocument(self,account_name):
+       try:
+           source_collection = self.sfdc_db["PivotalSpendview"]
+           spend_data = source_collection.find_one({"sfdc_names":account_name},{"_id":0})
+       except:
+           print "\t\t Exception in getSpendViewDocument: ", traceback.format_exc()
+           spend_data={}
+       return spend_data
+
+
+    def getKableExcelData(self,account_name):
+       try:
+           source_collection = self.source_db["kable_excel_collection"]
+           spend_data = source_collection.find_one({"Account Name":account_name},{"_id":0})
+       except:
+           print "\t\t Exception in getKableExcelData: ", traceback.format_exc()
+           spend_data={}
+       return spend_data
+
+    def getKableRawData(self,kable_id):
+        raw_data = {}
+        try:
+           source_collection = self.crawler_raw_db["kable_ict"]
+           raw_data = source_collection.find_one({"kable_id":kable_id},{"_id":0})
+        except:
+           print "\t\t Exception in getKableRawData: ", traceback.format_exc()
+           raw_data={}
+        return raw_data
 
     def setCalendarCredentials(self, email_id, response_json):
         try:
@@ -592,6 +622,33 @@ class MongoGetStore(object):
                 data = deepcopy(mongo_doc)
         except Exception as e:
             print "Error in get_landing_page_data:\n", traceback.format_exc(), e
+        return data
+
+    def save_asmi_statements(self, data):
+        try:
+            data_to_save = deepcopy(data)
+            collection_name = "opportunity_statements"
+            collection = self.source_db[collection_name]
+            if collection.find_one({"opportunity_id": data_to_save["opportunity_id"]}):
+                collection.remove({"opportunity_id": data_to_save["opportunity_id"]})
+                print "\tDeleted old ASMI statements"
+            data_to_save["timestamp"] = int(time.time())
+            collection.insert(data_to_save)
+            print "\tASMI statements saved successfully..!!"
+        except Exception as e:
+            print "Error in save_asmi_statements:\n", traceback.format_exc(), e
+
+    def get_asmi_statements(self, opportunity_id):
+        data = {}
+        try:
+            collection_name = "opportunity_statements"
+            collection = self.source_db[collection_name]
+            mongo_doc = collection.find_one({"opportunity_id":opportunity_id},{"_id":0})
+            if mongo_doc:
+                if "timestamp" in mongo_doc: del mongo_doc["timestamp"]
+                data = deepcopy(mongo_doc)
+        except Exception as e:
+            print "Error in get_asmi_statements:\n", traceback.format_exc(), e
         return data
 
     def get_discover_raw_data(self, discover_id):

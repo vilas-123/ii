@@ -300,17 +300,19 @@ class InitialPlatform(object):
                         if not opp_data["total_mrc"]: opp_data["total_mrc"] = 0
                         opp_data["modified_date"] = datetime.strftime(datetime.strptime(opp_data["modified_date"].split("T")[0],"%Y-%m-%d"),"%b %d, %Y")
 
-                    return_data["opportunities_list"] = sorted(return_data["opportunities_list"], key=lambda x:datetime.strptime(x["modified_date"],"%b %d, %Y"), reverse=(False if filter_inputs.get("sortBy","") == "asc" else True))
+                    return_data["opportunities_list"] = sorted(return_data["opportunities_list"], key=lambda x:(datetime.strptime(x["modified_date"],"%b %d, %Y"), x["total_mrc"], x["opportunity_name"]), reverse=(False if filter_inputs.get("sortBy","") == "asc" else True))
                     return_data["opportunities_list"] = self.sampling(return_data["opportunities_list"], filter_inputs)
                 if all_data:
-                    owner_name_condition = dict(filter(lambda x:x[0] in ["Opportunity_Owner_s_Region__c"], filter_condition.items()))
+                    owner_name_condition = dict(filter(lambda x:x[0] in ["Opportunity_Owner_s_Region__c","sfdc_name"], filter_condition.items()))
                     account_name_condition = dict(filter(lambda x:x[0] in ["Opportunity_Owner_Name__c", "Opportunity_Owner_s_Region__c"], filter_condition.items()))
+                    region_condition = dict(filter(lambda x:x[0] in ["Opportunity_Owner_Name__c", "sfdc_name"], filter_condition.items()))
+
                     return_data["filters"] = {
-                        "opportunity_owner_regions": self.triggers_collection.distinct("Opportunity_Owner_s_Region__c", match_condition),
+                        "opportunity_owner_regions": self.triggers_collection.distinct("Opportunity_Owner_s_Region__c", self.add_dicts(match_condition,region_condition)),
                         "opportunity_owner_names": self.triggers_collection.distinct("Opportunity_Owner_Name__c", self.add_dicts(match_condition, owner_name_condition)),
                         "account_names": self.triggers_collection.distinct("sfdc_name", self.add_dicts(match_condition, account_name_condition)),
                         }
-                    print "Filter ----> ", json.dumps({k:v[:5] for k,v in return_data["filters"].items()}, indent=4)
+                    # print "Filter ----> ", json.dumps({k:v[:5] for k,v in return_data["filters"].items()}, indent=4)
         except Exception as e:
             print "Error in get_trigger_data:\n", traceback.format_exc(), e
         return return_data

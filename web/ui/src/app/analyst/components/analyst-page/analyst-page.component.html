@@ -1,3 +1,10 @@
+<!--start div for loader-->
+<!-- <div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;" *ngIf="showAnalystLoader">
+  <div class="ui active dimmer">
+    <div class="ui text loader">Loading...</div>
+  </div>
+</div> -->
+<!--end div for loader-->
 
 <div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace">
 
@@ -6,11 +13,10 @@
     <div class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd">
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index">
 
-        <div class="pull-left" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
-
-          <div class="select-box-section pull-left">
+        <div class="pull-left" >
+          <div class="select-box-section pull-left" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
               <label class="select-lable">{{filters | removeUnderscore | titlecase  }}</label>
-              <sui-select class="selection transparent-select-box bg-transparent"
+              <sui-select class="selection transparent-select-box bg-transparent color-fff-imp"
                       (selectedOptionChange)="changedMainValue($event, filters)"
                       [(ngModel)]="filterValueList[i]"
                       [options]="fitersObj[filters]"
@@ -21,12 +27,15 @@
                   </sui-select-option>
               </sui-select>
             </div>
+            <button class="table-buttton pull-left clearFilters" (click)="clearFilters()">Clear Filters</button>
 
         </div>
 
+
+
         <div class="pull-right page-and-tab-section">
             <div class="ui pointing secondary menu analyst-tab-section m-0" *ngIf="sortByArray.length">
-                <a *ngFor="let item of sortByArray; let pointIndex=index" tab class="{{item.class}}" (click)="changeSortBy(pointIndex)">{{item.name}}</a>
+                <a *ngFor="let item of sortByArray; let pointIndex=index" tab class="{{item.class}}" (click)="changeSortBy(item,pointIndex)">{{item.name}}</a>
             </div>
           </div>
 
@@ -45,27 +54,33 @@
               </li>
             </ul>
         </div>
-        <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 right-section">
+        <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 right-section loadingcustom" [ngClass]="{loading: showAnalystLoader}">
           <div class="w-100">
-            <div class="div-table">
+            <div class="div-table"> 
               <div class="div-th-row">
                 <div class="div-td opportunities-td div-th">opportunities</div>
                 <div class="div-td Products-td div-th" >Products</div>
                 <div class="div-td MRC-td div-th">Total MRC (in Millions)</div>
-                <div class="div-td Data-td div-th">Data Request</div>
+                <div class="div-td Data-td div-th">Last Modified </div>
               </div>
 
               <div class="div-tr tr-active" *ngFor="let item of valuesArr">
 
-                <div class="div-td opportunities-td">
+                <div class="div-td opportunities-td" (click)="showOpportunityDetails(item)">
                   <span class="list-dot"></span>
-                  <span>{{item.opportunity_name | truncate : 30 : '...' | removeUnderscore | titlecase}}</span>
+                  <span  suiPopup popupText="{{item.opportunity_name}}" popupPlacement="bottom">{{item.opportunity_name | truncate : 20 : '...' | removeUnderscore | titlecase}}</span>
                 </div>
-                <div class="div-td Products-td"><button class="table-buttton" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">Ethernet</button>
+                <div class="div-td Products-td">
+                  <button class="table-buttton" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" *ngIf="item.product_names.length">
+                  <span *ngIf="(item.product_names.length == 1)">{{item.product_names[0] | truncate : 10 : '...'}}</span>
+
+                  <span *ngIf="(item.product_names.length > 1)">+{{item.product_names.length}}</span>
+
+                </button>
                   <ng-template let-popup #popupTemplate>
                     <div class="content">
-                        <ul>
-                          <li *ngFor="let product of item.product_names">
+                        <ul style="padding-left: 10px;margin: 0;">
+                          <li *ngFor="let product of item.product_names" style="padding-bottom:2px !important">
                             {{product}}
                           </li>
                         </ul>

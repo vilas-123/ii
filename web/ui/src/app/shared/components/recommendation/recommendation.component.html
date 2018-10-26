@@ -1,0 +1,47 @@
+<div class="ui placeholder segment">
+  <div style="float:left;">
+    <span><i class="info circle icon"></i></span>
+    <span>Analyst Recommendations</span>
+    <button class="ui primary basic button" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;">
+      <span>Add Recommendation</span>
+    </button>
+  </div>
+
+
+
+    <ul class="list" *ngIf="recommendationsList.length">
+      <li *ngFor="let item of recommendationsList">
+        <span style="float:left;">{{item.statement}}</span>
+        <span style="float:right;">
+          <i class="pencil alternate icon" style="cursor: pointer;" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" (click)="editRecommendation(item)"></i>
+          <i class="trash icon" (click)="deleteRecommendation(item)" style="cursor: pointer;"></i>
+        </span>
+      </li>
+    </ul>
+
+
+
+</div>
+
+<!--add recommendations form-->
+
+<ng-template let-popup #popupTemplate>
+  <div class="content">
+    <form class="ui form" [formGroup]="recommendationForm" (submit)='saveRecommendation()'>
+      <h4 class="ui pink header">Add Recommendation</h4>
+      <input type="hidden" formControlName="time">
+      <div class="field">
+        <textarea formControlName="recommendation"></textarea>
+      </div>
+      <div class="field">
+        <div class="ui checkbox">
+          <input type="checkbox" tabindex="0" formControlName="hotTip">
+          <label>Add to Hot Tip</label>
+        </div>
+      </div>
+      <button class="ui primary button" (click)="popup.close()">
+        Submit
+      </button>
+    </form>
+  </div>
+</ng-template>

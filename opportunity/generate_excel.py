@@ -4,13 +4,11 @@ import json
 import traceback
 import xlsxwriter
 
-def get_excel_file(company_dict, results=[]):
+def get_excel_file(account_id, account_name, results=[]):
     excel_link = ""
     excel_path = "web/docs/contacts"
     if not os.path.exists(excel_path): os.makedirs(excel_path)
     try:
-        account_name = company_dict["SFAccounts_Name"]
-        account_id = company_dict["SFAccounts_Id"]
         excel_path = excel_path + '/{name}_{id}.xlsx'.format(name=account_name,id=account_id)
         excel_link = excel_path if os.path.exists(excel_path) else ""
 

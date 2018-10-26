@@ -32,7 +32,7 @@ body,html{
     border: 0 !important;
 }
 .news-hover:hover{
-color:#fff;
+    color:#fff;
 }
 .p-0{
     padding: 0 !important;
@@ -191,6 +191,14 @@ color:#fff;
 #custom-padd{
     padding: 0.4rem !important;
 }
+
+#map-custom-css{
+  z-index: 99;
+  position: relative;
+  background: #eff0f5;
+  padding: 1em 1em;
+}
+
 .common-opportunities-style{
     background: #2c53ba;
     padding: 30px 1em;
@@ -1088,7 +1096,8 @@ td h5{
     z-index: 9;
     top: 0.4em;
     right: 0;
-    color: #212121
+    color: #212121;
+    font-family: light-font;
 }
 .report-barchart-section{
     padding: 40px 36px;
@@ -1947,6 +1956,10 @@ ul.ui.list li:last-child {
 .maptooltip{
     background: #203560 !important;
     color: #fff !important;
+    
+}
+.min-wt-table{
+    width: 200px !important;
 }
 .maptooltip thead th{
     background: #203560 !important;
@@ -1955,19 +1968,20 @@ ul.ui.list li:last-child {
     font-weight: 400 !important;
 }
 .maptooltip thead th,.maptooltip td{
-    padding: 4px 6px !important;
+    padding: 6px 9px !important
 }
 .popcheckbox{
     margin-top: 10px;
 }
 .maptooltip tr td {
-    border-top: 1px solid rgb(239, 240, 245) !important;
+    border-top: 1px solid #334972 !important;
+    line-height: 16px;
 }
 .maptooltip{
-    border: 1px solid rgb(239, 240, 245);
+    border: 1px solid #334972 !important;
 }
 .maptooltip tr td, .maptooltip tr th {
-    border-left: 1px solid rgb(239, 240, 245) !important;
+    border-left: 1px solid #334972 !important;
 }
 .ui.celled.table tr td:first-child, .ui.celled.table tr th:first-child{
     border-left: none !important;
@@ -1993,7 +2007,7 @@ ul.ui.list li:last-child {
 .select-lable{
     color: rgba(255, 255, 255, 0.52);
     font-family: regular-font;
-    padding-bottom: 4px; 
+    padding-bottom: 4px;
     display: block;
     font-size: 14px;
 }
@@ -2007,7 +2021,7 @@ ul.ui.list li:last-child {
     min-height: 14px !important;
     font-size: 14px !important;
 }
-.select-box-section:focus-within .transparent-select-box{ 
+.select-box-section:focus-within .transparent-select-box{
     border: 1px solid #e0d3f9 !important;
     background: rgba(255, 255, 255, 0.11) !important;
     color: #fff;
@@ -2126,7 +2140,7 @@ ul.ui.list li:last-child {
 }
 .list-date{
     color: rgba(255, 255, 255, 0.45);
-    padding-left: 14%;
+    /* padding-left: 14%; */
     position: relative;
     top: -4px;
 }
@@ -2159,14 +2173,14 @@ ul.ui.list li:last-child {
 
 .div-table{
     color: #fff;
-    font-size: 16px; 
+    font-size: 16px;
     /* display: table; */
 }
 .div-tr,.div-th-row{
     border: 1px solid #9785b9;
     min-height: 44px;
     width: 100%;
-    margin-bottom: 16px;    
+    margin-bottom: 16px;
     display: table;
     border-radius: 4px;
 }
@@ -2184,7 +2198,8 @@ ul.ui.list li:last-child {
     padding: 7px 16px;
     cursor: pointer;
     outline: none;
-}   
+    width: 140px;
+}
 .opportunities-td{
     width: 35%;
 }
@@ -2203,11 +2218,13 @@ ul.ui.list li:last-child {
     text-transform: capitalize;
     color: rgba(255, 255, 255, 0.64);
 }
-.div-tr:hover{
-    background: rgba(255, 255, 255, 0.16);
-}
+
 .tr-active{
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+}
+.div-tr:hover{
+    background: rgba(255, 255, 255, 0.20) !important;
+    cursor: pointer;
 }
 li{
     padding-bottom: 8px !important;
@@ -2253,7 +2270,7 @@ li{
 .default-btn{
     padding: 8px 11px!important;
     min-height: 14px !important;
-    font-size: 14px !important;  
+    font-size: 14px !important;
     font-weight: 400 !important;
     margin-right: 10px !important;
     text-transform: capitalize !important;
@@ -2331,8 +2348,36 @@ li{
     line-height: 18px;
     font-size: 15px;
 }
+.clearFilters{
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.39);
+    color: rgba(255, 255, 255, 0.54);
+    margin-top: 28px;
+    padding: 8px 16px;
+    width: auto;
+}
+.ui.loading.segment.loadingcustom:before{
+    width: calc(100% - 20px ) !important;
+    left: 20px !important;
+    background: linear-gradient(to left, rgba(38, 45, 125, 0.93), rgba(92, 54, 141, 0.8)) !important;
+    top:-1px !important;
+}
+.inner-side-tiles ol.ui.list li:before{
+    color: rgba(0,0,0,.87) !important;
+}
+.inner-side-tiles{
+    border: 1px solid #4183c4;
+    padding: 12px;
+    border-radius: 4px;
+}
+.color-fff-imp{
+    color: #fff !important;
+}
+.ui.selection.visible.dropdown.color-fff-imp>.text:not(.default){
+    color: #fff !important;
+}
 /*----------------------end comanyinfo css ------------------*/
- 
+
 @media only screen and (max-width: 768px) {
     .search-result-block{
         min-height: 235px;

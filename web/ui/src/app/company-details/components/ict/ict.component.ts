@@ -33,6 +33,7 @@ export class IctComponent implements OnChanges {
   usValuesArr = <any>[];
   segmentArr = <any>[];
   subSegmentArr = <any>[];
+  recommendationData = {};
 
 
   constructor(private common: CommonServiceService) {
@@ -43,6 +44,10 @@ export class IctComponent implements OnChanges {
     if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('byFunction')){
       let functionList  =   this.ictDatas.company_data.byFunction;
       this.functionDataInit(functionList);
+      //create recommendation data for ict
+      this.recommendationData['widget_data'] = 'ict_data';
+      this.recommendationData['opportunity_id'] = this.ictDatas.opportunityId;
+      this.recommendationData['recommendations'] = this.ictDatas.analyst_recommendations;
     }
 
     //for bychannels data
@@ -109,7 +114,7 @@ export class IctComponent implements OnChanges {
       if(e[j].name != "Total ICT Expenditure") {
         this.channelChartLabels.push(e[j].name);
         this.channelChartData.push(e[j].y);
-      }  
+      }
     }
 
     //if data present then show chart

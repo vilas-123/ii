@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms'
 import { MapComponent } from './components/map/map.component';
 import { RemoveUnderscorePipe } from './pipes/removenderscore.pipe';
 import { MailerComponent } from './components/mailer/mailer.component';
+import { ModalPopupComponent } from './components/modal-popup/modal-popup.component';
 
 @NgModule({
   imports: [
@@ -17,7 +18,8 @@ import { MailerComponent } from './components/mailer/mailer.component';
     FormsModule
 
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent,RemoveUnderscorePipe, MailerComponent],
-  exports : [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent, RemoveUnderscorePipe]
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent,RemoveUnderscorePipe, MailerComponent, ModalPopupComponent],
+  exports : [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent, RemoveUnderscorePipe, ModalPopupComponent],
+  entryComponents: [ModalPopupComponent]
 })
 export class SharedModule { }

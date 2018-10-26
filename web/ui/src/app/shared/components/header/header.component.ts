@@ -7,13 +7,14 @@ import { OpportunitiesService } from "../../services/opportunities-service/oppor
 import { Params } from '@angular/router';
 import { map,} from 'rxjs/operators';
 import { Observable } from 'rxjs';
+import { OnDestroy } from '@angular/core';
 
 declare function require(path: string);
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
 
   logo_path:string;
   userName:string;
@@ -22,9 +23,15 @@ export class HeaderComponent implements OnInit {
   showmsg:any = false;
   showcheckbox = false;
   opSubscription : Subscription;
+  opListSubscription : Subscription;
+  Subscription : Subscription;
   mailerpopup:boolean = false;
-  
-  constructor( 
+  userType: string = "";
+  emailerData: any = [];
+  allEmailerData: any = {};
+  btnClases: any = [];
+  mainBtnClases: any = [];
+  constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
     private headerService : HeaderService,
@@ -35,27 +42,116 @@ export class HeaderComponent implements OnInit {
     {
       this.common.currentType.subscribe(type => this.type = type)
       this.common.currentmsgType.subscribe(res => {this.showmsg = res;})
+
     }
 
+    ngOnDestroy(): void {
+      if(this.opSubscription){
+        this.opSubscription.unsubscribe();
+        this.opListSubscription.unsubscribe();
+      }
+    }
   ngOnInit() {
+    this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
+    this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)) {
+        if(userData.usertype){
+          this.userType = userData.usertype;
+          // call for email data
+          if (this.userType = "analyst") {
+              this.mainBtnClases.push("loading");
+              this.opService.requestEmailerList(this.common.opportunityId);
+
+              this.opListSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
+                    this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
+                    this.emailerData = msg;
+              });
+
+              // this.emailerData = [
+              //   {
+              //     "userName":"user",
+              //     "time": 1540447178000,
+              //     "status": "read"
+              //   },
+              //   {
+              //     "userName":"user",
+              //     "time": 1540447178000,
+              //     "status": "read"
+              //   },
+              //   {
+              //     "userName":"user",
+              //     "time": 1540447178000,
+              //     "status": "read"
+              //   },
+              //   {
+              //     "userName":"user",
+              //     "time": 1540447178000,
+              //     "status": "read"
+              //   }
+              // ]
+          }
+        }
+    }
+
     this.logo_path = require('../../../../assets/images/asmi-logo.png');
     this.userName = "A";
     this.router.events.subscribe(events => {
       if (events instanceof NavigationEnd) {
-        let url = events.url;
-        // this.location like : ('/team;id=33')
-        if (url.indexOf("company-details") !== -1) {
-            this.location = "company-details";
-        } else {
-            this.location = "";
-        }
-        // this.location = s[0].path;
+          let url = events.url;
+          // this.location like : ('/team;id=33')
+          if (url.indexOf("company-details") !== -1) {
+              this.location = "company-details";
+          }
+          else if (url.indexOf("show-opportunities") !== -1) {
+            this.location = "show-opportunities";
+          } else {
+              this.location = "";
+          }
         }
       });
   }
 
   addMailer() {
-    this.mailerpopup = !this.mailerpopup
+
+      this.opService.requestEmailerData(this.common.opportunityId);
+      this.btnClases.push("loading");
+      this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
+          if (!this.common.isEmpty(msg)) {
+              this.allEmailerData = msg;
+              this.allEmailerData['widgets'] = this.common.opportunityPageDataStatus;
+              this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
+              this.mailerpopup = !this.mailerpopup
+          }
+      });
+
+    // this.allEmailerData['analyst_statement'] = [
+    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
+    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
+    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
+    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
+    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
+    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
+    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
+    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
+    //
+    // ];
+    // this.allEmailerData['asmi_statement'] = [
+    //   {"statement": "sapletest sample sample"},
+    //   {"statement": "sapletest sample sample"},
+    //   {"statement": "sapletest sample sample"},
+    //   {"statement": "sapletest sample sample"},
+    //   {"statement": "sapletest sample sample"},
+    //   {"statement": "sapletest sample sample"},
+    //   {"statement": "sapletest sample sample"},
+    //   {"statement": "sapletest sample sample"},
+    //   {"statement": "sapletest sample sample"},
+    //   {"statement": "sapletest sample sample"},
+    //   {"statement": "sapletest sample sample"},
+    // ];
+    // console.log("------------------------",  this.common.opportunityPageDataStatus);
+
+
   }
   hideMailerPopup(vall) {
     this.mailerpopup = vall;
@@ -64,6 +160,7 @@ export class HeaderComponent implements OnInit {
     this.showcheckbox = !this.showcheckbox;
     this.common.checkBoxType(this.showcheckbox);
   }
+
 
   sendQuery(event, query){
       this.common.changeMsgType(false)
@@ -77,7 +174,16 @@ export class HeaderComponent implements OnInit {
 
   //go to home
   goToHome(){
-    this.router.navigate(['/home']);
+    if (this.userType == "analyst") {
+      this.router.navigate(['/analyst-page']);
+    } else {
+      this.router.navigate(['/home']);
+    }
+  }
+
+  // preview of emailer
+  getPreview(id){
+    // TODO: need to send call for preview
   }
 
 }

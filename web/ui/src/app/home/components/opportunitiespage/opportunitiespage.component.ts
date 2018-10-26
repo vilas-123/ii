@@ -11,7 +11,7 @@ import { CommonServiceService } from '../../../shared/services/common/common-ser
   styleUrls: ['./opportunitiespage.component.css']
 })
 
- 
+
 
 export class OpportunitiespageComponent implements OnInit {
   weeklyHasData: boolean = false;
@@ -103,14 +103,14 @@ export class OpportunitiespageComponent implements OnInit {
   mapData : any = {};
   shoeRelationpop:boolean = false;
   activeIndex = 0;
- 
+
   SoftwareInstall: boolean = false;
   ICTContracts: boolean = false;
   vendorData:any;
   activeProductCategory = "Product-button-list active ui button";
   deactiveProductCategory = "Product-button-list unactive ui button";
 
-  
+
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService) {
 
   }
@@ -138,6 +138,8 @@ export class OpportunitiespageComponent implements OnInit {
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id'], "opportunity_flag": true, "opportunity_id": ""});
 
         this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
+            this.common.opportunityPageDataStatus = [];
+            this.common.opportunityId = "";
             this.commonHasData = false;
             this.resetAllValue();
 
@@ -193,6 +195,7 @@ export class OpportunitiespageComponent implements OnInit {
               // to get opportunity Id data
               if(!this.common.isEmpty(msg.opportunity_data.opportunity_id)){
                 this.opportunity_id = msg.opportunity_data.opportunity_id;
+                this.common.opportunityId = msg.opportunity_data.opportunity_id;
               }
               // to get Insights data
               if(!this.common.isEmpty(msg.opportunity_data.insights)){
@@ -209,12 +212,14 @@ export class OpportunitiespageComponent implements OnInit {
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data)){
                   this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
+                  this.setDataStatus("Recent news");
               } else {
                 this.newHasData = true;
               }
               // to get Chase data
               if(!this.common.isEmpty(msg.opportunity_data.chase_content)){
                 this.chaseArr = msg.opportunity_data.chase_content
+                this.setDataStatus("Chase content");
               } else {
                 this.chaseoppHasData = true;
               }
@@ -222,6 +227,7 @@ export class OpportunitiespageComponent implements OnInit {
               if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
                 this.contractStatement = msg.opportunity_data.contracts_renewal.statement
                 this.hotTipArr.push(this.contractStatement);
+
               } else {
                 this.contractHasData = true;
               }
@@ -234,6 +240,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.totalContacts = msg.opportunity_data.contacts.count;
                 this.excel_link = msg.opportunity_data.contacts.excel_path;
                 // console.log('dcswdcscfsdfsd',this.totalContacts)
+                this.setDataStatus("Contact");
               } else {
                 this.contactsHasData = true;
               }
@@ -248,6 +255,7 @@ export class OpportunitiespageComponent implements OnInit {
               if (!this.common.isEmpty(msg.opportunity_data.blended_intent)) {
                 this.intentChart = msg.opportunity_data.blended_intent;
                 this.weeklyHasData = false;
+                this.setDataStatus("Intent");
               } else {
                 this.weeklyHasData = true;
               }
@@ -255,6 +263,7 @@ export class OpportunitiespageComponent implements OnInit {
               if (!this.common.isEmpty(msg.opportunity_data.product_names)) {
                 this.products = msg.opportunity_data.product_names;
                 this.productsHasData = false;
+                this.setDataStatus("Products");
               } else {
                 this.productsHasData = true;
               }
@@ -264,6 +273,8 @@ export class OpportunitiespageComponent implements OnInit {
 
                 this.case_studies = msg.opportunity_data.case_studies;
                 this.casestudiesHasData = false;
+                this.setDataStatus("Case Studies");
+
               } else {
                 this.casestudiesHasData = true;
               }
@@ -271,6 +282,7 @@ export class OpportunitiespageComponent implements OnInit {
               if (!this.common.isEmpty(msg.opportunity_data.predictive_data)) {
                 this.icp_data = msg.opportunity_data.predictive_data;
                 this.ICPHasData = false;
+                this.setDataStatus("Products With Potential Sell");
               } else {
                 this.ICPHasData = true;
               }
@@ -283,6 +295,7 @@ export class OpportunitiespageComponent implements OnInit {
                 if(!this.common.isEmpty(msg.opportunity_data.ict_data.statement_predictive)){
                   this.hotTipArr.push(msg.opportunity_data.ict_data.statement_predictive);
                 }
+                this.setDataStatus("ICT");
                 this.ICTHasData = false;
               } else {
                 this.ICTHasData = true;
@@ -294,7 +307,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.contracts_info_data = msg.opportunity_data.contracts_info;
                 this.createContractTable(this.contracts_info_data);
                 // console.log('contracts_info_data ===========',this.contracts_info_data);
-                
+                this.setDataStatus("Contracts");
                 this.contractsinfoHasData = false;
               } else {
                 this.contractsinfoHasData = true;
@@ -311,6 +324,8 @@ export class OpportunitiespageComponent implements OnInit {
                 this.relationshipData = msg.opportunity_data.relationship_analysis
                 this.relationshipDataTable = this.relationshipData.products_sold_data;
                 this.initRelationshipData(this.relationshipData);
+                this.setDataStatus("Relationship analysis");
+
                 this.relationshipHasData = false;
               } else {
                 this.relationshipHasData = true;
@@ -321,6 +336,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.vendorData = msg.opportunity_data.vendor_data;
                 console.log('sdsdsdsdsdsd vendorData',this.vendorData);
                 this.setVendorData(this.vendorData)
+                this.setDataStatus("Vendor landscape");
                 // this.ICPHasData = false;
               } else {
                 // this.ICPHasData = true;
@@ -332,7 +348,13 @@ export class OpportunitiespageComponent implements OnInit {
     });
 
   }
-
+  // set data status for emailer
+  setDataStatus(tabName) {
+    if(this.common.opportunityPageDataStatus.indexOf(tabName) === -1) {
+        this.common.opportunityPageDataStatus.push(tabName);
+    }
+    console.log("kkkkkkkkkkkkkkkkkkk", this.common.opportunityPageDataStatus);
+  }
   public showpop() {
     this.shoeRelationpop = !this.shoeRelationpop;
   }
@@ -506,9 +528,9 @@ export class OpportunitiespageComponent implements OnInit {
 
     console.log('accountsInfoArr=-===',this.accountsInfoArr)
   }
- 
 
-  
+
+
 
   public sendDataReq(tag){
     tag.innerText = "Requesting...";

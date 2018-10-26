@@ -700,11 +700,38 @@ io.sockets.on("connection", function(socket) {
       });
 
       socket.on('send_heatmap_filterdata', function(data){
-	  //console.log("====================$$$$$$$$$$$$$$$$$$$$$$$$$$$$", data.data)
-	  if(data.data) {
-	    var socket_id = data.socket_id;
-          io_redis.to(socket_id).emit("get_heatmap_filterdata",data.data);
-	  }
+        	  //console.log("====================$$$$$$$$$$$$$$$$$$$$$$$$$$$$", data.data)
+        	  if(data.data) {
+        	    var socket_id = data.socket_id;
+                  io_redis.to(socket_id).emit("get_heatmap_filterdata",data.data);
+        	  }
+      });
+
+      // send emailer data
+      socket.on('send_emailer_data', function(data){
+            //console.log("====================$$$$$$$$$$$$$$$$$$$$$$$$$$$$", data.data)
+            if(data.data) {
+              var socket_id = data.socket_id;
+              io_redis.to(socket_id).emit("emailer_data",data.data);
+            }
+      });
+
+      // send emailer data
+      socket.on('send_emailer_preview', function(data){
+            //console.log("====================$$$$$$$$$$$$$$$$$$$$$$$$$$$$", data.data)
+            if(data.data) {
+              var socket_id = data.socket_id;
+              io_redis.to(socket_id).emit("send_emailer_preview_ui",data.data);
+            }
+      });
+
+      // send emailer data
+      socket.on('send_emailer_list', function(data){
+            //console.log("====================$$$$$$$$$$$$$$$$$$$$$$$$$$$$", data.data)
+            if(data.data) {
+              var socket_id = data.socket_id;
+              io_redis.to(socket_id).emit("send_emailer_list_ui",data.data);
+            }
       });
 
 

@@ -36,4 +36,41 @@ export class OpportunitiesService {
             .fromEvent("analyst_page_data")
             .pipe(map( data => { return data; } ));
     }
+
+    getEmailerData() {
+         return this.socket
+             .fromEvent("emailer_data")
+             .pipe(map( data => { return data; } ));
+     }
+
+     setEmailerData(data) {
+           this.socket.emit("save_emailer", data);
+     }
+
+     sendEmailer(data) {
+        this.socket.emit("send_emailer", data);
+     }
+
+     requestEmailerData(id) {
+           this.socket.emit("get_emailer_data", {"opportunityId" : id});
+     }
+
+     requestEmailerList(id) {
+           this.socket.emit("get_emailer_list", {"opportunityId" : id});
+     }
+
+     requestEmailerPreview(eid, id) {
+           this.socket.emit("get_emailer_preview", {"emailer_id" : eid, "opportunityId" : id});
+     }
+     getEmailerPreview() {
+          return this.socket
+              .fromEvent("send_emailer_preview_ui")
+              .pipe(map( data => { return data; } ));
+     }
+
+     getEmailerList() {
+          return this.socket
+              .fromEvent("send_emailer_list_ui")
+              .pipe(map( data => { return data; } ));
+     }
 }

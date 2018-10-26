@@ -84,8 +84,6 @@ class SMTPWorker(object):
         return status
     
     def main(self,g_j,g_d):
-        import pdb
-        pdb.set_trace()
         data = {"html_txt": "", "toaddrs_dict": {}, "subject": ""}
         data = json.loads(g_d.data)
         print "SUBSCRIBED NEWSLETTER REQUEST.........."

@@ -2,18 +2,20 @@ import re
 import json
 import gearman
 import traceback
-import operator
-import random
-import itertools
+from datetime import datetime
 from pymongo import MongoClient
-from pprint import pprint
+from helper.company_logo_crawler import LogoCrawler
+from tatabot.extractor.add_new_sfdc_companies import AddResolution
 
 class VendorInsights(object):
     def __init__(self):
         print "\nInside VENDOR Insights Data"
+        self.logo_crawler = LogoCrawler()
+        self.resolution_obj = AddResolution()
         self.mongo_obj = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         self.source_db = self.mongo_obj["tata_sfdc_data"]
         self.coll_name = self.source_db["PivotalInstallBase"]
+        self.contracts_collection = self.source_db["ContractsData"]
         with open("./web/config.json") as filename:self.config = json.load(filename)
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -27,40 +29,7 @@ class VendorInsights(object):
         vendor_list.append(vendor_dict)
         return vendor_list
 
-
-    # def makeFinalData(self,data_to_send,product_category_level,product_filter,product_category_level_1=''):
-    #     product_list  = []
-    #     vendor_data_dict = {}
-    #     try:
-    #         for key,value in data_to_send.items():
-    #             vendor_data_list = []
-    #             for each in value:
-    #                 temp_dict = {}
-    #                 temp_dict['product_id'] =  each.get("product_id","")
-    #                 temp_dict['category_name'] = each.get(product_category_level,"")
-    #                 if not temp_dict['category_name'] and product_category_level_1:
-    #                     temp_dict['category_name'] = each.get(product_category_level_1,"")
-    #                 temp_dict['product_name'] = each.get("product_name","")
-    #                 temp_dict['product_category_id'] = each.get("product_category_id","")
-    #
-    #                 if product_filter:
-    #                     if temp_dict['category_name'] == product_filter:
-    #                         vendor_data_list.append(temp_dict)
-    #                         product_list.append(temp_dict['category_name'])
-    #                         vendor_data_dict[key] = vendor_data_list
-    #                 else:
-    #                     vendor_data_list.append(temp_dict)
-    #                     product_list.append(temp_dict['category_name'])
-    #                     vendor_data_dict[key] = vendor_data_list
-    #
-    #         product_list = list(set(product_list))
-    #     except Exception as e:
-    #         traceback.format_exc,e
-    #     return product_list,vendor_data_dict
-
-    def main(self,job,gearman_job):
-        print "Recieved"
-        json_data = json.loads(gearman_job.data)
+    def get_vendor_data(self,json_data):
         final_vendor_dict = {}
         try:
             if json_data["company_data"]:
@@ -100,7 +69,7 @@ class VendorInsights(object):
                         temp_dict['product_category_id'] = dicts.get("product_category_id","")
                         products_list.append(temp_dict)
                     vendor_data["vendor_name"] = key1
-                    vendor_data["products_list"] =  products_list
+                    vendor_data["products_list"] = products_list
                     vendor_pre_list.append(vendor_data)
 
                 pre_vendor_dict["accounts_info"] = vendor_pre_list
@@ -108,34 +77,96 @@ class VendorInsights(object):
 
                 final_vendor_dict[key] = pre_vendor_dict
 
-
-
-            # if lob_filter in ['UCC','MSS','Network Services']:
-            #     product_category_level = 'product_category_level4_name'
-            #     product_category_level_1 = 'product_category_level3_name'
-            #     data_to_send = vendor_dict[lob_filter]
-            #     product_list,vendor_data_dict = self.makeFinalData(data_to_send,product_category_level,product_filter,product_category_level_1)
-            #
-            # elif lob_filter == "Cloud and DC":
-            #     product_category_level = 'product_category_level3_name'
-            #     product_category_level_1 = 'product_category_level2_name'
-            #     data_to_send = vendor_dict[lob_filter]
-            #     product_list,vendor_data_dict = self.makeFinalData(data_to_send,product_category_level,product_filter)
-            # response = {'lob_list':lob_list,'product_category_list':product_list,'data':vendor_data_dict}
-            #
-
-
         except Exception as e:
             print " Error in VendorInsights", traceback.format_exc(),e
+        return final_vendor_dict
+
+    def get_contracts(self, company_dict):
+        contract_data = {}
+        try:
+            contract_info = {}
+            sfdc_name = company_dict["SFAccounts_Name"]
+            company_name = company_dict["company_name"]
+            stripped_name = company_dict["stripped_name"]
+            direct_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(sfdc_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
+            company_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(company_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
+            stripped_match = self.contracts_collection.find_one({"account_name":{"$regex":"^"+re.escape(stripped_name)+"$","$options":"i"}},{"_id":0, "account_name":0})
+            loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(stripped_name),"$options":"i"}},{"_id":0, "account_name":0}))
+            if not loose_match:
+                loose_match = list(self.contracts_collection.find({"account_name":{"$regex":re.escape(company_name),"$options":"i"}},{"_id":0, "account_name":0}))
+            if direct_match:
+                contract_info = direct_match
+            elif company_match:
+                contract_info = company_match
+            elif stripped_match:
+                contract_info = stripped_match
+            elif loose_match:
+                company_mapping = self.get_comp_mapping(loose_match)
+                for cleaned_name, info_dict in company_mapping.items():
+                    if company_name == cleaned_name or stripped_name == cleaned_name:
+                        contract_info = info_dict
+                        break
+            for section, c_list in contract_info.items():
+                if section in ["it_contracts","iot_deployment","telecom_contracts"]:
+                    for contract in c_list:
+                        for key, val in contract.items():
+                            if isinstance(val,datetime):
+                                contract[key] = val.strftime("%d-%m-%Y")
+                if c_list:
+                    if section in ["it_contracts","telecom_contracts"]:
+                        section = "contracts"
+                        c_list = [dict(filter(lambda x:x[0].strip().lower() in ["client name","end date","primary vendor","primary it service type"], i.items())) for i in c_list]
+                        c_list = [dict(map(lambda x:(x[0].title(),x[1]), i.items())) for i in c_list]
+                    contract_data.setdefault(section,[]).extend(c_list)
+        except Exception as e:
+            print "Error in get_contracts:\n", traceback.format_exc(),e
+        return contract_data
+
+    def get_comp_mapping(self, companies_list):
+        mapping_dict = {}
+        try:
+            for comp in companies_list:
+                cleaned_name, _ = self.resolution_obj.process_bracket_text(unidecode(comp["account_name"]))
+                cleaned_name = re.sub("\'s", " ", cleaned_name).strip()
+                cleaned_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name)
+                stripped_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name, True)
+                mapping_dict[cleaned_name] = comp
+                mapping_dict[stripped_name] = comp
+        except Exception as e:
+            print "Error in get_comp_mapping:\n", traceback.format_exc(), e
+        return mapping_dict
+
+    def main(self,job,gearman_job):
+        print "Recieved"
+        json_data = json.loads(gearman_job.data)
+        vendor_data = {}
+        contracts_info = [],
+        logo_path = ""
+        try:
+            company_dict = json_data['company_data'][0]
+            vendor_data = self.get_vendor_data(json_data)
+            contracts_info = self.get_contracts(company_dict)
+            logo_path = self.logo_crawler.get_image_link(company_dict)
+            if not logo_path:
+                logo_path = "logo_images/company.jpg"
+            logo_path = "../../../" + logo_path
+        except Exception as e:
+            print "Error in main:\n", traceback.format_exc(), e
+
         data_for_opportunity = {
             "timestamp": json_data["timestamp"],
             "uId":json_data['socket_id'],
-            "opportunity_data":{"vendor_data":final_vendor_dict}
-        }
+            "opportunity_data":{
+                "vendor_landscape": {
+                    "vendor_data": vendor_data,
+                    "contracts_info": contracts_info,
+                    "logo_path": logo_path
+                    }
+                }
+            }
         self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
         print "\tCall to opportunity_page_accumulator"
         return ""
-
 
 
 if __name__ == '__main__':

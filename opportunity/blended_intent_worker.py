@@ -173,16 +173,19 @@ class IntentData(object):
     def main(self, gjob, gdata):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
-        json_data["opportunity_data"] = {}
         intent_data = {}
         try:
-            company_dict = json_data["company_dict"]
+            company_dict = json_data["company_data"][0]
             if company_dict:
                 intent_data = self.get_blended_intent(company_dict)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
-        json_data["opportunity_data"]["blended_intent"] = intent_data
-        self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(json_data), background=True)
+        data_for_opportunity = {
+            "timestamp": json_data["timestamp"],
+            "uId":json_data['socket_id'],
+            "opportunity_data":{"blended_intent":intent_data}
+            }
+        self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
         print "Call to opportunity accumulator"
         print "-----"*15
         return json.dumps({})

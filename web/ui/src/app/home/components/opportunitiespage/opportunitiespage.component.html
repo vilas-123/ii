@@ -526,14 +526,14 @@
                           </li>
                         </ul> -->
                         <ul class="ui list" style="padding-bottom: 20px;">
-                          <li class="ng-star-inserted pointer" (click)="VendorType(contracts_info_dataTag,'Software Install')">
+                          <li class="ng-star-inserted pointer" *ngIf="!hidevender" (click)="VendorType(contracts_info_dataTag,'Software Install')">
                             <div class="dotlist-div">
                               <div class="dotlist-msg">
                                 See Software Install
                               </div>
                             </div>
                           </li>
-                          <li class="ng-star-inserted pointer" (click)="VendorType(contracts_info_dataTag,'ICT Contracts')">
+                          <li class="ng-star-inserted pointer" *ngIf="!hidecontractict" (click)="VendorType(contracts_info_dataTag,'ICT Contracts')">
                               <div class="dotlist-div">
                                 <div class="dotlist-msg">
                                  See ICT Contracts
@@ -617,6 +617,7 @@
                               <button class="Product-button-list unactive ui button">
                                 legend
                               </button> -->
+                              <!-- {{productCategaryArr | json}} -->
                               <button class="{{item.class}}" *ngFor="let item of productCategaryArr" >
                                 <span (click)="vandarCategaryFilter(item)" class="h-100 w-100 d-block">{{item.name}}</span>
                               </button>
@@ -915,9 +916,9 @@
                         </svg>
                       </div>
                     </div>
-                  </div>
+                  </div> 
 
-
+ 
 
                   <div class="ui segment white-bg not-found-section absolute top-right in small" *ngIf="relationshipHasData">
                     <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Relationship Analysis</span></div>
@@ -947,7 +948,7 @@
                             <div class="insights-dis" *ngIf="relationshipInsightsArr">
                               <ol class="ui list insightsList" *ngFor="let item of relationshipInsightsArr">
                                 <li *ngIf="item">
-                                  {{item}}
+                                  {{item}} 
                                 </li>
                               </ol>
                             </div>

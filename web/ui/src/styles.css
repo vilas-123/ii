@@ -2341,6 +2341,12 @@ li{
     padding: 8px 16px;
     width: auto;
 }
+.ui.loading.segment.loadingcustom:before{
+    width: calc(100% - 20px ) !important;
+    left: 20px !important;
+    background: linear-gradient(to left, rgba(38, 45, 125, 0.93), rgba(92, 54, 141, 0.8)) !important;
+    top:-1px !important;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

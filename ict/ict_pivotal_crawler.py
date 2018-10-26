@@ -195,7 +195,7 @@ class IctPivotalCrawler(object):
                         temp = {}
                         temp["name"] = self.name_mapping[key]
                         if key != "it-budget":
-                            temp["y"] = str("{0:.2f}".format((val * 100)/ spend_data["it-budget"]))
+                            temp["y"] = str("{0:.2f}".format((val * 100)/ spend_data["it-budget"])) if val else ""
                         else:
                             temp["y"] = val
                         by_function.append(temp)
@@ -235,12 +235,17 @@ class IctPivotalCrawler(object):
 
     # def dumpCountrySpend(self, dump_mongo_list):
         # pass
-
+    def dataCheckStatus(self, data):
+        status=False
+        if isinstance(data,list) and [each for each in data if each.get('y','')]:status=True
+        if isinstance(data,dict ) and {key:val for key,val in data.items() if val.get('value','') or [each.get('value') for each in val.get('subSegment',{}) if each.get('value')]} : status=True
+        return status
+    
     def ictPivotalCrawler(self,  job, gearman_job):
         print "\n inside ictPivotalCrawler......"
         json_data = json.loads(gearman_job.data)
-        bySegement = {}
-        by_function = []
+        bySegement, SpendView_bySegement = {},{}
+        by_function, SpendView_byFunction = [],[]
         country_list = []
         company_data = {}
         data_Visualize_dict = {}
@@ -260,24 +265,44 @@ class IctPivotalCrawler(object):
         company_name , company_id = "" , ""
         timestamp = json_data["timestamp"]
         source_link = ""
-        try:   
-            if "company_data" in json_data and json_data["company_data"] and "duns" in json_data["company_data"][0]:
+        if company_dict:
+            SFAccounts_Name = company_dict[0].get('SFAccounts_Name','')
+            SFAccounts_Id = company_dict[0].get('SFAccounts_Id','')
+        else: SFAccounts_Name , SFAccounts_Id = "" , ""
+        
+        try:
+            
+            bySegement_data_found_status,byFunction_data_found_status = False,False
+            if SFAccounts_Name:
+                spend_data = self.mongo_obj.getSpendViewDocument(SFAccounts_Name)
+                processICT_data = {k.lstrip('it_budget').rstrip('total').rstrip('_').replace('_','-'):v for k,v in spend_data.items() if k.startswith('it_budget_') and k.lstrip('it_budget').rstrip('total')}
+                processICT_data["it-budget"] = spend_data.get("it_budget_total","")
+                SpendView_bySegement, SpendView_byFunction = self.processICT(processICT_data)
+                bySegement_data_found_status,byFunction_data_found_status = False,False
+                if not self.dataCheckStatus(SpendView_bySegement): SpendView_bySegement = {}
+                else : bySegement_data_found_status = True
+                if not self.dataCheckStatus(SpendView_byFunction): SpendView_byFunction = []
+                else : byFunction_data_found_status = True
+            if "company_data" in json_data and json_data["company_data"] and "duns" in json_data["company_data"][0] and (not bySegement_data_found_status or not byFunction_data_found_status):
                 duns_id = json_data["company_data"][0]["duns"]
                 spend_data,spend_country_data = self.arbiter(duns_id,recrawler_status)
                 if spend_data:
                     bySegement, by_function = self.processICT(spend_data)
                     source_link = "https://client-beta.pivotal.iq/#/company/" + str(duns_id) + "/spendview"
                     country_list , dump_mongo_list = self.processCountryITC(duns_id, timestamp,spend_country_data)
-                if any([by_function, bySegement, dump_mongo_list]):
-                    company_data = {
-                        "ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_pivotal" : {
-                            "byFunction":by_function,
-                            "bySegment":bySegement,
-                            "byChannel":[],
-                            "source_link": [source_link] if source_link else [],
-                            "country_segment_list": dump_mongo_list
-                            }
+            
+            if any([by_function, bySegement, dump_mongo_list,SpendView_bySegement,SpendView_byFunction]):
+                print "SpendView_byFunction" if SpendView_byFunction else "by_function"
+                print "SpendView_bySegement" if SpendView_byFunction else "bySegement"
+                company_data = {
+                    "ict@#@upvote:0@#@downvote:0@#@net_result:0@#@id:" + str(timestamp) + "_pivotal" : {
+                        "byFunction": SpendView_byFunction if SpendView_byFunction else by_function,
+                        "bySegment": SpendView_bySegement if SpendView_bySegement else bySegement,
+                        "byChannel":[],
+                        "source_link": [source_link] if source_link else [],
+                        "country_segment_list": dump_mongo_list
                         }
+                    }
             if json_data["company_data"]:
                 if "company_name" in json_data["company_data"][0]: original_company_name = json_data["company_data"][0]["company_name"]
                 if "id" in json_data["company_data"][0]: comp_id = str(json_data["company_data"][0]["id"])

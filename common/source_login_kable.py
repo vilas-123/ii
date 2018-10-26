@@ -13,7 +13,12 @@ class KableSourceLogin(object):
     def __init__(self):
         self.ttl = 880000000
         self.login_verifier = [
-            "https://technology.globaldata.com/ict-client-prospector/Summary?Id=oracle_corporation"
+            "https://technology.globaldata.com/ict-client-prospector/Summary?Id=microsoft_corporation",
+            "https://technology.globaldata.com/ict-client-prospector/Summary?Id=tata-steel",
+            "https://technology.globaldata.com/ict-client-prospector/Summary?Id=apple_inc",
+            "https://technology.globaldata.com/ict-client-prospector/Summary?Id=samsung_electronics_co_ltd",
+            "https://technology.globaldata.com/ict-client-prospector/Summary?Id=ping_an_insurance_group_company_of_china_ltd",
+            "https://technology.globaldata.com/ict-client-prospector/Summary?Id=comcast_corporation"
         ]
         self.redis_obj = redis.StrictRedis(host='localhost', port=6379, db=9)
         with open("./web/config.json") as filename: self.config = json.load(filename)
@@ -24,11 +29,11 @@ class KableSourceLogin(object):
         self.current_milli_time = lambda: int(round(time.time() * 1000))
         self.threshold = 3
         self.params = {
-            "pwd":"tata@123",
-            "rme":False,
-            "uid":"Raunaq.bathija@tatacommunications.com"
+            'uid': 'sanjeev.nair2@tatacommunications.com',
+            'pwd': 'LightKable@123',
+            'rme': False
         }
-        self.base_url = "https://technology.globaldata.com/Account/GetBillingWithLogin/"
+        # self.base_url = "https://technology.globaldata.com/Account/GetBillingWithLogin/"
         self.sleep_base = 1
         print "ACTIVE"
     
@@ -142,7 +147,14 @@ class KableSourceLogin(object):
                 status_valid = False
                 diary["timeout"] = diary["login_status"]["attempts"] * 30 + 60
                 try:
-                    session.post(self.base_url, params = self.params, proxies = self.proxy_dict,timeout=diary["timeout"])
+                    # session.post(self.base_url, params = self.params, proxies = self.proxy_dict,timeout=diary["timeout"])
+                    session = requests.Session()
+                    session.headers["User-Agent"] = "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:63.0) Gecko/20100101 Firefox/63.0"
+                    resp = session.get("https://technology.globaldata.com/",proxies = self.proxy_dict,timeout=diary["timeout"])
+                    time.sleep(3)
+                    resp = session.post("https://technology.globaldata.com/Account/GetBillingWithLogin",params = self.params,proxies = self.proxy_dict,timeout=diary["timeout"])
+                    time.sleep(3)
+                    session.headers['Referer'] = 'https://technology.globaldata.com/HomePage/Index?ReturnUrl=/ict-client-prospector/Summary'
                 except Exception:
                     print traceback.format_exc()
                 status_valid = self.session_verifier(session,diary)
@@ -155,6 +167,7 @@ class KableSourceLogin(object):
             print e
         
     def login_interface(self,_,gd):
+    # def login_interface(self):
         print "GET CALLED"
         diary = {}
         diary["source_name"] = "kable"

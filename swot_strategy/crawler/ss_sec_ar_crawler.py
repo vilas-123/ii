@@ -251,19 +251,27 @@ class SEC_Crawler(Helper):
         return bold_list_1
 
     def check_text(self, text):
-        final_text = ""
-        regexp = re.compile(r"page|pageno|table of contents", re.I)
-        text = re.sub(regexp,"",text)
-        text = re.sub(r"\s{2,}"," ",text).strip()
-        temp_text = text.translate(None, string.punctuation).strip()
-        if temp_text:
-            regexp = re.compile(r"item\s?(?:\d{1,2}?)[a-c]?\.?", re.I)
-            text = re.sub(regexp, "",text).strip()
+        try:
+            final_text = ""
+            regexp = re.compile(r"page|pageno|table of contents", re.I)
+            text = re.sub(regexp,"",text)
+            text = re.sub(r"\s{2,}"," ",text).strip()
+            temp_text = ""
             if text:
-                sent_tokens = sent_tokenize(text)
-                tokens = word_tokenize(sent_tokens[0])
-                if len(tokens)>4:
-                    final_text = text
+                try:
+                    temp_text = text.translate(None, string.punctuation).strip()
+                except Exception:
+                    temp_text = text.translate(string.maketrans("",""), string.punctuation).strip() 
+            if temp_text:
+                regexp = re.compile(r"item\s?(?:\d{1,2}?)[a-c]?\.?", re.I)
+                text = re.sub(regexp, "",text).strip()
+                if text:
+                    sent_tokens = sent_tokenize(text)
+                    tokens = word_tokenize(sent_tokens[0])
+                    if len(tokens)>4:
+                        final_text = text
+        except Exception:
+            print traceback.format_exc()
         return final_text
 
     def clearHeading(self, headings_subheadings_ending_data, selected_list):
@@ -466,7 +474,7 @@ class SEC_Crawler(Helper):
                 _, _, response_content = self.requestHandler("sec", url, 15, {}, False, False) if url else ("", 500, "")
                 self.scraper(url, response_content, sec_crawl, source_link)
                 self.sentenceMaker(sec_crawl)
-                if "10k" in url:
+                if "10k" in url or "10-k" in url or url.endswith("k.htm"):
                     source = "10k"
                 elif "20f" in url:
                     source = "20f"

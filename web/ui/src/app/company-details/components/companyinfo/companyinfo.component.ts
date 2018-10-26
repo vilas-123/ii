@@ -41,7 +41,7 @@ export class CompanyinfoComponent implements OnInit {
   swotData:any;
   StrategyData:any;
   TotalfinanceData:string;
-  financeDataType:string; 
+  financeDataType:string;
   showLogoAndOpp:boolean = false;
   showLogoAndOppCom:boolean = false;
   loadOverview:boolean = false;
@@ -68,6 +68,8 @@ export class CompanyinfoComponent implements OnInit {
   clickVaue:boolean = true;
 
   opportunityId = "" //to redirect show opportunity page
+
+  mapData : any = {};//to show map
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService) {
    }
@@ -267,6 +269,21 @@ export class CompanyinfoComponent implements OnInit {
                 this.common.changeType(false)
               }
           });
+
+          //get location map data
+          this.opSubscription = this.companyDetailsService.getLocationMap().subscribe(
+              (msg: any)  => {
+                    this.mapData = {};
+                   if(msg && msg.hasOwnProperty('geographic_presence_data') &&
+                    msg.geographic_presence_data.hasOwnProperty('company_data_v2')){
+                      this.mapData.key = "";
+                      this.mapData.data = msg.geographic_presence_data['company_data_v2'];
+                   }else {
+                      this.mapData.key = "";
+                      this.mapData.data = [];
+                   }
+               }
+            );
 
       } else {
         this.router.navigate(['/']);

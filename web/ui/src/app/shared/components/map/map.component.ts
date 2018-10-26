@@ -27,7 +27,7 @@ export class MapComponent implements OnInit , OnChanges{
     constructor(private common : CommonServiceService) { }
 
     ngOnInit() {
-        console.log("in mappp", this.locationData);
+        // console.log("in mappp", this.locationData);
     }
 
     ngAfterContentInit() {
@@ -35,9 +35,14 @@ export class MapComponent implements OnInit , OnChanges{
     }
 
     ngOnChanges(changes: SimpleChanges){
-        console.log("in mappp",changes);
         if(!this.common.isEmpty(this.locationData) && !this.common.isEmpty(this.locationData.data)) {
-            this.createFilters(this.locationData.data[this.locationData.key]);
+            //if key present then create filters for opportunity page ow show location
+            if(!this.common.isEmpty(this.locationData.key)){
+              this.createFilters(this.locationData.data[this.locationData.key]);
+            } else {
+              this.geograph(this.locationData.data);
+            }
+
         }
         // console.log('locationData',this.locationData);
     }
@@ -170,6 +175,7 @@ export class MapComponent implements OnInit , OnChanges{
             .style("position", "absolute")
             .style("opacity", 0)
             .style('z-index','99999');
+
     function drawMap(data) {
       g.selectAll("circle")
          .data(data)
@@ -183,43 +189,79 @@ export class MapComponent implements OnInit , OnChanges{
                  return projection([d.longitude, d.latitude])[1];
          })
          .on("mouseover", function(d:any) {
+                let htmlContent = '<table class="ui celled striped table maptooltip">';
+                let keysArr = [];
+                let valuesArr = [];
+                let city = "";
 
-                var city;
-                var product;
-                var region;
-                var total_mrc;
-                var country_code;
                 if(d.city){
                     city = d.city;
                 }else {
                     city = '-'
                 }
-                if(d.product){
-                    product = d.product;
-                }else {
-                    product = '-'
+
+                htmlContent += '<thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></thead>';
+
+                for(let key in d){
+                  if(d[key] != "" && key != 'city' && key != "latitude" && key != "longitude"){
+                    let newKey = key.split('_').join(' ');
+                    keysArr.push(newKey.charAt(0).toUpperCase() + newKey.slice(1));
+                    if(Array.isArray(d[key])){
+                      valuesArr.push(d[key].toString());
+                    } else {
+                      valuesArr.push(d[key])
+                    }
+
+                  }
                 }
-                if(d.region){
-                    region = d.region;
-                }else {
-                    region ='-'
+
+                if(keysArr.length){
+                  htmlContent += '<tbody>';
+                  let index = 0;
+                  keysArr.forEach(element => {
+                    htmlContent += '<tr><td>'+element+'</td><td>'+valuesArr[index]+'</td>                    </tr>';
+                    index++;
+                  });
+                  htmlContent += '<tbody>';
                 }
-                if(d.total_mrc){
-                    total_mrc = d.total_mrc;
-                }else {
-                    total_mrc = '-';
-                }
-                if(d.country_code){
-                    country_code = d.country_code;
-                }else {
-                    country_code = '-';
-                }
+
+                // var city;
+                // var product;
+                // var region;
+                // var total_mrc;
+                // var country_code;
+                // if(d.city){
+                //     city = d.city;
+                // }else {
+                //     city = '-'
+                // }
+                // if(d.product){
+                //     product = d.product;
+                // }else {
+                //     product = '-'
+                // }
+                // if(d.region){
+                //     region = d.region;
+                // }else {
+                //     region ='-'
+                // }
+                // if(d.total_mrc){
+                //     total_mrc = d.total_mrc;
+                // }else {
+                //     total_mrc = '-';
+                // }
+                // if(d.country_code){
+                //     country_code = d.country_code;
+                // }else {
+                //     country_code = '-';
+                // }
 
 
               div.transition()
                   .duration(200)
                   .style("opacity", 1);
-              div.html('<table class="ui celled striped table maptooltip"><thead><tr><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></tr></thead><tbody><tr><td>Product</td><td>'+product+'</td></tr><tr><td>Region</td><td>'+region+'</td></tr><tr><td>Total MRC</td><td>'+total_mrc+'</td></tr><tr><td>Country Code</td><td>'+country_code+'</td></tr></table>')
+              // div.html('<table class="ui celled striped table maptooltip"><thead><tr><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></tr></thead><tbody><tr><td>Product</td><td>'+product+'</td></tr><tr><td>Region</td><td>'+region+'</td></tr><tr><td>Total MRC</td><td>'+total_mrc+'</td></tr><tr><td>Country Code</td><td>'+country_code+'</td></tr></table>')
+              div.html(htmlContent)
                   .style("left", (d3.event.pageX + 15) + "px")
                   .style("top", (d3.event.pageY - 10) + "px");
               })
@@ -237,7 +279,6 @@ export class MapComponent implements OnInit , OnChanges{
     }
 
     d3.json("/assets/js/world-110m2.json").then(function(us:any){
-
       g.selectAll("path")
             .data(object(us, us.objects.countries).geometries)
             .enter()

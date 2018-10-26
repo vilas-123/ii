@@ -138,6 +138,7 @@ class Finalizer(object):
             ################# V1 SECTION ############################
             if json_data["email_id"] == "asmiv1@test.com":
                 if sfdc_companies or results:
+                    self.redis_obj.setex(socket_ID, self.ttl, json.dumps(results))
                     json_data["company_dict"] = sfdc_companies[0] if sfdc_companies else results[0]
                     self.loadrunner(json_data)
                 else:

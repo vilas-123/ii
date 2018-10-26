@@ -325,7 +325,7 @@ export class OpportunitiespageComponent implements OnInit {
                // to get vendor_data data
                if (!this.common.isEmpty(msg.opportunity_data.vendor_data)) {
                 this.vendorData = msg.opportunity_data.vendor_data;
-                console.log('sdsdsdsdsdsd vendorData',this.vendorData);
+                // console.log('sdsdsdsdsdsd vendorData',this.vendorData);
                 this.setVendorData(this.vendorData)
                 this.contractsinfoHasData = false;
                 this.hidevender = false;
@@ -411,7 +411,7 @@ export class OpportunitiespageComponent implements OnInit {
 
   VendorType(e,type) {
     this.expandanim(e,'open');
-    console.log('type=========',type);
+    // console.log('type=========',type);
     if(type === "Software Install"){
       this.ICTContracts = false;
       this.SoftwareInstall = true;
@@ -452,7 +452,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   changedvendersValue(e){
-    console.log('xsaxsxs value',e);
+    // console.log('xsaxsxs value',e);
     this.changeProductCategaryArr(e);
   }
 

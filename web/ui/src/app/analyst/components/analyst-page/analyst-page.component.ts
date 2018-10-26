@@ -179,7 +179,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   }
 
   getAnalystData(filters= <any>{}){
-    console.log("filters", filters);
+    // console.log("filters", filters);
     this.opService.sendInit({"filters": filters, "flag":"analyst_page"});
     if(this.getSub){
       this.getSub.unsubscribe();
@@ -189,7 +189,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
             this.showAnalystLoader = false;
             if(!this.common.isEmpty(msg)){
               this.analystData = msg;//get data
-              console.log("main data",JSON.stringify(msg));
+              // console.log("main data",JSON.stringify(msg));
               let i=0;
               let activeKey = "";//to get active category
               // this.activeIndex = -1;

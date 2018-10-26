@@ -16,7 +16,7 @@
         <div class="pull-left" >
           <div class="select-box-section pull-left" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
               <label class="select-lable">{{filters | removeUnderscore | titlecase  }}</label>
-              <sui-select class="selection transparent-select-box bg-transparent color-fff"
+              <sui-select class="selection transparent-select-box bg-transparent color-fff-imp"
                       (selectedOptionChange)="changedMainValue($event, filters)"
                       [(ngModel)]="filterValueList[i]"
                       [options]="fitersObj[filters]"

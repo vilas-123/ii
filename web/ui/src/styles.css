@@ -2134,7 +2134,7 @@ ul.ui.list li:last-child {
 }
 .list-date{
     color: rgba(255, 255, 255, 0.45);
-    padding-left: 14%;
+    /* padding-left: 14%; */
     position: relative;
     top: -4px;
 }
@@ -2212,12 +2212,13 @@ ul.ui.list li:last-child {
     text-transform: capitalize;
     color: rgba(255, 255, 255, 0.64);
 }
-.div-tr:hover{
-    background: rgba(255, 255, 255, 0.16);
-    cursor: pointer;
-}
+
 .tr-active{
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+}
+.div-tr:hover{
+    background: rgba(255, 255, 255, 0.20) !important;
+    cursor: pointer;
 }
 li{
     padding-bottom: 8px !important;
@@ -2354,6 +2355,20 @@ li{
     left: 20px !important;
     background: linear-gradient(to left, rgba(38, 45, 125, 0.93), rgba(92, 54, 141, 0.8)) !important;
     top:-1px !important;
+}
+.inner-side-tiles ol.ui.list li:before{
+    color: rgba(0,0,0,.87) !important;
+}
+.inner-side-tiles{
+    border: 1px solid #4183c4;
+    padding: 12px;
+    border-radius: 4px;
+}
+.color-fff-imp{
+    color: #fff !important;
+}
+.ui.selection.visible.dropdown.color-fff-imp>.text:not(.default){
+    color: #fff !important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

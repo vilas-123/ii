@@ -16,7 +16,7 @@
         <div class="pull-left" >
           <div class="select-box-section pull-left" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
               <label class="select-lable">{{filters | removeUnderscore | titlecase  }}</label>
-              <sui-select class="selection transparent-select-box bg-transparent color-fff"
+              <sui-select class="selection transparent-select-box bg-transparent color-fff-imp"
                       (selectedOptionChange)="changedMainValue($event, filters)"
                       [(ngModel)]="filterValueList[i]"
                       [options]="fitersObj[filters]"
@@ -61,7 +61,7 @@
                 <div class="div-td opportunities-td div-th">opportunities</div>
                 <div class="div-td Products-td div-th" >Products</div>
                 <div class="div-td MRC-td div-th">Total MRC (in Millions)</div>
-                <div class="div-td Data-td div-th">Data Request</div>
+                <div class="div-td Data-td div-th">Last Modified </div>
               </div>
 
               <div class="div-tr tr-active" *ngFor="let item of valuesArr">

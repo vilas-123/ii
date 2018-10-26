@@ -12,7 +12,7 @@ class FieldTracker(object):
         self.sfdc_database = self.client.tata_sfdc_data
         self.sfdc_opp_tracking_data = self.sfdc_database["SFDCTriggerData"]
         # 
-        self.collections = ["SFAccounts", "SFDeals", "SFLeads"]
+        self.collections = ["SFAccounts", "SFDeals"]
         
         self.opportunity_mapping = {
             "opportunity_stage": "StageName",
@@ -114,6 +114,17 @@ class FieldTracker(object):
                 if "Product_Type__c" in doc and doc["Product_Type__c"]:
                     product_type.append(doc["Product_Type__c"])
         return product_type
+    
+    def getSFAccountFields(self, data_to_insert, new_deal):
+        if new_deal and "AccountId" in new_deal and new_deal["AccountId"]:
+            mongo_record = self.sfdc_database["SFAccounts"].find_one({"Id":new_deal["AccountId"]})
+            if mongo_record:
+                mongo_record = dict(filter(lambda x:x[1], mongo_record.items()))
+                data_to_insert["sfdc_name"] = mongo_record.get("Name", "")
+                data_to_insert["Total_TCV_Closed__c"] = mongo_record.get("Total_TCV_Closed__c", 0.0)
+                data_to_insert["Count_Opportunity__c"] = mongo_record.get("Count_Opportunity__c", 0.0)
+                data_to_insert["Segment__c"] = mongo_record.get("Segment__c", "")
+        return data_to_insert
 
     def deals_tracker(self, deals_records, collection_name):
         print "Tracking Modifications ..."
@@ -135,6 +146,7 @@ class FieldTracker(object):
                     data_to_insert["timestamp"] = int(time.time())
                     data_to_insert["opportunity_inserted"] = False
                     data_to_insert["product_type"] = self.get_products(new_deal)
+                    data_to_insert = self.getSFAccountFields(data_to_insert, new_deal)
                     # self.sfdc_opp_tracking_data.insert(data_to_insert)
                     self.sfdc_opp_tracking_data.update({ "Id": data_to_insert["Id"] }, data_to_insert ,upsert= True)
             else:
@@ -142,8 +154,10 @@ class FieldTracker(object):
                 data_to_insert["opportunity_inserted"] = True
                 data_to_insert["timestamp"] = int(time.time())
                 data_to_insert["product_type"] = self.get_products(new_deal)
+                data_to_insert = self.getSFAccountFields(data_to_insert, new_deal)
                 # self.sfdc_opp_tracking_data.insert(data_to_insert)
                 self.sfdc_opp_tracking_data.update({ "Id": data_to_insert["Id"] }, data_to_insert ,upsert= True)
+            self.sfdc_database[collection_name].update({ "Id": new_deal["Id"] }, new_deal ,upsert= True)
             
     def getNewDocs(self, collection):
         print "reading new records for ", collection
@@ -163,7 +177,8 @@ class FieldTracker(object):
             if new_records:
                 if collection_name == "SFDeals":
                     self.deals_tracker(new_records, collection_name)
-                self.updateCollection(collection_name, new_records)
+                else:
+                    self.updateCollection(collection_name, new_records)
         print "Done"
 
 

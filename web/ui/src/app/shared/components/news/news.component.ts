@@ -13,7 +13,6 @@ export class NewsComponent implements OnInit {
   recommendationData = {};
   constructor() { }
   ngOnInit() {
-    console.log("news data",this.newsData);
     this.recommendationData ={};
     this.recommendationData['opportunity_id'] = this.newsData.opportunity_id;
     this.recommendationData['widget_key'] = "recent_news";

@@ -21,6 +21,11 @@ export class RecommendationComponent implements OnChanges {
 
   ngOnInit() {
     this.createForm();
+    let localData = <any>{};
+    localData = this.common.getLocalData(0);
+    this.userType = localData.usertype;
+    this.email = localData.email;
+    console.log("userType", localData.usertype);
   }
 
   ngOnChanges(changes: SimpleChanges){
@@ -33,9 +38,6 @@ export class RecommendationComponent implements OnChanges {
       }
         this.opportunityId = this.recommendations['opportunity_id'];
         this.widget_key = this.recommendations['widget_key'];
-        this.userType = this.common.getLocalData(0)['userType'];
-        this.email = this.common.getLocalData(0)['email'];
-
       this.createForm();
     }
 

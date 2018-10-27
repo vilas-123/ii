@@ -285,6 +285,17 @@ export class OpportunitiespageComponent implements OnInit {
                 this.intentChart = msg.opportunity_data.blended_intent;
                 this.weeklyHasData = false;
                 this.setDataStatus("Intent");
+
+                //get analyst recommendations
+                if(!this.common.isEmpty(msg.opportunity_data.blended_intent['analyst_recommendations']))
+                {
+                  this.intentChart['analyst_recommendations'] = msg.opportunity_data.blended_intent['analyst_recommendations'];
+                  this.intentChart['opportunity_id'] = this.opportunityId;
+                } else {
+                  this.intentChart['analyst_recommendations'] = [];
+                  this.intentChart['opportunity_id'] = this.opportunityId;
+                }
+
               } else {
                 this.weeklyHasData = true;
               }
@@ -359,14 +370,24 @@ export class OpportunitiespageComponent implements OnInit {
                 || !this.common.isEmpty(msg.opportunity_data.relationship_analysis.similar_companies) )) {
 
                 // console.log('relationshipData',msg.opportunity_data.relationship_analysis);
-                this.relationshipData = msg.opportunity_data.relationship_analysis
+                this.relationshipData = msg.opportunity_data.relationship_analysis;
                 this.relationshipDataTable = this.relationshipData.products_sold_data;
                 this.initRelationshipData(this.relationshipData);
+
                 this.setDataStatus("Relationship analysis");
 
                 this.relationshipHasData = false;
               } else {
                 this.relationshipHasData = true;
+              }
+
+              //show recommendaions
+              if(!this.common.isEmpty(msg.opportunity_data.relationship_analysis)){
+                //show recommendation
+                if(!this.common.isEmpty(msg.opportunity_data.relationship_analysis['analyst_recommendations']))
+                {
+                  this.recommendationData['relationship_analysis'] = this.createRecommendations("relationship_analysis", msg.opportunity_data.relationship_analysis['analyst_recommendations']);
+                }
               }
 
                // to get vendor_data data

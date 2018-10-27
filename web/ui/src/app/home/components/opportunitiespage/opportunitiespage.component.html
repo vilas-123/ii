@@ -249,7 +249,8 @@
                   <div class="column">
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
 
-                    <app-recommendation [recommendations] = 'recommendationData["predictive_data"]'></app-recommendation><!--for recommendation-->
+                    <!--for recommendation-->
+                    <app-recommendation [recommendations] = 'recommendationData["predictive_data"]'></app-recommendation>
 
                     <table class="ui selectable celled table">
                       <thead>
@@ -1097,7 +1098,7 @@
                           <div class="insights-block pull-left">
                             <!--for recommendation-->
 
-                            <!-- <app-recommendation [recommendations] = 'recommendationData["predictive_data"]'></app-recommendation>-->
+                            <app-recommendation [recommendations] = 'recommendationData'></app-recommendation>
 
                             <div class="insights-head">Insights</div>
                             <div class="insights-dis" *ngIf="relationshipInsightsArr">

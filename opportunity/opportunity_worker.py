@@ -412,6 +412,7 @@ class Opportunity(object):
         return case_studies
 
     def get_predictive_data(self, account_id):
+        predictive_data = {}
         predictions = []
         try:
             mongo_doc = list(self.maroon_scores_collections.aggregate([
@@ -451,9 +452,11 @@ class Opportunity(object):
                     each["insights"] = list(set(map(lambda x:x[1], each["insights"])))[:5]
                     each["insights"] = filter(None,map(lambda x:self.clean_html(x), each["insights"]))
                 predictions = sorted(predictions, key=lambda x:x["score"])
+            if predictions:
+                predictive_data["product_list"] = predictions
         except Exception as e:
             print "Error in get_predictive_data:\n", traceback.format_exc(),e
-        return predictions
+        return predictive_data
 
     def clean_html(self, statement):
         clean_statement = ""

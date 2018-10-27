@@ -117,11 +117,13 @@ export class OpportunitiespageComponent implements OnInit {
 
   recommendationData = {};
   opportunityId = 0;
+  toRequestSentDataArr= []
 
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router) {
 
   }
+ 
 
   ngOnInit() {
 
@@ -167,6 +169,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.company_id = msg.opportunity_data.account_id
               } else {
                 this.logoHasData = true;
+               
               }
 
               // to get opportunities data list
@@ -241,21 +244,25 @@ export class OpportunitiespageComponent implements OnInit {
 
               } else {
                 this.newHasData = true;
+                this.toRequestSentDataArrFun('recent_news');
               }
               // to get Chase data
               if(!this.common.isEmpty(msg.opportunity_data.chase_content)){
                 this.chaseArr = msg.opportunity_data.chase_content
                 this.setDataStatus("Chase content");
+                this.chaseoppHasData = false;
               } else {
                 this.chaseoppHasData = true;
+                this.toRequestSentDataArrFun('chase_content');
               }
               // to get Contracts data
               if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
                 this.contractStatement = msg.opportunity_data.contracts_renewal.statement
                 this.hotTipArr.push(this.contractStatement);
-
+                this.contractHasData = false;
               } else {
                 this.contractHasData = true;
+                this.toRequestSentDataArrFun('Contracts');
               }
               // to get contacts data
               if(!this.common.isEmpty(msg.opportunity_data.contacts)){
@@ -273,6 +280,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.setDataStatus("Contact");
               } else {
                 this.contactsHasData = true;
+                this.toRequestSentDataArrFun('contacts');
               }
               // to get Revenue Analysis data
               if(!this.common.isEmpty(msg.opportunity_data.revenue_analysis)){
@@ -280,6 +288,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.createRevenueList(msg.opportunity_data.revenue_analysis);
               } else {
                 this.revenueHasData = true;
+                this.toRequestSentDataArrFun('Revenue Analysis');
               }
               // to get Intent chart data
               if (!this.common.isEmpty(msg.opportunity_data.blended_intent)) {
@@ -299,6 +308,7 @@ export class OpportunitiespageComponent implements OnInit {
 
               } else {
                 this.weeklyHasData = true;
+                this.toRequestSentDataArrFun('Weekly Intent Chart');
               }
               // to get products list data
               if (!this.common.isEmpty(msg.opportunity_data.product_names)) {
@@ -307,6 +317,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.setDataStatus("Products");
               } else {
                 this.productsHasData = true;
+                this.toRequestSentDataArrFun('Products');
               }
               // to get case_studies data
               if (!this.common.isEmpty(msg.opportunity_data.case_studies)) {
@@ -318,6 +329,7 @@ export class OpportunitiespageComponent implements OnInit {
 
               } else {
                 this.casestudiesHasData = true;
+                this.toRequestSentDataArrFun('Case Studies');
               }
               // to get ICP data
               if (!this.common.isEmpty(msg.opportunity_data.predictive_data) && !this.common.isEmpty(msg.opportunity_data.predictive_data['product_list'])) {
@@ -331,6 +343,7 @@ export class OpportunitiespageComponent implements OnInit {
 
               } else {
                 this.ICPHasData = true;
+                this.toRequestSentDataArrFun('Products With Potential Sell');
               }
               // to get ict_data data
               if (!this.common.isEmpty(msg.opportunity_data.ict_data) && !this.common.isEmpty(msg.opportunity_data.ict_data.statement)) {
@@ -345,6 +358,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.ICTHasData = false;
               } else {
                 this.ICTHasData = true;
+                this.toRequestSentDataArrFun('ICT Expense');
               }
 
               // to get contracts data
@@ -359,6 +373,7 @@ export class OpportunitiespageComponent implements OnInit {
               } else {
                 this.contractsinfoHasData = true;
                 this.hidecontractict = true;
+                this.toRequestSentDataArrFun('Contracts');
               }
 
               // to get geo map data
@@ -378,6 +393,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.relationshipHasData = false;
               } else {
                 this.relationshipHasData = true;
+                this.toRequestSentDataArrFun('Relationship analysis');
               }
 
               //show recommendaions
@@ -402,15 +418,24 @@ export class OpportunitiespageComponent implements OnInit {
               } else {
                 this.contractsinfoHasData = true;
                 this.hidevender = true
+                this.toRequestSentDataArrFun('Vendor Landscape');
               }
 
           }
         });
+        
       }
     });
 
+    
+    
   }
 
+  toRequestSentDataArrFun (type) {
+    this.toRequestSentDataArr.push(type);
+    console.log('typwe',type);
+    console.log('toRequestSentDataArr',this.toRequestSentDataArr);
+  }
   // set data status for emailer
   setDataStatus(tabName) {
     if(this.common.opportunityPageDataStatus.indexOf(tabName) === -1) {
@@ -683,6 +708,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.ICTContracts = false;
     this.hidevender = true;
     this.hidecontractict = true;
+    this.toRequestSentDataArr = []
   }
 
 

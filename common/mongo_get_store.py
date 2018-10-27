@@ -627,7 +627,7 @@ class MongoGetStore(object):
     def save_asmi_statements(self, data):
         try:
             data_to_save = deepcopy(data)
-            collection_name = "opportunity_statements"
+            collection_name = "opportunity_asmi_statements"
             collection = self.source_db[collection_name]
             if collection.find_one({"opportunity_id": data_to_save["opportunity_id"]}):
                 collection.remove({"opportunity_id": data_to_save["opportunity_id"]})
@@ -641,7 +641,7 @@ class MongoGetStore(object):
     def get_asmi_statements(self, opportunity_id):
         data = {}
         try:
-            collection_name = "opportunity_statements"
+            collection_name = "opportunity_asmi_statements"
             collection = self.source_db[collection_name]
             mongo_doc = collection.find_one({"opportunity_id":opportunity_id},{"_id":0})
             if mongo_doc:

@@ -1,26 +1,22 @@
-<div class="ui placeholder segment">
-  <div style="float:left;">
+<div class="ui segment bs-0">
+  <div class="w-100">
     <span><i class="info circle icon"></i></span>
     <span>Analyst Recommendations</span>
-    <button class="ui primary basic button" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;">
+    <button class="ui primary basic button" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick">
       <span>Add Recommendation</span>
     </button>
   </div>
-
-
-
-    <ul class="list" *ngIf="recommendationsList.length">
-      <li *ngFor="let item of recommendationsList">
-        <span style="float:left;">{{item.statement}}</span>
-        <span style="float:right;">
-          <i class="pencil alternate icon" style="cursor: pointer;" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" (click)="editRecommendation(item)"></i>
-          <i class="trash icon" (click)="deleteRecommendation(item)" style="cursor: pointer;"></i>
-        </span>
-      </li>
-    </ul>
-
-
-
+  <div class="w-100">
+      <ul class="list" *ngIf="recommendationsList.length">
+          <li *ngFor="let item of recommendationsList" class="relative">
+            <span class="">{{item.statement}}</span>
+            <span  class="edite-section">
+              <i class="pencil alternate icon pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" (click)="editRecommendation(item)"></i>
+              <i class="trash icon pointer" (click)="deleteRecommendation(item)"></i>
+            </span>
+          </li>
+        </ul>
+  </div>
 </div>
 
 <!--add recommendations form-->

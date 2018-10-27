@@ -220,6 +220,7 @@ export class OpportunitiespageComponent implements OnInit {
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data)
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data)){
                   this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
+                  console.log('allNewsData',this.allNewsData)
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
               } else {
                 this.newHasData = true;

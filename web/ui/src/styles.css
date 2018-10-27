@@ -3,7 +3,7 @@
 body,html{
     color: #333;
     line-height: 24px;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: normal;
     font-family: regular-font !important;
     background: #262d7d;
@@ -407,7 +407,7 @@ body,html{
     min-height: 170px ;
 }
 .blue-bg{
-    background-color: #2c52ba !important;
+    background-color: #1c3f9a !important;
 }
 .green-bg{
     background-color: #31b667 !important;
@@ -429,7 +429,7 @@ body,html{
 .description{
     font-size: 14px;
     font-weight: 400;
-    line-height: 22px;
+    line-height: 20px !important;
     color: #dfe1ed;
 }
 .read-more{
@@ -530,7 +530,7 @@ body,html{
     text-align: left;
 }
 .color-light-blue{
-    color: #b1a2ff;
+    color: #8caaf8;
 }
 .grading-list-head{
     font-size: 16px;
@@ -541,6 +541,7 @@ body,html{
 .grading-list-subhead{
     font-size: 12px;
     font-weight: 400;
+    text-transform: uppercase;
 }
 h1, h2, h3, h4, h5 {
     font-family: semibold-font;
@@ -549,10 +550,13 @@ td h5{
     font-size: 14px !important;
     font-weight: 600 !important;
 }
+.mat-form-field-appearance-legacy .mat-form-field-infix{
+    text-transform: uppercase;
+}
 .card-header{
-    font-size: 22px !important;
+    font-size: 20px !important;
     font-weight: 400 !important;
-    font-family: regular-font !important;
+    font-family: medium-font !important;
 }
 .card-count{
     font-size: 28px;
@@ -686,11 +690,11 @@ td h5{
     background-image: url('./assets/images/sharepoint-asset-icon.png');
 }
 .light-red{
-    background-color: #e95180!important;
-    border-color: #e95180!important;
+    background-color: #f13770!important;
+    border-color: #f13770!important;
 }
 .color-light-red{
-    color: #e95180;
+    color: #f13770;
 }
 .color-black{
     color: #333
@@ -710,10 +714,10 @@ td h5{
 }
 .dotlist-msg{
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.2px;
     padding-bottom: 4px;
-    font-family: semibold-font;
+    font-family: medium-font !important;
 }
 .dotlist{
     /* padding-right: 48px;
@@ -733,7 +737,7 @@ td h5{
     color: #908c8c;
     font-size: 12px;
     font-weight: 400;
-    font-family: regular-font;
+    font-family: regular-font !important;
 }
 .dotlist-date{
     padding: 0 10px;
@@ -827,7 +831,7 @@ td h5{
     color: #dfe1ed;
 }
 .news-list .ui.bulleted.list .list>.item:before,.news-list .ui.bulleted.list>.item:before,.news-list ul.ui.list li:before{
-    background-color: #6787dc;
+    background-color: #b1a2fe;
 }
 .dotlist-head{
     font-size: 16px;
@@ -1527,10 +1531,10 @@ td h5{
     color: #333;
 }
 .expand-list .dotlist .ui.bulleted.list .expand-list .list>.item:before, .expand-list .ui.bulleted.list> .expand-list .item:before, ul.ui.list li:before{
-    top: 6px;
+    top: 4px;
     background-color: #cecece;
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     background-color: #333;
 }
 .swotanalysi-minht{
@@ -1623,7 +1627,7 @@ td h5{
 .mediam img{
     width: 64px;
 }
-mediam .request-btn{
+.mediam .request-btn{
     padding: 6px 14px !important;
     border-radius: 2px !important;
     font-size: 14px !important;
@@ -1990,7 +1994,7 @@ ul.ui.list li:last-child {
     display: inline-block;
     width: 6px;
     height: 6px;
-    background: #e13a65;
+    background: #f13770;
     border-radius: 50%;
     margin-right: 6px;
     position: relative;
@@ -2251,8 +2255,8 @@ li{
     margin-bottom: 10px !important;
 }
 .Product-button-list.active{
-    border: 1px solid #e95180 !important;
-    color: #e95180 !important;
+    border: 1px solid #f13770 !important;
+    color: #f13770 !important;
     background: #fff6f9 !important;
 }
 .Product-button-list.disable{
@@ -2375,6 +2379,27 @@ li{
 }
 .ui.selection.visible.dropdown.color-fff-imp>.text:not(.default){
     color: #fff !important;
+}
+.tile-minht{
+    min-height: 240px;    
+}
+.ui.segment{
+    padding: 1.6em 1.6em !important;
+}
+
+.dark-blue-bg .dotlisted-name a{
+    color: #b1a2ff !important
+}
+.dark-blue-bg .dotlisted-name a:hover{
+    color: #fff !important
+}
+
+.list-inner-ht{
+    max-height: 134px;
+    overflow-y: auto;
+    padding-left: 1.25rem !important;
+    margin-left: 0 !important;
+    padding-right: 4px !important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

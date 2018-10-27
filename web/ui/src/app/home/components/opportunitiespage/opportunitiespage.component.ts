@@ -836,4 +836,9 @@ export class OpportunitiespageComponent implements OnInit {
     }, 60 * i);
   }
 
+  displayHotTip(item){
+    console.log("itemmmm",item);
+    this.hotTipArr.push(item.statement);
+  }
+
 }

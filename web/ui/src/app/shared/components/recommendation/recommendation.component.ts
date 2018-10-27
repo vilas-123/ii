@@ -1,7 +1,8 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonServiceService } from '../../services/common/common-service.service';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { RecommendationService } from "../../services/recommendation/recommendation.service";
+import { EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-recommendation',
@@ -10,6 +11,7 @@ import { RecommendationService } from "../../services/recommendation/recommendat
 })
 export class RecommendationComponent implements OnChanges {
   @Input() recommendations: any;
+  @Output() valueChange = new EventEmitter();
   recommendationsList = [];
   recommendationForm: FormGroup;
   opportunityId = 0;
@@ -54,7 +56,22 @@ export class RecommendationComponent implements OnChanges {
 
   //save recommendation details
   saveRecommendation(obj = {}){
+
     const recommendationObj = (!this.common.isEmpty(obj)) ?  obj: this.recommendationForm.value;
+    let newObj = <any>{};
+
+    newObj['statement'] = recommendationObj.recommendation;
+    newObj['flag'] = recommendationObj.hotTip;
+    newObj['time'] = "27 Oct 2018";
+    newObj['email'] = this.email;
+    newObj['widget_key'] = this.widget_key;
+
+    this.recommendationsList.push(newObj);
+
+    if(recommendationObj.hotTip){
+      this.valueChange.emit(newObj);
+    }
+
     this.recommendationService.sendInit({"statement": recommendationObj.recommendation, "flag": (!this.common.isEmpty(recommendationObj.hotTip)) ? recommendationObj.hotTip : false, "opportunity_id": this.opportunityId, "widget_key": this.widget_key, "time": recommendationObj.time, "email": this.email});
   }
 

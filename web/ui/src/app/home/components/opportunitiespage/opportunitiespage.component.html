@@ -248,7 +248,7 @@
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
 
                     <!--for recommendation-->
-                    <app-recommendation [recommendations] = 'recommendationData["predictive_data"]'></app-recommendation>
+                    <app-recommendation [recommendations] = 'recommendationData["predictive_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
 
                     <table class="ui selectable celled table">
                       <thead>
@@ -756,7 +756,7 @@
               </div>
               <div id="slideSection" class="slidehide">
                 <div class="close pointer color-fff absolute top-right" style="top:0" (click)="expandanim(newstag,'close')">&times;</div>
-                <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
+                <app-news [newsData]="allNewsData" *ngIf="allNewsData" (hottipChange)="displayHotTip($event)"></app-news>
               </div>
             </div>
 
@@ -940,13 +940,15 @@
                     <div class="ui segment h-100 white-bg in">
                       <div class="close pointer color-fff absolute top-right" style="top: 0.8rem;right: 0.8rem;" (click)="showpop()">&times;</div>
                       <div class="card-header color-fff head-common-padd"><span class="color-light-red">Weekly intent chart</span></div>
+
+                      <!--for recommendation-->
+
+                      <app-recommendation [recommendations] = 'recommendationData'></app-recommendation>
+
                       <div class="w-100 pull-left">
                         <div class="insights-block">
                           <div class="icon-block pull-left"><i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;"></i></div>
                           <div class="insights-block pull-left">
-                            <!--for recommendation-->
-
-                            <app-recommendation [recommendations] = 'recommendationData'></app-recommendation>
 
                             <div class="insights-head">Insights</div>
                             <div class="insights-dis" *ngIf="relationshipInsightsArr">

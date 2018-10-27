@@ -2,8 +2,8 @@
 
 <div class="ui segement in" style="padding-bottom: 20px; padding-top: 20px;">
   <div>
-    <span><i class="info circle icon"></i></span>
-    <span>Analyst Recommendations</span>
+    <span *ngIf="recommendationsList.length"><i class="info circle icon"></i></span>
+    <span *ngIf="recommendationsList.length">Analyst Recommendations</span>
 
     <button class="ui primary basic button" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;" *ngIf="(userType === 'analyst')">
       <span>Add Recommendation</span>
@@ -13,11 +13,18 @@
 
   <ul class="list" *ngIf="recommendationsList.length">
     <li *ngFor="let item of recommendationsList">
-      <span style="float:left;">{{item.statement}}</span>
-      <span style="float:right;">
-        <i class="pencil alternate icon" style="cursor: pointer;" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" (click)="editRecommendation(item)"></i>
-        <i class="trash icon" (click)="deleteRecommendation(item)" style="cursor: pointer;"></i>
-      </span>
+      <div>
+        <span style="float:left;">{{item.statement}}</span>
+        <span style="float:right;">
+          <i class="pencil alternate icon" style="cursor: pointer;" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" (click)="editRecommendation(item)"></i>
+          <i class="trash icon" (click)="deleteRecommendation(item)" style="cursor: pointer;"></i>
+        </span>
+      </div>
+      <div>
+        <span>{{item.email}}</span>
+        <span>{{item.time}}</span>
+      </div>
+
     </li>
   </ul>
 

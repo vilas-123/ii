@@ -188,6 +188,8 @@ body,html{
     background-image: url('assets/images/white-arrow.png');
 } */
 
+
+
 #custom-padd{
     padding: 0.4rem !important;
 }
@@ -671,12 +673,13 @@ td h5{
 }
 .ui.ordered.list .list>.item:before, .ui.ordered.list>.item:before, ol.ui.list li:before{
     counter-increment: ordered;
-    content: counters(ordered , ".") " . ";
+    content: counters(ordered , ".") ". ";
     opacity: 1;
 }
 .sharepoint-list .ui.ordered.list .list>.item:before,.sharepoint-list .ui.ordered.list>.item:before, ol.ui.list li:before{
     color: #fff;
 }
+
 .sharepoint-list ol li{
     font-size: 14px;
     /* padding-bottom: 4px !important */
@@ -1826,14 +1829,19 @@ ul.ui.list li:last-child {
     position: absolute;
     top: -20px;
     color: #333333;
-    font-size: 14px !important;
+    font-size: 10px !important;
+    text-transform: uppercase;
 }
 .chart-select .CustomlabelField{
-    top: -23px;
+    top: -20px;
 }
 .pointing-cutom-css,.chart-select{
-    margin-top: 40px !important;
+    margin-top: 20px !important;
     margin-bottom: 24px;
+}
+.chart-select{
+    position: relative;
+    top: -4px;
 }
 .chart-select  .ui.selection.dropdown{
     border: none !important;
@@ -2035,15 +2043,19 @@ ul.ui.list li:last-child {
     color: rgba(255, 255, 255, 0.52) !important;
 }
 .left-section{
-    width: 15%;
+    width: 20%;
     float: left;
 }
-.right-section{
-    width: 85%;
+.ui.segment{
+    padding: 1.6em 1.6em !important;
+}
+.ui.segment.in.right-section{
+    width: 80%;
     float: left;
+    padding-left: 0 !important;
 }
 .pageing-section{
-    margin-top: 20px !important;
+    margin-top: 0px !important;
 }
 .analyst-opportunity-list{
     padding-left: 0;
@@ -2075,15 +2087,15 @@ ul.ui.list li:last-child {
     font-family: semibold-font;
 }
 .analyst-list-section.active{
-    border: 1px solid rgba(255, 255, 255, 0.72) !important;
-    background: #22194e;
+    border: 1px solid rgba(255, 255, 255, 0.74) !important;
+    background: #291f5c;
 }
 .analyst-list-section.active:before{
     width: 0;
     height: 0;
     border-left: 8px solid transparent;
     border-right: 8px solid transparent;
-    border-bottom: 9px solid #fff;
+    border-bottom: 9px solid rgba(255, 255, 255, 0.74);
     display: block;
     position: absolute;
     top: 50%;
@@ -2177,8 +2189,14 @@ ul.ui.list li:last-child {
 
 .div-table{
     color: #fff;
-    font-size: 16px;
+    font-size: 14px;
     /* display: table; */
+}
+.select-box-section  .chart-select .ui.selection.dropdown{
+    border-bottom: 1px solid #9785b9 !important;
+}
+.styleit{
+    font-size: 12px !important;
 }
 .div-tr,.div-th-row{
     border: 1px solid #9785b9;
@@ -2196,26 +2214,30 @@ ul.ui.list li:last-child {
 
 .table-buttton{
     background: transparent;
-    border: 1px solid #fff;
-    color: #fff;
+    border: 1px solid #291f5c;
+    color: #c0c8dc;
     border-radius: 4px;
     padding: 7px 16px;
     cursor: pointer;
     outline: none;
-    width: 140px;
+    width: 120px;
 }
 .opportunities-td{
-    width: 35%;
+    width: 30%;
 }
 .Products-td{
-    width: 20%;
+    width: 16%;
 }
 .MRC-td{
     width: 20%;
 }
-.Data-td{
-    width: 25%;
+.data_requests-td{
+    width: 14%;
 }
+.Data-td{
+    width: 10%;
+}
+
 .div-th{
     font-family: semibold-font;
     font-weight: 400;
@@ -2225,10 +2247,19 @@ ul.ui.list li:last-child {
 
 .tr-active{
     background: rgba(255, 255, 255, 0.06);
+    
+}
+.div-tr{
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0px 0px 0px rgba(0, 0, 0, 0.3);
+    transform: translateY(0px);
+
 }
 .div-tr:hover{
     background: rgba(255, 255, 255, 0.20) !important;
     cursor: pointer;
+    box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.3) ;
+    transform: translateY(-1px);
 }
 li{
     padding-bottom: 8px !important;
@@ -2353,18 +2384,29 @@ li{
     font-size: 15px;
 }
 .clearFilters{
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.39);
-    color: rgba(255, 255, 255, 0.54);
-    margin-top: 28px;
-    padding: 8px 16px;
-    width: auto;
+    background: #291f5c;
+    border: 0;
+    color: #c0c8dc;
+    margin-top: 23px;
+    padding: 7px;
+    position: relative;
+    width: 33px;
+    height: 33px;
 }
+
+.filtericon{
+    width: 100%;
+}
+
 .ui.loading.segment.loadingcustom:before{
-    width: calc(100% - 20px ) !important;
-    left: 20px !important;
+    width: calc(100% + 1px ) !important;
+    left: -1px !important;
     background: linear-gradient(to left, rgba(38, 45, 125, 0.93), rgba(92, 54, 141, 0.8)) !important;
-    top:-1px !important;
+    top: 21px !important;
+    height: calc(100% - 59px) !important;
+}
+.ui.loading.segment.loadingcustom:after{
+    border-color: #9ca0be rgba(0,0,0,.1) rgba(0,0,0,.1) rgba(0,0,0,.1) !important;
 }
 .inner-side-tiles ol.ui.list li:before{
     color: rgba(0,0,0,.87) !important;
@@ -2375,17 +2417,15 @@ li{
     border-radius: 4px;
 }
 .color-fff-imp{
-    color: #fff !important;
+    color: #c0c8dc!important;
 }
 .ui.selection.visible.dropdown.color-fff-imp>.text:not(.default){
     color: #fff !important;
 }
 .tile-minht{
-    min-height: 240px;    
+    height: 240px;    
 }
-.ui.segment{
-    padding: 1.6em 1.6em !important;
-}
+
 
 .dark-blue-bg .dotlisted-name a{
     color: #b1a2ff !important
@@ -2401,6 +2441,13 @@ li{
     margin-left: 0 !important;
     padding-right: 4px !important;
 }
+ol.bloack.ui.list li:before{
+    color: rgba(0,0,0,.87) !important;
+}
+ol.bloack.ui.list li{
+    padding-bottom: 0 !important;
+}
+
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

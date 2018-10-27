@@ -1,11 +1,9 @@
 import time
 import datetime
 import json
-import traceback
 import gearman
 import base64
 import MySQLdb
-
 from pymongo import MongoClient
 
 class OpportunityMailer(object):
@@ -14,28 +12,20 @@ class OpportunityMailer(object):
         uri = "mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db"
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.tata_sfdc_data
-        self.opportunitymailer = self.sfdc_database["opportunitymailer"]
-        
-        self.db = MySQLdb.connect("localhost", "root", "root" , "tataDb", charset='utf8', use_unicode=True)
+        self.opportunitymailer = self.sfdc_database["OpportunityMailer"]
+        self.db = MySQLdb.connect("localhost", "root", "root", "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
-        
-        self.gm_client = gearman.GearmanClient([ "localhost:4730" ])
-        
+        self.gm_client = gearman.GearmanClient(["localhost:4730"])
         self.server_path = 'http://52.163.95.175:7054/'
         self.id_count = 0
-        
-    def getDummyData(self):
-        with open("emailer_sample_data.json", "r") as data:
-            data = json.load(data)
-        return data
-    
+
     def getHeaderHtml(self, owner_name, logo_link, account_name, opportunity_name, mail_id =""):
         now = datetime.datetime.now()
         date_txt = now.strftime("%a") +", " + str(now.day) + " "+ now.strftime("%b") + " "+ str(now.year)
-        
+
         html_text = """
-        
+
         <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html lang="en">
 <head>
@@ -70,7 +60,7 @@ class OpportunityMailer(object):
     }
     .m-0{
       margin: 0;
-    } 
+    }
     .p-0{
       padding: 0;
     }
@@ -130,7 +120,7 @@ class OpportunityMailer(object):
     .lightblue-bg{
       background-color: #2c4fb2 !important;
     }
-    
+
     .col-12{
       width: 100%;
       float: left;
@@ -147,9 +137,9 @@ class OpportunityMailer(object):
       border-radius: 4px;
       min-height: 86px;
     }
-  </style>    
+  </style>
 </head>
-<body style="margin:0; padding:0; background-color:#F2F2F2;" >   
+<body style="margin:0; padding:0; background-color:#F2F2F2;" >
   <table width="640" cellpadding="0" cellspacing="0" border="0" class="wrapper" style="font-family:helvetica,sans-serif">
     <tr>
       <td height="10" style="font-size:10px; line-height:10px;">&nbsp;</td>
@@ -170,7 +160,7 @@ class OpportunityMailer(object):
             </td>
           </tr>
         </table>
-        
+
         <table width="600" cellpadding="0" cellspacing="0" border="0" class="container blue-bg" style="margin:0; padding:0;">
           <tr>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
@@ -189,7 +179,7 @@ class OpportunityMailer(object):
             <td align="left" valign="middle" class="py-10" width="100%">
               <div style="width:100%;background: #fff;float: left;padding: 18px 0;border-radius: 4px;">
                 <div style="float: left; padding-left: 10px">
-                  <img src=" """+ logo_link  +""" " alt="company logo">
+                  <img src=" """+ logo_link  +""" " alt="company logo" width="100px">
                 </div>
                 <div style="float:left;padding-left: 14px">
                   <p class="m-0 p-0" style="padding-bottom: 12px;">"""+ account_name +"""</p>
@@ -206,10 +196,10 @@ class OpportunityMailer(object):
         if mail_id:
             tracker_img = '<img src="https://asmiuat.com/open_tracker/email_tracker.php?id='+mail_id+'" width="0" height="0" />'
             html_text += tracker_img
-            
+
         return html_text
-    
-        
+
+
     def getRecommendationHtml(self, statement_type, statement_list, count):
         if statement_type == "analyst":
             header= "Analyst Recommendation"
@@ -221,8 +211,8 @@ class OpportunityMailer(object):
             <td align="left" valign="middle" class="py-10" width="100%">
               <div class="relative" style="width:100%;background:transparent;float: left;padding: 14px 0;border-radius: 4px;border: 1px solid #fff;margin: 10px 0;">
                 <div class="absolute block-lable">"""+ header +""" <span class="count">"""+ count +"""</span></div>
-                
-                  
+
+
         """
         for statement_dict in statement_list:
             html_text += """
@@ -239,23 +229,23 @@ class OpportunityMailer(object):
                   </div>
                   </div>
                   """
-        
+
         html_text += """
-              
+
             </td>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
           </tr>
         """
-        
+
         return html_text
-    
+
     def getWidgetHtml(self, widgets):
         html_text = """
-        
+
         <tr>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
             <td align="left" valign="middle" class="py-10" width="100%">
-              
+
         """
         count = 0
         widgets = iter(widgets)
@@ -270,7 +260,7 @@ class OpportunityMailer(object):
             else:
                 class_type_1 = "inner-section lightblue-bg ml-0"
                 class_type_2 = "inner-section green-ng ml-0"
-                    
+
             next_widget = next(widgets, {})
             if widget:
                 html_text += """
@@ -292,7 +282,7 @@ class OpportunityMailer(object):
                 </a>
                 </div>
                 """
-                
+
             html_text += """
             </div>
             """
@@ -301,9 +291,9 @@ class OpportunityMailer(object):
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
           </tr>
         """
-        
+
         return html_text
-    
+
     def getFooterHtml(self):
         html_text = """
         <tr>
@@ -340,27 +330,24 @@ class OpportunityMailer(object):
 </html>
         """
         return html_text
-    
+
     def saveOpportunityMailer(self, mailer_details):
+        mailer_details["sent_time"] = int(time.time())
         self.opportunitymailer.insert(mailer_details)
-        
+
     def getNewID(self):
         self.id_count +=1
         txt = str(round(time.time() * 1000)) + "_" + str(self.id_count)
         return str(base64.b64encode(txt))
-    
+
     def updateEmailTrackerDB(self, mail_id):
         query = "INSERT INTO emailTracker (id, status) VALUES ('" + mail_id + "', 'no');"
         self.cursor.execute(query)
         self.db.commit()
-        
-        
-    def main(self):
+
+    def main(self, data):
         mailer_details = {}
         mailer_details["id"] = self.getNewID()
-        
-        data = self.getDummyData()
-        
         logo_link = self.server_path + data["logo_path"]
         if data["call_type"] == "send":
             html_text = self.getHeaderHtml(data["opp_owner_name"], logo_link, data["account_name"],data["opportunity_name"], mailer_details["id"])
@@ -373,24 +360,23 @@ class OpportunityMailer(object):
         if "widgets" in data and data["widgets"]:
             html_text += self.getWidgetHtml(data["widgets"])
         html_text += self.getFooterHtml()
-        
+
         if data["call_type"] == "send":
             mailer_details["html_text"] = html_text
             mailer_details["data_received"] = data
-            mailer_details["toaddrs_dict"] = {"to": [data["opp_owner_email"]], "cc" : [data["analyst_email"]]} 
+            mailer_details["toaddrs_dict"] = {"to": [data["opp_owner_email"]], "cc" : [data["analyst_email"]]}
             mailer_details["subject"] =  "ASMI Opportunity Update!"
             self.saveOpportunityMailer(mailer_details)
-            
+
             self.updateEmailTrackerDB(mailer_details["id"])
-            
+
             send_dict = {
                 "html_txt": mailer_details["html_text"],
                 "toaddrs_dict": mailer_details["toaddrs_dict"],
                 "subject": mailer_details["subject"]
                 }
-            job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict))            
-        
-        return html_text        
+            job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict))
+        return html_text
 
 if __name__ == '__main__':
     obj = OpportunityMailer()

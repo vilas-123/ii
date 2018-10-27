@@ -129,6 +129,8 @@ export class OpportunitiespageComponent implements OnInit {
 
     this.recommendationData['predictive_data'] = {};
     this.recommendationData['contacts'] = {};
+    this.recommendationData['relationship_analysis'] = {};
+    this.recommendationData['vendor_data'] = {};
 
     this.commonHasData = true;
     this.setDefaultClasses();
@@ -152,6 +154,7 @@ export class OpportunitiespageComponent implements OnInit {
         this.companyDetailsService.sendInit({"query": "", "account_id": params['accId'], "opportunity_flag": true, "opportunity_id": params['oppId']});
 
         this.opSubscription = this.companyDetailsService.getOpportunities().subscribe((msg: any)  => {
+            console.log("msgggggg",msg);
             this.common.opportunityPageDataStatus = [];
             this.common.opportunityId = "";
             this.commonHasData = false;
@@ -263,7 +266,6 @@ export class OpportunitiespageComponent implements OnInit {
               }
               // to get contacts data
               if(!this.common.isEmpty(msg.opportunity_data.contacts)){
-                console.log("msg",msg)
                 // let excel_path = "samplepath.pdf"
                 this.contactStatement = msg.opportunity_data.contacts.statement
                 this.contacts_list = msg.opportunity_data.contacts.contacts_list;
@@ -271,10 +273,8 @@ export class OpportunitiespageComponent implements OnInit {
                 this.excel_link = msg.opportunity_data.contacts.excel_path;
 
                 //show recommendation
-                if(!this.common.isEmpty(msg.opportunity_data.contacts['analyst_recommendations']))
-                {
-                  this.recommendationData['contacts'] = this.createRecommendations("contacts", msg.opportunity_data.contacts['analyst_recommendations']);
-                }
+
+                this.recommendationData['contacts'] = this.createRecommendations("contacts", msg.opportunity_data.contacts);
 
                 // console.log('dcswdcscfsdfsd',this.totalContacts)
                 this.setDataStatus("Contact");
@@ -337,10 +337,8 @@ export class OpportunitiespageComponent implements OnInit {
                 this.ICPHasData = false;
 
                 //show recommendation
-                if(!this.common.isEmpty(msg.opportunity_data.predictive_data['analyst_recommendations']))
-                {
-                  this.recommendationData['predictive_data'] = this.createRecommendations("predictive_data", msg.opportunity_data.predictive_data['analyst_recommendations']);
-                }
+                this.recommendationData['predictive_data'] = this.createRecommendations("predictive_data", msg.opportunity_data.predictive_data);
+
                 this.setDataStatus("Products With Potential Sell");
 
               } else {
@@ -401,17 +399,18 @@ export class OpportunitiespageComponent implements OnInit {
               //show recommendaions
               if(!this.common.isEmpty(msg.opportunity_data.relationship_analysis)){
                 //show recommendation
-                if(!this.common.isEmpty(msg.opportunity_data.relationship_analysis['analyst_recommendations']))
-                {
-                  this.recommendationData['relationship_analysis'] = this.createRecommendations("relationship_analysis", msg.opportunity_data.relationship_analysis['analyst_recommendations']);
-                }
+                this.recommendationData['relationship_analysis'] = this.createRecommendations("relationship_analysis", msg.opportunity_data.relationship_analysis);
+
               }
 
                // to get vendor_data data
                if (!this.common.isEmpty(msg.opportunity_data.vendor_data)) {
                 this.vendorData = msg.opportunity_data.vendor_data;
                 // console.log('sdsdsdsdsdsd vendorData',this.vendorData);
-                this.setVendorData(this.vendorData)
+                this.setVendorData(this.vendorData);
+
+                //show recommendation
+                this.recommendationData['vendor_data'] = this.createRecommendations("vendor_data", msg.opportunity_data.vendor_data);
 
                   this.setDataStatus("Vendor landscape");
                 this.contractsinfoHasData = false;
@@ -446,11 +445,11 @@ export class OpportunitiespageComponent implements OnInit {
 
   //create recommendation data
   createRecommendations(key, data){
-
     let obj = {};
     obj['opportunity_id'] = this.opportunityId;
     obj['widget_key'] = key;
-    obj['recommendations'] = data;
+    obj['recommendations'] = (!this.common.isEmpty(data['analyst_recommendations'])) ? data['analyst_recommendations'] : [];
+
     return obj;
   }
 
@@ -546,7 +545,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.productCategaryArr = [];
     this.accountsInfoArr = [];
     for (const key in object) {
-      if (!this.common.isEmpty(key)) {
+      if (!this.common.isEmpty(key) && key != "analyst_recommendations") {
         this.vendersFiltertArr.push(key)
         let productTempArr = object[key]['product_categories'];
         let accountsTempArr = object[key]['accounts_info'];

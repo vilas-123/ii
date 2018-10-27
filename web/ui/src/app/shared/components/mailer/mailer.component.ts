@@ -30,7 +30,8 @@ export class MailerComponent implements OnInit, OnChanges {
   widgetsValue: any = [];
   asmiStatValue: any = [];
   analystStatValue: any = [];
-    public size:ModalSize = ModalSize.Small;
+  mainLoader: boolean = false;
+    public size:ModalSize = ModalSize.Large;
   constructor(
     private common: CommonServiceService,
     private opService : OpportunitiesService,
@@ -53,16 +54,20 @@ export class MailerComponent implements OnInit, OnChanges {
     }
 
     this.opSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
+        this.mainLoader = false;
         this.open(msg);
     });
 
   }
 
   public open(data):void {
+        console.log("prview data", data);
+        data['flag'] = "send";
         this.modalService
-            .open(new ConfirmModal(data.html, data.id, this.size))
+            .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
             .onApprove(result => {
-                this.saveEmailer();
+                this.saveEmailer("send");
+                this.hideMailerPopup();
                 console.log("result----------", result);
             })
             .onDeny(result => console.log("---------deny", result));
@@ -74,11 +79,11 @@ export class MailerComponent implements OnInit, OnChanges {
         if (!this.common.isEmpty(this.emailer.widgets)) {
           this.widgetsValue =  Object.assign([], this.emailer.widgets);
         }
-        if (!this.common.isEmpty(this.emailer.asmi_statement)) {
-          this.asmiStatValue =  Object.assign([], this.emailer.asmi_statement);
+        if (!this.common.isEmpty(this.emailer.asmi_statements)) {
+          this.asmiStatValue =  Object.assign([], this.emailer.asmi_statements);
         }
-        if (!this.common.isEmpty(this.emailer.analyst_statement)) {
-          this.analystStatValue =  Object.assign([], this.emailer.analyst_statement);
+        if (!this.common.isEmpty(this.emailer.analyst_recommendations)) {
+          this.analystStatValue =  Object.assign([], this.emailer.analyst_recommendations);
         }
     }
 
@@ -88,12 +93,16 @@ export class MailerComponent implements OnInit, OnChanges {
       //this.open();
   }
 
-  saveEmailer(){
+  saveEmailer(flag){
     let data = {};
-    data['analyst_statement'] = this.getFilterData(this.analystStatValue, this.emailer.analyst_statement);
-    data['asmi_statement'] = this.getFilterData(this.asmiStatValue, this.emailer.asmi_statement);
+    this.mainLoader = true;
+    data['analyst_recommendations'] = this.getFilterData(this.analystStatValue, this.emailer.analyst_recommendations);
+    data['asmi_statements'] = this.getFilterData(this.asmiStatValue, this.emailer.asmi_statements);
     data['widgets'] = this.getFilterData(this.widgetsValue, this.emailer.widgets);
     data['opportunityId'] = this.common.opportunityId;
+    if(flag == 'send') {
+      data['send'] = true;
+    }
     this.opService.setEmailerData(data);
     // this.child.op
   }

@@ -248,7 +248,7 @@
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
 
                     <!--for recommendation-->
-                    <app-recommendation [recommendations] = 'recommendationData["predictive_data"]'></app-recommendation>
+                    <app-recommendation [recommendations] = 'recommendationData["predictive_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
 
                     <table class="ui selectable celled table">
                       <thead>

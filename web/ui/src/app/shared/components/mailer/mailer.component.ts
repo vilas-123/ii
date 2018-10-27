@@ -1,23 +1,47 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Input } from '@angular/core';
+import { CommonServiceService } from '../../services/common/common-service.service';
+import { OnChanges } from '@angular/core';
+import { OpportunitiesService } from "../../services/opportunities-service/opportunities.service";
+import { Subscription } from 'rxjs';
+import { ModalPopupComponent } from '../modal-popup/modal-popup.component';
+import { ConfirmModal } from '../modal-popup/modal-popup.component';
+import { ViewChild } from '@angular/core';
+import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
+
 
 @Component({
   selector: 'app-mailer',
   templateUrl: './mailer.component.html',
   styleUrls: ['./mailer.component.css']
 })
-export class MailerComponent implements OnInit {
+export class MailerComponent implements OnInit, OnChanges {
 
+  opSubscription: Subscription;
   @Output() valueChange = new EventEmitter();
+  @Input() emailer:any;
 
+  @ViewChild('app-modal-popup') child:ModalPopupComponent;
   winHT: number;
   winWT: number;
   headerHt: number;
   resultHT: number;
   headSpace: number;
+  widgetsValue: any = [];
+  asmiStatValue: any = [];
+  analystStatValue: any = [];
+    public size:ModalSize = ModalSize.Small;
+  constructor(
+    private common: CommonServiceService,
+    private opService : OpportunitiesService,
+    public modalService:SuiModalService
+  ) { }
 
-
-  constructor() { }
-
+  ngOnDestroy(): void {
+    if(this.opSubscription){
+      this.opSubscription.unsubscribe();
+    }
+  }
   ngOnInit() {
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -28,6 +52,63 @@ export class MailerComponent implements OnInit {
       this.headSpace = this.headerHt;
     }
 
+    this.opSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
+        this.open(msg);
+    });
+
+  }
+
+  public open(data):void {
+        this.modalService
+            .open(new ConfirmModal(data.html, data.id, this.size))
+            .onApprove(result => {
+                this.saveEmailer();
+                console.log("result----------", result);
+            })
+            .onDeny(result => console.log("---------deny", result));
+    }
+
+  ngOnChanges(){
+    console.log("here here",this.emailer);
+    if (!this.common.isEmpty(this.emailer)) {
+        if (!this.common.isEmpty(this.emailer.widgets)) {
+          this.widgetsValue =  Object.assign([], this.emailer.widgets);
+        }
+        if (!this.common.isEmpty(this.emailer.asmi_statement)) {
+          this.asmiStatValue =  Object.assign([], this.emailer.asmi_statement);
+        }
+        if (!this.common.isEmpty(this.emailer.analyst_statement)) {
+          this.analystStatValue =  Object.assign([], this.emailer.analyst_statement);
+        }
+    }
+
+  }
+  changedValue(){
+      // console.log("changed --------------", this.analystStatValue, this.asmiStatValue);
+      //this.open();
+  }
+
+  saveEmailer(){
+    let data = {};
+    data['analyst_statement'] = this.getFilterData(this.analystStatValue, this.emailer.analyst_statement);
+    data['asmi_statement'] = this.getFilterData(this.asmiStatValue, this.emailer.asmi_statement);
+    data['widgets'] = this.getFilterData(this.widgetsValue, this.emailer.widgets);
+    data['opportunityId'] = this.common.opportunityId;
+    this.opService.setEmailerData(data);
+    // this.child.op
+  }
+
+
+  getFilterData(filter, selectedData){
+    let data = [];
+    let cnt = 0;
+    for(let row of selectedData) {
+        if(filter[cnt]) {
+            data.push(row);
+        }
+        cnt ++;
+    }
+    return data;
   }
 
   hideMailerPopup() {

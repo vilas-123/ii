@@ -14,11 +14,18 @@ export class RecommendationComponent implements OnChanges {
   recommendationForm: FormGroup;
   opportunityId = 0;
   widget_key = "";
+  userType = "";
+  email = "";
 
   constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
 
   ngOnInit() {
     this.createForm();
+    let localData = <any>{};
+    localData = this.common.getLocalData(0);
+    this.userType = localData.usertype;
+    this.email = localData.email;
+    console.log("userType", localData.usertype);
   }
 
   ngOnChanges(changes: SimpleChanges){
@@ -26,9 +33,11 @@ export class RecommendationComponent implements OnChanges {
     if(!this.common.isEmpty(this.recommendations)){
       if(!this.common.isEmpty(this.recommendations['recommendations'])){
         this.recommendationsList = this.recommendations['recommendations'];
+      } else {
+        this.recommendationsList = [];
+      }
         this.opportunityId = this.recommendations['opportunity_id'];
         this.widget_key = this.recommendations['widget_key'];
-      }
       this.createForm();
     }
 
@@ -46,7 +55,7 @@ export class RecommendationComponent implements OnChanges {
   //save recommendation details
   saveRecommendation(obj = {}){
     const recommendationObj = (!this.common.isEmpty(obj)) ?  obj: this.recommendationForm.value;
-    this.recommendationService.sendInit({"statement": recommendationObj.recommendation, "flag": (!this.common.isEmpty(recommendationObj.hotTip)) ? recommendationObj.hotTip : false, "opportunity_id": this.opportunityId, "widget_key": this.widget_key, "time": recommendationObj.time});
+    this.recommendationService.sendInit({"statement": recommendationObj.recommendation, "flag": (!this.common.isEmpty(recommendationObj.hotTip)) ? recommendationObj.hotTip : false, "opportunity_id": this.opportunityId, "widget_key": this.widget_key, "time": recommendationObj.time, "email": this.email});
   }
 
   //delete recommendation

@@ -4,7 +4,10 @@
 <div class="ui doubling stackable grid">
 
   <div class="card-header color-black head-common-padd w-100" id="custom-padd">
-    <span class="color-light-red">Weekly intent chart</span> 
+    <span class="color-light-red">Weekly intent chart</span>
+
+    <app-recommendation [recommendations] = 'recommendationData' *ngIf="recommendationData"></app-recommendation><!--for recommendation-->
+
   </div>
 
   <div class="w-100" id="custom-padd">
@@ -19,17 +22,17 @@
         <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
                               [value]="option1">
         </sui-select-option>
-      </sui-select> 
-      
+      </sui-select>
+
     </div>
-    
+
 
     <div class="ui secondary pointing menu pull-left pointing-cutom-css relative ">
       <div class="W-100 CustomlabelField">Actions Recommended</div>
-        <a tab class="pull-left" 
-          [ngClass]="menuClasses[i]" 
+        <a tab class="pull-left"
+          [ngClass]="menuClasses[i]"
           (click)="catCount[i] > 0 && changedValue(cat, i)"
-          [ngStyle]="catCount[i] === 0 ? {'opacity':'0.6','cursor': 'not-allowed'}:{'opacity':'1','cursor': 'pointer'}" 
+          [ngStyle]="catCount[i] === 0 ? {'opacity':'0.6','cursor': 'not-allowed'}:{'opacity':'1','cursor': 'pointer'}"
           *ngFor="let cat of catList; let i=index;">
           {{cat}} - <span style="color:#6a6e73"> ({{catCount[i]}}) </span>
         </a>
@@ -43,7 +46,7 @@
         *ngFor="let legend of legends; let i=index;"
         (click)="legendAction(i)"
         [ngStyle]="topicClasses[i]"
-        
+
         >
         <span class="legend-bg" [ngStyle]="{'background': dynamicColosrArr[i]}"></span>{{legend}}
       </button>
@@ -67,4 +70,3 @@
     </div>
   </div>
 </div>
-

@@ -7,22 +7,27 @@ import { map } from 'rxjs/operators';
   styleUrls: ['./news.component.css']
 })
 export class NewsComponent implements OnInit {
-  @Input() newsData:any; 
+  @Input() newsData:any;
   KeyArr:any = [];
   ValueArr:any = [];
+  recommendationData = {};
   constructor() { }
   ngOnInit() {
+    this.recommendationData ={};
+    this.recommendationData['opportunity_id'] = this.newsData.opportunity_id;
+    this.recommendationData['widget_key'] = "recent_news";
+    this.recommendationData['recommendations'] = this.newsData.analyst_recommendations;
+
     this.createNewsArr(this.newsData);
   }
-  
+
   createNewsArr(data){
     for (const key in data) {
-      if (data.hasOwnProperty(key)) {
+      if (data.hasOwnProperty(key) && key != "analyst_recommendations" && key != "opportunity_id") {
         this.KeyArr.push(key);
         this.ValueArr.push(data[key]);
       }
     }
   }
- 
-} 
-     
+
+}

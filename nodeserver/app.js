@@ -1632,6 +1632,7 @@ socket.on("connected", function(data) {
   socket.on('get_emailer_data', function(data){
     if(data) {
       var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId};
+       query_obj["emailer_data"] = true
       sendCallToEmailer(query_obj);
     }
   });
@@ -1639,6 +1640,7 @@ socket.on("connected", function(data) {
   socket.on('get_emailer_preview', function(data){
     if(data) {
       var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId, emailer_id : data.emailer_id};
+      query_obj["emailer_preview"] = true
       sendCallToEmailer(query_obj);
     }
   });
@@ -1647,6 +1649,7 @@ socket.on("connected", function(data) {
   socket.on('get_emailer_list', function(data){
     if(data) {
       var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId};
+      query_obj["emailer_list"] = true
       sendCallToEmailer(query_obj);
     }
   });
@@ -1658,9 +1661,20 @@ socket.on("connected", function(data) {
       data['uId'] = socket.id;
       data['userId'] = socket.request.session.user_id;
       data['email'] = socket.request.session.email;
+      data['save_emailer'] = true
       sendCallToEmailer(data);
     }
   });
+
+    socket.on('save_user_inputs', function(data){
+      if(data) {
+        data['save_recommendation'] = true
+        data['uId'] = socket.id;
+        data['userId'] = socket.request.session.user_id;
+        data['email'] = socket.request.session.email;
+        sendCallToEmailer(data);
+      }
+    });
 
   //Message Event
   socket.on('message', function(data){

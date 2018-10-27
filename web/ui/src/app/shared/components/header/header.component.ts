@@ -9,6 +9,10 @@ import { map,} from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { OnDestroy } from '@angular/core';
 import { IPopup } from 'ng2-semantic-ui';
+import { ModalPopupComponent } from '../modal-popup/modal-popup.component';
+import { ConfirmModal } from '../modal-popup/modal-popup.component';
+import { ViewChild } from '@angular/core';
+import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 
 declare function require(path: string);
 @Component({
@@ -25,6 +29,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   showcheckbox = false;
   opSubscription : Subscription;
   opListSubscription : Subscription;
+  opPrSubscription : Subscription;
   Subscription : Subscription;
   mailerpopup:boolean = false;
   userType: string = "";
@@ -33,13 +38,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
   btnClases: any = [];
   mainBtnClases: any = [];
   mainLoader: boolean = true;
+    public size:ModalSize = ModalSize.Normal;
   constructor(
     private  router: Router,
     private _routerAct: ActivatedRoute,
     private headerService : HeaderService,
     private common : CommonServiceService,
     private opService : OpportunitiesService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    public modalService:SuiModalService
     )
     {
       this.common.currentType.subscribe(type => this.type = type)
@@ -51,6 +58,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       if(this.opSubscription){
         this.opSubscription.unsubscribe();
         this.opListSubscription.unsubscribe();
+        this.opPrSubscription.unsubscribe();
       }
     }
   ngOnInit() {
@@ -122,19 +130,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
   addMailer(popup:IPopup) {
 
         console.log("hsadgf sdfgjsdfh asdhfgsdf asdhgfjhsdfg");
+        this.allEmailerData = {};
         this.allEmailerData['analyst_statement'] = [];
         this.allEmailerData['asmi_statement'] = [];
         this.btnClases.push("loading");
         this.opService.requestEmailerData(this.common.opportunityId);
       this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
-
+        console.log("got datatatatataata%%%%%%%%%%%%%%%%%%%%%%", )
           if (!this.common.isEmpty(msg)) {
               this.allEmailerData = msg;
 
               this.allEmailerData['widgets'] = this.common.opportunityPageDataStatus;
               this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
               popup.close();
-              this.mailerpopup = !this.mailerpopup
+              this.mailerpopup = true;
           }
       });
 
@@ -200,8 +209,27 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   // preview of emailer
-  getPreview(id){
-    // TODO: need to send call for preview
+  getPreview(id, popup){
+    this.opService.requestEmailerPreview(id, this.common.opportunityId);
+    this.opPrSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
+        this.mainLoader = false;
+        console.log("fhh jfhg fjhgkjfd gdfhggf");
+        this.open(msg);
+    });
+    popup.close();
+    // this.mailerpopup = !this.mailerpopup;
   }
+
+  public open(data):void {
+    console.log("prview data", data);
+    data['flag'] = "preview";
+    this.modalService
+        .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
+        .onApprove(result => {
+            // this.saveEmailer();
+            console.log("result----------", result);
+        })
+        .onDeny(result => console.log("---------deny", result));
+    }
 
 }

@@ -31,7 +31,7 @@ export class MailerComponent implements OnInit, OnChanges {
   asmiStatValue: any = [];
   analystStatValue: any = [];
   mainLoader: boolean = false;
-    public size:ModalSize = ModalSize.Small;
+    public size:ModalSize = ModalSize.Large;
   constructor(
     private common: CommonServiceService,
     private opService : OpportunitiesService,
@@ -61,10 +61,13 @@ export class MailerComponent implements OnInit, OnChanges {
   }
 
   public open(data):void {
+        console.log("prview data", data);
+        data['flag'] = "send";
         this.modalService
-            .open(new ConfirmModal(data.html, data.id, this.size))
+            .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
             .onApprove(result => {
-                this.saveEmailer();
+                this.saveEmailer("send");
+                this.hideMailerPopup();
                 console.log("result----------", result);
             })
             .onDeny(result => console.log("---------deny", result));
@@ -90,13 +93,16 @@ export class MailerComponent implements OnInit, OnChanges {
       //this.open();
   }
 
-  saveEmailer(){
+  saveEmailer(flag){
     let data = {};
     this.mainLoader = true;
     data['analyst_recommendations'] = this.getFilterData(this.analystStatValue, this.emailer.analyst_recommendations);
     data['asmi_statements'] = this.getFilterData(this.asmiStatValue, this.emailer.asmi_statements);
     data['widgets'] = this.getFilterData(this.widgetsValue, this.emailer.widgets);
     data['opportunityId'] = this.common.opportunityId;
+    if(flag == 'send') {
+      data['send'] = true;
+    }
     this.opService.setEmailerData(data);
     // this.child.op
   }

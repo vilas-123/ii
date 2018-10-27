@@ -1,8 +1,8 @@
 <div class="header">Preview</div>
-<div class="content">
-    <p>{{ modal.context.html }}</p>
+<div class="scrolling content">
+    <iframe #preview frameBorder="0" style="display:block;width:100%;"></iframe>
 </div>
 <div class="actions">
-    <button class="ui red button" (click)="modal.deny(modal.context.id)">Cancel</button>
-    <button class="ui green button" (click)="modal.approve(modal.context.id)" autofocus>Send</button>
+    <button class="ui red button"  *ngIf="modal.context.flag=='send'" (click)="modal.deny(modal.context.id)">Cancel</button>
+    <button class="ui green button" (click)="modal.approve(modal.context.id)" *ngIf="modal.context.flag=='send'" autofocus>Send</button>
 </div>

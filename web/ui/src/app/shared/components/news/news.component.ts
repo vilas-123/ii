@@ -1,5 +1,6 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output } from '@angular/core';
 import { map } from 'rxjs/operators';
+import { EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-news',
@@ -8,6 +9,8 @@ import { map } from 'rxjs/operators';
 })
 export class NewsComponent implements OnInit {
   @Input() newsData:any;
+  @Output() valueChange = new EventEmitter();
+  @Output() hottipChange = new EventEmitter();
   KeyArr:any = [];
   ValueArr:any = [];
   recommendationData = {};
@@ -19,6 +22,11 @@ export class NewsComponent implements OnInit {
     this.recommendationData['recommendations'] = this.newsData.analyst_recommendations;
 
     this.createNewsArr(this.newsData);
+  }
+
+  displayChange(item){
+    this.valueChange = item.statement;
+    this.hottipChange.emit(item);
   }
 
   createNewsArr(data){

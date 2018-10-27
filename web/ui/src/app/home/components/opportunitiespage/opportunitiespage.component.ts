@@ -810,4 +810,8 @@ export class OpportunitiespageComponent implements OnInit {
     }, 60 * i);
   }
 
+  displayHotTip(item){
+    this.hotTipArr.push(item.statement);
+  }
+
 }

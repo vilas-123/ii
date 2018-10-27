@@ -58,12 +58,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     this.mainLoader = true;
     let userData: any = this.common.getLocalData(0);
+    this.emailerData = [];
     if(!this.common.isEmpty(userData)) {
         if(userData.usertype){
           this.userType = userData.usertype;
           // call for email data
           this.emailerData = [];
           if (this.userType = "analyst") {
+
 
 
               this.opListSubscription = this.opService.getEmailerList().subscribe((msg: any)  => {
@@ -117,7 +119,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       });
   }
 
-  addMailer() {
+  addMailer(popup:IPopup) {
 
         console.log("hsadgf sdfgjsdfh asdhfgsdf asdhgfjhsdfg");
         this.allEmailerData['analyst_statement'] = [];
@@ -126,12 +128,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.opService.requestEmailerData(this.common.opportunityId);
       this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
 
-            console.log("===============", msg);
           if (!this.common.isEmpty(msg)) {
               this.allEmailerData = msg;
 
               this.allEmailerData['widgets'] = this.common.opportunityPageDataStatus;
               this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
+              popup.close();
               this.mailerpopup = !this.mailerpopup
           }
       });

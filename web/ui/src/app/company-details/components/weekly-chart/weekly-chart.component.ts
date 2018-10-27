@@ -26,11 +26,12 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   legends: any = [];
   selectedOption : any;
   selectedTopic: any;
-  menuClasses: any = {};  
+  menuClasses: any = {};
   topicClasses: any = {};
   catCount: any = {};
   mainCatCount: any = {};
   dynamicColosrArr:any[] = [];
+  recommendationData = {};
 
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
@@ -42,6 +43,12 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   ngOnChanges(){
     if (!this.common.isEmpty(this.chartData)) {
       this.createMainList(this.chartData);
+
+      this.recommendationData ={};
+      this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
+      this.recommendationData['widget_key'] = "blended_intent";
+      this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
+
     }
     // console.log('topicClasses',this.topicClasses);
   }
@@ -52,7 +59,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     let listCount ={};
     let cnt = 0;
     for (let i = 0; i < list.length; i++) {
-      if (!this.common.isEmpty(data[list[i]])) {
+      if (!this.common.isEmpty(data[list[i]]) && (list[i] !== 'analyst_recommendations') && (list[i] !== 'opportunity_id')) {
         list1.push(list[i]);
         cnt ++;
       }
@@ -104,7 +111,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     if (this.selectedOption && e) {
       let data = this.chartData[this.selectedOption];
       console.log("before ======", this.topicList);
-      
+
       this.topicList = data[e].map(x => x.topic_name);
       console.log("after ======", data[e]);
       this.legends = this.topicList;
@@ -123,7 +130,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       }
       console.log('menuClasses',this.menuClasses);
   }
- 
+
 
   changedTopicValue(e) {
       if(this.selectedOption && e) {

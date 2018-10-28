@@ -78,8 +78,9 @@
                 <div class="div-td opportunities-td div-th">opportunities</div>
                 <div class="div-td Products-td div-th" >Products</div>
                 <div class="div-td MRC-td div-th text-center">Total MRC (in Millions)</div>
-                <div class="div-td data_requests-td div-th text-center">Data Request </div>
                 <div class="div-td Data-td div-th text-right">Last Modified </div>
+                <!-- <div class="div-td data_requests-td div-th text-center">Data Request </div> -->
+               
               </div>
 
               <div class="div-tr" *ngFor="let item of valuesArr">
@@ -106,12 +107,13 @@
                   </ng-template>
                 </div>
                 <div class="div-td MRC-td text-center">{{ item.total_mrc | currency:'USD'}}</div>
-                <div class="div-td data_requests-td text-center">
-                  <span class="stor-icon" ><img src="../../../../assets/images/store-icon.png" alt=""><span class="icon-count">{{item.data_requests}}</span></span>
-                </div>
                 <div class="div-td Data-td text-right">
-                  <span class="list-date">{{ item.modified_date }}</span>
-                </div>
+                    <span class="list-date">{{ item.modified_date }}</span>
+                  </div>
+                <!-- <div class="div-td data_requests-td text-center">
+                  <span class="stor-icon" *ngIf="item.data_requests"><img src="../../../../assets/images/store-icon.png" alt=""><span class="icon-count">{{item.data_requests}}</span></span>
+                </div> -->
+                
               </div>
 
             </div>

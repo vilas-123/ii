@@ -5,7 +5,7 @@ import { ViewChild } from '@angular/core';
 import { ElementRef } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OnChanges } from '@angular/core';
-import { Input } from '@angular/core';
+import { Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-weekly-chart',
@@ -14,7 +14,9 @@ import { Input } from '@angular/core';
 })
 export class WeeklyChartComponent implements OnChanges, OnInit {
   thirdChart: Chart;
-    @Input() chartData: any;
+  @Input() chartData: any;
+  @Output() valueChange = new EventEmitter();
+  @Output() hottipChange = new EventEmitter();
   chart: Chart ; // This will hold our chart info
   temp_max: any;
   temp_min: any;
@@ -376,6 +378,12 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
      this.thirdChart = chartObject;
    }
 
+ }
+
+ displayChange(item){
+   console.log("hjhjhj");
+   this.valueChange = item.statement;
+   this.hottipChange.emit(item);
  }
 
 }

@@ -18,6 +18,7 @@ export class RecommendationComponent implements OnChanges {
   widget_key = "";
   userType = "";
   email = "";
+  operationFlag = "";
 
   constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
 
@@ -58,25 +59,36 @@ export class RecommendationComponent implements OnChanges {
   saveRecommendation(obj = {}){
 
     const recommendationObj = (!this.common.isEmpty(obj)) ?  obj: this.recommendationForm.value;
+    let operation = (this.operationFlag)? this.operationFlag : "save";
     let newObj = <any>{};
 
     newObj['statement'] = recommendationObj.recommendation;
-    newObj['flag'] = recommendationObj.hotTip;
-    newObj['time'] = "27 Oct 2018";
+    newObj['flag'] = (!this.common.isEmpty(recommendationObj.hotTip)) ? recommendationObj.hotTip : false;
+    newObj['opportunity_id'] = this.opportunityId;
+    newObj['time'] = (recommendationObj.time) ? recommendationObj.time : Date.now();
     newObj['email'] = this.email;
     newObj['widget_key'] = this.widget_key;
+    newObj['operation'] = operation;
 
-    this.recommendationsList.push(newObj);
+    if(operation == "save"){
+      this.recommendationsList.push(newObj);
+    }
 
     if(recommendationObj.hotTip){
+      console.log("pp",this.valueChange);
       this.valueChange.emit(newObj);
     }
 
-    this.recommendationService.sendInit({"statement": recommendationObj.recommendation, "flag": (!this.common.isEmpty(recommendationObj.hotTip)) ? recommendationObj.hotTip : false, "opportunity_id": this.opportunityId, "widget_key": this.widget_key, "time": recommendationObj.time, "email": this.email});
+    console.log("sObj",newObj);
+
+    this.recommendationService.sendInit(newObj);
+    this.operationFlag = "";
+    this.recommendationForm.reset();
   }
 
   //delete recommendation
   deleteRecommendation(item){
+    this.operationFlag = "delete";
     let obj = {};
     obj['recommendation'] = item.statement;
     obj['time'] = item.time;
@@ -85,6 +97,7 @@ export class RecommendationComponent implements OnChanges {
 
   //edit recommendation
   editRecommendation(item){
+  this.operationFlag = "edit";
     this.recommendationForm.get('recommendation').setValue(item.statement);
     this.recommendationForm.get('time').setValue(item.time);
   }

@@ -150,8 +150,8 @@ class IntentData(object):
 
     def update_date_format(self, data_list):
         for i in data_list:
-            i["from_date"] = datetime.strftime(datetime.strptime(i["from_date"],"%d-%m-%Y"), "%d %B")
-            i["to_date"] = datetime.strftime(datetime.strptime(i["to_date"],"%d-%m-%Y"), "%d %B")
+            i["from_date"] = datetime.strftime(datetime.strptime(i["from_date"],"%d-%m-%Y"), "%d %b")
+            i["to_date"] = datetime.strftime(datetime.strptime(i["to_date"],"%d-%m-%Y"), "%d %b")
         return data_list
 
     def add_missing_data(self, date_range):

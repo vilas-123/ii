@@ -11,13 +11,15 @@ import { RemoveUnderscorePipe } from './pipes/removenderscore.pipe';
 import { MailerComponent } from './components/mailer/mailer.component';
 import { ModalPopupComponent } from './components/modal-popup/modal-popup.component';
 import { RecommendationComponent } from './components/recommendation/recommendation.component';
+import { TruncateModule } from 'ng2-truncate';
 
 @NgModule({
   imports: [
     CommonModule,
     SuiModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    TruncateModule
   ],
   declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent,RemoveUnderscorePipe, MailerComponent, RecommendationComponent, ModalPopupComponent],
   exports : [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent],

@@ -1,11 +1,11 @@
 
 
-<div class="ui segement in" style="padding-bottom: 20px; padding-top: 20px;">
+<div class="ui segement in AnalystRecommendationsSection" >
   <div>
     <span *ngIf="recommendationsList.length">
       <i class="exclamation circle icon" style="color: #2a54b8;font-size: 16px;"></i>
     </span>
-    <span *ngIf="recommendationsList.length" class=".insights-head">Analyst Recommendations</span>
+    <span *ngIf="recommendationsList.length" class="insights-head">Analyst Recommendations</span>
 
     <button class="ui primary basic button" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;" *ngIf="(userType === 'analyst')">
       <span>Add Recommendation</span>
@@ -14,20 +14,26 @@
   </div>
 
   <div class="w-100 comments-padd" *ngIf="recommendationsList.length">
-    <div class="ui comments " style="max-width:100% !important;padding-bottom: 10px;" *ngFor="let item of recommendationsList">
+    <div class="ui comments hover-eff" *ngFor="let item of recommendationsList">
         <div class="comment">
-            <!-- <a class="avatar">
-                <a class="ui red circular label">{{item.email }}</a>
-            </a> -->
+            <a class="avatar">
+              <a class="ui blue big circular label">{{item.email | truncate : 1 : ''}}</a>
+            </a>
           <div class="content">
+            <div class="text">
+                {{item.statement}}            
+            </div>
             <a class="author">{{item.email}}</a>
             <div class="metadata">
               <span class="date">{{item.time | date: 'mediumDate'}}</span>
             </div>
-            <div class="text">
-                {{item.statement}} 
-            </div>
           </div>
+          <div class="deleteandeditsection">
+              <div class="talke-center">
+                  <i class="pencil alternate icon" style="cursor: pointer;" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" (click)="editRecommendation(item)"></i>
+                  <i class="trash icon" (click)="deleteRecommendation(item)" style="cursor: pointer;"></i>
+              </div>
+            </div>
         </div>
       </div>
   </div>
@@ -55,7 +61,7 @@
 <!--add recommendations form-->
 
 <ng-template let-popup #popupTemplate>
-  <div class="content">
+  <div class="content" style="width:420px !important;">
     <form class="ui form" [formGroup]="recommendationForm" (submit)='saveRecommendation()'>
       <h4 class="ui pink header">Add Recommendation</h4>
       <input type="hidden" formControlName="time">
@@ -68,7 +74,7 @@
           <label>Add to Hot Tip</label>
         </div>
       </div>
-      <button class="ui primary button" (click)="popup.close()">
+      <button class="ui primary basic button " (click)="popup.close()">
         Submit
       </button>
     </form>

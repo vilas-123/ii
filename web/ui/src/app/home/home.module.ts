@@ -11,6 +11,7 @@ import {MatSelectModule} from '@angular/material/select';
 
 import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 import { ModalPopupComponent } from '../shared/components/modal-popup/modal-popup.component';
+import { MailerComponent } from '../shared/components/mailer/mailer.component';
 
 
 @NgModule({
@@ -23,6 +24,6 @@ import { ModalPopupComponent } from '../shared/components/modal-popup/modal-popu
     MatSelectModule
   ],
   declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent],
-  entryComponents: [ModalPopupComponent]
+  entryComponents: [ModalPopupComponent, MailerComponent]
 })
 export class HomeModule { }

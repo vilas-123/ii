@@ -39,9 +39,11 @@ export class MailerComponent implements OnInit, OnChanges {
   ) { }
 
   ngOnDestroy(): void {
-    if(this.opSubscription){
-      this.opSubscription.unsubscribe();
-    }
+
+
+    // if(this.opSubscription){
+    //   this.opSubscription.unsubscribe();
+    // }
   }
   ngOnInit() {
     this.winHT = window.innerHeight;
@@ -52,16 +54,18 @@ export class MailerComponent implements OnInit, OnChanges {
     } else {
       this.headSpace = this.headerHt;
     }
-
-    this.opSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
-        this.mainLoader = false;
-        this.open(msg);
-    });
+    // if(this.opSubscription){
+    //   this.opSubscription.unsubscribe();
+    // }
+    // this.opSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
+    //     this.mainLoader = false;
+    //     this.open(msg);
+    // });
 
   }
 
   public open(data):void {
-        console.log("prview data", data);
+      
         data['flag'] = "send";
         this.modalService
             .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
@@ -74,7 +78,7 @@ export class MailerComponent implements OnInit, OnChanges {
     }
 
   ngOnChanges(){
-    console.log("here here",this.emailer);
+
     if (!this.common.isEmpty(this.emailer)) {
         if (!this.common.isEmpty(this.emailer.widgets)) {
           this.widgetsValue =  Object.assign([], this.emailer.widgets);

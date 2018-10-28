@@ -9,18 +9,21 @@ import { map,} from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { OnDestroy } from '@angular/core';
 import { IPopup } from 'ng2-semantic-ui';
-import { ModalPopupComponent } from '../modal-popup/modal-popup.component';
+
 import { ConfirmModal } from '../modal-popup/modal-popup.component';
 import { ViewChild } from '@angular/core';
 import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
-
+import { MailerComponent } from '../mailer/mailer.component';
+import { AfterViewInit } from '@angular/core';
 declare function require(path: string);
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
 })
-export class HeaderComponent implements OnInit, OnDestroy {
+export class HeaderComponent implements OnInit, OnDestroy{
 
+  @ViewChild(MailerComponent)
+  private mailComp : MailerComponent;
   logo_path:string;
   userName:string;
   location:string;
@@ -38,6 +41,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   btnClases: any = [];
   mainBtnClases: any = [];
   mainLoader: boolean = true;
+  prviewReqFlag : boolean = false;
+
     public size:ModalSize = ModalSize.Normal;
   constructor(
     private  router: Router,
@@ -47,6 +52,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private opService : OpportunitiesService,
     private route: ActivatedRoute,
     public modalService:SuiModalService
+
     )
     {
       this.common.currentType.subscribe(type => this.type = type)
@@ -57,8 +63,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
     ngOnDestroy(): void {
       if(this.opSubscription){
         this.opSubscription.unsubscribe();
-        this.opListSubscription.unsubscribe();
-        this.opPrSubscription.unsubscribe();
+      }
+      if (this.opListSubscription) {
+          this.opListSubscription.unsubscribe();
+      }
+      if (this.opPrSubscription) {
+          this.opPrSubscription.unsubscribe();
       }
     }
   ngOnInit() {
@@ -67,47 +77,43 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.mainLoader = true;
     let userData: any = this.common.getLocalData(0);
     this.emailerData = [];
+
     if(!this.common.isEmpty(userData)) {
         if(userData.usertype){
           this.userType = userData.usertype;
           // call for email data
           this.emailerData = [];
           if (this.userType = "analyst") {
-
-
-
               this.opListSubscription = this.opService.getEmailerList().subscribe((msg: any)  => {
                     this.mainLoader = false;
-                    console.log("===============", msg);
+
                     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
                     this.emailerData = msg;
               });
 
-              // this.emailerData = [
-              //   {
-              //     "userName":"user",
-              //     "time": 1540447178000,
-              //     "status": "read"
-              //   },
-              //   {
-              //     "userName":"user",
-              //     "time": 1540447178000,
-              //     "status": "read"
-              //   },
-              //   {
-              //     "userName":"user",
-              //     "time": 1540447178000,
-              //     "status": "read"
-              //   },
-              //   {
-              //     "userName":"user",
-              //     "time": 1540447178000,
-              //     "status": "read"
-              //   }
-              // ]
+              this.opPrSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
+
+                  this.mainLoader = false;
+                  if(this.mailComp) {
+                    this.mailComp.mainLoader = false;
+                  }
+                  console.log("fhh jfhg fjhgkjfd gdfhggf");
+                  let flag = "";
+                  if(this.prviewReqFlag) {
+                      flag = "preview";
+                      this.prviewReqFlag = false;
+                  } else {
+                      flag = "send";
+                  }
+                  this.open(msg, flag);
+              });
+
+
           }
         }
     }
+
+
 
     this.logo_path = require('../../../../assets/images/asmi-logo.png');
     this.userName = "A";
@@ -129,51 +135,30 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   addMailer(popup:IPopup) {
 
-        console.log("hsadgf sdfgjsdfh asdhfgsdf asdhgfjhsdfg");
+      
         this.allEmailerData = {};
         this.allEmailerData['analyst_statement'] = [];
         this.allEmailerData['asmi_statement'] = [];
         this.btnClases.push("loading");
         this.opService.requestEmailerData(this.common.opportunityId);
+        if(this.opSubscription) {
+          this.opSubscription.unsubscribe();
+        }
       this.opSubscription = this.opService.getEmailerData().subscribe((msg: any)  => {
-        console.log("got datatatatataata%%%%%%%%%%%%%%%%%%%%%%", )
+
           if (!this.common.isEmpty(msg)) {
+            this.allEmailerData = {};
+            this.allEmailerData['analyst_statement'] = [];
+            this.allEmailerData['asmi_statement'] = [];
               this.allEmailerData = msg;
 
               this.allEmailerData['widgets'] = this.common.opportunityPageDataStatus;
               this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
               popup.close();
               this.mailerpopup = true;
+
           }
       });
-
-    // this.allEmailerData['analyst_statement'] = [
-    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
-    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
-    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
-    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
-    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
-    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
-    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
-    //   {"statement": "sapletest sample sample", "username": "testuser", "time": 1540447178000},
-    //
-    // ];
-    // this.allEmailerData['asmi_statement'] = [
-    //   {"statement": "sapletest sample sample"},
-    //   {"statement": "sapletest sample sample"},
-    //   {"statement": "sapletest sample sample"},
-    //   {"statement": "sapletest sample sample"},
-    //   {"statement": "sapletest sample sample"},
-    //   {"statement": "sapletest sample sample"},
-    //   {"statement": "sapletest sample sample"},
-    //   {"statement": "sapletest sample sample"},
-    //   {"statement": "sapletest sample sample"},
-    //   {"statement": "sapletest sample sample"},
-    //   {"statement": "sapletest sample sample"},
-    // ];
-    // console.log("------------------------",  this.common.opportunityPageDataStatus);
-
-
   }
   getList(popup:IPopup) {
     this.mainLoader = true;
@@ -210,19 +195,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   // preview of emailer
   getPreview(id, popup){
+    // if(this.opPrSubscription){
+    //   this.opPrSubscription.unsubscribe();
+    // }
+    this.prviewReqFlag = true;
     this.opService.requestEmailerPreview(id, this.common.opportunityId);
-    this.opPrSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
-        this.mainLoader = false;
-        console.log("fhh jfhg fjhgkjfd gdfhggf");
-        this.open(msg);
-    });
+
     popup.close();
     // this.mailerpopup = !this.mailerpopup;
   }
 
-  public open(data):void {
-    console.log("prview data", data);
-    data['flag'] = "preview";
+  public open(data, flag):void {
+
+    data['flag'] =flag;
     this.modalService
         .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
         .onApprove(result => {

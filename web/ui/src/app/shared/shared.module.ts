@@ -19,8 +19,12 @@ import { RecommendationComponent } from './components/recommendation/recommendat
     FormsModule,
     ReactiveFormsModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent,RemoveUnderscorePipe, MailerComponent, RecommendationComponent, ModalPopupComponent],
-  exports : [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent, ModalPopupComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent, MailerComponent],
   entryComponents: [ModalPopupComponent]
 })
-export class SharedModule { }
+export class SharedModule {
+  static forRoot(): any {
+
+  }
+}

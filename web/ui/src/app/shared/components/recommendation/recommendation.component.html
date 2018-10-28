@@ -2,8 +2,10 @@
 
 <div class="ui segement in" style="padding-bottom: 20px; padding-top: 20px;">
   <div>
-    <span *ngIf="recommendationsList.length"><i class="info circle icon"></i></span>
-    <span *ngIf="recommendationsList.length">Analyst Recommendations</span>
+    <span *ngIf="recommendationsList.length">
+      <i class="exclamation circle icon" style="color: #2a54b8;font-size: 16px;"></i>
+    </span>
+    <span *ngIf="recommendationsList.length" class=".insights-head">Analyst Recommendations</span>
 
     <button class="ui primary basic button" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;" *ngIf="(userType === 'analyst')">
       <span>Add Recommendation</span>
@@ -11,8 +13,28 @@
 
   </div>
 
-  <ul class="list" *ngIf="recommendationsList.length">
-    <li *ngFor="let item of recommendationsList">
+  <div class="w-100 comments-padd" *ngIf="recommendationsList.length">
+    <div class="ui comments " style="max-width:100% !important;padding-bottom: 10px;" *ngFor="let item of recommendationsList">
+        <div class="comment">
+            <!-- <a class="avatar">
+                <a class="ui red circular label">{{item.email }}</a>
+            </a> -->
+          <div class="content">
+            <a class="author">{{item.email}}</a>
+            <div class="metadata">
+              <span class="date">{{item.time | date: 'mediumDate'}}</span>
+            </div>
+            <div class="text">
+                {{item.statement}} 
+            </div>
+          </div>
+        </div>
+      </div>
+  </div>
+
+
+  <!-- <ul class="list" >
+    <li >
       <div>
         <span style="float:left;">{{item.statement}}</span>
         <span style="float:right;">
@@ -26,7 +48,7 @@
       </div>
 
     </li>
-  </ul>
+  </ul> -->
 
 </div>
 

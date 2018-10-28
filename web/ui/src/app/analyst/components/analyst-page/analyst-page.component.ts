@@ -111,9 +111,14 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     let filters = [];
 
     if(!this.common.isEmpty(data)){
+
+      
       for(let subrow in data) {
-        filters.push(subrow);
-        data[subrow].unshift('All');
+        if(!this.common.isEmpty(data[subrow])) {
+          filters.push(subrow);
+          data[subrow].unshift('All');
+        }  
+        
       }
     }
 

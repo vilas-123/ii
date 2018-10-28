@@ -21,8 +21,12 @@ import { TruncateModule } from 'ng2-truncate';
     ReactiveFormsModule,
     TruncateModule
   ],
-  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent,RemoveUnderscorePipe, MailerComponent, RecommendationComponent, ModalPopupComponent],
-  exports : [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent,NewsComponent,MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent],
+  declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent, ModalPopupComponent],
+  exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent, MailerComponent],
   entryComponents: [ModalPopupComponent]
 })
-export class SharedModule { }
+export class SharedModule {
+  static forRoot(): any {
+
+  }
+}

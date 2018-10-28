@@ -3,6 +3,7 @@ import {SuiModal, ComponentModalConfig, ModalSize} from "ng2-semantic-ui"
 import { AfterViewInit } from '@angular/core';
 import { ElementRef } from '@angular/core';
 import { ViewChild } from '@angular/core';
+import { OnDestroy } from '@angular/core';
 
 
 interface IConfirmModalContext {
@@ -18,6 +19,9 @@ interface IConfirmModalContext {
 })
 
 export class ModalPopupComponent implements OnInit, AfterViewInit {
+
+
+
   @ViewChild('preview') myDiv: ElementRef;
 
   constructor(

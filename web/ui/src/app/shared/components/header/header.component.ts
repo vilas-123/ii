@@ -76,14 +76,16 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     this.mainLoader = true;
     let userData: any = this.common.getLocalData(0);
+    
     this.emailerData = [];
 
     if(!this.common.isEmpty(userData)) {
         if(userData.usertype){
           this.userType = userData.usertype;
+          
           // call for email data
           this.emailerData = [];
-          if (this.userType = "analyst") {
+          if (this.userType == "analyst") {
               this.opListSubscription = this.opService.getEmailerList().subscribe((msg: any)  => {
                     this.mainLoader = false;
 
@@ -104,8 +106,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
                       this.prviewReqFlag = false;
                   } else {
                       flag = "send";
+                      
                   }
                   this.open(msg, flag);
+
               });
 
 
@@ -213,6 +217,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
         .onApprove(result => {
             // this.saveEmailer();
             console.log("result----------", result);
+            this.mailerpopup = false;
         })
         .onDeny(result => console.log("---------deny", result));
     }

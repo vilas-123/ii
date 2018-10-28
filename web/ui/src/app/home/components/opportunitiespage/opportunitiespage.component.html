@@ -7,7 +7,7 @@
 
 
 
-<div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace">
+<div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace" style="padding-bottom:80px">
 
         <div class="ui doubling stackable grid container"  id="container">
 
@@ -249,7 +249,7 @@
                 <div class="ui one column grid ng-star-inserted">
                   <div class="column">
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
-
+                    
                     <!--for recommendation-->
                     <app-recommendation [recommendations] = 'recommendationData["predictive_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
 
@@ -324,9 +324,9 @@
                           Download
                         </a>
                       </div>
-
-                      <app-recommendation [recommendations] = 'recommendationData["contacts"]' (valueChange)="displayHotTip($event)"></app-recommendation><!--for recommendation-->
-
+                      <div class="w-100" style="padding:0 0 20px;min-height: 38px;">
+                        <app-recommendation [recommendations] = 'recommendationData["contacts"]' (valueChange)="displayHotTip($event)"></app-recommendation><!--for recommendation-->
+                    </div>
                       <table class="ui celled table">
                         <thead>
                           <tr>
@@ -555,8 +555,8 @@
             <!-- ======================= Chase content section================ -->
 
 
-            <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht"  id="custom-padd">
-                <div class="ui segment h-100 dark-blue-bg" >
+            <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht" *ngIf="!chaseoppHasData"  id="custom-padd">
+                <div class="ui segment h-100 dark-blue-bg in" >
                   <div class="card-header color-black head-common-padd"><span class="color-fff">Chase content</span></div>
                   <div class="recommendations-list dotlist">
                     <ol class="ui list color-fff list-inner-ht">
@@ -573,17 +573,6 @@
                     </ol>
                   </div>
                   <!-- <div class="menu-icon absolute top-right white"><i></i></div> -->
-                </div>
-
-                <div class="ui segment dark-blue-bg not-found-section absolute top-right in" *ngIf="chaseoppHasData">
-                  <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Chase content</span></div>
-                  <div class="h-100 d-table w-100 text-center not-found-block small">
-                    <div class="d-table-cell">
-                      <!-- <img src="assets/images/not-found.png" alt=""> -->
-                      <div class="not-found-text">No Data Available</div>
-                      <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer ui button">Request Data</button>
-                    </div>
-                  </div>
                 </div>
 
               </div>
@@ -671,8 +660,10 @@
                             <span  class="color-light-red">Vendor Landscape</span>
                           </div>
 
-                          <!--for recommendation-->
+                         <div class="w-100" style="padding:0 0 20px;">
+                            <!--for recommendation-->
                           <app-recommendation [recommendations] = 'recommendationData["vendor_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
+                         </div>
 
                           <div class="w-100" id="custom-padd">
                             <div class=" pull-left relative" style="margin-top: 20px;margin-bottom: 16px;">
@@ -1024,9 +1015,9 @@
                       <div class="card-header color-fff head-common-padd"><span class="color-light-red">Weekly intent chart</span></div>
 
                       <!--for recommendation-->
-
-                      <app-recommendation [recommendations] = 'recommendationData["relationship_analysis"]' (valueChange)="displayHotTip($event)"></app-recommendation>
-
+                      <div class="w-100" style="padding: 15px 0 20px;min-height: 56px;">
+                        <app-recommendation [recommendations] = 'recommendationData["relationship_analysis"]' (valueChange)="displayHotTip($event)"></app-recommendation>
+                      </div>
                       <div class="w-100 pull-left">
                         <div class="insights-block">
                           <div class="icon-block pull-left"><i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;"></i></div>

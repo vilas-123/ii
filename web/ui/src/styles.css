@@ -2498,6 +2498,8 @@ ol.bloack.ui.list li{
     padding: 1rem;
     border: 1px solid #dfe0e0;
     border-radius: 4px;
+    min-height: 70px;
+
 }
 .ui.blue.label, .ui.blue.labels .label{
     background-color: #bfc5db!important;

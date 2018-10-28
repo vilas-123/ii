@@ -45,6 +45,7 @@
                   </table>
                 </div>
               </ng-template>
+              {{userType}}
               <button [ngClass]="mainBtnClases" *ngIf="userType=='analyst' && this.location=='show-opportunities'" suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
                 Manage Emailers
               </button>

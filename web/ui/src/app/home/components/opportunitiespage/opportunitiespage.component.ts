@@ -317,7 +317,6 @@ export class OpportunitiespageComponent implements OnInit {
                 this.setDataStatus("Products");
               } else {
                 this.productsHasData = true;
-                this.toRequestSentDataArrFun('Products');
               }
               // to get case_studies data
               if (!this.common.isEmpty(msg.opportunity_data.case_studies)) {

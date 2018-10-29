@@ -255,12 +255,16 @@ export class MapComponent implements OnInit , OnChanges{
                     .style("opacity", 0);
                     // .html("");
             })
-         .attr("r", 3)
-         .style("fill", "#fff")
+         .attr("r", 4)
+         .style("fill",
+               function(d){
+                  return d.additional_flag ? "#99ec39" : "#fff";
+               }
+          )
          .style("stroke" , function(d){
             return d.additional_flag ? "#000000" : "#e13a65";
          })
-         .style('stroke-width','2px')
+         .style('stroke-width','1px')
          .style("cursor" , "pointer")
     }
 

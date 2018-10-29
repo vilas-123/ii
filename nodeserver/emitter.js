@@ -230,7 +230,7 @@ io.sockets.on("connection", function(socket) {
          var socket_id = landing_page_data.sId
          delete landing_page_data.sId
          console.log("socket_id",  socket_id);
-         console.log("\n\ninitial_data", landing_page_data)
+        //  console.log("\n\ninitial_data", landing_page_data)
          io_redis.to(socket_id).emit("initial_data", landing_page_data);
      });
 
@@ -241,7 +241,7 @@ io.sockets.on("connection", function(socket) {
          var socket_id = analyst_page_data.sId
          delete analyst_page_data.sId
          console.log("socket_id",  socket_id);
-         console.log("\nanalyst_page_data", analyst_page_data)
+        //  console.log("\nanalyst_page_data", analyst_page_data)
          io_redis.to(socket_id).emit("analyst_page_data", analyst_page_data);
      });
 

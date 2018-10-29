@@ -48,7 +48,7 @@ class UserInputs(object):
                         "$push":{
                             "userName":"$data_received.opp_owner_name",
                             "user_email": "$data_received.opp_owner_email",
-                            "time":"$sent_time",
+                            "time":{"$multiply":["$sent_time",1000]},
                             "mail_id": "$id",
                             }}
                     }}
@@ -172,7 +172,6 @@ class UserInputs(object):
             data_for_preview["analyst_name"] = "name"
             data_for_preview["analyst_email"] = json_data["email"]
             data_for_preview["call_type"] = "send" if json_data.get("send", False) else "preview"
-
             data_for_preview["opp_owner_email"] = "shashank@lightinfosys.com"
             preview_html = self.mail_obj.main(data_for_preview)
         except Exception as e:

@@ -15,6 +15,7 @@ from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.platform_redis import PlatfromCacheDb
 
+
 class GeoInsights(object):
 
     def __init__(self):
@@ -227,6 +228,7 @@ class GeoInsights(object):
             product_locations = []
             similar_company_locations = geo_insights_data["similar_companies"].get("locations",[])
             inventory_data_locations = deepcopy(geo_insights_data["inventory_data"].get("locations",[]))
+
             company_locations = deepcopy(geo_insights_data["company_locations"])
             inventory_lat_log = map(lambda x:(x['latitude'],x['longitude']), inventory_data_locations)
             for loc in company_locations:
@@ -235,10 +237,16 @@ class GeoInsights(object):
 
             product_info = {"_".join([str(x["latitude"]), str(x["longitude"])]): x.get('product','') for x in inventory_data_locations}
 
+            product_info = defaultdict(list)
+            for loc in inventory_data_locations:
+                key = "_".join([str(loc["latitude"]), str(loc["longitude"])])
+                product_info[key].append(loc.get('product', ''))
+
             for record in similar_company_locations:
                 key_name = "_".join([str(record["latitude"]), str(record["longitude"])])
                 if key_name in product_info:
-                    if not product_info[key_name] or product_info[key_name] != record["product"]:
+                    # if not product_info[key_name] or product_info[key_name] != record["product"]:
+                    if not product_info[key_name] or record["product"] not in product_info[key_name]:
                         f_product = {
                             'city': record['city'],
                             'country_code': record['country_code'],
@@ -630,7 +638,7 @@ if __name__ == '__main__':
         signal.signal(signal.SIGTERM, obj.shelve_locations)
         obj.gm_worker.work()
 
-        # with open("opportunity/geo_insights.json") as f:
+        # with open("opportunity/geo_insights_data.json") as f:
         #     json_data = json.load(f)
         # obj.main(json_data)
 

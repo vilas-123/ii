@@ -25,7 +25,7 @@ export class OpportunitiespageComponent implements OnInit {
 
   opSubscription : Subscription;
 
-  allNewsData:any;
+  allNewsData = <any>{};
   newslist: any = [];
   bid_category:any;
   product_lob:any;
@@ -117,20 +117,30 @@ export class OpportunitiespageComponent implements OnInit {
 
   recommendationData = {};
   opportunityId = 0;
-  toRequestSentDataArr= []
+  toRequestSentDataArr= [];
 
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router) {
 
   }
- 
+
 
   ngOnInit() {
 
     this.recommendationData['predictive_data'] = {};
+    this.recommendationData['predictive_data']['recommendations'] = [];
+
     this.recommendationData['contacts'] = {};
+    this.recommendationData['contacts']['recommendations'] = [];
+
     this.recommendationData['relationship_analysis'] = {};
+    this.recommendationData['relationship_analysis']['recommendations'] = [];
+
     this.recommendationData['vendor_data'] = {};
+    this.recommendationData['vendor_data']['recommendations'] = [];
+
+    this.allNewsData['analyst_recommendations'] = [];
+    this.intentChart['analyst_recommendations'] = [];
 
     this.commonHasData = true;
     this.setDefaultClasses();
@@ -169,7 +179,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.company_id = msg.opportunity_data.account_id
               } else {
                 this.logoHasData = true;
-               
+
               }
 
               // to get opportunities data list
@@ -422,12 +432,12 @@ export class OpportunitiespageComponent implements OnInit {
 
           }
         });
-        
+
       }
     });
 
-    
-    
+
+
   }
 
   toRequestSentDataArrFun (type) {
@@ -444,12 +454,26 @@ export class OpportunitiespageComponent implements OnInit {
 
   //create recommendation data
   createRecommendations(key, data){
+    //create hottips
+    this.addToHottip(data['analyst_recommendations']);
+
     let obj = {};
     obj['opportunity_id'] = this.opportunityId;
     obj['widget_key'] = key;
     obj['recommendations'] = (!this.common.isEmpty(data['analyst_recommendations'])) ? data['analyst_recommendations'] : [];
 
     return obj;
+  }
+
+  //create hottips
+  addToHottip(data){
+    if(!this.common.isEmpty(data)){
+      data.forEach(element => {
+        if(element.flag){
+          this.hotTipArr.push(element.statement);
+        }
+      });
+    }
   }
 
   public showpop() {
@@ -468,7 +492,10 @@ export class OpportunitiespageComponent implements OnInit {
           let type = key;
           let head = heading;
           let insights = element.statement;
-          this.relationshipInsightsArr.push(insights);
+          if(!this.common.isEmpty(insights)){
+            this.hotTipArr.push(insights);
+            this.relationshipInsightsArr.push(insights);
+          }
           this.relationshipHeadArr.push({'type':type,'heading': head,'insights': insights})
           this.pannelClass.push('ui styled fluid accordion custom-panel in');
         }
@@ -835,8 +862,63 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   displayHotTip(item){
-    console.log("itemmmm",item);
-    this.hotTipArr.push(item.statement);
+    if(item.operation == "delete" || (!item.flag)){
+      this.hotTipArr.forEach(element => {
+        if(element === item.statement){
+          let index = this.hotTipArr.indexOf(element);
+          this.hotTipArr.splice(index, 1);
+        }
+      });
+
+    } else if(item.flag){
+      if(item.operation == "edit"){
+        let index= (item.oldValue) ? this.hotTipArr.indexOf(item.oldValue) : -1;
+        if(index == -1){
+          this.hotTipArr.push(item.statement);
+        } else {
+          this.hotTipArr[index] = item.statement;
+        }
+
+      } else {
+        this.hotTipArr.push(item.statement);
+      }
+
+    }
+
+    if(item.operation == "save" && item.widget_key == "relationship_analysis"){
+      this.recommendationData["relationship_analysis"]["recommendations"].push(item);
+    }
+
+  }
+
+  clearVendorFilters(){
+
+    this.accountsInfoArr = [];
+
+    this.deactivateCategoryArr = [];
+
+    this.productCategaryArr.forEach(element => {
+      element.class = this.activeProductCategory;
+    });
+
+    //create new accountsInfoArr
+    this.mainAccountsInfoArr.forEach(element => {
+      let tempArr = element.products_list;
+
+      let productArr = [];
+      tempArr.forEach(product => {
+            productArr.push(product);
+
+      });
+
+      if(productArr.length){
+        let obj ={};
+        obj['vendor_name'] = element.vendor_name;
+        obj['products_list'] = productArr;
+        this.accountsInfoArr.push(obj);
+      }
+
+    });
   }
 
 }

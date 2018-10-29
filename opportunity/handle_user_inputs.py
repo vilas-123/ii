@@ -1,4 +1,5 @@
 import json
+import time
 import MySQLdb
 import traceback
 from datetime import datetime
@@ -47,7 +48,7 @@ class UserInputs(object):
                         "$push":{
                             "userName":"$data_received.opp_owner_name",
                             "user_email": "$data_received.opp_owner_email",
-                            "time":"$sent_time",
+                            "time":{"$multiply":["$sent_time",1000]},
                             "mail_id": "$id",
                             }}
                     }}
@@ -171,7 +172,6 @@ class UserInputs(object):
             data_for_preview["analyst_name"] = "name"
             data_for_preview["analyst_email"] = json_data["email"]
             data_for_preview["call_type"] = "send" if json_data.get("send", False) else "preview"
-
             data_for_preview["opp_owner_email"] = "shashank@lightinfosys.com"
             preview_html = self.mail_obj.main(data_for_preview)
         except Exception as e:
@@ -197,10 +197,11 @@ class UserInputs(object):
                 "flag": json_data["flag"],
                 "widget_key": json_data["widget_key"],
                 "time": json_data["time"],
-                "analyst_email": json_data["email"],
+                "analyst_email": json_data["email"].strip().lower(),
                 "analyst_name": ""
                 }
             if call_type == "save":
+                document["time"] = int(time.time())
                 self.analyst_recommendations_collection.update({"opportunity_id": opportunity_id},{"$push":{"recommendations":document}}, upsert=True)
                 print "saved Successfully..!!"
             if call_type in ["edit","delete"]:
@@ -208,7 +209,9 @@ class UserInputs(object):
                 statements = mongo_doc.get("recommendations",[]) if mongo_doc else []
                 updated_statements = []
                 for each in statements:
-                    if each != document:
+                    db_doc = dict(filter(lambda x:x[0] in ["analyst_email","widget_key","time"], each.items()))
+                    user_doc = dict(filter(lambda x:x[0] in ["analyst_email","widget_key","time"], document.items()))
+                    if db_doc != user_doc:
                         updated_statements.append(each)
                     elif call_type == "edit":
                         updated_statements.append(document)

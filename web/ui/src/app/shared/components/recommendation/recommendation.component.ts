@@ -18,21 +18,29 @@ export class RecommendationComponent implements OnChanges {
   widget_key = "";
   userType = "";
   email = "";
+  username = "";
   operationFlag = "";
+  checkHottip = false;
+  oldStatement = "";
 
   constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
 
   ngOnInit() {
+    console.log("this.recommendationsList",this.recommendationsList)
+    this.checkHottip = false;
     this.createForm();
     let localData = <any>{};
     localData = this.common.getLocalData(0);
     this.userType = localData.usertype;
     this.email = localData.email;
-    console.log("userType", localData.usertype);
+    this.username = localData.username;
+
+    console.log("saveRecommendation",localData);
   }
 
   ngOnChanges(changes: SimpleChanges){
     console.log("recom", this.recommendations);
+    console.log("userType", this.userType);
     if(!this.common.isEmpty(this.recommendations)){
       if(!this.common.isEmpty(this.recommendations['recommendations'])){
         this.recommendationsList = this.recommendations['recommendations'];
@@ -69,36 +77,60 @@ export class RecommendationComponent implements OnChanges {
     newObj['email'] = this.email;
     newObj['widget_key'] = this.widget_key;
     newObj['operation'] = operation;
+    newObj['oldValue'] = this.oldStatement;
+    newObj['analyst_name'] = (recommendationObj.analyst_name) ? recommendationObj.analyst_name : this.username;
+
+
 
     if(operation == "save"){
       this.recommendationsList.push(newObj);
+    } else if(operation == "edit"){
+      this.recommendationsList.forEach(element => {
+        if(element.time == newObj.time){
+          let index = this.recommendationsList.indexOf(element);
+          element.statement = newObj.statement;
+          element.flag = newObj.flag;
+        }
+      });
     }
 
-    if(recommendationObj.hotTip){
-      console.log("pp",this.valueChange);
-      this.valueChange.emit(newObj);
-    }
+    this.valueChange.emit(newObj);
 
     console.log("sObj",newObj);
 
     this.recommendationService.sendInit(newObj);
     this.operationFlag = "";
+    this.oldStatement = "";
+    this.checkHottip = false;
     this.recommendationForm.reset();
   }
 
   //delete recommendation
   deleteRecommendation(item){
+    //remove from list
+    this.recommendationsList.forEach(element => {
+      if(element.time == item.time){
+        let index = this.recommendationsList.indexOf(element);
+
+        this.recommendationsList.splice(index, 1);
+
+      }
+    });
     this.operationFlag = "delete";
     let obj = {};
     obj['recommendation'] = item.statement;
     obj['time'] = item.time;
+    obj['hotTip'] = (item.flag) ? item.flag : false;
     this.saveRecommendation(obj);
   }
 
   //edit recommendation
   editRecommendation(item){
+  console.log("checked item",item);
   this.operationFlag = "edit";
+  this.oldStatement = item.statement;
     this.recommendationForm.get('recommendation').setValue(item.statement);
     this.recommendationForm.get('time').setValue(item.time);
+    this.checkHottip = item.flag;
   }
 }

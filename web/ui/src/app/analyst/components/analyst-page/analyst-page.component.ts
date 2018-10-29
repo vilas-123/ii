@@ -112,13 +112,13 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
     if(!this.common.isEmpty(data)){
 
-      
+
       for(let subrow in data) {
         if(!this.common.isEmpty(data[subrow])) {
           filters.push(subrow);
           data[subrow].unshift('All');
-        }  
-        
+        }
+
       }
     }
 
@@ -400,7 +400,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
 
   //clear filters
   clearFilters(){
-    this.showAnalystLoader = true;
+    // this.showAnalystLoader = true;
     let index = -1;
     let selectedCat = "";
     // console.log("category",this.selectedFilters['category'], this.keysArr);
@@ -410,6 +410,9 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
         selectedCat = element.name;
       }
     });
+
+    //get filter keys
+    let keys = Object.keys(this.selectedFilters);
 
     this.selectedFilters = {};
 
@@ -421,11 +424,27 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     this.activeIndex = index;
 
     //reset pagination
-    this.resetPagination();
+    // this.resetPagination();
 
     this.selectedFilters['category'] = selectedCat;
     this.selectedFilters['sortBy'] = this.sortBy;
-    this.getAnalystData(this.selectedFilters);
+    // this.getAnalystData(this.selectedFilters);
+
+    let checkFilterPresent = false;
+    keys.forEach(element=>{
+      if(element != "category" && element != "limit" && element != "offset" && element != "sortBy"){
+        checkFilterPresent = true;
+      }
+    });
+
+    //check filters set or not then only call function
+    if(checkFilterPresent){
+      this.showAnalystLoader = true;
+      //reset pagination
+      this.resetPagination();
+      this.getAnalystData(this.selectedFilters);
+    }
+
   }
 
   //redirect opportunity details page

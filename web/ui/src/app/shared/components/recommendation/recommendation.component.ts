@@ -78,7 +78,7 @@ export class RecommendationComponent implements OnChanges {
     newObj['widget_key'] = this.widget_key;
     newObj['operation'] = operation;
     newObj['oldValue'] = this.oldStatement;
-    newObj['analyst_name'] = (recommendationObj.analyst_name) ? recommendationObj.analyst_name : this.username;
+    newObj['analyst_name'] = (recommendationObj.analyst_name) ? recommendationObj.analyst_name : "";
 
 
 

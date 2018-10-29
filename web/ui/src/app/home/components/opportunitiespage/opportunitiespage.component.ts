@@ -272,7 +272,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.contractHasData = false;
               } else {
                 this.contractHasData = true;
-                // this.toRequestSentDataArrFun('Contracts');
+                this.toRequestSentDataArrFun('Contracts');
               }
               // to get contacts data
               if(!this.common.isEmpty(msg.opportunity_data.contacts)){
@@ -862,7 +862,6 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   displayHotTip(item){
-
     if(item.operation == "delete" || (!item.flag)){
       this.hotTipArr.forEach(element => {
         if(element === item.statement){
@@ -886,6 +885,9 @@ export class OpportunitiespageComponent implements OnInit {
 
     }
 
+    if(item.operation == "save" && item.widget_key == "relationship_analysis"){
+      this.recommendationData["relationship_analysis"]["recommendations"].push(item);
+    }
 
   }
 

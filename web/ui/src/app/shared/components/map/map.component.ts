@@ -258,11 +258,11 @@ export class MapComponent implements OnInit , OnChanges{
          .attr("r", 4)
          .style("fill",
                function(d){
-                  return d.additional_flag ? "#99ec39" : "#fff";
+                  return d.additional_flag ? "#6fe90d" : "#e13a65";
                }
           )
          .style("stroke" , function(d){
-            return d.additional_flag ? "#000000" : "#e13a65";
+            return d.additional_flag ? "#fff" : "#fff";
          })
          .style('stroke-width','1px')
          .style("cursor" , "pointer")

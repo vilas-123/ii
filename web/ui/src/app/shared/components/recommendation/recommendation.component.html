@@ -1,14 +1,14 @@
 
 
-<div class="ui segement in " [ngClass]="{AnalystRecommendationsSection: recommendationsList.length}">
+<div class="ui segement in " [ngClass]="{AnalystRecommendationsSection: recommendationsList.length}" style="margin-bottom:20px;">
   <div>
     <span *ngIf="recommendationsList.length">
       <i class="exclamation circle icon" style="color: #2a54b8;font-size: 16px;"></i>
     </span>
     <span class="insights-head" *ngIf="recommendationsList.length">Analyst Recommendations</span>
 
-    <button class="ui primary basic button" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;" *ngIf="(userType === 'analyst')">
-      <span>Add Recommendation</span>
+    <button class="ui primary basic button AddRecommendation" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;" *ngIf="(userType === 'analyst')">
+      <span suiPopup popupText="Add a recommendation" style="width:100%;display: block" popupPlacement="left"><img style="width:100%" src="../../../../assets/images/topic.png"></span>
     </button>
 
   </div>

@@ -1597,13 +1597,14 @@ td h5{
     position: absolute !important;
     left: 0.4rem;
     margin: 0 !important;
-    width: calc(100% - 0.8rem);
-    height: calc(100% - 0.8rem);
 }
 .not-found-text{
     color: #8098d5;
     font-weight: 400;
     padding-bottom: 10px;
+}
+.no-data-ht{
+    min-height: 120px;
 }
 .request-btn{
     border: 1px solid #fff !important;
@@ -1751,14 +1752,15 @@ ul.ui.list li:last-child {
 
 .Download-file{
     font-size: 14px !important;
-    margin-right: 40px !important;
-    margin-top: -12px !important;
+    margin-right: 94px !important;
+    margin-top: -2px !important;
     text-align: center !important;
-    border: 1px solid #2c53ba !important;
+    border: 1px solid #2185d0 !important;
     padding: 10px 12px !important;
+    box-shadow: none !important;
 }
 .Download-file i{
-    color: #1940ac !important;
+    color: #1c3f9a!important;
     margin: 0 !important;
 }
 .notallowed{
@@ -1860,7 +1862,8 @@ ul.ui.list li:last-child {
     border-radius: 0 !important;
 }
 .ui.secondary.pointing.menu .active.item{
-    background-color: #eff3ff !important;
+    /* background-color: #eff3ff !important; */
+
     box-shadow: none !important;
     border-color: #557fed !important;
     font-weight: 400 !important;
@@ -1950,8 +1953,13 @@ ul.ui.list li:last-child {
     margin-bottom: 10px !important;
     border: 1px solid #919191 !important;
     box-shadow: none !important;
+    transition: all 0.2s ease-in-out;
 }
 .activePanel{
+    border: 1px solid #2d53b8 !important;
+    border-left: 6px solid #2d53b8 !important;
+}
+.custom-panel:hover{
     border: 1px solid #2d53b8 !important;
     border-left: 6px solid #2d53b8 !important;
 }
@@ -2465,11 +2473,14 @@ li{
 }
 
 .list-inner-ht{
-    max-height: 130px;
+    max-height: 134px;
     overflow-y: auto;
     padding-left: 1.25rem !important;
     margin-left: 0 !important;
     padding-right: 4px !important;
+}
+.ICTExpense.list-inner-ht{
+    max-height: 150px;
 }
 ol.bloack.ui.list li:before{
     color: rgba(0,0,0,.87) !important;
@@ -2478,7 +2489,7 @@ ol.bloack.ui.list li{
     padding-bottom: 0 !important;
 }
 .comments-padd{
-    padding: 20px 0;
+    padding: 2px 0;
 }
 .ui.basic.primary.button, .ui.basic.primary.buttons .button{
     color: #1c3f9a!important;
@@ -2511,7 +2522,7 @@ ol.bloack.ui.list li{
     border: 1px solid #dfe0e0;
     border-radius: 4px;
     min-height: 70px;
-
+    position: static;
 }
 .ui.blue.label, .ui.blue.labels .label{
     background-color: #bfc5db!important;
@@ -2599,6 +2610,46 @@ i.icon{
     border: none;
     opacity: 1;
     transform: scale(1);
+}
+/* .ui.button{
+    padding: 8px 11px!important;
+    min-height: 14px !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    text-transform: capitalize !important;
+    border-radius: 2px !important;
+    border: none !important;
+    border-bottom: 1px solid #557fed !important;
+    border-radius: 0 !important;
+} */
+
+.center-statement{
+    font-size: 26px;
+    line-height: 34px;
+    text-align: center;
+    text-transform: capitalize;
+    color: #645998;
+    padding-top: 12px;
+}
+.AddRecommendation{
+    position: absolute;
+    top: 12px;
+    right: 50px;
+    width: 40px;
+    height: 37px;
+    padding: 6px !important;
+}
+.VendorLandscape .AddRecommendation{
+    top: -3px;
+    right: 40px;
+}
+.newstagsty .AddRecommendation{
+    top: -3px;
+    right: 40px;
+}
+.WeeklyIntentChart .AddRecommendation{
+    top: 2px;
+    right: 40px;
 }
 /*----------------------end comanyinfo css ------------------*/
 

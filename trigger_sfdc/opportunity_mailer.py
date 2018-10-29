@@ -378,7 +378,7 @@ class OpportunityMailer(object):
 
             send_dict["toaddrs_dict"] = {'cc': ['sanjeev.nair2@tatacommunications.com', 'mahesh@lightinfosys.com'], 'to': ['shashank@lightinfosys.com']}
             print "Mail sent: ", send_dict["toaddrs_dict"]
-            job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict))
+            job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict), background=True)
         return html_text
 
 if __name__ == '__main__':

@@ -224,7 +224,7 @@
               <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(icptag,'open')">
                 <div class="card-header color-black head-common-padd">
                   <span class="color-fff lh-28">Products with potential
-                    <a class="ui red circular label" *ngIf='(recommendationData && recommendationData["predictive_data"]["recommendations"].length)'>A</a>
+                    <a class="ui circular label recommendationIsThere" *ngIf='(recommendationData && recommendationData["predictive_data"]["recommendations"].length)'>A</a>
                     <br> to sell</span><br>
                   <span class="new-point color-fff" *ngIf="icp_data">
                     <a class="ui mini empty circular label light-red" id="point-status"></a> {{icp_data.length}} NEW
@@ -283,7 +283,7 @@
               <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(contactsTag,'open')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
                       <span class="color-fff lh-28">Contacts</span>
-                      <a class="ui red circular label" *ngIf='(recommendationData && recommendationData["contacts"]["recommendations"].length)'>A</a>
+                      <a class="ui circular label recommendationIsThere" *ngIf='(recommendationData && recommendationData["contacts"]["recommendations"].length)'>A</a>
                       <br>
                       <span class="new-point color-fff">
                         <a class="ui mini empty circular label light-red" id="point-status"></a> {{totalContacts}} NEW
@@ -315,7 +315,7 @@
                   <div class="column">
                       <div class="card-header color-black head-common-padd">
                         <span class="color-light-red">Contact List</span>
-                        <a href="{{excel_link}}" class="ui basic button pull-right Download-file" target="_blank">
+                        <a href="{{excel_link}}" class="ui basic button pull-right Download-file" id="hover-eff-id" target="_blank">
                           <i class="download icon"></i>
                         </a>
                       </div>
@@ -559,7 +559,7 @@
                     <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
                         <span class=" lh-28 color-fff">Vendor Landscape</span>
 
-                        <a class="ui red circular label" *ngIf='(recommendationData && recommendationData["vendor_data"]["recommendations"].length)'>A</a>
+                        <a class="ui circular label recommendationIsThere" *ngIf='(recommendationData && recommendationData["vendor_data"]["recommendations"].length)'>A</a>
 
                         <br>
                         <!-- <span class="new-point">
@@ -728,7 +728,7 @@
               <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open')">
                   <div class="card-header color-fff head-common-padd">News
 
-                    <a class="ui red circular label" *ngIf='(allNewsData && allNewsData["analyst_recommendations"].length)'>A</a>
+                    <a class="ui circular label recommendationIsThere" *ngIf='(allNewsData && allNewsData["analyst_recommendations"].length)'>A</a>
                     <!-- <span *ngIf="newslist">
                       <span class="count" *ngIf="newslist.length > commonLength">({{newslist.length}})</span>
                     </span> -->
@@ -878,7 +878,7 @@
                     <div class="card-header color-black head-common-padd" id="custom-padd">
                       <span class="color-fff">Weekly intent chart</span>
 
-                      <a class="ui red circular label" *ngIf='(intentChart && intentChart["analyst_recommendations"].length)'>A</a>
+                      <a class="ui circular label recommendationIsThere" *ngIf='(intentChart && intentChart["analyst_recommendations"].length)'>A</a>
 
                     </div>
                     <div class="arrow bottom-left-0 absolute">
@@ -914,7 +914,7 @@
                     <div id="slideClick" class="pointer thumbnailShow h-100">
                       <div class="card-header color-fff head-common-padd">Relationship Analysis  </div>
 
-                      <a class="ui red circular label" *ngIf='(recommendationData && recommendationData["relationship_analysis"] && recommendationData["relationship_analysis"]["recommendations"].length)'>A</a>
+                      <a class="ui circular label recommendationIsThere" *ngIf='(recommendationData && recommendationData["relationship_analysis"] && recommendationData["relationship_analysis"]["recommendations"].length)'>A</a>
 
                       <!-- add buttons-->
                       <!-- <button class="request-btn pointer ui button" >{{item.heading}}</button> -->

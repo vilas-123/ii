@@ -76,13 +76,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     this.mainLoader = true;
     let userData: any = this.common.getLocalData(0);
-    
+
     this.emailerData = [];
 
     if(!this.common.isEmpty(userData)) {
         if(userData.usertype){
           this.userType = userData.usertype;
-          
+
           // call for email data
           this.emailerData = [];
           if (this.userType == "analyst") {
@@ -98,15 +98,16 @@ export class HeaderComponent implements OnInit, OnDestroy{
                   this.mainLoader = false;
                   if(this.mailComp) {
                     this.mailComp.mainLoader = false;
+
                   }
-                  console.log("fhh jfhg fjhgkjfd gdfhggf");
+                  console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
                   let flag = "";
                   if(this.prviewReqFlag) {
                       flag = "preview";
                       this.prviewReqFlag = false;
                   } else {
                       flag = "send";
-                      
+
                   }
                   this.open(msg, flag);
 
@@ -139,7 +140,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   addMailer(popup:IPopup) {
 
-      
+
         this.allEmailerData = {};
         this.allEmailerData['analyst_statement'] = [];
         this.allEmailerData['asmi_statement'] = [];
@@ -215,11 +216,18 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.modalService
         .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
         .onApprove(result => {
-            // this.saveEmailer();
+            if(flag == 'send') {
+              if(this.mailComp) {
+                this.mailComp.saveEmailer(flag);
+              }
+
+            }
             console.log("result----------", result);
             this.mailerpopup = false;
         })
         .onDeny(result => console.log("---------deny", result));
     }
+
+
 
 }

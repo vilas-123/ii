@@ -491,7 +491,10 @@ export class OpportunitiespageComponent implements OnInit {
           let type = key;
           let head = heading;
           let insights = element.statement;
-          this.relationshipInsightsArr.push(insights);
+          if(!this.common.isEmpty(insights)){
+            this.hotTipArr.push(insights);
+            this.relationshipInsightsArr.push(insights);
+          }
           this.relationshipHeadArr.push({'type':type,'heading': head,'insights': insights})
           this.pannelClass.push('ui styled fluid accordion custom-panel in');
         }

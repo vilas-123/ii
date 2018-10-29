@@ -21,19 +21,19 @@
             </a>
           <div class="content">
             <div class="text">
-                {{item.statement}}            
+                {{item.statement}}
             </div>
             <a class="author">{{item.email}}</a>
             <div class="metadata">
               <span class="date">{{item.time | date: 'mediumDate'}}</span>
             </div>
           </div>
-          <div class="deleteandeditsection">
+          <div class="deleteandeditsection" *ngIf="(userType === 'analyst')">
               <div class="talke-center">
                   <i class="pencil alternate icon" style="cursor: pointer;" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" (click)="editRecommendation(item)"></i>
                   <i class="trash icon" (click)="deleteRecommendation(item)" style="cursor: pointer;"></i>
               </div>
-            </div>   
+            </div>
         </div>
       </div>
   </div>
@@ -70,7 +70,7 @@
       </div>
       <div class="field">
         <div class="ui checkbox">
-          <input type="checkbox" tabindex="0" formControlName="hotTip">
+          <input type="checkbox" tabindex="0" formControlName="hotTip" [(ngModel)]="checkHottip">
           <label>Add to Hot Tip</label>
         </div>
       </div>

@@ -217,13 +217,12 @@
 
             </div>
 
-
           <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" #icptag  id="custom-padd" >
             <div class="ui segment h-100 w-100 dark-blue-bg icon-in-bg  product-icp full-bg">
               <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(icptag,'open')">
                 <div class="card-header color-black head-common-padd">
                   <span class="color-fff lh-28">Products with potential
-                    <!-- <a class="ui red circular label" *ngIf='recommendationData["predictive_data"]["recommendaions"].length'>A</a> -->
+                    <a class="ui red circular label" *ngIf='(recommendationData && recommendationData["predictive_data"]["recommendations"].length)'>A</a>
                     <br> to sell</span><br>
                   <span class="new-point color-fff" *ngIf="icp_data">
                     <a class="ui mini empty circular label light-red" id="point-status"></a> {{icp_data.length}} NEW
@@ -249,7 +248,7 @@
                 <div class="ui one column grid ng-star-inserted">
                   <div class="column">
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
-                    
+
                     <!--for recommendation-->
                     <app-recommendation [recommendations] = 'recommendationData["predictive_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
 
@@ -290,7 +289,9 @@
             <div class="ui segment h-100 dark-blue-bg full-bg"  style="overflow:hidden">
               <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(contactsTag,'open')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
-                      <span class="color-fff lh-28">Contacts</span><br>
+                      <span class="color-fff lh-28">Contacts</span>
+                      <a class="ui red circular label" *ngIf='(recommendationData && recommendationData["contacts"]["recommendations"].length)'>A</a>
+                      <br>
                       <span class="new-point color-fff">
                         <a class="ui mini empty circular label light-red" id="point-status"></a> {{totalContacts}} NEW
                       </span>
@@ -583,7 +584,11 @@
               <div class="ui segment h-100 white-bg dark-blue-bg full-bg"  style="overflow:hidden">
                 <div id="slideClick " class=" thumbnailShow h-100">
                     <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
-                        <span class=" lh-28 color-fff">Vendor Landscape</span><br>
+                        <span class=" lh-28 color-fff">Vendor Landscape</span>
+
+                        <a class="ui red circular label" *ngIf='(recommendationData && recommendationData["vendor_data"]["recommendations"].length)'>A</a>
+
+                        <br>
                         <!-- <span class="new-point">
                           <a class="ui mini empty circular label light-red" id="point-status"></a> 257 NEW
                         </span> -->
@@ -700,6 +705,11 @@
                               <button class="{{item.class}}" *ngFor="let item of productCategaryArr" (click)="vandarCategaryFilter(item)">
                                 <span  class="h-100 w-100 d-block">{{item.name}}</span>
                               </button>
+
+                              <!-- button for clear filters-->
+                              <button class="table-buttton pull-left clearFilters" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearVendorFilters()"><img class="filtericon" src="../../../../assets/images/clear-filters.png" alt=""></button>
+
+
                             </div>
                           </div>
 
@@ -754,6 +764,8 @@
             <div class="ui segment h-100 dark-blue-bg full-bg"  style="overflow:hidden">
               <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open')">
                   <div class="card-header color-fff head-common-padd">News
+
+                    <a class="ui red circular label" *ngIf='(allNewsData && allNewsData["analyst_recommendations"].length)'>A</a>
                     <!-- <span *ngIf="newslist">
                       <span class="count" *ngIf="newslist.length > commonLength">({{newslist.length}})</span>
                     </span> -->

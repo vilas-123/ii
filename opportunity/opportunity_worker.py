@@ -57,7 +57,7 @@ class Opportunity(object):
             opp_data["account_id"] = account_id
             ########### widgets section ###################
             opp_data["contacts"] = self.get_contacts(account_id, account_name)
-            opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, account_name)
+            # opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, account_name)
             opp_data["chase_content"] = self.get_chase_content(opp_data)
             opp_data["case_studies"] = self.get_case_studies(opp_data)
             opp_data["predictive_data"] = self.get_predictive_data(account_id)
@@ -255,8 +255,8 @@ class Opportunity(object):
                 contacts_data.update({
                     "count": len(contact_list),
                     "contacts_list": contact_list,
-                    "excel_path": get_excel_file(account_id, account_name, contact_list),
-                    "statement": "We have found {number} contacts for {company_name}.".format(number=str(len(contact_list)), company_name=account_name)
+                    "excel_path": get_excel_file(account_id, account_name, contact_list)
+                    # "statement": "We have found {number} contacts for {company_name}.".format(number=str(len(contact_list)), company_name=account_name)
                     # "statement": statement
                     })
         except Exception as e:

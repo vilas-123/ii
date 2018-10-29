@@ -167,7 +167,7 @@ class OpportunityMailer(object):
             <td align="left" valign="middle" class="py-10" width="100%">
               <p style="font-weight: 400;color: #fff" class="py-10 m-0">
                 <span style="font-weight: 600">Hi """+ owner_name +""",</span><br>
-                <span>You have an update!</span>
+                <span>You have an update for the following opportunity.</span>
               </p>
             </td>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
@@ -202,15 +202,15 @@ class OpportunityMailer(object):
 
     def getRecommendationHtml(self, statement_type, statement_list, count):
         if statement_type == "analyst":
-            header= "Analyst Recommendation"
+            header = "Analyst Recommendations"
         else:
-            header = "Asmi Recommendation"
+            header = "Key Insights"
         html_text = """
         <tr>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
             <td align="left" valign="middle" class="py-10" width="100%">
               <div class="relative" style="width:100%;background:transparent;float: left;padding: 14px 0;border-radius: 4px;border: 1px solid #fff;margin: 10px 0;">
-                <div class="absolute block-lable">"""+ header +""" <span class="count">"""+ count +"""</span></div>
+                <div class="absolute block-lable">"""+ header +""" <span class="count">("""+ count +""")</span></div>
 
 
         """
@@ -299,7 +299,7 @@ class OpportunityMailer(object):
         <tr>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
             <td align="center" valign="middle" width="100%">
-              <p style="color:#fff;margin: 14px 0;font-weight: 300;font-size: 14px">For more informtion please visit :<a href="" style="color:#6170b2">&nbsp;ASMI&nbsp;</a></p>
+              <p style="color:#fff;margin: 14px 0;font-weight: 300;font-size: 14px">For more informtion please visit :<a href="https://asmiuat.com/ui/v2" style="color:#6170b2">&nbsp;ASMI&nbsp;</a></p>
             </td>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
           </tr>
@@ -308,11 +308,10 @@ class OpportunityMailer(object):
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
             <td align="center" valign="middle" class="py-10" width="100%">
               <p style="color:#fff;margin: 14px 0;font-weight: 300;font-size: 12px">
-                For any feedback and queries on this newsletter please contact<br>
-                <a href="mailto:Marketing.insisghts@tatacommunication.com" style="color: #8a93f9;font-size: 15px;font-weight: bold;letter-spacing: 0.4px;">
+                We would love to hear your feedback on this newsletter as it will help us make it even cooler..!!<br>
+                Reach us at <a href="mailto:marketing.insights@tatacommunications.com" style="color: #8a93f9;font-size: 15px;font-weight: bold;letter-spacing: 0.4px;">
                   Marketing.insisghts@tatacommunication.com
                 </a><br>
-                <a href="" style="color:#fff">Unsubscribe</a>
               </p>
             </td>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
@@ -365,7 +364,7 @@ class OpportunityMailer(object):
             mailer_details["html_text"] = html_text
             mailer_details["data_received"] = data
             mailer_details["toaddrs_dict"] = {"to": [data["opp_owner_email"]], "cc" : [data["analyst_email"]]}
-            mailer_details["subject"] =  "ASMI Opportunity Update!"
+            mailer_details["subject"] = "ASMI Opportunity Update!"
             self.saveOpportunityMailer(mailer_details)
 
             self.updateEmailTrackerDB(mailer_details["id"])
@@ -375,7 +374,6 @@ class OpportunityMailer(object):
                 "toaddrs_dict": mailer_details["toaddrs_dict"],
                 "subject": mailer_details["subject"]
                 }
-            send_dict["toaddrs_dict"] = {"to":"mahesh@lightinfosys.com", "cc" : "shashank@lightinfosys.com"}
             job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict))
             print "Mail sent: ", send_dict["toaddrs_dict"]
         return html_text

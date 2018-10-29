@@ -1,4 +1,5 @@
 import json
+import time
 import MySQLdb
 import traceback
 from datetime import datetime
@@ -197,10 +198,11 @@ class UserInputs(object):
                 "flag": json_data["flag"],
                 "widget_key": json_data["widget_key"],
                 "time": json_data["time"],
-                "analyst_email": json_data["email"],
+                "analyst_email": json_data["email"].strip().lower(),
                 "analyst_name": ""
                 }
             if call_type == "save":
+                document["time"] = int(time.time())
                 self.analyst_recommendations_collection.update({"opportunity_id": opportunity_id},{"$push":{"recommendations":document}}, upsert=True)
                 print "saved Successfully..!!"
             if call_type in ["edit","delete"]:
@@ -208,7 +210,9 @@ class UserInputs(object):
                 statements = mongo_doc.get("recommendations",[]) if mongo_doc else []
                 updated_statements = []
                 for each in statements:
-                    if each != document:
+                    db_doc = dict(filter(lambda x:x[0] in ["analyst_email","widget_key","time"], each.items()))
+                    user_doc = dict(filter(lambda x:x[0] in ["analyst_email","widget_key","time"], document.items()))
+                    if db_doc != user_doc:
                         updated_statements.append(each)
                     elif call_type == "edit":
                         updated_statements.append(document)

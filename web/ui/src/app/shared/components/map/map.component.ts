@@ -61,10 +61,11 @@ export class MapComponent implements OnInit , OnChanges{
             if( !this.common.isEmpty(data.filters)){
                 for(let subrow in data.filters) {
                   filerts.push(subrow);
+                  data.filters[subrow].unshift('All');
                 }
 
                 this.filterList = Object.assign([], filerts);
-                this.filterValueList = Object.assign([], filerts);;
+                this.filterValueList = Object.assign([], filerts);
                 this.fitersObj = data.filters;
                 this.fffff = "Internet Access Service";
                 // console.log("asdasdasdasdadsasdf difihgsdfiugh jkdfshglkjsdf kjlsdgh",this.filterList);
@@ -96,6 +97,10 @@ export class MapComponent implements OnInit , OnChanges{
 
                   }
                }
+
+               if(this.filterValueList[cnt] == 'All'){
+                 flag = true;
+               }
               cnt++;
           }
           // console.log("====================",flag, x);
@@ -112,12 +117,25 @@ export class MapComponent implements OnInit , OnChanges{
         let loc = [];
         this.lastData = [];
 
+
+
         // console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
         this.lastData = this.getFilteredData(this.locationData.data[this.locationData.key].locations);
         // this.geograph(this.lastData);
         this.changeAdditionalData()
       }
     }
+
+    addAdditionalDataFlag(data){
+      let addedData =[];
+
+      for(let row of data){
+        row['additional_flag'] = true;
+        addedData.push(row);
+      }
+      return addedData;
+    }
+
     changeAdditionalData(){
         console.log("dasdasdasasd asasdsad", this.checkBoxListValue);
         if(!this.common.isEmpty(this.locationData)) {
@@ -128,7 +146,8 @@ export class MapComponent implements OnInit , OnChanges{
                   if(this.checkBoxListValue[i] === true) {
                     if(data["add_checkbox"].indexOf(this.checkBoxList[i]) !==-1) {
                         if(this.locationData.data[this.checkBoxList[i]]) {
-                          addtionalData = addtionalData.concat(this.locationData.data[this.checkBoxList[i]]);
+                          let tmpData = this.addAdditionalDataFlag(this.locationData.data[this.checkBoxList[i]]);
+                          addtionalData = addtionalData.concat(tmpData);
                           console.log("asd sadsad assdsa hhhhhhh1111111111111",addtionalData, this.locationData.data[this.checkBoxList[i]]);
                         }
                     }
@@ -238,7 +257,9 @@ export class MapComponent implements OnInit , OnChanges{
             })
          .attr("r", 3)
          .style("fill", "#fff")
-         .style("stroke" , "#e13a65")
+         .style("stroke" , function(d){
+            return d.additional_flag ? "#000000" : "#e13a65";
+         })
          .style('stroke-width','2px')
          .style("cursor" , "pointer")
     }

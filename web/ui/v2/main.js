@@ -4509,7 +4509,10 @@ var MailerComponent = /** @class */ (function () {
     MailerComponent.prototype.saveEmailer = function (flag) {
         var data = {};
         this.mainLoader = true;
-        data['analyst_recommendations'] = this.getFilterData(this.analystStatValue, this.emailer.analyst_recommendations);
+        data['analyst_recommendations'] = [];
+        if (!this.common.isEmpty(this.emailer.analyst_recommendations)) {
+            data['analyst_recommendations'] = this.getFilterData(this.analystStatValue, this.emailer.analyst_recommendations);
+        }
         data['asmi_statements'] = this.getFilterData(this.asmiStatValue, this.emailer.asmi_statements);
         data['widgets'] = this.getFilterData(this.widgetsValue, this.emailer.widgets);
         data['opportunityId'] = this.common.opportunityId;

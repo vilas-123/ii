@@ -38,6 +38,12 @@ class InitialPlatform(object):
             'shortlisted': 'opportunities in pipelines',
             'closed drop': 'closed dropped',
             }
+        self.filters_mapping = {
+            "opportunity_owner_regions": "Opportunity_Owner_s_Region__c",
+            "opportunity_owner_names": "Opportunity_Owner_Name__c",
+            "account_names": "sfdc_name",
+            "product_names": "product_type"
+            }
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("landing_page_data",self.get_insights)
 
@@ -48,7 +54,7 @@ class InitialPlatform(object):
         insights_data = {}
         try:
             if data["user_type"] == "analyst":
-                print json.dumps(data, indent=4)
+                # print json.dumps(data, indent=4)
                 filters = data.get("filters",{})
                 self.get_analyst_page(data, filters)
             else:
@@ -244,7 +250,7 @@ class InitialPlatform(object):
     ############################################  ANALYST PAGE SECTION STARTS ############################################################################
     def get_analyst_page(self, data, filter_inputs):
         analyst_page_data = {}
-        main_category = filter_inputs.get("category","new_owners")
+        main_category = filter_inputs.get("category","new_opportunities")
         try:
             triggers_mapping = {
                 "new_owners": {"opportunity_updated.field": "Opportunity_Owner_Name__c"},
@@ -303,16 +309,17 @@ class InitialPlatform(object):
                     return_data["opportunities_list"] = sorted(return_data["opportunities_list"], key=lambda x:(datetime.strptime(x["modified_date"],"%b %d, %Y"), x["total_mrc"], x["opportunity_name"]), reverse=(False if filter_inputs.get("sortBy","") == "asc" else True))
                     return_data["opportunities_list"] = self.sampling(return_data["opportunities_list"], filter_inputs)
                 if all_data:
-                    owner_name_condition = dict(filter(lambda x:x[0] in ["Opportunity_Owner_s_Region__c","sfdc_name"], filter_condition.items()))
-                    account_name_condition = dict(filter(lambda x:x[0] in ["Opportunity_Owner_Name__c", "Opportunity_Owner_s_Region__c"], filter_condition.items()))
-                    region_condition = dict(filter(lambda x:x[0] in ["Opportunity_Owner_Name__c", "sfdc_name"], filter_condition.items()))
-
+                    owner_name_condition = dict(filter(lambda x:x[0] in self.filter_keys("opportunity_owner_names"), filter_condition.items()))
+                    account_name_condition = dict(filter(lambda x:x[0] in self.filter_keys("account_names"), filter_condition.items()))
+                    region_condition = dict(filter(lambda x:x[0] in self.filter_keys("opportunity_owner_regions"), filter_condition.items()))
+                    product_condition = dict(filter(lambda x:x[0] in self.filter_keys("product_names"), filter_condition.items()))
                     return_data["filters"] = {
                         "opportunity_owner_regions": self.triggers_collection.distinct("Opportunity_Owner_s_Region__c", self.add_dicts(match_condition,region_condition)),
                         "opportunity_owner_names": self.triggers_collection.distinct("Opportunity_Owner_Name__c", self.add_dicts(match_condition, owner_name_condition)),
                         "account_names": self.triggers_collection.distinct("sfdc_name", self.add_dicts(match_condition, account_name_condition)),
+                        "product_names": self.triggers_collection.distinct("product_type", self.add_dicts(match_condition, product_condition))
                         }
-                    # print "Filter ----> ", json.dumps({k:v[:5] for k,v in return_data["filters"].items()}, indent=4)
+                    # print "Filter ----> ", json.dumps({k:len(v) for k,v in return_data["filters"].items()}, indent=4)
         except Exception as e:
             print "Error in get_trigger_data:\n", traceback.format_exc(), e
         return return_data
@@ -320,17 +327,15 @@ class InitialPlatform(object):
     def get_filter_query(self, filter_inputs):
         query = {}
         try:
-            mapping_dict = {
-                "opportunity_owner_regions": "Opportunity_Owner_s_Region__c",
-                "opportunity_owner_names": "Opportunity_Owner_Name__c",
-                "account_names": "sfdc_name"
-                }
             for key, value in filter_inputs.items():
-                if key in mapping_dict and value:
-                    query[mapping_dict[key]] = value
+                if key in self.filters_mapping and value:
+                    query[self.filters_mapping[key]] = value
         except Exception as e:
             print "Error in get_filter_query:\n", traceback.format_exc(), e
         return query
+
+    def filter_keys(self, key_name):
+        return dict(filter(lambda x:x[0] != key_name, self.filters_mapping.items())).values()
 
     def sampling(self, data_list, filter_inputs):
         offset = filter_inputs.get("offset",0)

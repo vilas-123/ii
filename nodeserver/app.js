@@ -1567,7 +1567,7 @@ socket.on("connected", function(data) {
       var date = new Date();
       var input_timestamp = date.getTime();
       if (socket.request.session.user_id && socket.request.session.email) {
-            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp, 'user_type':socket.request.session.type};
+            var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username};
             if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
                 query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
             }
@@ -1592,7 +1592,7 @@ socket.on("connected", function(data) {
       var date = new Date();
       var input_timestamp = date.getTime();
        if (socket.request.session.user_id && socket.request.session.email) {
-            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase(), 'user_type':socket.request.session.type};
+            var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase(), 'user_type':socket.request.session.type, 'username': socket.request.session.username};
             if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
                 query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
             }
@@ -1619,6 +1619,7 @@ socket.on("connected", function(data) {
              data = {
                 "usertype" : socket.request.session.type,
                 "email" : socket.request.session.email,
+                "username": socket.request.session.username,
                 "login" : true
             };
 
@@ -1631,7 +1632,7 @@ socket.on("connected", function(data) {
   // send call to emailer worker
   socket.on('get_emailer_data', function(data){
     if(data) {
-      var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId};
+      var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId, 'username': socket.request.session.username};
        query_obj["emailer_data"] = true
       sendCallToEmailer(query_obj);
     }
@@ -1639,7 +1640,7 @@ socket.on("connected", function(data) {
   // get emailer preview
   socket.on('get_emailer_preview', function(data){
     if(data) {
-      var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId, emailer_id : data.emailer_id};
+      var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId, emailer_id : data.emailer_id, 'username': socket.request.session.username};
       query_obj["emailer_preview"] = true
       sendCallToEmailer(query_obj);
     }
@@ -1648,7 +1649,7 @@ socket.on("connected", function(data) {
   // send call to emailer worker
   socket.on('get_emailer_list', function(data){
     if(data) {
-      var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId};
+      var query_obj = {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, email : socket.request.session.email, opportunityId: data.opportunityId, 'username': socket.request.session.username};
       query_obj["emailer_list"] = true
       sendCallToEmailer(query_obj);
     }
@@ -1661,6 +1662,7 @@ socket.on("connected", function(data) {
       data['uId'] = socket.id;
       data['userId'] = socket.request.session.user_id;
       data['email'] = socket.request.session.email;
+      data['username'] = socket.request.session.username
       data['save_emailer'] = true
       sendCallToEmailer(data);
     }
@@ -1672,6 +1674,7 @@ socket.on("connected", function(data) {
         data['uId'] = socket.id;
         data['userId'] = socket.request.session.user_id;
         data['email'] = socket.request.session.email;
+        data['username'] = socket.request.session.username
         sendCallToEmailer(data);
       }
     });

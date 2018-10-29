@@ -79,7 +79,7 @@
                 <div class="div-td Products-td div-th" >Products</div>
                 <div class="div-td MRC-td div-th text-center">Total MRC (in Millions)</div>
                 <div class="div-td Data-td div-th text-right">Last Modified </div>
-                <!-- <div class="div-td data_requests-td div-th text-center">Data Request </div> -->
+                <div class="div-td data_requests-td div-th text-center">Data Request </div>
                
               </div>
 
@@ -87,7 +87,7 @@
 
                 <div class="div-td opportunities-td" (click)="showOpportunityDetails(item)">
                   <span class="list-dot"></span>
-                  <span  suiPopup popupText="{{item.opportunity_name}}" popupPlacement="bottom">{{item.opportunity_name | truncate : 30 : '...' | removeUnderscore | titlecase}}</span>
+                  <span  suiPopup popupText="{{item.opportunity_name}}" popupPlacement="bottom">{{item.opportunity_name | truncate : 40 : '...' | removeUnderscore | titlecase}}</span>
                 </div>
                 <div class="div-td Products-td">
                   <button class="table-buttton dark-blue-bg styleit" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" *ngIf="item.product_names.length">
@@ -110,9 +110,9 @@
                 <div class="div-td Data-td text-right">
                     <span class="list-date">{{ item.modified_date }}</span>
                   </div>
-                <!-- <div class="div-td data_requests-td text-center">
+                <div class="div-td data_requests-td text-center">
                   <span class="stor-icon" *ngIf="item.data_requests"><img src="../../../../assets/images/store-icon.png" alt=""><span class="icon-count">{{item.data_requests}}</span></span>
-                </div> -->
+                </div>
                 
               </div>
 

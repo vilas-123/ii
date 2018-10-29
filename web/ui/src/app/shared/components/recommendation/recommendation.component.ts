@@ -18,6 +18,7 @@ export class RecommendationComponent implements OnChanges {
   widget_key = "";
   userType = "";
   email = "";
+  username = "";
   operationFlag = "";
   checkHottip = false;
   oldStatement = "";
@@ -32,6 +33,9 @@ export class RecommendationComponent implements OnChanges {
     localData = this.common.getLocalData(0);
     this.userType = localData.usertype;
     this.email = localData.email;
+    this.username = localData.username;
+
+    console.log("saveRecommendation",localData);
   }
 
   ngOnChanges(changes: SimpleChanges){
@@ -74,6 +78,7 @@ export class RecommendationComponent implements OnChanges {
     newObj['widget_key'] = this.widget_key;
     newObj['operation'] = operation;
     newObj['oldValue'] = this.oldStatement;
+    newObj['analyst_name'] = (recommendationObj.analyst_name) ? recommendationObj.analyst_name : this.username;
 
 
 

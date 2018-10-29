@@ -140,6 +140,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.recommendationData['vendor_data']['recommendations'] = [];
 
     this.allNewsData['analyst_recommendations'] = [];
+    this.intentChart['analyst_recommendations'] = [];
 
     this.commonHasData = true;
     this.setDefaultClasses();

@@ -17,13 +17,13 @@
     <div class="ui comments hover-eff" *ngFor="let item of recommendationsList">
         <div class="comment">
             <a class="avatar">
-              <a class="ui blue big circular label">{{item.email | truncate : 1 : ''}}</a>
+              <a class="ui blue big circular label">{{item.analyst_name | truncate : 1 : ''}}</a>
             </a>
           <div class="content">
             <div class="text">
                 {{item.statement}}
             </div>
-            <a class="author">{{item.email}}</a>
+            <a class="author">{{item.analyst_name}}</a>
             <div class="metadata">
               <span class="date">{{item.time | date: 'mediumDate'}}</span>
             </div>

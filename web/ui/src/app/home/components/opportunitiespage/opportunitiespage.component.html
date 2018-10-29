@@ -888,6 +888,9 @@
                   <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open')">
                     <div class="card-header color-black head-common-padd" id="custom-padd">
                       <span class="color-fff">Weekly intent chart</span>
+
+                      <a class="ui red circular label" *ngIf='(intentChart && intentChart["analyst_recommendations"].length)'>A</a>
+
                     </div>
                     <div class="arrow bottom-left-0 absolute">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
@@ -921,6 +924,8 @@
                     style="overflow:hidden;">
                     <div id="slideClick" class="pointer thumbnailShow h-100">
                       <div class="card-header color-fff head-common-padd">Relationship Analysis  </div>
+
+                      <a class="ui red circular label" *ngIf='(recommendationData && recommendationData["relationship_analysis"] && recommendationData["relationship_analysis"]["recommendations"].length)'>A</a>
 
                       <!-- add buttons-->
                       <!-- <button class="request-btn pointer ui button" >{{item.heading}}</button> -->

@@ -61,7 +61,10 @@ export class MapComponent implements OnInit , OnChanges{
             if( !this.common.isEmpty(data.filters)){
                 for(let subrow in data.filters) {
                   filerts.push(subrow);
-                  data.filters[subrow].unshift('All');
+                  if(data.filters[subrow].indexOf('All') === -1){
+                    data.filters[subrow].unshift('All');
+                  }
+                 
                 }
 
                 this.filterList = Object.assign([], filerts);
@@ -257,11 +260,11 @@ export class MapComponent implements OnInit , OnChanges{
             })
          .attr("r", 4)
          .style("fill",
-               function(d){
+               function(d:any){
                   return d.additional_flag ? "#6fe90d" : "#e13a65";
                }
           )
-         .style("stroke" , function(d){
+         .style("stroke" , function(d:any){
             return d.additional_flag ? "#fff" : "#fff";
          })
          .style('stroke-width','1px')

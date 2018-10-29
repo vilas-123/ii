@@ -242,7 +242,7 @@ export class OpportunitiespageComponent implements OnInit {
                   console.log('allNewsData',this.allNewsData)
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
                   this.setDataStatus("Recent news");
-
+ 
                   if(!this.common.isEmpty(msg.opportunity_data.recent_news['analyst_recommendations']))
                   {
                     this.allNewsData['analyst_recommendations'] = msg.opportunity_data.recent_news['analyst_recommendations'];
@@ -272,7 +272,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.contractHasData = false;
               } else {
                 this.contractHasData = true;
-                this.toRequestSentDataArrFun('Contracts');
+                // this.toRequestSentDataArrFun('Contracts');
               }
               // to get contacts data
               if(!this.common.isEmpty(msg.opportunity_data.contacts)){

@@ -315,7 +315,7 @@
                   <div class="column">
                       <div class="card-header color-black head-common-padd">
                         <span class="color-light-red">Contact List</span>
-                        <a href="{{excel_link}}" class="ui basic button pull-right Download-file" id="hover-eff-id" target="_blank">
+                        <a href="{{excel_link}}" class="ui basic button pull-right Download-file" id="hover-eff-id" suiPopup popupText="Download File" popupPlacement="left" target="_blank">
                           <i class="download icon"></i>
                         </a>
                       </div>
@@ -595,7 +595,7 @@
                       </div>
                 </div>
                 <div id="slideSection" class="slidehide" id="custom-padd">
-                  <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
+                  <div class="close pointer color-fff absolute top-right" style="top: -4px;" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
                     <!-- ================ See Software Install ================= -->
                     <div class="ui one column grid" *ngIf="ICTContracts">
                         <div class="card-header color-black head-common-padd" style="padding-top:10px">
@@ -605,8 +605,8 @@
                             <!-- <div class="card-header color-black head-common-padd" style="padding-top:10px">
                               <span class="color-light-red">{{item | removeUnderscore | titlecase}}</span>
                             </div> -->
-                            <div style="overflow-y: scroll;max-height: 649px;overflow-x: auto">
-                              <table class="ui small table headsticky" style="overflow: scroll;width: 384pc">
+                            <div >
+                              <table class="ui small table headsticky" >
                                 <thead>
                                   <tr style="background: #f9fafb;">
                                     <th bind-attr.colspan="contractsKeySelected.length">
@@ -644,24 +644,29 @@
                          </div>
 
                           <div class="w-100" id="custom-padd">
-                            <div class=" pull-left relative" style="margin-top: 20px;margin-bottom: 16px;">
-                              <div class="W-100 CustomlabelField" style="top: -27px;">LOB</div>
-                              <sui-select style="padding-left: 6px !important;" class="selection ui primary button chart-btn m-0" (selectedOptionChange)="changedvendersValue($event)"
-                                            [(ngModel)]="selectedOption"
-                                            [options]="vendersFiltertArr"
-                                            [isSearchable]="false"
-                                            [isDisabled]="false"
-                                            #selectCat>
-                                <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
-                                                      [value]="option1">
-                                </sui-select-option>
-                              </sui-select>
-                            </div>
+
+                       
+
+                            <div class="chart-select pull-left relative"  style="margin-top: 10px;margin-bottom: 16px;">
+                                <div class="W-100 CustomlabelField" style="top: -27px;">LOB</div>
+                                <sui-select style="padding-left: 6px !important;" class="selection ui primary button chart-btn m-0" (selectedOptionChange)="changedvendersValue($event)"
+                                              [(ngModel)]="selectedOption"
+                                              [options]="vendersFiltertArr"
+                                              [isSearchable]="false"
+                                              [isDisabled]="false"
+                                              #selectCat>
+                                  <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
+                                                        [value]="option1">
+                                  </sui-select-option>
+                                </sui-select>
+                          
+                              </div>
+
                           </div>
 
                           <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                             <div class="ui segment h-100 box-shadow-0 in">
-                              <div class="w-100 Topics-head">Product Categary</div>
+                              <div class="w-100 Topics-head">Product Category</div>
                               <!-- <button class="Product-button-list ui button">
                                 legend
                               </button>
@@ -680,7 +685,7 @@
                               </button>
 
                               <!-- button for clear filters-->
-                              <button class="table-buttton pull-left clearFilters" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearVendorFilters()"><img class="filtericon" src="../../../../assets/images/clear-filters.png" alt=""></button>
+                              <button class="table-buttton pull-left clearFilters CategoryclearFilters" suiPopup popupText="Clear Filters" popupPlacement="left" (click)="clearVendorFilters()"><img class="filtericon" src="../../../../assets/images/filter.svg"></button>
 
 
                             </div>
@@ -754,7 +759,7 @@
                   </div>
               </div>
               <div id="slideSection" class="slidehide newstagsty">
-                <div class="close pointer color-fff absolute top-right " style="top:0" (click)="expandanim(newstag,'close')">&times;</div>
+                <div class="close pointer color-fff absolute top-right " style="top:-4px" (click)="expandanim(newstag,'close')">&times;</div>
                 <app-news [newsData]="allNewsData" *ngIf="allNewsData" (hottipChange)="displayHotTip($event)"></app-news>
               </div>
             </div>
@@ -875,7 +880,7 @@
               id="custom-padd" #weeklyTag *ngIf="!weeklyHasData">
                 <div class="ui segment h-100 dark-blue-bg icon-in-bg weekly full-bg in"  style="overflow:hidden;">
                   <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open')">
-                    <div class="card-header color-black head-common-padd" id="custom-padd">
+                    <div class="card-header color-black head-common-padd">
                       <span class="color-fff">Weekly intent chart</span>
 
                       <a class="ui circular label recommendationIsThere" *ngIf='(intentChart && intentChart["analyst_recommendations"].length)'>A</a>
@@ -896,7 +901,7 @@
                     </div>
                   </div>
                   <div id="slideSection" class="slidehide WeeklyIntentChart">
-                    <div class="close pointer color-fff absolute top-right-0" style="top: 5px;right: 3px;" (click)="expandanim(weeklyTag,'close')">&times;</div>
+                    <div class="close pointer color-fff absolute top-right-0" style="top: 2px;right: 3px;" (click)="expandanim(weeklyTag,'close')">&times;</div>
                     <app-weekly-chart [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart>
                   </div>
                 </div>
@@ -954,7 +959,7 @@
                   <div class="ui doubling stackable grid container"  id="container">
                     <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
                     <div class="ui segment h-100 white-bg in">
-                      <div class="close pointer color-fff absolute top-right" style="top: 1.2rem;right: 0.8rem;" (click)="showpop()">&times;</div>
+                      <div class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="showpop()">&times;</div>
                       <div class="card-header color-fff head-common-padd"><span class="color-light-red">Weekly intent chart</span></div>
 
                       <!--for recommendation-->

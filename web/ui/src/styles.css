@@ -1100,12 +1100,16 @@ td h5{
 }
 
 .close {
-    font-size: 38px;
+    font-size: 35px;
     z-index: 9;
-    top: 0.4em;
+    top: 0.33em;
     right: 0;
     color: #212121;
     font-family: light-font;
+    height: 33px;
+    width: 33px;
+    padding: 4px;
+    text-align: center;
 }
 .report-barchart-section{
     padding: 40px 36px;
@@ -1892,10 +1896,12 @@ ul.ui.list li:last-child {
     border-color: rgba(34,36,38,.25) !important;
 }
 .Topics-head{
-    color: #000;
-    margin-bottom: 12px;
+    color: #333333;
+    margin-bottom: 10px;
     font-weight: 400 !important;
-    font-family: regular-font !important
+    font-family: regular-font !important;
+    font-size: 10px;
+    text-transform: uppercase;
 }
 .legend-bg{
     display: inline-block;
@@ -2424,14 +2430,19 @@ li{
     font-size: 15px;
 }
 .clearFilters{
-    background: #291f5c;
+    background: transparent;
     border: 0;
     color: #c0c8dc;
     margin-top: 23px;
     padding: 7px;
     position: relative;
-    width: 33px;
-    height: 33px;
+    width: 38px;
+    height: 38px;
+}
+.CategoryclearFilters{
+    position: absolute;
+    top: -10px!important;
+    right: 15px!important;
 }
 
 .filtericon{
@@ -2525,6 +2536,8 @@ ol.bloack.ui.list li{
     border-radius: 4px;
     min-height: 70px;
     position: static;
+    margin-bottom: 20px;
+    margin-top: 20px;
 }
 .ui.blue.label{
     background-color: #bfc5db!important;
@@ -2542,7 +2555,12 @@ ol.bloack.ui.list li{
 }
 i.icon{
     position: relative;
+}
+/* {
     font-size: 18px !important;
+} */
+.lableStyle{
+    
 }
 .deleteandeditsection{
     position: absolute;
@@ -2614,10 +2632,10 @@ i.icon{
     opacity: 1;
     transform: scale(1);
 }
-#hover-eff-id{
+#hover-eff-id,.AddRecommendation{
     position: relative;
 }
-#hover-eff-id::before{
+#hover-eff-id::before,.AddRecommendation::before,.close::before,.clearFilters::before{
     content: '';
     display: block;
     opacity: 1;
@@ -2638,7 +2656,14 @@ i.icon{
     top: 0;
     left: 0;
 }
-#hover-eff-id:hover::before{
+.AddRecommendation::before{
+    width: 116%;
+    height: 118%;
+    top: -8%;
+    left: -5%;
+    z-index: -1;
+}
+#hover-eff-id:hover::before,.AddRecommendation:hover::before,.close:hover::before,.clearFilters:hover::before{
     background-color: rgba(32,33,36,0.059) !important;
     border: none !important;
     opacity: 1;
@@ -2699,7 +2724,7 @@ i.icon{
     right: 50px;
     width: 34px;
     height: 32px;
-    padding: 4px !important;
+    padding: 5px !important;
     border: none !important;
     box-shadow: none !important;
     border: none !important;

@@ -262,7 +262,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.contractHasData = false;
               } else {
                 this.contractHasData = true;
-                this.toRequestSentDataArrFun('Contracts');
+                // this.toRequestSentDataArrFun('Contracts');
               }
               // to get contacts data
               if(!this.common.isEmpty(msg.opportunity_data.contacts)){

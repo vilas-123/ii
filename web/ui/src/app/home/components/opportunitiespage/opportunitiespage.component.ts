@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import {FormControl} from '@angular/forms';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { Router } from '@angular/router';
+import { RecommendationService } from '../../../shared/services/recommendation/recommendation.service';
 
 @Component({
   selector: 'app-opportunitiespage',
@@ -119,13 +120,23 @@ export class OpportunitiespageComponent implements OnInit {
   opportunityId = 0;
   toRequestSentDataArr= [];
 
+  userType = "";
+  email = "";
+  username = "";
 
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router) {
+
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router, private recommendationService: RecommendationService) {
 
   }
 
 
   ngOnInit() {
+    let localData = <any>{};
+    localData = this.common.getLocalData(0);
+
+    this.userType = localData.usertype;
+    this.email = localData.email;
+    this.username = localData.username;
 
     this.recommendationData['predictive_data'] = {};
     this.recommendationData['predictive_data']['recommendations'] = [];
@@ -242,7 +253,7 @@ export class OpportunitiespageComponent implements OnInit {
                   console.log('allNewsData',this.allNewsData)
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
                   this.setDataStatus("Recent news");
- 
+
                   if(!this.common.isEmpty(msg.opportunity_data.recent_news['analyst_recommendations']))
                   {
                     this.allNewsData['analyst_recommendations'] = msg.opportunity_data.recent_news['analyst_recommendations'];
@@ -668,9 +679,23 @@ export class OpportunitiespageComponent implements OnInit {
 
 
 
-  public sendDataReq(tag){
+  public sendDataReq(tag, item){
+    let newObj = <any>{};
+
+    newObj['statement'] = "";
+    newObj['flag'] = "";
+    newObj['opportunity_id'] = this.opportunityId;
+    newObj['time'] = "";
+    newObj['email'] = this.email;
+    newObj['widget_key'] = item;
+    newObj['operation'] = "";
+    newObj['oldValue'] = "";
+    newObj['analyst_name'] = this.username;
+
+    this.recommendationService.sendInit(newObj);
+
     tag.innerText = "Requesting...";
-    tag.classList.add('loading')
+    tag.classList.add('loading');
     setTimeout(() => {
       tag.classList.remove('loading')
       tag.innerText = "Request Sent";

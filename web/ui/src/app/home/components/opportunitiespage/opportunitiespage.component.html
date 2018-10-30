@@ -645,7 +645,7 @@
 
                           <div class="w-100" id="custom-padd">
 
-                       
+
 
                             <div class="chart-select pull-left relative"  style="margin-top: 10px;margin-bottom: 16px;">
                                 <div class="W-100 CustomlabelField" style="top: -27px;">LOB</div>
@@ -659,7 +659,7 @@
                                                         [value]="option1">
                                   </sui-select-option>
                                 </sui-select>
-                          
+
                               </div>
 
                           </div>
@@ -742,7 +742,7 @@
                       <div class="center-statement">
                               Checkout the latest buzz on this account
                       </div>
-                     
+
                   </div>
                   <div class="arrow forexpamd-bottom-left absolute white pointer" >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
@@ -1060,7 +1060,7 @@
     <div class="four wide computer four wide tablet sixteen wide mobile column no-data-ht" id="custom-padd" *ngFor="let item of toRequestSentDataArr" >
         <div class="ui segment dark-blue-bg not-found-section absolute top-right in small text-center" >
           <div class="card-header color-fff"><span>{{item | removeUnderscore | titlecase}}</span></div>
-          <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer ui button">Request Data</button>
+          <button #requestTag (click)="sendDataReq(requestTag,item)" class="request-btn pointer ui button" *ngIf="userType == 'analyst'">Request Data</button>
         </div>
     </div>
     </div>

@@ -42,6 +42,36 @@ class GeoInsights(object):
         self.geolocator = Nominatim(user_agent='country_find')
         self.new_locations = {}
 
+    def make_ui_data(self, geo_insights_data):
+        label_info_keys = {
+                'inventory_data': ['product', 'region', 'stage_name', 'total_mrc'],
+                'similar_companies': ['account_id', 'account_name', 'product', 'region', 'industry'],
+                'feasible_product_locations': ['account_name', 'product'],
+                'contract_expiry_data': ['address', 'contract_id', 'expiry_date', 'product', 'region', 'remaining_days', 'service_option']
+                }
+
+        for label in label_info_keys:
+            data = geo_insights_data[label]['locations']
+
+            res = {}
+            for record in data:
+                key = '{}_{}'.format(record['latitude'], record['longitude'])
+                if key not in res:
+                    res[key] = {
+                            'city': record['city'],
+                            'country_code': record['country_code'],
+                            'country_name': record['country_name'],
+                            'latitude': record['latitude'],
+                            'longitude': record['longitude'],
+                            'label_info': [{k: record[k] for k in label_info_keys[label]}]
+                        }
+                else:
+                    rec = {k: record.get(k, '') for k in label_info_keys[label]}
+                    if rec not in res[key]['label_info']:
+                        res[key]['label_info'].append(rec)
+
+            geo_insights_data[label]['locations'] = list(res.values())
+
     def get_customer_inventory(self, company_dict, geo_insights_data):
         inventory_data = {}
         try:
@@ -86,7 +116,7 @@ class GeoInsights(object):
                         'stage_name': doc['StageName'],
                         'total_mrc': mrc_dict.get(record['Type_of_Service__c'], 0),
                         }
-                    country_code, latitude, longitude = self.get_lat_long(_record['city'])
+                    country_code, country_name, latitude, longitude = self.get_lat_long(_record['city'])
 
                     if not country_code:
                         continue
@@ -94,6 +124,7 @@ class GeoInsights(object):
                     _record['latitude'] = latitude
                     _record['longitude'] = longitude
                     _record['country_code'] = country_code
+                    _record['country_name'] = country_name
 
                     if _record not in temp_set:
                         temp_set.append(_record)
@@ -158,13 +189,14 @@ class GeoInsights(object):
                         'region': doc['Opportunity_Owner_s_Region__c']
                         }
 
-                    country_code, latitude, longitude = self.get_lat_long(_record['city'])
+                    country_code, country_name, latitude, longitude = self.get_lat_long(_record['city'])
                     if not country_code:
                         continue
 
                     _record['latitude'] = latitude
                     _record['longitude'] = longitude
                     _record['country_code'] = country_code
+                    _record['country_name'] = country_name
 
                     if _record not in deployment_locations:
                         deployment_locations.append(_record)
@@ -184,7 +216,7 @@ class GeoInsights(object):
         return similar_deployments
 
     def get_lat_long(self, location_name):
-        country_code, latitude, longitude = "", "", ""
+        country_code, country_name, latitude, longitude = "", "", "", ""
         geodata = {}
         try:
             location_name = unidecode(location_name.strip().title())
@@ -214,11 +246,12 @@ class GeoInsights(object):
                 sleep(1)
             if geodata:
                 country_code = geodata['raw']['address']['country_code'].upper()
+                country_name = unidecode(geodata['raw']['address']['country'].upper())
                 latitude = geodata['latitude']
                 longitude = geodata['longitude']
         except Exception as e:
             print "Error in get_lat_long:\n", traceback.format_exc(), e
-        return country_code, latitude, longitude
+        return country_code, country_name, latitude, longitude
 
 # Possible locations where <product> can be deployed for
 # <company>
@@ -250,6 +283,7 @@ class GeoInsights(object):
                         f_product = {
                             'city': record['city'],
                             'country_code': record['country_code'],
+                            'country_name': record['country_name'],
                             'product': record['product'],
                             'latitude': record['latitude'],
                             'longitude': record['longitude'],
@@ -321,11 +355,12 @@ class GeoInsights(object):
                             'remaining_days': days_diff
                             }
 
-                        country_code, latitude, longitude = self.get_lat_long(_record['city'])
+                        country_code, country_name, latitude, longitude = self.get_lat_long(_record['city'])
                         if not country_code:
                             continue
 
                         _record['country_code'] = country_code
+                        _record['country_name'] = country_name
                         _record['latitude'] = latitude
                         _record['longitude'] = longitude
 
@@ -446,7 +481,7 @@ class GeoInsights(object):
         company_locs = filter(None, map(lambda x:x["country_code"], company_locations))
         if company_locs:
             res = self.pop_info_collection.aggregate([
-                {'$match': {'country_code': {'$in': company_locs}}},
+                # {'$match': {'country_code': {'$in': company_locs}}},
                 {'$group': {
                     '_id': '$country_code',
                     'GVPN_PoP': {'$push': {'$cond': [
@@ -480,14 +515,15 @@ class GeoInsights(object):
                     }}
                 ])
             for each in res:
-                country_code, latitude, longitude = self.get_lat_long(each["country_code"])
+                country_code, country_name, latitude, longitude = self.get_lat_long(each["country_code"])
                 if latitude and longitude:
                     pop_data = {
-                        "city":"",
-                        "country_code":each["country_code"],
-                        "latitude":latitude,
+                        "city": "",
+                        "country_code": each["country_code"],
+                        'country_name': country_name,
+                        "latitude": latitude,
                         "longitude": longitude,
-                        "GVPN_info":each["GVPN_PoP"],
+                        "GVPN_info": each["GVPN_PoP"],
                         "IZO_info": each["IZO_PoP"]}
                     pop_info.append(pop_data)
         return pop_info
@@ -508,7 +544,7 @@ class GeoInsights(object):
                             "city": city_name,
                             "address": ", ".join(address_list)
                             }
-                        city_data["country_code"], city_data["latitude"], city_data["longitude"] = self.get_lat_long(city_name)
+                        city_data["country_code"], city_data['country_name'], city_data["latitude"], city_data["longitude"] = self.get_lat_long(city_name)
                         if city_data["latitude"] and city_data["longitude"]:
                             locations.append(city_data)
                 else:
@@ -517,7 +553,8 @@ class GeoInsights(object):
                         "address": "",
                         "latitude": each["latitude"],
                         "longitude": each["longitude"],
-                        "country_code": each["code"]
+                        "country_code": each["code"],
+                        "country_name": each["name"]
                         })
         except Exception as e:
             print "Error in get_company_locations:\n", traceback.format_exc(), e
@@ -605,6 +642,9 @@ class GeoInsights(object):
             geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(product_name, company_dict, geo_insights_data)
             geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
             geo_insights_data["products_sold_data"] = self.get_products_sold(geo_insights_data["inventory_data"])
+
+            # self.make_ui_data(geo_insights_data)
+
             self.shelve_locations()
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e

@@ -65,14 +65,14 @@
                             <div class="moreThenOneLOB-block">
                               <div class="d-table m-auto">
                                 <div class="chart-select w-100 relative">
-                                    <div class="W-100 CustomlabelField color-fff-imp">Select LOB</div>
-                                    <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0 color-fff-imp" (selectedOptionChange)="changedMainValue($event)"
+                                    <div class="W-100 CustomlabelField color-fff-imp color-light-blue">Select LOB</div>
+                                    <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0 color-fff-imp" (selectedOptionChange)="LOBchanged($event)"
                                                   [(ngModel)]="selectedOption"
                                                   [options]="LOBArr"
                                                   [isSearchable]="false"
                                                   [isDisabled]="false"
-                                                  #selectCat2>
-                                      <sui-select-option *ngFor="let option1 of selectCat2.filteredOptions"
+                                                  #selectCatLOB>
+                                      <sui-select-option *ngFor="let option1 of selectCatLOB.filteredOptions"
                                                             [value]="option1">
                                       </sui-select-option>
                                     </sui-select>
@@ -412,21 +412,21 @@
                 <div id="slideSection" class="slidehide">
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close')">&times;</div>
                    
-                  <!-- <div class="ui one column grid">
+                  <div class="ui one column grid">
                         <div class="card-header color-black head-common-padd" style="padding-top:10px;padding-bottom: 38px;margin-left: 7px;">
                           <span  class="color-light-red">Competitor SWOT Analysis</span>
                         </div>
                         <div class="w-100">
                           <div class=" pull-left relative" style="margin-top: 14px;margin-bottom: 10px;margin-left: 7px;">
                             <div class="W-100 CustomlabelField" style="top: -27px;">Product</div>
-                            <sui-select style="padding-left: 6px !important;" class="selection ui primary button chart-btn m-0" (selectedOptionChange)="changedvendersValue($event)"
+                            <sui-select style="padding-left: 6px !important;" class="selection ui primary button chart-btn m-0" 
                                           [(ngModel)]="selectedOption"
                                           [options]="vendersFiltertArr"
                                           [isSearchable]="false"
                                           [isDisabled]="false"
-                                          #selectCat>
-                              <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
-                                                    [value]="option1">
+                                          #selectCatcom>
+                              <sui-select-option *ngFor="let option of selectCatcom.filteredOptions"
+                                                    [value]="option">
                               </sui-select-option>
                             </sui-select>
                           </div>
@@ -488,7 +488,7 @@
                                             <div> bfbfbfbfb  chase.title</div>
                                             <div class="dotlist-detail">
                                               <span class="dotlisted-name">
-                                                <a [href]="chase.link" target="_blank">Go to Asset</a>
+                                                <a target="_blank">Go to Asset</a>
                                               </span>
                                             </div>
                                           </div>
@@ -498,7 +498,7 @@
                                             <div> bfbfbfbfb  chase.title</div>
                                             <div class="dotlist-detail">
                                               <span class="dotlisted-name">
-                                                <a [href]="chase.link" target="_blank">Go to Asset</a>
+                                                <a target="_blank">Go to Asset</a>
                                               </span>
                                             </div>
                                           </div>
@@ -508,7 +508,7 @@
                                               <div> bfbfbfbfb  chase.title</div>
                                               <div class="dotlist-detail">
                                                 <span class="dotlisted-name">
-                                                  <a [href]="chase.link" target="_blank">Go to Asset</a>
+                                                  <a target="_blank">Go to Asset</a>
                                                 </span>
                                               </div>
                                             </div>
@@ -519,7 +519,7 @@
                             </div>
                         </div>
 
-                      </div> -->
+                      </div>
                 </div>
               </div>
 

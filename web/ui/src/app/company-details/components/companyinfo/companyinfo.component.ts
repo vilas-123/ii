@@ -6,6 +6,7 @@ import { CompanyDetailsService } from "../../services/company-details.service";
 import { Subscription } from 'rxjs';
 import { OpportunitiesService } from "../../../shared/services/opportunities-service/opportunities.service";
 import { Pipe, PipeTransform } from '@angular/core';
+import { RecommendationService } from '../../../shared/services/recommendation/recommendation.service';
 
 @Component({
   selector: 'app-companyinfo',
@@ -71,7 +72,7 @@ export class CompanyinfoComponent implements OnInit {
 
   mapData : any = {};//to show map
 
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService) {
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService, private recommendationService: RecommendationService) {
    }
 
   ngOnInit() {

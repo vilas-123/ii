@@ -355,7 +355,7 @@ class IctSender(object):
                             else:
                                 insight_future,future_dict = '',{}
                                 if dict_value:
-                                    insight_present =  "Total ICT Expenditure of the Company for this year is $"+ str(dict_value)+" millions."
+                                    insight_present =  "Total ICT expenditure of the company for this year is $"+ str(dict_value)+" Million."
                                 else: insight_present = ''
                             insights_data["statement"] = insight_present
                             insights_data["statement_predictive"] = insight_future

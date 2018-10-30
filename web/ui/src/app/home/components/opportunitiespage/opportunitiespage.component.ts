@@ -250,7 +250,7 @@ export class OpportunitiespageComponent implements OnInit {
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data)
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data)){
                   this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
-                  console.log('allNewsData',this.allNewsData)
+                  // console.log('allNewsData',this.allNewsData)
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
                   this.setDataStatus("Recent news");
 
@@ -341,7 +341,7 @@ export class OpportunitiespageComponent implements OnInit {
               }
               // to get case_studies data
               if (!this.common.isEmpty(msg.opportunity_data.case_studies)) {
-                console.log("case sudies", msg.opportunity_data.case_studies);
+                // console.log("case sudies", msg.opportunity_data.case_studies);
 
                 this.case_studies = msg.opportunity_data.case_studies;
                 this.casestudiesHasData = false;
@@ -453,8 +453,8 @@ export class OpportunitiespageComponent implements OnInit {
 
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
-    console.log('typwe',type);
-    console.log('toRequestSentDataArr',this.toRequestSentDataArr);
+    // console.log('typwe',type);
+    // console.log('toRequestSentDataArr',this.toRequestSentDataArr);
   }
   // set data status for emailer
   setDataStatus(tabName) {

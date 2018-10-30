@@ -26,7 +26,7 @@ export class RecommendationComponent implements OnChanges {
   constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
 
   ngOnInit() {
-    console.log("this.recommendationsList",this.recommendationsList)
+    // console.log("this.recommendationsList",this.recommendationsList)
     this.checkHottip = false;
     this.createForm();
     let localData = <any>{};
@@ -35,12 +35,12 @@ export class RecommendationComponent implements OnChanges {
     this.email = localData.email;
     this.username = localData.username;
 
-    console.log("saveRecommendation",localData);
+    // console.log("saveRecommendation",localData);
   }
 
   ngOnChanges(changes: SimpleChanges){
-    console.log("recom", this.recommendations);
-    console.log("userType", this.userType);
+    // console.log("recom", this.recommendations);
+    // console.log("userType", this.userType);
     if(!this.common.isEmpty(this.recommendations)){
       if(!this.common.isEmpty(this.recommendations['recommendations'])){
         this.recommendationsList = this.recommendations['recommendations'];
@@ -96,7 +96,7 @@ export class RecommendationComponent implements OnChanges {
 
     this.valueChange.emit(newObj);
 
-    console.log("sObj",newObj);
+    // console.log("sObj",newObj);
 
     this.recommendationService.sendInit(newObj);
     this.operationFlag = "";
@@ -126,7 +126,7 @@ export class RecommendationComponent implements OnChanges {
 
   //edit recommendation
   editRecommendation(item){
-  console.log("checked item",item);
+  // console.log("checked item",item);
   this.operationFlag = "edit";
   this.oldStatement = item.statement;
     this.recommendationForm.get('recommendation').setValue(item.statement);

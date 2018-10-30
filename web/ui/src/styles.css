@@ -1601,6 +1601,8 @@ td h5{
     position: absolute !important;
     left: 0.4rem;
     margin: 0 !important;
+    height: calc(100% - 11px);
+    width: calc(100% - 11px);
 }
 .not-found-text{
     color: #8098d5;
@@ -1715,7 +1717,7 @@ ul.ui.list li:last-child {
     content: "";
     width: 1px;
     height: 69px;
-    background: #483387;
+    background: rgba(251, 250, 252, 0.19);
     top: -3px;
     right: -15%;
     position: absolute;
@@ -2560,7 +2562,7 @@ i.icon{
     font-size: 18px !important;
 } */
 .lableStyle{
-    
+
 }
 .deleteandeditsection{
     position: absolute;
@@ -2730,6 +2732,31 @@ i.icon{
     border: none !important;
     box-shadow: none !important;
     background: transparent !important;
+}
+.lableStyle label{
+    font-size: 12px;
+    position: relative;
+    padding-left: 16px;
+    display: block;
+    margin: 3px 0;
+    line-height: 16px;
+}
+.lableStyle label::before{
+    position: absolute;
+    left: 0;
+    top: 2px;
+    content: '';
+    width: 11px;
+    height: 11px;
+    background: #fff;
+    border-radius: 50%;
+    border: 2px solid rgb(255, 255, 255);
+}
+.lableStyle label.redlable::before{
+    background: rgb(225, 58, 101);
+}
+.lableStyle label.greenlable::before{
+    background: rgb(111, 233, 13);
 }
 /*----------------------end comanyinfo css ------------------*/
 

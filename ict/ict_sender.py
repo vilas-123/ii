@@ -33,7 +33,8 @@ class IctSender(object):
                     "company_name" : diary["company_data"][0]["company_name"],
                     "company_data" : dict(filter(lambda (k,v): k not in ["source_name","source_link","crawled_timestamp"],diary['data'][source].items())),
                     "source_name": source,
-                    "crawled_timestamp":diary["timestamp"]
+                    "crawled_timestamp":diary["timestamp"],
+                    "relevancy_checked":diary["relevancy_checked"]
                     })
 
     def getCrawledTimestamp(self, ict_dict, crawled_timestamp_dict):

@@ -51,7 +51,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     private common : CommonServiceService,
     private opService : OpportunitiesService,
     private route: ActivatedRoute,
-    public modalService:SuiModalService
+    public modalService:SuiModalService,
 
     )
     {
@@ -75,48 +75,53 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.btnClases = ['ui', 'button', 'headCustomBtn', 'addbtn', 'pointer'];
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     this.mainLoader = true;
-    let userData: any = this.common.getLocalData(0);
+
+    this.router.events.subscribe((val) => {
+        let userData: any = this.common.getLocalData(0);
+        if(!this.common.isEmpty(userData)) {
+            if(userData.usertype){
+              this.userType = userData.usertype;
+
+              // call for email data
+              this.emailerData = [];
+              if (this.userType == "analyst") {
+                  this.opListSubscription = this.opService.getEmailerList().subscribe((msg: any)  => {
+                        this.mainLoader = false;
+
+                        this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
+                        this.emailerData = msg;
+                  });
+
+                  this.opPrSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
+
+                      this.mainLoader = false;
+                      if(this.mailComp) {
+                        this.mailComp.mainLoader = false;
+
+                      }
+                      console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
+                      let flag = "";
+                      if(this.prviewReqFlag) {
+                          flag = "preview";
+                          this.prviewReqFlag = false;
+                      } else {
+                          flag = "send";
+
+                      }
+                      this.open(msg, flag);
+
+                  });
+
+
+              }
+            }
+        }
+
+    });
+
 
     this.emailerData = [];
 
-    if(!this.common.isEmpty(userData)) {
-        if(userData.usertype){
-          this.userType = userData.usertype;
-
-          // call for email data
-          this.emailerData = [];
-          if (this.userType == "analyst") {
-              this.opListSubscription = this.opService.getEmailerList().subscribe((msg: any)  => {
-                    this.mainLoader = false;
-
-                    this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
-                    this.emailerData = msg;
-              });
-
-              this.opPrSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
-
-                  this.mainLoader = false;
-                  if(this.mailComp) {
-                    this.mailComp.mainLoader = false;
-
-                  }
-                  console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
-                  let flag = "";
-                  if(this.prviewReqFlag) {
-                      flag = "preview";
-                      this.prviewReqFlag = false;
-                  } else {
-                      flag = "send";
-
-                  }
-                  this.open(msg, flag);
-
-              });
-
-
-          }
-        }
-    }
 
 
 

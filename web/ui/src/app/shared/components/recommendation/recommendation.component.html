@@ -7,8 +7,8 @@
     </span>
     <span class="insights-head" *ngIf="recommendationsList.length">Analyst Recommendations</span>
 
-    <button class="ui primary basic button" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;" *ngIf="(userType === 'analyst')">
-      <span>Add Recommendation</span>
+    <button class="AddRecommendation" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;" *ngIf="(userType === 'analyst')">
+      <span suiPopup popupText="Add a recommendation" style="width:100%;display: block" popupPlacement="left"><img style="width:100%" src="../../../../assets/images/topic.png"></span>
     </button>
 
   </div>
@@ -17,23 +17,23 @@
     <div class="ui comments hover-eff" *ngFor="let item of recommendationsList">
         <div class="comment">
             <a class="avatar">
-              <a class="ui blue big circular label">{{item.email | truncate : 1 : ''}}</a>
+              <a class="ui blue big circular label">{{item.analyst_name | truncate : 1 : ''}}</a>
             </a>
           <div class="content">
             <div class="text">
-                {{item.statement}}            
+                {{item.statement}}
             </div>
-            <a class="author">{{item.email}}</a>
+            <a class="author">{{item.analyst_name}}</a>
             <div class="metadata">
               <span class="date">{{item.time | date: 'mediumDate'}}</span>
             </div>
           </div>
-          <div class="deleteandeditsection">
+          <div class="deleteandeditsection" *ngIf="(userType === 'analyst')">
               <div class="talke-center">
                   <i class="pencil alternate icon" style="cursor: pointer;" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" (click)="editRecommendation(item)"></i>
                   <i class="trash icon" (click)="deleteRecommendation(item)" style="cursor: pointer;"></i>
               </div>
-            </div>   
+            </div>
         </div>
       </div>
   </div>
@@ -70,7 +70,7 @@
       </div>
       <div class="field">
         <div class="ui checkbox">
-          <input type="checkbox" tabindex="0" formControlName="hotTip">
+          <input type="checkbox" tabindex="0" formControlName="hotTip" [(ngModel)]="checkHottip">
           <label>Add to Hot Tip</label>
         </div>
       </div>

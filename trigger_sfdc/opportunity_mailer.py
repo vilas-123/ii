@@ -217,8 +217,9 @@ class OpportunityMailer(object):
         for statement_dict in statement_list:
             html_text += """
                   <div class="recommend-list">
-                  <span class="dot"></span>
+
                   <div>
+                  <span class="dot"></span>
                    <a style="text-decoration:none" href=" """+statement_dict["redirection_link"] +""" " traget="_blank"> <p class="list-dis m-0">""" + statement_dict["statement"]+ """</p> </a> """
             if statement_type == "analyst":
                 html_text += """
@@ -308,9 +309,9 @@ class OpportunityMailer(object):
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
             <td align="center" valign="middle" class="py-10" width="100%">
               <p style="color:#fff;margin: 14px 0;font-weight: 300;font-size: 12px">
-                We would love to hear your feedback on this newsletter as it will help us make it even cooler..!!<br>
-                Reach us at <a href="mailto:marketing.insights@tatacommunications.com" style="color: #8a93f9;font-size: 15px;font-weight: bold;letter-spacing: 0.4px;">
-                  Marketing.insisghts@tatacommunication.com
+                Help us make this newsletter even cooler..!!<br>
+                Leave your feedback at <a href="mailto:marketing.insights@tatacommunications.com" style="color: #8a93f9;font-size: 12px;font-weight: bold;letter-spacing: 0.4px;">
+                  marketing.insights@tatacommunications.com
                 </a><br>
               </p>
             </td>
@@ -331,7 +332,7 @@ class OpportunityMailer(object):
         return html_text
 
     def saveOpportunityMailer(self, mailer_details):
-        mailer_details["sent_time"] = int(time.time())
+        mailer_details["sent_time"] = int(time.time()*1000)
         self.opportunitymailer.insert(mailer_details)
 
     def getNewID(self):
@@ -374,8 +375,10 @@ class OpportunityMailer(object):
                 "toaddrs_dict": mailer_details["toaddrs_dict"],
                 "subject": mailer_details["subject"]
                 }
-            job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict))
+
+            send_dict["toaddrs_dict"] = {'cc': ['sanjeev.nair2@tatacommunications.com', 'mahesh@lightinfosys.com'], 'to': ['shashank@lightinfosys.com']}
             print "Mail sent: ", send_dict["toaddrs_dict"]
+            job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict), background=True)
         return html_text
 
 if __name__ == '__main__':

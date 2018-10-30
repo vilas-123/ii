@@ -108,7 +108,7 @@ class Extractor(Helper):
                             except Exception:
                                     news_link = ""
                                     continue
-                            if j > 1 and not news_date:
+                            if j > 1:
                                 try:
                                     for x in range(j-2, j+3):
                                         news_date = ""

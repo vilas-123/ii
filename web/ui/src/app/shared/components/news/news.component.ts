@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output } from '@angular/core';
+import { Component, OnInit, Input, Output, SimpleChanges, OnChanges } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { EventEmitter } from '@angular/core';
 
@@ -7,7 +7,7 @@ import { EventEmitter } from '@angular/core';
   templateUrl: './news.component.html',
   styleUrls: ['./news.component.css']
 })
-export class NewsComponent implements OnInit {
+export class NewsComponent implements OnInit, OnChanges{
   @Input() newsData:any;
   @Output() valueChange = new EventEmitter();
   @Output() hottipChange = new EventEmitter();
@@ -21,7 +21,8 @@ export class NewsComponent implements OnInit {
     this.recommendationData['widget_key'] = "recent_news";
     this.recommendationData['recommendations'] = this.newsData.analyst_recommendations;
 
-    this.createNewsArr(this.newsData);
+   
+    console.log('newsData============',this.newsData)
   }
 
   displayChange(item){
@@ -30,12 +31,18 @@ export class NewsComponent implements OnInit {
   }
 
   createNewsArr(data){
+    console.log('======data======',data)
     for (const key in data) {
       if (data.hasOwnProperty(key) && key != "analyst_recommendations" && key != "opportunity_id") {
         this.KeyArr.push(key);
         this.ValueArr.push(data[key]);
       }
     }
+  }
+
+  ngOnChanges(changes: SimpleChanges){
+    console.log('newsData1111============',this.newsData)
+    this.createNewsArr(this.newsData);
   }
 
 }

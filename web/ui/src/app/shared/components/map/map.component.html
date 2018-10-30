@@ -2,6 +2,9 @@
 
 </div>
 <div class="mapfiltersection" *ngIf="filterList.length">
+    <!-- <div class="lableStyle">
+
+    </div> -->
     <div *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
         <label style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;">{{filters | titlecase}}</label>
         <sui-select style="padding-left: 12px !important;background: #eef7fe !important;border: 1px solid #3765dd !important;"

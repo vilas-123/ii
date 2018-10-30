@@ -7,7 +7,7 @@
 
 
 
-<div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace" style="padding-bottom:80px">
+<div class="comanyinfo-section w-100"  [style.padding-top.px]="headSpace" >
 
         <div class="ui doubling stackable grid container"  id="container">
 
@@ -204,7 +204,7 @@
                           <img src="assets/images/star-icon.png" alt="">
                         </div>
                         <div class="pull-left tip-section">
-                            <div class="fix-step-text">Hot Tip</div>
+                            <div class="fix-step-text">Key Insights</div>
                             <ul  class="ui list custom-tooltiplist">
                               <li style="padding-bottom:10px" *ngFor="let item of hotTipArr">
                                 {{item}}
@@ -218,12 +218,13 @@
             </div>
 
 
-          <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" #icptag  id="custom-padd" >
-            <div class="ui segment h-100 w-100 dark-blue-bg icon-in-bg  product-icp full-bg">
+          <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+            #icptag  id="custom-padd" *ngIf="!ICPHasData">
+            <div class="ui segment h-100 w-100 dark-blue-bg icon-in-bg  product-icp full-bg in">
               <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(icptag,'open')">
                 <div class="card-header color-black head-common-padd">
                   <span class="color-fff lh-28">Products with potential
-                    <!-- <a class="ui red circular label" *ngIf='recommendationData["predictive_data"]["recommendaions"].length'>A</a> -->
+                    <a class="ui circular label recommendationIsThere" *ngIf='(recommendationData && recommendationData["predictive_data"]["recommendations"].length)'>A</a>
                     <br> to sell</span><br>
                   <span class="new-point color-fff" *ngIf="icp_data">
                     <a class="ui mini empty circular label light-red" id="point-status"></a> {{icp_data.length}} NEW
@@ -249,7 +250,7 @@
                 <div class="ui one column grid ng-star-inserted">
                   <div class="column">
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
-                    
+
                     <!--for recommendation-->
                     <app-recommendation [recommendations] = 'recommendationData["predictive_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
 
@@ -271,32 +272,27 @@
                 </div>
               </div>
             </div>
-            <div class="ui segment dark-blue-bg not-found-section absolute top-right in mediam"  *ngIf="ICPHasData">
-              <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Products with potential<br> to sell</span></div>
 
-              <div class="h-100 d-table w-100 text-center not-found-block">
-                <div class="d-table-cell" style="padding-top:24px" >
-                  <!-- <img src="assets/images/not-found.png" alt=""> -->
-                  <div class="not-found-text" >No Data Available</div>
-                    <!-- <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer  ui button" >Request Data</button> -->
-                </div>
-              </div>
-            </div>
         </div>
 
         <!-- ================ Contacts section ================== -->
 
-          <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" #contactsTag>
-            <div class="ui segment h-100 dark-blue-bg full-bg"  style="overflow:hidden">
+          <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+           id="custom-padd" #contactsTag *ngIf="!contactsHasData">
+            <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
               <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(contactsTag,'open')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
-                      <span class="color-fff lh-28">Contacts</span><br>
+                      <span class="color-fff lh-28">Contacts</span>
+                      <a class="ui circular label recommendationIsThere" *ngIf='(recommendationData && recommendationData["contacts"]["recommendations"].length)'>A</a>
+                      <br>
                       <span class="new-point color-fff">
                         <a class="ui mini empty circular label light-red" id="point-status"></a> {{totalContacts}} NEW
                       </span>
                   </div>
-                  <div class="news-list color-fff ">
-                    <!-- <p class="description color-fff">{{contactStatement}}</p> -->
+                  <div class="news-list">
+                    <div class="center-statement">
+                        Discover new people to meet
+                    </div>
                   </div>
                   <div class="arrow forexpamd-bottom-left absolute white " >
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
@@ -317,14 +313,13 @@
                 <div class="close pointer color-fff absolute top-right" (click)="expandanim(contactsTag,'close')">&times;</div>
                 <div class="ui one column grid">
                   <div class="column">
-                      <div class="card-header color-black head-common-padd" style="padding-top:10px">
+                      <div class="card-header color-black head-common-padd">
                         <span class="color-light-red">Contact List</span>
-                        <a href="{{excel_link}}" class="ui basic button pull-right Download-file" target="_blank">
+                        <a href="{{excel_link}}" class="ui basic button pull-right Download-file" id="hover-eff-id" suiPopup popupText="Download File" popupPlacement="left" target="_blank">
                           <i class="download icon"></i>
-                          Download
                         </a>
                       </div>
-                      <div class="w-100" style="padding:0 0 20px;min-height: 38px;">
+                    <div class="w-100">
                         <app-recommendation [recommendations] = 'recommendationData["contacts"]' (valueChange)="displayHotTip($event)"></app-recommendation><!--for recommendation-->
                     </div>
                       <table class="ui celled table">
@@ -365,42 +360,20 @@
                   </div>
               </div>
             </div>
-
-            <div class="ui segment dark-blue-bg not-found-section absolute top-right in small" *ngIf="contactsHasData">
-              <div class="card-header color-black head-common-padd absolute"><span class="color-fff">Contacts</span></div>
-              <div class="h-100 d-table w-100 text-center not-found-block">
-                <div class="d-table-cell">
-                  <!-- <img src="assets/images/not-found.png" alt=""> -->
-                  <div class="not-found-text">No Data Available</div>
-                  <!-- <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button> -->
-                </div>
-              </div>
-              </div>
           </div>
 
           <!-- ================ ICT Expense section ================== -->
 
-            <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht" id="custom-padd">
-              <div class="ui segment h-100 dark-blue-bg full-bg"  style="overflow:hidden">
+            <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht" id="custom-padd" *ngIf="!ICTHasData">
+              <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
                 <div id="slideClick" class=" thumbnailShow">
                     <div class="card-header color-fff head-common-padd">ICT Expense</div>
                     <div class="news-list color-fff" *ngIf="ict_data">
-                      <ol class="ui list list-inner-ht">
+                      <ol class="ui list list-inner-ht ICTExpense">
                         <li class="description" style="color:#fff" *ngIf="ict_data.statement">{{ict_data.statement}}</li>
                         <li class="description" style="color:#fff" *ngIf="ict_data.statement_predictive">{{ict_data.statement_predictive}}</li>
                       </ol>
                     </div>
-                </div>
-              </div>
-
-              <div class="ui segment dark-blue-bg not-found-section absolute top-right in small" *ngIf="ICTHasData">
-                <div class="card-header color-black head-common-padd absolute"><span class="color-fff">ICT Expense</span></div>
-                <div class="h-100 d-table w-100 text-center not-found-block">
-                  <div class="d-table-cell">
-                    <!-- <img src="assets/images/not-found.png" alt=""> -->
-                    <div class="not-found-text">No Data Available</div>
-                    <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button>
-                  </div>
                 </div>
               </div>
 
@@ -579,11 +552,16 @@
 
             <!-- ====================== Contracts section======================== -->
 
-            <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd"  #contracts_info_dataTag>
-              <div class="ui segment h-100 white-bg dark-blue-bg full-bg"  style="overflow:hidden">
+            <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+            id="custom-padd"  #contracts_info_dataTag *ngIf="!contractsinfoHasData">
+              <div class="ui segment h-100 white-bg dark-blue-bg full-bg in"  style="overflow:hidden">
                 <div id="slideClick " class=" thumbnailShow h-100">
                     <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
-                        <span class=" lh-28 color-fff">Vendor Landscape</span><br>
+                        <span class=" lh-28 color-fff">Vendor Landscape</span>
+
+                        <a class="ui circular label recommendationIsThere" *ngIf='(recommendationData && recommendationData["vendor_data"]["recommendations"].length)'>A</a>
+
+                        <br>
                         <!-- <span class="new-point">
                           <a class="ui mini empty circular label light-red" id="point-status"></a> 257 NEW
                         </span> -->
@@ -617,7 +595,7 @@
                       </div>
                 </div>
                 <div id="slideSection" class="slidehide" id="custom-padd">
-                  <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
+                  <div class="close pointer color-fff absolute top-right" style="top: -4px;" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
                     <!-- ================ See Software Install ================= -->
                     <div class="ui one column grid" *ngIf="ICTContracts">
                         <div class="card-header color-black head-common-padd" style="padding-top:10px">
@@ -627,8 +605,8 @@
                             <!-- <div class="card-header color-black head-common-padd" style="padding-top:10px">
                               <span class="color-light-red">{{item | removeUnderscore | titlecase}}</span>
                             </div> -->
-                            <div style="overflow-y: scroll;max-height: 649px;overflow-x: auto">
-                              <table class="ui small table headsticky" style="overflow: scroll;width: 384pc">
+                            <div >
+                              <table class="ui small table headsticky" >
                                 <thead>
                                   <tr style="background: #f9fafb;">
                                     <th bind-attr.colspan="contractsKeySelected.length">
@@ -655,35 +633,40 @@
                           </div>
                       </div>
                       <!-- ================ See Software Install ================= -->
-                      <div class="ui one column grid" *ngIf="SoftwareInstall">
+                      <div class="ui one column grid VendorLandscape" *ngIf="SoftwareInstall">
                           <div class="card-header color-black head-common-padd" style="padding-top:10px;margin-left: -10px;">
                             <span  class="color-light-red">Vendor Landscape</span>
                           </div>
 
-                         <div class="w-100" style="padding:0 0 20px;">
+                         <div class="w-100" style="padding:0 0px;">
                             <!--for recommendation-->
                           <app-recommendation [recommendations] = 'recommendationData["vendor_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                          </div>
 
                           <div class="w-100" id="custom-padd">
-                            <div class=" pull-left relative" style="margin-top: 20px;margin-bottom: 16px;">
-                              <div class="W-100 CustomlabelField" style="top: -27px;">LOB</div>
-                              <sui-select style="padding-left: 6px !important;" class="selection ui primary button chart-btn m-0" (selectedOptionChange)="changedvendersValue($event)"
-                                            [(ngModel)]="selectedOption"
-                                            [options]="vendersFiltertArr"
-                                            [isSearchable]="false"
-                                            [isDisabled]="false"
-                                            #selectCat>
-                                <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
-                                                      [value]="option1">
-                                </sui-select-option>
-                              </sui-select>
-                            </div>
+
+                       
+
+                            <div class="chart-select pull-left relative"  style="margin-top: 10px;margin-bottom: 16px;">
+                                <div class="W-100 CustomlabelField" style="top: -27px;">LOB</div>
+                                <sui-select style="padding-left: 6px !important;" class="selection ui primary button chart-btn m-0" (selectedOptionChange)="changedvendersValue($event)"
+                                              [(ngModel)]="selectedOption"
+                                              [options]="vendersFiltertArr"
+                                              [isSearchable]="false"
+                                              [isDisabled]="false"
+                                              #selectCat>
+                                  <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
+                                                        [value]="option1">
+                                  </sui-select-option>
+                                </sui-select>
+                          
+                              </div>
+
                           </div>
 
                           <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                             <div class="ui segment h-100 box-shadow-0 in">
-                              <div class="w-100 Topics-head">Product Categary</div>
+                              <div class="w-100 Topics-head">Product Category</div>
                               <!-- <button class="Product-button-list ui button">
                                 legend
                               </button>
@@ -700,6 +683,11 @@
                               <button class="{{item.class}}" *ngFor="let item of productCategaryArr" (click)="vandarCategaryFilter(item)">
                                 <span  class="h-100 w-100 d-block">{{item.name}}</span>
                               </button>
+
+                              <!-- button for clear filters-->
+                              <button class="table-buttton pull-left clearFilters CategoryclearFilters" suiPopup popupText="Clear Filters" popupPlacement="left" (click)="clearVendorFilters()"><img class="filtericon" src="../../../../assets/images/filter.svg"></button>
+
+
                             </div>
                           </div>
 
@@ -733,47 +721,29 @@
 
                 </div>
               </div>
-
-              <div class="ui segment white-bg not-found-section absolute top-right in small" *ngIf="contractsinfoHasData">
-                <div class="card-header color-black head-common-padd absolute"><span>Vendor Landscape</span></div>
-                <div class="h-100 d-table w-100 text-center not-found-block">
-                  <div class="d-table-cell">
-                    <!-- <img src="assets/images/not-found.png" alt=""> -->
-                    <div class="not-found-text">No Data Available</div>
-                    <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button>
-                  </div>
-                </div>
-              </div>
           </div>
 
 
       <!-- ======================= News section================ -->
 
 
-          <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" #newstag>
-            <div class="ui segment h-100 dark-blue-bg full-bg"  style="overflow:hidden">
+          <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+           id="custom-padd" #newstag *ngIf="!newHasData">
+            <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
               <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open')">
                   <div class="card-header color-fff head-common-padd">News
+
+                    <a class="ui circular label recommendationIsThere" *ngIf='(allNewsData && allNewsData["analyst_recommendations"].length)'>A</a>
                     <!-- <span *ngIf="newslist">
                       <span class="count" *ngIf="newslist.length > commonLength">({{newslist.length}})</span>
                     </span> -->
                   </div>
-                  <!-- <div class="news-list color-fff dotlist">
-                    <ul class="ui list list-common-ht">
-                      <li *ngFor="let item of newslist">
-                        <div class="dotlist-div">
-                          <div class="dotlist-msg">
-                            <a href="{{item.link}}" class="color-fff news-hover" target="_blank">{{item.headline}}</a>
-                          </div>
-
-                          <div class="dotlist-detail">
-                            Source: <span class="dotlisted-name">{{item.source_name}}</span>
-                            <span class="dotlist-date">{{item.date }}</span>
-                          </div>
-                        </div>
-                      </li>
-                    </ul>
-                  </div> -->
+                  <div class="news-list">
+                      <div class="center-statement">
+                              Checkout the latest buzz on this account
+                      </div>
+                     
+                  </div>
                   <div class="arrow forexpamd-bottom-left absolute white pointer" >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                       <defs>
@@ -788,20 +758,9 @@
                     </svg>
                   </div>
               </div>
-              <div id="slideSection" class="slidehide">
-                <div class="close pointer color-fff absolute top-right" style="top:0" (click)="expandanim(newstag,'close')">&times;</div>
+              <div id="slideSection" class="slidehide newstagsty">
+                <div class="close pointer color-fff absolute top-right " style="top:-4px" (click)="expandanim(newstag,'close')">&times;</div>
                 <app-news [newsData]="allNewsData" *ngIf="allNewsData" (hottipChange)="displayHotTip($event)"></app-news>
-              </div>
-            </div>
-
-            <div class="ui segment dark-blue-bg not-found-section absolute top-right in small" *ngIf="newHasData">
-              <div class="card-header color-black head-common-padd absolute"><span class="color-fff">News</span></div>
-              <div class="h-100 d-table w-100 text-center not-found-block">
-                <div class="d-table-cell">
-                  <!-- <img src="assets/images/not-found.png" alt=""> -->
-                  <div class="not-found-text">No Data Available</div>
-                  <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button>
-                </div>
               </div>
             </div>
 
@@ -811,7 +770,8 @@
         <!-- ======================= case_studies section================ -->
 
 
-        <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" #casestudiesTag *ngIf="!casestudiesHasData">
+        <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+           id="custom-padd" #casestudiesTag *ngIf="!casestudiesHasData">
             <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;">
               <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(casestudiesTag,'open')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
@@ -916,11 +876,15 @@
             <!-- ======================= weekly chart section================ -->
 
 
-            <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" #weeklyTag>
-                <div class="ui segment h-100 dark-blue-bg icon-in-bg weekly full-bg"  style="overflow:hidden;">
+            <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+              id="custom-padd" #weeklyTag *ngIf="!weeklyHasData">
+                <div class="ui segment h-100 dark-blue-bg icon-in-bg weekly full-bg in"  style="overflow:hidden;">
                   <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open')">
-                    <div class="card-header color-black head-common-padd" id="custom-padd">
+                    <div class="card-header color-black head-common-padd">
                       <span class="color-fff">Weekly intent chart</span>
+
+                      <a class="ui circular label recommendationIsThere" *ngIf='(intentChart && intentChart["analyst_recommendations"].length)'>A</a>
+
                     </div>
                     <div class="arrow bottom-left-0 absolute">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
@@ -936,19 +900,9 @@
                       </svg>
                     </div>
                   </div>
-                  <div id="slideSection" class="slidehide">
-                    <div class="close pointer color-fff absolute top-right-0" style="top: 5px;right: 3px;" (click)="expandanim(weeklyTag,'close')">&times;</div>
+                  <div id="slideSection" class="slidehide WeeklyIntentChart">
+                    <div class="close pointer color-fff absolute top-right-0" style="top: 2px;right: 3px;" (click)="expandanim(weeklyTag,'close')">&times;</div>
                     <app-weekly-chart [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart>
-                  </div>
-                </div>
-                <div class="ui segment white-bg not-found-section absolute top-right in small" *ngIf="weeklyHasData">
-                  <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Weekly intent chart</span></div>
-                  <div class="h-100 d-table w-100 text-center not-found-block">
-                    <div class="d-table-cell">
-                      <!-- <img src="assets/images/not-found.png" alt=""> -->
-                      <div class="not-found-text">No Data Available</div>
-                      <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -957,24 +911,30 @@
               <!-- ======================= relationshipTag section================ -->
 
 
-              <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht" id="custom-padd" #relationshipTagTag>
-                  <div class="ui segment h-100 dark-blue-bg icon-in-bg relationship full-bg"
+              <div class="eight wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
+                id="custom-padd" #relationshipTagTag *ngIf="!relationshipHasData">
+                  <div class="ui segment h-100 dark-blue-bg full-bg in"
                     (click)="showpop()"
                     style="overflow:hidden;">
                     <div id="slideClick" class="pointer thumbnailShow h-100">
                       <div class="card-header color-fff head-common-padd">Relationship Analysis  </div>
 
+                      <a class="ui circular label recommendationIsThere" *ngIf='(recommendationData && recommendationData["relationship_analysis"] && recommendationData["relationship_analysis"]["recommendations"].length)'>A</a>
+
                       <!-- add buttons-->
-                      <!-- <button class="request-btn pointer ui button" *ngFor="let item of relationshipHeadArr;let i=index" style="margin-bottom:10px;" (click)="initMapData(item.type,i)">{{item.heading}}</button> -->
+                      <!-- <button class="request-btn pointer ui button" >{{item.heading}}</button> -->
 
-
-                      <!-- <div class="news-list color-fff dotlist">
-                        <ul class="ui list">
-                          <li *ngFor="let item of relationshipHeadArr">
-                              {{item.heading}}
-                          </li>
-                        </ul>
-                      </div> -->
+                      <div class="news-list">
+                          <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
+                            <li class="ng-star-inserted pointer" *ngFor="let item of relationshipHeadArr;let i=index" style="margin-bottom:10px;" (click)="initMapData(item.type,i)">
+                              <div class="dotlist-div">
+                                <div class="dotlist-msg color-fff">
+                                    {{item.heading}}
+                                </div>
+                              </div>
+                            </li>
+                          </ul>
+                      </div>
                       <div class="arrow bottom-left-0 absolute">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                           <defs>
@@ -992,18 +952,6 @@
                   </div>
 
 
-
-                  <div class="ui segment white-bg not-found-section absolute top-right in small" *ngIf="relationshipHasData">
-                    <div class="card-header color-black head-common-padd absolute"><span class="color-light-red">Relationship Analysis</span></div>
-                    <div class="h-100 d-table w-100 text-center not-found-block">
-                      <div class="d-table-cell">
-                        <!-- <img src="assets/images/not-found.png" alt=""> -->
-                        <div class="not-found-text">No Data Available</div>
-                        <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button>
-                      </div>
-                    </div>
-                  </div>
-
                 </div>
 
 
@@ -1011,11 +959,11 @@
                   <div class="ui doubling stackable grid container"  id="container">
                     <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
                     <div class="ui segment h-100 white-bg in">
-                      <div class="close pointer color-fff absolute top-right" style="top: 0.8rem;right: 0.8rem;" (click)="showpop()">&times;</div>
+                      <div class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="showpop()">&times;</div>
                       <div class="card-header color-fff head-common-padd"><span class="color-light-red">Weekly intent chart</span></div>
 
                       <!--for recommendation-->
-                      <div class="w-100" style="padding: 15px 0 20px;min-height: 56px;">
+                      <div class="w-100">
                         <app-recommendation [recommendations] = 'recommendationData["relationship_analysis"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                       </div>
                       <div class="w-100 pull-left">
@@ -1026,12 +974,9 @@
                             <div class="insights-head">Insights</div>
                             <div class="insights-dis" *ngIf="relationshipInsightsArr">
                               <ol class="ui list insightsList" >
-                                <span *ngFor="let item of relationshipInsightsArr">
-                                    <li *ngIf="item">
-                                        {{item}}
-                                    </li>
-                                </span>
-
+                                  <li *ngFor="let item of relationshipInsightsArr">
+                                      {{item}}
+                                  </li>
                               </ol>
                             </div>
                           </div>
@@ -1108,6 +1053,17 @@
                 </div>
 
         </div>
+  </div>
+
+<div class="comanyinfo-section w-100" style="padding-bottom:80px">
+  <div class="ui doubling stackable grid container" id="container">
+    <div class="four wide computer four wide tablet sixteen wide mobile column no-data-ht" id="custom-padd" *ngFor="let item of toRequestSentDataArr" >
+        <div class="ui segment dark-blue-bg not-found-section absolute top-right in small text-center" >
+          <div class="card-header color-fff"><span>{{item | removeUnderscore | titlecase}}</span></div>
+          <button #requestTag (click)="sendDataReq(requestTag)" class="request-btn pointer ui button">Request Data</button>
+        </div>
+    </div>
+    </div>
   </div>
 
 

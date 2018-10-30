@@ -1,5 +1,5 @@
 <div class="card-header color-black "><span class="color-light-red">News</span></div>
-<div class="w-100" style="padding: 15px 0 0px;min-height: 56px;">
+<div class="w-100">
 <app-recommendation [recommendations] = 'recommendationData' *ngIf="recommendationData" (valueChange)="displayChange($event)"></app-recommendation><!--for recommendation-->
 </div>
 <table class="ui celled table">
@@ -32,7 +32,7 @@
                   </div>
                 </div>
               </li>
-            </ul>
+            </ul> 
         </td>
       </tr>
     </tbody>

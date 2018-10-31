@@ -734,6 +734,15 @@ io.sockets.on("connection", function(socket) {
             }
       });
 
+      // send competitor data
+      socket.on('send_competitor_data', function(data){
+            //console.log("====================$$$$$$$$$$$$$$$$$$$$$$$$$$$$", data.data)
+            if(data.data) {
+              var socket_id = data.socket_id;
+              io_redis.to(socket_id).emit("send_competitor_data_to_ui",data.data);
+            }
+      });
+
 
 
 

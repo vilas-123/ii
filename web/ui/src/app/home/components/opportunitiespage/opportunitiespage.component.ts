@@ -124,6 +124,7 @@ export class OpportunitiespageComponent implements OnInit {
   email = "";
   username = "";
   starpath:any ;
+  filter:any ;
 
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router, private recommendationService: RecommendationService) {
@@ -132,7 +133,8 @@ export class OpportunitiespageComponent implements OnInit {
 
 
   ngOnInit() {
-    this.starpath = 'assets/images/star-icon.png'
+    this.starpath = 'assets/images/star-icon.png';
+    this.filter = 'assets/images/filter.svg';
     let localData = <any>{};
     localData = this.common.getLocalData(0);
 

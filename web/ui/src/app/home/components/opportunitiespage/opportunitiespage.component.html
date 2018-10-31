@@ -217,7 +217,7 @@
                   <div class="w-100 pull-left" *ngIf="hotTipArr.length">
                     <div class="custom-tooltip text-left">
                         <div class="pull-left tip-icon text-center">
-                          <img src="assets/images/star-icon.png" alt="">
+                          <img [src]="starpath"  alt="">
                         </div>
                         <div class="pull-left tip-section">
                             <div class="fix-step-text">Key Insights</div>
@@ -710,7 +710,7 @@
                               </button>
 
                               <!-- button for clear filters-->
-                              <button class="table-buttton pull-left clearFilters CategoryclearFilters" suiPopup popupText="Clear Filters" popupPlacement="left" (click)="clearVendorFilters()"><img class="filtericon" src="../../../../assets/images/filter.svg"></button>
+                              <button class="table-buttton pull-left clearFilters CategoryclearFilters" suiPopup popupText="Clear Filters" popupPlacement="left" (click)="clearVendorFilters()"><img class="filtericon" [src]="filter"></button>
 
 
                             </div>

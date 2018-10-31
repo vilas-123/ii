@@ -12,10 +12,12 @@ class OverviewReceiver():
             self.config = json.load(filename)
         self.mongo_obj = MongoGetStore()
         self.cache_obj = PlatfromCacheDb()
+        self.relevancy_checked = 1
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_overview", self.overviewReceiver )
         self.source_names = ["kable", "iv", "wikipedia", "bloomberg", "ask_search","pivotal", "zaubacorp", "reuters","economics_times","sfdc"]
+        print "LOADED"
 
     def receptionist(self,instant,diary):
         try:
@@ -24,6 +26,7 @@ class OverviewReceiver():
             if "req_obj_discover" in instant: del instant["req_obj_discover"]
             if "req_obj_agent3" in instant: del instant["req_obj_agent3"]
             instant["sources"] = self.source_names
+            instant["relevancy_checked"] = self.relevancy_checked
             diary.update({
                 "module_name" : "overview",
                 "crawl_status_list" : [],
@@ -69,6 +72,9 @@ class OverviewReceiver():
         instant[module]["data"][source] = record["company_data"]
         instant[module]["data"][source]["crawled_timestamp"] = record["crawled_timestamp"]
         diary["crawl_status_list"].append(retreiveCrawlStatus(record, source, module))
+        if self.relevancy_checked != int(record.get("relevancy_checked",0)): #very Important dont remove
+            diary["crawl_status_list"].append(True)
+            print ("RELEVENCY CHECK FAILED")
 
     def crawler_interface(self, instant, diary):
         diary["skip_receiver_to_sender"] = True
@@ -120,6 +126,7 @@ class OverviewReceiver():
         print ":::-----CALL TO SENDER------::::"
 
     def overviewReceiver(self, gjob, gdata):
+        print "job received ...."
         instant = json.loads(gdata.data)
         diary = {}
         module = "overview"

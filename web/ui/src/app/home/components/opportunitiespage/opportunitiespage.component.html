@@ -233,6 +233,7 @@
 
             </div>
 
+          <!-- ======================== Products with potential ===================== -->
 
           <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
             #icptag  id="custom-padd" *ngIf="!ICPHasData">
@@ -264,7 +265,7 @@
                 </div>
               </div>
               <div id="slideSection" class="slidehide">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(icptag,'close')">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 4px;" (click)="expandanim(icptag,'close')">&times;</div>
                 <div class="ui one column grid ng-star-inserted">
                   <div class="column">
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
@@ -272,7 +273,7 @@
                     <!--for recommendation-->
                     <app-recommendation [recommendations] = 'recommendationData["predictive_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
 
-                    <table class="ui selectable celled table">
+                    <table class="ui selectable celled table" style="margin-top: 0 !important;">
                       <thead>
                         <tr>
                           <th>Product Name</th>
@@ -330,7 +331,7 @@
                   <!-- <div class="read-more" >Read More</div> -->
               </div>
               <div id="slideSection" class="slidehide">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(contactsTag,'close')">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 4px;" (click)="expandanim(contactsTag,'close')">&times;</div>
                 <div class="ui one column grid">
                   <div class="column">
                       <div class="card-header color-black head-common-padd">
@@ -342,7 +343,7 @@
                     <div class="w-100">
                         <app-recommendation [recommendations] = 'recommendationData["contacts"]' (valueChange)="displayHotTip($event)"></app-recommendation><!--for recommendation-->
                     </div>
-                      <table class="ui celled table">
+                      <table class="ui celled table" style="margin-top: 0 !important;"> 
                         <thead>
                           <tr>
                             <th width="20%">
@@ -620,7 +621,7 @@
                       </div>
                 </div>
                 <div id="slideSection" class="slidehide" id="custom-padd">
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: -4px;" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: -10px;" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
                     <!-- ================ See Software Install ================= -->
                     <div class="ui one column grid" *ngIf="ICTContracts">
                         <div class="card-header color-black head-common-padd" style="padding-top:10px">
@@ -786,7 +787,7 @@
                   </div>
               </div>
               <div id="slideSection" class="slidehide newstagsty">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-4px" (click)="expandanim(newstag,'close')">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-10px" (click)="expandanim(newstag,'close')">&times;</div>
                 <app-news [newsData]="allNewsData" *ngIf="allNewsData" (hottipChange)="displayHotTip($event)" style="margin-top:20px"></app-news>
               </div>
             </div>
@@ -923,7 +924,7 @@
                     </div>
                   </div>
                   <div id="slideSection" class="slidehide WeeklyIntentChart">
-                    <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: 2px;right: 3px;" (click)="expandanim(weeklyTag,'close')">&times;</div>
+                    <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(weeklyTag,'close')">&times;</div>
                     <app-weekly-chart [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart>
                   </div>
                 </div>
@@ -985,7 +986,7 @@
                       <div class="card-header color-fff head-common-padd"><span class="color-light-red">Relationship Analysis</span></div>
 
                       <!--for recommendation-->
-                      <div class="w-100">
+                      <div class="w-100 newsrecommendation">
                         <app-recommendation [recommendations] = 'recommendationData["relationship_analysis"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                       </div>
                       <div class="w-100 pull-left">

@@ -22,10 +22,12 @@ export class RecommendationComponent implements OnChanges {
   operationFlag = "";
   checkHottip = false;
   oldStatement = "";
+  topicimg:any;
 
   constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
 
   ngOnInit() {
+    this.topicimg = 'assets/images/topic.png';
     // console.log("this.recommendationsList",this.recommendationsList)
     this.checkHottip = false;
     this.createForm();

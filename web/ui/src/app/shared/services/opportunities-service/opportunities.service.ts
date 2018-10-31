@@ -73,4 +73,13 @@ export class OpportunitiesService {
               .fromEvent("send_emailer_list_ui")
               .pipe(map( data => { return data; } ));
      }
+
+     requestFilterList(query, type, data) {
+           this.socket.emit("analyst_page_filters", {"query" : query, type: type, data: data});
+     }
+
+     getFilterList() {
+          return this.socket
+              .fromEvent("analyst_page_filters_to_ui");
+      }
 }

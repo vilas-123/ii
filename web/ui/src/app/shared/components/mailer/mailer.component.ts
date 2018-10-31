@@ -9,6 +9,9 @@ import { ConfirmModal } from '../modal-popup/modal-popup.component';
 import { ViewChild } from '@angular/core';
 import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 
+import {COMMA, ENTER} from '@angular/cdk/keycodes';
+import {MatChipInputEvent} from '@angular/material';
+
 
 @Component({
   selector: 'app-mailer',
@@ -16,6 +19,19 @@ import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
   styleUrls: ['./mailer.component.css']
 })
 export class MailerComponent implements OnInit, OnChanges {
+
+  visible = true;
+  selectable = true;
+  removable = true;
+  addOnBlur = true;
+  readonly separatorKeysCodes: number[] = [ENTER, COMMA];
+  fruits:any = [
+    {name: 'Lemon'},
+    {name: 'Lime'},
+    {name: 'Apple'},
+  ];
+
+
 
   opSubscription: Subscription;
   @Output() valueChange = new EventEmitter();
@@ -64,17 +80,43 @@ export class MailerComponent implements OnInit, OnChanges {
 
   }
 
+
+  add(event: MatChipInputEvent): void {
+    const input = event.input;
+    const value = event.value;
+
+    // Add our fruit
+    if ((value || '').trim()) {
+      this.fruits.push({name: value.trim()});
+    }
+
+    // Reset the input value
+    if (input) {
+      input.value = '';
+    }
+  }
+
+  remove(fruit:any): void {
+    const index = this.fruits.indexOf(fruit);
+
+    if (index >= 0) {
+      this.fruits.splice(index, 1);
+    }
+  }
+
+
+
   public open(data):void {
       
-        data['flag'] = "send";
-        this.modalService
-            .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
-            .onApprove(result => {
-                this.saveEmailer("send");
-                this.hideMailerPopup();
-                console.log("result----------", result);
-            })
-            .onDeny(result => console.log("---------deny", result));
+      data['flag'] = "send";
+      this.modalService
+          .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
+          .onApprove(result => {
+              this.saveEmailer("send");
+              this.hideMailerPopup();
+              console.log("result----------", result);
+          })
+          .onDeny(result => console.log("---------deny", result));
     }
 
   ngOnChanges(){

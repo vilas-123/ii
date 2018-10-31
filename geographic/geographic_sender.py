@@ -124,7 +124,6 @@ class GeographicSender(object):
                 old_geo_with_latlong = geo_json.get('company_data',{})
                 replica_geo = geo_json.get('replica',{})
 
-            # if acmlr_data_flag:import pdb;pdb.set_trace()
             if mongo_data_flag or fresh_data_flag:
                 crawled_timestamp_dict ={crawler:data.get('crawled_timestamp',timestamp) for crawler,data in geo_json.items()}
 
@@ -168,6 +167,7 @@ class GeographicSender(object):
                                 "company_data" : source_data_dct.get("country_list", {}),
                                 "location_info" : source_data_dct.get("location_info", {}),
                                 "company_id" : company_id,
+                                "relevancy_checked":data_dict["relevancy_checked"],
                             })
                         print '::::: ::::: SAVED DATA IN MONGO FOR :', crawler_name
                         if source_data_dct.get("country_list", {}) or source_data_dct.get("location_info", {}).get('countryWiseCityCount') or source_data_dct.get("location_info", {}).get('CountryCodeWiseCount'): analyst_flag.append(crawler_name)

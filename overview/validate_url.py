@@ -192,8 +192,8 @@ class AskReport(Helper):
 
     def validate(self , company, company_url, company_stripped_url):
         link_data_dict = self.getData(company ,company_url , company_stripped_url)
-        print "\n link_data_dict--------------", json.dumps(link_data_dict , indent = 4)
-        print "\n\n\n link_data_dict--------------\n"
+        # print "\n link_data_dict--------------", json.dumps(link_data_dict , indent = 4)
+        # print "\n\n\n link_data_dict--------------\n"
         tempr_dict = {}
         try:
             # company_url = ""

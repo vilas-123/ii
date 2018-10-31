@@ -1098,7 +1098,7 @@ td h5{
 .thumbnailHide{
     opacity: 0;
     transform : translateX(-120%) !important;
-}
+} 
 
 .close {
     font-size: 35px;

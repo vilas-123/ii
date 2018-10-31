@@ -9,6 +9,7 @@ from unidecode import unidecode
 from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.mongo_get_store import MongoGetStore
+from opportunity.competitor_widget import Competitor
 from opportunity.generate_excel import get_excel_file
 
 class Opportunity(object):
@@ -24,12 +25,14 @@ class Opportunity(object):
             mongo_conn = MongoClient()
         self.platform_obj = InitialPlatform()
         self.mongo_obj = MongoGetStore()
+        self.competitor_obj = Competitor()
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
         self.sfaccounts_collection = mongo_conn["tata_sfdc_data"]["SFAccounts"]
         self.lob_mapping_collection = mongo_conn["tata_sfdc_data"]["lob_mapping"]
         self.chase_content_collection = mongo_conn["tata_sfdc_data"]["ChaseContent"]
         self.cust_reference_collection = mongo_conn["tata_sfdc_data"]["CustomerRefrences"]
         self.maroon_scores_collections = mongo_conn["tata_sfdc_data"]["maroonScore"]
+
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("opportunity_page_call",self.main)
@@ -61,8 +64,9 @@ class Opportunity(object):
             opp_data["chase_content"] = self.get_chase_content(opp_data)
             opp_data["case_studies"] = self.get_case_studies(opp_data)
             opp_data["predictive_data"] = self.get_predictive_data(account_id)
+            opp_data["competitors_data"] = self.competitor_obj.get_competitors(opp_data)
             ########## widget section ends ################
-            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data"]}, indent=4)
+            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data","competitors_data"]}, indent=4)
             self.call_workers(json_data, account_id, opp_data)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e

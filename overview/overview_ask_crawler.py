@@ -56,7 +56,8 @@ class ScrapOverview(Helper):
             company_name = company_dict[0]["company_name"]
             company_stripped_url = company_dict[0]["stripped_url"]
             company_url = company_dict[0]["company_url"]
-            print company_stripped_url, "================="
+            # print company_stripped_url, "================="
+            
 
         list_extracted_overview = []
         try:
@@ -64,7 +65,6 @@ class ScrapOverview(Helper):
             with ThreadPoolExecutor(16) as pool:
                 futures = [pool.submit(self.extract_text_data, url) for url in dict_url]
                 results = [r.result() for r in as_completed(futures)]
-
             text_data_list = list(itertools.chain.from_iterable(results))
             text_data_list = self.remove_unwanted_para(text_data_list)
             for text_data in text_data_list:
@@ -93,8 +93,9 @@ class ScrapOverview(Helper):
 
             send_to_para2vec = {"overview_flag": True, "p2v_data": {"news_overview_data": {"overview": []}}}
             send_to_para2vec["p2v_data"]["news_overview_data"]["overview"] = [data_dict["data"]["overview"]["description"].split("<br>")]
-
+            print "foreground call sent to p2v"
             job = self.gm_client.submit_job("news_overview", json.dumps(send_to_para2vec))
+            print "received response from p2v"
             disc_p2v = ""
             for i in json.loads(job.result)["overview"]:
                 if len(i) == 2:

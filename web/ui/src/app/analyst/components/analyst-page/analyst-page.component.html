@@ -14,33 +14,9 @@
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index">
 
         <div class="pull-left" >
-          <!-- <div class="select-box-section pull-left" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
-              <label class="select-lable">{{filters | removeUnderscore | titlecase  }}</label>
-              <sui-select class="selection transparent-select-box bg-transparent color-fff-imp"
-                      (selectedOptionChange)="changedMainValue($event, filters)"
-                      [(ngModel)]="filterValueList[i]"
-                      [options]="fitersObj[filters]"
-                      [isSearchable]="false"
-                      [isDisabled]="false"
-                      #select>
-                  <sui-select-option *ngFor="let option1 of select.filteredOptions" [value]="option1">
-                  </sui-select-option>
-              </sui-select>
-            </div> -->
             <div class="chart-select pull-left relative select-box-section"  style="margin-bottom: 0px !important;" *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
                 <div class="W-100 CustomlabelField color-fff-imp">{{filters | removeUnderscore | titlecase  }}</div>
-                <!-- <sui-select style="padding-left: 2px !important;border-bottom: 1px solid #9785b9 !important;" class="selection ui primary button chart-btn m-0 color-fff-imp"
-                      (selectedOptionChange)="changedMainValue($event, filters)"
-                      [(ngModel)]="filterValueList[i]"
-                       [optionsLookup]="libsLookUp"
-                      [isSearchable]="true"
-                      [isDisabled]="false"
 
-                      #selectCat>
-                  <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
-                                        [value]="option1">
-                  </sui-select-option>
-                </sui-select> -->
                 <ng-select class="W-100" [items]="fitersObj[filters]"
                   [virtualScroll]="true"
                   [(ngModel)]="filterValueList[i]"
@@ -49,8 +25,9 @@
 
               </div>
 
-
-            <button class="table-buttton pull-left clearFilters" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()"><img class="filtericon" src="../../../../assets/images/clear-filters.png" alt=""></button>
+            <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()">
+              <img class="filtericon" src="../../../../assets/images/filter-icon.svg" alt="">
+            </button>
 
         </div>
 
@@ -83,8 +60,8 @@
               <div class="div-th-row  tr-active">
                 <div class="div-td opportunities-td div-th">opportunities</div>
                 <div class="div-td Products-td div-th" >Products</div>
-                <div class="div-td MRC-td div-th text-center">Total MRC (in Millions)</div>
-                <div class="div-td Data-td div-th text-right">Last Modified </div>
+                <div class="div-td MRC-td div-th">Total MRC (in Million)</div>
+                <div class="div-td Data-td div-th">Last Modified </div>
                 <div class="div-td data_requests-td div-th text-center">Requests</div>
 
               </div>
@@ -112,8 +89,8 @@
                     </div>
                   </ng-template>
                 </div>
-                <div class="div-td MRC-td text-center">{{ item.total_mrc | currency:'USD'}}</div>
-                <div class="div-td Data-td text-right">
+                <div class="div-td MRC-td ">{{ item.total_mrc | currency:'USD'}}</div>
+                <div class="div-td Data-td">
                     <span class="list-date">{{ item.modified_date }}</span>
                   </div>
                 <div class="div-td data_requests-td text-center">

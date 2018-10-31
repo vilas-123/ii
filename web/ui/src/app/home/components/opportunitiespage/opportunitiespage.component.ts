@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import {FormControl} from '@angular/forms';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { Router } from '@angular/router';
+import { RecommendationService } from '../../../shared/services/recommendation/recommendation.service';
 
 @Component({
   selector: 'app-opportunitiespage',
@@ -119,13 +120,27 @@ export class OpportunitiespageComponent implements OnInit {
   opportunityId = 0;
   toRequestSentDataArr= [];
 
+  userType = "";
+  email = "";
+  username = "";
+  starpath:any ;
+  filter:any ;
 
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router) {
+
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router, private recommendationService: RecommendationService) {
 
   }
 
 
   ngOnInit() {
+    this.starpath = 'assets/images/star-icon.png';
+    this.filter = 'assets/images/filter.svg';
+    let localData = <any>{};
+    localData = this.common.getLocalData(0);
+
+    this.userType = localData.usertype;
+    this.email = localData.email;
+    this.username = localData.username;
 
     this.recommendationData['predictive_data'] = {};
     this.recommendationData['predictive_data']['recommendations'] = [];
@@ -141,6 +156,8 @@ export class OpportunitiespageComponent implements OnInit {
 
     this.allNewsData['analyst_recommendations'] = [];
     this.intentChart['analyst_recommendations'] = [];
+
+    
 
     this.commonHasData = true;
     this.setDefaultClasses();
@@ -239,10 +256,10 @@ export class OpportunitiespageComponent implements OnInit {
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data)
                 && !this.common.isEmpty(msg.opportunity_data.recent_news.recent_development_data.company_data)){
                   this.allNewsData = msg.opportunity_data.recent_news.recent_development_data.company_data.data;
-                  console.log('allNewsData',this.allNewsData)
+                  // console.log('allNewsData',this.allNewsData)
                   this.newslist =  msg.opportunity_data.recent_news.recent_development_data.company_data.widget_data;
                   this.setDataStatus("Recent news");
- 
+
                   if(!this.common.isEmpty(msg.opportunity_data.recent_news['analyst_recommendations']))
                   {
                     this.allNewsData['analyst_recommendations'] = msg.opportunity_data.recent_news['analyst_recommendations'];
@@ -330,7 +347,7 @@ export class OpportunitiespageComponent implements OnInit {
               }
               // to get case_studies data
               if (!this.common.isEmpty(msg.opportunity_data.case_studies)) {
-                console.log("case sudies", msg.opportunity_data.case_studies);
+                // console.log("case sudies", msg.opportunity_data.case_studies);
 
                 this.case_studies = msg.opportunity_data.case_studies;
                 this.casestudiesHasData = false;
@@ -442,8 +459,8 @@ export class OpportunitiespageComponent implements OnInit {
 
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
-    console.log('typwe',type);
-    console.log('toRequestSentDataArr',this.toRequestSentDataArr);
+    // console.log('typwe',type);
+    // console.log('toRequestSentDataArr',this.toRequestSentDataArr);
   }
   // set data status for emailer
   setDataStatus(tabName) {
@@ -505,11 +522,24 @@ export class OpportunitiespageComponent implements OnInit {
     this.initMapData(this.relationshipHeadArr[0].type,0);
   }
 
-  public initMapData(type,i) {
-    this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel in';
-    this.pannelClass[i] = 'ui styled fluid accordion custom-panel activePanel in';
+  public statementClick(type,i){
+    this.showpop();
+    this.initMapData(type,i,'tileClick');
+  }
 
-    this.activeIndex = i;
+  public initMapData(type,i, newtype:any = '') {
+ 
+    if(newtype === 'tileClick'){
+      this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel in';
+      this.pannelClass[i] = 'ui styled fluid accordion custom-panel activePanel in blink_me';
+  
+      this.activeIndex = i;
+    }else {
+      this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel in';
+      this.pannelClass[i] = 'ui styled fluid accordion custom-panel activePanel in';
+  
+      this.activeIndex = i;
+    }
 
     if(!this.common.isEmpty(type) &&  !this.common.isEmpty(this.relationshipData) && !this.common.isEmpty(this.relationshipData[type])) {
         this.mapData = {};
@@ -668,12 +698,27 @@ export class OpportunitiespageComponent implements OnInit {
 
 
 
-  public sendDataReq(tag){
+  public sendDataReq(tag, item){
+    let newObj = <any>{};
+
+    newObj['statement'] = "";
+    newObj['flag'] = "";
+    newObj['opportunity_id'] = this.opportunityId;
+    newObj['time'] = "";
+    newObj['email'] = this.email;
+    newObj['widget_key'] = item;
+    newObj['operation'] = "";
+    newObj['oldValue'] = "";
+    newObj['analyst_name'] = this.username;
+
+    this.recommendationService.sendInit(newObj);
+
     tag.innerText = "Requesting...";
-    tag.classList.add('loading')
+    tag.classList.add('loading');
     setTimeout(() => {
       tag.classList.remove('loading')
       tag.innerText = "Request Sent";
+      
     }, 600);
   }
 

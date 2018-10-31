@@ -6,6 +6,7 @@ from datetime import datetime
 from gearman import GearmanWorker, GearmanClient
 from common.mongo_get_store import MongoGetStore
 from helper.company_logo_crawler import LogoCrawler
+from opportunity.competitor_widget import Competitor
 from trigger_sfdc.opportunity_mailer import OpportunityMailer
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
@@ -18,14 +19,14 @@ class UserInputs(object):
         self.mail_obj = OpportunityMailer()
         self.mongo_obj = MongoGetStore()
         self.logo_crawler = LogoCrawler()
+        self.competitor_obj = Competitor()
         self.db = MySQLdb.connect("localhost", "root", str(self.config["mysql_password"]), "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
 
         self.sfdeals_collection = self.mongo_obj.sfdc_db["SFDeals"]
         self.mailer_collection = self.mongo_obj.sfdc_db["OpportunityMailer"]
-        self.asmi_statements_collection = self.mongo_obj.source_db["opportunity_asmi_statements"]
-        self.analyst_recommendations_collection = self.mongo_obj.source_db["opportunity_analyst_recommendations"]
+        self.user_inputs_collection = self.mongo_obj.sfdc_db["opportunity_user_inputs"]
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("emailer_worker", self.main)
@@ -101,16 +102,19 @@ class UserInputs(object):
         print "\tcall for emailer_data"
         all_statements = {}
         try:
-            mongo_doc = self.asmi_statements_collection.find_one({"opportunity_id": json_data["opportunityId"]},{"_id":0})
+            mongo_doc = self.user_inputs_collection.find_one({"opportunity_id": json_data["opportunityId"]},{"_id":0})
             if mongo_doc:
-                for widget, statements in mongo_doc.get("statements",{}).items():
+                for widget, statements in mongo_doc.get("asmi_statements",{}).items():
                     for each_statement in statements:
                         each_statement["widget_key"] = widget
                         all_statements.setdefault("asmi_statements",[]).append(each_statement)
 
-            mongo_doc = self.analyst_recommendations_collection.find_one({"opportunity_id": json_data["opportunityId"]},{"_id":0})
-            if mongo_doc and mongo_doc.get("recommendations",[]):
-                all_statements["analyst_recommendations"] = mongo_doc["recommendations"]
+            mongo_doc = self.user_inputs_collection.find_one({"opportunity_id": json_data["opportunityId"]},{"_id":0})
+            if mongo_doc and mongo_doc.get("analyst_recommendations",[]):
+                all_statements["analyst_recommendations"] = mongo_doc["analyst_recommendations"]
+            deals_doc = self.sfdeals_collection.find_one({"Id": json_data["opportunityId"]},{"Opportunity_Owner_Email__c":1})
+            all_statements["to_email"] = deals_doc.get("Opportunity_Owner_Email__c","") if deals_doc else ""
+            all_statements["cc_email"] = [json_data["email"]]
         except Exception as e:
             print "Error in send_emailer_data:\n", traceback.format_exc(),e
         emailer_data = {
@@ -188,25 +192,25 @@ class UserInputs(object):
             socketIO.emit(str(self.socket_name_mapping["save_emailer"]), emailer_data)
             print "\tfinal preview sent..!!"
 
-    def save_recommendation(self, json_data):
+    def handle_recommendations(self, json_data):
         try:
-
-            call_type = json_data["operation"]
             opportunity_id = json_data["opportunity_id"]
+            recommendations_data = json_data["recommendation_request"]
+            call_type = recommendations_data["operation"]
             document = {
-                "statement": json_data["statement"],
-                "flag": json_data["flag"],
-                "widget_key": json_data["widget_key"],
-                "time": json_data["time"],
+                "statement": recommendations_data["statement"],
+                "flag": recommendations_data["flag"],
+                "widget_key": recommendations_data["widget_key"],
+                "time": recommendations_data["time"],
                 "email": json_data["email"].strip().lower(),
                 "analyst_name": json_data["username"].strip().title()
                 }
             if call_type == "save":
                 document["time"] = int(time.time()*1000)
-                self.analyst_recommendations_collection.update({"opportunity_id": opportunity_id},{"$push":{"recommendations":document}}, upsert=True)
+                self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$push":{"analyst_recommendations":document}}, upsert=True)
                 print "saved Successfully..!!"
             if call_type in ["edit","delete"]:
-                mongo_doc = self.analyst_recommendations_collection.find_one({"opportunity_id": opportunity_id})
+                mongo_doc = self.user_inputs_collection.find_one({"opportunity_id": opportunity_id})
                 statements = mongo_doc.get("recommendations",[]) if mongo_doc else []
                 updated_statements = []
                 for each in statements:
@@ -216,9 +220,38 @@ class UserInputs(object):
                         updated_statements.append(each)
                     elif call_type == "edit":
                         updated_statements.append(document)
-                self.analyst_recommendations_collection.update({"opportunity_id": opportunity_id},{"$set":{"recommendations": updated_statements}})
+                self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$set":{"analyst_recommendations": updated_statements}})
         except Exception as e:
             print "Error in save_recommendation:\n", traceback.format_exc(), e
+
+    def handle_competitors(self, json_data):
+        try:
+            opportunity_id = json_data["opportunity_id"]
+            data_dict = json_data["competitor_request"]
+            call_type = data_dict["operation"]
+            print json_data
+            data_to_save = {
+                "competitor_name": data_dict["competitor_name"],
+                "product_name": data_dict["product_name"],
+                "email": json_data["email"],
+                "username": json_data["username"],
+                "description": data_dict["description"],
+                "time": int(time.time() * 1000)
+                }
+            if call_type == "get_data":
+                comparison_block = self.competitor_obj.competitor_comparison(data_dict)
+                data_to_send = {
+                    "socket_id": json_data["uId"],
+                    "data": comparison_block
+                    }
+                socketIO.emit("send_competitor_data", data_to_send)
+                print "\tcompetitor_comparison sent..!!"
+            elif call_type == "save_data":
+                data_to_save.update({"new_competitor": True})
+            self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$push":{"competitors":data_to_save}}, upsert=True)
+
+        except Exception as e:
+            print "Error in handle_competitors:\n", traceback.format_exc(), e
 
     def main(self, gjob, gdata):
     # def main(self, json_data):
@@ -239,9 +272,13 @@ class UserInputs(object):
             if json_data.get("save_emailer", False):
                 self.save_emailer(json_data)
 
-            if json_data.get("save_recommendation", False):
-                self.save_recommendation(json_data)
+            ######## Opportunity Page Requests starts ############
+            if json_data.get("competitor_request", {}):
+                self.handle_competitors(json_data)
 
+            if json_data.get("recommendation_request", {}):
+                self.handle_recommendations(json_data)
+            ######## Opportunity Page Requests Ends ############
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
         print "-------"*15

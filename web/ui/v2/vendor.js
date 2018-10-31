@@ -15601,6 +15601,555 @@ var ScrollDispatchModule = /** @class */ (function () {
 
 /***/ }),
 
+/***/ "./node_modules/@angular/cdk/esm5/text-field.es5.js":
+/*!**********************************************************!*\
+  !*** ./node_modules/@angular/cdk/esm5/text-field.es5.js ***!
+  \**********************************************************/
+/*! exports provided: AutofillMonitor, CdkAutofill, CdkTextareaAutosize, TextFieldModule */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "AutofillMonitor", function() { return AutofillMonitor; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CdkAutofill", function() { return CdkAutofill; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "CdkTextareaAutosize", function() { return CdkTextareaAutosize; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "TextFieldModule", function() { return TextFieldModule; });
+/* harmony import */ var _angular_cdk_platform__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/cdk/platform */ "./node_modules/@angular/cdk/esm5/platform.es5.js");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! rxjs */ "./node_modules/rxjs/_esm5/index.js");
+/* harmony import */ var _angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/cdk/coercion */ "./node_modules/@angular/cdk/esm5/coercion.es5.js");
+/* harmony import */ var rxjs_operators__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! rxjs/operators */ "./node_modules/rxjs/_esm5/operators/index.js");
+/**
+ * @license
+ * Copyright Google LLC All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+
+
+
+
+
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * Options to pass to the animationstart listener.
+ */
+var /** @type {?} */ listenerOptions = Object(_angular_cdk_platform__WEBPACK_IMPORTED_MODULE_0__["supportsPassiveEventListeners"])() ? { passive: true } : false;
+/**
+ * An injectable service that can be used to monitor the autofill state of an input.
+ * Based on the following blog post:
+ * https://medium.com/\@brunn/detecting-autofilled-fields-in-javascript-aed598d25da7
+ */
+var AutofillMonitor = /** @class */ (function () {
+    function AutofillMonitor(_platform, _ngZone) {
+        this._platform = _platform;
+        this._ngZone = _ngZone;
+        this._monitoredElements = new Map();
+    }
+    /**
+     * @param {?} elementOrRef
+     * @return {?}
+     */
+    AutofillMonitor.prototype.monitor = /**
+     * @param {?} elementOrRef
+     * @return {?}
+     */
+    function (elementOrRef) {
+        var _this = this;
+        if (!this._platform.isBrowser) {
+            return rxjs__WEBPACK_IMPORTED_MODULE_2__["EMPTY"];
+        }
+        var /** @type {?} */ element = elementOrRef instanceof _angular_core__WEBPACK_IMPORTED_MODULE_1__["ElementRef"] ? elementOrRef.nativeElement : elementOrRef;
+        var /** @type {?} */ info = this._monitoredElements.get(element);
+        if (info) {
+            return info.subject.asObservable();
+        }
+        var /** @type {?} */ result = new rxjs__WEBPACK_IMPORTED_MODULE_2__["Subject"]();
+        var /** @type {?} */ cssClass = 'cdk-text-field-autofilled';
+        var /** @type {?} */ listener = function (event) {
+            // Animation events fire on initial element render, we check for the presence of the autofill
+            // CSS class to make sure this is a real change in state, not just the initial render before
+            // we fire off events.
+            if (event.animationName === 'cdk-text-field-autofill-start' &&
+                !element.classList.contains(cssClass)) {
+                element.classList.add(cssClass);
+                _this._ngZone.run(function () { return result.next({ target: /** @type {?} */ (event.target), isAutofilled: true }); });
+            }
+            else if (event.animationName === 'cdk-text-field-autofill-end' &&
+                element.classList.contains(cssClass)) {
+                element.classList.remove(cssClass);
+                _this._ngZone.run(function () { return result.next({ target: /** @type {?} */ (event.target), isAutofilled: false }); });
+            }
+        };
+        this._ngZone.runOutsideAngular(function () {
+            element.addEventListener('animationstart', listener, listenerOptions);
+            element.classList.add('cdk-text-field-autofill-monitored');
+        });
+        this._monitoredElements.set(element, {
+            subject: result,
+            unlisten: function () {
+                element.removeEventListener('animationstart', listener, listenerOptions);
+            }
+        });
+        return result.asObservable();
+    };
+    /**
+     * @param {?} elementOrRef
+     * @return {?}
+     */
+    AutofillMonitor.prototype.stopMonitoring = /**
+     * @param {?} elementOrRef
+     * @return {?}
+     */
+    function (elementOrRef) {
+        var /** @type {?} */ element = elementOrRef instanceof _angular_core__WEBPACK_IMPORTED_MODULE_1__["ElementRef"] ? elementOrRef.nativeElement : elementOrRef;
+        var /** @type {?} */ info = this._monitoredElements.get(element);
+        if (info) {
+            info.unlisten();
+            info.subject.complete();
+            element.classList.remove('cdk-text-field-autofill-monitored');
+            element.classList.remove('cdk-text-field-autofilled');
+            this._monitoredElements.delete(element);
+        }
+    };
+    /**
+     * @return {?}
+     */
+    AutofillMonitor.prototype.ngOnDestroy = /**
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._monitoredElements.forEach(function (_info, element) { return _this.stopMonitoring(element); });
+    };
+    AutofillMonitor.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["Injectable"], args: [{ providedIn: 'root' },] },
+    ];
+    /** @nocollapse */
+    AutofillMonitor.ctorParameters = function () { return [
+        { type: _angular_cdk_platform__WEBPACK_IMPORTED_MODULE_0__["Platform"], },
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["NgZone"], },
+    ]; };
+    /** @nocollapse */ AutofillMonitor.ngInjectableDef = Object(_angular_core__WEBPACK_IMPORTED_MODULE_1__["defineInjectable"])({ factory: function AutofillMonitor_Factory() { return new AutofillMonitor(Object(_angular_core__WEBPACK_IMPORTED_MODULE_1__["inject"])(_angular_cdk_platform__WEBPACK_IMPORTED_MODULE_0__["Platform"]), Object(_angular_core__WEBPACK_IMPORTED_MODULE_1__["inject"])(_angular_core__WEBPACK_IMPORTED_MODULE_1__["NgZone"])); }, token: AutofillMonitor, providedIn: "root" });
+    return AutofillMonitor;
+}());
+/**
+ * A directive that can be used to monitor the autofill state of an input.
+ */
+var CdkAutofill = /** @class */ (function () {
+    function CdkAutofill(_elementRef, _autofillMonitor) {
+        this._elementRef = _elementRef;
+        this._autofillMonitor = _autofillMonitor;
+        /**
+         * Emits when the autofill state of the element changes.
+         */
+        this.cdkAutofill = new _angular_core__WEBPACK_IMPORTED_MODULE_1__["EventEmitter"]();
+    }
+    /**
+     * @return {?}
+     */
+    CdkAutofill.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._autofillMonitor
+            .monitor(this._elementRef)
+            .subscribe(function (event) { return _this.cdkAutofill.emit(event); });
+    };
+    /**
+     * @return {?}
+     */
+    CdkAutofill.prototype.ngOnDestroy = /**
+     * @return {?}
+     */
+    function () {
+        this._autofillMonitor.stopMonitoring(this._elementRef);
+    };
+    CdkAutofill.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["Directive"], args: [{
+                    selector: '[cdkAutofill]',
+                },] },
+    ];
+    /** @nocollapse */
+    CdkAutofill.ctorParameters = function () { return [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["ElementRef"], },
+        { type: AutofillMonitor, },
+    ]; };
+    CdkAutofill.propDecorators = {
+        "cdkAutofill": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["Output"] },],
+    };
+    return CdkAutofill;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * Directive to automatically resize a textarea to fit its content.
+ */
+var CdkTextareaAutosize = /** @class */ (function () {
+    function CdkTextareaAutosize(_elementRef, _platform, _ngZone) {
+        this._elementRef = _elementRef;
+        this._platform = _platform;
+        this._ngZone = _ngZone;
+        this._destroyed = new rxjs__WEBPACK_IMPORTED_MODULE_2__["Subject"]();
+        this._enabled = true;
+        this._textareaElement = /** @type {?} */ (this._elementRef.nativeElement);
+    }
+    Object.defineProperty(CdkTextareaAutosize.prototype, "minRows", {
+        get: /**
+         * Minimum amount of rows in the textarea.
+         * @return {?}
+         */
+        function () { return this._minRows; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._minRows = value;
+            this._setMinHeight();
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(CdkTextareaAutosize.prototype, "maxRows", {
+        get: /**
+         * Maximum amount of rows in the textarea.
+         * @return {?}
+         */
+        function () { return this._maxRows; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._maxRows = value;
+            this._setMaxHeight();
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(CdkTextareaAutosize.prototype, "enabled", {
+        get: /**
+         * Whether autosizing is enabled or not
+         * @return {?}
+         */
+        function () { return this._enabled; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            value = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_3__["coerceBooleanProperty"])(value);
+            // Only act if the actual value changed. This specifically helps to not run
+            // resizeToFitContent too early (i.e. before ngAfterViewInit)
+            if (this._enabled !== value) {
+                (this._enabled = value) ? this.resizeToFitContent(true) : this.reset();
+            }
+        },
+        enumerable: true,
+        configurable: true
+    });
+    /** Sets the minimum height of the textarea as determined by minRows. */
+    /**
+     * Sets the minimum height of the textarea as determined by minRows.
+     * @return {?}
+     */
+    CdkTextareaAutosize.prototype._setMinHeight = /**
+     * Sets the minimum height of the textarea as determined by minRows.
+     * @return {?}
+     */
+    function () {
+        var /** @type {?} */ minHeight = this.minRows && this._cachedLineHeight ?
+            this.minRows * this._cachedLineHeight + "px" : null;
+        if (minHeight) {
+            this._setTextareaStyle('minHeight', minHeight);
+        }
+    };
+    /** Sets the maximum height of the textarea as determined by maxRows. */
+    /**
+     * Sets the maximum height of the textarea as determined by maxRows.
+     * @return {?}
+     */
+    CdkTextareaAutosize.prototype._setMaxHeight = /**
+     * Sets the maximum height of the textarea as determined by maxRows.
+     * @return {?}
+     */
+    function () {
+        var /** @type {?} */ maxHeight = this.maxRows && this._cachedLineHeight ?
+            this.maxRows * this._cachedLineHeight + "px" : null;
+        if (maxHeight) {
+            this._setTextareaStyle('maxHeight', maxHeight);
+        }
+    };
+    /**
+     * @return {?}
+     */
+    CdkTextareaAutosize.prototype.ngAfterViewInit = /**
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        if (this._platform.isBrowser) {
+            // Remember the height which we started with in case autosizing is disabled
+            this._initialHeight = this._textareaElement.style.height;
+            this.resizeToFitContent();
+            this._ngZone.runOutsideAngular(function () {
+                Object(rxjs__WEBPACK_IMPORTED_MODULE_2__["fromEvent"])(window, 'resize')
+                    .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_4__["auditTime"])(16), Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_4__["takeUntil"])(_this._destroyed))
+                    .subscribe(function () { return _this.resizeToFitContent(true); });
+            });
+        }
+    };
+    /**
+     * @return {?}
+     */
+    CdkTextareaAutosize.prototype.ngOnDestroy = /**
+     * @return {?}
+     */
+    function () {
+        this._destroyed.next();
+        this._destroyed.complete();
+    };
+    /**
+     * Sets a style property on the textarea element.
+     * @param {?} property
+     * @param {?} value
+     * @return {?}
+     */
+    CdkTextareaAutosize.prototype._setTextareaStyle = /**
+     * Sets a style property on the textarea element.
+     * @param {?} property
+     * @param {?} value
+     * @return {?}
+     */
+    function (property, value) {
+        this._textareaElement.style[property] = value;
+    };
+    /**
+     * Cache the height of a single-row textarea if it has not already been cached.
+     *
+     * We need to know how large a single "row" of a textarea is in order to apply minRows and
+     * maxRows. For the initial version, we will assume that the height of a single line in the
+     * textarea does not ever change.
+     * @return {?}
+     */
+    CdkTextareaAutosize.prototype._cacheTextareaLineHeight = /**
+     * Cache the height of a single-row textarea if it has not already been cached.
+     *
+     * We need to know how large a single "row" of a textarea is in order to apply minRows and
+     * maxRows. For the initial version, we will assume that the height of a single line in the
+     * textarea does not ever change.
+     * @return {?}
+     */
+    function () {
+        if (this._cachedLineHeight) {
+            return;
+        }
+        // Use a clone element because we have to override some styles.
+        var /** @type {?} */ textareaClone = /** @type {?} */ (this._textareaElement.cloneNode(false));
+        textareaClone.rows = 1;
+        // Use `position: absolute` so that this doesn't cause a browser layout and use
+        // `visibility: hidden` so that nothing is rendered. Clear any other styles that
+        // would affect the height.
+        textareaClone.style.position = 'absolute';
+        textareaClone.style.visibility = 'hidden';
+        textareaClone.style.border = 'none';
+        textareaClone.style.padding = '0';
+        textareaClone.style.height = '';
+        textareaClone.style.minHeight = '';
+        textareaClone.style.maxHeight = '';
+        // In Firefox it happens that textarea elements are always bigger than the specified amount
+        // of rows. This is because Firefox tries to add extra space for the horizontal scrollbar.
+        // As a workaround that removes the extra space for the scrollbar, we can just set overflow
+        // to hidden. This ensures that there is no invalid calculation of the line height.
+        // See Firefox bug report: https://bugzilla.mozilla.org/show_bug.cgi?id=33654
+        textareaClone.style.overflow = 'hidden'; /** @type {?} */
+        ((this._textareaElement.parentNode)).appendChild(textareaClone);
+        this._cachedLineHeight = textareaClone.clientHeight; /** @type {?} */
+        ((this._textareaElement.parentNode)).removeChild(textareaClone);
+        // Min and max heights have to be re-calculated if the cached line height changes
+        this._setMinHeight();
+        this._setMaxHeight();
+    };
+    /**
+     * @return {?}
+     */
+    CdkTextareaAutosize.prototype.ngDoCheck = /**
+     * @return {?}
+     */
+    function () {
+        if (this._platform.isBrowser) {
+            this.resizeToFitContent();
+        }
+    };
+    /**
+     * Resize the textarea to fit its content.
+     * @param force Whether to force a height recalculation. By default the height will be
+     *    recalculated only if the value changed since the last call.
+     */
+    /**
+     * Resize the textarea to fit its content.
+     * @param {?=} force Whether to force a height recalculation. By default the height will be
+     *    recalculated only if the value changed since the last call.
+     * @return {?}
+     */
+    CdkTextareaAutosize.prototype.resizeToFitContent = /**
+     * Resize the textarea to fit its content.
+     * @param {?=} force Whether to force a height recalculation. By default the height will be
+     *    recalculated only if the value changed since the last call.
+     * @return {?}
+     */
+    function (force) {
+        var _this = this;
+        if (force === void 0) { force = false; }
+        // If autosizing is disabled, just skip everything else
+        if (!this._enabled) {
+            return;
+        }
+        this._cacheTextareaLineHeight();
+        // If we haven't determined the line-height yet, we know we're still hidden and there's no point
+        // in checking the height of the textarea.
+        if (!this._cachedLineHeight) {
+            return;
+        }
+        var /** @type {?} */ textarea = /** @type {?} */ (this._elementRef.nativeElement);
+        var /** @type {?} */ value = textarea.value;
+        // Only resize of the value changed since these calculations can be expensive.
+        if (value === this._previousValue && !force) {
+            return;
+        }
+        var /** @type {?} */ placeholderText = textarea.placeholder;
+        // Reset the textarea height to auto in order to shrink back to its default size.
+        // Also temporarily force overflow:hidden, so scroll bars do not interfere with calculations.
+        // Long placeholders that are wider than the textarea width may lead to a bigger scrollHeight
+        // value. To ensure that the scrollHeight is not bigger than the content, the placeholders
+        // need to be removed temporarily.
+        textarea.classList.add('cdk-textarea-autosize-measuring');
+        textarea.placeholder = '';
+        // The cdk-textarea-autosize-measuring class includes a 2px padding to workaround an issue with
+        // Chrome, so we account for that extra space here by subtracting 4 (2px top + 2px bottom).
+        var /** @type {?} */ height = textarea.scrollHeight - 4;
+        // Use the scrollHeight to know how large the textarea *would* be if fit its entire value.
+        textarea.style.height = height + "px";
+        textarea.classList.remove('cdk-textarea-autosize-measuring');
+        textarea.placeholder = placeholderText;
+        // On Firefox resizing the textarea will prevent it from scrolling to the caret position.
+        // We need to re-set the selection in order for it to scroll to the proper position.
+        if (typeof requestAnimationFrame !== 'undefined') {
+            this._ngZone.runOutsideAngular(function () {
+                return requestAnimationFrame(function () {
+                    var selectionStart = textarea.selectionStart, selectionEnd = textarea.selectionEnd;
+                    // IE will throw an "Unspecified error" if we try to set the selection range after the
+                    // element has been removed from the DOM. Assert that the directive hasn't been destroyed
+                    // between the time we requested the animation frame and when it was executed.
+                    // Also note that we have to assert that the textarea is focused before we set the
+                    // selection range. Setting the selection range on a non-focused textarea will cause
+                    // it to receive focus on IE and Edge.
+                    if (!_this._destroyed.isStopped && document.activeElement === textarea) {
+                        textarea.setSelectionRange(selectionStart, selectionEnd);
+                    }
+                });
+            });
+        }
+        this._previousValue = value;
+    };
+    /**
+     * Resets the textarea to it's original size
+     */
+    /**
+     * Resets the textarea to it's original size
+     * @return {?}
+     */
+    CdkTextareaAutosize.prototype.reset = /**
+     * Resets the textarea to it's original size
+     * @return {?}
+     */
+    function () {
+        // Do not try to change the textarea, if the initialHeight has not been determined yet
+        // This might potentially remove styles when reset() is called before ngAfterViewInit
+        if (this._initialHeight === undefined) {
+            return;
+        }
+        this._textareaElement.style.height = this._initialHeight;
+    };
+    /**
+     * @return {?}
+     */
+    CdkTextareaAutosize.prototype._noopInputHandler = /**
+     * @return {?}
+     */
+    function () {
+        // no-op handler that ensures we're running change detection on input events.
+    };
+    CdkTextareaAutosize.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["Directive"], args: [{
+                    selector: 'textarea[cdkTextareaAutosize]',
+                    exportAs: 'cdkTextareaAutosize',
+                    host: {
+                        'class': 'cdk-textarea-autosize',
+                        // Textarea elements that have the directive applied should have a single row by default.
+                        // Browsers normally show two rows by default and therefore this limits the minRows binding.
+                        'rows': '1',
+                        '(input)': '_noopInputHandler()',
+                    },
+                },] },
+    ];
+    /** @nocollapse */
+    CdkTextareaAutosize.ctorParameters = function () { return [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["ElementRef"], },
+        { type: _angular_cdk_platform__WEBPACK_IMPORTED_MODULE_0__["Platform"], },
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["NgZone"], },
+    ]; };
+    CdkTextareaAutosize.propDecorators = {
+        "minRows": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["Input"], args: ['cdkAutosizeMinRows',] },],
+        "maxRows": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["Input"], args: ['cdkAutosizeMaxRows',] },],
+        "enabled": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["Input"], args: ['cdkTextareaAutosize',] },],
+    };
+    return CdkTextareaAutosize;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+var TextFieldModule = /** @class */ (function () {
+    function TextFieldModule() {
+    }
+    TextFieldModule.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_1__["NgModule"], args: [{
+                    declarations: [CdkAutofill, CdkTextareaAutosize],
+                    imports: [_angular_cdk_platform__WEBPACK_IMPORTED_MODULE_0__["PlatformModule"]],
+                    exports: [CdkAutofill, CdkTextareaAutosize],
+                },] },
+    ];
+    return TextFieldModule;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+
+
+//# sourceMappingURL=text-field.es5.js.map
+
+
+/***/ }),
+
 /***/ "./node_modules/@angular/common/fesm5/common.js":
 /*!******************************************************!*\
   !*** ./node_modules/@angular/common/fesm5/common.js ***!
@@ -71137,6 +71686,1923 @@ var ReactiveFormsModule = /** @class */ (function () {
 
 /***/ }),
 
+/***/ "./node_modules/@angular/material/esm5/chips.es5.js":
+/*!**********************************************************!*\
+  !*** ./node_modules/@angular/material/esm5/chips.es5.js ***!
+  \**********************************************************/
+/*! exports provided: MatChipsModule, MatChipListBase, _MatChipListMixinBase, MatChipListChange, MatChipList, MatChipSelectionChange, MatChipBase, _MatChipMixinBase, MatChipAvatar, MatChipTrailingIcon, MatChip, MatChipRemove, MatChipInput, MAT_CHIPS_DEFAULT_OPTIONS */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChipsModule", function() { return MatChipsModule; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChipListBase", function() { return MatChipListBase; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "_MatChipListMixinBase", function() { return _MatChipListMixinBase; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChipListChange", function() { return MatChipListChange; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChipList", function() { return MatChipList; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChipSelectionChange", function() { return MatChipSelectionChange; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChipBase", function() { return MatChipBase; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "_MatChipMixinBase", function() { return _MatChipMixinBase; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChipAvatar", function() { return MatChipAvatar; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChipTrailingIcon", function() { return MatChipTrailingIcon; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChip", function() { return MatChip; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChipRemove", function() { return MatChipRemove; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatChipInput", function() { return MatChipInput; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MAT_CHIPS_DEFAULT_OPTIONS", function() { return MAT_CHIPS_DEFAULT_OPTIONS; });
+/* harmony import */ var tslib__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! tslib */ "./node_modules/tslib/tslib.es6.js");
+/* harmony import */ var _angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/cdk/coercion */ "./node_modules/@angular/cdk/esm5/coercion.es5.js");
+/* harmony import */ var _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/cdk/keycodes */ "./node_modules/@angular/cdk/esm5/keycodes.es5.js");
+/* harmony import */ var _angular_cdk_platform__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/cdk/platform */ "./node_modules/@angular/cdk/esm5/platform.es5.js");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_material_core__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/material/core */ "./node_modules/@angular/material/esm5/core.es5.js");
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! rxjs */ "./node_modules/rxjs/_esm5/index.js");
+/* harmony import */ var rxjs_operators__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! rxjs/operators */ "./node_modules/rxjs/_esm5/operators/index.js");
+/* harmony import */ var _angular_cdk_a11y__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @angular/cdk/a11y */ "./node_modules/@angular/cdk/esm5/a11y.es5.js");
+/* harmony import */ var _angular_cdk_bidi__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/cdk/bidi */ "./node_modules/@angular/cdk/esm5/bidi.es5.js");
+/* harmony import */ var _angular_cdk_collections__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @angular/cdk/collections */ "./node_modules/@angular/cdk/esm5/collections.es5.js");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
+/* harmony import */ var _angular_material_form_field__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @angular/material/form-field */ "./node_modules/@angular/material/esm5/form-field.es5.js");
+/**
+ * @license
+ * Copyright Google LLC All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * Event object emitted by MatChip when selected or deselected.
+ */
+var  /**
+ * Event object emitted by MatChip when selected or deselected.
+ */
+MatChipSelectionChange = /** @class */ (function () {
+    function MatChipSelectionChange(source, selected, isUserInput) {
+        if (isUserInput === void 0) { isUserInput = false; }
+        this.source = source;
+        this.selected = selected;
+        this.isUserInput = isUserInput;
+    }
+    return MatChipSelectionChange;
+}());
+/**
+ * \@docs-private
+ */
+var  /**
+ * \@docs-private
+ */
+MatChipBase = /** @class */ (function () {
+    function MatChipBase(_elementRef) {
+        this._elementRef = _elementRef;
+    }
+    return MatChipBase;
+}());
+var /** @type {?} */ _MatChipMixinBase = Object(_angular_material_core__WEBPACK_IMPORTED_MODULE_5__["mixinColor"])(Object(_angular_material_core__WEBPACK_IMPORTED_MODULE_5__["mixinDisableRipple"])(Object(_angular_material_core__WEBPACK_IMPORTED_MODULE_5__["mixinDisabled"])(MatChipBase)), 'primary');
+var /** @type {?} */ CHIP_ATTRIBUTE_NAMES = ['mat-basic-chip'];
+/**
+ * Dummy directive to add CSS class to chip avatar.
+ * \@docs-private
+ */
+var MatChipAvatar = /** @class */ (function () {
+    function MatChipAvatar() {
+    }
+    MatChipAvatar.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Directive"], args: [{
+                    selector: 'mat-chip-avatar, [matChipAvatar]',
+                    host: { 'class': 'mat-chip-avatar' }
+                },] },
+    ];
+    return MatChipAvatar;
+}());
+/**
+ * Dummy directive to add CSS class to chip trailing icon.
+ * \@docs-private
+ */
+var MatChipTrailingIcon = /** @class */ (function () {
+    function MatChipTrailingIcon() {
+    }
+    MatChipTrailingIcon.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Directive"], args: [{
+                    selector: 'mat-chip-trailing-icon, [matChipTrailingIcon]',
+                    host: { 'class': 'mat-chip-trailing-icon' }
+                },] },
+    ];
+    return MatChipTrailingIcon;
+}());
+/**
+ * Material design styled Chip component. Used inside the MatChipList component.
+ */
+var MatChip = /** @class */ (function (_super) {
+    Object(tslib__WEBPACK_IMPORTED_MODULE_0__["__extends"])(MatChip, _super);
+    function MatChip(_elementRef, _ngZone, platform, globalOptions) {
+        var _this = _super.call(this, _elementRef) || this;
+        _this._elementRef = _elementRef;
+        _this._ngZone = _ngZone;
+        /**
+         * Whether the ripples are globally disabled through the RippleGlobalOptions
+         */
+        _this._ripplesGloballyDisabled = false;
+        /**
+         * Ripple configuration for ripples that are launched on pointer down.
+         * \@docs-private
+         */
+        _this.rippleConfig = {};
+        /**
+         * Whether the chip has focus.
+         */
+        _this._hasFocus = false;
+        /**
+         * Whether the chip list is selectable
+         */
+        _this.chipListSelectable = true;
+        _this._selected = false;
+        _this._selectable = true;
+        _this._removable = true;
+        /**
+         * Emits when the chip is focused.
+         */
+        _this._onFocus = new rxjs__WEBPACK_IMPORTED_MODULE_6__["Subject"]();
+        /**
+         * Emits when the chip is blured.
+         */
+        _this._onBlur = new rxjs__WEBPACK_IMPORTED_MODULE_6__["Subject"]();
+        /**
+         * Emitted when the chip is selected or deselected.
+         */
+        _this.selectionChange = new _angular_core__WEBPACK_IMPORTED_MODULE_4__["EventEmitter"]();
+        /**
+         * Emitted when the chip is destroyed.
+         */
+        _this.destroyed = new _angular_core__WEBPACK_IMPORTED_MODULE_4__["EventEmitter"]();
+        /**
+         * Emitted when a chip is to be removed.
+         */
+        _this.removed = new _angular_core__WEBPACK_IMPORTED_MODULE_4__["EventEmitter"]();
+        _this._addHostClassName();
+        _this._chipRipple = new _angular_material_core__WEBPACK_IMPORTED_MODULE_5__["RippleRenderer"](_this, _ngZone, _elementRef, platform);
+        _this._chipRipple.setupTriggerEvents(_elementRef.nativeElement);
+        if (globalOptions) {
+            _this._ripplesGloballyDisabled = !!globalOptions.disabled;
+            // TODO(paul): Once the speedFactor is removed, we no longer need to copy each single option.
+            // TODO(paul): Once the speedFactor is removed, we no longer need to copy each single option.
+            _this.rippleConfig = {
+                speedFactor: globalOptions.baseSpeedFactor,
+                animation: globalOptions.animation,
+                terminateOnPointerUp: globalOptions.terminateOnPointerUp,
+            };
+        }
+        return _this;
+    }
+    Object.defineProperty(MatChip.prototype, "rippleDisabled", {
+        /**
+         * Whether ripples are disabled on interaction
+         * @docs-private
+         */
+        get: /**
+         * Whether ripples are disabled on interaction
+         * \@docs-private
+         * @return {?}
+         */
+        function () {
+            return this.disabled || this.disableRipple || this._ripplesGloballyDisabled;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChip.prototype, "selected", {
+        get: /**
+         * Whether the chip is selected.
+         * @return {?}
+         */
+        function () { return this._selected; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._selected = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_1__["coerceBooleanProperty"])(value);
+            this.selectionChange.emit({
+                source: this,
+                isUserInput: false,
+                selected: value
+            });
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChip.prototype, "value", {
+        get: /**
+         * The value of the chip. Defaults to the content inside `<mat-chip>` tags.
+         * @return {?}
+         */
+        function () {
+            return this._value != undefined
+                ? this._value
+                : this._elementRef.nativeElement.textContent;
+        },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) { this._value = value; },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChip.prototype, "selectable", {
+        get: /**
+         * Whether or not the chip is selectable. When a chip is not selectable,
+         * changes to it's selected state are always ignored. By default a chip is
+         * selectable, and it becomes non-selectable if it's parent chip list is
+         * not selectable.
+         * @return {?}
+         */
+        function () { return this._selectable && this.chipListSelectable; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._selectable = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_1__["coerceBooleanProperty"])(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChip.prototype, "removable", {
+        get: /**
+         * Determines whether or not the chip displays the remove styling and emits (removed) events.
+         * @return {?}
+         */
+        function () { return this._removable; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._removable = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_1__["coerceBooleanProperty"])(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChip.prototype, "ariaSelected", {
+        /** The ARIA selected applied to the chip. */
+        get: /**
+         * The ARIA selected applied to the chip.
+         * @return {?}
+         */
+        function () {
+            return this.selectable ? this.selected.toString() : null;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    /**
+     * @return {?}
+     */
+    MatChip.prototype._addHostClassName = /**
+     * @return {?}
+     */
+    function () {
+        // Add class for the different chips
+        for (var _i = 0, CHIP_ATTRIBUTE_NAMES_1 = CHIP_ATTRIBUTE_NAMES; _i < CHIP_ATTRIBUTE_NAMES_1.length; _i++) {
+            var attr = CHIP_ATTRIBUTE_NAMES_1[_i];
+            if (this._elementRef.nativeElement.hasAttribute(attr) ||
+                this._elementRef.nativeElement.tagName.toLowerCase() === attr) {
+                (/** @type {?} */ (this._elementRef.nativeElement)).classList.add(attr);
+                return;
+            }
+        }
+        (/** @type {?} */ (this._elementRef.nativeElement)).classList.add('mat-standard-chip');
+    };
+    /**
+     * @return {?}
+     */
+    MatChip.prototype.ngOnDestroy = /**
+     * @return {?}
+     */
+    function () {
+        this.destroyed.emit({ chip: this });
+        this._chipRipple._removeTriggerEvents();
+    };
+    /** Selects the chip. */
+    /**
+     * Selects the chip.
+     * @return {?}
+     */
+    MatChip.prototype.select = /**
+     * Selects the chip.
+     * @return {?}
+     */
+    function () {
+        this._selected = true;
+        this.selectionChange.emit({
+            source: this,
+            isUserInput: false,
+            selected: true
+        });
+    };
+    /** Deselects the chip. */
+    /**
+     * Deselects the chip.
+     * @return {?}
+     */
+    MatChip.prototype.deselect = /**
+     * Deselects the chip.
+     * @return {?}
+     */
+    function () {
+        this._selected = false;
+        this.selectionChange.emit({
+            source: this,
+            isUserInput: false,
+            selected: false
+        });
+    };
+    /** Select this chip and emit selected event */
+    /**
+     * Select this chip and emit selected event
+     * @return {?}
+     */
+    MatChip.prototype.selectViaInteraction = /**
+     * Select this chip and emit selected event
+     * @return {?}
+     */
+    function () {
+        this._selected = true;
+        // Emit select event when selected changes.
+        this.selectionChange.emit({
+            source: this,
+            isUserInput: true,
+            selected: true
+        });
+    };
+    /** Toggles the current selected state of this chip. */
+    /**
+     * Toggles the current selected state of this chip.
+     * @param {?=} isUserInput
+     * @return {?}
+     */
+    MatChip.prototype.toggleSelected = /**
+     * Toggles the current selected state of this chip.
+     * @param {?=} isUserInput
+     * @return {?}
+     */
+    function (isUserInput) {
+        if (isUserInput === void 0) { isUserInput = false; }
+        this._selected = !this.selected;
+        this.selectionChange.emit({
+            source: this,
+            isUserInput: isUserInput,
+            selected: this._selected
+        });
+        return this.selected;
+    };
+    /** Allows for programmatic focusing of the chip. */
+    /**
+     * Allows for programmatic focusing of the chip.
+     * @return {?}
+     */
+    MatChip.prototype.focus = /**
+     * Allows for programmatic focusing of the chip.
+     * @return {?}
+     */
+    function () {
+        if (!this._hasFocus) {
+            this._elementRef.nativeElement.focus();
+            this._onFocus.next({ chip: this });
+        }
+        this._hasFocus = true;
+    };
+    /**
+     * Allows for programmatic removal of the chip. Called by the MatChipList when the DELETE or
+     * BACKSPACE keys are pressed.
+     *
+     * Informs any listeners of the removal request. Does not remove the chip from the DOM.
+     */
+    /**
+     * Allows for programmatic removal of the chip. Called by the MatChipList when the DELETE or
+     * BACKSPACE keys are pressed.
+     *
+     * Informs any listeners of the removal request. Does not remove the chip from the DOM.
+     * @return {?}
+     */
+    MatChip.prototype.remove = /**
+     * Allows for programmatic removal of the chip. Called by the MatChipList when the DELETE or
+     * BACKSPACE keys are pressed.
+     *
+     * Informs any listeners of the removal request. Does not remove the chip from the DOM.
+     * @return {?}
+     */
+    function () {
+        if (this.removable) {
+            this.removed.emit({ chip: this });
+        }
+    };
+    /** Ensures events fire properly upon click. */
+    /**
+     * Ensures events fire properly upon click.
+     * @param {?} event
+     * @return {?}
+     */
+    MatChip.prototype._handleClick = /**
+     * Ensures events fire properly upon click.
+     * @param {?} event
+     * @return {?}
+     */
+    function (event) {
+        // Check disabled
+        if (this.disabled) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+    };
+    /** Handle custom key presses. */
+    /**
+     * Handle custom key presses.
+     * @param {?} event
+     * @return {?}
+     */
+    MatChip.prototype._handleKeydown = /**
+     * Handle custom key presses.
+     * @param {?} event
+     * @return {?}
+     */
+    function (event) {
+        if (this.disabled) {
+            return;
+        }
+        switch (event.keyCode) {
+            case _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_2__["DELETE"]:
+            case _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_2__["BACKSPACE"]:
+                // If we are removable, remove the focused chip
+                this.remove();
+                // Always prevent so page navigation does not occur
+                event.preventDefault();
+                break;
+            case _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_2__["SPACE"]:
+                // If we are selectable, toggle the focused chip
+                if (this.selectable) {
+                    this.toggleSelected(true);
+                }
+                // Always prevent space from scrolling the page since the list has focus
+                event.preventDefault();
+                break;
+        }
+    };
+    /**
+     * @return {?}
+     */
+    MatChip.prototype._blur = /**
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        // When animations are enabled, Angular may end up removing the chip from the DOM a little
+        // earlier than usual, causing it to be blurred and throwing off the logic in the chip list
+        // that moves focus not the next item. To work around the issue, we defer marking the chip
+        // as not focused until the next time the zone stabilizes.
+        this._ngZone.onStable
+            .asObservable()
+            .pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_7__["take"])(1))
+            .subscribe(function () {
+            _this._ngZone.run(function () {
+                _this._hasFocus = false;
+                _this._onBlur.next({ chip: _this });
+            });
+        });
+    };
+    MatChip.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Directive"], args: [{
+                    selector: "mat-basic-chip, [mat-basic-chip], mat-chip, [mat-chip]",
+                    inputs: ['color', 'disabled', 'disableRipple'],
+                    exportAs: 'matChip',
+                    host: {
+                        'class': 'mat-chip',
+                        '[attr.tabindex]': 'disabled ? null : -1',
+                        'role': 'option',
+                        '[class.mat-chip-selected]': 'selected',
+                        '[class.mat-chip-with-avatar]': 'avatar',
+                        '[class.mat-chip-with-trailing-icon]': 'trailingIcon || removeIcon',
+                        '[class.mat-chip-disabled]': 'disabled',
+                        '[attr.disabled]': 'disabled || null',
+                        '[attr.aria-disabled]': 'disabled.toString()',
+                        '[attr.aria-selected]': 'ariaSelected',
+                        '(click)': '_handleClick($event)',
+                        '(keydown)': '_handleKeydown($event)',
+                        '(focus)': 'focus()',
+                        '(blur)': '_blur()',
+                    },
+                },] },
+    ];
+    /** @nocollapse */
+    MatChip.ctorParameters = function () { return [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["ElementRef"], },
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["NgZone"], },
+        { type: _angular_cdk_platform__WEBPACK_IMPORTED_MODULE_3__["Platform"], },
+        { type: undefined, decorators: [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Optional"] }, { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Inject"], args: [_angular_material_core__WEBPACK_IMPORTED_MODULE_5__["MAT_RIPPLE_GLOBAL_OPTIONS"],] },] },
+    ]; };
+    MatChip.propDecorators = {
+        "avatar": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["ContentChild"], args: [MatChipAvatar,] },],
+        "trailingIcon": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["ContentChild"], args: [MatChipTrailingIcon,] },],
+        "removeIcon": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["ContentChild"], args: [Object(_angular_core__WEBPACK_IMPORTED_MODULE_4__["forwardRef"])(function () { return MatChipRemove; }),] },],
+        "selected": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "value": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "selectable": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "removable": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "selectionChange": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Output"] },],
+        "destroyed": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Output"] },],
+        "removed": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Output"] },],
+    };
+    return MatChip;
+}(_MatChipMixinBase));
+/**
+ * Applies proper (click) support and adds styling for use with the Material Design "cancel" icon
+ * available at https://material.io/icons/#ic_cancel.
+ *
+ * Example:
+ *
+ *     `<mat-chip>
+ *       <mat-icon matChipRemove>cancel</mat-icon>
+ *     </mat-chip>`
+ *
+ * You *may* use a custom icon, but you may need to override the `mat-chip-remove` positioning
+ * styles to properly center the icon within the chip.
+ */
+var MatChipRemove = /** @class */ (function () {
+    function MatChipRemove(_parentChip) {
+        this._parentChip = _parentChip;
+    }
+    /** Calls the parent chip's public `remove()` method if applicable. */
+    /**
+     * Calls the parent chip's public `remove()` method if applicable.
+     * @param {?} event
+     * @return {?}
+     */
+    MatChipRemove.prototype._handleClick = /**
+     * Calls the parent chip's public `remove()` method if applicable.
+     * @param {?} event
+     * @return {?}
+     */
+    function (event) {
+        if (this._parentChip.removable) {
+            this._parentChip.remove();
+        }
+        // We need to stop event propagation because otherwise the event will bubble up to the
+        // form field and cause the `onContainerClick` method to be invoked. This method would then
+        // reset the focused chip that has been focused after chip removal. Usually the parent
+        // the parent click listener of the `MatChip` would prevent propagation, but it can happen
+        // that the chip is being removed before the event bubbles up.
+        event.stopPropagation();
+    };
+    MatChipRemove.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Directive"], args: [{
+                    selector: '[matChipRemove]',
+                    host: {
+                        'class': 'mat-chip-remove mat-chip-trailing-icon',
+                        '(click)': '_handleClick($event)',
+                    }
+                },] },
+    ];
+    /** @nocollapse */
+    MatChipRemove.ctorParameters = function () { return [
+        { type: MatChip, },
+    ]; };
+    return MatChipRemove;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * Injection token to be used to override the default options for the chips module.
+ */
+var /** @type {?} */ MAT_CHIPS_DEFAULT_OPTIONS = new _angular_core__WEBPACK_IMPORTED_MODULE_4__["InjectionToken"]('mat-chips-default-options');
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * \@docs-private
+ */
+var  /**
+ * \@docs-private
+ */
+MatChipListBase = /** @class */ (function () {
+    function MatChipListBase(_defaultErrorStateMatcher, _parentForm, _parentFormGroup, ngControl) {
+        this._defaultErrorStateMatcher = _defaultErrorStateMatcher;
+        this._parentForm = _parentForm;
+        this._parentFormGroup = _parentFormGroup;
+        this.ngControl = ngControl;
+    }
+    return MatChipListBase;
+}());
+var /** @type {?} */ _MatChipListMixinBase = Object(_angular_material_core__WEBPACK_IMPORTED_MODULE_5__["mixinErrorState"])(MatChipListBase);
+// Increasing integer for generating unique ids for chip-list components.
+var /** @type {?} */ nextUniqueId = 0;
+/**
+ * Change event object that is emitted when the chip list value has changed.
+ */
+var  /**
+ * Change event object that is emitted when the chip list value has changed.
+ */
+MatChipListChange = /** @class */ (function () {
+    function MatChipListChange(source, value) {
+        this.source = source;
+        this.value = value;
+    }
+    return MatChipListChange;
+}());
+/**
+ * A material design chips component (named ChipList for it's similarity to the List component).
+ */
+var MatChipList = /** @class */ (function (_super) {
+    Object(tslib__WEBPACK_IMPORTED_MODULE_0__["__extends"])(MatChipList, _super);
+    function MatChipList(_elementRef, _changeDetectorRef, _dir, _parentForm, _parentFormGroup, _defaultErrorStateMatcher, /** @docs-private */
+    ngControl) {
+        var _this = _super.call(this, _defaultErrorStateMatcher, _parentForm, _parentFormGroup, ngControl) || this;
+        _this._elementRef = _elementRef;
+        _this._changeDetectorRef = _changeDetectorRef;
+        _this._dir = _dir;
+        _this.ngControl = ngControl;
+        /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         */
+        _this.controlType = 'mat-chip-list';
+        /**
+         * When a chip is destroyed, we store the index of the destroyed chip until the chips
+         * query list notifies about the update. This is necessary because we cannot determine an
+         * appropriate chip that should receive focus until the array of chips updated completely.
+         */
+        _this._lastDestroyedChipIndex = null;
+        /**
+         * Subject that emits when the component has been destroyed.
+         */
+        _this._destroyed = new rxjs__WEBPACK_IMPORTED_MODULE_6__["Subject"]();
+        /**
+         * Uid of the chip list
+         */
+        _this._uid = "mat-chip-list-" + nextUniqueId++;
+        /**
+         * Tab index for the chip list.
+         */
+        _this._tabIndex = 0;
+        /**
+         * User defined tab index.
+         * When it is not null, use user defined tab index. Otherwise use _tabIndex
+         */
+        _this._userTabIndex = null;
+        /**
+         * Function when touched
+         */
+        _this._onTouched = function () { };
+        /**
+         * Function when changed
+         */
+        _this._onChange = function () { };
+        _this._multiple = false;
+        _this._compareWith = function (o1, o2) { return o1 === o2; };
+        _this._required = false;
+        _this._disabled = false;
+        /**
+         * Orientation of the chip list.
+         */
+        _this.ariaOrientation = 'horizontal';
+        _this._selectable = true;
+        /**
+         * Event emitted when the selected chip list value has been changed by the user.
+         */
+        _this.change = new _angular_core__WEBPACK_IMPORTED_MODULE_4__["EventEmitter"]();
+        /**
+         * Event that emits whenever the raw value of the chip-list changes. This is here primarily
+         * to facilitate the two-way binding for the `value` input.
+         * \@docs-private
+         */
+        _this.valueChange = new _angular_core__WEBPACK_IMPORTED_MODULE_4__["EventEmitter"]();
+        if (_this.ngControl) {
+            _this.ngControl.valueAccessor = _this;
+        }
+        return _this;
+    }
+    Object.defineProperty(MatChipList.prototype, "selected", {
+        /** The array of selected chips inside chip list. */
+        get: /**
+         * The array of selected chips inside chip list.
+         * @return {?}
+         */
+        function () {
+            return this.multiple ? this._selectionModel.selected : this._selectionModel.selected[0];
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "role", {
+        /** The ARIA role applied to the chip list. */
+        get: /**
+         * The ARIA role applied to the chip list.
+         * @return {?}
+         */
+        function () { return this.empty ? null : 'listbox'; },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "multiple", {
+        get: /**
+         * Whether the user should be allowed to select multiple chips.
+         * @return {?}
+         */
+        function () { return this._multiple; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._multiple = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_1__["coerceBooleanProperty"])(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "compareWith", {
+        get: /**
+         * A function to compare the option values with the selected values. The first argument
+         * is a value from an option. The second is a value from the selection. A boolean
+         * should be returned.
+         * @return {?}
+         */
+        function () { return this._compareWith; },
+        set: /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this._compareWith = fn;
+            if (this._selectionModel) {
+                // A different comparator means the selection could change.
+                this._initializeSelection();
+            }
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "value", {
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () { return this._value; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this.writeValue(value);
+            this._value = value;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "id", {
+        /**
+         * Implemented as part of MatFormFieldControl.
+         * @docs-private
+         */
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () {
+            return this._chipInput ? this._chipInput.id : this._uid;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "required", {
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () { return this._required; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._required = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_1__["coerceBooleanProperty"])(value);
+            this.stateChanges.next();
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "placeholder", {
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () {
+            return this._chipInput ? this._chipInput.placeholder : this._placeholder;
+        },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._placeholder = value;
+            this.stateChanges.next();
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "focused", {
+        /** Whether any chips or the matChipInput inside of this chip-list has focus. */
+        get: /**
+         * Whether any chips or the matChipInput inside of this chip-list has focus.
+         * @return {?}
+         */
+        function () {
+            return (this._chipInput && this._chipInput.focused) || this.chips.some(function (chip) { return chip._hasFocus; });
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "empty", {
+        /**
+         * Implemented as part of MatFormFieldControl.
+         * @docs-private
+         */
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () {
+            return (!this._chipInput || this._chipInput.empty) && this.chips.length === 0;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "shouldLabelFloat", {
+        /**
+         * Implemented as part of MatFormFieldControl.
+         * @docs-private
+         */
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () { return !this.empty || this.focused; },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "disabled", {
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () { return this.ngControl ? !!this.ngControl.disabled : this._disabled; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            var _this = this;
+            this._disabled = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_1__["coerceBooleanProperty"])(value);
+            if (this.chips) {
+                this.chips.forEach(function (chip) { return chip.disabled = _this._disabled; });
+            }
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "selectable", {
+        get: /**
+         * Whether or not this chip list is selectable. When a chip list is not selectable,
+         * the selected states for all the chips inside the chip list are always ignored.
+         * @return {?}
+         */
+        function () { return this._selectable; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            var _this = this;
+            this._selectable = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_1__["coerceBooleanProperty"])(value);
+            if (this.chips) {
+                this.chips.forEach(function (chip) { return chip.chipListSelectable = _this._selectable; });
+            }
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "tabIndex", {
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._userTabIndex = value;
+            this._tabIndex = value;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "chipSelectionChanges", {
+        /** Combined stream of all of the child chips' selection change events. */
+        get: /**
+         * Combined stream of all of the child chips' selection change events.
+         * @return {?}
+         */
+        function () {
+            return rxjs__WEBPACK_IMPORTED_MODULE_6__["merge"].apply(void 0, this.chips.map(function (chip) { return chip.selectionChange; }));
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "chipFocusChanges", {
+        /** Combined stream of all of the child chips' focus change events. */
+        get: /**
+         * Combined stream of all of the child chips' focus change events.
+         * @return {?}
+         */
+        function () {
+            return rxjs__WEBPACK_IMPORTED_MODULE_6__["merge"].apply(void 0, this.chips.map(function (chip) { return chip._onFocus; }));
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "chipBlurChanges", {
+        /** Combined stream of all of the child chips' blur change events. */
+        get: /**
+         * Combined stream of all of the child chips' blur change events.
+         * @return {?}
+         */
+        function () {
+            return rxjs__WEBPACK_IMPORTED_MODULE_6__["merge"].apply(void 0, this.chips.map(function (chip) { return chip._onBlur; }));
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipList.prototype, "chipRemoveChanges", {
+        /** Combined stream of all of the child chips' remove change events. */
+        get: /**
+         * Combined stream of all of the child chips' remove change events.
+         * @return {?}
+         */
+        function () {
+            return rxjs__WEBPACK_IMPORTED_MODULE_6__["merge"].apply(void 0, this.chips.map(function (chip) { return chip.destroyed; }));
+        },
+        enumerable: true,
+        configurable: true
+    });
+    /**
+     * @return {?}
+     */
+    MatChipList.prototype.ngAfterContentInit = /**
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._keyManager = new _angular_cdk_a11y__WEBPACK_IMPORTED_MODULE_8__["FocusKeyManager"](this.chips)
+            .withWrap()
+            .withVerticalOrientation()
+            .withHorizontalOrientation(this._dir ? this._dir.value : 'ltr');
+        // Prevents the chip list from capturing focus and redirecting
+        // it back to the first chip when the user tabs out.
+        this._keyManager.tabOut.pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_7__["takeUntil"])(this._destroyed)).subscribe(function () {
+            _this._tabIndex = -1;
+            setTimeout(function () { return _this._tabIndex = _this._userTabIndex || 0; });
+        });
+        // When the list changes, re-subscribe
+        this.chips.changes.pipe(Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_7__["startWith"])(null), Object(rxjs_operators__WEBPACK_IMPORTED_MODULE_7__["takeUntil"])(this._destroyed)).subscribe(function () {
+            _this._resetChips();
+            // Reset chips selected/deselected status
+            // Reset chips selected/deselected status
+            _this._initializeSelection();
+            // Check to see if we need to update our tab index
+            // Check to see if we need to update our tab index
+            _this._updateTabIndex();
+            // Check to see if we have a destroyed chip and need to refocus
+            // Check to see if we have a destroyed chip and need to refocus
+            _this._updateFocusForDestroyedChips();
+            _this.stateChanges.next();
+        });
+    };
+    /**
+     * @return {?}
+     */
+    MatChipList.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+        this._selectionModel = new _angular_cdk_collections__WEBPACK_IMPORTED_MODULE_10__["SelectionModel"](this.multiple, undefined, false);
+        this.stateChanges.next();
+    };
+    /**
+     * @return {?}
+     */
+    MatChipList.prototype.ngDoCheck = /**
+     * @return {?}
+     */
+    function () {
+        if (this.ngControl) {
+            // We need to re-evaluate this on every change detection cycle, because there are some
+            // error triggers that we can't subscribe to (e.g. parent form submissions). This means
+            // that whatever logic is in here has to be super lean or we risk destroying the performance.
+            this.updateErrorState();
+        }
+    };
+    /**
+     * @return {?}
+     */
+    MatChipList.prototype.ngOnDestroy = /**
+     * @return {?}
+     */
+    function () {
+        this._destroyed.next();
+        this._destroyed.complete();
+        this.stateChanges.complete();
+        this._dropSubscriptions();
+    };
+    /** Associates an HTML input element with this chip list. */
+    /**
+     * Associates an HTML input element with this chip list.
+     * @param {?} inputElement
+     * @return {?}
+     */
+    MatChipList.prototype.registerInput = /**
+     * Associates an HTML input element with this chip list.
+     * @param {?} inputElement
+     * @return {?}
+     */
+    function (inputElement) {
+        this._chipInput = inputElement;
+    };
+    /**
+     * Implemented as part of MatFormFieldControl.
+     * @docs-private
+     */
+    /**
+     * Implemented as part of MatFormFieldControl.
+     * \@docs-private
+     * @param {?} ids
+     * @return {?}
+     */
+    MatChipList.prototype.setDescribedByIds = /**
+     * Implemented as part of MatFormFieldControl.
+     * \@docs-private
+     * @param {?} ids
+     * @return {?}
+     */
+    function (ids) { this._ariaDescribedby = ids.join(' '); };
+    // Implemented as part of ControlValueAccessor.
+    /**
+     * @param {?} value
+     * @return {?}
+     */
+    MatChipList.prototype.writeValue = /**
+     * @param {?} value
+     * @return {?}
+     */
+    function (value) {
+        if (this.chips) {
+            this._setSelectionByValue(value, false);
+        }
+    };
+    // Implemented as part of ControlValueAccessor.
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    MatChipList.prototype.registerOnChange = /**
+     * @param {?} fn
+     * @return {?}
+     */
+    function (fn) {
+        this._onChange = fn;
+    };
+    // Implemented as part of ControlValueAccessor.
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    MatChipList.prototype.registerOnTouched = /**
+     * @param {?} fn
+     * @return {?}
+     */
+    function (fn) {
+        this._onTouched = fn;
+    };
+    // Implemented as part of ControlValueAccessor.
+    /**
+     * @param {?} isDisabled
+     * @return {?}
+     */
+    MatChipList.prototype.setDisabledState = /**
+     * @param {?} isDisabled
+     * @return {?}
+     */
+    function (isDisabled) {
+        this.disabled = isDisabled;
+        this.stateChanges.next();
+    };
+    /**
+     * Implemented as part of MatFormFieldControl.
+     * @docs-private
+     */
+    /**
+     * Implemented as part of MatFormFieldControl.
+     * \@docs-private
+     * @return {?}
+     */
+    MatChipList.prototype.onContainerClick = /**
+     * Implemented as part of MatFormFieldControl.
+     * \@docs-private
+     * @return {?}
+     */
+    function () { this.focus(); };
+    /**
+     * Focuses the the first non-disabled chip in this chip list, or the associated input when there
+     * are no eligible chips.
+     */
+    /**
+     * Focuses the the first non-disabled chip in this chip list, or the associated input when there
+     * are no eligible chips.
+     * @return {?}
+     */
+    MatChipList.prototype.focus = /**
+     * Focuses the the first non-disabled chip in this chip list, or the associated input when there
+     * are no eligible chips.
+     * @return {?}
+     */
+    function () {
+        if (this.disabled) {
+            return;
+        }
+        // TODO: ARIA says this should focus the first `selected` chip if any are selected.
+        // Focus on first element if there's no chipInput inside chip-list
+        if (this._chipInput && this._chipInput.focused) {
+            // do nothing
+        }
+        else if (this.chips.length > 0) {
+            this._keyManager.setFirstItemActive();
+            this.stateChanges.next();
+        }
+        else {
+            this._focusInput();
+            this.stateChanges.next();
+        }
+    };
+    /** Attempt to focus an input if we have one. */
+    /**
+     * Attempt to focus an input if we have one.
+     * @return {?}
+     */
+    MatChipList.prototype._focusInput = /**
+     * Attempt to focus an input if we have one.
+     * @return {?}
+     */
+    function () {
+        if (this._chipInput) {
+            this._chipInput.focus();
+        }
+    };
+    /**
+     * Pass events to the keyboard manager. Available here for tests.
+     */
+    /**
+     * Pass events to the keyboard manager. Available here for tests.
+     * @param {?} event
+     * @return {?}
+     */
+    MatChipList.prototype._keydown = /**
+     * Pass events to the keyboard manager. Available here for tests.
+     * @param {?} event
+     * @return {?}
+     */
+    function (event) {
+        var /** @type {?} */ target = /** @type {?} */ (event.target);
+        // If they are on an empty input and hit backspace, focus the last chip
+        if (event.keyCode === _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_2__["BACKSPACE"] && this._isInputEmpty(target)) {
+            this._keyManager.setLastItemActive();
+            event.preventDefault();
+        }
+        else if (target && target.classList.contains('mat-chip')) {
+            if (event.keyCode === _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_2__["HOME"]) {
+                this._keyManager.setFirstItemActive();
+                event.preventDefault();
+            }
+            else if (event.keyCode === _angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_2__["END"]) {
+                this._keyManager.setLastItemActive();
+                event.preventDefault();
+            }
+            else {
+                this._keyManager.onKeydown(event);
+            }
+            this.stateChanges.next();
+        }
+    };
+    /**
+     * Check the tab index as you should not be allowed to focus an empty list.
+     */
+    /**
+     * Check the tab index as you should not be allowed to focus an empty list.
+     * @return {?}
+     */
+    MatChipList.prototype._updateTabIndex = /**
+     * Check the tab index as you should not be allowed to focus an empty list.
+     * @return {?}
+     */
+    function () {
+        // If we have 0 chips, we should not allow keyboard focus
+        this._tabIndex = this._userTabIndex || (this.chips.length === 0 ? -1 : 0);
+    };
+    /**
+     * If the amount of chips changed, we need to update the
+     * key manager state and focus the next closest chip.
+     */
+    /**
+     * If the amount of chips changed, we need to update the
+     * key manager state and focus the next closest chip.
+     * @return {?}
+     */
+    MatChipList.prototype._updateFocusForDestroyedChips = /**
+     * If the amount of chips changed, we need to update the
+     * key manager state and focus the next closest chip.
+     * @return {?}
+     */
+    function () {
+        if (this._lastDestroyedChipIndex != null && this.chips.length) {
+            var /** @type {?} */ newChipIndex = Math.min(this._lastDestroyedChipIndex, this.chips.length - 1);
+            this._keyManager.setActiveItem(newChipIndex);
+        }
+        this._lastDestroyedChipIndex = null;
+    };
+    /**
+     * Utility to ensure all indexes are valid.
+     *
+     * @param {?} index The index to be checked.
+     * @return {?} True if the index is valid for our list of chips.
+     */
+    MatChipList.prototype._isValidIndex = /**
+     * Utility to ensure all indexes are valid.
+     *
+     * @param {?} index The index to be checked.
+     * @return {?} True if the index is valid for our list of chips.
+     */
+    function (index) {
+        return index >= 0 && index < this.chips.length;
+    };
+    /**
+     * @param {?} element
+     * @return {?}
+     */
+    MatChipList.prototype._isInputEmpty = /**
+     * @param {?} element
+     * @return {?}
+     */
+    function (element) {
+        if (element && element.nodeName.toLowerCase() === 'input') {
+            var /** @type {?} */ input = /** @type {?} */ (element);
+            return !input.value;
+        }
+        return false;
+    };
+    /**
+     * @param {?} value
+     * @param {?=} isUserInput
+     * @return {?}
+     */
+    MatChipList.prototype._setSelectionByValue = /**
+     * @param {?} value
+     * @param {?=} isUserInput
+     * @return {?}
+     */
+    function (value, isUserInput) {
+        var _this = this;
+        if (isUserInput === void 0) { isUserInput = true; }
+        this._clearSelection();
+        this.chips.forEach(function (chip) { return chip.deselect(); });
+        if (Array.isArray(value)) {
+            value.forEach(function (currentValue) { return _this._selectValue(currentValue, isUserInput); });
+            this._sortValues();
+        }
+        else {
+            var /** @type {?} */ correspondingChip = this._selectValue(value, isUserInput);
+            // Shift focus to the active item. Note that we shouldn't do this in multiple
+            // mode, because we don't know what chip the user interacted with last.
+            if (correspondingChip) {
+                if (isUserInput) {
+                    this._keyManager.setActiveItem(correspondingChip);
+                }
+            }
+        }
+    };
+    /**
+     * Finds and selects the chip based on its value.
+     * @param {?} value
+     * @param {?=} isUserInput
+     * @return {?} Chip that has the corresponding value.
+     */
+    MatChipList.prototype._selectValue = /**
+     * Finds and selects the chip based on its value.
+     * @param {?} value
+     * @param {?=} isUserInput
+     * @return {?} Chip that has the corresponding value.
+     */
+    function (value, isUserInput) {
+        var _this = this;
+        if (isUserInput === void 0) { isUserInput = true; }
+        var /** @type {?} */ correspondingChip = this.chips.find(function (chip) {
+            return chip.value != null && _this._compareWith(chip.value, value);
+        });
+        if (correspondingChip) {
+            isUserInput ? correspondingChip.selectViaInteraction() : correspondingChip.select();
+            this._selectionModel.select(correspondingChip);
+        }
+        return correspondingChip;
+    };
+    /**
+     * @return {?}
+     */
+    MatChipList.prototype._initializeSelection = /**
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        // Defer setting the value in order to avoid the "Expression
+        // has changed after it was checked" errors from Angular.
+        Promise.resolve().then(function () {
+            if (_this.ngControl || _this._value) {
+                _this._setSelectionByValue(_this.ngControl ? _this.ngControl.value : _this._value, false);
+                _this.stateChanges.next();
+            }
+        });
+    };
+    /**
+     * Deselects every chip in the list.
+     * @param {?=} skip Chip that should not be deselected.
+     * @return {?}
+     */
+    MatChipList.prototype._clearSelection = /**
+     * Deselects every chip in the list.
+     * @param {?=} skip Chip that should not be deselected.
+     * @return {?}
+     */
+    function (skip) {
+        this._selectionModel.clear();
+        this.chips.forEach(function (chip) {
+            if (chip !== skip) {
+                chip.deselect();
+            }
+        });
+        this.stateChanges.next();
+    };
+    /**
+     * Sorts the model values, ensuring that they keep the same
+     * order that they have in the panel.
+     * @return {?}
+     */
+    MatChipList.prototype._sortValues = /**
+     * Sorts the model values, ensuring that they keep the same
+     * order that they have in the panel.
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        if (this._multiple) {
+            this._selectionModel.clear();
+            this.chips.forEach(function (chip) {
+                if (chip.selected) {
+                    _this._selectionModel.select(chip);
+                }
+            });
+            this.stateChanges.next();
+        }
+    };
+    /**
+     * Emits change event to set the model value.
+     * @param {?=} fallbackValue
+     * @return {?}
+     */
+    MatChipList.prototype._propagateChanges = /**
+     * Emits change event to set the model value.
+     * @param {?=} fallbackValue
+     * @return {?}
+     */
+    function (fallbackValue) {
+        var /** @type {?} */ valueToEmit = null;
+        if (Array.isArray(this.selected)) {
+            valueToEmit = this.selected.map(function (chip) { return chip.value; });
+        }
+        else {
+            valueToEmit = this.selected ? this.selected.value : fallbackValue;
+        }
+        this._value = valueToEmit;
+        this.change.emit(new MatChipListChange(this, valueToEmit));
+        this.valueChange.emit(valueToEmit);
+        this._onChange(valueToEmit);
+        this._changeDetectorRef.markForCheck();
+    };
+    /** When blurred, mark the field as touched when focus moved outside the chip list. */
+    /**
+     * When blurred, mark the field as touched when focus moved outside the chip list.
+     * @return {?}
+     */
+    MatChipList.prototype._blur = /**
+     * When blurred, mark the field as touched when focus moved outside the chip list.
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._keyManager.setActiveItem(-1);
+        if (!this.disabled) {
+            if (this._chipInput) {
+                // If there's a chip input, we should check whether the focus moved to chip input.
+                // If the focus is not moved to chip input, mark the field as touched. If the focus moved
+                // to chip input, do nothing.
+                // Timeout is needed to wait for the focus() event trigger on chip input.
+                setTimeout(function () {
+                    if (!_this.focused) {
+                        _this._markAsTouched();
+                    }
+                });
+            }
+            else {
+                // If there's no chip input, then mark the field as touched.
+                this._markAsTouched();
+            }
+        }
+    };
+    /** Mark the field as touched */
+    /**
+     * Mark the field as touched
+     * @return {?}
+     */
+    MatChipList.prototype._markAsTouched = /**
+     * Mark the field as touched
+     * @return {?}
+     */
+    function () {
+        this._onTouched();
+        this._changeDetectorRef.markForCheck();
+        this.stateChanges.next();
+    };
+    /**
+     * @return {?}
+     */
+    MatChipList.prototype._resetChips = /**
+     * @return {?}
+     */
+    function () {
+        this._dropSubscriptions();
+        this._listenToChipsFocus();
+        this._listenToChipsSelection();
+        this._listenToChipsRemoved();
+    };
+    /**
+     * @return {?}
+     */
+    MatChipList.prototype._dropSubscriptions = /**
+     * @return {?}
+     */
+    function () {
+        if (this._chipFocusSubscription) {
+            this._chipFocusSubscription.unsubscribe();
+            this._chipFocusSubscription = null;
+        }
+        if (this._chipBlurSubscription) {
+            this._chipBlurSubscription.unsubscribe();
+            this._chipBlurSubscription = null;
+        }
+        if (this._chipSelectionSubscription) {
+            this._chipSelectionSubscription.unsubscribe();
+            this._chipSelectionSubscription = null;
+        }
+        if (this._chipRemoveSubscription) {
+            this._chipRemoveSubscription.unsubscribe();
+            this._chipRemoveSubscription = null;
+        }
+    };
+    /**
+     * Listens to user-generated selection events on each chip.
+     * @return {?}
+     */
+    MatChipList.prototype._listenToChipsSelection = /**
+     * Listens to user-generated selection events on each chip.
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._chipSelectionSubscription = this.chipSelectionChanges.subscribe(function (event) {
+            event.source.selected
+                ? _this._selectionModel.select(event.source)
+                : _this._selectionModel.deselect(event.source);
+            // For single selection chip list, make sure the deselected value is unselected.
+            if (!_this.multiple) {
+                _this.chips.forEach(function (chip) {
+                    if (!_this._selectionModel.isSelected(chip) && chip.selected) {
+                        chip.deselect();
+                    }
+                });
+            }
+            if (event.isUserInput) {
+                _this._propagateChanges();
+            }
+        });
+    };
+    /**
+     * Listens to user-generated selection events on each chip.
+     * @return {?}
+     */
+    MatChipList.prototype._listenToChipsFocus = /**
+     * Listens to user-generated selection events on each chip.
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._chipFocusSubscription = this.chipFocusChanges.subscribe(function (event) {
+            var /** @type {?} */ chipIndex = _this.chips.toArray().indexOf(event.chip);
+            if (_this._isValidIndex(chipIndex)) {
+                _this._keyManager.updateActiveItemIndex(chipIndex);
+            }
+            _this.stateChanges.next();
+        });
+        this._chipBlurSubscription = this.chipBlurChanges.subscribe(function () {
+            _this._blur();
+            _this.stateChanges.next();
+        });
+    };
+    /**
+     * @return {?}
+     */
+    MatChipList.prototype._listenToChipsRemoved = /**
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._chipRemoveSubscription = this.chipRemoveChanges.subscribe(function (event) {
+            var /** @type {?} */ chip = event.chip;
+            var /** @type {?} */ chipIndex = _this.chips.toArray().indexOf(event.chip);
+            // In case the chip that will be removed is currently focused, we temporarily store
+            // the index in order to be able to determine an appropriate sibling chip that will
+            // receive focus.
+            if (_this._isValidIndex(chipIndex) && chip._hasFocus) {
+                _this._lastDestroyedChipIndex = chipIndex;
+            }
+        });
+    };
+    MatChipList.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Component"], args: [{selector: 'mat-chip-list',
+                    template: "<div class=\"mat-chip-list-wrapper\"><ng-content></ng-content></div>",
+                    exportAs: 'matChipList',
+                    host: {
+                        '[attr.tabindex]': 'disabled ? null : _tabIndex',
+                        '[attr.aria-describedby]': '_ariaDescribedby || null',
+                        '[attr.aria-required]': 'required.toString()',
+                        '[attr.aria-disabled]': 'disabled.toString()',
+                        '[attr.aria-invalid]': 'errorState',
+                        '[attr.aria-multiselectable]': 'multiple',
+                        '[attr.role]': 'role',
+                        '[class.mat-chip-list-disabled]': 'disabled',
+                        '[class.mat-chip-list-invalid]': 'errorState',
+                        '[class.mat-chip-list-required]': 'required',
+                        '[attr.aria-orientation]': 'ariaOrientation',
+                        'class': 'mat-chip-list',
+                        '(focus)': 'focus()',
+                        '(blur)': '_blur()',
+                        '(keydown)': '_keydown($event)',
+                        '[id]': '_uid',
+                    },
+                    providers: [{ provide: _angular_material_form_field__WEBPACK_IMPORTED_MODULE_12__["MatFormFieldControl"], useExisting: MatChipList }],
+                    styles: [".mat-chip{position:relative;overflow:hidden;box-sizing:border-box;-webkit-tap-highlight-color:transparent}.mat-standard-chip{transition:box-shadow 280ms cubic-bezier(.4,0,.2,1);display:inline-flex;padding:7px 12px;border-radius:24px;align-items:center;cursor:default}.mat-standard-chip .mat-chip-remove.mat-icon{width:18px;height:18px}.mat-standard-chip:focus{box-shadow:0 3px 3px -2px rgba(0,0,0,.2),0 3px 4px 0 rgba(0,0,0,.14),0 1px 8px 0 rgba(0,0,0,.12);outline:0}@media screen and (-ms-high-contrast:active){.mat-standard-chip{outline:solid 1px}.mat-standard-chip:focus{outline:dotted 2px}}.mat-standard-chip.mat-chip-with-avatar,.mat-standard-chip.mat-chip-with-trailing-icon.mat-chip-with-avatar{padding-top:0;padding-bottom:0}.mat-standard-chip.mat-chip-with-trailing-icon.mat-chip-with-avatar{padding-right:7px;padding-left:0}[dir=rtl] .mat-standard-chip.mat-chip-with-trailing-icon.mat-chip-with-avatar{padding-left:7px;padding-right:0}.mat-standard-chip.mat-chip-with-trailing-icon{padding-top:7px;padding-bottom:7px;padding-right:7px;padding-left:12px}[dir=rtl] .mat-standard-chip.mat-chip-with-trailing-icon{padding-left:7px;padding-right:12px}.mat-standard-chip.mat-chip-with-avatar{padding-left:0;padding-right:12px}[dir=rtl] .mat-standard-chip.mat-chip-with-avatar{padding-right:0;padding-left:12px}.mat-standard-chip .mat-chip-avatar{width:32px;height:32px;margin-right:8px;margin-left:0}[dir=rtl] .mat-standard-chip .mat-chip-avatar{margin-left:8px;margin-right:0}.mat-standard-chip .mat-chip-remove,.mat-standard-chip .mat-chip-trailing-icon{width:18px;height:18px;cursor:pointer}.mat-standard-chip .mat-chip-remove,.mat-standard-chip .mat-chip-trailing-icon{margin-left:7px;margin-right:0}[dir=rtl] .mat-standard-chip .mat-chip-remove,[dir=rtl] .mat-standard-chip .mat-chip-trailing-icon{margin-right:7px;margin-left:0}.mat-chip-list-wrapper{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;margin:-4px}.mat-chip-list-wrapper .mat-standard-chip,.mat-chip-list-wrapper input.mat-input-element{margin:4px}.mat-chip-list-stacked .mat-chip-list-wrapper{flex-direction:column;align-items:flex-start}.mat-chip-list-stacked .mat-chip-list-wrapper .mat-standard-chip{width:100%}.mat-chip-avatar{border-radius:50%;justify-content:center;align-items:center;display:flex;overflow:hidden;object-fit:cover}input.mat-chip-input{width:150px;margin:3px;flex:1 0 150px}"],
+                    encapsulation: _angular_core__WEBPACK_IMPORTED_MODULE_4__["ViewEncapsulation"].None,
+                    changeDetection: _angular_core__WEBPACK_IMPORTED_MODULE_4__["ChangeDetectionStrategy"].OnPush
+                },] },
+    ];
+    /** @nocollapse */
+    MatChipList.ctorParameters = function () { return [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["ElementRef"], },
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["ChangeDetectorRef"], },
+        { type: _angular_cdk_bidi__WEBPACK_IMPORTED_MODULE_9__["Directionality"], decorators: [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Optional"] },] },
+        { type: _angular_forms__WEBPACK_IMPORTED_MODULE_11__["NgForm"], decorators: [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Optional"] },] },
+        { type: _angular_forms__WEBPACK_IMPORTED_MODULE_11__["FormGroupDirective"], decorators: [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Optional"] },] },
+        { type: _angular_material_core__WEBPACK_IMPORTED_MODULE_5__["ErrorStateMatcher"], },
+        { type: _angular_forms__WEBPACK_IMPORTED_MODULE_11__["NgControl"], decorators: [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Optional"] }, { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Self"] },] },
+    ]; };
+    MatChipList.propDecorators = {
+        "errorStateMatcher": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "multiple": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "compareWith": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "value": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "required": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "placeholder": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "disabled": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "ariaOrientation": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"], args: ['aria-orientation',] },],
+        "selectable": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "tabIndex": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "change": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Output"] },],
+        "valueChange": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Output"] },],
+        "chips": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["ContentChildren"], args: [MatChip,] },],
+    };
+    return MatChipList;
+}(_MatChipListMixinBase));
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+// Increasing integer for generating unique ids.
+var /** @type {?} */ nextUniqueId$1 = 0;
+/**
+ * Directive that adds chip-specific behaviors to an input element inside `<mat-form-field>`.
+ * May be placed inside or outside of an `<mat-chip-list>`.
+ */
+var MatChipInput = /** @class */ (function () {
+    function MatChipInput(_elementRef, _defaultOptions) {
+        this._elementRef = _elementRef;
+        this._defaultOptions = _defaultOptions;
+        /**
+         * Whether the control is focused.
+         */
+        this.focused = false;
+        this._addOnBlur = false;
+        /**
+         * The list of key codes that will trigger a chipEnd event.
+         *
+         * Defaults to `[ENTER]`.
+         */
+        this.separatorKeyCodes = this._defaultOptions.separatorKeyCodes;
+        /**
+         * Emitted when a chip is to be added.
+         */
+        this.chipEnd = new _angular_core__WEBPACK_IMPORTED_MODULE_4__["EventEmitter"]();
+        /**
+         * The input's placeholder text.
+         */
+        this.placeholder = '';
+        /**
+         * Unique id for the input.
+         */
+        this.id = "mat-chip-list-input-" + nextUniqueId$1++;
+        this._disabled = false;
+        this._inputElement = /** @type {?} */ (this._elementRef.nativeElement);
+    }
+    Object.defineProperty(MatChipInput.prototype, "chipList", {
+        set: /**
+         * Register input for chip list
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            if (value) {
+                this._chipList = value;
+                this._chipList.registerInput(this);
+            }
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipInput.prototype, "addOnBlur", {
+        get: /**
+         * Whether or not the chipEnd event will be emitted when the input is blurred.
+         * @return {?}
+         */
+        function () { return this._addOnBlur; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) { this._addOnBlur = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_1__["coerceBooleanProperty"])(value); },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipInput.prototype, "disabled", {
+        get: /**
+         * Whether the input is disabled.
+         * @return {?}
+         */
+        function () { return this._disabled || (this._chipList && this._chipList.disabled); },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) { this._disabled = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_1__["coerceBooleanProperty"])(value); },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatChipInput.prototype, "empty", {
+        /** Whether the input is empty. */
+        get: /**
+         * Whether the input is empty.
+         * @return {?}
+         */
+        function () { return !this._inputElement.value; },
+        enumerable: true,
+        configurable: true
+    });
+    /**
+     * @return {?}
+     */
+    MatChipInput.prototype.ngOnChanges = /**
+     * @return {?}
+     */
+    function () {
+        this._chipList.stateChanges.next();
+    };
+    /** Utility method to make host definition/tests more clear. */
+    /**
+     * Utility method to make host definition/tests more clear.
+     * @param {?=} event
+     * @return {?}
+     */
+    MatChipInput.prototype._keydown = /**
+     * Utility method to make host definition/tests more clear.
+     * @param {?=} event
+     * @return {?}
+     */
+    function (event) {
+        this._emitChipEnd(event);
+    };
+    /** Checks to see if the blur should emit the (chipEnd) event. */
+    /**
+     * Checks to see if the blur should emit the (chipEnd) event.
+     * @return {?}
+     */
+    MatChipInput.prototype._blur = /**
+     * Checks to see if the blur should emit the (chipEnd) event.
+     * @return {?}
+     */
+    function () {
+        if (this.addOnBlur) {
+            this._emitChipEnd();
+        }
+        this.focused = false;
+        // Blur the chip list if it is not focused
+        if (!this._chipList.focused) {
+            this._chipList._blur();
+        }
+        this._chipList.stateChanges.next();
+    };
+    /**
+     * @return {?}
+     */
+    MatChipInput.prototype._focus = /**
+     * @return {?}
+     */
+    function () {
+        this.focused = true;
+        this._chipList.stateChanges.next();
+    };
+    /** Checks to see if the (chipEnd) event needs to be emitted. */
+    /**
+     * Checks to see if the (chipEnd) event needs to be emitted.
+     * @param {?=} event
+     * @return {?}
+     */
+    MatChipInput.prototype._emitChipEnd = /**
+     * Checks to see if the (chipEnd) event needs to be emitted.
+     * @param {?=} event
+     * @return {?}
+     */
+    function (event) {
+        if (!this._inputElement.value && !!event) {
+            this._chipList._keydown(event);
+        }
+        if (!event || this.separatorKeyCodes.indexOf(event.keyCode) > -1) {
+            this.chipEnd.emit({ input: this._inputElement, value: this._inputElement.value });
+            if (event) {
+                event.preventDefault();
+            }
+        }
+    };
+    /**
+     * @return {?}
+     */
+    MatChipInput.prototype._onInput = /**
+     * @return {?}
+     */
+    function () {
+        // Let chip list know whenever the value changes.
+        this._chipList.stateChanges.next();
+    };
+    /** Focuses the input. */
+    /**
+     * Focuses the input.
+     * @return {?}
+     */
+    MatChipInput.prototype.focus = /**
+     * Focuses the input.
+     * @return {?}
+     */
+    function () { this._inputElement.focus(); };
+    MatChipInput.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Directive"], args: [{
+                    selector: 'input[matChipInputFor]',
+                    exportAs: 'matChipInput, matChipInputFor',
+                    host: {
+                        'class': 'mat-chip-input mat-input-element',
+                        '(keydown)': '_keydown($event)',
+                        '(blur)': '_blur()',
+                        '(focus)': '_focus()',
+                        '(input)': '_onInput()',
+                        '[id]': 'id',
+                        '[attr.disabled]': 'disabled || null',
+                        '[attr.placeholder]': 'placeholder || null',
+                    }
+                },] },
+    ];
+    /** @nocollapse */
+    MatChipInput.ctorParameters = function () { return [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["ElementRef"], },
+        { type: undefined, decorators: [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Inject"], args: [MAT_CHIPS_DEFAULT_OPTIONS,] },] },
+    ]; };
+    MatChipInput.propDecorators = {
+        "chipList": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"], args: ['matChipInputFor',] },],
+        "addOnBlur": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"], args: ['matChipInputAddOnBlur',] },],
+        "separatorKeyCodes": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"], args: ['matChipInputSeparatorKeyCodes',] },],
+        "chipEnd": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Output"], args: ['matChipInputTokenEnd',] },],
+        "placeholder": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "id": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+        "disabled": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["Input"] },],
+    };
+    return MatChipInput;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+var /** @type {?} */ CHIP_DECLARATIONS = [
+    MatChipList,
+    MatChip,
+    MatChipInput,
+    MatChipRemove,
+    MatChipAvatar,
+    MatChipTrailingIcon,
+];
+var ɵ0 = {
+    separatorKeyCodes: [_angular_cdk_keycodes__WEBPACK_IMPORTED_MODULE_2__["ENTER"]]
+};
+var MatChipsModule = /** @class */ (function () {
+    function MatChipsModule() {
+    }
+    MatChipsModule.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_4__["NgModule"], args: [{
+                    exports: CHIP_DECLARATIONS,
+                    declarations: CHIP_DECLARATIONS,
+                    providers: [
+                        _angular_material_core__WEBPACK_IMPORTED_MODULE_5__["ErrorStateMatcher"],
+                        {
+                            provide: MAT_CHIPS_DEFAULT_OPTIONS,
+                            useValue: /** @type {?} */ ((ɵ0))
+                        }
+                    ]
+                },] },
+    ];
+    return MatChipsModule;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+
+
+//# sourceMappingURL=chips.es5.js.map
+
+
+/***/ }),
+
 /***/ "./node_modules/@angular/material/esm5/core.es5.js":
 /*!*********************************************************!*\
   !*** ./node_modules/@angular/material/esm5/core.es5.js ***!
@@ -74893,6 +77359,718 @@ var MatFormFieldModule = /** @class */ (function () {
 
 
 //# sourceMappingURL=form-field.es5.js.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@angular/material/esm5/input.es5.js":
+/*!**********************************************************!*\
+  !*** ./node_modules/@angular/material/esm5/input.es5.js ***!
+  \**********************************************************/
+/*! exports provided: _CdkTextareaAutosize, MatTextareaAutosize, MatInputBase, _MatInputMixinBase, MatInput, getMatInputUnsupportedTypeError, MatInputModule, MAT_INPUT_VALUE_ACCESSOR */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "_CdkTextareaAutosize", function() { return _CdkTextareaAutosize; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatTextareaAutosize", function() { return MatTextareaAutosize; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatInputBase", function() { return MatInputBase; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "_MatInputMixinBase", function() { return _MatInputMixinBase; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatInput", function() { return MatInput; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "getMatInputUnsupportedTypeError", function() { return getMatInputUnsupportedTypeError; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MatInputModule", function() { return MatInputModule; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MAT_INPUT_VALUE_ACCESSOR", function() { return MAT_INPUT_VALUE_ACCESSOR; });
+/* harmony import */ var tslib__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! tslib */ "./node_modules/tslib/tslib.es6.js");
+/* harmony import */ var _angular_cdk_text_field__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/cdk/text-field */ "./node_modules/@angular/cdk/esm5/text-field.es5.js");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/core */ "./node_modules/@angular/core/fesm5/core.js");
+/* harmony import */ var _angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/cdk/coercion */ "./node_modules/@angular/cdk/esm5/coercion.es5.js");
+/* harmony import */ var _angular_cdk_platform__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/cdk/platform */ "./node_modules/@angular/cdk/esm5/platform.es5.js");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/forms */ "./node_modules/@angular/forms/fesm5/forms.js");
+/* harmony import */ var _angular_material_core__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/material/core */ "./node_modules/@angular/material/esm5/core.es5.js");
+/* harmony import */ var _angular_material_form_field__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/material/form-field */ "./node_modules/@angular/material/esm5/form-field.es5.js");
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! rxjs */ "./node_modules/rxjs/_esm5/index.js");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/common */ "./node_modules/@angular/common/fesm5/common.js");
+/**
+ * @license
+ * Copyright Google LLC All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+
+
+
+
+
+
+
+
+
+
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+// TODO(devversion): Workaround for https://github.com/angular/material2/issues/12760
+var /** @type {?} */ _CdkTextareaAutosize = _angular_cdk_text_field__WEBPACK_IMPORTED_MODULE_1__["CdkTextareaAutosize"];
+/**
+ * Directive to automatically resize a textarea to fit its content.
+ * @deprecated Use `cdkTextareaAutosize` from `\@angular/cdk/text-field` instead.
+ * \@breaking-change 7.0.0
+ */
+var MatTextareaAutosize = /** @class */ (function (_super) {
+    Object(tslib__WEBPACK_IMPORTED_MODULE_0__["__extends"])(MatTextareaAutosize, _super);
+    function MatTextareaAutosize() {
+        return _super !== null && _super.apply(this, arguments) || this;
+    }
+    Object.defineProperty(MatTextareaAutosize.prototype, "matAutosizeMinRows", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this.minRows; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) { this.minRows = value; },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatTextareaAutosize.prototype, "matAutosizeMaxRows", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this.maxRows; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) { this.maxRows = value; },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatTextareaAutosize.prototype, "matAutosize", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this.enabled; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) { this.enabled = value; },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatTextareaAutosize.prototype, "matTextareaAutosize", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this.enabled; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) { this.enabled = value; },
+        enumerable: true,
+        configurable: true
+    });
+    MatTextareaAutosize.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Directive"], args: [{
+                    selector: 'textarea[mat-autosize], textarea[matTextareaAutosize]',
+                    exportAs: 'matTextareaAutosize',
+                    inputs: ['cdkAutosizeMinRows', 'cdkAutosizeMaxRows'],
+                    host: {
+                        'class': 'cdk-textarea-autosize mat-autosize',
+                        // Textarea elements that have the directive applied should have a single row by default.
+                        // Browsers normally show two rows by default and therefore this limits the minRows binding.
+                        'rows': '1',
+                        '(input)': '_noopInputHandler()',
+                    },
+                },] },
+    ];
+    /** @nocollapse */
+    MatTextareaAutosize.propDecorators = {
+        "matAutosizeMinRows": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+        "matAutosizeMaxRows": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+        "matAutosize": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"], args: ['mat-autosize',] },],
+        "matTextareaAutosize": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+    };
+    return MatTextareaAutosize;
+}(_CdkTextareaAutosize));
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+
+/**
+ * \@docs-private
+ * @param {?} type
+ * @return {?}
+ */
+function getMatInputUnsupportedTypeError(type) {
+    return Error("Input type \"" + type + "\" isn't supported by matInput.");
+}
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * This token is used to inject the object whose value should be set into `MatInput`. If none is
+ * provided, the native `HTMLInputElement` is used. Directives like `MatDatepickerInput` can provide
+ * themselves for this token, in order to make `MatInput` delegate the getting and setting of the
+ * value to them.
+ */
+var /** @type {?} */ MAT_INPUT_VALUE_ACCESSOR = new _angular_core__WEBPACK_IMPORTED_MODULE_2__["InjectionToken"]('MAT_INPUT_VALUE_ACCESSOR');
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+// Invalid input type. Using one of these will throw an MatInputUnsupportedTypeError.
+var /** @type {?} */ MAT_INPUT_INVALID_TYPES = [
+    'button',
+    'checkbox',
+    'file',
+    'hidden',
+    'image',
+    'radio',
+    'range',
+    'reset',
+    'submit'
+];
+var /** @type {?} */ nextUniqueId = 0;
+/**
+ * \@docs-private
+ */
+var  /**
+ * \@docs-private
+ */
+MatInputBase = /** @class */ (function () {
+    function MatInputBase(_defaultErrorStateMatcher, _parentForm, _parentFormGroup, ngControl) {
+        this._defaultErrorStateMatcher = _defaultErrorStateMatcher;
+        this._parentForm = _parentForm;
+        this._parentFormGroup = _parentFormGroup;
+        this.ngControl = ngControl;
+    }
+    return MatInputBase;
+}());
+var /** @type {?} */ _MatInputMixinBase = Object(_angular_material_core__WEBPACK_IMPORTED_MODULE_6__["mixinErrorState"])(MatInputBase);
+/**
+ * Directive that allows a native input to work inside a `MatFormField`.
+ */
+var MatInput = /** @class */ (function (_super) {
+    Object(tslib__WEBPACK_IMPORTED_MODULE_0__["__extends"])(MatInput, _super);
+    function MatInput(_elementRef, _platform, /** @docs-private */
+    ngControl, _parentForm, _parentFormGroup, _defaultErrorStateMatcher, inputValueAccessor, _autofillMonitor, ngZone) {
+        var _this = _super.call(this, _defaultErrorStateMatcher, _parentForm, _parentFormGroup, ngControl) || this;
+        _this._elementRef = _elementRef;
+        _this._platform = _platform;
+        _this.ngControl = ngControl;
+        _this._autofillMonitor = _autofillMonitor;
+        _this._uid = "mat-input-" + nextUniqueId++;
+        /**
+         * Whether the component is being rendered on the server.
+         */
+        _this._isServer = false;
+        /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         */
+        _this.focused = false;
+        /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         */
+        _this.stateChanges = new rxjs__WEBPACK_IMPORTED_MODULE_8__["Subject"]();
+        /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         */
+        _this.controlType = 'mat-input';
+        /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         */
+        _this.autofilled = false;
+        _this._disabled = false;
+        _this._required = false;
+        _this._type = 'text';
+        _this._readonly = false;
+        _this._neverEmptyInputTypes = [
+            'date',
+            'datetime',
+            'datetime-local',
+            'month',
+            'time',
+            'week'
+        ].filter(function (t) { return Object(_angular_cdk_platform__WEBPACK_IMPORTED_MODULE_4__["getSupportedInputTypes"])().has(t); });
+        // If no input value accessor was explicitly specified, use the element as the input value
+        // accessor.
+        // If no input value accessor was explicitly specified, use the element as the input value
+        // accessor.
+        _this._inputValueAccessor = inputValueAccessor || _this._elementRef.nativeElement;
+        _this._previousNativeValue = _this.value;
+        // Force setter to be called in case id was not specified.
+        // Force setter to be called in case id was not specified.
+        _this.id = _this.id;
+        // On some versions of iOS the caret gets stuck in the wrong place when holding down the delete
+        // key. In order to get around this we need to "jiggle" the caret loose. Since this bug only
+        // exists on iOS, we only bother to install the listener on iOS.
+        if (_platform.IOS) {
+            ngZone.runOutsideAngular(function () {
+                _elementRef.nativeElement.addEventListener('keyup', function (event) {
+                    var /** @type {?} */ el = /** @type {?} */ (event.target);
+                    if (!el.value && !el.selectionStart && !el.selectionEnd) {
+                        // Note: Just setting `0, 0` doesn't fix the issue. Setting
+                        // `1, 1` fixes it for the first time that you type text and
+                        // then hold delete. Toggling to `1, 1` and then back to
+                        // `0, 0` seems to completely fix it.
+                        el.setSelectionRange(1, 1);
+                        el.setSelectionRange(0, 0);
+                    }
+                });
+            });
+        }
+        _this._isServer = !_this._platform.isBrowser;
+        return _this;
+    }
+    Object.defineProperty(MatInput.prototype, "disabled", {
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () {
+            if (this.ngControl && this.ngControl.disabled !== null) {
+                return this.ngControl.disabled;
+            }
+            return this._disabled;
+        },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._disabled = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_3__["coerceBooleanProperty"])(value);
+            // Browsers may not fire the blur event if the input is disabled too quickly.
+            // Reset from here to ensure that the element doesn't become stuck.
+            if (this.focused) {
+                this.focused = false;
+                this.stateChanges.next();
+            }
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatInput.prototype, "id", {
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () { return this._id; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) { this._id = value || this._uid; },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatInput.prototype, "required", {
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () { return this._required; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) { this._required = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_3__["coerceBooleanProperty"])(value); },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatInput.prototype, "type", {
+        get: /**
+         * Input type of the element.
+         * @return {?}
+         */
+        function () { return this._type; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._type = value || 'text';
+            this._validateType();
+            // When using Angular inputs, developers are no longer able to set the properties on the native
+            // input element. To ensure that bindings for `type` work, we need to sync the setter
+            // with the native property. Textarea elements don't support the type property or attribute.
+            if (!this._isTextarea() && Object(_angular_cdk_platform__WEBPACK_IMPORTED_MODULE_4__["getSupportedInputTypes"])().has(this._type)) {
+                this._elementRef.nativeElement.type = this._type;
+            }
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatInput.prototype, "value", {
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () { return this._inputValueAccessor.value; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            if (value !== this.value) {
+                this._inputValueAccessor.value = value;
+                this.stateChanges.next();
+            }
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatInput.prototype, "readonly", {
+        get: /**
+         * Whether the element is readonly.
+         * @return {?}
+         */
+        function () { return this._readonly; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) { this._readonly = Object(_angular_cdk_coercion__WEBPACK_IMPORTED_MODULE_3__["coerceBooleanProperty"])(value); },
+        enumerable: true,
+        configurable: true
+    });
+    /**
+     * @return {?}
+     */
+    MatInput.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        if (this._platform.isBrowser) {
+            this._autofillMonitor.monitor(this._elementRef.nativeElement).subscribe(function (event) {
+                _this.autofilled = event.isAutofilled;
+                _this.stateChanges.next();
+            });
+        }
+    };
+    /**
+     * @return {?}
+     */
+    MatInput.prototype.ngOnChanges = /**
+     * @return {?}
+     */
+    function () {
+        this.stateChanges.next();
+    };
+    /**
+     * @return {?}
+     */
+    MatInput.prototype.ngOnDestroy = /**
+     * @return {?}
+     */
+    function () {
+        this.stateChanges.complete();
+        if (this._platform.isBrowser) {
+            this._autofillMonitor.stopMonitoring(this._elementRef.nativeElement);
+        }
+    };
+    /**
+     * @return {?}
+     */
+    MatInput.prototype.ngDoCheck = /**
+     * @return {?}
+     */
+    function () {
+        if (this.ngControl) {
+            // We need to re-evaluate this on every change detection cycle, because there are some
+            // error triggers that we can't subscribe to (e.g. parent form submissions). This means
+            // that whatever logic is in here has to be super lean or we risk destroying the performance.
+            this.updateErrorState();
+        }
+        // We need to dirty-check the native element's value, because there are some cases where
+        // we won't be notified when it changes (e.g. the consumer isn't using forms or they're
+        // updating the value using `emitEvent: false`).
+        this._dirtyCheckNativeValue();
+    };
+    /** Focuses the input. */
+    /**
+     * Focuses the input.
+     * @return {?}
+     */
+    MatInput.prototype.focus = /**
+     * Focuses the input.
+     * @return {?}
+     */
+    function () { this._elementRef.nativeElement.focus(); };
+    /** Callback for the cases where the focused state of the input changes. */
+    /**
+     * Callback for the cases where the focused state of the input changes.
+     * @param {?} isFocused
+     * @return {?}
+     */
+    MatInput.prototype._focusChanged = /**
+     * Callback for the cases where the focused state of the input changes.
+     * @param {?} isFocused
+     * @return {?}
+     */
+    function (isFocused) {
+        if (isFocused !== this.focused && !this.readonly) {
+            this.focused = isFocused;
+            this.stateChanges.next();
+        }
+    };
+    /**
+     * @return {?}
+     */
+    MatInput.prototype._onInput = /**
+     * @return {?}
+     */
+    function () {
+        // This is a noop function and is used to let Angular know whenever the value changes.
+        // Angular will run a new change detection each time the `input` event has been dispatched.
+        // It's necessary that Angular recognizes the value change, because when floatingLabel
+        // is set to false and Angular forms aren't used, the placeholder won't recognize the
+        // value changes and will not disappear.
+        // Listening to the input event wouldn't be necessary when the input is using the
+        // FormsModule or ReactiveFormsModule, because Angular forms also listens to input events.
+    };
+    /** Does some manual dirty checking on the native input `value` property. */
+    /**
+     * Does some manual dirty checking on the native input `value` property.
+     * @return {?}
+     */
+    MatInput.prototype._dirtyCheckNativeValue = /**
+     * Does some manual dirty checking on the native input `value` property.
+     * @return {?}
+     */
+    function () {
+        var /** @type {?} */ newValue = this.value;
+        if (this._previousNativeValue !== newValue) {
+            this._previousNativeValue = newValue;
+            this.stateChanges.next();
+        }
+    };
+    /** Make sure the input is a supported type. */
+    /**
+     * Make sure the input is a supported type.
+     * @return {?}
+     */
+    MatInput.prototype._validateType = /**
+     * Make sure the input is a supported type.
+     * @return {?}
+     */
+    function () {
+        if (MAT_INPUT_INVALID_TYPES.indexOf(this._type) > -1) {
+            throw getMatInputUnsupportedTypeError(this._type);
+        }
+    };
+    /** Checks whether the input type is one of the types that are never empty. */
+    /**
+     * Checks whether the input type is one of the types that are never empty.
+     * @return {?}
+     */
+    MatInput.prototype._isNeverEmpty = /**
+     * Checks whether the input type is one of the types that are never empty.
+     * @return {?}
+     */
+    function () {
+        return this._neverEmptyInputTypes.indexOf(this._type) > -1;
+    };
+    /** Checks whether the input is invalid based on the native validation. */
+    /**
+     * Checks whether the input is invalid based on the native validation.
+     * @return {?}
+     */
+    MatInput.prototype._isBadInput = /**
+     * Checks whether the input is invalid based on the native validation.
+     * @return {?}
+     */
+    function () {
+        // The `validity` property won't be present on platform-server.
+        var /** @type {?} */ validity = (/** @type {?} */ (this._elementRef.nativeElement)).validity;
+        return validity && validity.badInput;
+    };
+    /** Determines if the component host is a textarea. */
+    /**
+     * Determines if the component host is a textarea.
+     * @return {?}
+     */
+    MatInput.prototype._isTextarea = /**
+     * Determines if the component host is a textarea.
+     * @return {?}
+     */
+    function () {
+        return this._elementRef.nativeElement.nodeName.toLowerCase() === 'textarea';
+    };
+    Object.defineProperty(MatInput.prototype, "empty", {
+        /**
+         * Implemented as part of MatFormFieldControl.
+         * @docs-private
+         */
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () {
+            return !this._isNeverEmpty() && !this._elementRef.nativeElement.value && !this._isBadInput() &&
+                !this.autofilled;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(MatInput.prototype, "shouldLabelFloat", {
+        /**
+         * Implemented as part of MatFormFieldControl.
+         * @docs-private
+         */
+        get: /**
+         * Implemented as part of MatFormFieldControl.
+         * \@docs-private
+         * @return {?}
+         */
+        function () { return this.focused || !this.empty; },
+        enumerable: true,
+        configurable: true
+    });
+    /**
+     * Implemented as part of MatFormFieldControl.
+     * @docs-private
+     */
+    /**
+     * Implemented as part of MatFormFieldControl.
+     * \@docs-private
+     * @param {?} ids
+     * @return {?}
+     */
+    MatInput.prototype.setDescribedByIds = /**
+     * Implemented as part of MatFormFieldControl.
+     * \@docs-private
+     * @param {?} ids
+     * @return {?}
+     */
+    function (ids) { this._ariaDescribedby = ids.join(' '); };
+    /**
+     * Implemented as part of MatFormFieldControl.
+     * @docs-private
+     */
+    /**
+     * Implemented as part of MatFormFieldControl.
+     * \@docs-private
+     * @return {?}
+     */
+    MatInput.prototype.onContainerClick = /**
+     * Implemented as part of MatFormFieldControl.
+     * \@docs-private
+     * @return {?}
+     */
+    function () { this.focus(); };
+    MatInput.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Directive"], args: [{
+                    selector: "input[matInput], textarea[matInput]",
+                    exportAs: 'matInput',
+                    host: {
+                        /**
+                             * @breaking-change 7.0.0 remove .mat-form-field-autofill-control in favor of AutofillMonitor.
+                             */
+                        'class': 'mat-input-element mat-form-field-autofill-control',
+                        '[class.mat-input-server]': '_isServer',
+                        // Native input properties that are overwritten by Angular inputs need to be synced with
+                        // the native input element. Otherwise property bindings for those don't work.
+                        '[attr.id]': 'id',
+                        '[attr.placeholder]': 'placeholder',
+                        '[disabled]': 'disabled',
+                        '[required]': 'required',
+                        '[readonly]': 'readonly',
+                        '[attr.aria-describedby]': '_ariaDescribedby || null',
+                        '[attr.aria-invalid]': 'errorState',
+                        '[attr.aria-required]': 'required.toString()',
+                        '(blur)': '_focusChanged(false)',
+                        '(focus)': '_focusChanged(true)',
+                        '(input)': '_onInput()',
+                    },
+                    providers: [{ provide: _angular_material_form_field__WEBPACK_IMPORTED_MODULE_7__["MatFormFieldControl"], useExisting: MatInput }],
+                },] },
+    ];
+    /** @nocollapse */
+    MatInput.ctorParameters = function () { return [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["ElementRef"], },
+        { type: _angular_cdk_platform__WEBPACK_IMPORTED_MODULE_4__["Platform"], },
+        { type: _angular_forms__WEBPACK_IMPORTED_MODULE_5__["NgControl"], decorators: [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Optional"] }, { type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Self"] },] },
+        { type: _angular_forms__WEBPACK_IMPORTED_MODULE_5__["NgForm"], decorators: [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Optional"] },] },
+        { type: _angular_forms__WEBPACK_IMPORTED_MODULE_5__["FormGroupDirective"], decorators: [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Optional"] },] },
+        { type: _angular_material_core__WEBPACK_IMPORTED_MODULE_6__["ErrorStateMatcher"], },
+        { type: undefined, decorators: [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Optional"] }, { type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Self"] }, { type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Inject"], args: [MAT_INPUT_VALUE_ACCESSOR,] },] },
+        { type: _angular_cdk_text_field__WEBPACK_IMPORTED_MODULE_1__["AutofillMonitor"], },
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["NgZone"], },
+    ]; };
+    MatInput.propDecorators = {
+        "disabled": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+        "id": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+        "placeholder": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+        "required": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+        "type": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+        "errorStateMatcher": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+        "value": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+        "readonly": [{ type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["Input"] },],
+    };
+    return MatInput;
+}(_MatInputMixinBase));
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+var MatInputModule = /** @class */ (function () {
+    function MatInputModule() {
+    }
+    MatInputModule.decorators = [
+        { type: _angular_core__WEBPACK_IMPORTED_MODULE_2__["NgModule"], args: [{
+                    declarations: [MatInput, MatTextareaAutosize],
+                    imports: [
+                        _angular_common__WEBPACK_IMPORTED_MODULE_9__["CommonModule"],
+                        _angular_cdk_text_field__WEBPACK_IMPORTED_MODULE_1__["TextFieldModule"],
+                        _angular_material_form_field__WEBPACK_IMPORTED_MODULE_7__["MatFormFieldModule"],
+                    ],
+                    exports: [
+                        _angular_cdk_text_field__WEBPACK_IMPORTED_MODULE_1__["TextFieldModule"],
+                        _angular_material_form_field__WEBPACK_IMPORTED_MODULE_7__["MatFormFieldModule"],
+                        MatInput,
+                        MatTextareaAutosize,
+                    ],
+                    providers: [_angular_material_core__WEBPACK_IMPORTED_MODULE_6__["ErrorStateMatcher"]],
+                },] },
+    ];
+    return MatInputModule;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+
+
+//# sourceMappingURL=input.es5.js.map
 
 
 /***/ }),

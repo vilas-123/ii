@@ -1,4 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
+@import "~@ng-select/ng-select/themes/material.theme.css";
 
 body,html{
     color: #333;
@@ -574,6 +575,7 @@ td h5{
 .head-common-padd{
     padding-bottom: 22px;
     text-transform: capitalize;
+    padding-right: 30px;
 }
 .expense-and-revenue-minHT{
     min-height: 210px;
@@ -1097,7 +1099,7 @@ td h5{
 .thumbnailHide{
     opacity: 0;
     transform : translateX(-120%) !important;
-}
+} 
 
 .close {
     font-size: 35px;
@@ -1561,7 +1563,7 @@ td h5{
 }
 
 .mat-form-field-appearance-legacy .mat-form-field-label {
-    color: #fff !important;
+    color: #8caaf8 !important;
 }
 .mat-select-arrow {
     color: #fff !important;
@@ -1631,7 +1633,7 @@ td h5{
     width: 56px !important;
 }
 .small .request-btn{
-    padding: 6px 14px !important;
+    padding: 6px 10px !important;
     border-radius: 2px !important;
     font-size: 12px !important;
 }
@@ -1719,7 +1721,7 @@ ul.ui.list li:last-child {
     height: 69px;
     background: rgba(251, 250, 252, 0.19);
     top: -3px;
-    right: -15%;
+    right: -16px;
     position: absolute;
 }
 .LOBTooltip{
@@ -1758,8 +1760,8 @@ ul.ui.list li:last-child {
 
 .Download-file{
     font-size: 14px !important;
-    margin-right: 79px !important;
-    margin-top: -4px !important;
+    margin-right: 50px !important;
+    margin-top: -13px !important;
     text-align: center !important;
     border: 1px solid #fff !important;
     padding: 10px 7px !important;
@@ -1968,10 +1970,12 @@ ul.ui.list li:last-child {
 .activePanel{
     border: 1px solid #2d53b8 !important;
     border-left: 6px solid #2d53b8 !important;
+    background: rgba(42, 84, 184, 0.06) !important;
 }
 .custom-panel:hover{
     border: 1px solid #2d53b8 !important;
     border-left: 6px solid #2d53b8 !important;
+    background: rgba(42, 84, 184, 0.06) !important;
 }
 .custom-title{
     font-family: regular-font !important;
@@ -2093,23 +2097,23 @@ ul.ui.list li:last-child {
 
 }
 .analyst-opportunity-list li{
-    padding-bottom: 20px;
+    padding-bottom: 20px !important;
 }
 .analyst-list-section{
     border-radius: 4px;
     border: 1px solid #9785b9 !important;
     color: #fff;
-    padding: 1em 1em;
+    padding: 1.2em 1.2em;
     position: relative;
-    min-height: 130px;
+    min-height: 141px;
     cursor: pointer;
 }
 
 .analyst-list-head-count{
     position: absolute;
-    bottom: 18px;
-    left: 14px;
-    color: #9464dc;.ui.basic.primary.button, .ui.basic.primary.buttons .button
+    bottom: 22px;
+    left: 18px;
+    color: #9464dc;
     font-weight: 600;
     font-size: 36px;
     line-height: 24px;
@@ -2279,15 +2283,12 @@ ul.ui.list li:last-child {
     
 }
 .div-tr{
-    transition: all 0.2s ease-in-out;
-    box-shadow: 0px 0px 0px rgba(0, 0, 0, 0.3);
     transform: translateY(0px);
     transition: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 .div-tr:hover{
     background: rgba(255, 255, 255, 0.20) !important;
     cursor: pointer;
-    box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.3) ;
     transform: translateY(-1px);
 }
 li{
@@ -2539,7 +2540,7 @@ ol.bloack.ui.list li{
     min-height: 70px;
     position: static;
     margin-bottom: 20px;
-    margin-top: 20px;
+    margin-top: 0px;
 }
 .ui.blue.label{
     background-color: #bfc5db!important;
@@ -2558,11 +2559,9 @@ ol.bloack.ui.list li{
 i.icon{
     position: relative;
 }
-/* {
-    font-size: 18px !important;
-} */
-.lableStyle{
 
+.lableStyle{
+    padding-bottom: 8px;
 }
 .deleteandeditsection{
     position: absolute;
@@ -2662,7 +2661,7 @@ i.icon{
     width: 116%;
     height: 118%;
     top: -8%;
-    left: -5%;
+    left: -8%;
     z-index: -1;
 }
 #hover-eff-id:hover::before,.AddRecommendation:hover::before,.close:hover::before,.clearFilters:hover::before{
@@ -2693,36 +2692,17 @@ i.icon{
     padding-top: 12px;
 }
 
-.VendorLandscape .AddRecommendation{
-    top: -3px;
-    right: 40px;
-}
-.newstagsty .AddRecommendation{
-    top: -3px;
-    right: 40px;
-}
-.WeeklyIntentChart .AddRecommendation{
-    top: 2px;
-    right: 40px;
-}
+
 .recommendationIsThere{
-    background-color: #f13770!important;
-    border-color: #f13770!important;
-    color: #fff !important;
     position: absolute;
-    right: 0;
-    top: 0;
-    width: 24px !important;
-    height: 24px !important;
-    padding: .5em!important;
-    line-height: 11px !important;
-    border-radius: 50% !important;
-    font-size: 12px !important;
-    font-weight: 400 !important;
+    right: -6px;
+    top: 2px;
+    display: block;
+    width: 17px !important;
 }
 .AddRecommendation{
     position: absolute;
-    top: 12px;
+    top: 4px;
     right: 50px;
     width: 34px;
     height: 32px;
@@ -2733,6 +2713,18 @@ i.icon{
     box-shadow: none !important;
     background: transparent !important;
 }
+.VendorLandscape .AddRecommendation{
+    top: -10px;
+    right: 40px;
+}
+.newstagsty .AddRecommendation{
+    top: -10px;
+    right: 40px;
+}
+.WeeklyIntentChart .AddRecommendation{
+    top: -4px;
+    right: 40px;
+}
 .lableStyle label{
     font-size: 12px;
     position: relative;
@@ -2740,6 +2732,7 @@ i.icon{
     display: block;
     margin: 3px 0;
     line-height: 16px;
+    margin-left: -2px;
 }
 .lableStyle label::before{
     position: absolute;
@@ -2757,6 +2750,78 @@ i.icon{
 }
 .lableStyle label.greenlable::before{
     background: rgb(111, 233, 13);
+}
+#not-found-section{
+    padding: 12px 12px !important;
+    float: left;
+    width: 100%;
+}
+.blink_me {
+    -webkit-animation: blinker linear 0.6s 2 forwards;
+    animation: blinker linear 0.6s 2 forwards;
+  }
+  
+  @keyframes blinker {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .ChipRemove{
+    top: -5px;
+    right: 3px;
+    font-size: 28px !important;
+  }
+  
+  .cc-section{
+    padding-left: 14px;
+  }
+  .Senttoblock{
+    margin-top: -3px;
+    padding-right: 14px;
+  }
+  .cc-section .mat-form-field-appearance-legacy .mat-form-field-label,.Senttoblock .mat-form-field-appearance-legacy .mat-form-field-label{
+      color: #212121 !important;
+  }
+  .cc-section .mat-chip-list-wrapper{
+    min-height: 40px !important;
+  }
+  .Senttoblock input.mat-input-element{
+    min-height: 36px !important;
+  }
+
+.clearFilters.filter-page-filter:hover::before{
+    background-color: rgba(32, 33, 36, 0.22) !important;
+}
+.ui.selection.dropdown>.dropdown.icon{
+    padding-right: 0 !important;
+}
+.headCustomBtn:hover,.request-btn:hover{
+    color: #b1a2ff !important;
+    border: 1px solid#b1a2ff !important;
+}
+.Product-button-list:hover{
+    color: #2a54b8 !important;
+    border: 1px solid#2a54b8 !important;
+    background: #fff !important;
+}
+.newsrecommendation .AddRecommendation{
+    top: 13px;
+}
+.select-box-section .ng-select .ng-select-container{
+    color: #c0c8dc!important;
+}
+.select-box-section .ng-select .ng-clear-wrapper{
+    color: #c0c8dc!important;
+}
+.select-box-section .ng-select .ng-arrow-wrapper .ng-arrow{
+    color: #c0c8dc!important;
+}
+.select-box-section .ng-select .ng-select-container:after{
+    border-bottom: 1px solid #c0c8dc!important;
+}
+.select-box-section .ng-select .ng-select-container .ng-value-container .ng-input>input{
+    color: #c0c8dc!important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

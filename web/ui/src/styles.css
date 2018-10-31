@@ -1,4 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
+@import "~@ng-select/ng-select/themes/material.theme.css";
 
 body,html{
     color: #333;
@@ -2806,6 +2807,21 @@ i.icon{
 }
 .newsrecommendation .AddRecommendation{
     top: 13px;
+}
+.select-box-section .ng-select .ng-select-container{
+    color: #c0c8dc!important;
+}
+.select-box-section .ng-select .ng-clear-wrapper{
+    color: #c0c8dc!important;
+}
+.select-box-section .ng-select .ng-arrow-wrapper .ng-arrow{
+    color: #c0c8dc!important;
+}
+.select-box-section .ng-select .ng-select-container:after{
+    border-bottom: 1px solid #c0c8dc!important;
+}
+.select-box-section .ng-select .ng-select-container .ng-value-container .ng-input>input{
+    color: #c0c8dc!important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

@@ -1,8 +1,8 @@
 import json
 import gearman
+import time
 import traceback
 from common.mongo_get_store import MongoGetStore
-from common.crawl_status_provider import retreiveCrawlStatus
 from common.platform_redis import PlatfromCacheDb
 
 class ICTReceiver():
@@ -10,25 +10,46 @@ class ICTReceiver():
 
         with open("./web/config.json") as filename:self.config = json.load(filename)
         self.mongo_obj = MongoGetStore()
+        self.relevancy_checked = 1
+        self.recrawl_threshold = 2592000
         self.cache_obj = PlatfromCacheDb()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_ict", self.ictReceiver )
         self.source_names = self.config["ict_sources"]
 
+    def retreiveCrawlStatus(self,last_crawled_time):
+        crawl_status = True
+        current_time = int(time.time())
+        try:
+            if last_crawled_time:
+                last_crawled_time = repr(float(str(last_crawled_time)))
+                last_crawled_time = last_crawled_time.split(".")[0]
+                if len(last_crawled_time)>10:
+                    last_crawled_time = last_crawled_time[:10]
+                last_crawled_time = int(last_crawled_time)
+                if current_time-last_crawled_time < self.recrawl_threshold:
+                    crawl_status = False
+        except Exception as e:
+            self.log_traceback(e)
+            print (e)
+        return crawl_status
+    
     def receptionist(self,instant,diary):
         try:
-            if "req_obj_kable" in instant:instant["req_obj_kable"] = ""
-            if "req_obj_iv" in instant: instant["req_obj_iv"] = ""
-            if "req_obj_discover" in instant: instant["req_obj_discover"] = ""
-            if "req_obj_agent3" in instant: instant["req_obj_agent3"] = ""
+            if "req_obj_kable" in instant: del instant["req_obj_kable"]
+            if "req_obj_iv" in instant: del instant["req_obj_iv"]
+            if "req_obj_discover" in instant: del instant["req_obj_discover"]
+            if "req_obj_agent3" in instant: del instant["req_obj_agent3"]
             instant["sources"] = self.source_names
+            instant["relevancy_checked"] = self.relevancy_checked
             diary.update({
                 "module_name" : "ict",
                 "crawl_status_list" : [],
                 "crawl_sources" : [],
                 "redis_data_status_list":[],
-                'operation': 'redis_crawl_status',
+                "operation": "redis_crawl_status",
+                "relevancy_checked" : self.relevancy_checked,
                 "receiver_to_sender_source":[]
             })
             diary["company_id"] = instant["company_data"][0]["id"]
@@ -59,13 +80,17 @@ class ICTReceiver():
             instant[module]["redis_data"] = {}
             instant[module]["stored_data"] = {}
             result = []
-            result = self.mongo_obj.getCompanyData({"collection_name": self.config[module+"_collection"],  "company_id": diary["company_id"] })
+            result = list( self.mongo_obj.getCompanyData({"collection_name": self.config[module+"_collection"],  "company_id": diary["company_id"] }))
             diary["crawl_sources"].extend(list(set(self.source_names).difference(set(map(lambda d: d["source_name"],result)))))
             if result:
                 instant["data_from_mongo"] = True
                 for records in result:
-                    source = records["source_name"]
-                    diary["crawl_status_list"].append(retreiveCrawlStatus(records, source, module))
+                    if self.relevancy_checked != int(records.get("relevancy_checked",0)): #very Important dont remove
+                        diary["crawl_status_list"].append(True)
+                    #source = records["source_name"]
+                    diary["crawl_status_list"].append(self.retreiveCrawlStatus(records.get("crawled_timestamp", "0")))
+                    
+                    #diary["crawl_status_list"].append(retreiveCrawlStatus(records, source, module))
         except Exception:
             print traceback.format_exc()
 

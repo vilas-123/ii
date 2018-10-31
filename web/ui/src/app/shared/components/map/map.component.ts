@@ -151,7 +151,7 @@ export class MapComponent implements OnInit , OnChanges{
                         if(this.locationData.data[this.checkBoxList[i]]) {
                           let tmpData = this.addAdditionalDataFlag(this.locationData.data[this.checkBoxList[i]]);
                           addtionalData = addtionalData.concat(tmpData);
-                          console.log("asd sadsad assdsa hhhhhhh1111111111111",addtionalData, this.locationData.data[this.checkBoxList[i]]);
+                          // console.log("asd sadsad assdsa hhhhhhh1111111111111",addtionalData, this.locationData.data[this.checkBoxList[i]]);
                         }
                     }
                   } else {
@@ -163,7 +163,7 @@ export class MapComponent implements OnInit , OnChanges{
 
             let allData =  this.lastData.concat(addtionalData);
             // let filData = this.getFilteredData(allData);
-            console.log("asd sadsad assdsa hhhhhhh",allData);
+            // console.log("asd sadsad assdsa hhhhhhh",allData);
             this.geograph(allData);
         // console.log("dasdasdasasd after -----------",this.lastData);
         }

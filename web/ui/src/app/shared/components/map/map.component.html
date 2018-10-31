@@ -6,7 +6,8 @@
         <label class="redlable">sssss{{redlableData}}</label>
         <label class="greenlable" *ngFor="let box of checkBoxList; let i = index; trackBy:trackByIndex;">{{box | removeUnderscore | titlecase}}</label>
     </div>
-    <div *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
+    
+    <!-- <div *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
         <label style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;">{{filters | titlecase}}</label>
         <sui-select style="padding-left: 12px !important;background: #eef7fe !important;border: 1px solid #3765dd !important;"
          class="selection ui primary button chart-btn m-0"
@@ -20,7 +21,23 @@
                                 [value]="option1">
             </sui-select-option>
         </sui-select> 
+    </div> -->
+
+    <div class="chart-select relative"  *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
+        <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;">{{filters | titlecase}}</div>
+        <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0" (selectedOptionChange)="changedMainValue($event)"
+                (selectedOptionChange)="changedMainValue($event, filters)"
+                [(ngModel)]="filterValueList[i]"
+                [options]="fitersObj[filters]"
+                [isSearchable]="false"
+                [isDisabled]="false"
+                #selectCat>
+            <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
+                                [value]="option1">
+            </sui-select-option>
+        </sui-select>  
     </div>
+
     <div class="popcheckbox">
         <sui-checkbox *ngFor="let box of checkBoxList; let i = index; trackBy:trackByIndex;" (checkChange)="changedMainValue('', '')" [(ngModel)]="checkBoxListValue[i]" class="">{{box | removeUnderscore | titlecase}}</sui-checkbox>
     </div>

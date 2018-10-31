@@ -123,6 +123,7 @@ export class OpportunitiespageComponent implements OnInit {
   userType = "";
   email = "";
   username = "";
+  starpath:any ;
 
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router, private recommendationService: RecommendationService) {
@@ -131,6 +132,7 @@ export class OpportunitiespageComponent implements OnInit {
 
 
   ngOnInit() {
+    this.starpath = 'assets/images/star-icon.png'
     let localData = <any>{};
     localData = this.common.getLocalData(0);
 
@@ -152,6 +154,8 @@ export class OpportunitiespageComponent implements OnInit {
 
     this.allNewsData['analyst_recommendations'] = [];
     this.intentChart['analyst_recommendations'] = [];
+
+    
 
     this.commonHasData = true;
     this.setDefaultClasses();
@@ -516,11 +520,24 @@ export class OpportunitiespageComponent implements OnInit {
     this.initMapData(this.relationshipHeadArr[0].type,0);
   }
 
-  public initMapData(type,i) {
-    this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel in';
-    this.pannelClass[i] = 'ui styled fluid accordion custom-panel activePanel in';
+  public statementClick(type,i){
+    this.showpop();
+    this.initMapData(type,i,'tileClick');
+  }
 
-    this.activeIndex = i;
+  public initMapData(type,i, newtype:any = '') {
+ 
+    if(newtype === 'tileClick'){
+      this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel in';
+      this.pannelClass[i] = 'ui styled fluid accordion custom-panel activePanel in blink_me';
+  
+      this.activeIndex = i;
+    }else {
+      this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel in';
+      this.pannelClass[i] = 'ui styled fluid accordion custom-panel activePanel in';
+  
+      this.activeIndex = i;
+    }
 
     if(!this.common.isEmpty(type) &&  !this.common.isEmpty(this.relationshipData) && !this.common.isEmpty(this.relationshipData[type])) {
         this.mapData = {};
@@ -699,6 +716,7 @@ export class OpportunitiespageComponent implements OnInit {
     setTimeout(() => {
       tag.classList.remove('loading')
       tag.innerText = "Request Sent";
+      
     }, 600);
   }
 

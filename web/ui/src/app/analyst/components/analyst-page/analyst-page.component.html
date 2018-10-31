@@ -44,7 +44,9 @@
           
               </div>
 
-            <button class="table-buttton pull-left clearFilters" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()"><img class="filtericon" src="../../../../assets/images/clear-filters.png" alt=""></button>
+            <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()">
+              <img class="filtericon" src="../../../../assets/images/filter-icon.svg" alt="">
+            </button>
 
         </div>
 
@@ -77,8 +79,8 @@
               <div class="div-th-row  tr-active">
                 <div class="div-td opportunities-td div-th">opportunities</div>
                 <div class="div-td Products-td div-th" >Products</div>
-                <div class="div-td MRC-td div-th text-center">Total MRC (in Million)</div>
-                <div class="div-td Data-td div-th text-right">Last Modified </div>
+                <div class="div-td MRC-td div-th">Total MRC (in Million)</div>
+                <div class="div-td Data-td div-th">Last Modified </div>
                 <div class="div-td data_requests-td div-th text-center">Requests</div>
                
               </div>
@@ -106,8 +108,8 @@
                     </div>
                   </ng-template>
                 </div>
-                <div class="div-td MRC-td text-center">{{ item.total_mrc | currency:'USD'}}</div>
-                <div class="div-td Data-td text-right">
+                <div class="div-td MRC-td ">{{ item.total_mrc | currency:'USD'}}</div>
+                <div class="div-td Data-td">
                     <span class="list-date">{{ item.modified_date }}</span>
                   </div>
                 <div class="div-td data_requests-td text-center">

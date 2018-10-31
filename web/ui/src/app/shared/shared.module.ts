@@ -12,6 +12,10 @@ import { MailerComponent } from './components/mailer/mailer.component';
 import { ModalPopupComponent } from './components/modal-popup/modal-popup.component';
 import { RecommendationComponent } from './components/recommendation/recommendation.component';
 import { TruncateModule } from 'ng2-truncate';
+import {MatChipsModule} from '@angular/material/chips';
+// import {MatIconModule} from '@angular/material/icon';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
 
 @NgModule({
   imports: [
@@ -19,7 +23,11 @@ import { TruncateModule } from 'ng2-truncate';
     SuiModule,
     FormsModule,
     ReactiveFormsModule,
-    TruncateModule
+    TruncateModule,
+    MatChipsModule,
+    // MatIconModule,
+    MatFormFieldModule,
+    MatInputModule
   ],
   declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent, ModalPopupComponent],
   exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent, MailerComponent],

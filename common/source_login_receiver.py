@@ -59,7 +59,7 @@ class Receiver(object):
         session_info = {"session" : "","timestamp" : self.current_milli_time()}
         try:
             if source_name in self.active_sources:
-                get_session_job_result = json.loads(self.gm_client.submit_job("login_request_"+source_name, json.dumps({}) , background= False).result) #currently blank but you can add fields
+                get_session_job_result = json.loads(self.gm_client.submit_job("login_request_"+str(source_name), json.dumps({}) , background= False).result) #currently blank but you can add fields
                 session_info = get_session_job_result["session_info"]
             else: print "Inactive source:",source_name
         except Exception:

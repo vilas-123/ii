@@ -12,6 +12,7 @@ class FinanceReceiver():
         self.cache_obj = PlatfromCacheDb()
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.relevancy_checked = 1
         self.gm_worker.register_task("tata_finance",self.interface)
         self.source_names = ["pivotal","craft","yahoo","kable"]
 
@@ -39,8 +40,9 @@ class FinanceReceiver():
                 "crawl_sources" : [],
                 "redis_data_status_list":[],
                 'operation': 'redis_crawl_status',
-                "receiver_to_sender_source":[]
+                "receiver_to_sender_source":[]                
             })
+            instant["relevancy_checked"] = self.relevancy_checked
             diary["company_id"] = instant["company_data"][0]["id"]
             diary["company_name"] = instant["company_data"][0]["company_name"]
             print "Request : ", diary["company_name"]
@@ -78,6 +80,9 @@ class FinanceReceiver():
         instant[module]["data"][source]["crawled_timestamp"] = record["crawled_timestamp"]
         instant[module]["data"][source]["source_link"] = record["source_link"]
         diary["crawl_status_list"].append(retreiveCrawlStatus(record, source, module))
+        if self.relevancy_checked != int(record.get("relevancy_checked", 0)): 
+            diary["crawl_status_list"].append(True)
+            print ("RELEVENCY CHECK FAILED")
 
     def crawler_interface(self, instant, diary):
         diary["skip_receiver_to_sender"] = True
@@ -132,7 +137,6 @@ class FinanceReceiver():
         company_id = ""
         self.receptionist(instant,diary)
         self.redis_interface(instant, diary, module)
-        
         if any(diary["crawl_status_list"]):
             diary["crawl_status_list"] = []
             self.mongo_interface(instant, diary, module)

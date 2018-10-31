@@ -1,8 +1,8 @@
 import json
 import gearman
+import time
 import traceback
 from common.mongo_get_store import MongoGetStore
-from common.crawl_status_provider import retreiveCrawlStatus
 from common.platform_redis import PlatfromCacheDb
 
 
@@ -15,7 +15,27 @@ class GeographicReceiver():
         self.gm_client = gearman.GearmanClient([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker = gearman.GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("tata_geographic", self.main )
-
+        self.relevancy_checked = 1
+        self.recrawl_threshold = 2592000
+        
+    def retreiveCrawlStatus(self,last_crawled_time):
+        crawl_status = True
+        current_time = int(time.time())
+        try:
+            if last_crawled_time:
+                last_crawled_time = repr(float(str(last_crawled_time)))
+                last_crawled_time = last_crawled_time.split(".")[0]
+                if len(last_crawled_time)>10:
+                    last_crawled_time = last_crawled_time[:10]
+                last_crawled_time = int(last_crawled_time)
+                if current_time-last_crawled_time < self.recrawl_threshold:
+                    crawl_status = False
+        except Exception as e:
+            self.log_traceback(e)
+            print (e)
+        return crawl_status
+    
+    
     def confirm_crawl(self,instant,diary):
         try:
             crawl = json.loads(self.gm_client.submit_job('redis_handler', json.dumps(diary)).result)
@@ -28,6 +48,7 @@ class GeographicReceiver():
         instant[module] = {"redis_data" : {},"stored_data" : {},"module_data" : {}}        
         instant["module_name"] =  module
         instant["sources"] = source_names
+        instant["relevancy_checked"] = self.relevancy_checked
         diary["module_name"] =  module
         diary["crawl_status_list"] = []
         diary["crawl_sources"] =  []
@@ -64,8 +85,11 @@ class GeographicReceiver():
         source = record["source_name"]
         instant[module]["module_data"][source] = {'source_link': record.get('source_link',[]),'country_list':record.get('company_data',{}),'location_info':record.get('location_info',{})}                       
         instant[module]["module_data"][source]["crawled_timestamp"] = record["crawled_timestamp"]
+        if self.relevancy_checked != int(record.get("relevancy_checked",0)): #very Important dont remove
+            diary["crawl_status_list"].append(True)
         if source == "analyst" : diary["crawl_status_list"].append(False)
-        else : diary["crawl_status_list"].append(retreiveCrawlStatus(record, source, module))
+        else:
+            diary["crawl_status_list"].append(self.retreiveCrawlStatus(record.get("crawled_timestamp","0")))
 
     def set_crawl_status(self,instant,diary):
         diary["sub_write_operation"] = True

@@ -172,7 +172,10 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
             this.filterValueList[index] = value;
 
           } else {
-            this.filterValueList[index] = data[this.filterList[index]][0];
+            if(data[this.filterList[index]]) {
+              this.filterValueList[index] = data[this.filterList[index]][0];
+
+            }
           }
 
         }

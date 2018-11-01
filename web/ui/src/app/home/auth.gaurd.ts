@@ -25,6 +25,7 @@ export class AuthGuard implements CanActivate {
             pipe(map(data => {
                 if (data['login'] === true) {
                     // this.router.navigate(['/']);
+                    console.log("state", state.url)
                     this.common.setLocalData(data, 0);
                     return true;
                 }
@@ -56,10 +57,15 @@ export class AuthGuardHome implements CanActivate {
                 if (data['login']) {
                       this.common.setLocalData(data, 0);
                     if(data['usertype'] === 'analyst') {
-                      console.log("gggg")
-                      this.router.navigate(['/analyst-page']);
+                      console.log("gggg", state);
+                      if(state.url.indexOf("/analyst-page") ===-1) {
+                          this.router.navigate(['/analyst-page']);
+                      }
+
                     } else {
-                      this.router.navigate(['/home']);
+                      if(state.url.indexOf("/home") ===-1) {
+                          this.router.navigate(['/home']);
+                      }
                     }
 
                     return true;

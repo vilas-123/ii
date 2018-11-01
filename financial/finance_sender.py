@@ -22,7 +22,7 @@ class FinanceSender(object):
         with open("./web/config.json") as filename: self.config = json.load(filename)
         self.gm_client = gearman.GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = gearman.GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
-        self.gm_worker.register_task("finance_sender",self.interface )
+        self.gm_worker.register_task("finance_sender",self.interface)
 
 
     def storeInMongo(self,diary):
@@ -35,7 +35,7 @@ class FinanceSender(object):
                     "source_name":each["source_name"],
                     "source_link":each["source_link"],
                     "crawled_timestamp":each["crawled_timestamp"],
-
+                    "relevancy_checked": diary["relevancy_checked"]
                     })
 
     def storeBlankInMongo(self,diary):
@@ -206,8 +206,8 @@ class FinanceSender(object):
                         "company_id" : diary["company_id"],
                         "company_name": diary["company_name"]
                         }
-                        print dataToSend['company_data'].update({"widget_data":{"total_revenue":revenue_value}})
-			dataToSend.update({"sId":each_socket_id})
+                        dataToSend['company_data'].update({"widget_data":{"total_revenue":revenue_value}})
+                        dataToSend.update({"sId":each_socket_id})
                         socketIO.emit('tata_finance',dataToSend)
                         print "Socket Emitted On Platfrom ..."
 
@@ -229,7 +229,6 @@ class FinanceSender(object):
         unique_id = instant["socket_id"]+"_"+str(timestamp)
         socket_id = instant.get("socket_id","")
         grouped_socket_id = instant.get('grouped_socket_id',{socket_id:instant})
-
         diary["timestamp"] = timestamp
         diary["endmost"] = instant.get('endmost', False)
         diary["receiver_to_sender"] = instant.get('receiver_to_sender', False)
@@ -240,6 +239,7 @@ class FinanceSender(object):
         diary["reverse_priority"] = instant["sources"]
         diary["data_changed"] = False
         diary["grouped_socket_id"]  = grouped_socket_id
+        diary["relevancy_checked"] = instant["relevancy_checked"]
 
         if instant["company_data"]:
             diary["company_name"] = instant["company_data"][0]["company_name"]

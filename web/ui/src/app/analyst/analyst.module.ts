@@ -5,6 +5,8 @@ import { AnalystPageComponent } from './components/analyst-page/analyst-page.com
 import { FormsModule } from '@angular/forms'
 import {SuiModule} from 'ng2-semantic-ui';
 // import { RemoveUnderscorePipe } from '../shared/pipes/removenderscore.pipe';
+import { NgSelectModule } from '@ng-select/ng-select';
+
 import { TruncateModule } from 'ng2-truncate';
 import { SharedModule } from '../shared/shared.module';
 
@@ -16,7 +18,8 @@ import { SharedModule } from '../shared/shared.module';
     FormsModule,
     SuiModule,
     TruncateModule,
-    SharedModule
+    SharedModule,
+    NgSelectModule
   ],
   declarations: [AnalystPageComponent]
 })

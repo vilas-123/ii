@@ -58,11 +58,16 @@ class InstallBaseSync(object):
 
     def getProductLob(self, pivotal_product_id):
         prod_lob = ""
+        asmi_statement = []
         if pivotal_product_id:
             records = self.sfdc_database["temp_product_code"].find({"pivotal-product-id": int(pivotal_product_id)})
             for record in records:
                 prod_lob = record["Mapping with TCL's LOB's"]
-        return prod_lob
+                keys = ["ASMI Statement 1", "ASMI Statement 2", "ASMI Statement 3","ASMI Statement 4"]
+                for key in keys:
+                    if key in record and record[key]:
+                        asmi_statement.append(record[key])
+        return prod_lob, asmi_statement
 
 
     def mergeTempCollections(self, ptal_id):
@@ -77,10 +82,10 @@ class InstallBaseSync(object):
             for record in install_records:
                 del record["_id"]
                 record["sfdc_names"] = temp_sfdc_name
-                prod_lob = self.getProductLob(record["product_id"])
+                prod_lob, asmi_statements = self.getProductLob(record["product_id"])
                 record["product_lob"] = prod_lob
+                record["asmi_statements"] = asmi_statements
                 temp_data.append(record)
-
         if temp_data:
             map(lambda d: self.saveDatainMongo(d),temp_data)
 

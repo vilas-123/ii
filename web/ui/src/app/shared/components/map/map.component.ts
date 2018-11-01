@@ -64,7 +64,7 @@ export class MapComponent implements OnInit , OnChanges{
                   if(data.filters[subrow].indexOf('All') === -1){
                     data.filters[subrow].unshift('All');
                   }
-                 
+
                 }
 
                 this.filterList = Object.assign([], filerts);
@@ -77,39 +77,57 @@ export class MapComponent implements OnInit , OnChanges{
             }
     }
 
+    getInnerFilter(f_row){
+          let flag: boolean = false;
+        let cnt = 0;
+      for(let row of this.filterList) {
+            console.log("----------------------------",this.filterValueList[cnt], row, f_row);
+           if(this.filterValueList[cnt] != row  && this.filterValueList[cnt].indexOf(f_row[row]) !== -1 ) {
+              if( cnt > 0 && this.filterValueList[cnt -1] != row && !flag) {
+                  flag =false;
+              } else {
+                  flag = true;
+              }
+
+           } else {
+              if(this.filterValueList[cnt] != row){
+                  if(flag) {
+                    flag = false;
+                  }
+              } else {
+
+              }
+           }
+
+           if(this.filterValueList[cnt] == 'All'){
+             flag = true;
+           }
+          cnt++;
+      }
+
+      return flag;
+    }
+
     getFilteredData(allData: any) {
       let loc = [];
       let index = allData.map(x => {
-          let cnt = 0;
           let flag: boolean = false;
-          for(let row of this.filterList) {
-                // console.log("----------------------------",this.filterValueList[cnt], row);
-               if(this.filterValueList[cnt] != row  && this.filterValueList[cnt].indexOf(x[row]) !== -1 ) {
-                  if( cnt > 0 && this.filterValueList[cnt -1] != row && !flag) {
-                      flag =false;
-                  } else {
-                      flag = true;
+          if(x.label_info){
+              let f_row = x.label_info;
+              for (let sub_row of f_row) {
+                  flag =  this.getInnerFilter(sub_row);
+                  if(flag) {
+                      break;
                   }
 
-               } else {
-                  if(this.filterValueList[cnt] != row){
-                      if(flag) {
-                        flag = false;
-                      }
-                  } else {
+              }
+          }
 
-                  }
-               }
-
-               if(this.filterValueList[cnt] == 'All'){
-                 flag = true;
-               }
-              cnt++;
+          if(flag) {
+              loc.push(x);
           }
           // console.log("====================",flag, x);
-          if(flag) {
-            loc.push(x);
-          }
+
       });
       return loc;
     }
@@ -123,23 +141,30 @@ export class MapComponent implements OnInit , OnChanges{
 
 
         // console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
-        this.lastData = this.getFilteredData(this.locationData.data[this.locationData.key].locations);
+
         // this.geograph(this.lastData);
         this.changeAdditionalData()
+        this.lastData = this.lastData.concat(this.getFilteredData(this.locationData.data[this.locationData.key].locations));
+          this.geograph(this.lastData);
       }
     }
 
-    addAdditionalDataFlag(data){
+    addAdditionalDataFlag(data, val){
       let addedData =[];
 
       for(let row of data){
-        row['additional_flag'] = true;
+        if(val == "pop_info") {
+          row['additional_flag_pop'] = true;
+        } else {
+          row['additional_flag'] = true;
+        }
         addedData.push(row);
       }
       return addedData;
     }
 
     changeAdditionalData(){
+          this.lastData = [];
         console.log("dasdasdasasd asasdsad", this.checkBoxListValue);
         if(!this.common.isEmpty(this.locationData)) {
             let data  = this.locationData.data[this.locationData.key];
@@ -149,9 +174,8 @@ export class MapComponent implements OnInit , OnChanges{
                   if(this.checkBoxListValue[i] === true) {
                     if(data["add_checkbox"].indexOf(this.checkBoxList[i]) !==-1) {
                         if(this.locationData.data[this.checkBoxList[i]]) {
-                          let tmpData = this.addAdditionalDataFlag(this.locationData.data[this.checkBoxList[i]]);
+                          let tmpData = this.addAdditionalDataFlag(this.locationData.data[this.checkBoxList[i]], this.checkBoxList[i]);
                           addtionalData = addtionalData.concat(tmpData);
-                          console.log("asd sadsad assdsa hhhhhhh1111111111111",addtionalData, this.locationData.data[this.checkBoxList[i]]);
                         }
                     }
                   } else {
@@ -161,11 +185,12 @@ export class MapComponent implements OnInit , OnChanges{
                 }
             }
 
-            let allData =  this.lastData.concat(addtionalData);
+            this.lastData =  this.lastData.concat(addtionalData);
             // let filData = this.getFilteredData(allData);
-            console.log("asd sadsad assdsa hhhhhhh",allData);
-            this.geograph(allData);
+            // console.log("asd sadsad assdsa hhhhhhh",allData);
+
         // console.log("dasdasdasasd after -----------",this.lastData);
+
         }
     }
 
@@ -197,7 +222,44 @@ export class MapComponent implements OnInit , OnChanges{
             .style("position", "absolute")
             .style("opacity", 0)
             .style('z-index','99999');
+    function getTooltipHtml(data){
+        let htmlContent ="";
+        let keysArr = [];
+        let valuesArr = [];
+        let city = "";
 
+        if(data.city){
+            city = data.city;
+        }else {
+            city = '-'
+        }
+
+        htmlContent += '<div class="min-wt-table"><table class="ui celled striped table maptooltip"><thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></thead>';
+
+        for(let key in data){
+          if(data[key] != "" && key != 'city' && key != "latitude" && key != "longitude"){
+            let newKey = key.split('_').join(' ');
+            keysArr.push(newKey.charAt(0).toUpperCase() + newKey.slice(1));
+            if(Array.isArray(data[key])){
+              valuesArr.push(data[key].toString());
+            } else {
+              valuesArr.push(data[key])
+            }
+          }
+        }
+
+        if(keysArr.length){
+          htmlContent += '<tbody>';
+          let index = 0;
+          keysArr.forEach(element => {
+            htmlContent += '<tr><td>'+element+'</td><td>'+valuesArr[index]+'</td></tr>';
+            index++;
+          });
+          htmlContent += '</tbody></table></div>';
+        }
+
+        return htmlContent;
+ }
     function drawMap(data) {
       g.selectAll("circle")
          .data(data)
@@ -211,40 +273,21 @@ export class MapComponent implements OnInit , OnChanges{
                  return projection([d.longitude, d.latitude])[1];
          })
          .on("mouseover", function(d:any) {
-                let htmlContent = '<div class="min-wt-table"><table class="ui celled striped table maptooltip" >';
-                let keysArr = [];
-                let valuesArr = [];
-                let city = "";
+                let htmlContent = '';
+                if(d.label_info){
+                  let d_data = d.label_info;
+                  for (let i = 0; i < d_data.length; i++) {
 
-                if(d.city){
-                    city = d.city;
-                }else {
-                    city = '-'
-                }
-
-                htmlContent += '<thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></thead>';
-
-                for(let key in d){
-                  if(d[key] != "" && key != 'city' && key != "latitude" && key != "longitude"){
-                    let newKey = key.split('_').join(' ');
-                    keysArr.push(newKey.charAt(0).toUpperCase() + newKey.slice(1));
-                    if(Array.isArray(d[key])){
-                      valuesArr.push(d[key].toString());
-                    } else {
-                      valuesArr.push(d[key])
-                    }
+                    htmlContent += getTooltipHtml(d_data[i]);
+                    // htmlContent += "</div>";
                   }
+                } else {
+                    htmlContent += getTooltipHtml(d);
+                    // htmlContent += "</div>";
                 }
 
-                if(keysArr.length){
-                  htmlContent += '<tbody>';
-                  let index = 0;
-                  keysArr.forEach(element => {
-                    htmlContent += '<tr><td>'+element+'</td><td>'+valuesArr[index]+'</td></tr>';
-                    index++;
-                  });
-                  htmlContent += '</tbody></table></div>';
-                }
+
+
               div.transition()
                   .duration(200)
                   .style("opacity", 1);
@@ -256,16 +299,34 @@ export class MapComponent implements OnInit , OnChanges{
                 div.transition()
                     .duration(500)
                     .style("opacity", 0);
+                div.html("");
                     // .html("");
             })
          .attr("r", 4)
          .style("fill",
                function(d:any){
-                  return d.additional_flag ? "#6fe90d" : "#e13a65";
+                  let val = "#e13a65";
+                  if(d.additional_flag) {
+                      val =  "#6fe90d";
+                  } else if(d.additional_flag_pop) {
+                     val = "#ffa200";
+                  }
+
+
+                  return val;
                }
           )
          .style("stroke" , function(d:any){
             return d.additional_flag ? "#fff" : "#fff";
+         })
+         .style('z-index',function(d:any){
+           let val = "999999";
+           if(d.additional_flag) {
+               val =  "6666";
+           } else if(d.additional_flag_pop) {
+              val = "6666";
+           }
+           return val;
          })
          .style('stroke-width','1px')
          .style("cursor" , "pointer")

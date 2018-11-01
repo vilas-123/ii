@@ -4,7 +4,9 @@ import { OpportunitiesService } from '../../../shared/services/opportunities-ser
 import { Subscription } from 'rxjs';
 import { OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-
+import 'rxjs/add/operator/toPromise';
+import { map } from 'rxjs/internal/operators/map';
+// import { NgSelectModule,NgOption } from '@ng-select/ng-select';
 @Component({
   selector: 'app-analyst-page',
   templateUrl: './analyst-page.component.html',
@@ -57,7 +59,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   showAnalystLoader = true;
 
   showClearFilter = false;
-
+  testData = ["aaaaaaaaa", "ssssssssssss", "ggggggggggggg", "ddddddddddd"];
   constructor(private common : CommonServiceService, private opService: OpportunitiesService, private router: Router) { }
   ngOnDestroy(){
     if(this.getSub){
@@ -77,6 +79,34 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     }
     this.classAddRemovefun('segment', 'add');
   }
+
+  public libsLookUp = async (query: string, initial: number) =>  {
+    console.log("initial", initial);
+
+    let regex:RegExp | string;
+      try {
+          regex = new RegExp(query, "i");
+      } catch (e) {
+          regex = query;
+      }
+
+
+   if (query.length > 3 ) {
+        this.setFilterValues();
+
+        this.opService.requestFilterList(query, "type", this.selectedFilters);
+          return new Promise((resolve, reject) => {
+              this.opService.getFilterList().subscribe(
+                    (msg: any)  => {
+                        setTimeout(() =>  resolve(msg), 500);
+                    }
+              );
+          });
+
+     }
+
+   return new Promise<any[]>(resolve => setTimeout(() => resolve(["All"]), 500));
+ }
 
   //set active category
   setActiveCategory(item, index){
@@ -113,12 +143,13 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     let filters = [];
 
     if(!this.common.isEmpty(data)){
-
+      let cnt = 0;
 
       for(let subrow in data) {
         if(!this.common.isEmpty(data[subrow])) {
           filters.push(subrow);
           data[subrow].unshift('All');
+
         }
 
       }
@@ -142,7 +173,10 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
             this.filterValueList[index] = value;
 
           } else {
-            this.filterValueList[index] = data[this.filterList[index]][0];
+            if(data[this.filterList[index]]) {
+              this.filterValueList[index] = data[this.filterList[index]][0];
+
+            }
           }
 
         }
@@ -164,6 +198,16 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     this.showAnalystLoader = true;
     this.selectedFilters = {};
     let activeCat = this.keysArr[this.activeIndex].name;
+    this.setFilterValues();
+    this.resetPagination();
+    this.selectedFilters['category'] = activeCat;
+    this.selectedFilters['sortBy'] = this.sortBy;
+    this.getAnalystData(this.selectedFilters);
+
+  }
+
+  setFilterValues(){
+      let activeCat = this.keysArr[this.activeIndex].name;
     if(!this.common.isEmpty(this.analystData[activeCat].filters)) {
       let allFilters = this.analystData[activeCat].filters;
       let index = 0;
@@ -198,6 +242,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   }
 
   getAnalystData(filters= <any>{}){
+    // console.log("filters", filters);
     this.opService.sendInit({"filters": filters, "flag":"analyst_page"});
     if(this.getSub){
       this.getSub.unsubscribe();
@@ -207,6 +252,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
             this.showAnalystLoader = false;
             if(!this.common.isEmpty(msg)){
               this.analystData = msg;//get data
+              // console.log("main data",JSON.stringify(msg));
               let i=0;
               let activeKey = "";//to get active category
               // this.activeIndex = -1;
@@ -415,6 +461,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     // this.showAnalystLoader = true;
     let index = -1;
     let selectedCat = "";
+    // console.log("category",this.selectedFilters['category'], this.keysArr);
     this.keysArr.forEach(element => {
       if(element.name == this.selectedFilters['category']){
         index = this.keysArr.indexOf(element);

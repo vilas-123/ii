@@ -3,6 +3,7 @@ import { CommonServiceService } from '../../services/common/common-service.servi
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { RecommendationService } from "../../services/recommendation/recommendation.service";
 
+
 @Component({
   selector: 'app-recommendation',
   templateUrl: './recommendation.component.html',
@@ -21,10 +22,13 @@ export class RecommendationComponent implements OnChanges {
   operationFlag = "";
   checkHottip = false;
   oldStatement = "";
+  topicimg:any;
 
   constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
 
   ngOnInit() {
+    this.topicimg = 'assets/images/topic.png';
+    // console.log("this.recommendationsList",this.recommendationsList)
     this.checkHottip = false;
     this.createForm();
     let localData = <any>{};
@@ -32,9 +36,13 @@ export class RecommendationComponent implements OnChanges {
     this.userType = localData.usertype;
     this.email = localData.email;
     this.username = localData.username;
+
+    // console.log("saveRecommendation",localData);
   }
 
   ngOnChanges(changes: SimpleChanges){
+    // console.log("recom", this.recommendations);
+    // console.log("userType", this.userType);
     if(!this.common.isEmpty(this.recommendations)){
       if(!this.common.isEmpty(this.recommendations['recommendations'])){
         this.recommendationsList = this.recommendations['recommendations'];
@@ -66,6 +74,7 @@ export class RecommendationComponent implements OnChanges {
 
     newObj['statement'] = recommendationObj.recommendation;
     newObj['flag'] = (!this.common.isEmpty(recommendationObj.hotTip)) ? recommendationObj.hotTip : false;
+
     newObj['time'] = (recommendationObj.time) ? recommendationObj.time : Date.now();
     newObj['email'] = this.email;
     newObj['widget_key'] = this.widget_key;
@@ -117,6 +126,7 @@ export class RecommendationComponent implements OnChanges {
 
   //edit recommendation
   editRecommendation(item){
+  // console.log("checked item",item);
   this.operationFlag = "edit";
   this.oldStatement = item.statement;
     this.recommendationForm.get('recommendation').setValue(item.statement);

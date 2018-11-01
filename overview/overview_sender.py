@@ -51,8 +51,7 @@ class OverviewSender(object):
         company_data = instant["company_data"]
         socket_id = instant.get("socket_id")
         grouped_socket_id = instant.get('grouped_socket_id',{socket_id:instant})
-       
-        
+        relevancy_checked = instant["relevancy_checked"]
         #socket_id = instant["socket_id"]
         company_name, company_id = "", ""
         crawled_timestamp_dict, source_crawled_status = {}, {}
@@ -82,7 +81,8 @@ class OverviewSender(object):
                             crawled_timestamp_dict[data_key] = timestamp
                             self.mongo_obj.storeCompanyData({"crawled_timestamp": timestamp, "collection_name": self.config["overview_collection"],
                                                              "company_name": company_name, "company_id": company_id,
-                                                             "company_data": data_val, "source_name": data_key})
+                                                             "company_data": data_val, "source_name": data_key,
+                                                             "relevancy_checked":relevancy_checked})
 
                     source_link_list = overview_json.get('source_link', [])
                     if source_link_list: overview_json['source_link'] = [self.source_link(link) for link in source_link_list if link]

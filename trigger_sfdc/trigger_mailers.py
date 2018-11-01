@@ -182,7 +182,7 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                     <tr>
                       <td style="width: 18px;"><div style="width: 10px; height: 10px; border-radius: 50%; background: #E85280;"></div></td>
                       <td style="font-weight: 600; font-size:16px;">New Opportunities</td>
-                      <td align="right"><a href="javascript:void(0)" target="blank" style="padding: 8px 15px; border-radius: 2px; border:1px solid #fff; color:#fff; text-decoration: none; display: inline-block; float:right; font-size: 12px;">View all</a></td>
+                      <td align="right"><a href="https://asmiuat.com/ui/v2" target="_blank" style="padding: 8px 15px; border-radius: 2px; border:1px solid #fff; color:#fff; text-decoration: none; display: inline-block; float:right; font-size: 12px;">View all</a></td>
                     </tr>
                   </tbody>
                 </table>
@@ -191,11 +191,12 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                     
         """
         for opp in opp_data:
+            opp_link = "https://asmiuat.com/ui/v2/#/show-opportunities/"+ opp["AccountId"]+ "/"+ opp["Id"]
             html_txt += """
             
             <tr>
                       <td style="padding: 5px 0;">
-                        <a href="#" target="blank" style="width: 100%; padding: 15px 10px; background: #31B667; border-radius: 3px; overflow: hidden; display: block; color:#fff; text-decoration: none;">
+                        <a href=" """ + opp_link + """ " target="_blank" style="width: 100%; padding: 15px 10px; background: #291f5c; border-radius: 3px; overflow: hidden; display: block; color:#fff; text-decoration: none;">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                             <tbody>
                               <tr>
@@ -204,7 +205,7 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                                 </td>
                                 <td>
                                   <div style="font-size: 16px;">"""+ opp["Name"] + """</div>
-                                  <div style="color: #04682C; line-height: 28px; padding: 10px 0 0px 0; font-size: 12px;">Owner</div>
+                                  <div style="color: #6790FA; line-height: 28px; padding: 10px 0 0px 0; font-size: 12px;">Owner</div>
                                   <div style="padding-bottom: 15px;">"""+ opp["Opportunity_Owner_Name__c"] +"""</div>
                                   <div><img src=" """+ self.server_path + """images/opportunityMailer/arrow.png"></div>
                                 </td>                   
@@ -240,7 +241,7 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                             <tr>
                               <td style="width: 18px;"><div style="width: 10px; height: 10px; border-radius: 50%; background: #E85280;"></div></td>
                               <td style="font-weight: 600; font-size:16px;">"""+opp_change_title+ """</td>
-                              <td align="right"><a href="javascript:void(0)" target="blank" style="padding: 8px 15px; border-radius: 2px; border:1px solid #fff; color:#fff; text-decoration: none; display: inline-block; float:right; font-size: 12px;">View all</a></td>
+                              <td align="right"><a href="https://asmiuat.com/ui/v2" target="_blank" style="padding: 8px 15px; border-radius: 2px; border:1px solid #fff; color:#fff; text-decoration: none; display: inline-block; float:right; font-size: 12px;">View all</a></td>
                             </tr>
                           </tbody>
                 </table>
@@ -249,11 +250,11 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
                     
         """
         for opp in opp_data:
-            
+            opp_link = "https://asmiuat.com/ui/v2/#/show-opportunities/"+ opp["AccountId"]+ "/"+ opp["Id"]
             html_txt += """
               <tr>
                       <td style="padding: 5px 0;">
-                        <a href="#" target="blank" style="width: 100%; padding: 15px 10px; background: #2C53BA; border-radius: 3px; overflow: hidden; display: block; color:#fff; text-decoration: none;">
+                        <a href=" """+ opp_link +""" " target="_blank" style="width: 100%; padding: 15px 10px; background: #291f5c; border-radius: 3px; overflow: hidden; display: block; color:#fff; text-decoration: none;">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                             <tbody>
                               <tr>
@@ -317,8 +318,10 @@ background: #5c368d; background: -moz-linear-gradient(left, #5c368d 0%, #262d7d 
         
             <tr>
               <td style="text-align: center; padding: 0px 0 20px 0; color:#8D99FF; font-size: 14px; line-height: 24px;">
-                For any feedback and queries on this newsletter please contact<br/>
-                <a href="mailto:marketing.insights@tatacommunications.com" target="blank" style="color:#8D99FF; font-size: 14px; font-weight: 600; text-decoration: none;">marketing.insights@tatacommunications.com</a>
+                Help us make this newsletter even cooler..!!<br>
+                Leave your feedback at <a href="mailto:marketing.insights@tatacommunications.com" style="color: #8a93f9;font-size: 12px;font-weight: bold;letter-spacing: 0.4px;">
+                  marketing.insights@tatacommunications.com
+                </a>
               </td>
             </tr>
           </tbody>

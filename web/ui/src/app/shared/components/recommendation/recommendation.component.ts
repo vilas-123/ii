@@ -1,8 +1,8 @@
-import { Component, OnInit, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, Output, OnChanges, SimpleChanges, EventEmitter } from '@angular/core';
 import { CommonServiceService } from '../../services/common/common-service.service';
-import { FormGroup, FormBuilder } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { RecommendationService } from "../../services/recommendation/recommendation.service";
-import { EventEmitter } from '@angular/core';
+
 
 @Component({
   selector: 'app-recommendation',
@@ -59,7 +59,7 @@ export class RecommendationComponent implements OnChanges {
   //create recommendation form
   createForm(){
     this.recommendationForm = this.fb.group({
-      recommendation: '',
+      recommendation: ['', Validators.required],
       hotTip: false,
       time: ''
     });
@@ -74,13 +74,13 @@ export class RecommendationComponent implements OnChanges {
 
     newObj['statement'] = recommendationObj.recommendation;
     newObj['flag'] = (!this.common.isEmpty(recommendationObj.hotTip)) ? recommendationObj.hotTip : false;
-    newObj['opportunity_id'] = this.opportunityId;
+
     newObj['time'] = (recommendationObj.time) ? recommendationObj.time : Date.now();
     newObj['email'] = this.email;
     newObj['widget_key'] = this.widget_key;
     newObj['operation'] = operation;
     newObj['oldValue'] = this.oldStatement;
-    newObj['analyst_name'] = (recommendationObj.analyst_name) ? recommendationObj.analyst_name : "";
+    newObj['analyst_name'] = (recommendationObj.analyst_name) ? recommendationObj.analyst_name : this.username;
 
 
 
@@ -98,9 +98,7 @@ export class RecommendationComponent implements OnChanges {
 
     this.valueChange.emit(newObj);
 
-    // console.log("sObj",newObj);
-
-    this.recommendationService.sendInit(newObj);
+    this.recommendationService.sendInit({"recommendation_request":newObj, 'opportunity_id': this.opportunityId});
     this.operationFlag = "";
     this.oldStatement = "";
     this.checkHottip = false;

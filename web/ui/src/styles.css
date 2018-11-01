@@ -2636,7 +2636,7 @@ i.icon{
 #hover-eff-id,.AddRecommendation{
     position: relative;
 }
-#hover-eff-id::before,.AddRecommendation::before,.close::before,.clearFilters::before{
+#hover-eff-id::before,.AddRecommendation::before,.close::before,.clearFilters::before,.ManageCompetitors:before{
     content: '';
     display: block;
     opacity: 1;
@@ -2664,7 +2664,7 @@ i.icon{
     left: -8%;
     z-index: -1;
 }
-#hover-eff-id:hover::before,.AddRecommendation:hover::before,.close:hover::before,.clearFilters:hover::before{
+#hover-eff-id:hover::before,.AddRecommendation:hover::before,.close:hover::before,.clearFilters:hover::before,.ManageCompetitors:hover:before{
     background-color: rgba(32,33,36,0.059) !important;
     border: none !important;
     opacity: 1;
@@ -2823,6 +2823,25 @@ i.icon{
 }
 .select-box-section .ng-select .ng-select-container .ng-value-container .ng-input>input{
     color: #c0c8dc!important;
+}
+.ManageCompetitors{
+    z-index: 2;
+    top: 9px;
+    right: 95px;
+    width: 36px;
+    height: 36px;
+    padding: 6px !important;
+    border: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+.ManageCompetitors img{
+    width: 100%;
+}
+button{
+    outline: none !important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

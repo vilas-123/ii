@@ -5,14 +5,14 @@ import { HomeRoutingModule } from './/home-routing.module';
 import { HomeComponent } from './components/home/home.component';
 import { SharedModule } from '../shared/shared.module';
 import { OpportunitiespageComponent } from './components/opportunitiespage/opportunitiespage.component';
-import { FormsModule } from '@angular/forms'
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import {SuiModule} from 'ng2-semantic-ui';
 import {MatSelectModule} from '@angular/material/select';
 
 import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 import { ModalPopupComponent } from '../shared/components/modal-popup/modal-popup.component';
 import { MailerComponent } from '../shared/components/mailer/mailer.component';
-
+import { ManageCompetitorComponent } from './components/manage-competitor/manage-competitor.component';
 
 @NgModule({
   imports: [
@@ -21,9 +21,10 @@ import { MailerComponent } from '../shared/components/mailer/mailer.component';
     SharedModule,
     SuiModule,
     FormsModule,
+    ReactiveFormsModule,
     MatSelectModule
   ],
-  declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent],
+  declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent, ManageCompetitorComponent],
   entryComponents: [ModalPopupComponent, MailerComponent]
 })
 export class HomeModule { }

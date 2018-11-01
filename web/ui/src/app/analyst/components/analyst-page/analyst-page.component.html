@@ -25,7 +25,7 @@
 
               </div>
 
-            <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()">
+            <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
               <img class="filtericon" src="../../../../assets/images/filter-icon.svg" alt="">
             </button>
 

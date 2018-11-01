@@ -1,5 +1,3 @@
-
-
 <div class="ui segement in " [ngClass]="{AnalystRecommendationsSection: recommendationsList.length}">
   <div>
     <span *ngIf="recommendationsList.length">
@@ -74,7 +72,7 @@
           <label>Add to Hot Tip</label>
         </div>
       </div>
-      <button class="ui primary basic button " (click)="popup.close()">
+      <button class="ui primary basic button " (click)="popup.close()" [disabled]="recommendationForm.pristine || recommendationForm.invalid">
         Submit
       </button>
     </form>

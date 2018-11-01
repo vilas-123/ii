@@ -1,0 +1,65 @@
+<div class="pull-right user-detail">
+  <ng-template let-popup #popupTemplate>
+    <!-- <div class="ui active dimmer" *ngIf="mainLoader">
+        <div class="ui text loader">Loading</div>
+    </div> -->
+    <button [ngClass]="btnClases" suiPopup #popup1="suiPopup" popupTrigger="outsideClick" popupPlacement="bottom right" [popupTemplate]="popupTemplate1">Add Competitor</button>
+
+    <button [ngClass]="btnClases" *ngIf="(userType === 'analyst') && competitorsList.length" (click)="clearList()">Clear</button>
+
+    <div class="content">
+      <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+      <table  class="ui small table headsticky" style="width:530px" *ngIf="competitorsList.length">
+        <thead>
+          <tr>
+            <th>Competitor Name</th>
+            <th>Email</th>
+            <th>Product Name</th>
+            <th>Description</th>
+            <th>Username</th>
+            <th>Day & Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of competitorsList">
+            <td>{{item.competitor_name}}</td>
+            <td>{{item.email}}</td>
+            <td>{{item.product_name}}</td>
+            <td>{{item.description}}</td>
+            <td>{{item.username}}</td>
+            <td>{{item.time | date: 'mediumDate'}}</td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </ng-template>
+  <button [ngClass]="mainBtnClases" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
+    Manage Competitors
+  </button>
+</div>
+
+<ng-template let-popup #popupTemplate1>
+  <div class="content" style="width:420px !important;">
+    <form class="ui form error" [formGroup]="competitorForm" (submit)='saveCompetitorRequest()'>
+      <h4 class="ui pink header">Add Competitor</h4>
+
+        <div class="field">
+          <input matInput formControlName="name" placeholder="Competitor Name">
+        </div>
+
+        <div class="ui error message"  *ngIf="competitorForm.controls['name'].invalid && (competitorForm.controls['name'].dirty || competitorForm.controls['name'].touched)">
+          <div class="header">Action Forbidden</div>
+          <p>Please enter compatitor name.</p>
+        </div>
+
+      <div class="field">
+        <textarea formControlName="requestInfo" placeholder="request"></textarea>
+      </div>
+      <button class="ui primary basic button " (click)="popup.close()" [disabled]="competitorForm.pristine || competitorForm.invalid">
+        Submit
+      </button>
+
+    </form>
+  </div>
+</ng-template>

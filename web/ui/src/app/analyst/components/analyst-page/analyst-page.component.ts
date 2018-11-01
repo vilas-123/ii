@@ -56,6 +56,8 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   //show loader
   showAnalystLoader = true;
 
+  showClearFilter = false;
+
   constructor(private common : CommonServiceService, private opService: OpportunitiesService, private router: Router) { }
   ngOnDestroy(){
     if(this.getSub){
@@ -176,6 +178,18 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
         index++;
       }
     }
+
+    let totalFilters = this.filterValueList.length;
+    let filetrsNotSet = 0;
+
+    this.filterValueList.forEach(element=>{
+      if(element === "All"){
+        filetrsNotSet++;
+      }
+    });
+
+    this.showClearFilter = (totalFilters == filetrsNotSet) ? false : true;
+
     this.resetPagination();
     this.selectedFilters['category'] = activeCat;
     this.selectedFilters['sortBy'] = this.sortBy;
@@ -184,7 +198,6 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   }
 
   getAnalystData(filters= <any>{}){
-    // console.log("filters", filters);
     this.opService.sendInit({"filters": filters, "flag":"analyst_page"});
     if(this.getSub){
       this.getSub.unsubscribe();
@@ -194,7 +207,6 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
             this.showAnalystLoader = false;
             if(!this.common.isEmpty(msg)){
               this.analystData = msg;//get data
-              // console.log("main data",JSON.stringify(msg));
               let i=0;
               let activeKey = "";//to get active category
               // this.activeIndex = -1;
@@ -403,7 +415,6 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     // this.showAnalystLoader = true;
     let index = -1;
     let selectedCat = "";
-    // console.log("category",this.selectedFilters['category'], this.keysArr);
     this.keysArr.forEach(element => {
       if(element.name == this.selectedFilters['category']){
         index = this.keysArr.indexOf(element);
@@ -444,6 +455,8 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
       this.resetPagination();
       this.getAnalystData(this.selectedFilters);
     }
+
+    this.showClearFilter = false;
 
   }
 

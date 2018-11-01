@@ -1,8 +1,7 @@
-import { Component, OnInit, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, Output, OnChanges, SimpleChanges, EventEmitter } from '@angular/core';
 import { CommonServiceService } from '../../services/common/common-service.service';
-import { FormGroup, FormBuilder } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { RecommendationService } from "../../services/recommendation/recommendation.service";
-import { EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-recommendation',
@@ -26,7 +25,6 @@ export class RecommendationComponent implements OnChanges {
   constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
 
   ngOnInit() {
-    // console.log("this.recommendationsList",this.recommendationsList)
     this.checkHottip = false;
     this.createForm();
     let localData = <any>{};
@@ -34,13 +32,9 @@ export class RecommendationComponent implements OnChanges {
     this.userType = localData.usertype;
     this.email = localData.email;
     this.username = localData.username;
-
-    // console.log("saveRecommendation",localData);
   }
 
   ngOnChanges(changes: SimpleChanges){
-    // console.log("recom", this.recommendations);
-    // console.log("userType", this.userType);
     if(!this.common.isEmpty(this.recommendations)){
       if(!this.common.isEmpty(this.recommendations['recommendations'])){
         this.recommendationsList = this.recommendations['recommendations'];
@@ -57,7 +51,7 @@ export class RecommendationComponent implements OnChanges {
   //create recommendation form
   createForm(){
     this.recommendationForm = this.fb.group({
-      recommendation: '',
+      recommendation: ['', Validators.required],
       hotTip: false,
       time: ''
     });
@@ -72,13 +66,12 @@ export class RecommendationComponent implements OnChanges {
 
     newObj['statement'] = recommendationObj.recommendation;
     newObj['flag'] = (!this.common.isEmpty(recommendationObj.hotTip)) ? recommendationObj.hotTip : false;
-    newObj['opportunity_id'] = this.opportunityId;
     newObj['time'] = (recommendationObj.time) ? recommendationObj.time : Date.now();
     newObj['email'] = this.email;
     newObj['widget_key'] = this.widget_key;
     newObj['operation'] = operation;
     newObj['oldValue'] = this.oldStatement;
-    newObj['analyst_name'] = (recommendationObj.analyst_name) ? recommendationObj.analyst_name : "";
+    newObj['analyst_name'] = (recommendationObj.analyst_name) ? recommendationObj.analyst_name : this.username;
 
 
 
@@ -96,9 +89,7 @@ export class RecommendationComponent implements OnChanges {
 
     this.valueChange.emit(newObj);
 
-    // console.log("sObj",newObj);
-
-    this.recommendationService.sendInit(newObj);
+    this.recommendationService.sendInit({"recommendation_request":newObj, 'opportunity_id': this.opportunityId});
     this.operationFlag = "";
     this.oldStatement = "";
     this.checkHottip = false;
@@ -126,7 +117,6 @@ export class RecommendationComponent implements OnChanges {
 
   //edit recommendation
   editRecommendation(item){
-  // console.log("checked item",item);
   this.operationFlag = "edit";
   this.oldStatement = item.statement;
     this.recommendationForm.get('recommendation').setValue(item.statement);

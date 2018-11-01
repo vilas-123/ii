@@ -13,7 +13,7 @@ class OpportunityMailer(object):
         self.client = MongoClient(uri)
         self.sfdc_database = self.client.tata_sfdc_data
         self.opportunitymailer = self.sfdc_database["OpportunityMailer"]
-        self.db = MySQLdb.connect("localhost", "root", "123456", "tataDb", charset='utf8', use_unicode=True)
+        self.db = MySQLdb.connect("localhost", "root", "tataDB@12", "tataDb", charset='utf8', use_unicode=True)
         self.db.ping(True)
         self.cursor = self.db.cursor()
         self.gm_client = gearman.GearmanClient(["localhost:4730"])

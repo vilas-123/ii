@@ -21,6 +21,7 @@ export class ManageCompetitorComponent implements OnInit {
   userType = "";
   email = "";
   username = "";
+  Managecompetitiorimg:string = '/assets/images/Manage-competitior.png'
 
   competitorsList = [];
 
@@ -79,8 +80,9 @@ export class ManageCompetitorComponent implements OnInit {
     // data.filters[subrow].unshift('All');
 
     this.competitorsList.unshift(competitor_request);
-
     this.recommendationService.sendInit({"competitor_request": competitor_request, "opportunity_id": this.opportunityId});
+    this.competitorForm.reset();
+
   }
 
   //to clear all list

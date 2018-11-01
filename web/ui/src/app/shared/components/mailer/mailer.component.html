@@ -10,29 +10,39 @@
       <div class="card-header color-fff head-common-padd pull-left"><span class="color-light-red" style="padding-bottom: 15px;display: inline-block;">Edit Emailer</span></div>
       <button class="ui button pull-right SaveandPreviewbtn addbtn" (click)="saveEmailer('save');">Save and Preview</button>
 
-      <div class="w-100 pull-left" *ngIf="emailer.analyst_recommendations" style="margin:0px 0 30px">
+      <div class="w-100 pull-left"  style="margin:0px 0 30px">
           <!-- <div class="mailerHead pull-left">Sent to</div> -->
           <div class="mailer-headlist-section w-100 pull-left">
               <div class="half-col Senttoblock">
-                  <form class="example-form w-100">
-                      <mat-form-field class="example-full-width w-100">
-                        <input matInput placeholder="Sent to" value="ratan@lightinfosys.com">
-                      </mat-form-field>
-                  </form>
+                  <mat-form-field class="example-chip-list relative w-100">
+                      <mat-chip-list #chipList1>
+                        <mat-chip *ngFor="let email of to_email" [selectable]="selectable"
+                                 [removable]="removable" (removed)="to_remove(email)">
+                          {{email}}
+                          <div matChipRemove *ngIf="removable" class="close pointer ChipRemove relative">×</div>
+                        </mat-chip>
+                        <input placeholder="to email"
+                               [matChipInputFor]="chipList1"
+                               [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                               [matChipInputAddOnBlur]="addOnBlur"
+                               (matChipInputTokenEnd)="to_add($event)">
+                      </mat-chip-list>
+                    </mat-form-field> 
+
               </div>
               <div class="half-col cc-section">
                   <mat-form-field class="example-chip-list relative w-100">
                       <mat-chip-list #chipList>
-                        <mat-chip *ngFor="let fruit of fruits" [selectable]="selectable"
-                                 [removable]="removable" (removed)="remove(fruit)">
-                          {{fruit.name}}
+                        <mat-chip *ngFor="let email of cc_email" [selectable]="selectable"
+                                 [removable]="removable" (removed)="cc_remove(email)">
+                          {{email}}
                           <div matChipRemove *ngIf="removable" class="close pointer ChipRemove relative">×</div>
                         </mat-chip>
-                        <input placeholder="cc"
+                        <input placeholder="cc email"
                                [matChipInputFor]="chipList"
                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                                [matChipInputAddOnBlur]="addOnBlur"
-                               (matChipInputTokenEnd)="add($event)">
+                               (matChipInputTokenEnd)="cc_add($event)">
                       </mat-chip-list>
                     </mat-form-field>
               </div>
@@ -41,7 +51,7 @@
       </div>
 
       <div class="w-100 pull-left" *ngIf="emailer.asmi_statements">
-          <div class="mailerHead pull-left">Asmi Recommendations</div>
+          <div class="mailerHead pull-left">Key Insights</div>
           <div class="mailer-headlist-section w-100 pull-left">
             <ul class="mailer-headlist w-100 pull-left">
               <li class="w-100 pull-left" *ngFor="let asmi of emailer.asmi_statements; let cnt = index;">
@@ -56,7 +66,7 @@
           </div>
         </div>
         <div class="w-100 pull-left" *ngIf="emailer.analyst_recommendations">
-            <div class="mailerHead pull-left">Analyst Statements</div>
+            <div class="mailerHead pull-left">Analyst Recommendations</div>
             <div class="mailer-headlist-section w-100 pull-left">
               <ul class="mailer-headlist w-100 pull-left">
                 <li class="w-100 pull-left"  *ngFor="let analyst_stat of emailer.analyst_recommendations; let cnt = index;">

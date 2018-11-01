@@ -54,6 +54,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   checkPaginationFlag: String = "";
   disableNextArrow = false;
   disablePrevArrow = false;
+  store_icon:any = "/assets/images/store-icon.png"
 
   //show loader
   showAnalystLoader = true;

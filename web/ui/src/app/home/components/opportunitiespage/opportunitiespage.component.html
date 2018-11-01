@@ -475,10 +475,10 @@
                               </sui-select-option>
                             </sui-select>
                           </div>
-                        </div>
+                        </div> 
 
                         <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
-                          <div class="ui segment h-100 box-shadow-0 in b-0">
+                          <div class="ui segment h-100 box-shadow-0 in b-0" *ngIf="companiesArr">
                             <div class="w-100 Topics-head">Companies</div>
                               <!-- <button class="Product-button-list ui button">
                                 legend
@@ -503,7 +503,7 @@
                                         <h5 style="color:#7f7f7f !important;font-family: semibold-font;font-weight: 400;">Parameters</h5>
                                     </th>
                                     <th width="40%" *ngFor="let company of compatitorCompaniesArr">
-                                        <h5 style="{{company.style}}" class="{{company.class}}">{{company.name}}</h5>
+                                        <h5 [style]="company.style" [class]="company.class">{{company.name}}</h5>
                                     </th>
                                   </tr>
                                 </thead>

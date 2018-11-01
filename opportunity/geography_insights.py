@@ -48,14 +48,14 @@ class GeoInsights(object):
 
     def make_ui_data(self, geo_insights_data):
         label_info_keys = {
-                'inventory_data': ['product', 'region', 'stage_name', 'total_mrc'],
-                'similar_companies': ['account_id', 'account_name', 'product', 'region', 'industry'],
+                'inventory_data': ['product', 'opportunity owner region', 'stage_name', 'total_mrc'],
+                'similar_companies': ['account_id', 'account_name', 'product', 'opportunity owner region', 'industry'],
                 'feasible_product_locations': ['account_name', 'product'],
-                'contract_expiry_data': ['address', 'contract_id', 'expiry_date', 'product', 'region', 'remaining_days', 'service_option']
+                'contract_expiry_data': ['address', 'contract_id', 'expiry_date', 'product', 'opportunity owner region', 'remaining_days', 'service_option']
                 }
 
         for label in label_info_keys:
-            data = geo_insights_data[label]['locations']
+            data = geo_insights_data[label].get('locations',[])
 
             res = {}
             for record in data:
@@ -116,7 +116,7 @@ class GeoInsights(object):
                     _record = {
                         'city': record['A_End_City__c'].title(),
                         'product': record['Type_of_Service__c'],
-                        'region': doc['Opportunity_Owner_s_Region__c'],
+                        'opportunity owner region': doc['Opportunity_Owner_s_Region__c'],
                         'stage_name': doc['StageName'],
                         'total_mrc': mrc_dict.get(record['Type_of_Service__c'], 0),
                         }
@@ -143,7 +143,7 @@ class GeoInsights(object):
                     geo_insights_data['pop_info'],
                     geo_insights_data['company_locations'])
                 inventory_data["filters"] = {
-                    "region": list(set(map(lambda x: x["region"], temp_set))),
+                    "opportunity owner region": list(set(map(lambda x: x["opportunity owner region"], temp_set))),
                     "product": list(set(map(lambda x: x["product"], temp_set)))
                     }
         except Exception as e:
@@ -190,7 +190,7 @@ class GeoInsights(object):
                         'account_id': doc['AccountId'],
                         'account_name': similar_accounts[doc['AccountId']][0],
                         'industry': similar_accounts[doc['AccountId']][1],
-                        'region': doc['Opportunity_Owner_s_Region__c']
+                        'opportunity owner region': doc['Opportunity_Owner_s_Region__c']
                         }
 
                     country_code, country_name, latitude, longitude = self.get_lat_long(_record['city'])
@@ -211,7 +211,7 @@ class GeoInsights(object):
                 similar_deployments["heading"] = "See the deployment of {product_name} in customers like {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
                 similar_deployments["statement"] = ""
                 similar_deployments["filters"] = {
-                    "region": list(set(map(lambda x: x["region"], deployment_locations))),
+                    "opportunity owner region": list(set(map(lambda x: x["opportunity owner region"], deployment_locations))),
                     "product": list(set(map(lambda x: x["product"], deployment_locations))),
                     "industry": list(set(map(lambda x: x["industry"], deployment_locations)))
                     }
@@ -353,7 +353,7 @@ class GeoInsights(object):
                             'expiry_date': record['Contract_Expiry_Date__c'],
                             'address': record['A_End_Address__c'],
                             'contract_id': record['Name'],
-                            'region': doc['Opportunity_Owner_s_Region__c'],
+                            'opportunity owner region': doc['Opportunity_Owner_s_Region__c'],
                             'service_option': record['Service_Option__c'] if record['Service_Option__c'] else "",
                             'bandwidth': record['Port_Bandwidth__c'],
                             'remaining_days': days_diff
@@ -375,7 +375,7 @@ class GeoInsights(object):
                 contract_data["statement"] = self.create_renewal_statement(res_list, company_name)
                 contract_data["heading"] = "See the contracts expiring within a year"
                 contract_data["filters"] = {
-                    "region": list(set(map(lambda x: x["region"], contract_data["locations"]))),
+                    "opportunity owner region": list(set(map(lambda x: x["opportunity owner region"], contract_data["locations"]))),
                     "product": list(set(map(lambda x: x["product"], contract_data["locations"])))
                     }
         except Exception as e:
@@ -570,14 +570,14 @@ class GeoInsights(object):
                 updated_stage_name = self.platform_obj.get_updated_stage(product_info["stage_name"])
                 if updated_stage_name == "closed_won":
                     product_dict.setdefault(product_info["product"],{})
-                    product_dict[product_info["product"]].setdefault(product_info["region"],0)
-                    product_dict[product_info["product"]][product_info["region"]] += product_info.get("total_mrc",0)
-                    product_dict[product_info["product"]][product_info["region"]] = round(product_dict[product_info["product"]][product_info["region"]],2)
+                    product_dict[product_info["product"]].setdefault(product_info["opportunity owner region"],0)
+                    product_dict[product_info["product"]][product_info["opportunity owner region"]] += product_info.get("total_mrc",0)
+                    product_dict[product_info["product"]][product_info["opportunity owner region"]] = round(product_dict[product_info["product"]][product_info["opportunity owner region"]],2)
             for name, info in product_dict.items():
                 for region, mrc in info.items():
                     data_list.append({
                         "product": name,
-                        "region": region,
+                        "opportunity owner region": region,
                         "mrc": mrc
                         })
             data_list = sorted(data_list, key=lambda x:-x.get("mrc",0))

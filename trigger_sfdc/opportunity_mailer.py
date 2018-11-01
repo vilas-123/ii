@@ -115,10 +115,10 @@ class OpportunityMailer(object):
       float: left;
     }
     .green-ng{
-      background-color: #31b667 !important;
+      background-color: #291f5c !important;
     }
     .lightblue-bg{
-      background-color: #2c4fb2 !important;
+      background-color: #291f5c !important;
     }
 
     .col-12{
@@ -132,10 +132,9 @@ class OpportunityMailer(object):
       margin-left: 0 !important;
     }
     .inner-section{
-      padding: 10px;
-      margin: 5px;
-      border-radius: 4px;
-      min-height: 86px;
+        padding: 12px;
+        margin: 5px;
+        border-radius: 4px;
     }
   </style>
 </head>

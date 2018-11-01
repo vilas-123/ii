@@ -328,13 +328,16 @@ class IctSender(object):
                     channel = socket_data.get('channel','')
                     if channel in ["ui"]:
                         try:
+                            key_to_pick = ''
                             dict_value = {}
                             dict_value = data_Visualize_dict['byFunction']
+                            key_to_pick = 'y'
                             if not dict_value:
                                 dict_value = data_Visualize_dict['byChannel']
+                                key_to_pick = 'value'
                             if dict_value:
                                 dict_value = filter(lambda d: d['name']=='Total ICT Expenditure', dict_value)
-                                dict_value =  dict_value[0]['y']
+                                dict_value =  dict_value[0].get(key_to_pick,"")
                         except Exception:
                             dict_value=''
 

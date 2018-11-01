@@ -32,6 +32,7 @@ class Opportunity(object):
         self.chase_content_collection = mongo_conn["tata_sfdc_data"]["ChaseContent"]
         self.cust_reference_collection = mongo_conn["tata_sfdc_data"]["CustomerRefrences"]
         self.maroon_scores_collections = mongo_conn["tata_sfdc_data"]["maroonScore"]
+        self.user_inputs_collection = mongo_conn["tata_sfdc_data"]["opportunity_user_inputs"]
 
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -65,8 +66,9 @@ class Opportunity(object):
             opp_data["case_studies"] = self.get_case_studies(opp_data)
             opp_data["predictive_data"] = self.get_predictive_data(account_id)
             opp_data["competitors_data"] = self.competitor_obj.get_competitors(opp_data)
+            opp_data["data_requests"] = self.add_data_requests(json_data)
             ########## widget section ends ################
-            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data","competitors_data"]}, indent=4)
+            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data","competitors_data", "data_requests"]}, indent=4)
             self.call_workers(json_data, account_id, opp_data)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
@@ -461,6 +463,22 @@ class Opportunity(object):
         except Exception as e:
             print "Error in get_predictive_data:\n", traceback.format_exc(),e
         return predictive_data
+
+    def add_data_requests(self, json_data):
+        data_requests = {}
+        mongo_doc = {}
+        try:
+                opportunity_id = json_data["opportunity_id"]
+                if json_data["user_type"] == "analyst":
+                    mongo_doc = self.user_inputs_collection.find_one({"opportunity_id": opportunity_id},{"data_requests":1})
+                else:
+                    mongo_doc = self.user_inputs_collection.find_one({"opportunity_id": opportunity_id},{"data_requests":{"$elemMatch":json_data["email_id"].strip().lower()}})
+                if mongo_doc and mongo_doc.get("data_requests",[]):
+                    for req in mongo_doc["data_requests"]:
+                        data_requests.setdefault(req["widget_key"],[]).append(req)
+        except Exception as e:
+            print "Error in add_data_requests:\n", traceback.format_exc(),e
+        return data_requests
 
     def clean_html(self, statement):
         clean_statement = ""

@@ -135,6 +135,8 @@
               </div>
 
             </div>
+
+
             <div class="four wide computer eight wide tablet sixteen wide mobile column relative box-shadow-none"  id="custom-padd">
               <!-- <div class="ui segment bg-transparent box-shadow-none m-0 p-0 "  [ngClass]="{blur: totaloppHasData}">
 
@@ -343,7 +345,7 @@
                     <div class="w-100">
                         <app-recommendation [recommendations] = 'recommendationData["contacts"]' (valueChange)="displayHotTip($event)"></app-recommendation><!--for recommendation-->
                     </div>
-                      <table class="ui celled table" style="margin-top: 0 !important;"> 
+                      <table class="ui celled table" style="margin-top: 0 !important;">
                         <thead>
                           <tr>
                             <th width="20%">
@@ -402,12 +404,28 @@
 
              <!-- ============================ competitor section================================== -->
 
-            <!-- <div  class="four wide computer eight wide tablet sixteen wide mobile column" id="custom-padd"  #competitorTag>
-              <div class="ui segment  h-100 dark-blue-bg full-bg"  style="overflow:hidden">
-                <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(competitorTag,'open')">
+            <div  class="four wide computer eight wide tablet sixteen wide mobile column" *ngIf="!competitorsDataHasData" id="custom-padd"  #competitorTag>
+              <div class="ui segment  h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
+                <div id="slideClick " class=" thumbnailShow h-100 pointer">
                     <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
-                        <span class=" lh-28 color-fff">Competitor SWOT Analysis</span>
+                        <span class=" lh-28 color-fff">Competitor Analysis</span>
                     </div>
+
+                    <a class="ui circular label recommendationIsThere" *ngIf='(recommendationData && recommendationData["competitors_data"]["recommendations"].length)'>A</a>
+
+                    <!--===================list===============-->
+                    <div class="news-list" *ngIf="competitorsDataObj && competitorsDataObj.detailed_view">
+                        <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
+                          <li class="ng-star-inserted pointer" style="margin-bottom:10px;" (click)="expandanim(competitorTag,'open')">
+                            <div class="dotlist-div">
+                              <div class="dotlist-msg color-fff">
+                                  {{competitorsDataObj.detailed_view['heading']}}
+                              </div>
+                            </div>
+                          </li>
+                        </ul>
+                    </div>
+
                     <div class="arrow bottom-left-0 absolute">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                         <defs>
@@ -423,20 +441,32 @@
                     </div>
                 </div>
                 <div id="slideSection" class="slidehide">
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close')">&times;</div>                   
-                  
-
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close')">&times;</div>
 
                   <div class="ui one column grid">
                         <div class="card-header color-black head-common-padd" style="padding-top:10px;padding-bottom: 38px;margin-left: 7px;">
-                          <span  class="color-light-red">Competitor SWOT Analysis</span>
+                          <span  class="color-light-red">Competitor Analysis</span>
                         </div>
+
+                        <!--=========recommendations========-->
+                        <div class="w-100" style="padding:0 0px;">
+                          <app-recommendation [recommendations] = 'recommendationData["competitors_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
+                        </div>
+
+
+                      <div class="w-100" style="padding:0 0px;">
+                        <app-manage-competitor [competitors] = 'competitorsList'></app-manage-competitor>
+                      </div>
+
+                        <!--=====================add request of competitor================-->
+
                         <div class="w-100">
                           <div class=" pull-left relative" style="margin-top: 14px;margin-bottom: 10px;margin-left: 7px;">
                             <div class="W-100 CustomlabelField" style="top: -27px;">Product</div>
-                            <sui-select style="padding-left: 6px !important;" class="selection ui primary button chart-btn m-0" 
+                            <sui-select style="padding-left: 6px !important;" class="selection ui primary button chart-btn m-0"
+                                          (selectedOptionChange)="changedProductValue($event)"
                                           [(ngModel)]="selectedOption"
-                                          [options]="vendersFiltertArr"
+                                          [options]="competitorsProductsArr"
                                           [isSearchable]="false"
                                           [isDisabled]="false"
                                           #selectCatcom>
@@ -450,41 +480,43 @@
                         <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                           <div class="ui segment h-100 box-shadow-0 in b-0">
                             <div class="w-100 Topics-head">Companies</div>
-                              <button class="Product-button-list ui button">
+                              <!-- <button class="Product-button-list ui button">
                                 legend
                               </button>
                               <button class="Product-button-list active ui button">
                                 legend
+                              </button> -->
+
+                              <button class="{{company.class}}" *ngFor="let company of companiesArr" (click)="competitorCompanyFilter(company, selectedOption)">
+                                <span  class="h-100 w-100 d-block">{{company.name}}</span>
                               </button>
+
                           </div>
                         </div>
 
                         <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                             <div class="ui segment h-100 box-shadow-0 in b-0">
-                              <table class="ui celled table">
+                              <table class="ui celled table" *ngIf="compatitorCompaniesArr.length">
                                 <thead>
                                   <tr>
                                     <th width="20%">
                                         <h5 style="color:#7f7f7f !important;font-family: semibold-font;font-weight: 400;">Parameters</h5>
                                     </th>
-                                    <th width="40%">
-                                        <h5 style="color:#7f7f7f !important;font-family: semibold-font;font-weight: 400;">TATA Communications</h5>
-                                    </th>
-                                    <th width="40%">
-                                        <h5 style="font-family: semibold-font;font-weight: 400;" class="color-light-red">TATA Communications</h5>
+                                    <th width="40%" *ngFor="let company of compatitorCompaniesArr">
+                                        <h5 style="{{company.style}}" class="{{company.class}}">{{company.name}}</h5>
                                     </th>
                                   </tr>
                                 </thead>
-                                <tbody>
-                                  <tr >
+                                <tbody *ngIf="compatitorKeyArr.length">
+                                  <tr *ngFor="let key of compatitorKeyArr">
                                     <td>
-                                      item
+                                      {{key}}
                                     </td>
                                     <td>
-                                        item
+                                        {{firstCompatitor[key]}}
                                     </td>
                                     <td>
-                                        item
+                                        {{secondCompatitor[key]}}
                                     </td>
                                   </tr>
                                 </tbody>
@@ -492,43 +524,18 @@
                             </div>
                         </div>
 
-                        <div class="four wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
+                        <div class="four wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" *ngIf="gertnerReports.length">
                             <div class="ui segment h-100 box-shadow-0 in b-0" style="padding-left: 0 !important;">
                               <div class="w-100 inner-side-tiles">
-                                  <h5 style="font-family: semibold-font;font-weight: 400;color:#2d51bcde">AVAILABLE ASSETS</h5>
+                                  <h5 style="font-family: semibold-font;font-weight: 400;color:#2d51bcde">GARTNER MAGIC QUADRANT</h5>
                                   <div class="recommendations-list">
-                                      <ol class="ui list">
-                                        <li>
+                                      <ul class="ui list">
+                                        <li *ngFor="let report of gertnerReports">
                                           <div class="dotlist-div">
-                                            <div> bfbfbfbfb  chase.title</div>
-                                            <div class="dotlist-detail">
-                                              <span class="dotlisted-name">
-                                                <a target="_blank">Go to Asset</a>
-                                              </span>
-                                            </div>
+                                            <div>{{report}}</div>
                                           </div>
                                         </li>
-                                        <li>
-                                          <div class="dotlist-div">
-                                            <div> bfbfbfbfb  chase.title</div>
-                                            <div class="dotlist-detail">
-                                              <span class="dotlisted-name">
-                                                <a target="_blank">Go to Asset</a>
-                                              </span>
-                                            </div>
-                                          </div>
-                                        </li>
-                                        <li>
-                                            <div class="dotlist-div">
-                                              <div> bfbfbfbfb  chase.title</div>
-                                              <div class="dotlist-detail">
-                                                <span class="dotlisted-name">
-                                                  <a target="_blank">Go to Asset</a>
-                                                </span>
-                                              </div>
-                                            </div>
-                                          </li>
-                                      </ol>
+                                      </ul>
                                     </div>
                               </div>
                             </div>
@@ -538,16 +545,7 @@
                 </div>
               </div>
 
-              <div class="ui segment white-bg not-found-section absolute top-right in small" *ngIf="competitorHasData">
-                <div class="card-header color-black head-common-padd absolute"><span>Vendor Landscape</span></div>
-                <div class="h-100 d-table w-100 text-center not-found-block">
-                  <div class="d-table-cell">
-                    <div class="not-found-text">No Data Available</div>
-                    <button #requestTag (click)="sendDataReq(requestTag)"class="request-btn pointer ui button">Request Data</button>
-                  </div>
-                </div>
-              </div>
-          </div> -->
+          </div>
 
             <!-- ======================= Chase content section================ -->
 
@@ -803,6 +801,7 @@
                     </svg>
                   </div>
               </div>
+
               <div id="slideSection" class="slidehide newstagsty">
                 <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-6px" (click)="expandanim(newstag,'close')">&times;</div>
                 <app-news [newsData]="allNewsData" *ngIf="allNewsData" (hottipChange)="displayHotTip($event)" style="margin-top:20px"></app-news>
@@ -825,7 +824,7 @@
                       <a class="ui mini empty circular label light-red" id="point-status"></a> {{case_studies.length}} NEW
                     </span>
                     </div>
-                    
+
                     <div class="news-list">
                         <div class="center-statement" style="padding-top:0">
                             Check out similar solutions we've deployed

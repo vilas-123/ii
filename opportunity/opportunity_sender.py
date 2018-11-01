@@ -1,7 +1,7 @@
 import json
 import traceback
 from socketIO_client import SocketIO
-from common.mongo_get_store import MongoGetStore
+from pymongo import MongoClient
 from gearman import GearmanWorker, GearmanClient
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -12,7 +12,11 @@ class OpportunitySender(object):
             self.config = json.load(filename)
         with open("./common/worker_name.config") as worker_names:
             self.worker_names = json.load(worker_names)
-        self.mongo_obj = MongoGetStore()
+        if self.config["mongo_security_flag"]:
+            mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_conn = MongoClient()
+        self.user_inputs_collection = mongo_conn["tata_sfdc_data"]["opportunity_user_inputs"]
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("opportunity_page_sender", self.opp_sender)
@@ -46,21 +50,21 @@ class OpportunitySender(object):
 
     def get_analyst_recommendations(self, opp_data):
         try:
-            collection = self.mongo_obj.source_db["opportunity_analyst_recommendations"]
             match_condition = {"opportunity_id": opp_data["opportunity_id"]}
-            widget_keys = collection.distinct("recommendations.widget_key", match_condition)
-            project_query = {key:{"$filter":{'input':'$recommendations','as':'statement','cond':{'$eq':['$$statement.widget_key',key]}}} for key in widget_keys}
-            project_query.update({"_id":0})
-            mongo_doc = list(collection.aggregate([
-                {"$match":match_condition},
-                {"$project":project_query}
-                ]))
-            if mongo_doc:
-                recommendations = mongo_doc[0]
-                for widget_key, statement_list in recommendations.items():
-                    opp_data.setdefault(widget_key,{}).setdefault("analyst_recommendations",[]).extend(statement_list)
+            widget_keys = self.user_inputs_collection.distinct("analyst_recommendations.widget_key", match_condition)
+            if widget_keys:
+                project_query = {key:{"$filter":{'input':'$analyst_recommendations','as':'statement','cond':{'$eq':['$$statement.widget_key',key]}}} for key in widget_keys}
+                project_query.update({"_id":0})
+                mongo_doc = list(self.user_inputs_collection.aggregate([
+                    {"$match":match_condition},
+                    {"$project":project_query}
+                    ]))
+                if mongo_doc:
+                    recommendations = mongo_doc[0]
+                    for widget_key, statement_list in recommendations.items():
+                        opp_data.setdefault(widget_key,{}).setdefault("analyst_recommendations",[]).extend(statement_list)
         except Exception as e:
-            print "Error in get_analyst_recommendations:\n", traceback.format_exc(), e
+            print "Error in get_analyst_recommendations:\n", traceback.format_exc(), e, opp_data[widget_key]
 
     def extract_statements(self, opp_data):
         all_statements = {}
@@ -95,11 +99,7 @@ class OpportunitySender(object):
                                         "outer_key":outer_key,
                                         "statement":opp_data[widget_name][outer_key][key]})
             if all_statements:
-                data_to_save = {
-                    "opportunity_id": opportunity_id,
-                    "statements": all_statements
-                    }
-                self.mongo_obj.save_asmi_statements(data_to_save)
+                self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$set":{"asmi_statements":all_statements}}, upsert=True)
         except Exception as e:
             print "Error in save_asmi_statements:\n", traceback.format_exc(), e
 

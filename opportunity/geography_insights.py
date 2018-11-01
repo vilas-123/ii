@@ -2,6 +2,7 @@ import re
 import json
 import shelve
 import signal
+import pycountry
 import traceback
 from time import sleep
 from copy import deepcopy
@@ -14,7 +15,6 @@ from datetime import datetime, timedelta
 from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.platform_redis import PlatfromCacheDb
-
 
 class GeoInsights(object):
 
@@ -41,6 +41,7 @@ class GeoInsights(object):
         shelf_file.close()
         self.geolocator = Nominatim(user_agent='country_find')
         self.new_locations = {}
+        self.pycountries_list = map(lambda x:x.alpha_2, list(pycountry.countries))
 
     def make_ui_data(self, geo_insights_data):
         label_info_keys = {
@@ -246,7 +247,7 @@ class GeoInsights(object):
                 sleep(1)
             if geodata:
                 country_code = geodata['raw']['address']['country_code'].upper()
-                country_name = unidecode(geodata['raw']['address']['country'].upper())
+                country_name = str(unidecode(pycountry.countries.get(alpha_2=country_code).name)).title() if country_code in self.pycountries_list else unidecode(geodata['raw']['address']['country'].title())
                 latitude = geodata['latitude']
                 longitude = geodata['longitude']
         except Exception as e:
@@ -385,11 +386,11 @@ class GeoInsights(object):
                 if not record[label]:
                     continue
                 for prod in record[label][0]:
-                    pop_prod_dict[prod].append(record['country_code'])
+                    pop_prod_dict[prod].append(record['country_name'])
 
         res = defaultdict(list)
         for record in res_list:
-            res[record['product']].append(record['country_code'])
+            res[record['product']].append(record['country_name'])
 
         common_prods = set(res.keys()) & set(pop_prod_dict.keys())
 
@@ -476,56 +477,54 @@ class GeoInsights(object):
         plain_str = plain_str.replace("_", " ")
         return plain_str.strip()
 
-    def get_pop_info(self, company_locations):
+    def get_pop_info(self):
         pop_info = []
-        company_locs = filter(None, map(lambda x:x["country_code"], company_locations))
-        if company_locs:
-            res = self.pop_info_collection.aggregate([
-                # {'$match': {'country_code': {'$in': company_locs}}},
-                {'$group': {
-                    '_id': '$country_code',
-                    'GVPN_PoP': {'$push': {'$cond': [
-                        {'$eq': ['$type', 'GVPN_PoP']},
-                        '$services',
-                        None
-                        ]}},
-                    'IZO_PoP': {'$push': {'$cond': [
-                        {'$eq': ['$type', 'IZO_PoP']},
-                        '$services',
-                        None
-                        ]}}
+        res = self.pop_info_collection.aggregate([
+            # {'$match': {'country_code': {'$in': company_locs}}},
+            {'$group': {
+                '_id': '$country_code',
+                'GVPN_PoP': {'$push': {'$cond': [
+                    {'$eq': ['$type', 'GVPN_PoP']},
+                    '$services',
+                    None
+                    ]}},
+                'IZO_PoP': {'$push': {'$cond': [
+                    {'$eq': ['$type', 'IZO_PoP']},
+                    '$services',
+                    None
+                    ]}}
+                }},
+            {'$project': {
+                'country_code': '$_id',
+                'GVPN_PoP': {'$filter': {
+                    'input': '$GVPN_PoP',
+                    'as': 'item',
+                    'cond': {'$and': [
+                        {'$not': {'$eq': ['$$item', None]}}
+                        ]}
                     }},
-                {'$project': {
-                    'country_code': '$_id',
-                    'GVPN_PoP': {'$filter': {
-                        'input': '$GVPN_PoP',
-                        'as': 'item',
-                        'cond': {'$and': [
-                            {'$not': {'$eq': ['$$item', None]}}
-                            ]}
-                        }},
-                    'IZO_PoP': {'$filter': {
-                        'input': '$IZO_PoP',
-                        'as': 'item',
-                        'cond': {'$and': [
-                            {'$not': {'$eq': ['$$item', None]}}
-                            ]}
-                        }},
-                    '_id': 0
-                    }}
-                ])
-            for each in res:
-                country_code, country_name, latitude, longitude = self.get_lat_long(each["country_code"])
-                if latitude and longitude:
-                    pop_data = {
-                        "city": "",
-                        "country_code": each["country_code"],
-                        'country_name': country_name,
-                        "latitude": latitude,
-                        "longitude": longitude,
-                        "GVPN_info": each["GVPN_PoP"],
-                        "IZO_info": each["IZO_PoP"]}
-                    pop_info.append(pop_data)
+                'IZO_PoP': {'$filter': {
+                    'input': '$IZO_PoP',
+                    'as': 'item',
+                    'cond': {'$and': [
+                        {'$not': {'$eq': ['$$item', None]}}
+                        ]}
+                    }},
+                '_id': 0
+                }}
+            ])
+        for each in res:
+            country_code, country_name, latitude, longitude = self.get_lat_long(each["country_code"])
+            if latitude and longitude:
+                pop_data = {
+                    "city": "",
+                    "country_code": each["country_code"],
+                    'country_name': country_name,
+                    "latitude": latitude,
+                    "longitude": longitude,
+                    "GVPN_info": each["GVPN_PoP"],
+                    "IZO_info": each["IZO_PoP"]}
+                pop_info.append(pop_data)
         return pop_info
 
     def get_company_locations(self, data_dict):
@@ -538,7 +537,7 @@ class GeoInsights(object):
             geo_presence = sum(geo_presence.values(),[])
             # print "Geo presence: ", geo_presence[:2]
             for each in geo_presence:
-                if each.get("count","") and each["code"] in address_details:
+                if each.get("count","") and address_details.get(each["code"],{}):
                     for city_name, address_list in address_details[each["code"]].items():
                         city_data = {
                             "city": city_name,
@@ -631,20 +630,16 @@ class GeoInsights(object):
         try:
             company_dict = json_data['company_dict']
             product_name = json_data.get('opportunity_page_data',{}).get('product_type',"")
-            company_locations = self.get_company_locations(json_data)
-
-            geo_insights_data['company_locations'] = company_locations
-            geo_insights_data['pop_info'] = self.get_pop_info(company_locations)
+            geo_insights_data['company_locations'] = self.get_company_locations(json_data)
+            geo_insights_data['pop_info'] = self.get_pop_info()
 
             geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict, geo_insights_data)
-
             geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_name, company_dict)
             geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(product_name, company_dict, geo_insights_data)
             geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
+
             geo_insights_data["products_sold_data"] = self.get_products_sold(geo_insights_data["inventory_data"])
-
-            # self.make_ui_data(geo_insights_data)
-
+            self.make_ui_data(geo_insights_data)
             self.shelve_locations()
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e

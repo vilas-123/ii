@@ -16,13 +16,9 @@ export class NewsComponent implements OnInit, OnChanges{
   recommendationData = {};
   constructor() { }
   ngOnInit() {
-    this.recommendationData ={};
-    this.recommendationData['opportunity_id'] = this.newsData.opportunity_id;
-    this.recommendationData['widget_key'] = "recent_news";
-    this.recommendationData['recommendations'] = this.newsData.analyst_recommendations;
 
-   
-    // console.log('newsData============',this.newsData)
+    this.recommendationData ={};
+    this.recommendationData['recommendations'] = [];
   }
 
   displayChange(item){
@@ -31,7 +27,6 @@ export class NewsComponent implements OnInit, OnChanges{
   }
 
   createNewsArr(data){
-    // console.log('======data======',data)
     for (const key in data) {
       if (data.hasOwnProperty(key) && key != "analyst_recommendations" && key != "opportunity_id") {
         this.KeyArr.push(key);
@@ -41,8 +36,13 @@ export class NewsComponent implements OnInit, OnChanges{
   }
 
   ngOnChanges(changes: SimpleChanges){
-    // console.log('newsData1111============',this.newsData)
     this.createNewsArr(this.newsData);
+
+    this.recommendationData ={};
+    this.recommendationData['opportunity_id'] = this.newsData.opportunity_id;
+    this.recommendationData['widget_key'] = "recent_news";
+    this.recommendationData['recommendations'] = this.newsData.analyst_recommendations;
+
   }
 
 }

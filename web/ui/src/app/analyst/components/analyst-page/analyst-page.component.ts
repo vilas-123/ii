@@ -58,6 +58,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   //show loader
   showAnalystLoader = true;
 
+  showClearFilter = false;
   testData = ["aaaaaaaaa", "ssssssssssss", "ggggggggggggg", "ddddddddddd"];
   constructor(private common : CommonServiceService, private opService: OpportunitiesService, private router: Router) { }
   ngOnDestroy(){
@@ -172,7 +173,10 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
             this.filterValueList[index] = value;
 
           } else {
-            this.filterValueList[index] = data[this.filterList[index]][0];
+            if(data[this.filterList[index]]) {
+              this.filterValueList[index] = data[this.filterList[index]][0];
+
+            }
           }
 
         }
@@ -218,6 +222,23 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
         index++;
       }
     }
+
+    let totalFilters = this.filterValueList.length;
+    let filetrsNotSet = 0;
+
+    this.filterValueList.forEach(element=>{
+      if(element === "All"){
+        filetrsNotSet++;
+      }
+    });
+
+    this.showClearFilter = (totalFilters == filetrsNotSet) ? false : true;
+
+    this.resetPagination();
+    this.selectedFilters['category'] = activeCat;
+    this.selectedFilters['sortBy'] = this.sortBy;
+    this.getAnalystData(this.selectedFilters);
+
   }
 
   getAnalystData(filters= <any>{}){
@@ -481,6 +502,8 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
       this.resetPagination();
       this.getAnalystData(this.selectedFilters);
     }
+
+    this.showClearFilter = false;
 
   }
 

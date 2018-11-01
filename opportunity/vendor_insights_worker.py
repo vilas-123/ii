@@ -4,6 +4,7 @@ import gearman
 import traceback
 from datetime import datetime
 from pymongo import MongoClient
+from unidecode import unidecode
 from helper.company_logo_crawler import LogoCrawler
 from tatabot.extractor.add_new_sfdc_companies import AddResolution
 

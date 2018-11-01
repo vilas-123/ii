@@ -20,16 +20,7 @@ import {MatChipInputEvent} from '@angular/material';
 })
 export class MailerComponent implements OnInit, OnChanges {
 
-  visible = true;
-  selectable = true;
-  removable = true;
-  addOnBlur = true;
-  readonly separatorKeysCodes: number[] = [ENTER, COMMA];
-  fruits:any = [
-    {name: 'Lemon'},
-    {name: 'Lime'},
-    {name: 'Apple'},
-  ];
+
 
 
 
@@ -39,7 +30,7 @@ export class MailerComponent implements OnInit, OnChanges {
 
   @ViewChild('app-modal-popup') child:ModalPopupComponent;
   winHT: number;
-  winWT: number;
+  winWT: number; 
   headerHt: number;
   resultHT: number;
   headSpace: number;
@@ -47,7 +38,22 @@ export class MailerComponent implements OnInit, OnChanges {
   asmiStatValue: any = [];
   analystStatValue: any = [];
   mainLoader: boolean = false;
-    public size:ModalSize = ModalSize.Large;
+  public size:ModalSize = ModalSize.Large;
+  to_email: any = [];
+  cc_email:any = [];
+
+  visible = true;
+  selectable = true;
+  removable = true;
+  addOnBlur = true;
+  readonly separatorKeysCodes: number[] = [ENTER, COMMA];
+  // fruits:any = [
+  //   {name: 'Lemon'},
+  //   {name: 'Lime'},
+  //   {name: 'Apple'},
+  // ];
+
+
   constructor(
     private common: CommonServiceService,
     private opService : OpportunitiesService,
@@ -80,15 +86,22 @@ export class MailerComponent implements OnInit, OnChanges {
 
   }
 
+  check_email(e){
+    console.log('sssss ==========',e);
+  }
 
-  add(event: MatChipInputEvent): void {
+  to_add(event: MatChipInputEvent): void {
     const input = event.input;
     const value = event.value;
 
-    // Add our fruit
-    if ((value || '').trim()) {
-      this.fruits.push({name: value.trim()});
+    console.log('value ===',value);
+
+    // Add our to_email
+    if ((value !== '')) {
+      this.to_email.push(value);
     }
+
+    console.log('to_email ===',this.to_email);
 
     // Reset the input value
     if (input) {
@@ -96,12 +109,45 @@ export class MailerComponent implements OnInit, OnChanges {
     }
   }
 
-  remove(fruit:any): void {
-    const index = this.fruits.indexOf(fruit);
-
+  to_remove(email:any): void {
+    const index = this.to_email.indexOf(email);
+    console.log('value ===',email);
+    
     if (index >= 0) {
-      this.fruits.splice(index, 1);
+      this.to_email.splice(index, 1);
     }
+    console.log('to_email ===',this.to_email);
+  }
+
+
+
+  cc_add(event: MatChipInputEvent): void {
+    const input = event.input;
+    const value = event.value;
+
+    console.log('value ===',value);
+
+    // Add our fruit
+    if ((value !== '')) {
+      this.cc_email.push(value);
+    }
+
+    console.log('cc_email ===',this.cc_email);
+
+    // Reset the input value
+    if (input) {
+      input.value = '';
+    }
+  }
+
+  cc_remove(email:any): void {
+    const index = this.cc_email.indexOf(email);
+    console.log('value ===',email);
+    
+    if (index >= 0) {
+      this.cc_email.splice(index, 1);
+    }
+    console.log('cc_email ===',this.cc_email);
   }
 
 
@@ -122,6 +168,7 @@ export class MailerComponent implements OnInit, OnChanges {
   ngOnChanges(){
 
     if (!this.common.isEmpty(this.emailer)) {
+        console.log('==emailer ',this.emailer);
         if (!this.common.isEmpty(this.emailer.widgets)) {
           this.widgetsValue =  Object.assign([], this.emailer.widgets);
         }
@@ -130,6 +177,12 @@ export class MailerComponent implements OnInit, OnChanges {
         }
         if (!this.common.isEmpty(this.emailer.analyst_recommendations)) {
           this.analystStatValue =  Object.assign([], this.emailer.analyst_recommendations);
+        }
+        if (!this.common.isEmpty(this.emailer.to_email)) {
+          this.to_email.push(this.emailer.to_email);
+        }
+        if (!this.common.isEmpty(this.emailer.cc_email)) {
+          this.cc_email =  this.emailer.cc_email; 
         }
     }
 
@@ -150,11 +203,15 @@ export class MailerComponent implements OnInit, OnChanges {
     data['asmi_statements'] = this.getFilterData(this.asmiStatValue, this.emailer.asmi_statements);
     data['widgets'] = this.getFilterData(this.widgetsValue, this.emailer.widgets);
     data['opportunityId'] = this.common.opportunityId;
+    data['cc_email'] = this.cc_email;
+    data['to_email'] = this.to_email;
     if(flag == 'send') {
       data['send'] = true;
     }
+    console.log('cesdcecec ced=c==c=ed',data)
     this.opService.setEmailerData(data);
     // this.child.op
+
   }
 
 

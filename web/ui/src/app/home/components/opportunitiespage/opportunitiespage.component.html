@@ -265,7 +265,7 @@
                 </div>
               </div>
               <div id="slideSection" class="slidehide">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 4px;" (click)="expandanim(icptag,'close')">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 10px;" (click)="expandanim(icptag,'close')">&times;</div>
                 <div class="ui one column grid ng-star-inserted">
                   <div class="column">
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
@@ -331,7 +331,7 @@
                   <!-- <div class="read-more" >Read More</div> -->
               </div>
               <div id="slideSection" class="slidehide">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 4px;" (click)="expandanim(contactsTag,'close')">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 9px;" (click)="expandanim(contactsTag,'close')">&times;</div>
                 <div class="ui one column grid">
                   <div class="column">
                       <div class="card-header color-black head-common-padd">
@@ -388,7 +388,7 @@
             <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht" id="custom-padd" *ngIf="!ICTHasData">
               <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
                 <div id="slideClick" class=" thumbnailShow">
-                    <div class="card-header color-fff head-common-padd">ICT Expense</div>
+                    <div class="card-header color-fff head-common-padd">ICT Insights</div>
                     <div class="news-list color-fff" *ngIf="ict_data">
                       <ol class="ui list list-inner-ht ICTExpense">
                         <li class="description" style="color:#fff" *ngIf="ict_data.statement">{{ict_data.statement}}</li>
@@ -621,7 +621,7 @@
                       </div>
                 </div>
                 <div id="slideSection" class="slidehide" id="custom-padd">
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: -10px;" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: -6px;" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
                     <!-- ================ See Software Install ================= -->
                     <div class="ui one column grid" *ngIf="ICTContracts">
                         <div class="card-header color-black head-common-padd" style="padding-top:10px">
@@ -668,6 +668,23 @@
                             <!--for recommendation-->
                           <app-recommendation [recommendations] = 'recommendationData["vendor_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                          </div>
+
+                         <div class="w-100" id="custom-padd">
+                            <div class="insights-block">
+                              <div class="icon-block pull-left"><i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;"></i></div>
+                              <div class="insights-block pull-left">
+    
+                                <div class="insights-head">Insights</div>
+                                <div class="insights-dis" *ngIf="relationshipInsightsArr">
+                                  <ol class="ui list insightsList" >
+                                      <li *ngFor="let item of relationshipInsightsArr">
+                                          {{item}}
+                                      </li>
+                                  </ol>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
 
                           <div class="w-100" id="custom-padd">
 
@@ -787,7 +804,7 @@
                   </div>
               </div>
               <div id="slideSection" class="slidehide newstagsty">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-10px" (click)="expandanim(newstag,'close')">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-6px" (click)="expandanim(newstag,'close')">&times;</div>
                 <app-news [newsData]="allNewsData" *ngIf="allNewsData" (hottipChange)="displayHotTip($event)" style="margin-top:20px"></app-news>
               </div>
             </div>

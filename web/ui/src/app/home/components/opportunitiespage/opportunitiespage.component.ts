@@ -98,6 +98,7 @@ export class OpportunitiespageComponent implements OnInit {
   contracts_info_dataTag: any;
   contractsKey:any = [];
   hotTipArr:any = [];
+  hotTipClickArr:any = [];
   relationshipData :any;
   relationshipHasData: boolean;
   relationshipDataTable: any;
@@ -311,6 +312,7 @@ export class OpportunitiespageComponent implements OnInit {
               if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
                 this.contractStatement = msg.opportunity_data.contracts_renewal.statement
                 this.hotTipArr.push(this.contractStatement);
+                this.hotTipClickArr.push({});
                 this.contractHasData = false;
               } else {
                 this.contractHasData = true;
@@ -401,9 +403,11 @@ export class OpportunitiespageComponent implements OnInit {
                 this.ict_data = msg.opportunity_data.ict_data;
                 if(!this.common.isEmpty(msg.opportunity_data.ict_data.statement)){
                   this.hotTipArr.push(msg.opportunity_data.ict_data.statement);
+                  this.hotTipClickArr.push({});
                 }
                 if(!this.common.isEmpty(msg.opportunity_data.ict_data.statement_predictive)){
                   this.hotTipArr.push(msg.opportunity_data.ict_data.statement_predictive);
+                  this.hotTipClickArr.push({});
                 }
                 this.setDataStatus("ICT");
                 this.ICTHasData = false;
@@ -547,6 +551,7 @@ export class OpportunitiespageComponent implements OnInit {
       data.forEach(element => {
         if(element.flag){
           this.hotTipArr.push(element.statement);
+          this.hotTipClickArr.push({});
         }
       });
     }
@@ -559,6 +564,10 @@ export class OpportunitiespageComponent implements OnInit {
   public initRelationshipData(object) {
     this.relationshipHeadArr = [];
     this.relationshipInsightsArr = [];
+    let relationShipIndex = 0;
+
+    console.log("object",object);
+
     for (const key in object) {
       if (!this.common.isEmpty(object[key])) {
         const element = object[key];
@@ -570,18 +579,28 @@ export class OpportunitiespageComponent implements OnInit {
           let insights = element.statement;
           if(!this.common.isEmpty(insights)){
             this.hotTipArr.push(insights);
+            // this.hotTipClickArr.push('');
+            let obj = {};
+            obj['functionName'] = 'statementClick';
+            obj['params'] = [];
+            obj['params'].push(type);
+            obj['params'].push(relationShipIndex);
+            this.hotTipClickArr.push(obj);
             this.relationshipInsightsArr.push(insights);
           }
           this.relationshipHeadArr.push({'type':type,'heading': head,'insights': insights})
           this.pannelClass.push('ui styled fluid accordion custom-panel in');
+          relationShipIndex++;
         }
       }
+
     }
     this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel activePanel in';
     this.initMapData(this.relationshipHeadArr[0].type,0);
   }
 
   public statementClick(type,i){
+    console.log("typeee",type,i);
     this.showpop();
     this.initMapData(type,i,'tileClick');
   }
@@ -831,6 +850,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.contractsKey = [];
     this.contractsKey = [];
     this.hotTipArr = [];
+    this.hotTipClickArr = [];
     this.SoftwareInstall = false;
     this.ICTContracts = false;
     this.hidevender = true;
@@ -968,6 +988,7 @@ export class OpportunitiespageComponent implements OnInit {
         if(element === item.statement){
           let index = this.hotTipArr.indexOf(element);
           this.hotTipArr.splice(index, 1);
+          this.hotTipClickArr.splice(index, 1);
         }
       });
 
@@ -976,12 +997,15 @@ export class OpportunitiespageComponent implements OnInit {
         let index= (item.oldValue) ? this.hotTipArr.indexOf(item.oldValue) : -1;
         if(index == -1){
           this.hotTipArr.push(item.statement);
+          this.hotTipClickArr.push({});
         } else {
           this.hotTipArr[index] = item.statement;
+          this.hotTipClickArr[index] = {};
         }
 
       } else {
         this.hotTipArr.push(item.statement);
+        this.hotTipClickArr.push({});
       }
 
     }
@@ -1148,5 +1172,13 @@ export class OpportunitiespageComponent implements OnInit {
     // this.competitorsList['product'] = this.selectedOption;
 
     this.changedProductValue(this.selectedOption);
+  }
+
+  triggerClick(index){
+    let obj = <any>{};
+    obj = this.hotTipClickArr[index];
+    if(obj['functionName'] === 'statementClick'){
+      this.statementClick(obj.params[0],obj.params[1]);
+    }
   }
 }

@@ -224,7 +224,7 @@
                         <div class="pull-left tip-section">
                             <div class="fix-step-text">Key Insights</div>
                             <ul  class="ui list custom-tooltiplist">
-                              <li style="padding-bottom:10px" *ngFor="let item of hotTipArr">
+                              <li style="padding-bottom:10px" *ngFor="let item of hotTipArr; let pointIndex=index;" (click)="triggerClick(pointIndex)">
                                 {{item}}
                               </li>
                           </ul>
@@ -475,7 +475,7 @@
                               </sui-select-option>
                             </sui-select>
                           </div>
-                        </div> 
+                        </div>
 
                         <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                           <div class="ui segment h-100 box-shadow-0 in b-0" *ngIf="companiesArr">
@@ -667,11 +667,11 @@
                           <app-recommendation [recommendations] = 'recommendationData["vendor_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                          </div>
 
-                         <div class="w-100" id="custom-padd">
+                         <!-- <div class="w-100" id="custom-padd">
                             <div class="insights-block">
                               <div class="icon-block pull-left"><i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;"></i></div>
                               <div class="insights-block pull-left">
-    
+
                                 <div class="insights-head">Insights</div>
                                 <div class="insights-dis" *ngIf="relationshipInsightsArr">
                                   <ol class="ui list insightsList" >
@@ -682,7 +682,7 @@
                                 </div>
                               </div>
                             </div>
-                          </div>
+                          </div> -->
 
                           <div class="w-100" id="custom-padd">
 
@@ -752,6 +752,19 @@
                                   <td>
                                       <button class="default-btn unactive ui button" *ngFor="let productName of item.products_list" style="margin-bottom:10px !important">
                                         {{productName.product_name}}
+
+                                        <div class="icon-block pull-right pointer" *ngIf="productName.insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div>
+
+                                        <ng-template let-popup #popupProductTemplate>
+                                          <div class="content">
+                                              <ol class="ui list bloack">
+                                                <li class="item" *ngFor="let insight of productName.insights">
+                                                  {{insight}}
+                                                </li>
+                                              </ol>
+                                          </div>
+                                        </ng-template>
+
                                       </button>
                                   </td>
                                 </tr>

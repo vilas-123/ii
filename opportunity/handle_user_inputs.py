@@ -213,7 +213,7 @@ class UserInputs(object):
                 print "saved Successfully..!!"
             if call_type in ["edit","delete"]:
                 mongo_doc = self.user_inputs_collection.find_one({"opportunity_id": opportunity_id})
-                statements = mongo_doc.get("recommendations",[]) if mongo_doc else []
+                statements = mongo_doc.get("analyst_recommendations",[]) if mongo_doc else []
                 updated_statements = []
                 for each in statements:
                     db_doc = dict(filter(lambda x:x[0] in ["email","widget_key","time"], each.items()))

@@ -1668,15 +1668,30 @@ socket.on("connected", function(data) {
     }
   });
 
+    // event to record user inputs such as analyst recommendations, data requests
     socket.on('save_user_inputs', function(data){
       if(data) {
-        data['save_recommendation'] = true
         data['uId'] = socket.id;
         data['userId'] = socket.request.session.user_id;
         data['email'] = socket.request.session.email;
         data['username'] = socket.request.session.username
         sendCallToEmailer(data);
       }
+    });
+
+    // event to handle filters on relationship_analysis widget at backend
+    socket.on('get_relationship_filter_data', function(data){
+        if(data) {
+          data['uId'] = socket.id;
+          data['userId'] = socket.request.session.user_id;
+          data['email'] = socket.request.session.email;
+          data['username'] = socket.request.session.username
+        }
+        var dataToSend = JSON.stringify(data);
+        var job = gearman_client.submitJob("geography_insights_filters", dataToSend, background = true);
+       job.on("error", function(error){
+               console.log(error.message);
+            });
     });
 
   //Message Event

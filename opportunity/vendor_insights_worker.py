@@ -67,10 +67,10 @@ class VendorInsights(object):
                             temp_dict['category_name'] = dicts.get(product_category_level_1,"")
                         temp_dict['product_name'] = dicts.get("product_name","")
                         temp_dict['product_category_id'] = dicts.get("product_category_id","")
+                        temp_dict["insights"] = dicts.get("asmi_statements",[])
                         products_list.append(temp_dict)
                     vendor_data["vendor_name"] = key1
                     vendor_data["products_list"] = products_list
-                    vendor_data["insights"] = dicts.get("asmi_statements",[])
                     vendor_pre_list.append(vendor_data)
 
                 pre_vendor_dict["accounts_info"] = vendor_pre_list

@@ -364,7 +364,8 @@ class OpportunityMailer(object):
         if data["call_type"] == "send":
             mailer_details["html_text"] = html_text
             mailer_details["data_received"] = data
-            mailer_details["toaddrs_dict"] = {"to": [data["opp_owner_email"]], "cc" : [data["analyst_email"]]}
+            # mailer_details["toaddrs_dict"] = {"to": [data["opp_owner_email"]], "cc" : [data["analyst_email"]]}
+            mailer_details["toaddrs_dict"] = data["toaddrs_dict"]
             mailer_details["subject"] = "ASMI Opportunity Update!"
             self.saveOpportunityMailer(mailer_details)
 

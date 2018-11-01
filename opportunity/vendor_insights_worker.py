@@ -39,13 +39,12 @@ class VendorInsights(object):
             records = list(self.coll_name.find({"sfdc_names":{"$options":"i","$regex":"^" + re.escape(SFAccounts_Name) + "$"}}))
             keys_to_pick = ["vendor_name","product_category_level2_name","product_category_level1_name",
                             "product_category_level3_name","product_category_level4_name","product_category_level5_name",
-                            "product_category_id","product_name","vendor_id","product_lob","product_id"]
+                            "product_category_id","product_name","vendor_id","product_lob","product_id","asmi_statements"]
             vendor_list = []
             map(lambda d: self.makeVendorDict(vendor_list,keys_to_pick,d),records)
             lob_filter = ''
             if lob_filter=='NWS': lob_filter ='Network Services'
             vendor_dict = {}
-
             for d in vendor_list:
                 vendor_dict.setdefault(d['product_lob'],[]).append(d)
 
@@ -71,6 +70,7 @@ class VendorInsights(object):
                         products_list.append(temp_dict)
                     vendor_data["vendor_name"] = key1
                     vendor_data["products_list"] = products_list
+                    vendor_data["insights"] = dicts.get("asmi_statements",[])
                     vendor_pre_list.append(vendor_data)
 
                 pre_vendor_dict["accounts_info"] = vendor_pre_list

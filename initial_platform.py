@@ -109,7 +109,7 @@ class InitialPlatform(object):
                             if "opportunity_details" in company:
                                 del company["opportunity_details"]
                 insights_data.update({"sId":data["uId"]})
-                for i in insights_data["companies"]:
+                for i in insights_data.get("companies",[]):
                      if not i["logo_path"]:
                          i["logo_path"] = "logo_images/company.jpg"
                      i["logo_path"] = "../../../" + i["logo_path"]
@@ -291,11 +291,12 @@ class InitialPlatform(object):
                         "modified_date":"$LastModifiedDate",
                         "total_mrc":"$Total_MRC__c",
                         "product_names":"$product_type",
-                        "data_requests": 0
+                        "data_requests": {"$size":{"$ifNull":[{"$arrayElemAt":["$user_inputs.data_requests",0]},[]]}}
                         }}})
 
             mongo_docs = list(self.triggers_collection.aggregate([
                 {"$match":filter_match_condition},
+                {"$lookup":{"from":"opportunity_user_inputs","localField":"Id","foreignField":"opportunity_id","as":"user_inputs"}},
                 {"$group":group_condition},
                 {"$project":{"_id":0}}
                 ]))

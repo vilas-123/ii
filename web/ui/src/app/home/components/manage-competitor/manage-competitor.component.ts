@@ -40,7 +40,7 @@ export class ManageCompetitorComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges){
-
+    console.log("competitors", this.competitors);
     if(!this.common.isEmpty(this.competitors) && !this.common.isEmpty(this.competitors['data'])){
       this.competitorsList = this.competitors['data'];
     }

@@ -177,7 +177,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.allNewsData['analyst_recommendations'] = [];
     this.intentChart['analyst_recommendations'] = [];
 
-    
+
 
     this.commonHasData = true;
     this.setDefaultClasses();
@@ -290,7 +290,7 @@ export class OpportunitiespageComponent implements OnInit {
                   if(!this.common.isEmpty(msg.opportunity_data.recent_news['analyst_recommendations']))
                   {
                     this.allNewsData['analyst_recommendations'] = msg.opportunity_data.recent_news['analyst_recommendations'];
-                  } 
+                  }
 
                   this.allNewsData['opportunity_id'] = this.opportunityId;
 
@@ -353,7 +353,7 @@ export class OpportunitiespageComponent implements OnInit {
                 if(!this.common.isEmpty(msg.opportunity_data.blended_intent['analyst_recommendations']))
                 {
                   this.intentChart['analyst_recommendations'] = msg.opportunity_data.blended_intent['analyst_recommendations'];
-               
+
                 }
 
                 this.intentChart['opportunity_id'] = this.opportunityId;
@@ -587,16 +587,16 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   public initMapData(type,i, newtype:any = '') {
- 
+
     if(newtype === 'tileClick'){
       this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel in';
       this.pannelClass[i] = 'ui styled fluid accordion custom-panel activePanel in blink_me';
-  
+
       this.activeIndex = i;
     }else {
       this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel in';
       this.pannelClass[i] = 'ui styled fluid accordion custom-panel activePanel in';
-  
+
       this.activeIndex = i;
     }
 
@@ -762,9 +762,9 @@ export class OpportunitiespageComponent implements OnInit {
   public sendDataReq(tag, item){
     let newObj = <any>{};
 
-    
+
     newObj['widget_key'] = item;
-   
+
 
     this.recommendationService.sendInit({"request_call": newObj, "opportunity_id": this.opportunityId});
 
@@ -773,7 +773,7 @@ export class OpportunitiespageComponent implements OnInit {
     setTimeout(() => {
       tag.classList.remove('loading')
       tag.innerText = "Request Sent";
-      
+
     }, 600);
   }
 
@@ -1038,6 +1038,13 @@ export class OpportunitiespageComponent implements OnInit {
         this.createCompanyArr(this.productObj[key]);
       }
     }
+
+    this.competitorsList = {};
+    //competitors list
+    this.competitorsList['data'] = this.competitorsDataObj.competitors_list;
+    this.competitorsList['opportunity_id'] = this.opportunityId;
+    this.competitorsList['product'] = this.selectedOption;
+
   }
 
   createCompanyArr(data){
@@ -1138,6 +1145,8 @@ export class OpportunitiespageComponent implements OnInit {
     }
     //set default selected option
     this.selectedOption = this.competitorsProductsArr[0];
+    // this.competitorsList['product'] = this.selectedOption;
+
     this.changedProductValue(this.selectedOption);
   }
 }

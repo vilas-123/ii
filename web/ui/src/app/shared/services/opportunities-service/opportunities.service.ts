@@ -84,4 +84,14 @@ export class OpportunitiesService {
           return this.socket
               .fromEvent("analyst_page_filters_to_ui");
       }
+
+      requestRelationshipFilterData(data) {
+            this.socket.emit("get_relationship_filter_data", data);
+      }
+
+      getRelationshipFilterData() {
+           return this.socket
+               .fromEvent("relationship_data_to_ui")
+                 .pipe(map( data => { return data; } ));
+       }
 }

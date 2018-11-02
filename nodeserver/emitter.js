@@ -743,6 +743,15 @@ io.sockets.on("connection", function(socket) {
             }
       });
 
+      // send filter results for relationship_analysis widget
+      socket.on('send_relationship_data', function(data){
+            //console.log("====================$$$$$$$$$$$$$$$$$$$$$$$$$$$$", data.data)
+            if(data.data) {
+              var socket_id = data.socket_id;
+              io_redis.to(socket_id).emit("relationship_data_to_ui",data.data);
+            }
+      });
+
 
 
 

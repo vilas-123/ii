@@ -54,6 +54,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   checkPaginationFlag: String = "";
   disableNextArrow = false;
   disablePrevArrow = false;
+  store_icon:any = "/assets/images/store-icon.png"
 
   //show loader
   showAnalystLoader = true;
@@ -80,33 +81,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
     this.classAddRemovefun('segment', 'add');
   }
 
-  public libsLookUp = async (query: string, initial: number) =>  {
-    console.log("initial", initial);
 
-    let regex:RegExp | string;
-      try {
-          regex = new RegExp(query, "i");
-      } catch (e) {
-          regex = query;
-      }
-
-
-   if (query.length > 3 ) {
-        this.setFilterValues();
-
-        this.opService.requestFilterList(query, "type", this.selectedFilters);
-          return new Promise((resolve, reject) => {
-              this.opService.getFilterList().subscribe(
-                    (msg: any)  => {
-                        setTimeout(() =>  resolve(msg), 500);
-                    }
-              );
-          });
-
-     }
-
-   return new Promise<any[]>(resolve => setTimeout(() => resolve(["All"]), 500));
- }
 
   //set active category
   setActiveCategory(item, index){

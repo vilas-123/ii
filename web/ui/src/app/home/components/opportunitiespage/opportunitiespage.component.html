@@ -224,7 +224,7 @@
                         <div class="pull-left tip-section">
                             <div class="fix-step-text">Key Insights</div>
                             <ul  class="ui list custom-tooltiplist">
-                              <li style="padding-bottom:10px" *ngFor="let item of hotTipArr; let pointIndex=index;" (click)="triggerClick(pointIndex)">
+                              <li style="padding-bottom:10px" class="pointer" *ngFor="let item of hotTipArr; let pointIndex=index;" (click)="triggerClick(pointIndex)">
                                 {{item}}
                               </li>
                           </ul>
@@ -427,7 +427,7 @@
                         </ul>
                     </div>
 
-                    <div class="arrow bottom-left-0 absolute">
+                    <!-- <div class="arrow bottom-left-0 absolute">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                         <defs>
                           <style>
@@ -439,7 +439,7 @@
                         </defs>
                         <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
                       </svg>
-                    </div>
+                    </div> -->
                 </div>
                 <div id="slideSection" class="slidehide">
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close')">&times;</div>
@@ -685,7 +685,7 @@
                                 </div>
                               </div>
                             </div>
-                          </div> -->
+                          </div> --> 
 
                           <div class="w-100" id="custom-padd">
 
@@ -762,7 +762,7 @@
                                         <!-- <div class="icon-block pull-right pointer" *ngIf="productName.insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div> -->
 
                                         <ng-template let-popup #popupProductTemplate>
-                                          <div class="content">
+                                          <div class="content" style="width:350px">
                                               <ol class="ui list bloack">
                                                 <li class="item" *ngFor="let insight of productName.insights">
                                                   {{insight}}
@@ -1025,7 +1025,6 @@
                         <app-recommendation [recommendations] = 'recommendationData["relationship_analysis"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                       </div>
                       <div class="w-100 pull-left">
-                        <div class="insights-block">
                           <div class="icon-block pull-left"><i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;"></i></div>
                           <div class="insights-block pull-left">
 
@@ -1038,7 +1037,6 @@
                               </ol>
                             </div>
                           </div>
-                        </div>
                       </div>
                       <div class="w-100 pull-left">
 
@@ -1114,11 +1112,41 @@
   </div>
 
 <div class="comanyinfo-section w-100" style="padding-bottom:80px">
-  <div class="ui doubling stackable grid container" id="container">
-    <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of toRequestSentDataArr" >
+  <div class="ui doubling stackable grid container" id="container" *ngIf="newDataReqArr">
+    <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of newDataReqArr" >
         <div class="ui segment dark-blue-bg in small text-center " id="not-found-section">
-          <div class=" color-fff pull-left"><span>{{item | removeUnderscore | titlecase}}</span></div>
-          <button #requestTag (click)="sendDataReq(requestTag,item)" class="request-btn pointer ui button pull-right" style="margin: 0 !important;">Request Data</button>
+          <div class=" color-fff pull-left"><span>{{item.name | titlecase}}</span></div>
+          <div class="pull-right" [ngClass]="{overlay: item.newArray.length === 0}" *ngIf="userType == 'analyst'; else normalUser">
+            <span class="stor-icon pointer"  style="top:4px" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick">
+              <img [src]="store_icon" style="width:100%!important;" alt=""><span class="icon-count color-fff">{{item.newArray.length}}</span>
+            </span>
+          </div>
+
+          <ng-template #normalUser>
+            <button #requestTag (click)="sendDataReq(requestTag,item.key)" class="request-btn pointer ui button pull-right" style="margin: 0 !important;">Request Data</button>
+          </ng-template>  
+
+          <ng-template let-popup #popupTemplate>
+            <div class="content">
+              <table class="ui celled table">
+                <thead>
+                  <tr>
+                    <th>
+                        <h5>User Name</h5>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let product of item.newArray">
+                    <td>
+                        {{product.username | titlecase}}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </ng-template>
+
         </div>
     </div>
     </div>

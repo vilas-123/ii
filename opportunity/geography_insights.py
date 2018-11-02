@@ -15,6 +15,8 @@ from datetime import datetime, timedelta
 from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.platform_redis import PlatfromCacheDb
+from socketIO_client import SocketIO
+socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
 class GeoInsights(object):
 
@@ -36,6 +38,7 @@ class GeoInsights(object):
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker.register_task("geography_insights", self.main)
+        self.gm_worker.register_task("geography_insights_filters", self.handle_filters)
         shelf_file = shelve.open('opportunity/location_shelf.db')
         self.location_data = {key: shelf_file[key] for key in shelf_file}
         shelf_file.close()
@@ -45,14 +48,14 @@ class GeoInsights(object):
 
     def make_ui_data(self, geo_insights_data):
         label_info_keys = {
-                'inventory_data': ['product', 'region', 'stage_name', 'total_mrc'],
-                'similar_companies': ['account_id', 'account_name', 'product', 'region', 'industry'],
+                'inventory_data': ['product', 'opportunity owner region', 'stage_name', 'total_mrc'],
+                'similar_companies': ['account_id', 'account_name', 'product', 'opportunity owner region', 'industry'],
                 'feasible_product_locations': ['account_name', 'product'],
-                'contract_expiry_data': ['address', 'contract_id', 'expiry_date', 'product', 'region', 'remaining_days', 'service_option']
+                'contract_expiry_data': ['address', 'contract_id', 'expiry_date', 'product', 'opportunity owner region', 'remaining_days', 'service_option']
                 }
 
         for label in label_info_keys:
-            data = geo_insights_data[label]['locations']
+            data = geo_insights_data[label].get('locations',[])
 
             res = {}
             for record in data:
@@ -113,7 +116,7 @@ class GeoInsights(object):
                     _record = {
                         'city': record['A_End_City__c'].title(),
                         'product': record['Type_of_Service__c'],
-                        'region': doc['Opportunity_Owner_s_Region__c'],
+                        'opportunity owner region': doc['Opportunity_Owner_s_Region__c'],
                         'stage_name': doc['StageName'],
                         'total_mrc': mrc_dict.get(record['Type_of_Service__c'], 0),
                         }
@@ -140,7 +143,7 @@ class GeoInsights(object):
                     geo_insights_data['pop_info'],
                     geo_insights_data['company_locations'])
                 inventory_data["filters"] = {
-                    "region": list(set(map(lambda x: x["region"], temp_set))),
+                    "opportunity owner region": list(set(map(lambda x: x["opportunity owner region"], temp_set))),
                     "product": list(set(map(lambda x: x["product"], temp_set)))
                     }
         except Exception as e:
@@ -187,7 +190,7 @@ class GeoInsights(object):
                         'account_id': doc['AccountId'],
                         'account_name': similar_accounts[doc['AccountId']][0],
                         'industry': similar_accounts[doc['AccountId']][1],
-                        'region': doc['Opportunity_Owner_s_Region__c']
+                        'opportunity owner region': doc['Opportunity_Owner_s_Region__c']
                         }
 
                     country_code, country_name, latitude, longitude = self.get_lat_long(_record['city'])
@@ -208,7 +211,7 @@ class GeoInsights(object):
                 similar_deployments["heading"] = "See the deployment of {product_name} in customers like {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
                 similar_deployments["statement"] = ""
                 similar_deployments["filters"] = {
-                    "region": list(set(map(lambda x: x["region"], deployment_locations))),
+                    "opportunity owner region": list(set(map(lambda x: x["opportunity owner region"], deployment_locations))),
                     "product": list(set(map(lambda x: x["product"], deployment_locations))),
                     "industry": list(set(map(lambda x: x["industry"], deployment_locations)))
                     }
@@ -350,7 +353,7 @@ class GeoInsights(object):
                             'expiry_date': record['Contract_Expiry_Date__c'],
                             'address': record['A_End_Address__c'],
                             'contract_id': record['Name'],
-                            'region': doc['Opportunity_Owner_s_Region__c'],
+                            'opportunity owner region': doc['Opportunity_Owner_s_Region__c'],
                             'service_option': record['Service_Option__c'] if record['Service_Option__c'] else "",
                             'bandwidth': record['Port_Bandwidth__c'],
                             'remaining_days': days_diff
@@ -372,7 +375,7 @@ class GeoInsights(object):
                 contract_data["statement"] = self.create_renewal_statement(res_list, company_name)
                 contract_data["heading"] = "See the contracts expiring within a year"
                 contract_data["filters"] = {
-                    "region": list(set(map(lambda x: x["region"], contract_data["locations"]))),
+                    "opportunity owner region": list(set(map(lambda x: x["opportunity owner region"], contract_data["locations"]))),
                     "product": list(set(map(lambda x: x["product"], contract_data["locations"])))
                     }
         except Exception as e:
@@ -567,14 +570,14 @@ class GeoInsights(object):
                 updated_stage_name = self.platform_obj.get_updated_stage(product_info["stage_name"])
                 if updated_stage_name == "closed_won":
                     product_dict.setdefault(product_info["product"],{})
-                    product_dict[product_info["product"]].setdefault(product_info["region"],0)
-                    product_dict[product_info["product"]][product_info["region"]] += product_info.get("total_mrc",0)
-                    product_dict[product_info["product"]][product_info["region"]] = round(product_dict[product_info["product"]][product_info["region"]],2)
+                    product_dict[product_info["product"]].setdefault(product_info["opportunity owner region"],0)
+                    product_dict[product_info["product"]][product_info["opportunity owner region"]] += product_info.get("total_mrc",0)
+                    product_dict[product_info["product"]][product_info["opportunity owner region"]] = round(product_dict[product_info["product"]][product_info["opportunity owner region"]],2)
             for name, info in product_dict.items():
                 for region, mrc in info.items():
                     data_list.append({
                         "product": name,
-                        "region": region,
+                        "opportunity owner region": region,
                         "mrc": mrc
                         })
             data_list = sorted(data_list, key=lambda x:-x.get("mrc",0))
@@ -630,6 +633,7 @@ class GeoInsights(object):
         try:
             company_dict = json_data['company_dict']
             product_name = json_data.get('opportunity_page_data',{}).get('product_type',"")
+            opportunity_id = json_data.get('opportunity_page_data',{}).get('opportunity_id',"")
             geo_insights_data['company_locations'] = self.get_company_locations(json_data)
             geo_insights_data['pop_info'] = self.get_pop_info()
 
@@ -641,6 +645,9 @@ class GeoInsights(object):
             geo_insights_data["products_sold_data"] = self.get_products_sold(geo_insights_data["inventory_data"])
             self.make_ui_data(geo_insights_data)
             self.shelve_locations()
+            if geo_insights_data and opportunity_id:
+                self.cache_obj.redis_obj.setex(opportunity_id + "_geography_insights", self.cache_obj.ttl, json.dumps(geo_insights_data))
+                print "\tdata stored in redis to handle filters"
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
         data_exists = filter(lambda x: x[0] not in ["pop_info","company_locations"] and x[1], geo_insights_data.items())
@@ -650,6 +657,7 @@ class GeoInsights(object):
             "relationship_analysis": geo_insights_data
             }
         self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(json_data), background=True)
+
         print "Call to opportunity accumulator"
         print "-----"*15
         return json.dumps({})
@@ -659,8 +667,47 @@ class GeoInsights(object):
             print('loc ----- > : ', loc)
             country_code, latitude, longitude = self.get_lat_long(loc)
 
-        obj.shelve_locations()
+        self.shelve_locations()
 
+    def handle_filters(self, gjob, gdata):
+        print "filter call received.."
+        json_data = json.loads(gdata.data)
+    # def handle_filters(self, json_data):
+        main_category = json_data["key"]
+        opportunity_id = json_data["opportunity_id"]
+        filters_inputs = json_data["filters"]
+        result_data = {main_category:{}}
+        try:
+            geo_insights_data = json.loads(self.cache_obj.redis_obj.get(opportunity_id + "_geography_insights"))
+            data_dict = geo_insights_data[main_category]
+            filter_locations = []
+            for location in data_dict["locations"]:
+                lat_long_info = dict(filter(lambda x:x[0] not in ["label_info"], location.items()))
+                for each in location["label_info"]:
+                    check_doc = dict(filter(lambda x:x[0] in filters_inputs.keys(), each.items()))
+                    if check_doc == filters_inputs:
+                        lat_long_info.setdefault("label_info",[]).append(each)
+                if lat_long_info.get("label_info",[]):
+                    filter_locations.append(lat_long_info)
+
+            all_filtered_info = sum(map(lambda x:x['label_info'],filter_locations),[])
+            data_dict["filters"] = {k:list(set(map(lambda x:x[k],all_filtered_info))) for k in data_dict["filters"].keys()}
+            data_dict["locations"] = filter_locations
+            data_dict["selected_filters"] = filters_inputs
+            data_dict["selected_checkbox"] = json_data.get("add_checkbox",{})
+            result_data[main_category] = data_dict
+            result_data.update(dict(filter(lambda x:x[0] in ["pop_info","company_locations"], geo_insights_data.items())))
+            result_data["key"] = main_category
+        except Exception as e:
+            print "Error in handle_filters:\n", traceback.format_exc(), e
+        data_to_send = {
+            "socket_id": json_data["uId"],
+            "data": result_data
+            }
+        socketIO.emit("send_relationship_data", data_to_send)
+        print "filter call sent..!!"
+        print "------"*15
+        return json.dumps({})
 
 if __name__ == '__main__':
     # sample_data = {}
@@ -682,3 +729,4 @@ if __name__ == '__main__':
         # obj.shelve_new_locations(data)
     except KeyboardInterrupt:
         obj.shelve_locations()
+    # GeoInsights().handle_filters({"filters":{"product":"NPL"},"key":"inventory_data","opportunity_id":"0060O00000ti34oQAA"})

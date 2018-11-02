@@ -49,7 +49,7 @@ class UserInputs(object):
                     "_id":"$data_received.analyst_email",
                     "emailers":{
                         "$push":{
-                            "userName":"$data_received.opp_owner_name",
+                            "userName":"$toaddrs_dict.to",
                             "user_email": "$data_received.opp_owner_email",
                             "time":"$sent_time",
                             "mail_id": "$id",
@@ -59,6 +59,9 @@ class UserInputs(object):
 
             mongo_doc = mongo_doc[0] if mongo_doc else {}
             mail_list = mongo_doc.get("emailers",[])
+            for i in mail_list:
+                if isinstance(i["userName"], list):
+                    i["userName"] = ", ".join(i["userName"])
             if mail_list:
                 fetch_query = "SELECT * FROM emailTracker WHERE id in ({mail_ids})".format(mail_ids="'" + "','".join(map(lambda x:str(x["mail_id"]), mail_list)) + "'")
                 self.cursor.execute(fetch_query)
@@ -213,7 +216,7 @@ class UserInputs(object):
                 print "saved Successfully..!!"
             if call_type in ["edit","delete"]:
                 mongo_doc = self.user_inputs_collection.find_one({"opportunity_id": opportunity_id})
-                statements = mongo_doc.get("recommendations",[]) if mongo_doc else []
+                statements = mongo_doc.get("analyst_recommendations",[]) if mongo_doc else []
                 updated_statements = []
                 for each in statements:
                     db_doc = dict(filter(lambda x:x[0] in ["email","widget_key","time"], each.items()))

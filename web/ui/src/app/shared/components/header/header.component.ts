@@ -42,6 +42,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
   mainBtnClases: any = [];
   mainLoader: boolean = true;
   prviewReqFlag : boolean = false;
+  public url = 'http://35.230.19.148:7054/autocomplete';
+
+   public search = '';
 
     public size:ModalSize = ModalSize.Normal;
   constructor(
@@ -92,6 +95,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
                         this.emailerData = msg;
                   });
 
+                  if(this.opPrSubscription) {
+                    this.opPrSubscription.unsubscribe();
+                  }
                   this.opPrSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
 
                       this.mainLoader = false;
@@ -143,6 +149,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       });
   }
 
+
   addMailer(popup:IPopup) {
 
 
@@ -184,14 +191,18 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
 
-  sendQuery(event, query){
+  sendQuery(query){
+    if(query) {
+      this.search = query;
       this.common.changeMsgType(false)
-    if(event.keyCode == 13 && !this.common.isEmpty(query)){
+
       this.common.changeType(true)
-      let data = {"query": query.value};
+      let data = {"query": query};
       this.headerService.sendQuery(data);
        this.router.navigate(['/home']);
     }
+
+
   }
 
   //go to home
@@ -216,11 +227,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
   public open(data, flag):void {
-
+    console.log("dattatatatata", flag);
     data['flag'] =flag;
     this.modalService
         .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
         .onApprove(result => {
+            console.log("dattatatatata", flag);
+            
             if(flag == 'send') {
               if(this.mailComp) {
                 this.mailComp.saveEmailer(flag);

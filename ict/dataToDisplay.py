@@ -55,15 +55,12 @@ class DisplayData(object):
             channelData = []
             readFile = self.readJson( processed_dict , byChannel)
             for key in readFile:
-                dicti = { "name" : "" , "y" : ""}
-                if key == 'P_FITB_P':
-                    dicti["name"] = readFile[key]["key_representation"]
-                    dicti["y"] = readFile[key]["budget_representation"]
-                    channelData.append(dicti)
-                else:
-                    dicti["name"] = readFile[key]["key_representation"]
-                    dicti["y"] = readFile[key]["budget_percentage"]
-                    channelData.append(dicti)
+                dicti = { "name" : "" , "y" : "","value":""}
+                dicti["name"] = readFile[key]["key_representation"]
+                dicti["value"] = readFile[key]["budget_representation"]
+                dicti["y"] = readFile[key]["budget_percentage"]
+                channelData.append(dicti)
+                    
         except Exception as e:
             print "\n Error in getDataByChannel : ", traceback.format_exc()
         return channelData
@@ -74,7 +71,7 @@ class DisplayData(object):
             functionData = []
             readFile = self.readJson( processed_dict , byFunction)
             for key in readFile:
-                dicti = { "name" : "" , "y" : ""}
+                dicti = { "name" : "" , "y" : "","value":""}
                 if key == 'P_FITB_P':
                     dicti["name"] = readFile[key]["key_representation"]
                     dicti["y"] = readFile[key]["budget_representation"]
@@ -82,6 +79,7 @@ class DisplayData(object):
                 else:
                     dicti["name"] = readFile[key]["key_representation"]
                     dicti["y"] = readFile[key]["budget_percentage"]
+                    dicti["value"] = readFile[key]["budget_representation"]
                     functionData.append(dicti)
         except Exception as e:
             print "\n Error in getDataByFunction : ", traceback.format_exc()

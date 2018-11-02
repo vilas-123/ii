@@ -40,7 +40,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   allEmailerData: any = {};
   btnClases: any = [];
   mainBtnClases: any = [];
-  mainLoader: boolean = true;
+  mainLoader: boolean = true;   
+  hh = '';  
   prviewReqFlag : boolean = false;
   public url = 'https://asmiuat.com/autocomplete'; 
 

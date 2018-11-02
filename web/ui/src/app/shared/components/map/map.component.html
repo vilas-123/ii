@@ -14,7 +14,7 @@
 
     <div class="chart-select relative"  *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
         <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;">{{filters | titlecase}}</div>
-        <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0"
+        <!-- <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0"
                 (selectedOptionChange)="changedMainValue('second call', filters)"
                 [(ngModel)]="filterValueList[i]"
                 [options]="fitersObj[filters]"
@@ -24,7 +24,12 @@
             <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
                                 [value]="option1">
             </sui-select-option>
-        </sui-select>
+        </sui-select> -->
+        <ng-select class="W-100 color-fff-imp" [items]="fitersObj[filters]"
+          [virtualScroll]="true"
+          [(ngModel)]="filterValueList[i]"
+          (change)="changedMainValue('second call', filters)">
+        </ng-select>
     </div>
 
     <div class="popcheckbox">

@@ -65,6 +65,8 @@ export class MapComponent implements OnInit , OnChanges{
                 this.checkBoxListValue =  Object.assign([], data.add_checkbox);
             }
 
+
+
             if(!this.common.isEmpty(data.selected_checkbox)){
                 let cnt = 0;
                 for (let row of this.checkBoxList) {
@@ -82,10 +84,11 @@ export class MapComponent implements OnInit , OnChanges{
                     data.filters[subrow].unshift('All');
                   }
 
+
                 }
 
                 this.filterList = Object.assign([], filerts);
-                this.filterValueList = Object.assign([], filerts);
+
                 this.fitersObj = data.filters;
                 this.fffff = "Internet Access Service";
                 // console.log("asdasdasdasdadsasdf difihgsdfiugh jkdfshglkjsdf kjlsdgh",this.filterList);
@@ -98,7 +101,10 @@ export class MapComponent implements OnInit , OnChanges{
                         }
                     }
                 } else {
-                    this.filterValueList[0] = data.filters[this.filterList[0]][0];
+                   for (let i = 0; i < this.filterList.length; i++) {
+                        this.filterValueList[i] = data.filters[this.filterList[i]][0];
+                   }
+
                 }
                 if(flag == "first call") {
                   this.changedMainValue(flag, this.filterList[0]);

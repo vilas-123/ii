@@ -467,15 +467,17 @@ class Opportunity(object):
     def add_data_requests(self, json_data):
         data_requests = {}
         mongo_doc = {}
-        try:
+        try:    
                 opportunity_id = json_data["opportunity_id"]
                 if json_data["user_type"] == "analyst":
-                    mongo_doc = self.user_inputs_collection.find_one({"opportunity_id": opportunity_id},{"data_requests":1})
+                    mongo_doc = self.user_inputs_collection.find({"opportunity_id": opportunity_id},{"data_requests":1})
                 else:
-                    mongo_doc = self.user_inputs_collection.find_one({"opportunity_id": opportunity_id},{"data_requests":{"$elemMatch":json_data["email_id"].strip().lower()}})
-                if mongo_doc and mongo_doc.get("data_requests",[]):
-                    for req in mongo_doc["data_requests"]:
-                        data_requests.setdefault(req["widget_key"],[]).append(req)
+                    mongo_doc = self.user_inputs_collection.find({"opportunity_id": opportunity_id,"$nor":[{"data_requests":{"$elemMatch":{"email":{"$nin":[json_data["email_id"].strip().lower()]}}}}]},{"_id":0,"data_requests":1})
+                if mongo_doc:
+                    for m_doc in mongo_doc:
+                        if m_doc.get("data_requests",[]):
+                            for req in m_doc["data_requests"]:
+                                data_requests.setdefault(req["widget_key"],[]).append(req)
         except Exception as e:
             print "Error in add_data_requests:\n", traceback.format_exc(),e
         return data_requests

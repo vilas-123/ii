@@ -147,6 +147,8 @@ export class OpportunitiespageComponent implements OnInit {
   showClearVendor = false;
   store_icon:any = "/assets/images/store-icon.png"
   new_req_data: void;
+  newDataReqArr:any = [];
+
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router, private recommendationService: RecommendationService) {
 
   }
@@ -559,9 +561,9 @@ export class OpportunitiespageComponent implements OnInit {
     // console.log('toRequestSentDataArr',this.toRequestSentDataArr);
   }
 
-  newDataReqArr:any = [];
   // set data requests
   data_requests(object){
+
     this.newDataReqArr = []
 
     for (let i = 0; i < this.toRequestSentDataArr.length; i++) {
@@ -582,21 +584,30 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   // set set data req
-  sendDataReq(tag, item){
+  sendDataReq(tag, item,ArrData){
 
-    let newObj = <any>{};
+    tag.classList.remove('loading')
+    if(!ArrData.length){
+      let newObj = <any>{};
+      console.log('key ===========',item,'Arrlength');
 
-    console.log('key ===========',item);
-    newObj['widget_key'] = item;
-    this.recommendationService.sendInit({"request_call": newObj, "opportunity_id": this.opportunityId});
-
-    tag.innerText = "Requesting...";
-    tag.classList.add('loading');
-    setTimeout(() => {
+      newObj['widget_key'] = item;
+      this.recommendationService.sendInit({"request_call": newObj, "opportunity_id": this.opportunityId});
+  
+      tag.innerText = "Requesting...";
+      tag.classList.add('loading');
+      setTimeout(() => {
+        tag.classList.remove('loading')
+        tag.innerText = "Request Sent";
+        tag.classList.add('notallowed');
+      }, 600);
+      ArrData.push(newObj);
+    }else{
+      tag.classList.add('notallowed');
       tag.classList.remove('loading')
       tag.innerText = "Request Sent";
+    }
 
-    }, 600);
   }
 
   // set data status for emailer
@@ -918,6 +929,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.hidevender = true;
     this.hidecontractict = true;
     this.toRequestSentDataArr = [];
+    this.newDataReqArr = [];
   }
 
 

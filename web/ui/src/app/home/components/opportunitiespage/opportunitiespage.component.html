@@ -279,7 +279,7 @@
                       <thead>
                         <tr>
                           <th>Product Name</th>
-                          <th>score</th>
+                          <th>Score</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -685,7 +685,7 @@
                                 </div>
                               </div>
                             </div>
-                          </div> -->
+                          </div> --> 
 
                           <div class="w-100" id="custom-padd">
 
@@ -770,6 +770,8 @@
                                         {{productName.product_name}}
 
                                         <!-- <div class="icon-block pull-right pointer" *ngIf="productName.insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div> -->
+
+                                       
 
                                       </button>
                                   </td>
@@ -1122,9 +1124,16 @@
             </span>
           </div>
 
-          <ng-template #normalUser>
-            <button #requestTag (click)="sendDataReq(requestTag,item.key)" class="request-btn pointer ui button pull-right" style="margin: 0 !important;">Request Data</button>
-          </ng-template>
+          <ng-template #normalUser >
+            <button #requestTag (click)="sendDataReq(requestTag,item.key,item.newArray)" 
+                    [ngClass]="{notallowed: item.newArray.length != 0}" 
+                    class="request-btn ui button pull-right" style="margin: 0 !important;">
+              <span *ngIf="item.newArray.length == 0; else nottag">Request Data</span>
+              <ng-template #nottag>
+                  Request Sent
+              </ng-template>
+            </button>
+          </ng-template>  
 
           <ng-template let-popup #popupTemplate>
             <div class="content">

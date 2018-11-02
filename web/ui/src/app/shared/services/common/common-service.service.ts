@@ -8,8 +8,8 @@ export class CommonServiceService {
 
   opportunityPageDataStatus : any = []; // added for get data status for emailer
   opportunityId : string = "";
-
-  vendorRecommendations = <any>[];
+  showloader:boolean = false; 
+  vendorRecommendations = <any>[]; 
   contractsInfoRecommendations = <any>[];
   relationshipRecommendations = <any>[];
 

@@ -243,7 +243,7 @@
               <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(icptag,'open')">
                 <div class="card-header color-black head-common-padd">
                   <span class="color-fff lh-28">Products with potential
-                    <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["predictive_data"]["recommendations"].length)'>
+                    <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["predictive_data"]["recommendations"].length) || (recommendationData["predictive_data"]["recommendations_length"]))'>
                         <img [src]="starpath" alt="">
                     </a>
                     <br> to sell</span><br>
@@ -304,7 +304,7 @@
               <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(contactsTag,'open')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
                       <span class="color-fff lh-28">Contacts</span>
-                      <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["contacts"]["recommendations"].length)'>
+                      <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["contacts"]["recommendations"].length || recommendationData["contacts"]["recommendations_length"]))'>
                           <img [src]="starpath" alt="">
                       </a>
                       <br>
@@ -411,7 +411,7 @@
                         <span class=" lh-28 color-fff">Competitor Analysis</span>
                     </div>
 
-                    <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["competitors_data"]["recommendations"].length)'>
+                    <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["competitors_data"]["recommendations"].length || recommendationData["competitors_data"]["recommendations_length"]))'>
                       <img [src]="starpath" alt="">
                     </a>
                     <!--===================list===============-->
@@ -578,7 +578,7 @@
                     <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
                         <span class=" lh-28 color-fff">Vendor Landscape</span>
 
-                        <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["vendor_data"]["recommendations"].length)'>
+                        <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["vendor_data"]["recommendations"].length || recommendationData["vendor_data"]["recommendations_length"] || recommendationData["contracts_info"]["recommendations"].length || recommendationData["contracts_info"]["recommendations_length"]))'>
                             <img [src]="starpath" alt="">
                         </a>
 
@@ -622,6 +622,12 @@
                         <div class="card-header color-black head-common-padd" style="padding-top:10px">
                           <span  class="color-light-red">See ICT Contracts</span>
                         </div>
+
+                        <div class="w-100" style="padding:0 0px;">
+                           <!--for recommendation-->
+                         <app-recommendation [recommendations] = 'recommendationData["contracts_info"]' (valueChange)="displayHotTip($event)"></app-recommendation>
+                        </div>
+
                         <div class="column" *ngFor="let item of contractsKeySelected; index as i">
                             <!-- <div class="card-header color-black head-common-padd" style="padding-top:10px">
                               <span class="color-light-red">{{item | removeUnderscore | titlecase}}</span>
@@ -723,7 +729,7 @@
                               </button>
 
                               <!-- button for clear filters-->
-                              <button class="table-buttton pull-left clearFilters CategoryclearFilters" suiPopup popupText="Clear Filters" popupPlacement="left" (click)="clearVendorFilters()"><img class="filtericon" [src]="filter"></button>
+                              <button class="table-buttton pull-left clearFilters CategoryclearFilters" suiPopup popupText="Clear Filters" popupPlacement="left" (click)="clearVendorFilters()" *ngIf="showClearVendor"><img class="filtericon" [src]="filter"></button>
 
 
                             </div>
@@ -745,12 +751,15 @@
                                 <tr *ngFor="let item of accountsInfoArr">
                                   <td>
                                     {{item.vendor_name}} ({{item.products_list.length}})
+
+                                    <div class="icon-block pull-right pointer" *ngIf="item.products_list[0].insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div>
+
                                   </td>
                                   <td>
                                       <button class="default-btn unactive ui button" *ngFor="let productName of item.products_list" style="margin-bottom:10px !important">
                                         {{productName.product_name}}
 
-                                        <div class="icon-block pull-right pointer" *ngIf="productName.insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: rgba(89, 91, 97, 0.89);   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div>
+                                        <!-- <div class="icon-block pull-right pointer" *ngIf="productName.insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div> -->
 
                                         <ng-template let-popup #popupProductTemplate>
                                           <div class="content" style="width:350px">
@@ -784,7 +793,7 @@
               <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open')">
                   <div class="card-header color-fff head-common-padd">News
 
-                    <a class="recommendationIsThere" *ngIf='(allNewsData && allNewsData["analyst_recommendations"].length)'>
+                    <a class="recommendationIsThere" *ngIf='(allNewsData && (allNewsData["analyst_recommendations"].length || allNewsData["recommendations_length"]))'>
                         <img [src]="starpath" alt="">
                     </a>
                     <!-- <span *ngIf="newslist">
@@ -930,7 +939,7 @@
                     <div class="card-header color-black head-common-padd">
                       <span class="color-fff">Weekly intent chart</span>
 
-                      <a class="recommendationIsThere" *ngIf='(intentChart && intentChart["analyst_recommendations"].length)'>
+                      <a class="recommendationIsThere" *ngIf='(intentChart && (intentChart["analyst_recommendations"].length || intentChart["recommendations_length"]))'>
                           <img [src]="starpath" alt="">
                       </a>
 
@@ -966,7 +975,7 @@
                     <div id="slideClick" class=" thumbnailShow h-100">
                       <div class="card-header color-fff head-common-padd">Relationship Analysis  </div>
 
-                      <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["relationship_analysis"] && recommendationData["relationship_analysis"]["recommendations"].length)'>
+                      <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["relationship_analysis"] && (recommendationData["relationship_analysis"]["recommendations"].length || recommendationData["relationship_analysis"]["recommendations_length"]))'>
                           <img [src]="starpath" alt="">
                       </a>
 

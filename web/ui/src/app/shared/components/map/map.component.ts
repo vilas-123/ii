@@ -214,7 +214,8 @@ export class MapComponent implements OnInit , OnChanges{
     var g = svg.append("g");
 
         // Define the div for the tooltip
-        let div = d3.select("body").append("div")
+        let div = d3.select("body")
+            .append("div")
             .attr("id", "tooltip2")
             .style("color", "#fff")
             .style("border-radius", "3px")
@@ -222,22 +223,24 @@ export class MapComponent implements OnInit , OnChanges{
             .style("position", "absolute")
             .style("opacity", 0)
             .style('z-index','99999');
+       
     function getTooltipHtml(data){
         let htmlContent ="";
         let keysArr = [];
         let valuesArr = [];
-        let city = "";
+        let country_name = "";
 
-        if(data.city){
-            city = data.city;
+        if(data.country_name){
+          country_name = data.country_name;
         }else {
-            city = '-'
-        }
+          country_name = '-'
+        } 
 
-        htmlContent += '<div class="min-wt-table"><table class="ui celled striped table maptooltip"><thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ city +'</span></th></thead>';
+        htmlContent += '<div class="min-wt-table"><table class="ui celled striped table maptooltip"><thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ country_name +'</span></th></thead>';
 
         for(let key in data){
-          if(data[key] != "" && key != 'city' && key != "latitude" && key != "longitude"){
+          console.log('ssssssssssss',key)
+          if(data[key] != "" && key != 'country_name' && key != "latitude" && key != "longitude" && key != "additional_flag_pop" && key != "country_code"){
             let newKey = key.split('_').join(' ');
             keysArr.push(newKey.charAt(0).toUpperCase() + newKey.slice(1));
             if(Array.isArray(data[key])){
@@ -272,22 +275,19 @@ export class MapComponent implements OnInit , OnChanges{
          .attr("cy", function(d:any) {
                  return projection([d.longitude, d.latitude])[1];
          })
-         .on("mouseover", function(d:any) {
+         .on("click", function(d:any) {
+                 d3.selectAll('body').style('overflow','hidden')
+                let closeicon = "<span id='close-tooltip' class='close pointer color-fff absolute top-right-0'>&times;</span>"
                 let htmlContent = '';
                 if(d.label_info){
                   let d_data = d.label_info;
                   for (let i = 0; i < d_data.length; i++) {
-
                     htmlContent += getTooltipHtml(d_data[i]);
-                    // htmlContent += "</div>";
                   }
                 } else {
                     htmlContent += getTooltipHtml(d);
-                    // htmlContent += "</div>";
                 }
-
-
-
+                htmlContent += closeicon;
               div.transition()
                   .duration(200)
                   .style("opacity", 1);
@@ -295,13 +295,7 @@ export class MapComponent implements OnInit , OnChanges{
                   .style("left", (d3.event.pageX + 15) + "px")
                   .style("top", (d3.event.pageY - 10) + "px");
               })
-            .on("mouseout", function(d) {
-                div.transition()
-                    .duration(500)
-                    .style("opacity", 0);
-                div.html("");
-                    // .html("");
-            })
+          
          .attr("r", 4)
          .style("fill",
                function(d:any){
@@ -331,6 +325,27 @@ export class MapComponent implements OnInit , OnChanges{
          .style('stroke-width','1px')
          .style("cursor" , "pointer")
     }
+    div.on('click',function(){
+      console.dir();
+      if(d3.event.target.id == 'close-tooltip'){
+        div.transition()
+              .duration(500)
+              .style("opacity", 0);
+          div.html("");
+          d3.selectAll('body').style('overflow','inherit')
+
+      }
+    })
+
+    // d3.selectAll('.close-tooltip')
+    // .on("click",function(){
+    //   console.log('ssssssss call');
+    //       // div.transition()
+    //       //     .duration(500)
+    //       //     .style("opacity", 0);
+    //       // div.html("");
+    //       //     // .html("");
+    //   });
 
     d3.json("/assets/js/world-110m2.json").then(function(us:any){
       g.selectAll("path")

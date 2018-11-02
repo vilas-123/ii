@@ -214,6 +214,7 @@ export class OpportunitiespageComponent implements OnInit {
             this.resetAllValue();
 
             // to get opportunity data
+             
             if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.opportunity_data)){
 
               // to get logo and company id
@@ -460,11 +461,7 @@ export class OpportunitiespageComponent implements OnInit {
 
               }
 
-              //show recommendaions
-              if(!this.common.isEmpty(msg.opportunity_data.data_requests)){
-                //show recommendation
-                this.data_requests(msg.opportunity_data.data_requests);
-              }
+             
 
                // to get vendor_data data
                if (!this.common.isEmpty(msg.opportunity_data.vendor_data)) {
@@ -519,6 +516,16 @@ export class OpportunitiespageComponent implements OnInit {
                 this.toRequestSentDataArrFun({name:'Competitor Analysis',key:'competitors_data'});
               }
           }
+          //show data_requests
+          if(!this.common.isEmpty(msg) 
+            && !this.common.isEmpty(msg.opportunity_data) 
+            && !this.common.isEmpty(msg.opportunity_data.data_requests)){
+            //show data_requests
+            console.log('show data_requests',msg.opportunity_data.data_requests);
+            this.data_requests(msg.opportunity_data.data_requests);
+          }else{
+            this.data_requests(null);
+          }
         });
 
       }
@@ -530,22 +537,28 @@ export class OpportunitiespageComponent implements OnInit {
 
   toRequestSentDataArrFun (type) {
     this.toRequestSentDataArr.push(type);
-    console.log('toRequestSentDataArr',this.toRequestSentDataArr);
   }
 
+  newDataReqArr:any = [];
   // set data requests
   data_requests(object){
-    console.log('object -------------',object);
-    
-    // for (let index = 0; index < this.toRequestSentDataArr.length; index++) {
-    //   const element = this.toRequestSentDataArr[index];
-    //   console.log('sssssssssssssssssssssssssssss',element.key)
-    //   if(object.hasOwnProperty(element.key)){
-    //     // console.log('=========================',element.key)
-    //     let objKey = element.key;
-    //     this.toRequestSentDataArr[index][element.key]['count'] = object[objKey];
-    //   }
-    // }
+    this.newDataReqArr = []
+
+    for (let i = 0; i < this.toRequestSentDataArr.length; i++) {
+      this.newDataReqArr.push({name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: []})
+      if(!null){
+        for (const key in object) {
+          if (object.hasOwnProperty(key)) {
+            const vall = object[key];
+            const OBJkey = key;
+            if(OBJkey === this.toRequestSentDataArr[i].key){
+              this.newDataReqArr[i] = {name: this.toRequestSentDataArr[i].name, key: this.toRequestSentDataArr[i].key,newArray: vall}
+            }
+          }
+        }
+      }
+    }
+    console.log('this.newDataReqArr',this.newDataReqArr);
   }
 
   // set set data req
@@ -607,7 +620,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.relationshipInsightsArr = [];
     let relationShipIndex = 0;
 
-    console.log("object",object);
+    // console.log("object",object);
 
     for (const key in object) {
       if (!this.common.isEmpty(object[key])) {

@@ -6,7 +6,7 @@
     <div style="padding-right:35px;">
         <button [ngClass]="btnClases" suiPopup #popup1="suiPopup" popupTrigger="outsideClick" popupPlacement="left" [popupTemplate]="popupTemplate1">Add Competitor</button>
 
-        <button [ngClass]="btnClases" *ngIf="(userType === 'analyst') && competitorsList.length" (click)="clearList()">Clear</button>
+        <button [ngClass]="btnClases" *ngIf="(userType === 'analyst') && competitorsList.length" (click)="clearList(popup)">Clear</button>
     </div>
 
 

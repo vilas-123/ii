@@ -1,5 +1,5 @@
 
-<div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" >
+<div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" [formGroup]="emailForm">
   <div class="ui doubling stackable grid container"  id="container">
     <div class="ui active dimmer" *ngIf="mainLoader">
         <div class="ui text loader">Loading</div>
@@ -8,7 +8,7 @@
     <div class="ui segment h-100 white-bg in">
       <div class="close pointer color-fff absolute top-right" style="top: 1.6rem;right: 1rem;" (click)="hideMailerPopup()">&times;</div>
       <div class="card-header color-fff head-common-padd pull-left"><span class="color-light-red" style="padding-bottom: 15px;display: inline-block;">Edit Emailer</span></div>
-      <button class="ui button pull-right SaveandPreviewbtn addbtn" (click)="saveEmailer('save');">Save and Preview</button>
+      <button class="ui button pull-right SaveandPreviewbtn addbtn" (click)="saveEmailer('save');" [disabled]="emailForm.controls['ccEmail'].invalid && (emailForm.controls['ccEmail'].dirty || emailForm.controls['ccEmail'].touched)">Save and Preview</button>
 
       <div class="w-100 pull-left"  style="margin:0px 0 30px">
           <!-- <div class="mailerHead pull-left">Sent to</div> -->
@@ -27,7 +27,7 @@
                                [matChipInputAddOnBlur]="addOnBlur"
                                (matChipInputTokenEnd)="to_add($event)">
                       </mat-chip-list>
-                    </mat-form-field> 
+                    </mat-form-field>
 
               </div>
               <div class="half-col cc-section">
@@ -38,15 +38,21 @@
                           {{email}}
                           <div matChipRemove *ngIf="removable" class="close pointer ChipRemove relative">×</div>
                         </mat-chip>
-                        <input placeholder="cc email"
+                        <input formControlName="ccEmail" placeholder="cc email"
                                [matChipInputFor]="chipList"
                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                                [matChipInputAddOnBlur]="addOnBlur"
                                (matChipInputTokenEnd)="cc_add($event)">
                       </mat-chip-list>
                     </mat-form-field>
+
+                    <div class="ui error message" *ngIf="emailForm.controls['ccEmail'].invalid && (emailForm.controls['ccEmail'].dirty || emailForm.controls['ccEmail'].touched)">
+                      <div class="header">Action Forbidden</div>
+                      <p>Please enter valid email.</p>
+                    </div>
+
               </div>
-              
+
           </div>
       </div>
 
@@ -56,7 +62,7 @@
             <ul class="mailer-headlist w-100 pull-left">
               <li class="w-100 pull-left" *ngFor="let asmi of emailer.asmi_statements; let cnt = index;">
                   <div class="checkbox-section">
-                      <sui-checkbox [(ngModel)]="asmiStatValue[cnt]" (checkChange)="changedValue()"></sui-checkbox>
+                      <sui-checkbox [(ngModel)]="asmiStatValue[cnt]" (checkChange)="changedValue()" [ngModelOptions]="{standalone: true}"></sui-checkbox>
                   </div>
                   <p class="checkbox-dis">{{asmi.statement}}
                       <!-- <br><span class="mailerdate">16 sep 2013</span> -->
@@ -71,7 +77,7 @@
               <ul class="mailer-headlist w-100 pull-left">
                 <li class="w-100 pull-left"  *ngFor="let analyst_stat of emailer.analyst_recommendations; let cnt = index;">
                     <div class="checkbox-section">
-                        <sui-checkbox [(ngModel)]="analystStatValue[cnt]" (checkChange)="changedValue()"></sui-checkbox>
+                        <sui-checkbox [(ngModel)]="analystStatValue[cnt]" (checkChange)="changedValue()" [ngModelOptions]="{standalone: true}"></sui-checkbox>
                     </div>
                     <p class="checkbox-dis">{{analyst_stat.statement}}
                         <br><span class="mailerdate">{{analyst_stat.analyst_name}} {{analyst_stat.time | date :'medium'}}</span>
@@ -84,7 +90,7 @@
           <div class="mailerHead w-100 pull-left">Opportunity Widgets</div>
           <div class="w-100 pull-left" style="padding:20px 0;">
             <div class="custom-widgt" *ngFor="let row of emailer.widgets; let i = index;" [ngClass]="{active: widgetsValue[i]}">
-              <sui-checkbox [(ngModel)]="widgetsValue[i]" >
+              <sui-checkbox [(ngModel)]="widgetsValue[i]" [ngModelOptions]="{standalone: true}">
                 <p class="checkboxinnertext">{{row}}</p>
               </sui-checkbox>
             </div>

@@ -144,6 +144,7 @@ export class OpportunitiespageComponent implements OnInit {
   selectedOption = "";
   gertnerReports = [];
   competitorsList = <any>{};
+  showClearVendor = false;
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router, private recommendationService: RecommendationService) {
 
@@ -162,21 +163,32 @@ export class OpportunitiespageComponent implements OnInit {
 
     this.recommendationData['predictive_data'] = {};
     this.recommendationData['predictive_data']['recommendations'] = [];
+    this.recommendationData['predictive_data']['recommendations_length'] = 0;
 
     this.recommendationData['contacts'] = {};
     this.recommendationData['contacts']['recommendations'] = [];
+    this.recommendationData['contacts']['recommendations_length'] = 0;
 
     this.recommendationData['relationship_analysis'] = {};
     this.recommendationData['relationship_analysis']['recommendations'] = [];
+    this.recommendationData['relationship_analysis']['recommendations_length'] = 0;
 
     this.recommendationData['vendor_data'] = {};
     this.recommendationData['vendor_data']['recommendations'] = [];
+    this.recommendationData['vendor_data']['recommendations_length'] = 0;
+
+    this.recommendationData['contracts_info'] = {};
+    this.recommendationData['contracts_info']['recommendations'] = [];
+    this.recommendationData['contracts_info']['recommendations_length'] = 0;
 
     this.recommendationData['competitors_data'] = {};
     this.recommendationData['competitors_data']['recommendations'] = [];
+    this.recommendationData['competitors_data']['recommendations_length'] = 0;
 
     this.allNewsData['analyst_recommendations'] = [];
+    this.allNewsData['recommendations_length'] = 0;
     this.intentChart['analyst_recommendations'] = [];
+    this.intentChart['recommendations_length'] = 0;
 
 
 
@@ -425,6 +437,12 @@ export class OpportunitiespageComponent implements OnInit {
                 this.setDataStatus("Contracts");
                 this.hidecontractict = false;
                 this.contractsinfoHasData = false;
+
+                //show recommendation
+                this.recommendationData['contracts_info'] = this.createRecommendations("contracts_info", msg.opportunity_data.contracts_info);
+
+                this.common.contractsInfoRecommendations = this.recommendationData['contracts_info']['recommendaions'];
+
               } else {
                 this.contractsinfoHasData = true;
                 this.hidecontractict = true;
@@ -459,6 +477,7 @@ export class OpportunitiespageComponent implements OnInit {
               }
 
                // to get vendor_data data
+               this.recommendationData['vendor_data'] = {};
                if (!this.common.isEmpty(msg.opportunity_data.vendor_data)) {
                 this.vendorData = msg.opportunity_data.vendor_data;
                 // console.log('sdsdsdsdsdsd vendorData',this.vendorData);
@@ -466,6 +485,8 @@ export class OpportunitiespageComponent implements OnInit {
 
                 //show recommendation
                 this.recommendationData['vendor_data'] = this.createRecommendations("vendor_data", msg.opportunity_data.vendor_data);
+
+                this.common.vendorRecommendations = this.recommendationData['vendor_data']['recommendaions'];
 
                   this.setDataStatus("Vendor landscape");
                 this.contractsinfoHasData = false;
@@ -773,6 +794,12 @@ export class OpportunitiespageComponent implements OnInit {
 
     });
 
+    if(this.deactivateCategoryArr.length){
+      this.showClearVendor = true;
+    } else {
+      this.showClearVendor = false;
+    }
+
   }
 
 
@@ -983,36 +1010,68 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   displayHotTip(item){
-    if(item.operation == "delete" || (!item.flag)){
-      this.hotTipArr.forEach(element => {
-        if(element === item.statement){
-          let index = this.hotTipArr.indexOf(element);
-          this.hotTipArr.splice(index, 1);
-          this.hotTipClickArr.splice(index, 1);
-        }
-      });
+      if(item.operation == "delete" || (!item.flag)){
+        this.hotTipArr.forEach(element => {
+          if(element === item.statement){
+            let index = this.hotTipArr.indexOf(element);
+            this.hotTipArr.splice(index, 1);
+            this.hotTipClickArr.splice(index, 1);
+          }
+        });
 
-    } else if(item.flag){
-      if(item.operation == "edit"){
-        let index= (item.oldValue) ? this.hotTipArr.indexOf(item.oldValue) : -1;
-        if(index == -1){
+      } else if(item.flag){
+        if(item.operation == "edit"){
+          let index= (item.oldValue) ? this.hotTipArr.indexOf(item.oldValue) : -1;
+          if(index == -1){
+            this.hotTipArr.push(item.statement);
+            this.hotTipClickArr.push({});
+          } else {
+            this.hotTipArr[index] = item.statement;
+            this.hotTipClickArr[index] = {};
+          }
+
+        } else {
           this.hotTipArr.push(item.statement);
           this.hotTipClickArr.push({});
-        } else {
-          this.hotTipArr[index] = item.statement;
-          this.hotTipClickArr[index] = {};
         }
 
-      } else {
-        this.hotTipArr.push(item.statement);
-        this.hotTipClickArr.push({});
       }
 
-    }
+      // if(item.operation == "save" && item.widget_key == "relationship_analysis"){
+      //   this.recommendationData["relationship_analysis"]["recommendations"].push(item);
+      // }
 
-    if(item.operation == "save" && item.widget_key == "relationship_analysis"){
-      this.recommendationData["relationship_analysis"]["recommendations"].push(item);
-    }
+      if(item.widget_key === "predictive_data"){
+        this.recommendationData['predictive_data']['recommendations_length'] = item.length;
+      }
+
+      if(item.widget_key === "contacts"){
+        this.recommendationData['contacts']['recommendations_length'] = item.length;
+      }
+
+      if(item.widget_key === "competitors_data"){
+        this.recommendationData['competitors_data']['recommendations_length'] = item.length;
+      }
+
+      if(item.widget_key === "vendor_data"){
+        this.recommendationData['vendor_data']['recommendations_length'] = item.length;
+      }
+
+      if(item.widget_key === "contracts_info"){
+        this.recommendationData['contracts_info']['recommendations_length'] = item.length;
+      }
+
+      if(item.widget_key === "recent_news"){
+        this.allNewsData['recommendations_length'] = item.length;
+      }
+
+      if(item.widget_key === "blended_intent"){
+        this.intentChart['recommendations_length'] = item.length
+      }
+
+      if(item.widget_key === "relationship_analysis"){
+        this.recommendationData['relationship_analysis']['recommendations_length'] = item.length;
+      }
 
   }
 
@@ -1044,6 +1103,8 @@ export class OpportunitiespageComponent implements OnInit {
       }
 
     });
+
+    this.showClearVendor = false;
   }
 
   //create company list for competitors after select product from dropdown

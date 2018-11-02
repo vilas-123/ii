@@ -12,7 +12,7 @@ import { RecommendationService } from "../../services/recommendation/recommendat
 export class RecommendationComponent implements OnChanges {
   @Input() recommendations: any;
   @Output() valueChange = new EventEmitter();
-  recommendationsList = [];
+  recommendationsList = <any>[];
   recommendationForm: FormGroup;
   opportunityId = 0;
   widget_key = "";
@@ -23,10 +23,43 @@ export class RecommendationComponent implements OnChanges {
   checkHottip = false;
   oldStatement = "";
   topicimg:any;
+  flag = <any>[];
 
   constructor(private common : CommonServiceService, private fb: FormBuilder, private recommendationService: RecommendationService) { }
 
   ngOnInit() {
+    this.recommendationsList = [];
+    if(this.recommendations.widget_key == "vendor_data"){
+      if(!this.common.isEmpty(this.recommendations['recommendations'])){
+        this.recommendationsList = this.recommendations['recommendations'];
+        this.common.vendorRecommendations = this.recommendations['recommendations'];
+        this.flag= this.recommendations['recommendations'];
+      } else {
+        this.recommendationsList = this.common.vendorRecommendations ? this.common.vendorRecommendations : [];
+      }
+
+    }
+
+    if(this.recommendations.widget_key == "relationship_analysis"){
+      if(!this.common.isEmpty(this.recommendations['recommendations'])){
+        this.recommendationsList = this.recommendations['recommendations'];
+        this.common.relationshipRecommendations = this.recommendations['recommendations'];
+        this.flag= this.recommendations['recommendations'];
+      } else {
+        this.recommendationsList = this.common.relationshipRecommendations ? this.common.relationshipRecommendations : [];
+      }
+
+    }
+
+    if(this.recommendations.widget_key == "contracts_info"){
+      if(!this.common.isEmpty(this.recommendations['recommendations'])){
+          this.recommendationsList = this.recommendations['recommendations'];
+          this.common.contractsInfoRecommendations = this.recommendations['recommendations'];
+        } else {
+          this.recommendationsList = this.common.contractsInfoRecommendations ? this.common.contractsInfoRecommendations : [];
+        }
+    }
+
     this.topicimg = 'assets/images/topic.png';
     // console.log("this.recommendationsList",this.recommendationsList)
     this.checkHottip = false;
@@ -51,6 +84,7 @@ export class RecommendationComponent implements OnChanges {
       }
         this.opportunityId = this.recommendations['opportunity_id'];
         this.widget_key = this.recommendations['widget_key'];
+
       this.createForm();
     }
 
@@ -83,7 +117,6 @@ export class RecommendationComponent implements OnChanges {
     newObj['analyst_name'] = (recommendationObj.analyst_name) ? recommendationObj.analyst_name : this.username;
 
 
-
     if(operation == "save"){
       this.recommendationsList.push(newObj);
     } else if(operation == "edit"){
@@ -95,6 +128,21 @@ export class RecommendationComponent implements OnChanges {
         }
       });
     }
+
+    newObj['length'] = this.recommendationsList.length;
+
+    if(newObj.widget_key == 'vendor_data'){
+      this.common.vendorRecommendations = this.recommendationsList;
+    }
+
+    if(newObj.widget_key == 'contarcts_info'){
+      this.common.contractsInfoRecommendations = this.recommendationsList;
+    }
+
+    if(newObj.widget_key == 'relationship_analysis'){
+      this.common.relationshipRecommendations = this.recommendationsList;
+    }
+
 
     this.valueChange.emit(newObj);
 

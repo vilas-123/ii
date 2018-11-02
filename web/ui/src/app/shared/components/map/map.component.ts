@@ -81,7 +81,7 @@ export class MapComponent implements OnInit , OnChanges{
           let flag: boolean = false;
         let cnt = 0;
       for(let row of this.filterList) {
-            console.log("----------------------------",this.filterValueList[cnt], row, f_row);
+            // console.log("----------------------------",this.filterValueList[cnt], row, f_row);
            if(this.filterValueList[cnt] != row  && this.filterValueList[cnt].indexOf(f_row[row]) !== -1 ) {
               if( cnt > 0 && this.filterValueList[cnt -1] != row && !flag) {
                   flag =false;

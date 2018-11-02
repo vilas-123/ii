@@ -279,7 +279,7 @@
                       <thead>
                         <tr>
                           <th>Product Name</th>
-                          <th>score</th>
+                          <th>Score</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1113,8 +1113,15 @@
             </span>
           </div>
 
-          <ng-template #normalUser>
-            <button #requestTag (click)="sendDataReq(requestTag,item.key)" class="request-btn pointer ui button pull-right" style="margin: 0 !important;">Request Data</button>
+          <ng-template #normalUser >
+            <button #requestTag (click)="sendDataReq(requestTag,item.key,item.newArray)" 
+                    [ngClass]="{notallowed: item.newArray.length != 0}" 
+                    class="request-btn ui button pull-right" style="margin: 0 !important;">
+              <span *ngIf="item.newArray.length == 0; else nottag">Request Data</span>
+              <ng-template #nottag>
+                  Request Sent
+              </ng-template>
+            </button>
           </ng-template>  
 
           <ng-template let-popup #popupTemplate>

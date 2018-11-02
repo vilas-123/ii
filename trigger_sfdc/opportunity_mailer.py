@@ -18,6 +18,7 @@ class OpportunityMailer(object):
         self.cursor = self.db.cursor()
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
         self.server_path = 'http://52.163.95.175:7054/'
+        self.server_path = 'https://asmiuat.com/'
         self.id_count = 0
 
     def getHeaderHtml(self, owner_name, logo_link, account_name, opportunity_name, mail_id =""):

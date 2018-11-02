@@ -91,7 +91,7 @@ class SMTPWorker(object):
         try:
             if data["html_txt"]:
                 text = self.mailStructure(data["toaddrs_dict"],data["html_txt"], data["subject"])
-                miss_newsletter = self.mailNewsletter(data["toaddrs_dict"]["to"],text)
+                miss_newsletter = self.mailNewsletter([data["toaddrs_dict"]["to"],data["toaddrs_dict"]["cc"]],text)
                 if miss_newsletter:
                     print "MISSED TO NOTIFY :",str(data["toaddrs_dict"])
             print "---------------"

@@ -1,0 +1,93 @@
+import re
+import json
+import traceback
+from pymongo import MongoClient
+
+class Competitor(object):
+
+    def __init__(self):
+        mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        self.competitor_collection = mongo_conn["tata_sfdc_data"]["competitor_data"]
+        self.competitor_helper_collection = mongo_conn["tata_sfdc_data"]["competitor_helper_data"]
+        self.user_inputs_collection = mongo_conn["tata_sfdc_data"]["opportunity_user_inputs"]
+
+    def get_competitors(self, opp_data):
+        competitors_data = {}
+        try:
+            data_doc = {}
+            for product in opp_data["product_names"]:
+                mongo_mapping = self.competitor_helper_collection.find_one({},{"product_names_mapping":{"$elemMatch":{"sfdc_product":{"$regex":"^" + re.escape(product) + "$","$options":"i"}}}})
+                if mongo_mapping and mongo_mapping.get("product_names_mapping",[]):
+                    product_name = mongo_mapping["product_names_mapping"][0]["competitor_product"]
+                    competitors = self.competitor_collection.distinct("company_name", {"product_name": product_name})
+                    if "TATA Communications" in competitors: competitors.remove("TATA Communications")
+                    if competitors:
+                        data_doc[product] = competitors
+            if data_doc:
+                competitors_data["detailed_view"] = {
+                    "heading":"Check out likely competitors for this opportunity.",
+                    "data": data_doc
+                    }
+            # question_doc = list(self.competitor_helper_collection.aggregate([
+            #     {"$project":{
+            #         "questions":{
+            #             '$filter': {
+            #                 'input': '$market_movements_questions',
+            #                 'as': 'item',
+            #                 'cond': {'$eq': ["$$item.Region",opp_data["region"]]}
+            #                 }
+            #             }
+            #         }}
+            #     ]))
+            # if question_doc:
+            #     competitors_data["market_movements_questions"] = {
+            #         "heading":"Get up to speed with what the competition is up to in your region.",
+            #         "data": question_doc[0]["questions"]
+            #     }
+            # print json.dumps(competitors_data, indent=4)
+            mongo_list = list(self.user_inputs_collection.aggregate([
+                {"$match":{"opportunity_id": opp_data["opportunity_id"]}},
+                {"$project":{
+                    "competitors_list":{
+                        '$filter': {
+                            'input': '$competitors',
+                            'as': 'item',
+                            'cond': {'$eq': ["$$item.new_competitor",True]}
+                            }
+                        }
+                    }}]))
+            if mongo_list and mongo_list[0].get("competitors_list",[]):
+                competitors_data["competitors_list"] = mongo_list[0]["competitors_list"]
+        except Exception as e:
+            print "Error in get_competitors:\n", traceback.format_exc(), e
+        print json.dumps(competitors_data, indent=4)
+        return competitors_data
+
+    def competitor_comparison(self, data_dict):
+        comparison_doc = {}
+        try:
+            print data_dict
+            competitor_name = data_dict["competitor_name"]
+            product = data_dict["product_name"]
+            mongo_mapping = self.competitor_helper_collection.find_one({},{"product_names_mapping":{"$elemMatch":{"sfdc_product":{"$regex":"^" + re.escape(product) + "$","$options":"i"}}}})
+            product_name = mongo_mapping["product_names_mapping"][0]["competitor_product"]
+
+            tatacom_info = self.competitor_collection.find_one({"product_name": product_name,"company_name": "TATA Communications"},{"_id":0})
+            competitor_info = self.competitor_collection.find_one({"product_name": product_name,"company_name": competitor_name},{"_id":0})
+            comparison_doc["comparison_data"] = [tatacom_info, competitor_info]
+            mongo_doc = list(self.competitor_helper_collection.aggregate([
+                {"$project":{
+                    "questions":{
+                        '$filter': {
+                            'input': '$gartner_reports',
+                            'as': 'item',
+                            'cond': {'$eq': ["$$item.competitor_name",competitor_name]}
+                            }
+                        }
+                    }}
+                ]))
+            if mongo_doc and mongo_doc[0].get("questions", []):
+                comparison_doc["gartner_reports"] = mongo_doc[0]["questions"][0]["report"]
+        except Exception as e:
+            print "Error in competitor_comparison:\n", traceback.format_exc(),e
+        return comparison_doc

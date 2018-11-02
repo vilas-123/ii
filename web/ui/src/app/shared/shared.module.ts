@@ -16,6 +16,7 @@ import {MatChipsModule} from '@angular/material/chips';
 // import {MatIconModule} from '@angular/material/icon';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
+import { NgxTypeaheadModule } from 'ngx-typeahead';
 
 @NgModule({
   imports: [
@@ -27,7 +28,8 @@ import {MatInputModule} from '@angular/material/input';
     MatChipsModule,
     // MatIconModule,
     MatFormFieldModule,
-    MatInputModule
+    MatInputModule,
+    NgxTypeaheadModule
   ],
   declarations: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, MailerComponent, RecommendationComponent, ModalPopupComponent],
   exports: [HeaderComponent, OpportunitiesComponent, WeeklyChartComponent, NewsComponent, MapComponent, RemoveUnderscorePipe, RecommendationComponent, ModalPopupComponent, MailerComponent],

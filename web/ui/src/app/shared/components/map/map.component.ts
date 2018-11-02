@@ -1,9 +1,10 @@
 import { Component, OnInit, Input, SimpleChanges} from '@angular/core';
 import * as d3 from 'd3';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
-
+import { OpportunitiesService } from "../../services/opportunities-service/opportunities.service";
 import { feature, object } from 'ts-topojson';
 import { OnChanges } from '@angular/core';
+import { Subscription } from 'rxjs';
 let g:any;
 // declare var topojson:any;
 
@@ -13,6 +14,7 @@ let g:any;
   styleUrls: ['./map.component.css']
 })
 export class MapComponent implements OnInit , OnChanges{
+  mainLoader: boolean = false;
     // private svg;
     title ="map cmp"
     data: any = {};
@@ -23,8 +25,13 @@ export class MapComponent implements OnInit , OnChanges{
     checkBoxListValue: any = [];
     lastData: any = [];
     fffff;
+    lastKey: any ="";
+    filterSub: Subscription;
     @Input() locationData: any;
-    constructor(private common : CommonServiceService) { }
+    constructor(
+      private common : CommonServiceService,
+      private opService : OpportunitiesService
+    ) { }
 
     ngOnInit() {
         // console.log("in mappp", this.locationData);
@@ -38,7 +45,7 @@ export class MapComponent implements OnInit , OnChanges{
         if(!this.common.isEmpty(this.locationData) && !this.common.isEmpty(this.locationData.data)) {
             //if key present then create filters for opportunity page ow show location
             if(!this.common.isEmpty(this.locationData.key)){
-              this.createFilters(this.locationData.data[this.locationData.key]);
+              this.createFilters(this.locationData.data[this.locationData.key], "first call");
             } else {
               this.geograph(this.locationData.data);
             }
@@ -50,14 +57,24 @@ export class MapComponent implements OnInit , OnChanges{
       return index;
     }
 
-    createFilters(data:any) {
+    createFilters(data:any, flag) {
         let filerts = [];
         this.checkBoxList= [];
             if(!this.common.isEmpty(data.add_checkbox)) {
                 this.checkBoxList =  Object.assign([], data.add_checkbox);
                 this.checkBoxListValue =  Object.assign([], data.add_checkbox);
             }
-            this.checkBoxListValue[0] = true;
+
+            if(!this.common.isEmpty(data.selected_checkbox)){
+                let cnt = 0;
+                for (let row of this.checkBoxList) {
+                    if(data.selected_checkbox[row] === true) {
+                        this.checkBoxListValue[cnt] = true;
+                    }
+                }
+            } else {
+              this.checkBoxListValue[0] = true;
+            }
             if( !this.common.isEmpty(data.filters)){
                 for(let subrow in data.filters) {
                   filerts.push(subrow);
@@ -72,8 +89,21 @@ export class MapComponent implements OnInit , OnChanges{
                 this.fitersObj = data.filters;
                 this.fffff = "Internet Access Service";
                 // console.log("asdasdasdasdadsasdf difihgsdfiugh jkdfshglkjsdf kjlsdgh",this.filterList);
-                this.filterValueList[0] = data.filters[this.filterList[0]][0];
-                this.changedMainValue("asdsad", this.filterList[0]);
+                if(!this.common.isEmpty(data.selected_filters)){
+                    for (let i = 0; i < this.filterList.length; i++) {
+                        if(data.selected_filters[this.filterList[i]]) {
+
+                            this.filterValueList[i] = data.selected_filters[this.filterList[i]];
+                            console.log("sdff sdfsdf sdf sdffsdf", data.selected_filters[this.filterList[i]], this.filterValueList)
+                        }
+                    }
+                } else {
+                    this.filterValueList[0] = data.filters[this.filterList[0]][0];
+                }
+                if(flag == "first call") {
+                  this.changedMainValue(flag, this.filterList[0]);
+
+                }
             }
     }
 
@@ -81,7 +111,7 @@ export class MapComponent implements OnInit , OnChanges{
           let flag: boolean = false;
         let cnt = 0;
       for(let row of this.filterList) {
-            console.log("----------------------------",this.filterValueList[cnt], row, f_row);
+            // console.log("----------------------------",this.filterValueList[cnt], row, f_row);
            if(this.filterValueList[cnt] != row  && this.filterValueList[cnt].indexOf(f_row[row]) !== -1 ) {
               if( cnt > 0 && this.filterValueList[cnt -1] != row && !flag) {
                   flag =false;
@@ -137,15 +167,41 @@ export class MapComponent implements OnInit , OnChanges{
       if(!this.common.isEmpty(this.locationData.data[this.locationData.key]) && !this.common.isEmpty(this.locationData.data[this.locationData.key].locations)) {
         let loc = [];
         this.lastData = [];
+        this.lastKey = "";
+        if(value != "first call") {
+              let data = {};
+              if(this.filterSub) {
+                  this.filterSub.unsubscribe();
+              }
+              this.mainLoader = true;
+              data['filters'] = this.getFilerts();
+              data['opportunity_id'] = this.common.opportunityId;
+              data['add_checkbox'] = this.getaddtionalFilters();
+              data['key'] = this.locationData.key;
 
+              this.opService.requestRelationshipFilterData(data);
 
+              this.opService.getRelationshipFilterData().subscribe((msg: any)  => {
+                  this.lastKey = msg.key;
+                  this.locationData['data'] = msg;
+                  console.log("last Key")
+                  this.createFilters(this.locationData.data[this.lastKey], "second call");
+                  this.changeAdditionalData();
+                  this.lastData = this.locationData.data[this.lastKey].locations;
+                  //this.lastData = this.lastData.concat(this.getFilteredData(this.locationData.data[this.lastKey].locations));
+                  this.geograph(this.lastData);
+                  this.mainLoader = false;
+              });
+        } else {
+            this.changeAdditionalData()
+            this.lastData = this.lastData.concat(this.getFilteredData(this.locationData.data[this.locationData.key].locations));
+            this.geograph(this.lastData);
+        }
 
         // console.log("sadasdasdasdasdasd asddasdasd asasddsa",loc);
 
         // this.geograph(this.lastData);
-        this.changeAdditionalData()
-        this.lastData = this.lastData.concat(this.getFilteredData(this.locationData.data[this.locationData.key].locations));
-          this.geograph(this.lastData);
+
       }
     }
 
@@ -161,6 +217,30 @@ export class MapComponent implements OnInit , OnChanges{
         addedData.push(row);
       }
       return addedData;
+    }
+
+    getFilerts(){
+        let values = {};
+        let cnt = 0;
+        for(let row of this.filterList) {
+            if(this.filterValueList[cnt] != row) {
+              values[row] = this.filterValueList[cnt];
+            }
+            cnt ++
+        }
+        return values;
+    }
+
+    getaddtionalFilters(){
+        let values = {};
+          for (let i = 0; i < this.checkBoxList.length; i++) {
+              if(this.checkBoxListValue[i] === true) {
+                values[this.checkBoxList[i]] = true;
+              } else {
+                values[this.checkBoxList[i]] = false;
+              }
+            }
+          return values;
     }
 
     changeAdditionalData(){

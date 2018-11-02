@@ -65,24 +65,24 @@ export class MailerComponent implements OnInit, OnChanges {
     private fb: FormBuilder
   ) { }
 
-  emailValidator(): ValidatorFn {
-    return (control: AbstractControl): {[key: string]: any}  | null => {
-      const forbidden = control.value;
-      let reg = /^[_a-z0-9]+(\.[_a-z0-9]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$/;
-      let flag = true;
-      // forbidden.forEach(element => {
-      //   flag =  (reg.test(element)) ? true : false;
-      // });
-      for(let i=0; i <forbidden.length; i++){
-        flag =  (reg.test(forbidden[i])) ? true : false;
-        if(!flag){
-          break;
-        }
-      }
-      console.log("flag",flag);
-      return flag ? null : {'emailValidator': {value: false}};
-    };
-  }
+  // emailValidator(): ValidatorFn {
+  //   return (control: AbstractControl): {[key: string]: any}  | null => {
+  //     const forbidden = control.value;
+  //     let reg = /^[_a-z0-9]+(\.[_a-z0-9]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$/;
+  //     let flag = true;
+  //     // forbidden.forEach(element => {
+  //     //   flag =  (reg.test(element)) ? true : false;
+  //     // });
+  //     for(let i=0; i <forbidden.length; i++){
+  //       flag =  (reg.test(forbidden[i])) ? true : false;
+  //       if(!flag){
+  //         break;
+  //       }
+  //     }
+  //     console.log("flag",flag);
+  //     return flag ? null : {'emailValidator': {value: false}};
+  //   };
+  // }
 
   ngOnDestroy(): void {
 
@@ -93,9 +93,9 @@ export class MailerComponent implements OnInit, OnChanges {
   }
   ngOnInit() {
 
-    this.emailForm = this.fb.group({
-      ccEmail: ['',[this.emailValidator()]]
-    });
+    // this.emailForm = this.fb.group({
+    //   ccEmail: ['',[this.emailValidator()]]
+    // });
 
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;

@@ -49,7 +49,7 @@ class UserInputs(object):
                     "_id":"$data_received.analyst_email",
                     "emailers":{
                         "$push":{
-                            "userName":"$data_received.opp_owner_name",
+                            "userName":"$toaddrs_dict.to",
                             "user_email": "$data_received.opp_owner_email",
                             "time":"$sent_time",
                             "mail_id": "$id",
@@ -59,6 +59,9 @@ class UserInputs(object):
 
             mongo_doc = mongo_doc[0] if mongo_doc else {}
             mail_list = mongo_doc.get("emailers",[])
+            for i in mail_list:
+                if isinstance(i["userName"], list):
+                    i["userName"] = ", ".join(i["userName"])
             if mail_list:
                 fetch_query = "SELECT * FROM emailTracker WHERE id in ({mail_ids})".format(mail_ids="'" + "','".join(map(lambda x:str(x["mail_id"]), mail_list)) + "'")
                 self.cursor.execute(fetch_query)
@@ -178,6 +181,8 @@ class UserInputs(object):
             data_for_preview["analyst_name"] = json_data["username"]
             data_for_preview["analyst_email"] = json_data["email"]
             data_for_preview["call_type"] = "send" if json_data.get("send", False) else "preview"
+            if json_data.get("send", False):
+                data_for_preview["toaddrs_dict"] = {"to":json_data["to_email"],"cc":json_data["cc_email"]}
             preview_html = self.mail_obj.main(data_for_preview)
         except Exception as e:
             print "Error in save_emailer:\n", traceback.format_exc(), e
@@ -211,7 +216,7 @@ class UserInputs(object):
                 print "saved Successfully..!!"
             if call_type in ["edit","delete"]:
                 mongo_doc = self.user_inputs_collection.find_one({"opportunity_id": opportunity_id})
-                statements = mongo_doc.get("recommendations",[]) if mongo_doc else []
+                statements = mongo_doc.get("analyst_recommendations",[]) if mongo_doc else []
                 updated_statements = []
                 for each in statements:
                     db_doc = dict(filter(lambda x:x[0] in ["email","widget_key","time"], each.items()))
@@ -231,14 +236,17 @@ class UserInputs(object):
             call_type = data_dict["operation"]
             print json_data
             data_to_save = {
-                "competitor_name": data_dict["competitor_name"],
-                "product_name": data_dict["product_name"],
+                "competitor_name": data_dict.get("competitor_name",""),
+                "product_name": data_dict.get("product_name",""),
                 "email": json_data["email"],
                 "username": json_data["username"],
-                "description": data_dict["description"],
+                "description": data_dict.get("description",""),
                 "time": int(time.time() * 1000)
                 }
-            if call_type == "get_data":
+            if call_type == "clear_data":
+                self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$set":{"competitors":[]}}, upsert=True)
+                print "All competitors cleared by ", json_data["email"], json_data["username"], " for ", opportunity_id
+            elif call_type == "get_data":
                 comparison_block = self.competitor_obj.competitor_comparison(data_dict)
                 data_to_send = {
                     "socket_id": json_data["uId"],
@@ -246,12 +254,28 @@ class UserInputs(object):
                     }
                 socketIO.emit("send_competitor_data", data_to_send)
                 print "\tcompetitor_comparison sent..!!"
+                self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$push":{"competitors":data_to_save}}, upsert=True)
             elif call_type == "save_data":
                 data_to_save.update({"new_competitor": True})
-            self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$push":{"competitors":data_to_save}}, upsert=True)
+                self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$push":{"competitors":data_to_save}}, upsert=True)
 
         except Exception as e:
             print "Error in handle_competitors:\n", traceback.format_exc(), e
+
+    def save_data_requests(self, json_data):
+        try:
+            opportunity_id = json_data["opportunity_id"]
+            data_dict = json_data["request_call"]
+            data_to_save = {
+                "widget_key": data_dict["widget_key"],
+                "email": json_data["email"],
+                "username": json_data["username"],
+                "time": int(time.time() * 1000)
+                }
+            print data_to_save
+            self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$push":{"data_requests":data_to_save}}, upsert=True)
+        except Exception as e:
+            print "Error in save_data_requests:\n", traceback.format_exc(), e
 
     def main(self, gjob, gdata):
     # def main(self, json_data):
@@ -278,6 +302,9 @@ class UserInputs(object):
 
             if json_data.get("recommendation_request", {}):
                 self.handle_recommendations(json_data)
+
+            if json_data.get("request_call", {}):
+                self.save_data_requests(json_data)
             ######## Opportunity Page Requests Ends ############
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e

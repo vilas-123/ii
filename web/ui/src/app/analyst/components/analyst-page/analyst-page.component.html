@@ -25,7 +25,7 @@
 
               </div>
 
-            <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()">
+            <button class="table-buttton pull-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
               <img class="filtericon" src="../../../../assets/images/filter-icon.svg" alt="">
             </button>
 
@@ -94,7 +94,7 @@
                     <span class="list-date">{{ item.modified_date }}</span>
                   </div>
                 <div class="div-td data_requests-td text-center">
-                  <span class="stor-icon" *ngIf="item.data_requests"><img src="../../../../assets/images/store-icon.png" alt=""><span class="icon-count">{{item.data_requests}}</span></span>
+                  <span class="stor-icon" *ngIf="item.data_requests"><img [src]="store_icon" alt=""><span class="icon-count">{{item.data_requests}}</span></span>
                 </div>
 
               </div>

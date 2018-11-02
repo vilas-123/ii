@@ -44,10 +44,12 @@ export class OpportunitiesService {
      }
 
      setEmailerData(data) {
-           this.socket.emit("save_emailer", data);
+            console.log('setEmailerData data======',data);
+           this.socket.emit("save_emailer", data);     
      }
 
      sendEmailer(data) {
+      console.log('sendEmailer data======',data);
         this.socket.emit("send_emailer", data);
      }
 

@@ -44,7 +44,7 @@ export class ConfirmModal extends ComponentModalConfig<IConfirmModalContext, voi
     constructor(html:string, id:string, size:ModalSize = ModalSize.Small, flag:string) {
         super(ModalPopupComponent, { html, id, flag });
 
-        this.isClosable = false;
+        this.isClosable = true;
         this.transitionDuration = 200;
         this.size = size;
         this.isFullScreen = true;

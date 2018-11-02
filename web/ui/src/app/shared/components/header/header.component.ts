@@ -95,6 +95,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
                         this.emailerData = msg;
                   });
 
+                  if(this.opPrSubscription) {
+                    this.opPrSubscription.unsubscribe();
+                  }
                   this.opPrSubscription = this.opService.getEmailerPreview().subscribe((msg: any)  => {
 
                       this.mainLoader = false;
@@ -224,11 +227,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
   public open(data, flag):void {
-
+    console.log("dattatatatata", flag);
     data['flag'] =flag;
     this.modalService
         .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
         .onApprove(result => {
+            console.log("dattatatatata", flag);
+            
             if(flag == 'send') {
               if(this.mailComp) {
                 this.mailComp.saveEmailer(flag);

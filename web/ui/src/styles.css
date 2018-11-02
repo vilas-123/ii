@@ -2008,6 +2008,7 @@ ul.ui.list li:last-child {
     z-index: 99;
     background: #eff0f5;
     border-radius: 4px;
+    width: 230px !important;
 }
 .maptooltip{
     background: #203560 !important;
@@ -2918,6 +2919,13 @@ button{
 .notallowed{
     cursor: not-allowed !important;
     opacity: 0.3
+}
+.chart-select .ng-select{
+    padding-bottom: 0 !important;
+}
+.mapfiltersection .chart-select,.mapfiltersection .pointing-cutom-css {
+    margin-top: 14px !important;
+    margin-bottom: 4px !important;
 }
 /*----------------------end comanyinfo css ------------------*/
 

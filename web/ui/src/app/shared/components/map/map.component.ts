@@ -97,7 +97,7 @@ export class MapComponent implements OnInit , OnChanges{
                         if(data.selected_filters[this.filterList[i]]) {
 
                             this.filterValueList[i] = data.selected_filters[this.filterList[i]];
-                            console.log("sdff sdfsdf sdf sdffsdf", data.selected_filters[this.filterList[i]], this.filterValueList)
+                            // console.log("sdff sdfsdf sdf sdffsdf", data.selected_filters[this.filterList[i]], this.filterValueList)
                         }
                     }
                 } else {
@@ -190,7 +190,7 @@ export class MapComponent implements OnInit , OnChanges{
               this.opService.getRelationshipFilterData().subscribe((msg: any)  => {
                   this.lastKey = msg.key;
                   this.locationData['data'] = msg;
-                  console.log("last Key")
+                  // console.log("last Key")
                   this.createFilters(this.locationData.data[this.lastKey], "second call");
                   this.changeAdditionalData();
                   this.lastData = this.locationData.data[this.lastKey].locations;
@@ -251,7 +251,6 @@ export class MapComponent implements OnInit , OnChanges{
 
     changeAdditionalData(){
           this.lastData = [];
-        console.log("dasdasdasasd asasdsad", this.checkBoxListValue);
         if(!this.common.isEmpty(this.locationData)) {
             let data  = this.locationData.data[this.locationData.key];
             let addtionalData = [];
@@ -325,7 +324,7 @@ export class MapComponent implements OnInit , OnChanges{
         htmlContent += '<div class="min-wt-table"><table class="ui celled striped table maptooltip"><thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ country_name +'</span></th></thead>';
 
         for(let key in data){
-          console.log('ssssssssssss',key)
+          // console.log('ssssssssssss',key)
           if(data[key] != "" && key != 'country_name' && key != "latitude" && key != "longitude" && key != "additional_flag_pop" && key != "country_code"){
             let newKey = key.split('_').join(' ');
             keysArr.push(newKey.charAt(0).toUpperCase() + newKey.slice(1));

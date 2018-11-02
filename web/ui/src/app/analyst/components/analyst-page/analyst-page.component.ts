@@ -82,7 +82,10 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   }
 
 
-
+  trackByIndex(index: number, obj: any): any {
+    return index;
+  }
+  
   //set active category
   setActiveCategory(item, index){
     // this.selectedFilters = {};

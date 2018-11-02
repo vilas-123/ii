@@ -754,6 +754,16 @@
 
                                     <div class="icon-block pull-right pointer" *ngIf="item.products_list[0].insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div>
 
+                                    <ng-template let-popup #popupProductTemplate>
+                                      <div class="content" style="width:350px">
+                                          <ol class="ui list bloack">
+                                            <li class="item" *ngFor="let insight of item.products_list[0].insights">
+                                              {{insight}}
+                                            </li>
+                                          </ol>
+                                      </div>
+                                    </ng-template>
+
                                   </td>
                                   <td>
                                       <button class="default-btn unactive ui button" *ngFor="let productName of item.products_list" style="margin-bottom:10px !important">
@@ -761,15 +771,7 @@
 
                                         <!-- <div class="icon-block pull-right pointer" *ngIf="productName.insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div> -->
 
-                                        <ng-template let-popup #popupProductTemplate>
-                                          <div class="content" style="width:350px">
-                                              <ol class="ui list bloack">
-                                                <li class="item" *ngFor="let insight of productName.insights">
-                                                  {{insight}}
-                                                </li>
-                                              </ol>
-                                          </div>
-                                        </ng-template>
+                                       
 
                                       </button>
                                   </td>

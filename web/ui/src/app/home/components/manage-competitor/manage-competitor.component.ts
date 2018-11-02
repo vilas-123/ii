@@ -4,6 +4,7 @@ import { FormBuilder } from '@angular/forms';
 import { Validators } from '@angular/forms';
 import { RecommendationService } from '../../../shared/services/recommendation/recommendation.service';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { IPopup } from 'ng2-semantic-ui';
 
 @Component({
   selector: 'app-manage-competitor',
@@ -41,7 +42,7 @@ export class ManageCompetitorComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges){
-    console.log("competitors", this.competitors);
+    // console.log("competitors", this.competitors);
     if(!this.common.isEmpty(this.competitors) && !this.common.isEmpty(this.competitors['data'])){
       this.competitorsList = this.competitors['data'];
     }
@@ -86,7 +87,7 @@ export class ManageCompetitorComponent implements OnInit {
   }
 
   //to clear all list
-  clearList(){
+  clearList(popup:IPopup){
     let competitor_request = {};
     competitor_request['product_name'] = this.productName;
     competitor_request['operation'] = 'clear_data';
@@ -96,6 +97,7 @@ export class ManageCompetitorComponent implements OnInit {
     this.recommendationService.sendInit({"competitor_request": competitor_request, "opportunity_id": this.opportunityId});
 
     this.competitorsList = [];
+    popup.close();
   }
 
 }

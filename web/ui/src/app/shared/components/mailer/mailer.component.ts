@@ -11,6 +11,10 @@ import { SuiModalService, ModalSize } from 'ng2-semantic-ui';
 
 import {COMMA, ENTER} from '@angular/cdk/keycodes';
 import {MatChipInputEvent} from '@angular/material';
+import { FormControl, ValidatorFn } from '@angular/forms';
+import { AbstractControl } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 
 
 @Component({
@@ -22,7 +26,7 @@ export class MailerComponent implements OnInit, OnChanges {
 
 
 
-
+  emailForm: FormGroup;
 
   opSubscription: Subscription;
   @Output() valueChange = new EventEmitter();
@@ -30,7 +34,7 @@ export class MailerComponent implements OnInit, OnChanges {
 
   @ViewChild('app-modal-popup') child:ModalPopupComponent;
   winHT: number;
-  winWT: number; 
+  winWT: number;
   headerHt: number;
   resultHT: number;
   headSpace: number;
@@ -57,8 +61,28 @@ export class MailerComponent implements OnInit, OnChanges {
   constructor(
     private common: CommonServiceService,
     private opService : OpportunitiesService,
-    public modalService:SuiModalService
+    public modalService:SuiModalService,
+    private fb: FormBuilder
   ) { }
+
+  emailValidator(): ValidatorFn {
+    return (control: AbstractControl): {[key: string]: any}  | null => {
+      const forbidden = control.value;
+      let reg = /^[_a-z0-9]+(\.[_a-z0-9]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$/;
+      let flag = true;
+      // forbidden.forEach(element => {
+      //   flag =  (reg.test(element)) ? true : false;
+      // });
+      for(let i=0; i <forbidden.length; i++){
+        flag =  (reg.test(forbidden[i])) ? true : false;
+        if(!flag){
+          break;
+        }
+      }
+      console.log("flag",flag);
+      return flag ? null : {'emailValidator': {value: false}};
+    };
+  }
 
   ngOnDestroy(): void {
 
@@ -68,6 +92,11 @@ export class MailerComponent implements OnInit, OnChanges {
     // }
   }
   ngOnInit() {
+
+    this.emailForm = this.fb.group({
+      ccEmail: ['',[this.emailValidator()]]
+    });
+
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
     this.headerHt = document.getElementsByClassName('header-section')[0].clientHeight;
@@ -112,7 +141,7 @@ export class MailerComponent implements OnInit, OnChanges {
   to_remove(email:any): void {
     const index = this.to_email.indexOf(email);
     console.log('value ===',email);
-    
+
     if (index >= 0) {
       this.to_email.splice(index, 1);
     }
@@ -143,7 +172,7 @@ export class MailerComponent implements OnInit, OnChanges {
   cc_remove(email:any): void {
     const index = this.cc_email.indexOf(email);
     console.log('value ===',email);
-    
+
     if (index >= 0) {
       this.cc_email.splice(index, 1);
     }
@@ -153,7 +182,7 @@ export class MailerComponent implements OnInit, OnChanges {
 
 
   public open(data):void {
-      
+
       data['flag'] = "send";
       this.modalService
           .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
@@ -182,7 +211,7 @@ export class MailerComponent implements OnInit, OnChanges {
           this.to_email.push(this.emailer.to_email);
         }
         if (!this.common.isEmpty(this.emailer.cc_email)) {
-          this.cc_email =  this.emailer.cc_email; 
+          this.cc_email =  this.emailer.cc_email;
         }
     }
 

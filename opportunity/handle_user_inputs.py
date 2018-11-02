@@ -268,7 +268,7 @@ class UserInputs(object):
             data_dict = json_data["request_call"]
             data_to_save = {
                 "widget_key": data_dict["widget_key"],
-                "email": json_data["email"],
+                "email": json_data["email"].strip().lower(),
                 "username": json_data["username"],
                 "time": int(time.time() * 1000)
                 }

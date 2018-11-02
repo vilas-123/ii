@@ -243,7 +243,7 @@
               <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(icptag,'open')">
                 <div class="card-header color-black head-common-padd">
                   <span class="color-fff lh-28">Products with potential
-                    <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["predictive_data"]["recommendations"].length)'>
+                    <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["predictive_data"]["recommendations"].length) || (recommendationData["predictive_data"]["recommendations_length"]))'>
                         <img [src]="starpath" alt="">
                     </a>
                     <br> to sell</span><br>
@@ -279,7 +279,7 @@
                       <thead>
                         <tr>
                           <th>Product Name</th>
-                          <th>score</th>
+                          <th>Score</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -304,7 +304,7 @@
               <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(contactsTag,'open')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
                       <span class="color-fff lh-28">Contacts</span>
-                      <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["contacts"]["recommendations"].length)'>
+                      <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["contacts"]["recommendations"].length || recommendationData["contacts"]["recommendations_length"]))'>
                           <img [src]="starpath" alt="">
                       </a>
                       <br>
@@ -411,7 +411,7 @@
                         <span class=" lh-28 color-fff">Competitor Analysis</span>
                     </div>
 
-                    <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["competitors_data"]["recommendations"].length)'>
+                    <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["competitors_data"]["recommendations"].length || recommendationData["competitors_data"]["recommendations_length"]))'>
                       <img [src]="starpath" alt="">
                     </a>
                     <!--===================list===============-->
@@ -578,7 +578,7 @@
                     <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
                         <span class=" lh-28 color-fff">Vendor Landscape</span>
 
-                        <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["vendor_data"]["recommendations"].length)'>
+                        <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["vendor_data"]["recommendations"].length || recommendationData["vendor_data"]["recommendations_length"] || recommendationData["contracts_info"]["recommendations"].length || recommendationData["contracts_info"]["recommendations_length"]))'>
                             <img [src]="starpath" alt="">
                         </a>
 
@@ -622,6 +622,12 @@
                         <div class="card-header color-black head-common-padd" style="padding-top:10px">
                           <span  class="color-light-red">See ICT Contracts</span>
                         </div>
+
+                        <div class="w-100" style="padding:0 0px;">
+                           <!--for recommendation-->
+                         <app-recommendation [recommendations] = 'recommendationData["contracts_info"]' (valueChange)="displayHotTip($event)"></app-recommendation>
+                        </div>
+
                         <div class="column" *ngFor="let item of contractsKeySelected; index as i">
                             <!-- <div class="card-header color-black head-common-padd" style="padding-top:10px">
                               <span class="color-light-red">{{item | removeUnderscore | titlecase}}</span>
@@ -723,7 +729,7 @@
                               </button>
 
                               <!-- button for clear filters-->
-                              <button class="table-buttton pull-left clearFilters CategoryclearFilters" suiPopup popupText="Clear Filters" popupPlacement="left" (click)="clearVendorFilters()"><img class="filtericon" [src]="filter"></button>
+                              <button class="table-buttton pull-left clearFilters CategoryclearFilters" suiPopup popupText="Clear Filters" popupPlacement="left" (click)="clearVendorFilters()" *ngIf="showClearVendor"><img class="filtericon" [src]="filter"></button>
 
 
                             </div>
@@ -745,22 +751,27 @@
                                 <tr *ngFor="let item of accountsInfoArr">
                                   <td>
                                     {{item.vendor_name}} ({{item.products_list.length}})
+
+                                    <div class="icon-block pull-right pointer" *ngIf="item.products_list[0].insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div>
+
+                                    <ng-template let-popup #popupProductTemplate>
+                                      <div class="content" style="width:350px">
+                                          <ol class="ui list bloack">
+                                            <li class="item" *ngFor="let insight of item.products_list[0].insights">
+                                              {{insight}}
+                                            </li>
+                                          </ol>
+                                      </div>
+                                    </ng-template>
+
                                   </td>
                                   <td>
                                       <button class="default-btn unactive ui button" *ngFor="let productName of item.products_list" style="margin-bottom:10px !important">
                                         {{productName.product_name}}
 
-                                        <div class="icon-block pull-right pointer" *ngIf="productName.insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div>
+                                        <!-- <div class="icon-block pull-right pointer" *ngIf="productName.insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div> -->
 
-                                        <ng-template let-popup #popupProductTemplate>
-                                          <div class="content">
-                                              <ol class="ui list bloack">
-                                                <li class="item" *ngFor="let insight of productName.insights">
-                                                  {{insight}}
-                                                </li>
-                                              </ol>
-                                          </div>
-                                        </ng-template>
+                                       
 
                                       </button>
                                   </td>
@@ -784,7 +795,7 @@
               <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open')">
                   <div class="card-header color-fff head-common-padd">News
 
-                    <a class="recommendationIsThere" *ngIf='(allNewsData && allNewsData["analyst_recommendations"].length)'>
+                    <a class="recommendationIsThere" *ngIf='(allNewsData && (allNewsData["analyst_recommendations"].length || allNewsData["recommendations_length"]))'>
                         <img [src]="starpath" alt="">
                     </a>
                     <!-- <span *ngIf="newslist">
@@ -930,7 +941,7 @@
                     <div class="card-header color-black head-common-padd">
                       <span class="color-fff">Weekly intent chart</span>
 
-                      <a class="recommendationIsThere" *ngIf='(intentChart && intentChart["analyst_recommendations"].length)'>
+                      <a class="recommendationIsThere" *ngIf='(intentChart && (intentChart["analyst_recommendations"].length || intentChart["recommendations_length"]))'>
                           <img [src]="starpath" alt="">
                       </a>
 
@@ -966,7 +977,7 @@
                     <div id="slideClick" class=" thumbnailShow h-100">
                       <div class="card-header color-fff head-common-padd">Relationship Analysis  </div>
 
-                      <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["relationship_analysis"] && recommendationData["relationship_analysis"]["recommendations"].length)'>
+                      <a class="recommendationIsThere" *ngIf='(recommendationData && recommendationData["relationship_analysis"] && (recommendationData["relationship_analysis"]["recommendations"].length || recommendationData["relationship_analysis"]["recommendations_length"]))'>
                           <img [src]="starpath" alt="">
                       </a>
 
@@ -1016,7 +1027,6 @@
                         <app-recommendation [recommendations] = 'recommendationData["relationship_analysis"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                       </div>
                       <div class="w-100 pull-left">
-                        <div class="insights-block">
                           <div class="icon-block pull-left"><i class="exclamation circle icon" style="color: #2a54b8;font-size: 18px;"></i></div>
                           <div class="insights-block pull-left">
 
@@ -1029,7 +1039,6 @@
                               </ol>
                             </div>
                           </div>
-                        </div>
                       </div>
                       <div class="w-100 pull-left">
 
@@ -1105,14 +1114,48 @@
   </div>
 
 <div class="comanyinfo-section w-100" style="padding-bottom:80px">
-  <div class="ui doubling stackable grid container" id="container">
-    <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of toRequestSentDataArr" >
+  <div class="ui doubling stackable grid container" id="container" *ngIf="newDataReqArr">
+    <div class="four wide computer four wide tablet sixteen wide mobile column " id="custom-padd" *ngFor="let item of newDataReqArr" >
         <div class="ui segment dark-blue-bg in small text-center " id="not-found-section">
           <div class=" color-fff pull-left"><span>{{item.name | titlecase}}</span></div>
-          <!-- <div class="pull-right">
-            <span class="stor-icon" style="top:4px" ><img [src]="store_icon" style="width:100%!important;" alt=""><span class="icon-count color-fff">5</span></span>
-          </div> -->
-          <button #requestTag (click)="sendDataReq(requestTag,item.key)" class="request-btn pointer ui button pull-right" style="margin: 0 !important;">Request Data</button>
+          <div class="pull-right" [ngClass]="{overlay: item.newArray.length === 0}" *ngIf="userType == 'analyst'; else normalUser">
+            <span class="stor-icon pointer"  style="top:4px" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick">
+              <img [src]="store_icon" style="width:100%!important;" alt=""><span class="icon-count color-fff">{{item.newArray.length}}</span>
+            </span>
+          </div>
+
+          <ng-template #normalUser >
+            <button #requestTag (click)="sendDataReq(requestTag,item.key,item.newArray)" 
+                    [ngClass]="{notallowed: item.newArray.length != 0}" 
+                    class="request-btn ui button pull-right" style="margin: 0 !important;">
+              <span *ngIf="item.newArray.length == 0; else nottag">Request Data</span>
+              <ng-template #nottag>
+                  Request Sent
+              </ng-template>
+            </button>
+          </ng-template>  
+
+          <ng-template let-popup #popupTemplate>
+            <div class="content">
+              <table class="ui celled table">
+                <thead>
+                  <tr>
+                    <th>
+                        <h5>User Name</h5>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let product of item.newArray">
+                    <td>
+                        {{product.username | titlecase}}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </ng-template>
+
         </div>
     </div>
     </div>

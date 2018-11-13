@@ -163,10 +163,15 @@ class UserInputs(object):
                     "localField": "AccountId",
                     "foreignField": "Id",
                     "as": "account_data"
+                    }
                     },
+                {"$unwind": {
+                    "path": "$account_data",
+                    "preserveNullAndEmptyArrays": False
+                    }
                     },
                 {"$project":{
-                    "account_name":{"$arrayElemAt":["$account_data.Name",0]},
+                    "account_name":"$account_data.Name",
                     "opportunity_name":"$Name",
                     "opportunity_id":"$Id",
                     "account_id":"$AccountId",

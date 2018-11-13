@@ -49,14 +49,12 @@ class Opportunity(object):
             email_id = json_data["email_id"]
             account_id = json_data["account_id"]
             account_name = self.sfaccounts_collection.find_one({"Id":account_id},{"Name":1,"_id":0})["Name"]
-
             opportunity_id = json_data.get("opportunity_id","")
-            account_opportunities, insights_data = self.get_opportunities(account_id, email_id)
+            account_opportunities = self.get_opportunities(account_id, email_id, opportunity_id)
             if not opportunity_id:
                 opportunity_id = account_opportunities[0]["opportunity_id"]
             opp_data = self.get_opp_data(opportunity_id)
             opp_data["opportunities_list"] = account_opportunities
-            # opp_data["insights"] = insights_data
             opp_data["opportunity_id"] = opportunity_id
             opp_data["account_id"] = account_id
             ########### widgets section ###################
@@ -111,11 +109,12 @@ class Opportunity(object):
         except Exception as e:
             print "Error in call_workers:\n", traceback.format_exc(),e
 
-    def get_opportunities(self, account_id, email_id):
+    def get_opportunities(self, account_id, email_id, current_opp_id=""):
         opportunity_list = []
         user_opportunities = []
         other_opportunities = []
-        account_deals = list(self.sfdeals_collection.aggregate([
+        try:
+            account_deals = list(self.sfdeals_collection.aggregate([
                 {"$match":{"AccountId":account_id}},
                 {"$project":{
                     "opportunity_name":"$Name",
@@ -127,27 +126,33 @@ class Opportunity(object):
                     "opportunity_id":"$Id",
                     "_id":0,
                     }
-                }
-            ]))
-        # account_deals = account_deals[:20]
-        for each in account_deals:
-            each["stage_name"] = self.platform_obj.get_updated_stage(each["stage_name"])
-            if each["owner_email"] == email_id:
-                user_opportunities.append(each)
-            else:
-                other_opportunities.append(each)
-        user_opportunities = sorted(user_opportunities, key = lambda x:(x["stage_name"],x["modified_date"], x["mrc"]), reverse= True)
-        other_opportunities = sorted(other_opportunities, key = lambda x:(x["stage_name"],x["modified_date"], x["mrc"]), reverse= True)
-        opportunity_list = user_opportunities + other_opportunities
-        opportunity_list = filter(lambda x:x["stage_name"] == "opportunities_in_pipelines", opportunity_list)
-        insights_data = {
-            "total_count":len(opportunity_list),
-            "total_mrc": round(sum(map(lambda x:x["mrc"], opportunity_list))/1000000,4),
-            "user_opportunities_count": len(user_opportunities),
-            "user_opportunities_mrc": round(sum(map(lambda x:x["mrc"],user_opportunities))/1000000,4)
-            }
-        opportunity_list = map(lambda x:dict(filter(lambda x:x[0] in ["opportunity_id","opportunity_name"], x.items())),opportunity_list)
-        return opportunity_list, insights_data
+                    }
+                ]))
+            for each in account_deals:
+                each["stage_name"] = self.platform_obj.get_updated_stage(each["stage_name"])
+                if each["owner_email"] == email_id:
+                    user_opportunities.append(each)
+                else:
+                    other_opportunities.append(each)
+            user_opportunities = sorted(user_opportunities, key=lambda x:(x["stage_name"],x["modified_date"], x["mrc"]), reverse=True)
+            other_opportunities = sorted(other_opportunities, key=lambda x:(x["stage_name"],x["modified_date"], x["mrc"]), reverse=True)
+            opportunity_list = user_opportunities + other_opportunities
+            opportunity_list = filter(lambda x:x["stage_name"] == "opportunities_in_pipelines", opportunity_list)
+            # insights_data = {
+            #     "total_count":len(opportunity_list),
+            #     "total_mrc": round(sum(map(lambda x:x["mrc"], opportunity_list))/1000000,4),
+            #     "user_opportunities_count": len(user_opportunities),
+            #     "user_opportunities_mrc": round(sum(map(lambda x:x["mrc"],user_opportunities))/1000000,4)
+            #     }
+            opportunity_list = map(lambda x:dict(filter(lambda x:x[0] in ["opportunity_id","opportunity_name"], x.items())),opportunity_list)
+            if not opportunity_list and current_opp_id:
+                opportunity_list.append({
+                    "opportunity_id":current_opp_id,
+                    "opportunity_name":self.sfdeals_collection.find_one({"Id":current_opp_id})["Name"]
+                    })
+        except Exception as e:
+            print "Error in get_opportunities:\n", traceback.format_exc(), e
+        return opportunity_list
 
     def get_opp_data(self, opportunity_id):
         product_info_list = []
@@ -467,7 +472,7 @@ class Opportunity(object):
     def add_data_requests(self, json_data):
         data_requests = {}
         mongo_doc = {}
-        try:    
+        try:
                 opportunity_id = json_data["opportunity_id"]
                 if json_data["user_type"] == "analyst":
                     mongo_doc = self.user_inputs_collection.find({"opportunity_id": opportunity_id},{"data_requests":1})

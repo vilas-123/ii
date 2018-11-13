@@ -2927,6 +2927,18 @@ button{
     margin-top: 14px !important;
     margin-bottom: 4px !important;
 }
+.fixht{
+    max-height: 277px;
+    overflow-y: auto;
+    margin-top: 12px;
+    padding-right: 4px;
+}
+.ng-select.ng-select-single .ng-select-container .ng-clear-wrapper{
+    display: none !important;
+}
+.makefull{
+    width: 100% !important;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {
@@ -3021,4 +3033,4 @@ button{
     }
 }
 html, body { height: 100%; }
-body { margin: 0; font-family: 'Roboto', sans-serif; }
+/* body { margin: 0; font-family: 'Roboto', sans-serif; } */

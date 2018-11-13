@@ -314,7 +314,6 @@ export class MapComponent implements OnInit , OnChanges{
         let keysArr = [];
         let valuesArr = [];
         let country_name = "";
-
         if(data.country_name){
           country_name = data.country_name;
         }else {
@@ -324,15 +323,26 @@ export class MapComponent implements OnInit , OnChanges{
         htmlContent += '<div class="min-wt-table"><table class="ui celled striped table maptooltip"><thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ country_name +'</span></th></thead>';
 
         for(let key in data){
-          // console.log('ssssssssssss',key)
+          console.log('ssssssssssss',key)
           if(data[key] != "" && key != 'country_name' && key != "latitude" && key != "longitude" && key != "additional_flag_pop" && key != "country_code"){
+
             let newKey = key.split('_').join(' ');
-            keysArr.push(newKey.charAt(0).toUpperCase() + newKey.slice(1));
-            if(Array.isArray(data[key])){
-              valuesArr.push(data[key].toString());
-            } else {
-              valuesArr.push(data[key])
+            if(key === 'remaining_days'){
+              keysArr.push('<b style="color:#f13770!important">'+newKey.charAt(0).toUpperCase() + newKey.slice(1)+'</b>');
+              if(Array.isArray(data[key])){
+                valuesArr.push('<b style="color:#f13770!important">'+data[key].toString()+'</b>');
+              } else {
+                valuesArr.push('<b style="color:#f13770!important">'+data[key]+'</b>')
+              }
+            }else{
+              keysArr.push(newKey.charAt(0).toUpperCase() + newKey.slice(1));
+              if(Array.isArray(data[key])){
+                valuesArr.push(data[key].toString());
+              } else {
+                valuesArr.push(data[key])
+              }
             }
+            
           }
         }
 

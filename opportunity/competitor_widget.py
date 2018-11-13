@@ -60,7 +60,7 @@ class Competitor(object):
                 competitors_data["competitors_list"] = mongo_list[0]["competitors_list"]
         except Exception as e:
             print "Error in get_competitors:\n", traceback.format_exc(), e
-        print json.dumps(competitors_data, indent=4)
+        # print json.dumps(competitors_data, indent=4)
         return competitors_data
 
     def competitor_comparison(self, data_dict):

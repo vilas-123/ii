@@ -149,7 +149,15 @@ export class OpportunitiespageComponent implements OnInit {
   store_icon:any = "/assets/images/store-icon.png"
   new_req_data: void;
   newDataReqArr:any = [];
-
+  detailed_view:boolean = false;
+  market_movements_questions:boolean = false;
+  region_question:boolean = false; 
+  detailed_view_statement: any;
+  market_movements_questions_statement: any;
+  region_question_statement: any;
+  market_movements_questions_data: any;
+  region_question_data: any;
+  haspdf:boolean = false;
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router, private recommendationService: RecommendationService) {
 
   }
@@ -480,7 +488,6 @@ export class OpportunitiespageComponent implements OnInit {
                this.recommendationData['vendor_data'] = {};
                if (!this.common.isEmpty(msg.opportunity_data.vendor_data)) {
                 this.vendorData = msg.opportunity_data.vendor_data;
-                // console.log('sdsdsdsdsdsd vendorData',this.vendorData);
                 this.setVendorData(this.vendorData);
 
                 //show recommendation
@@ -499,33 +506,59 @@ export class OpportunitiespageComponent implements OnInit {
 
               //to get competitors data
               if(!this.common.isEmpty(msg.opportunity_data.competitors_data)){
+
                 this.competitorsDataObj = msg.opportunity_data.competitors_data;
 
-                // create productObj
-                for(let key in this.competitorsDataObj.detailed_view.data){
-                  this.productObj[key] = this.competitorsDataObj.detailed_view.data[key];
+                if(!this.common.isEmpty(msg.opportunity_data.competitors_data.detailed_view)){
+                  this.detailed_view_statement = msg.opportunity_data.competitors_data.detailed_view.heading; 
+                  // create productObj
+                  for(let key in this.competitorsDataObj.detailed_view.data){
+                    this.productObj[key] = this.competitorsDataObj.detailed_view.data[key];
+                  }
+
+                  //create product array
+                  if(!this.common.isEmpty(this.productObj)){
+                    this.createCompetitorProducts(); // to create competitors products data
+                  }
+
+                  this.competitorsList = {};
+                  //competitors list
+                  if(!this.common.isEmpty(this.competitorsDataObj.competitors_list)){
+                    this.competitorsList['data'] = this.competitorsDataObj.competitors_list;
+                  }
+
+                  this.competitorsList['opportunity_id'] = this.opportunityId;
+                  this.competitorsList['product'] = this.selectedOption;
+
+                  //create recommendations
+                  //show recommendation
+                  this.recommendationData['competitors_data'] = this.createRecommendations("competitors_data", msg.opportunity_data.competitors_data);
+                  this.detailed_view = true;
+                }else{
+                  this.detailed_view = false;
                 }
 
-                //create product array
-                if(!this.common.isEmpty(this.productObj)){
-                  this.createCompetitorProducts(); // to create competitors products data
+                if(!this.common.isEmpty(msg.opportunity_data.competitors_data.market_movements_questions)){
+                  this.market_movements_questions_statement = msg.opportunity_data.competitors_data.market_movements_questions.heading;
+                  this.market_movements_questions_data = msg.opportunity_data.competitors_data.market_movements_questions.data;
+                  this.market_movements_questions = true;
+                }
+                else{
+                  this.market_movements_questions = false;
                 }
 
-                this.competitorsList = {};
-                //competitors list
-                if(!this.common.isEmpty(this.competitorsDataObj.competitors_list)){
-                  this.competitorsList['data'] = this.competitorsDataObj.competitors_list;
+                if(!this.common.isEmpty(msg.opportunity_data.competitors_data.region_question)){
+                  this.region_question_statement = msg.opportunity_data.competitors_data.region_question.heading;
+                  this.region_question_data = msg.opportunity_data.competitors_data.region_question;
+                  this.region_question = true; 
+                }else{
+                  this.region_question = false;
                 }
 
-                this.competitorsList['opportunity_id'] = this.opportunityId;
-                this.competitorsList['product'] = this.selectedOption;
-
-                //create recommendations
-                //show recommendation
-                this.recommendationData['competitors_data'] = this.createRecommendations("competitors_data", msg.opportunity_data.competitors_data);
-
+                
                 this.setDataStatus("Competitor Analysis");
-                this.competitorsDataHasData = false;
+                this.competitorsDataHasData = false; 
+                
 
               }  else {
                 this.competitorsDataHasData = true;
@@ -546,11 +579,19 @@ export class OpportunitiespageComponent implements OnInit {
 
       }
     });
-
-
-
   }
 
+  pdfdata:any = {}
+
+  openpdf(path,page_num) {
+    this.haspdf = true;
+    this.pdfdata = {'path':path ,'page_num': page_num}
+    console.log('pdfdata: ',this.pdfdata);
+  }
+
+  closepdf(){
+    this.haspdf = false;
+  }
 
   public resetAllValue() {
     
@@ -576,6 +617,10 @@ export class OpportunitiespageComponent implements OnInit {
     this.ICTContracts = false;
     this.hidevender = true;
     this.hidecontractict = true;
+    this.detailed_view = false;
+    this.market_movements_questions = false;
+    this.region_question = false;
+    this.haspdf = false 
 
     this.opportunitiesArr = [];
     this.stepArr = [];
@@ -618,7 +663,10 @@ export class OpportunitiespageComponent implements OnInit {
     this.contactStatement = '';
     this.totalContacts = "";
     this.excel_link = "";
-
+    this.detailed_view_statement= "";
+    this.market_movements_questions_statement= "";
+    this.region_question_statement= "";
+    
   }
 
   toRequestSentDataArrFun (type) {

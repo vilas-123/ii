@@ -37,7 +37,8 @@
     "semantic-ui": "^2.4.0",
     "topojson-client": "^3.0.0",
     "ts-topojson": "0.0.11",
-    "zone.js": "^0.8.26"
+    "zone.js": "^0.8.26",
+    "ng2-pdf-viewer": "^5.2.1"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "~0.6.5",
@@ -61,5 +62,8 @@
     "ts-node": "~5.0.1",
     "tslint": "~5.9.1",
     "typescript": "~2.7.2"
+  },
+  "browser": {
+    "zlib": false
   }
 }

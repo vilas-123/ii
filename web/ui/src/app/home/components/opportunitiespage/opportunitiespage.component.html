@@ -406,7 +406,7 @@
 
             <div  class="four wide computer eight wide tablet sixteen wide mobile column" *ngIf="!competitorsDataHasData" id="custom-padd"  #competitorTag>
               <div class="ui segment  h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
-                <div id="slideClick " class=" thumbnailShow h-100 pointer">
+                <div id="slideClick " class=" thumbnailShow h-100">
                     <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
                         <span class=" lh-28 color-fff">Competitor Analysis</span>
                     </div>
@@ -415,31 +415,19 @@
                       <img [src]="starpath" alt="">
                     </a>
                     <!--===================list===============-->
-                    <div class="news-list" *ngIf="competitorsDataObj && competitorsDataObj.detailed_view">
+                    <div class="news-list">
                         <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
-                          <li class="ng-star-inserted pointer" style="margin-bottom:10px;" (click)="expandanim(competitorTag,'open')">
-                            <div class="dotlist-div">
-                              <div class="dotlist-msg color-fff">
-                                  {{competitorsDataObj.detailed_view['heading']}}
-                              </div>
-                            </div>
+                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="expandanim(competitorTag,'open')">
+                            {{detailed_view_statement}}
+                          </li>
+                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="expandanim(competitorTag,'open')">
+                            {{market_movements_questions_statement}}
+                          </li>
+                          <li *ngIf="region_question" class="ng-star-inserted pointer color-fff" style="margin-bottom:8px !important;" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)">
+                            {{region_question_statement}}
                           </li>
                         </ul>
                     </div>
-
-                    <!-- <div class="arrow bottom-left-0 absolute">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
-                        <defs>
-                          <style>
-                            .cls-1 {
-                              fill: #4c4c4c;
-                              fill-rule: evenodd;
-                            }
-                          </style>
-                        </defs>
-                        <path id="Forma_1_copy_15" data-name="Forma 1 copy 15" class="cls-1" d="M12.107,0.19a0.623,0.623,0,0,0-.907,0,0.672,0.672,0,0,0,0,.923l4.6,4.73H0.622A0.641,0.641,0,0,0-.014,6.5a0.648,0.648,0,0,0,.635.662H15.8l-4.6,4.722a0.683,0.683,0,0,0,0,.933,0.623,0.623,0,0,0,.907,0L17.8,6.964a0.655,0.655,0,0,0,0-.924Z" />
-                      </svg>
-                    </div> -->
                 </div>
                 <div id="slideSection" class="slidehide">
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close')">&times;</div>
@@ -455,96 +443,164 @@
                           <app-recommendation [recommendations] = 'recommendationData["competitors_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                         </div>
 
-
-                        <!--=====================add request of competitor================-->
-
-                        <div class="w-100" id="custom-padd">
-
-                          <div class="chart-select relative" style="margin-bottom: 12px !important;">
-                            <div class="W-100 CustomlabelField">Product</div>
-                            <sui-select style="padding-left: 0px !important;" class="selection ui primary button chart-btn m-0"
-                                          (selectedOptionChange)="changedProductValue($event)"
-                                          [(ngModel)]="selectedOption"
-                                          [options]="competitorsProductsArr"
-                                          [isSearchable]="false"
-                                          [isDisabled]="false"
-                                          #selectCatcom>
-                              <sui-select-option *ngFor="let option of selectCatcom.filteredOptions"
-                                                    [value]="option">
-                              </sui-select-option>
-                            </sui-select>
-
-                          </div>
-
-                        </div>
-
-
-
-                        <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
-                          <div class="w-100" *ngIf="companiesArr">
-                            <div class="w-100 Topics-head">Companies</div>
-
-                              <button class="{{company.class}}" *ngFor="let company of companiesArr" (click)="competitorCompanyFilter(company, selectedOption)">
-                                <span  class="h-100 w-100 d-block">{{company.name}}</span>
-                              </button>
-
-                          </div>
-                        </div>
-
-                        <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 74%;float: left;" [ngClass]="{makefull: gertnerReports.length == 0}">
-                            <div class="w-100">
-                              <table class="ui celled table" *ngIf="compatitorCompaniesArr.length">
-                                <thead>
-                                  <tr>
-                                    <th width="20%">
-                                        <h5 style="color:#7f7f7f !important;font-family: semibold-font;font-weight: 400;">Parameters</h5>
-                                    </th>
-                                    <th width="40%" *ngFor="let company of compatitorCompaniesArr">
-                                        <h5 [style]="company.style" [class]="company.class">{{company.name}}</h5>
-                                    </th>
-                                  </tr>
-                                </thead>
-                                <tbody *ngIf="compatitorKeyArr.length">
-                                  <tr *ngFor="let key of compatitorKeyArr">
-                                    <td>
-                                      {{key}}
-                                    </td>
-                                    <td>
-                                        {{firstCompatitor[key]}}
-                                    </td>
-                                    <td>
-                                        {{secondCompatitor[key]}}
-                                    </td>
-                                  </tr>
-                                </tbody>
-                              </table>
-                            </div>
-                        </div>
-
-                        <div class="four wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 26%;float: left;" *ngIf="gertnerReports.length">
-                            <div class="w-100" style="padding-left: 0 !important;">
-                              <div class="w-100 inner-side-tiles">
-                                  <h5 style="font-family: semibold-font;font-weight: 400;color:#2d51bcde">GARTNER MAGIC QUADRANT</h5>
-                                  <div class="recommendations-list">
-                                      <ul class="ui list">
-                                        <li *ngFor="let report of gertnerReports">
-                                          <div class="dotlist-div">
-                                            <div>{{report}}</div>
-                                          </div>
-                                        </li>
-                                      </ul>
-                                    </div>
+                        <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" *ngIf="detailed_view">
+                          <sui-accordion-panel [(isOpen)]="panelOpen1" [isDisabled]="false">
+                              <div title class="custom-title">
+                                  <i class="dropdown icon" (click)="panelOpen1 = !panelOpen1"></i>
+                                  {{detailed_view_statement}}
                               </div>
+                              <div content>
+                                  <!-- {{relationshipDataTable}} -->
+                                  <div class="ui one column grid">
+                                    <div class="column" >
+                                      <div class="w-100" id="custom-padd">
+
+                                        <div class="chart-select relative" style="margin-bottom: 12px !important;">
+                                          <div class="W-100 CustomlabelField">Product</div>
+                                          <sui-select style="padding-left: 0px !important;" class="selection ui primary button chart-btn m-0"
+                                                        (selectedOptionChange)="changedProductValue($event)"
+                                                        [(ngModel)]="selectedOption"
+                                                        [options]="competitorsProductsArr"
+                                                        [isSearchable]="false"
+                                                        [isDisabled]="false"
+                                                        #selectCatcom>
+                                            <sui-select-option *ngFor="let option of selectCatcom.filteredOptions"
+                                                                  [value]="option">
+                                            </sui-select-option>
+                                          </sui-select>
+      
+                                        </div>
+      
+                                      </div>
+      
+      
+      
+                                      <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
+                                        <div class="w-100" *ngIf="companiesArr">
+                                          <div class="w-100 Topics-head">Companies</div>
+      
+                                            <button class="{{company.class}}" *ngFor="let company of companiesArr" (click)="competitorCompanyFilter(company, selectedOption)">
+                                              <span  class="h-100 w-100 d-block">{{company.name}}</span>
+                                            </button>
+      
+                                        </div>
+                                      </div>
+      
+                                      <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 74%;float: left;" [ngClass]="{makefull: gertnerReports.length == 0}">
+                                          <div class="w-100">
+                                            <table class="ui celled table" *ngIf="compatitorCompaniesArr.length">
+                                              <thead>
+                                                <tr>
+                                                  <th width="20%">
+                                                      <h5 style="color:#7f7f7f !important;font-family: semibold-font;font-weight: 400;">Parameters</h5>
+                                                  </th>
+                                                  <th width="40%" *ngFor="let company of compatitorCompaniesArr">
+                                                      <h5 [style]="company.style" [class]="company.class">{{company.name}}</h5>
+                                                  </th>
+                                                </tr>
+                                              </thead>
+                                              <tbody *ngIf="compatitorKeyArr.length">
+                                                <tr *ngFor="let key of compatitorKeyArr">
+                                                  <td>
+                                                    {{key}}
+                                                  </td>
+                                                  <td>
+                                                      {{firstCompatitor[key]}}
+                                                  </td>
+                                                  <td>
+                                                      {{secondCompatitor[key]}}
+                                                  </td>
+                                                </tr>
+                                              </tbody>
+                                            </table>
+                                          </div>
+                                      </div>
+      
+                                      <div class="four wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 26%;float: left;" *ngIf="gertnerReports.length">
+                                          <div class="w-100" style="padding-left: 0 !important;">
+                                            <div class="w-100 inner-side-tiles">
+                                                <h5 style="font-family: semibold-font;font-weight: 400;color:#2d51bcde">GARTNER MAGIC QUADRANT</h5>
+                                                <div class="recommendations-list">
+                                                    <ul class="ui list">
+                                                      <li *ngFor="let report of gertnerReports">
+                                                        <div class="dotlist-div">
+                                                          <div>{{report}}</div>
+                                                        </div>
+                                                      </li>
+                                                    </ul>
+                                                  </div>
+                                            </div>
+                                          </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                              </div>
+                          </sui-accordion-panel>
+                      </sui-accordion>
+
+                      <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" *ngIf="market_movements_questions">
+                      <sui-accordion-panel [(isOpen)]="panelOpen2" [isDisabled]="false">
+                          <div title class="custom-title">
+                              <i class="dropdown icon" (click)="panelOpen2 = !panelOpen2"></i>
+                              {{market_movements_questions_statement}}
+                          </div>
+                          <div content>
+                              <!-- {{relationshipDataTable}} -->
+                              <div class="ui one column grid">
+                                <div class="column" >
+                                    <div class="recommendations-list" *ngIf="market_movements_questions_data">
+                                        <ol class="ui list questions-list">
+                                          <li *ngFor="let questions of market_movements_questions_data">
+                                            <div class="dotlist-div pointer">
+                                              <div class="dotlist-msg" (click)='openpdf(questions.file_path,questions.page_num)'>{{questions.question}}</div>
+                                            </div>
+                                          </li>
+                                        </ol>
+                                      </div>
+                                </div>
+                              </div>
+                          </div>
+                        </sui-accordion-panel>
+                      </sui-accordion>
+                        
+                      <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" *ngIf="region_question">
+                        <sui-accordion-panel [(isOpen)]="panelOpen3" [isDisabled]="true" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)">
+                            <div title class="custom-title">
+                                <i class="dropdown icon" (click)="panelOpen3 = !panelOpen3"></i>
+                                {{region_question_statement}}
                             </div>
-                        </div>
+                            <div content>
+                                <!-- {{relationshipDataTable}} -->
+                                <div class="ui one column grid">
+                                  <div class="column" >
+                                  </div>
+                                </div>
+                            </div>
+                          </sui-accordion-panel>
+                        </sui-accordion>
+                        
                         </div>
                     </div>
                 </div>
               </div>
 
           </div>
+               <!-- ======================= pdf popup ================ -->
 
-            <!-- ======================= Chase content section================ -->
+          <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="haspdf">
+            <div class="ui doubling stackable grid container"  id="container">
+              <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
+                <div class="ui segment h-100 white-bg in">
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="closepdf()">&times;</div>
+                  <div class="card-header color-fff head-common-padd"><span class="color-light-red">Competitor Analysis</span></div>
+                    <app-pdf-viewer [PData]="pdfdata" ></app-pdf-viewer>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+      <!-- ======================= Chase content section================ -->
 
 
             <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht" *ngIf="!chaseoppHasData"  id="custom-padd">

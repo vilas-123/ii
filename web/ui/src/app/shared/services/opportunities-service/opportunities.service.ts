@@ -45,7 +45,7 @@ export class OpportunitiesService {
 
      setEmailerData(data) {
             console.log('setEmailerData data======',data);
-           this.socket.emit("save_emailer", data);     
+           this.socket.emit("save_emailer", data);
      }
 
      sendEmailer(data) {
@@ -93,5 +93,8 @@ export class OpportunitiesService {
            return this.socket
                .fromEvent("relationship_data_to_ui")
                  .pipe(map( data => { return data; } ));
+       }
+       saveTrcking(data) {
+             this.socket.emit("save_tracking_info", data);
        }
 }

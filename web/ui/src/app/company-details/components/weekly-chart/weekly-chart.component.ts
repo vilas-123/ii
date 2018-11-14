@@ -26,6 +26,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   mainCatList: any = [];
   topicList: any = [];
   legends: any = [];
+  productResponse: any = [];
   selectedOption : any;
   selectedTopic: any;
   menuClasses: any = {};
@@ -155,10 +156,15 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   createProductList(productData){
     let list = [];
     this.legends = [];
+    this.productResponse = [];
     if(!this.common.isEmpty(productData)){
       let index = 0;
       for(let key in productData){
         list.push(key);
+
+        if(!this.common.isEmpty(productData[key][0]) && !this.common.isEmpty(productData[key][0]['Response'])){
+          this.productResponse.push(productData[key][0]['Response']);
+        }
         this.topicClasses[index] = {'text-decoration': 'none'};
         index++;
       }
@@ -323,7 +329,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               let flag = false;
                 this.topicClasses[i] = {
                   'text-decoration': 'none'
-              } 
+              }
               let tDataFirst = this.createDataset(data, fst_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               let tDataThird = this.createDataset(data, thrd_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               dataSetFirst.push(tDataFirst);

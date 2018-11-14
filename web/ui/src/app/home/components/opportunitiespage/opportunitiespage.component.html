@@ -240,7 +240,7 @@
           <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
             #icptag  id="custom-padd" *ngIf="!ICPHasData">
             <div class="ui segment h-100 w-100 dark-blue-bg icon-in-bg  product-icp full-bg in">
-              <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(icptag,'open')">
+              <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(icptag,'open','icptag')">
                 <div class="card-header color-black head-common-padd">
                   <span class="color-fff lh-28">Products with potential
                     <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["predictive_data"]["recommendations"].length) || (recommendationData["predictive_data"]["recommendations_length"]))'>
@@ -267,7 +267,7 @@
                 </div>
               </div>
               <div id="slideSection" class="slidehide">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 10px;" (click)="expandanim(icptag,'close')">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 10px;" (click)="expandanim(icptag,'close','icptag')">&times;</div>
                 <div class="ui one column grid ng-star-inserted">
                   <div class="column">
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
@@ -301,7 +301,7 @@
           <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
            id="custom-padd" #contactsTag *ngIf="!contactsHasData">
             <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
-              <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(contactsTag,'open')">
+              <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(contactsTag,'open','contactsTag')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
                       <span class="color-fff lh-28">Contacts</span>
                       <a class="recommendationIsThere" *ngIf='(recommendationData && (recommendationData["contacts"]["recommendations"].length || recommendationData["contacts"]["recommendations_length"]))'>
@@ -333,7 +333,7 @@
                   <!-- <div class="read-more" >Read More</div> -->
               </div>
               <div id="slideSection" class="slidehide">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 9px;" (click)="expandanim(contactsTag,'close')">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 9px;" (click)="expandanim(contactsTag,'close','contactsTag')">&times;</div>
                 <div class="ui one column grid">
                   <div class="column">
                       <div class="card-header color-black head-common-padd">
@@ -416,21 +416,22 @@
                     </a>
                     <!--===================list===============-->
                     <div class="news-list">
-                        <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
-                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="expandanim(competitorTag,'open')">
+                       <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
+                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="expandanim(competitorTag,'open','competitorTag')">
                             {{detailed_view_statement}}
                           </li>
-                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="expandanim(competitorTag,'open')">
+                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="expandanim(competitorTag,'open','competitorTag')">
                             {{market_movements_questions_statement}}
                           </li>
                           <li *ngIf="region_question" class="ng-star-inserted pointer color-fff" style="margin-bottom:8px !important;" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)">
                             {{region_question_statement}}
+                        
                           </li>
                         </ul>
                     </div>
                 </div>
                 <div id="slideSection" class="slidehide">
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close')">&times;</div>
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close', 'competitorTag')">&times;</div>
 
                   <div class="ui one column grid">
                       <div class="column">
@@ -672,7 +673,7 @@
                       </div>
                 </div>
                 <div id="slideSection" class="slidehide" id="custom-padd">
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: -6px;" (click)="expandanim(contracts_info_dataTag,'close')">&times;</div>
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: -6px;" (click)="expandanim(contracts_info_dataTag,'close', 'contracts_info_dataTag')">&times;</div>
                     <!-- ================ See Software Install ================= -->
                     <div class="ui one column grid" *ngIf="ICTContracts">
                         <div class="card-header color-black head-common-padd" style="padding-top:10px">
@@ -741,7 +742,7 @@
                                 </div>
                               </div>
                             </div>
-                          </div> --> 
+                          </div> -->
 
                           <div class="w-100" id="custom-padd">
 
@@ -827,7 +828,7 @@
 
                                         <!-- <div class="icon-block pull-right pointer" *ngIf="productName.insights.length" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div> -->
 
-                                       
+
 
                                       </button>
                                   </td>
@@ -848,7 +849,7 @@
           <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
            id="custom-padd" #newstag *ngIf="!newHasData">
             <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
-              <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open')">
+              <div id="slideClick" class=" thumbnailShow h-100 pointer" (click)="expandanim(newstag,'open','newstag')">
                   <div class="card-header color-fff head-common-padd">News
 
                     <a class="recommendationIsThere" *ngIf='(allNewsData && (allNewsData["analyst_recommendations"].length || allNewsData["recommendations_length"]))'>
@@ -880,7 +881,7 @@
               </div>
 
               <div id="slideSection" class="slidehide newstagsty">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-6px" (click)="expandanim(newstag,'close')">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-6px" (click)="expandanim(newstag,'close', 'newstag')">&times;</div>
                 <app-news [newsData]="allNewsData" *ngIf="allNewsData" (hottipChange)="displayHotTip($event)" style="margin-top:20px"></app-news>
               </div>
             </div>
@@ -894,7 +895,7 @@
         <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
            id="custom-padd" #casestudiesTag *ngIf="!casestudiesHasData">
             <div class="ui segment h-100 dark-blue-bg full-bg in"  style="overflow:hidden;">
-              <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(casestudiesTag,'open')">
+              <div id="slideClick " class=" thumbnailShow h-100 pointer" (click)="expandanim(casestudiesTag,'open', 'casestudiesTag')">
                   <div class="card-header color-fff head-common-padd" style="padding-bottom: 20px;">
                     <span class="color-fff lh-28">Case Studies</span><br>
                     <span class="new-point color-fff" *ngIf="case_studies">
@@ -924,7 +925,7 @@
                   <!-- <div class="read-more" >Read More</div> -->
               </div>
               <div id="slideSection" class="slidehide">
-                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(casestudiesTag,'close')">&times;</div>
+                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(casestudiesTag,'close', 'casestudiesTag')">&times;</div>
                 <div class="ui one column grid">
                   <div class="column">
                       <div class="card-header color-black head-common-padd" style="padding-top:10px">
@@ -993,7 +994,7 @@
             <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle tile-minht"
               id="custom-padd" #weeklyTag *ngIf="!weeklyHasData">
                 <div class="ui segment h-100 dark-blue-bg icon-in-bg weekly full-bg in"  style="overflow:hidden;">
-                  <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open')">
+                  <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(weeklyTag,'open', 'weeklyTag')">
                     <div class="card-header color-black head-common-padd">
                       <span class="color-fff">Weekly intent chart</span>
 
@@ -1017,7 +1018,7 @@
                     </div>
                   </div>
                   <div id="slideSection" class="slidehide WeeklyIntentChart">
-                    <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(weeklyTag,'close')">&times;</div>
+                    <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim(weeklyTag,'close', 'weeklyTag')">&times;</div>
                     <app-weekly-chart [chartData]="intentChart" (hottipChange)="displayHotTip($event)"></app-weekly-chart>
                   </div>
                 </div>
@@ -1181,15 +1182,15 @@
           </div>
 
           <ng-template #normalUser >
-            <button #requestTag (click)="sendDataReq(requestTag,item.key,item.newArray)" 
-                    [ngClass]="{notallowed: item.newArray.length != 0}" 
+            <button #requestTag (click)="sendDataReq(requestTag,item.key,item.newArray)"
+                    [ngClass]="{notallowed: item.newArray.length != 0}"
                     class="request-btn ui button pull-right" style="margin: 0 !important;">
               <span *ngIf="item.newArray.length == 0; else nottag">Request Data</span>
               <ng-template #nottag>
                   Request Sent
               </ng-template>
             </button>
-          </ng-template>  
+          </ng-template>
 
           <ng-template let-popup #popupTemplate>
             <div class="content">

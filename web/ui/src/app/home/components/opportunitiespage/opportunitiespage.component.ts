@@ -6,8 +6,10 @@ import {FormControl} from '@angular/forms';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { Router } from '@angular/router';
 import { RecommendationService } from '../../../shared/services/recommendation/recommendation.service';
-
-
+import { ViewChild } from '@angular/core';
+import { ElementRef } from '@angular/core';
+import { ScrollToService } from 'ng2-scroll-to-el';
+import { OpportunitiesService } from '../../../shared/services/opportunities-service/opportunities.service';
 @Component({
   selector: 'app-opportunitiespage',
   templateUrl: './opportunitiespage.component.html',
@@ -96,7 +98,7 @@ export class OpportunitiespageComponent implements OnInit {
   contractHeadings: any = {};
   contractRows: any = {};
   contractsKeySelected: any;
-  contracts_info_dataTag: any;
+
   contractsKey:any = [];
   hotTipArr:any = [];
   hotTipClickArr:any = [];
@@ -158,7 +160,28 @@ export class OpportunitiespageComponent implements OnInit {
   market_movements_questions_data: any;
   region_question_data: any;
   haspdf:boolean = false;
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService,private common : CommonServiceService, private router: Router, private recommendationService: RecommendationService) {
+  tabName: string = "";
+  sourceFlag : string = "";
+
+  // added for open div by url
+  @ViewChild('contactsTag') contactsTag: ElementRef;
+  @ViewChild('contracts_info_dataTag') contracts_info_dataTag: ElementRef;
+  @ViewChild('newstag') newstag: ElementRef;
+  @ViewChild('casestudiesTag') casestudiesTag: ElementRef;
+  @ViewChild('weeklyTag') weeklyTag: ElementRef;
+  @ViewChild('relationshipTagTag') relationshipTagTag: ElementRef;
+  @ViewChild('icptag') icptag: ElementRef;
+  @ViewChild('competitorTag') competitorTag: ElementRef;
+
+
+  constructor(private route: ActivatedRoute,
+    private companyDetailsService : CompanyDetailsService,
+    private common : CommonServiceService,
+    private router: Router,
+    private recommendationService: RecommendationService,
+    private scrollService: ScrollToService,
+    private opService : OpportunitiesService
+  ) {
 
   }
 
@@ -220,6 +243,8 @@ export class OpportunitiespageComponent implements OnInit {
     //get routing parameters
     this.route.params.subscribe((params: Params) => {
       if(params['accId'] && params['oppId']){
+        this.tabName = this.route.snapshot.queryParamMap.get("tabname");
+        this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
         this.accId = params['accId'];
         this.opportunityId = params['oppId'];
 
@@ -351,6 +376,7 @@ export class OpportunitiespageComponent implements OnInit {
 
                 // console.log('dcswdcscfsdfsd',this.totalContacts)
                 this.setDataStatus("Contact");
+
               } else {
                 this.contactsHasData = true;
                 this.toRequestSentDataArrFun({name:'Contacts',key:'contacts'});
@@ -566,8 +592,8 @@ export class OpportunitiespageComponent implements OnInit {
               }
           }
           //show data_requests
-          if(!this.common.isEmpty(msg) 
-            && !this.common.isEmpty(msg.opportunity_data) 
+          if(!this.common.isEmpty(msg)
+            && !this.common.isEmpty(msg.opportunity_data)
             && !this.common.isEmpty(msg.opportunity_data.data_requests)){
             //show data_requests
             // console.log('show data_requests',msg.opportunity_data.data_requests);
@@ -575,6 +601,8 @@ export class OpportunitiespageComponent implements OnInit {
           }else{
             this.data_requests(null);
           }
+
+          this.setDefaultTab();
         });
 
       }
@@ -592,9 +620,52 @@ export class OpportunitiespageComponent implements OnInit {
   closepdf(){
     this.haspdf = false;
   }
+  public setDefaultTab(){
+    switch (this.tabName) {
+        case "newstag":
+          if(!this.newHasData) {
+              this.expandanim(this.newstag.nativeElement, 'open',this.tabName);
+          }
+        break;
+        case "contactsTag":
+          if(!this.contactsHasData) {
+              this.expandanim(this.contactsTag.nativeElement, 'open', this.tabName);
+            }
+        break;
+        case "weeklyTag":
+          if(!this.weeklyHasData) {
+              this.expandanim(this.weeklyTag.nativeElement, 'open', this.tabName);
+            }
+        break;
+        case "casestudiesTag":
+          if(!this.casestudiesHasData) {
+              this.expandanim(this.casestudiesTag.nativeElement, 'open', this.tabName);
+            }
+        break;
+        case "icptag":
+          if(!this.ICPHasData) {
+              this.expandanim(this.icptag.nativeElement, 'open', this.tabName);
+            }
+        break;
+        case "contracts_info_dataTag":
+          if(!this.contractsinfoHasData) {
+              // open one tab by default
+              this.VendorType(this.contracts_info_dataTag.nativeElement,'Software Install');
+            }
+        break;
+        case "competitorTag":
+          if(!this.competitorsDataHasData) {
+              this.expandanim(this.competitorTag.nativeElement,'open', this.tabName);
+            }
+        break;
+      default:
+        break;
+    }
+  }
+  
 
   public resetAllValue() {
-    
+
     this.newHasData = false;
     this.commonHasData = false;
     this.selectOppHasData = false;
@@ -707,7 +778,7 @@ export class OpportunitiespageComponent implements OnInit {
 
       newObj['widget_key'] = item;
       this.recommendationService.sendInit({"request_call": newObj, "opportunity_id": this.opportunityId});
-  
+
       tag.innerText = "Requesting...";
       tag.classList.add('loading');
       setTimeout(() => {
@@ -855,7 +926,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   VendorType(e,type) {
-    this.expandanim(e,'open');
+    this.expandanim(e,'open','contracts_info_dataTag');
     // console.log('type=========',type);
     if(type === "Software Install"){
       this.ICTContracts = false;
@@ -1042,7 +1113,18 @@ export class OpportunitiespageComponent implements OnInit {
     this.router.navigate(['/show-opportunities/'+this.accId+'/'+value]);
   }
 
-  public expandanim(expandtag, type) {
+  scrollToTop(element) {
+      this.scrollService.scrollTo(element,600,-100);
+  }
+  sendTrackStatus(tagName){
+      let data = {};
+      data['tabname'] = tagName;
+      data['opportunityId'] = this.opportunityId;
+      data['accountId'] = this.accId;
+      data['source'] = this.sourceFlag;
+      this.opService.saveTrcking(data)
+  }
+  public expandanim(expandtag, type, tagName) {
 
 
     this.setTypeExpand(expandtag, type);
@@ -1059,6 +1141,8 @@ export class OpportunitiespageComponent implements OnInit {
           expandtag.children[0].lastChild.classList.remove('slidehide');
           expandtag.children[0].lastChild.classList.add('slideshow');
          }, 300);
+         this.scrollToTop(expandtag);
+
       }, 300);
     }
 
@@ -1149,10 +1233,10 @@ export class OpportunitiespageComponent implements OnInit {
         } else {
           this.hotTipArr.push(item.statement);
           this.hotTipClickArr.push({});
-     
+
         }
 
-    
+
       }
 
       // if(item.operation == "save" && item.widget_key == "relationship_analysis"){

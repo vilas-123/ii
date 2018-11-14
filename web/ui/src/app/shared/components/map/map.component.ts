@@ -72,7 +72,10 @@ export class MapComponent implements OnInit , OnChanges{
                 for (let row of this.checkBoxList) {
                     if(data.selected_checkbox[row] === true) {
                         this.checkBoxListValue[cnt] = true;
+                    } else {
+                      this.checkBoxListValue[cnt] = false;
                     }
+                    cnt ++;
                 }
             } else {
               this.checkBoxListValue[0] = true;
@@ -171,6 +174,8 @@ export class MapComponent implements OnInit , OnChanges{
     changedMainValue(value, filterValue) {
 
       if(!this.common.isEmpty(this.locationData.data[this.locationData.key]) && !this.common.isEmpty(this.locationData.data[this.locationData.key].locations)) {
+        // console.log("hererere");
+        
         let loc = [];
         this.lastData = [];
         this.lastKey = "";
@@ -184,16 +189,17 @@ export class MapComponent implements OnInit , OnChanges{
               data['opportunity_id'] = this.common.opportunityId;
               data['add_checkbox'] = this.getaddtionalFilters();
               data['key'] = this.locationData.key;
-
+              // console.log("again hererer");
+              
               this.opService.requestRelationshipFilterData(data);
 
               this.opService.getRelationshipFilterData().subscribe((msg: any)  => {
                   this.lastKey = msg.key;
                   this.locationData['data'] = msg;
-                  // console.log("last Key")
+                  // console.log("last Key", msg)
                   this.createFilters(this.locationData.data[this.lastKey], "second call");
                   this.changeAdditionalData();
-                  this.lastData = this.locationData.data[this.lastKey].locations;
+                  this.lastData = this.lastData.concat(this.locationData.data[this.lastKey].locations);
                   //this.lastData = this.lastData.concat(this.getFilteredData(this.locationData.data[this.lastKey].locations));
                   this.geograph(this.lastData);
                   this.mainLoader = false;
@@ -245,6 +251,7 @@ export class MapComponent implements OnInit , OnChanges{
               } else {
                 values[this.checkBoxList[i]] = false;
               }
+
             }
           return values;
     }
@@ -269,7 +276,8 @@ export class MapComponent implements OnInit , OnChanges{
 
                 }
             }
-
+            // console.log("addtional data", addtionalData);
+            
             this.lastData =  this.lastData.concat(addtionalData);
             // let filData = this.getFilteredData(allData);
             // console.log("asd sadsad assdsa hhhhhhh",allData);
@@ -309,22 +317,29 @@ export class MapComponent implements OnInit , OnChanges{
             .style("opacity", 0)
             .style('z-index','99999');
        
-    function getTooltipHtml(data){
+    function getTooltipHtml(data,city_country_name){
         let htmlContent ="";
         let keysArr = [];
         let valuesArr = [];
         let country_name = "";
+      
         if(data.country_name){
           country_name = data.country_name;
         }else {
           country_name = '-'
         } 
+        if(country_name === '-'){
+          country_name = city_country_name;
+        }
+        console.log('mao data===',data);
+        
 
         htmlContent += '<div class="min-wt-table"><table class="ui celled striped table maptooltip"><thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ country_name +'</span></th></thead>';
 
         for(let key in data){
+
           console.log('ssssssssssss',key)
-          if(data[key] != "" && key != 'country_name' && key != "latitude" && key != "longitude" && key != "additional_flag_pop" && key != "country_code"){
+          if(data[key] != "" && key != 'country_name' && key != "latitude" && key != "longitude" && key != "additional_flag_pop" && key != "country_code" && key != "additional_flag"){
 
             let newKey = key.split('_').join(' ');
             if(key === 'remaining_days'){
@@ -374,14 +389,37 @@ export class MapComponent implements OnInit , OnChanges{
                  d3.selectAll('body').style('overflow','hidden')
                 let closeicon = "<span id='close-tooltip' class='close pointer color-fff absolute top-right-0'>&times;</span>"
                 let htmlContent = '';
+                let city_country_name = '';
+                let cityname = '';
+                let countryname ='';
+                let comma = '';
+                
+                console.log('full data====',d);
+                
+                if(d.city){
+                  cityname = d.city;
+                }
+                if(d.city && d.country_name){
+                  comma = ', '
+                }
+                if(d.country_name){
+                  countryname = d.country_name;
+                }
+
+                city_country_name = cityname + comma + countryname;
+                // console.log('city_country_name==========',city_country_name)
                 if(d.label_info){
                   let d_data = d.label_info;
+
                   for (let i = 0; i < d_data.length; i++) {
-                    htmlContent += getTooltipHtml(d_data[i]);
+                    htmlContent += getTooltipHtml(d_data[i],city_country_name);
                   }
                 } else {
-                    htmlContent += getTooltipHtml(d);
+                    htmlContent += getTooltipHtml(d,city_country_name);
                 }
+
+
+
                 htmlContent += closeicon;
               div.transition()
                   .duration(200)
@@ -421,7 +459,6 @@ export class MapComponent implements OnInit , OnChanges{
          .style("cursor" , "pointer")
     }
     div.on('click',function(){
-      console.dir();
       if(d3.event.target.id == 'close-tooltip'){
         div.transition()
               .duration(500)
@@ -431,6 +468,32 @@ export class MapComponent implements OnInit , OnChanges{
 
       }
     })
+
+  // var tooltip = d3.select("#tooltip2");
+  // var tooltipWithContent = d3.selectAll("#tooltip2, #tooltip2 *");
+
+  // function equalToEventTarget() {
+  //     return this == d3.event.target;
+  // }
+
+  // d3.select("body").on("click",function(){
+  //     console.log('blurblurblurblurblurblurblurblurblurblurblurblurblur',d3.event.target);
+
+  //     var outside = tooltipWithContent.filter(equalToEventTarget).empty();
+  //     if (outside) {
+  //         tooltip.classed("hidden", true);
+  //         console.log('blurbl55555555555555555');
+  //         // div.transition()
+  //         //     .duration(500)
+  //         //     .style("opacity", 0);
+  //         // div.html("");
+  //         // d3.selectAll('body').style('overflow','inherit')
+  //     }
+  // });
+
+    // div.on('blur',function(){
+    //   console.log('blurblurblurblurblurblurblurblurblurblurblurblurblur');
+    // })
 
     // d3.selectAll('.close-tooltip')
     // .on("click",function(){

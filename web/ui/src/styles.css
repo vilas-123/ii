@@ -119,7 +119,7 @@ body,html{
 .search-heads-vall-num{
     font-size: 24px;
     line-height: 28px;
-    font-family: semibold-font;
+    font-family: semibold-f.mat-errornt;
 }
 .search-bottom-section{
     padding-bottom: 30px;
@@ -2938,6 +2938,12 @@ button{
 }
 .makefull{
     width: 100% !important;
+}
+.mat-chip-list-wrapper .mat-error {
+    font-size: 10px !important;
+    position: absolute;
+    top: 112%;
+    left: 5px;
 }
 /*----------------------end comanyinfo css ------------------*/
 

@@ -51,6 +51,8 @@ class UserInputs(object):
                         "$push":{
                             "userName":"$toaddrs_dict.to",
                             "user_email": "$data_received.opp_owner_email",
+                            "opportunity_name":"$data_received.opportunity_name",
+                            "account_name":"$data_received.account_name",
                             "time":"$sent_time",
                             "mail_id": "$id",
                             }}
@@ -72,6 +74,7 @@ class UserInputs(object):
                     sql_entry = sql_results.get(each["mail_id"],[])
                     each["status"] = sql_entry[1] if sql_entry else "no"
                     each["status"] = "Unread" if each["status"] == "no" else "Read"
+            mail_list = sorted(mail_list, key=lambda x:datetime.utcfromtimestamp(x["time"] / 1000), reverse=True)
         except Exception as e:
             print "Error in send_emailer_list:\n", traceback.format_exc(), e
         emailer_data = {
@@ -182,7 +185,8 @@ class UserInputs(object):
                 ]))
             data_for_preview.update(mongo_doc[0])
             company_dict = self.mongo_obj.get_company_dict(data_for_preview["account_id"])
-            data_for_preview["logo_path"] = self.logo_crawler.get_image_link(company_dict) if company_dict else "logo_images/company.jpg"
+            company_logo = self.logo_crawler.get_image_link(company_dict) if company_dict else ""
+            data_for_preview["logo_path"] = company_logo if company_logo else "logo_images/company.jpg"
             data_for_preview["analyst_name"] = json_data["username"]
             data_for_preview["analyst_email"] = json_data["email"]
             data_for_preview["call_type"] = "send" if json_data.get("send", False) else "preview"

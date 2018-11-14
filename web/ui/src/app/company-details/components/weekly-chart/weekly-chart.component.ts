@@ -26,6 +26,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   mainCatList: any = [];
   topicList: any = [];
   legends: any = [];
+  productResponse: any = [];
   selectedOption : any;
   selectedTopic: any;
   menuClasses: any = {};
@@ -34,6 +35,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   mainCatCount: any = {};
   dynamicColosrArr:any[] = [];
   recommendationData = {};
+
+  weekObj = <any>{};
+  deleteProductObj = <any>{}; //for delete product
 
   @ViewChild('myCanvas') canvasRef: ElementRef;
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
@@ -44,7 +48,12 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
   ngOnChanges(){
     if (!this.common.isEmpty(this.chartData)) {
-      this.createMainList(this.chartData);
+
+      // this.createMainList(this.chartData);
+      if(!this.common.isEmpty(this.chartData.intent_data)){
+        this.createChartData(this.chartData.intent_data);
+      }
+
 
       this.recommendationData ={};
       this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
@@ -52,7 +61,116 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
 
     }
-    // console.log('topicClasses',this.topicClasses);
+  }
+
+  //create chart data
+  createChartData(data)
+  {
+    let list1 =[];
+    for(let key in data){
+      list1.push(key);
+    }
+    this.mainCatList = list1;
+    this.selectedOption = this.mainCatList[0];
+
+    this.createProductList(data[this.selectedOption]);
+    this.createGraph(data[this.selectedOption]);
+  }
+
+  //generate graph
+  createGraph(data){
+    let productList = [];
+    let dataset = [];
+    let dummyObj = {};
+    productList = Object.keys(data);
+
+    let productCount = Object.keys(data).length;
+
+    for(let i=0;i<4; i++){
+      dataset[i] = {};
+      dataset[i]['data'] = [];
+      dataset[i]['backgroundColor'] = [];
+      for(let j=0; j<productCount; j++){
+        dataset[i]['data'].push(10);
+      }
+    }
+
+    if(!this.common.isEmpty(data)){
+      for(let key in data){
+        if(!this.common.isEmpty(data[key][0])){
+          let weeklyData = data[key][0].Weekly_Status;
+            dummyObj[key] = weeklyData;
+        }
+      }
+    }
+
+    if(!this.common.isEmpty(dummyObj)){
+      let weekCount = 0;
+      for(let key in dummyObj){
+        let obj = <any>{};
+        obj = dummyObj[key];
+        for(let weekKey in obj){
+          switch (weekKey){
+            case 'week1':
+              dataset = this.createBackground(0,dataset,dummyObj[key].week1);
+              break;
+
+            case 'week2':
+              dataset = this.createBackground(1,dataset,dummyObj[key].week2);
+              break;
+
+            case 'week3':
+              dataset = this.createBackground(2,dataset,dummyObj[key].week3);
+              break;
+
+            case 'week4':
+
+              dataset = this.createBackground(3,dataset,dummyObj[key].week4);
+              break;
+          }
+        }
+
+      }
+    }
+
+    this.chartinIt(dataset,productList,'Relative intrest on Tata Communications website')
+  }
+
+  //set background color
+  createBackground(key,data,weekValue){
+    let dataset = data;
+    if(weekValue == ""){
+      dataset[key]['backgroundColor'].push("#dfe0e0");
+    } else if(weekValue == "E"){
+      dataset[key]['backgroundColor'].push("#489954");
+    } else if(weekValue == "R"){
+      dataset[key]['backgroundColor'].push("#dd8447");
+    } else if(weekValue == "Q"){
+      dataset[key]['backgroundColor'].push("#3b88ed");
+    } else if(weekValue == "F"){
+      dataset[key]['backgroundColor'].push("#cb2d21");
+    }
+    return dataset;
+  }
+
+  createProductList(productData){
+    let list = [];
+    this.legends = [];
+    this.productResponse = [];
+    if(!this.common.isEmpty(productData)){
+      let index = 0;
+      for(let key in productData){
+        list.push(key);
+
+        if(!this.common.isEmpty(productData[key][0]) && !this.common.isEmpty(productData[key][0]['Response'])){
+          this.productResponse.push(productData[key][0]['Response']);
+        }
+        this.topicClasses[index] = {'text-decoration': 'none'};
+        index++;
+      }
+
+      this.legends = list;
+    }
   }
 
   createMainList(data, type=''){
@@ -75,11 +193,11 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
             if(type) {
               if(this.mainCatList[i] == type) {
                   this.selectedOption = this.mainCatList[i];
-                  this.createCatList(data[this.mainCatList[i]]);
+                  this.createCatList(data[this.mainCatList[i]], this.mainCatList[i]);
               }
             } else {
                 this.selectedOption = this.mainCatList[i];
-              this.createCatList(data[this.mainCatList[i]]);
+              this.createCatList(data[this.mainCatList[i]], this.mainCatList[i]);
               break;
             }
 
@@ -105,17 +223,18 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   changedMainValue(e) {
       if(e){
           // need to add call here
-          this.createMainList(this.chartData, e)
+          // this.createMainList(this.chartData, e)
+          this.selectedOption = e;
+          this.createProductList(this.chartData.intent_data[this.selectedOption]);
+          this.createGraph(this.chartData.intent_data[this.selectedOption]);
       }
   }
 
   changedValue(e, index,parenttab,childtab){
     if (this.selectedOption && e) {
       let data = this.chartData[this.selectedOption];
-      console.log("before ======", this.topicList);
 
       this.topicList = data[e].map(x => x.topic_name);
-      console.log("after ======", data[e]);
       this.legends = this.topicList;
       this.changeClasses(index);
       this.createLabel(data[e], this.topicList[0]);
@@ -130,7 +249,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               this.menuClasses[key] = ["item"];
             }
       }
-      console.log('menuClasses',this.menuClasses);
   }
 
 
@@ -140,13 +258,15 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       }
 
   }
-  createCatList(data){
+  createCatList(data, type=""){
+
       if (!this.common.isEmpty(data)) {
         let list = Object.keys(data);
         let list1 = [];
         let listCount ={};
         let cnt = 0;
         for (let i = 0; i < list.length; i++) {
+
             list1.push(list[i]);
             listCount[cnt] = data[list[i]].length;
             this.menuClasses[cnt] = ["item"];
@@ -166,7 +286,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         }
       }
 
-      // console.log("==============", this.catList, this.topicList);
   }
 
   dynamicColors () {
@@ -182,7 +301,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     let color = this.dynamicColors();
     if(this.dynamicColosrArr.indexOf(color) === -1){
       this.dynamicColosrArr.push(color);
-      // console.log('color ====',color)
       return;
     }else{
       this.generateColorsArr();
@@ -192,7 +310,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
 
   createLabel(data, topic){
-    // console.log("dattatatatata", data);
     let intentList = [];
     this.selectedTopic = topic;
     let dataSetFirst = [];
@@ -200,18 +317,17 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     let labels = [];
     if (!this.common.isEmpty(data)) {
       for (let i = 0; i < this.topicList.length; i++) {
+              labels.push(this.topicList[i]);
+
               // to generate color
               this.generateColorsArr();
               /////////////////////
               intentList = data[i].intent_list;
-              labels = intentList.map(x => { return x.from_date });
+              // labels = intentList.map(x => { return x.from_date });
               let thrd_score =intentList.map(x => { return x.t_score; });
               let fst_score = intentList.map(x => { return x.f_score; });
               let flag = false;
                 this.topicClasses[i] = {
-                  // border:  '1px solid ' +this.dynamicColosrArr[i],
-                  // background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[i]+' 280%)',
-                  // 'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
                   'text-decoration': 'none'
               }
               let tDataFirst = this.createDataset(data, fst_score, this.topicList[i],this.dynamicColosrArr[i],flag);
@@ -219,6 +335,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               dataSetFirst.push(tDataFirst);
               dataSetThird.push(tDataThird);
         }
+        labels.push('');
         // create chart fom first Score
         if(!this.common.isEmpty(dataSetFirst)) {
           this.chartinIt(dataSetFirst, labels, 'Relative intrest on Tata Communications website');
@@ -230,6 +347,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   }
 
   createDataset(data, fst_score, type,color,flag){
+
     let dataSet = {};
         dataSet = {
         label: type,
@@ -239,7 +357,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         hidden: flag,
         fill: false
       };
-      // console.log(dataSet);
 
     return dataSet;
   }
@@ -248,32 +365,58 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     return  this.topicClasses[index];
   }
 
+  //show hide product on click
   legendAction(index){
+      let chartData = <any>{};
+      let deleteKey = "";
+      deleteKey = this.legends[index];
 
-      if (!this.chart || !this.thirdChart) {
-          return;
+      if(!this.deleteProductObj.hasOwnProperty(this.selectedOption)){
+        this.deleteProductObj[this.selectedOption] = [];
       }
+
+      // if (!this.chart || !this.thirdChart) {
+      //
+      //     return;
+      // }
       if(this.topicClasses[index]['text-decoration'] != 'line-through'){
         this.topicClasses[index] = {
-          // border: '1px solid rgba(145, 145, 145, 0.66)',
-          // background: 'transparent',
-          // 'box-shadow': '0px 0px 0px rgba(0, 0, 0,0.2)'
-          'text-decoration': 'line-through'
+          'text-decoration': 'line-through',
         };
+
+        //hide product from chart
+        if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) == -1){
+          this.deleteProductObj[this.selectedOption].push(deleteKey);
+        }
+
       }else{
         this.topicClasses[index] = {
-          // border: '1px solid '+this.dynamicColosrArr[index],
-          // background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[index]+' 280%)',
-          // 'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
           'text-decoration': 'none'
         };
+
+        //for display product on chart
+        if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) !== -1){
+          let delIndex = this.deleteProductObj[this.selectedOption].indexOf(deleteKey);
+          this.deleteProductObj[this.selectedOption].splice(delIndex, 1);
+        }
       }
-      let data = this.chart.data;
-      this.updateChartDatasetItem(this.chart, index);
-      // this.chart.update();
-      // update third chart
-      data = this.thirdChart.data;
-      this.updateChartDatasetItem(this.thirdChart, index);
+
+      //create chartData
+      for(let key in this.chartData.intent_data[this.selectedOption]){
+        if((this.deleteProductObj[this.selectedOption].length == 0) || (!this.common.isEmpty(this.deleteProductObj[this.selectedOption]) && this.deleteProductObj[this.selectedOption].indexOf(key) == -1))
+        {
+          chartData[key] = [];
+          chartData[key] = this.chartData.intent_data[this.selectedOption][key];
+        }
+      }
+
+      this.createGraph(chartData);
+      // let data = this.chart.data;
+      // this.updateChartDatasetItem(this.chart, index);
+      // // this.chart.update();
+      // // update third chart
+      // data = this.thirdChart.data;
+      // this.updateChartDatasetItem(this.thirdChart, index);
       // this.thirdChart.update();
   }
 
@@ -289,87 +432,111 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 }
 
  public chartinIt (dataSet, labels, type) {
+   let barPercentage = (dataSet[0].data.length > 3) ? 0.5 : 0.2;
    let divId = "";
    let chartObject: Chart;
 
    Chart.defaults.global.pointHitDetectionRadius = 1;
 
 
-   if(type == 'Relative intrest on Tata Communications website') {
+   // if(type == 'Relative intrest on Tata Communications website') {
       divId = 'first_chart';
       if (this.chart) {
            this.chart.destroy();
       }
-   } else {
-     divId = 'third_chart';
-     if (this.thirdChart) {
-          this.thirdChart.destroy();
-     }
-   }
+   // } else {
+   //   divId = 'third_chart';
+   //   if (this.thirdChart) {
+   //        this.thirdChart.destroy();
+   //   }
+   // }
 
     Chart.defaults.global.defaultFontFamily = 'semibold-font';
     Chart.defaults.global.defaultFontSize = 10;
 
     const el = <HTMLCanvasElement> document.getElementById(divId);
+    var barOptions_stacked = {
+        tooltips: {
+            enabled: false
+        },
+        hover :{
+            animationDuration:0
+        },
+        scales: {
+            xAxes: [{
 
+                ticks: {
+                    beginAtZero:true,
+                    fontFamily: "'Open Sans Bold', sans-serif",
+                    fontSize:11,
+                    callback: function (value)
+                      {
+                              var label = "";
+                              let newValue = <any>0;
+                              newValue = parseInt(value);
+                              switch (newValue)
+                              {
+                                  case 10:
+                                      label = "week1";
+                                      break;
+                                  case 20:
+                                      label = "week2";
+                                      break;
+                                  case 30:
+                                      label = "week3";
+                                      break;
+                                  case 40:
+                                      label = "week4";
+                                      break;
+
+                                  case 50:
+                                      label = "week5";
+                                      break;
+
+                              }
+                              return label;
+                          }
+                },
+                scaleLabel:{
+                    display:true
+                },
+                gridLines: {
+                },
+                stacked: true,
+            }],
+            yAxes: [{
+                gridLines: {
+                    display:false,
+                    color: "#fff",
+                    zeroLineColor: "#fff",
+                    zeroLineWidth: 0
+                },
+                barPercentage: barPercentage,
+                ticks: {
+                    fontFamily: "'Open Sans Bold', sans-serif",
+                    fontSize:11
+                },
+                stacked: true
+            }]
+        },
+        legend:{
+            display:false
+        },
+
+        pointLabelFontFamily : "Quadon Extra Bold",
+        scaleFontFamily : "Quadon Extra Bold",
+    };
     var ctx = el.getContext('2d');
     chartObject = new Chart(ctx, {
-     type: 'line',
-     data: {
-       labels: labels,
-       datasets: dataSet
-     },
-     options: {
-       responsive: true,
-       tooltips: {
-        mode: 'point',
-         enabled: true,
-       },
-       layout: {
-            padding: {
-                left: 20,
-                right: 20,
-                top: 0,
-                bottom: 0
-            }
+        type: 'horizontalBar',
+        data: {
+            labels: labels,
+
+          datasets: dataSet
         },
-       title: {
-         display: false,
-         text: 'Dummay Text'
-       },
-       legend: {
-         display: false,
-         labels: {
-           usePointStyle: false,
-           defaultFontSize: 14
-         }
-       },
-       legendCallback: function(chart) {
-            var text = [];
-            for (var i = 0; i < chart.data.datasets.length; i++) {
-              if (chart.data.datasets[i].label) {
-                  text.push(chart.data.datasets[i].label);
-                }
-            }
-            return text;
-          },
-       scales: {
-         xAxes: [{
-           display: true,
-            scaleLabel: {
-              fontSize: 4
-            }
-         }],
-         yAxes: [{
-           display: true,
-           scaleLabel: {
-             display: true,
-             labelString: type
-           }
-         }],
-       }
-     }
-   });
+
+        options: barOptions_stacked,
+    });
 
 
    if(type == 'Relative intrest on Tata Communications website') {
@@ -381,7 +548,6 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
  }
 
  displayChange(item){
-   console.log("hjhjhj");
    this.valueChange = item.statement;
    this.hottipChange.emit(item);
  }

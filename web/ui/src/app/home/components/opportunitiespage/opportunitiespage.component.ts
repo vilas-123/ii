@@ -473,7 +473,7 @@ export class OpportunitiespageComponent implements OnInit {
                 this.hidecontractict = true;
                 this.toRequestSentDataArrFun({name:'Contracts',key:'contracts_info'});
               }
-
+ 
               // to get geo map data
               if (!this.common.isEmpty(msg.opportunity_data.relationship_analysis)
               && (!this.common.isEmpty(msg.opportunity_data.relationship_analysis.feasible_product_locations)

@@ -25,7 +25,7 @@ import { FormBuilder } from '@angular/forms';
 export class MailerComponent implements OnInit, OnChanges {
 
 
-
+  Emailreg = /^[_a-z0-9]+(\.[_a-z0-9]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$/;
   emailForm: FormGroup;
 
   opSubscription: Subscription;
@@ -70,16 +70,16 @@ export class MailerComponent implements OnInit, OnChanges {
       const forbidden = control.value;
       let reg = /^[_a-z0-9]+(\.[_a-z0-9]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$/;
       let flag = true;
-      // forbidden.forEach(element => {
-      //   flag =  (reg.test(element)) ? true : false;
-      // });
-      for(let i=0; i <forbidden.length; i++){
-        flag =  (reg.test(forbidden[i])) ? true : false;
-        if(!flag){
-          break;
-        }
-      }
-      console.log("flag",flag);
+
+      // for(let i=0; i <forbidden.length; i++){
+      //   flag =  (reg.test(forbidden[i])) ? true : false;
+      //   if(!flag){
+      //     break;
+      //   }
+      // }
+
+      flag = (forbidden == "" || reg.test(forbidden)) ? true : false;
+
       return flag ? null : {'emailValidator': {value: false}};
     };
   }
@@ -94,6 +94,7 @@ export class MailerComponent implements OnInit, OnChanges {
   ngOnInit() {
 
     this.emailForm = this.fb.group({
+      toEmail: ['', [this.emailValidator()]],
       ccEmail: ['',[this.emailValidator()]]
     });
 

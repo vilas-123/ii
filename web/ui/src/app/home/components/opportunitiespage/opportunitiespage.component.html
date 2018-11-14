@@ -35,7 +35,7 @@
                             </mat-select>
                           </mat-form-field>
                         </form>
-                    </div>
+                    </div> 
                   </div>
                   <div class="five wide column text-center" id="custom-padd">
                       <div class="total-mrc mrc-com-padd">
@@ -1143,12 +1143,18 @@
                     <th>
                         <h5>User Name</h5>
                     </th>
+                    <th>
+                      <h5>Time</h5>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let product of item.newArray">
                     <td>
                         {{product.username | titlecase}}
+                    </td>
+                    <td>
+                      {{product.time | date :'medium'}}
                     </td>
                   </tr>
                 </tbody>

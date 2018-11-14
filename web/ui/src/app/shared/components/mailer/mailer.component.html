@@ -1,14 +1,14 @@
 
 <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" [formGroup]="emailForm">
   <div class="ui doubling stackable grid container"  id="container">
-    <div class="ui active dimmer" *ngIf="mainLoader"> 
+    <div class="ui active dimmer" *ngIf="mainLoader">
         <div class="ui text loader">Loading</div>
     </div>
     <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
     <div class="ui segment h-100 white-bg in">
       <div class="close pointer color-fff absolute top-right" style="top: 1.6rem;right: 1rem;" (click)="hideMailerPopup()">&times;</div>
       <div class="card-header color-fff head-common-padd pull-left"><span class="color-light-red" style="padding-bottom: 15px;display: inline-block;">Edit Emailer</span></div>
-      <button class="ui button pull-right SaveandPreviewbtn addbtn" (click)="saveEmailer('save');" [disabled]="emailForm.controls['ccEmail'].invalid && (emailForm.controls['ccEmail'].dirty || emailForm.controls['ccEmail'].touched)">Save and Preview</button>
+      <button class="ui button pull-right SaveandPreviewbtn addbtn" (click)="saveEmailer('save');" [disabled]="emailForm.pristine || emailForm.invalid">Save and Preview</button>
 
       <div class="w-100 pull-left"  style="margin:0px 0 30px">
           <!-- <div class="mailerHead pull-left">Sent to</div> -->
@@ -21,11 +21,15 @@
                           {{email}}
                           <div matChipRemove *ngIf="removable" class="close pointer ChipRemove relative">×</div>
                         </mat-chip>
-                        <input placeholder="Send To"
+                        <input formControlName="toEmail" placeholder="Send To"
                                [matChipInputFor]="chipList1"
                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                                [matChipInputAddOnBlur]="addOnBlur"
                                (matChipInputTokenEnd)="to_add($event)">
+                        <!-- <mat-error>This field is required</mat-error> -->
+
+                          <mat-error *ngIf="emailForm.controls['toEmail'].invalid && (emailForm.controls['toEmail'].dirty || emailForm.controls['toEmail'].touched)">Please enter valid email.</mat-error>
+
                       </mat-chip-list>
                     </mat-form-field>
 
@@ -43,13 +47,14 @@
                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                                [matChipInputAddOnBlur]="addOnBlur"
                                (matChipInputTokenEnd)="cc_add($event)">
+                        <mat-error *ngIf="emailForm.controls['ccEmail'].invalid && (emailForm.controls['ccEmail'].dirty || emailForm.controls['ccEmail'].touched)">Please enter valid email.</mat-error>
                       </mat-chip-list>
                     </mat-form-field>
 
-                    <div class="ui error message" *ngIf="emailForm.controls['ccEmail'].invalid && (emailForm.controls['ccEmail'].dirty || emailForm.controls['ccEmail'].touched)">
+                    <!-- <div class="ui error message" *ngIf="emailForm.controls['ccEmail'].invalid && (emailForm.controls['ccEmail'].dirty || emailForm.controls['ccEmail'].touched)">
                       <div class="header">Action Forbidden</div>
                       <p>Please enter valid email.</p>
-                    </div>
+                    </div> -->
 
               </div>
 

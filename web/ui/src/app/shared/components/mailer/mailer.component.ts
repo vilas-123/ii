@@ -17,7 +17,7 @@ import { FormGroup } from '@angular/forms';
 import { FormBuilder } from '@angular/forms';
 
 
-@Component({
+@Component({ 
   selector: 'app-mailer',
   templateUrl: './mailer.component.html',
   styleUrls: ['./mailer.component.css']
@@ -25,7 +25,7 @@ import { FormBuilder } from '@angular/forms';
 export class MailerComponent implements OnInit, OnChanges {
 
 
-
+  Emailreg = /^[_a-z0-9]+(\.[_a-z0-9]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$/;
   emailForm: FormGroup;
 
   opSubscription: Subscription;

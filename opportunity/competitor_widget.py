@@ -10,9 +10,11 @@ class Competitor(object):
         self.competitor_collection = mongo_conn["tata_sfdc_data"]["competitor_data"]
         self.competitor_helper_collection = mongo_conn["tata_sfdc_data"]["competitor_helper_data"]
         self.user_inputs_collection = mongo_conn["tata_sfdc_data"]["opportunity_user_inputs"]
+        self.ppt_path = "docs/CI_Scan_Live.pdf"
 
     def get_competitors(self, opp_data):
         competitors_data = {}
+        region_questions = {"India":5,"APAC":18,"Europe":35,"Americas":51}
         try:
             data_doc = {}
             for product in opp_data["product_names"]:
@@ -28,23 +30,33 @@ class Competitor(object):
                     "heading":"Check out likely competitors for this opportunity.",
                     "data": data_doc
                     }
-            # question_doc = list(self.competitor_helper_collection.aggregate([
-            #     {"$project":{
-            #         "questions":{
-            #             '$filter': {
-            #                 'input': '$market_movements_questions',
-            #                 'as': 'item',
-            #                 'cond': {'$eq': ["$$item.Region",opp_data["region"]]}
-            #                 }
-            #             }
-            #         }}
-            #     ]))
-            # if question_doc:
-            #     competitors_data["market_movements_questions"] = {
-            #         "heading":"Get up to speed with what the competition is up to in your region.",
-            #         "data": question_doc[0]["questions"]
-            #     }
-            # print json.dumps(competitors_data, indent=4)
+            question_doc = list(self.competitor_helper_collection.aggregate([
+                {"$project": {
+                    "questions": {
+                        "$map": {
+                            "input": {"$filter": {
+                                        "input": "$market_movements_questions",
+                                        "as": "item",
+                                        "cond": {"$eq": ["$$item.Region","India"]}
+                                        }},
+                            "as": "q_doc",
+                            "in": {"file_path":self.ppt_path, "question": "$$q_doc.Questions","page_num": "$$q_doc.Slide Number"}
+                            }
+                        }
+                    }
+                }
+                ]))
+            if question_doc and question_doc[0].get("questions",[]):
+                competitors_data["market_movements_questions"] = {
+                    "heading":"Get up to speed with what the competition is up to in your region.",
+                    "data": question_doc[0]["questions"]
+                    }
+            if opp_data["region"] in region_questions:
+                competitors_data["region_question"] = {
+                    "heading":"See how Tata Communications portfolio compares to top competitors in {}.".format(opp_data["region"]),
+                    "page_num": region_questions[opp_data["region"]],
+                    "file_path":self.ppt_path
+                    }
             mongo_list = list(self.user_inputs_collection.aggregate([
                 {"$match":{"opportunity_id": opp_data["opportunity_id"]}},
                 {"$project":{
@@ -60,7 +72,7 @@ class Competitor(object):
                 competitors_data["competitors_list"] = mongo_list[0]["competitors_list"]
         except Exception as e:
             print "Error in get_competitors:\n", traceback.format_exc(), e
-        print json.dumps(competitors_data, indent=4)
+        # print json.dumps(competitors_data, indent=4)
         return competitors_data
 
     def competitor_comparison(self, data_dict):

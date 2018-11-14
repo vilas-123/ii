@@ -4,8 +4,8 @@
 
 export const environment = {
   production: false,
-  // ws_url: "https://asmiuat.com" // asmiuat patha
-  ws_url: "http://35.230.19.148:8054" // server patha
+  ws_url: "https://asmiuat.com" // asmiuat patha
+  // ws_url: "http://35.230.19.148:8054" // server patha
   // ws_url: "http://192.168.1.186:8054" // shashank path
   // ws_url: "http://localhost:8054"
 };

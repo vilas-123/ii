@@ -29,7 +29,7 @@
     </div> -->
 
     <div class="chart-select relative"  *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
-        <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;">{{filters | titlecase}}</div>
+        <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;top: 0px !important;">{{filters | titlecase}}</div>
         <!-- <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0"
                 (selectedOptionChange)="changedMainValue('second call', filters)"
                 [(ngModel)]="filterValueList[i]"

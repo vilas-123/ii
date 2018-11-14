@@ -233,7 +233,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
         .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
         .onApprove(result => {
             console.log("dattatatatata", flag);
-            
+
             if(flag == 'send') {
               if(this.mailComp) {
                 this.mailComp.saveEmailer(flag);

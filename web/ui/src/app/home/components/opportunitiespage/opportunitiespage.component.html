@@ -11,7 +11,7 @@
 
         <div class="ui doubling stackable grid container" id="container">
 
-            <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht" [ngClass]="{blur: logoHasData}" id="custom-padd">
+            <div class="two wide computer four wide tablet sixteen wide mobile column info-segment-ht" id="custom-padd">
               <a routerLink="/company-details/{{company_id}}" routerLinkActive="router-link-active" >
                 <div class="ui segment h-100 relative white-bg" >
                   <img class="comanyinfo-logo absolute" [src]="logo_path">
@@ -22,7 +22,7 @@
 
             <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
 
-              <div class="ui segment blue-bg segment-mb"  [ngClass]="{blur: selectOppHasData}">
+              <div class="ui segment blue-bg segment-mb"  [ngClass]="{loading: !selectOppHasData}">
                 <div class="ui grid" >
                   <div class="eleven wide column" id="custom-padd">
                     <div class="w-100 mrc-com-padd ">
@@ -35,7 +35,7 @@
                             </mat-select>
                           </mat-form-field>
                         </form>
-                    </div>
+                    </div> 
                   </div>
                   <div class="five wide column text-center" id="custom-padd">
                       <div class="total-mrc mrc-com-padd">
@@ -47,7 +47,7 @@
               </div>
 
 
-              <div class="ui segment blue-bg segment-mt segment-min-ht relative" style="z-index: 9;"  [ngClass]="{blur: productHasData}">
+              <div class="ui segment blue-bg segment-mt segment-min-ht relative" style="z-index: 9;">
                 <div class="ui four column grid m-0 stat-padd" >
 
                   <!-- =================== LOB UI ================= -->
@@ -58,7 +58,7 @@
 
                             <div class="ForOneLOB-block w-100">
                               <div class="d-table m-auto">
-                                <div class="grading-list-head color-fff">{{product_lob | titlecase}}</div>
+                                <div class="grading-list-head color-fff">{{product_lob}}</div>
                                 <div class="grading-list-subhead color-light-blue">LOB</div>
                               </div>
                             </div>
@@ -118,7 +118,7 @@
                       <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100">
                           <div class="d-table m-auto">
-                            <div class="grading-list-head color-fff">{{bid_category | titlecase}}</div>
+                            <div class="grading-list-head color-fff">{{bid_category }}</div>
                             <div class="grading-list-subhead color-light-blue"> Bid category</div>
                           </div>
                         </div>
@@ -491,7 +491,7 @@
                           </div>
                         </div>
 
-                        <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
+                        <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 74%;float: left;" [ngClass]="{makefull: gertnerReports.length == 0}">
                             <div class="w-100">
                               <table class="ui celled table" *ngIf="compatitorCompaniesArr.length">
                                 <thead>
@@ -521,7 +521,7 @@
                             </div>
                         </div>
 
-                        <div class="four wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" *ngIf="gertnerReports.length">
+                        <div class="four wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 26%;float: left;" *ngIf="gertnerReports.length">
                             <div class="w-100" style="padding-left: 0 !important;">
                               <div class="w-100 inner-side-tiles">
                                   <h5 style="font-family: semibold-font;font-weight: 400;color:#2d51bcde">GARTNER MAGIC QUADRANT</h5>
@@ -1119,7 +1119,7 @@
         <div class="ui segment dark-blue-bg in small text-center " id="not-found-section">
           <div class=" color-fff pull-left"><span>{{item.name | titlecase}}</span></div>
           <div class="pull-right" [ngClass]="{overlay: item.newArray.length === 0}" *ngIf="userType == 'analyst'; else normalUser">
-            <span class="stor-icon pointer"  style="top:4px" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick">
+            <span class="stor-icon pointer"  style="top:4px" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" *ngIf="item.newArray.length">
               <img [src]="store_icon" style="width:100%!important;" alt=""><span class="icon-count color-fff">{{item.newArray.length}}</span>
             </span>
           </div>
@@ -1143,12 +1143,18 @@
                     <th>
                         <h5>User Name</h5>
                     </th>
+                    <th>
+                      <h5>Time</h5>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let product of item.newArray">
                     <td>
                         {{product.username | titlecase}}
+                    </td>
+                    <td>
+                      {{product.time | date :'medium'}}
                     </td>
                   </tr>
                 </tbody>

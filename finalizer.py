@@ -191,7 +191,7 @@ class Finalizer(object):
 
             for i in landing_page_companies:
                 if i["opportunity_page_flag"]:
-                    opportunities, _ = self.opportunity_obj.get_opportunities(company["SFAccounts_Id"], email_id)
+                    opportunities = self.opportunity_obj.get_opportunities(company["SFAccounts_Id"], email_id)
                     i["opportunity_id"] = opportunities[0]["opportunity_id"]
                 if not i["logo_path"]:
                     i["logo_path"] = "logo_images/company.jpg"
@@ -450,7 +450,7 @@ class Finalizer(object):
                 "opportunity_page_flag": self.opportunity_obj.platform_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"])
                 }
             if data_to_send["opportunity_page_flag"]:
-                opportunities, _ = self.opportunity_obj.get_opportunities(company_dict["SFAccounts_Id"], json_data["email_id"])
+                opportunities = self.opportunity_obj.get_opportunities(company_dict["SFAccounts_Id"], json_data["email_id"])
                 data_to_send["opportunity_id"] = opportunities[0]["opportunity_id"]
             user_specific_stats = self.mongo_obj.get_landing_page_data(json_data["email_id"])
             user_company = filter(lambda x:x["account_id"] == company_dict["SFAccounts_Id"],user_specific_stats.get("companies",[]))

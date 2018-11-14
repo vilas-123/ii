@@ -1,0 +1,121 @@
+import re
+import json
+import traceback
+import itertools
+from pymongo import MongoClient
+from unidecode import unidecode
+from datetime import datetime, timedelta
+from gearman import GearmanClient, GearmanWorker
+from tatabot.extractor.add_new_sfdc_companies import AddResolution
+
+class IntentData(object):
+
+    def __init__(self):
+        with open("web/config.json","r") as f:
+            self.config = json.load(f)
+        if self.config["mongo_security_flag"]:
+            mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
+        else:
+            mongo_conn = MongoClient()
+        self.resolution_obj = AddResolution()
+        self.blended_intent_collection = mongo_conn["tata_sfdc_data"]["blended_intent"]
+        self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
+        self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
+        self.gm_worker.register_task("get_blended_intent",self.main)
+     
+
+    def get_matched_company_name(self, company_dict):
+        valid_name = ""
+        try:
+            sfdc_name = company_dict["SFAccounts_Name"].strip().lower()
+            company_name = company_dict["company_name"].strip().lower()
+            stripped_name = company_dict["stripped_name"].strip().lower()
+            all_account_names = self.blended_intent_collection.distinct("Account_Name")
+            priority_order = ["direct_match", "company_match","stripped_match","loose_match"]
+            priority_dict = {
+                "direct_match": [],
+                "company_match": [],
+                "stripped_match": [],
+            }
+            for account_name in all_account_names:
+                if re.search(r'^' + re.escape(sfdc_name) + r'$', account_name, flags=re.I):
+                    priority_dict["direct_match"].append(account_name)
+
+                if re.search(r'^' + re.escape(company_name) + r'$', account_name, flags=re.I):
+                    priority_dict["company_match"].append(account_name)
+
+                if re.search(r'^' + re.escape(stripped_name) + r'$', account_name, flags=re.I):
+                    priority_dict["stripped_match"].append(account_name)
+
+            for match_type in priority_order:
+                if priority_dict.get(match_type):
+                    valid_name = priority_dict[match_type][0]
+                    break
+
+            if not valid_name:
+                loose_match = filter(lambda x:re.search(re.escape(stripped_name),x, flags=re.I), all_account_names)
+                if not loose_match:
+                    loose_match = filter(lambda x:re.search(re.escape(company_name),x, flags=re.I), all_account_names)
+                for comp in loose_match:
+                    cleaned_name, _ = self.resolution_obj.process_bracket_text(unidecode(comp))
+                    cleaned_name = re.sub("\'s", " ", cleaned_name).strip()
+                    cleaned_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name)
+                    stripped_name = self.resolution_obj.cleaner_obj.synonymsMatch(cleaned_name, True)
+                    if set([cleaned_name,stripped_name]).intersection([company_name, sfdc_name]):
+                        valid_name = comp
+                        break
+        except Exception as e:
+            print "Error in get_matched_company_name:\n", traceback.format_exc(), e
+        return valid_name
+    
+    def delId(self,record,mongo_list):
+        if '_id' in record:
+            del record['_id']
+        mongo_list.append(record)    
+        return mongo_list
+
+    def main(self, gjob, gdata):
+        print "Call received..!!"
+        json_data = json.loads(gdata.data)
+        intent_data = {}
+        try:
+            mongo_list = []
+            blended_dict = {}
+            company_dict = json_data["company_data"][0]
+            if company_dict:
+                matched_docs = []
+                matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(company_dict['SFAccounts_Name']) + r"$", "$options":"i"}}))
+                if not matched_docs:
+                    comp_name = self.get_matched_company_name(company_dict)
+                    if comp_name:
+                        print "\tMatched Name: ", comp_name
+                        matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}}))
+                if matched_docs:
+                    map(lambda d: self.delId(d,mongo_list),matched_docs)               
+                    result = [a[0] for a in itertools.groupby(mongo_list)]
+                    mongo_list = result
+                    for d in mongo_list:
+                        blended_dict.setdefault(d['Intent_Category'],{}).setdefault(d['Intent_Topic'],[]).append(d)
+            
+            intent_data['intent_data'] = blended_dict
+        
+        except Exception as e:
+            print "Error in main:\n", traceback.format_exc(),e
+        data_for_opportunity = {
+            "timestamp": json_data["timestamp"],
+            "uId":json_data['socket_id'],
+            "opportunity_data":{"blended_intent":intent_data}
+            }
+        
+        self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
+        print "Call to opportunity accumulator"
+        print "-----"*15
+        return json.dumps({})
+
+
+
+if __name__ == '__main__':
+    obj = IntentData()
+    print "Waiting for call.."
+    obj.gm_worker.work()
+    # obj.get_blended_intent({"stripped_url":"starbucks.com"})

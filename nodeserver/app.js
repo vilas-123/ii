@@ -1078,7 +1078,10 @@ function autocomplete(query, cb){
             response = JSON.parse(response);
             if ((response.hasOwnProperty("response")) && (response["response"].hasOwnProperty("numFound")) && (response["response"]["numFound"] >0)){
                 for (comp in response["response"]["docs"]){
-                    suggestions[comp] = response["response"]["docs"][comp]["Name"];
+                    suggest_name = response["response"]["docs"][comp]["Name"];
+                    if (suggestions.indexOf(suggest_name) == -1){
+                        suggestions.push(suggest_name)
+                    }
                 }
                 //console.log("|||---YES---->>>" ,suggestions);
                 cb(null,suggestions);

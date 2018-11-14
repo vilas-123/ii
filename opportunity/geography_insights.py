@@ -76,6 +76,10 @@ class GeoInsights(object):
 
             geo_insights_data[label]['locations'] = list(res.values())
 
+        for each_pop in geo_insights_data.get('pop_info',[]):
+            each_pop["IZO_info"] = list(set(sum(each_pop.get("IZO_info",[]),[])))
+            each_pop["GVPN_info"] = list(set(sum(each_pop.get("GVPN_info",[]),[])))
+
     def get_customer_inventory(self, company_dict, geo_insights_data):
         inventory_data = {}
         try:
@@ -134,8 +138,7 @@ class GeoInsights(object):
                         temp_set.append(_record)
             if temp_set:
                 inventory_data["locations"] = temp_set
-                inventory_data["add_checkbox"] = ["company_locations"]
-
+                inventory_data["add_checkbox"] = ["company_locations"] if geo_insights_data.get("company_locations",[]) else []
                 inventory_data["heading"] = "See the existing inventory with {company_name}".format(company_name=company_dict["SFAccounts_Name"])
                 inventory_data["statement"] = self.inventory_statement(
                     company_dict["SFAccounts_Name"],
@@ -151,7 +154,7 @@ class GeoInsights(object):
         return inventory_data
 
 
-    def get_similar_comp_deployments(self, product, company_dict):
+    def get_similar_comp_deployments(self, product, company_dict, geo_insights_data):
         similar_deployments = {}
         try:
             deployment_locations = []
@@ -207,7 +210,7 @@ class GeoInsights(object):
 
             if deployment_locations:
                 similar_deployments["locations"] = deployment_locations
-                similar_deployments["add_checkbox"] = ["company_locations"]
+                similar_deployments["add_checkbox"] = ["company_locations"] if geo_insights_data.get("company_locations",[]) else []
                 similar_deployments["heading"] = "See the deployment of {product_name} in customers like {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
                 similar_deployments["statement"] = ""
                 similar_deployments["filters"] = {
@@ -298,7 +301,7 @@ class GeoInsights(object):
 
             if product_locations:
                 feasible_data["locations"] = product_locations
-                feasible_data["add_checkbox"] = ["pop_info"]
+                feasible_data["add_checkbox"] = ["pop_info"] if geo_insights_data.get("pop_info",[]) else []
                 feasible_data["heading"] = "See the locations where we can deploy {product_name} for {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
                 feasible_data["statement"] = "We are providing {product} service to {other_company} at {location_name} which presents a case to position this services to {company_name} as well".format(
                     product=product_locations[0]["product"],
@@ -636,9 +639,9 @@ class GeoInsights(object):
             opportunity_id = json_data.get('opportunity_page_data',{}).get('opportunity_id',"")
             geo_insights_data['company_locations'] = self.get_company_locations(json_data)
             geo_insights_data['pop_info'] = self.get_pop_info()
-
+            #NOTE: Order is important
             geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict, geo_insights_data)
-            geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_name, company_dict)
+            geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_name, company_dict, geo_insights_data)
             geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(product_name, company_dict, geo_insights_data)
             geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
 
@@ -675,7 +678,8 @@ class GeoInsights(object):
     # def handle_filters(self, json_data):
         main_category = json_data["key"]
         opportunity_id = json_data["opportunity_id"]
-        filters_inputs = json_data["filters"]
+        filters_inputs = dict(filter(lambda x:x[1] is not None,json_data["filters"].items()))
+        filters_inputs = dict(filter(lambda x:x[1].strip().lower() != "all",filters_inputs.items()))
         result_data = {main_category:{}}
         try:
             geo_insights_data = json.loads(self.cache_obj.redis_obj.get(opportunity_id + "_geography_insights"))

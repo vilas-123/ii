@@ -2328,7 +2328,7 @@ module.exports = "#chartjs-tooltip {\n\t\t\topacity: 1;\n\t\t\tposition: absolut
 /*! no static exports found */
 /***/ (function(module, exports) {
 
-module.exports = "\n<div style=\"padding:1em 1em\">\n\n<div class=\"ui doubling stackable grid\">\n\n  <div class=\"card-header color-black head-common-padd w-100\" id=\"custom-padd\">\n    <span class=\"color-light-red\">Weekly intent chart</span>\n  </div>\n  <div class=\"w-100\">\n      <app-recommendation [recommendations] = 'recommendationData' *ngIf=\"recommendationData\" (valueChange)=\"displayChange($event)\"></app-recommendation><!--for recommendation-->\n\n  </div>\n\n  <div class=\"w-100\" id=\"custom-padd\" style=\"margin-top:10px\">\n    <div class=\"chart-select pull-left relative\">\n      <div class=\"W-100 CustomlabelField\">Intent Category</div>\n      <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui primary button chart-btn m-0\" (selectedOptionChange)=\"changedMainValue($event)\"\n                    [(ngModel)]=\"selectedOption\"\n                    [options]=\"mainCatList\"\n                    [isSearchable]=\"false\"\n                    [isDisabled]=\"false\"\n                    #selectCat>\n        <sui-select-option *ngFor=\"let option1 of selectCat.filteredOptions\"\n                              [value]=\"option1\">\n        </sui-select-option>\n      </sui-select>\n\n    </div>\n\n \n    <div class=\"ui secondary pointing menu pull-left pointing-cutom-css relative \">\n      <div class=\"W-100 CustomlabelField\">Actions Recommended</div>\n        <a tab class=\"pull-left\"\n          [ngClass]=\"menuClasses[i]\"\n          (click)=\"catCount[i] > 0 && changedValue(cat, i)\"\n          [ngStyle]=\"catCount[i] === 0 ? {'opacity':'0.6','cursor': 'not-allowed'}:{'opacity':'1','cursor': 'pointer'}\"\n          *ngFor=\"let cat of catList; let i=index;\">\n          {{cat}} - <span style=\"color:#6a6e73\"> ({{catCount[i]}}) </span>\n        </a>\n    </div>\n  </div>\n\n  <div class=\"sixteen wide computer sixteen wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n    <div class=\"ui segment h-100 box-shadow-0 in\">\n      <div class=\"w-100 Topics-head\">Topics</div>\n      <button class=\"button-list\"\n        *ngFor=\"let legend of legends; let i=index;\"\n        (click)=\"legendAction(i)\"\n        [ngStyle]=\"topicClasses[i]\"\n\n        >\n        <span class=\"legend-bg\" [ngStyle]=\"{'background': dynamicColosrArr[i]}\"></span>{{legend}}\n      </button>\n    </div>\n  </div>\n\n  <div class=\"eight wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n    <div class=\"ui segment h-100 box-shadow-0 in\">\n      <div class=\"h-100 w-100\">\n        <canvas id=\"first_chart\"></canvas>\n      </div>\n    </div>\n  </div>\n\n  <div class=\"eight wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"h-100 w-100\">\n          <canvas id=\"third_chart\"></canvas>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>\n"
+module.exports = "\n<div style=\"padding:1em 1em\">\n\n  <div class=\"ui doubling stackable grid\">\n\n    <div class=\"card-header color-black head-common-padd w-100\"\n      id=\"custom-padd\">\n      <span class=\"color-light-red\">Weekly intent chart</span>\n    </div>\n    <div class=\"w-100\">\n      <app-recommendation [recommendations]= 'recommendationData'\n        *ngIf=\"recommendationData\" (valueChange)=\"displayChange($event)\"></app-recommendation><!--for recommendation-->\n    </div>\n\n    <div class=\"w-100\" id=\"custom-padd\" style=\"margin-top:10px\">\n      <div class=\"chart-select pull-left relative\">\n        <div class=\"W-100 CustomlabelField\">Intent Category</div>\n        <sui-select style=\"padding-left: 2px !important;\" class=\"selection ui\n          primary button chart-btn m-0\"\n          (selectedOptionChange)=\"changedMainValue($event)\"\n          [(ngModel)]=\"selectedOption\"\n          [options]=\"mainCatList\"\n          [isSearchable]=\"false\"\n          [isDisabled]=\"false\"\n          #selectCat>\n          <sui-select-option *ngFor=\"let option1 of selectCat.filteredOptions\"\n            [value]=\"option1\">\n          </sui-select-option>\n        </sui-select>\n\n      </div>\n\n\n      <div class=\"ui secondary pointing  pull-left pointing-cutom-css\n        relative\">\n        <div class=\"W-100 CustomlabelField\">Actions Recommended</div>\n        <!-- <a tab class=\"pull-left\"\n          [ngClass]=\"menuClasses[i]\"\n          (click)=\"catCount[i]> 0 && changedValue(cat, i)\"\n          [ngStyle]=\"catCount[i] === 0 ? {'opacity':'0.6','cursor':\n          'not-allowed'}:{'opacity':'1','cursor': 'pointer'}\"\n          *ngFor=\"let cat of catList; let i=index;\">\n          {{cat}} - <span style=\"color:#6a6e73\"> ({{catCount[i]}}) </span>\n        </a> -->\n        <ul class=\"m-0 p-0 legend-list\">\n          <li class=\"Focusing\">Focusing</li>\n          <li class=\"Engaging\">Engaging</li>\n          <li class=\"Qualifying\">Qualifying</li>\n          <li class=\"Researching\">Researching</li>\n        </ul>\n      </div>\n    </div>\n\n    <div class=\"four wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"w-100 Topics-head\">Topics</div>\n        <button class=\"button-list\"\n          *ngFor=\"let legend of legends; let i=index;\"\n          (click)=\"legendAction(i)\"\n          [ngStyle]=\"topicClasses[i]\">\n          <span class=\"legend-bg\" [ngStyle]=\"{'background':\n            dynamicColosrArr[i]}\"></span>{{legend}}\n        </button>\n      </div>\n    </div>\n\n    <div class=\"twelve wide computer sixteen wide tablet sixteen wide mobile\n      column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"h-100 w-100\">\n          <canvas id=\"first_chart\"></canvas>\n        </div>\n      </div>\n    </div>\n\n    <!-- <div class=\"eight wide computer eight wide tablet sixteen wide mobile column\" id=\"custom-padd\">\n      <div class=\"ui segment h-100 box-shadow-0 in\">\n        <div class=\"h-100 w-100\">\n          <canvas id=\"third_chart\"></canvas>\n        </div>\n      </div>\n    </div> -->\n  </div>\n</div>\n"
 
 /***/ }),
 
@@ -2377,18 +2377,114 @@ var WeeklyChartComponent = /** @class */ (function () {
         this.mainCatCount = {};
         this.dynamicColosrArr = [];
         this.recommendationData = {};
+        this.weekObj = {};
+        this.deleteProductObj = {}; //for delete product
     }
     WeeklyChartComponent.prototype.ngOnInit = function () {
     };
     WeeklyChartComponent.prototype.ngOnChanges = function () {
         if (!this.common.isEmpty(this.chartData)) {
-            this.createMainList(this.chartData);
+            // this.createMainList(this.chartData);
+            if (!this.common.isEmpty(this.chartData.intent_data)) {
+                this.createChartData(this.chartData.intent_data);
+            }
             this.recommendationData = {};
             this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
             this.recommendationData['widget_key'] = "blended_intent";
             this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
         }
-        // console.log('topicClasses',this.topicClasses);
+    };
+    //create chart data
+    WeeklyChartComponent.prototype.createChartData = function (data) {
+        var list1 = [];
+        for (var key in data) {
+            list1.push(key);
+        }
+        this.mainCatList = list1;
+        this.selectedOption = this.mainCatList[0];
+        this.createProductList(data[this.selectedOption]);
+        this.createGraph(data[this.selectedOption]);
+    };
+    //generate graph
+    WeeklyChartComponent.prototype.createGraph = function (data) {
+        var productList = [];
+        var dataset = [];
+        var dummyObj = {};
+        productList = Object.keys(data);
+        var productCount = Object.keys(data).length;
+        for (var i = 0; i < 4; i++) {
+            dataset[i] = {};
+            dataset[i]['data'] = [];
+            dataset[i]['backgroundColor'] = [];
+            for (var j = 0; j < productCount; j++) {
+                dataset[i]['data'].push(10);
+            }
+        }
+        if (!this.common.isEmpty(data)) {
+            for (var key in data) {
+                if (!this.common.isEmpty(data[key][0])) {
+                    var weeklyData = data[key][0].Weekly_Status;
+                    dummyObj[key] = weeklyData;
+                }
+            }
+        }
+        if (!this.common.isEmpty(dummyObj)) {
+            var weekCount = 0;
+            for (var key in dummyObj) {
+                var obj = {};
+                obj = dummyObj[key];
+                for (var weekKey in obj) {
+                    switch (weekKey) {
+                        case 'week1':
+                            dataset = this.createBackground(0, dataset, dummyObj[key].week1);
+                            break;
+                        case 'week2':
+                            dataset = this.createBackground(1, dataset, dummyObj[key].week2);
+                            break;
+                        case 'week3':
+                            dataset = this.createBackground(2, dataset, dummyObj[key].week3);
+                            break;
+                        case 'week4':
+                            dataset = this.createBackground(3, dataset, dummyObj[key].week4);
+                            break;
+                    }
+                }
+            }
+        }
+        this.chartinIt(dataset, productList, 'Relative intrest on Tata Communications website');
+    };
+    //set background color
+    WeeklyChartComponent.prototype.createBackground = function (key, data, weekValue) {
+        var dataset = data;
+        if (weekValue == "") {
+            dataset[key]['backgroundColor'].push("#dfe0e0");
+        }
+        else if (weekValue == "E") {
+            dataset[key]['backgroundColor'].push("#489954");
+        }
+        else if (weekValue == "R") {
+            dataset[key]['backgroundColor'].push("#dd8447");
+        }
+        else if (weekValue == "Q") {
+            dataset[key]['backgroundColor'].push("#3b88ed");
+        }
+        else if (weekValue == "F") {
+            dataset[key]['backgroundColor'].push("#cb2d21");
+        }
+        return dataset;
+    };
+    WeeklyChartComponent.prototype.createProductList = function (productData) {
+        var list = [];
+        this.legends = [];
+        if (!this.common.isEmpty(productData)) {
+            var index = 0;
+            for (var key in productData) {
+                list.push(key);
+                this.topicClasses[index] = { 'text-decoration': 'none' };
+                index++;
+            }
+            this.legends = list;
+        }
     };
     WeeklyChartComponent.prototype.createMainList = function (data, type) {
         if (type === void 0) { type = ''; }
@@ -2409,12 +2505,12 @@ var WeeklyChartComponent = /** @class */ (function () {
                     if (type) {
                         if (this.mainCatList[i] == type) {
                             this.selectedOption = this.mainCatList[i];
-                            this.createCatList(data[this.mainCatList[i]]);
+                            this.createCatList(data[this.mainCatList[i]], this.mainCatList[i]);
                         }
                     }
                     else {
                         this.selectedOption = this.mainCatList[i];
-                        this.createCatList(data[this.mainCatList[i]]);
+                        this.createCatList(data[this.mainCatList[i]], this.mainCatList[i]);
                         break;
                     }
                 }
@@ -2441,15 +2537,16 @@ var WeeklyChartComponent = /** @class */ (function () {
     WeeklyChartComponent.prototype.changedMainValue = function (e) {
         if (e) {
             // need to add call here
-            this.createMainList(this.chartData, e);
+            // this.createMainList(this.chartData, e)
+            this.selectedOption = e;
+            this.createProductList(this.chartData.intent_data[this.selectedOption]);
+            this.createGraph(this.chartData.intent_data[this.selectedOption]);
         }
     };
     WeeklyChartComponent.prototype.changedValue = function (e, index, parenttab, childtab) {
         if (this.selectedOption && e) {
             var data = this.chartData[this.selectedOption];
-            console.log("before ======", this.topicList);
             this.topicList = data[e].map(function (x) { return x.topic_name; });
-            console.log("after ======", data[e]);
             this.legends = this.topicList;
             this.changeClasses(index);
             this.createLabel(data[e], this.topicList[0]);
@@ -2464,14 +2561,14 @@ var WeeklyChartComponent = /** @class */ (function () {
                 this.menuClasses[key] = ["item"];
             }
         }
-        console.log('menuClasses', this.menuClasses);
     };
     WeeklyChartComponent.prototype.changedTopicValue = function (e) {
         if (this.selectedOption && e) {
             this.createLabel(this.chartData[this.selectedOption], e);
         }
     };
-    WeeklyChartComponent.prototype.createCatList = function (data) {
+    WeeklyChartComponent.prototype.createCatList = function (data, type) {
+        if (type === void 0) { type = ""; }
         if (!this.common.isEmpty(data)) {
             var list = Object.keys(data);
             var list1 = [];
@@ -2495,7 +2592,6 @@ var WeeklyChartComponent = /** @class */ (function () {
                 }
             }
         }
-        // console.log("==============", this.catList, this.topicList);
     };
     WeeklyChartComponent.prototype.dynamicColors = function () {
         var r = Math.floor(Math.random() * 256);
@@ -2508,7 +2604,6 @@ var WeeklyChartComponent = /** @class */ (function () {
         var color = this.dynamicColors();
         if (this.dynamicColosrArr.indexOf(color) === -1) {
             this.dynamicColosrArr.push(color);
-            // console.log('color ====',color)
             return;
         }
         else {
@@ -2516,7 +2611,6 @@ var WeeklyChartComponent = /** @class */ (function () {
         }
     };
     WeeklyChartComponent.prototype.createLabel = function (data, topic) {
-        // console.log("dattatatatata", data);
         var intentList = [];
         this.selectedTopic = topic;
         var dataSetFirst = [];
@@ -2524,18 +2618,16 @@ var WeeklyChartComponent = /** @class */ (function () {
         var labels = [];
         if (!this.common.isEmpty(data)) {
             for (var i = 0; i < this.topicList.length; i++) {
+                labels.push(this.topicList[i]);
                 // to generate color
                 this.generateColorsArr();
                 /////////////////////
                 intentList = data[i].intent_list;
-                labels = intentList.map(function (x) { return x.from_date; });
+                // labels = intentList.map(x => { return x.from_date });
                 var thrd_score = intentList.map(function (x) { return x.t_score; });
                 var fst_score = intentList.map(function (x) { return x.f_score; });
                 var flag = false;
                 this.topicClasses[i] = {
-                    // border:  '1px solid ' +this.dynamicColosrArr[i],
-                    // background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[i]+' 280%)',
-                    // 'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
                     'text-decoration': 'none'
                 };
                 var tDataFirst = this.createDataset(data, fst_score, this.topicList[i], this.dynamicColosrArr[i], flag);
@@ -2543,6 +2635,7 @@ var WeeklyChartComponent = /** @class */ (function () {
                 dataSetFirst.push(tDataFirst);
                 dataSetThird.push(tDataThird);
             }
+            labels.push('');
             // create chart fom first Score
             if (!this.common.isEmpty(dataSetFirst)) {
                 this.chartinIt(dataSetFirst, labels, 'Relative intrest on Tata Communications website');
@@ -2562,38 +2655,56 @@ var WeeklyChartComponent = /** @class */ (function () {
             hidden: flag,
             fill: false
         };
-        // console.log(dataSet);
         return dataSet;
     };
     WeeklyChartComponent.prototype.getTopicClass = function (index) {
         return this.topicClasses[index];
     };
+    //show hide product on click
     WeeklyChartComponent.prototype.legendAction = function (index) {
-        if (!this.chart || !this.thirdChart) {
-            return;
+        var chartData = {};
+        var deleteKey = "";
+        deleteKey = this.legends[index];
+        if (!this.deleteProductObj.hasOwnProperty(this.selectedOption)) {
+            this.deleteProductObj[this.selectedOption] = [];
         }
+        // if (!this.chart || !this.thirdChart) {
+        //
+        //     return;
+        // }
         if (this.topicClasses[index]['text-decoration'] != 'line-through') {
             this.topicClasses[index] = {
-                // border: '1px solid rgba(145, 145, 145, 0.66)',
-                // background: 'transparent',
-                // 'box-shadow': '0px 0px 0px rgba(0, 0, 0,0.2)'
-                'text-decoration': 'line-through'
+                'text-decoration': 'line-through',
             };
+            //hide product from chart
+            if (this.deleteProductObj[this.selectedOption].indexOf(deleteKey) == -1) {
+                this.deleteProductObj[this.selectedOption].push(deleteKey);
+            }
         }
         else {
             this.topicClasses[index] = {
-                // border: '1px solid '+this.dynamicColosrArr[index],
-                // background: 'repeating-linear-gradient(#fff 0%, #fff 6%,'+this.dynamicColosrArr[index]+' 280%)',
-                // 'box-shadow': '2px 2px 4px rgba(0, 0, 0,0.2)'
                 'text-decoration': 'none'
             };
+            //for display product on chart
+            if (this.deleteProductObj[this.selectedOption].indexOf(deleteKey) !== -1) {
+                var delIndex = this.deleteProductObj[this.selectedOption].indexOf(deleteKey);
+                this.deleteProductObj[this.selectedOption].splice(delIndex, 1);
+            }
         }
-        var data = this.chart.data;
-        this.updateChartDatasetItem(this.chart, index);
-        // this.chart.update();
-        // update third chart
-        data = this.thirdChart.data;
-        this.updateChartDatasetItem(this.thirdChart, index);
+        //create chartData
+        for (var key in this.chartData.intent_data[this.selectedOption]) {
+            if ((this.deleteProductObj[this.selectedOption].length == 0) || (!this.common.isEmpty(this.deleteProductObj[this.selectedOption]) && this.deleteProductObj[this.selectedOption].indexOf(key) == -1)) {
+                chartData[key] = [];
+                chartData[key] = this.chartData.intent_data[this.selectedOption][key];
+            }
+        }
+        this.createGraph(chartData);
+        // let data = this.chart.data;
+        // this.updateChartDatasetItem(this.chart, index);
+        // // this.chart.update();
+        // // update third chart
+        // data = this.thirdChart.data;
+        // this.updateChartDatasetItem(this.thirdChart, index);
         // this.thirdChart.update();
     };
     WeeklyChartComponent.prototype.updateChartDatasetItem = function (ci, elementIndex) {
@@ -2607,81 +2718,96 @@ var WeeklyChartComponent = /** @class */ (function () {
         ci.update();
     };
     WeeklyChartComponent.prototype.chartinIt = function (dataSet, labels, type) {
+        var barPercentage = (dataSet[0].data.length > 3) ? 0.5 : 0.2;
         var divId = "";
         var chartObject;
         chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"].defaults.global.pointHitDetectionRadius = 1;
-        if (type == 'Relative intrest on Tata Communications website') {
-            divId = 'first_chart';
-            if (this.chart) {
-                this.chart.destroy();
-            }
+        // if(type == 'Relative intrest on Tata Communications website') {
+        divId = 'first_chart';
+        if (this.chart) {
+            this.chart.destroy();
         }
-        else {
-            divId = 'third_chart';
-            if (this.thirdChart) {
-                this.thirdChart.destroy();
-            }
-        }
+        // } else {
+        //   divId = 'third_chart';
+        //   if (this.thirdChart) {
+        //        this.thirdChart.destroy();
+        //   }
+        // }
         chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"].defaults.global.defaultFontFamily = 'semibold-font';
         chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"].defaults.global.defaultFontSize = 10;
         var el = document.getElementById(divId);
+        var barOptions_stacked = {
+            tooltips: {
+                enabled: false
+            },
+            hover: {
+                animationDuration: 0
+            },
+            scales: {
+                xAxes: [{
+                        ticks: {
+                            beginAtZero: true,
+                            fontFamily: "'Open Sans Bold', sans-serif",
+                            fontSize: 11,
+                            callback: function (value) {
+                                var label = "";
+                                var newValue = 0;
+                                newValue = parseInt(value);
+                                switch (newValue) {
+                                    case 10:
+                                        label = "week1";
+                                        break;
+                                    case 20:
+                                        label = "week2";
+                                        break;
+                                    case 30:
+                                        label = "week3";
+                                        break;
+                                    case 40:
+                                        label = "week4";
+                                        break;
+                                    case 50:
+                                        label = "week5";
+                                        break;
+                                }
+                                return label;
+                            }
+                        },
+                        scaleLabel: {
+                            display: true
+                        },
+                        gridLines: {},
+                        stacked: true,
+                    }],
+                yAxes: [{
+                        gridLines: {
+                            display: false,
+                            color: "#fff",
+                            zeroLineColor: "#fff",
+                            zeroLineWidth: 0
+                        },
+                        barPercentage: barPercentage,
+                        ticks: {
+                            fontFamily: "'Open Sans Bold', sans-serif",
+                            fontSize: 11
+                        },
+                        stacked: true
+                    }]
+            },
+            legend: {
+                display: false
+            },
+            pointLabelFontFamily: "Quadon Extra Bold",
+            scaleFontFamily: "Quadon Extra Bold",
+        };
         var ctx = el.getContext('2d');
         chartObject = new chart_js__WEBPACK_IMPORTED_MODULE_1__["Chart"](ctx, {
-            type: 'line',
+            type: 'horizontalBar',
             data: {
                 labels: labels,
                 datasets: dataSet
             },
-            options: {
-                responsive: true,
-                tooltips: {
-                    mode: 'point',
-                    enabled: true,
-                },
-                layout: {
-                    padding: {
-                        left: 20,
-                        right: 20,
-                        top: 0,
-                        bottom: 0
-                    }
-                },
-                title: {
-                    display: false,
-                    text: 'Dummay Text'
-                },
-                legend: {
-                    display: false,
-                    labels: {
-                        usePointStyle: false,
-                        defaultFontSize: 14
-                    }
-                },
-                legendCallback: function (chart) {
-                    var text = [];
-                    for (var i = 0; i < chart.data.datasets.length; i++) {
-                        if (chart.data.datasets[i].label) {
-                            text.push(chart.data.datasets[i].label);
-                        }
-                    }
-                    return text;
-                },
-                scales: {
-                    xAxes: [{
-                            display: true,
-                            scaleLabel: {
-                                fontSize: 4
-                            }
-                        }],
-                    yAxes: [{
-                            display: true,
-                            scaleLabel: {
-                                display: true,
-                                labelString: type
-                            }
-                        }],
-                }
-            }
+            options: barOptions_stacked,
         });
         if (type == 'Relative intrest on Tata Communications website') {
             this.chart = chartObject;
@@ -2691,7 +2817,6 @@ var WeeklyChartComponent = /** @class */ (function () {
         }
     };
     WeeklyChartComponent.prototype.displayChange = function (item) {
-        console.log("hjhjhj");
         this.valueChange = item.statement;
         this.hottipChange.emit(item);
     };
@@ -6675,9 +6800,10 @@ __webpack_require__.r(__webpack_exports__);
 // The list of file replacements can be found in `angular.json`.
 var environment = {
     production: false,
-    ws_url: "https://asmiuat.com" // asmiuat patha
-    // ws_url: "http://35.230.19.148:8054" // server patha
-    // ws_url: "http://192.168.1.186:8054" // shashank path
+    // ws_url: "https://asmiuat.com" // asmiuat path
+    // ws_url: "http://35.230.19.148:8054" // server path
+    ws_url: "http://192.168.1.186:8054" // shashank path
+    // ws_url: "http://192.168.1.127:8054" // pawan path 
     // ws_url: "http://localhost:8054"
 };
 /*

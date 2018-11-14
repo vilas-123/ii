@@ -139,15 +139,15 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   createBackground(key,data,weekValue){
     let dataset = data;
     if(weekValue == ""){
-      dataset[key]['backgroundColor'].push("white");
+      dataset[key]['backgroundColor'].push("#dfe0e0");
     } else if(weekValue == "E"){
-      dataset[key]['backgroundColor'].push("green");
+      dataset[key]['backgroundColor'].push("#489954");
     } else if(weekValue == "R"){
-      dataset[key]['backgroundColor'].push("yellow");
+      dataset[key]['backgroundColor'].push("#dd8447");
     } else if(weekValue == "Q"){
-      dataset[key]['backgroundColor'].push("blue");
+      dataset[key]['backgroundColor'].push("#3b88ed");
     } else if(weekValue == "F"){
-      dataset[key]['backgroundColor'].push("red");
+      dataset[key]['backgroundColor'].push("#cb2d21");
     }
     return dataset;
   }
@@ -323,7 +323,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               let flag = false;
                 this.topicClasses[i] = {
                   'text-decoration': 'none'
-              }
+              } 
               let tDataFirst = this.createDataset(data, fst_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               let tDataThird = this.createDataset(data, thrd_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               dataSetFirst.push(tDataFirst);
@@ -375,7 +375,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       // }
       if(this.topicClasses[index]['text-decoration'] != 'line-through'){
         this.topicClasses[index] = {
-          'text-decoration': 'line-through'
+          'text-decoration': 'line-through',
         };
 
         //hide product from chart

@@ -5,7 +5,7 @@ import { CommonServiceService } from '../../services/common/common-service.servi
 import { Subscription } from 'rxjs';
 import { OpportunitiesService } from "../../services/opportunities-service/opportunities.service";
 import { Params } from '@angular/router';
-import { map,} from 'rxjs/operators';
+import { map, filter,} from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { OnDestroy } from '@angular/core';
 import { IPopup } from 'ng2-semantic-ui';
@@ -79,7 +79,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.mainBtnClases = ['ui', 'button', 'headCustomBtn'];
     this.mainLoader = true;
 
-    this.router.events.subscribe((val) => {
+    this.router.events.pipe(
+             filter(event => event instanceof NavigationEnd)
+         ).subscribe((event) => {
+           console.log("events", event);
         let userData: any = this.common.getLocalData(0);
         if(!this.common.isEmpty(userData)) {
             if(userData.usertype){

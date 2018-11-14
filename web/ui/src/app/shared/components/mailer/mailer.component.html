@@ -26,10 +26,12 @@
                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                                [matChipInputAddOnBlur]="addOnBlur"
                                (matChipInputTokenEnd)="to_add($event)">
+                        <mat-error>This field is required</mat-error>
+
                       </mat-chip-list>
                     </mat-form-field>
 
-              </div>
+              </div> 
               <div class="half-col cc-section">
                   <mat-form-field class="example-chip-list relative w-100">
                       <mat-chip-list #chipList>

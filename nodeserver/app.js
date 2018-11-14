@@ -266,9 +266,12 @@ app.use('/js',express.static('../web/js'));
 
 function ensureAuthenticated(req, res, next) {
     console.log("==?>",  req.path, req.originalUrl);
-    if (req.path == '/bot' || req.path == '/platform' || req.path == '/ui/v2/' || req.path == '/ui/v2'){
-        req.session.prev_path = req.originalUrl
-        console.log("Originated from:", req.originalUrl);
+    if (req.path.indexOf('/bot') !== -1 || req.path.indexOf('/platform') !== -1  || req.path.indexOf('/ui/v2') !== -1){
+      req.session.prev_path = req.originalUrl;
+      if(req.query.tUrl) {
+        req.session.prev_path = req.query.tUrl;
+      }
+        // console.log("Originated from:", req.originalUrl);
     }
   if (req.query.companyId && req.query.tabName) {
       req.session.companyId = req.query.companyId;
@@ -277,7 +280,7 @@ function ensureAuthenticated(req, res, next) {
     req.session.companyId  = '';
     req.session.tabName = '';
   }
-  console.log("login flag ==>", config.production_server);
+  // console.log("login flag ==>", config.production_server);
    if (config.production_server){                //explicity for server
       if (req.isAuthenticated()) {
 

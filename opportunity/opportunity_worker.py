@@ -59,7 +59,6 @@ class Opportunity(object):
             opp_data["account_id"] = account_id
             ########### widgets section ###################
             opp_data["contacts"] = self.get_contacts(account_id, account_name)
-            # opp_data["contracts_renewal"] = self.get_contract_renewal(account_id, account_name)
             opp_data["chase_content"] = self.get_chase_content(opp_data)
             opp_data["case_studies"] = self.get_case_studies(opp_data)
             opp_data["predictive_data"] = self.get_predictive_data(account_id)
@@ -277,103 +276,6 @@ class Opportunity(object):
             print "Error in get_contacts:\n", traceback.format_exc(),e
         return contacts_data
 
-    def get_contract_renewal(self, account_id, account_name):
-        data_dict = {}
-        renewal_list = []
-        try:
-            if account_name:
-                contracts_data = list(self.sfdeals_collection.aggregate([
-                    {"$match":{"AccountId":account_id,"Service_Records__r":{"$ne":None}}},
-                    {"$project":{
-                        "opportunity_id":"$Id",
-                        "owner_name": {"$ifNull":["$Opportunity_Owner_Name__c",""]},
-                        "owner_email": {"$ifNull":["$Opportunity_Owner_Email__c",""]},
-                        "product_list": {"$map":
-                            {
-                               "input": "$Service_Records__r.records",
-                               "as": "product_info",
-                               "in": {
-                                    "name":{"$ifNull":["$$product_info.Name",""]},
-                                    "a_end_address":{"$ifNull":["$$product_info.A_End_Address__c",""]},
-                                    "a_end_bso":{"$ifNull":["$$product_info.A_End_BSO__c",""]},
-                                    "a_end_city":{"$ifNull":["$$product_info.A_End_City__c",""]},
-                                    "b_end_address":{"$ifNull":["$$product_info.B_End_Address__c",""]},
-                                    "b_end_bso":{"$ifNull":["$$product_info.B_End_BSO__c",""]},
-                                    "b_end_city":{"$ifNull":["$$product_info.B_End_City__c",""]},
-                                    "billing_status":{"$ifNull":["$$product_info.Billing_Status__c",""]},
-                                    "commission_date":{"$ifNull":["$$product_info.Commission_Date__c",""]},
-                                    "contract_expiry_status":{"$ifNull":["$$product_info.Contract_Expiry_Status__c",""]},
-                                    "port_bandwidth":{"$ifNull":["$$product_info.Port_Bandwidth__c",""]},
-                                    "service_option":{"$ifNull":["$$product_info.Service_Option__c",""]},
-                                    "contract_expiry_date":{"$ifNull":["$$product_info.Contract_Expiry_Date__c",""]},
-                                    "service_type":{"$ifNull":["$$product_info.Type_of_Service__c",""]},
-                                    "service_status":{"$ifNull":["$$product_info.Service_Status__c",""]},
-                               }
-                            }
-                        }}}
-                    ]))
-                for opportunity in contracts_data:
-                    for contract in opportunity["product_list"]:
-                        expiry_date = contract["contract_expiry_date"]
-                        service_status = contract["service_status"]
-                        if service_status and service_status != "Closed" and expiry_date and datetime.strptime(expiry_date, '%Y-%m-%d') - datetime.today():
-                            days_diff = (datetime.strptime(expiry_date, '%Y-%m-%d') - datetime.today()).days
-                            if days_diff in range(0,365):
-                                contract.update({"remaining_days":days_diff})
-                                if "attributes" in contract: del contract["attributes"]
-                                contract["owner_email"] = opportunity["owner_email"]
-                                renewal_list.append(contract)
-                renewal_list = sorted(renewal_list, key=lambda x:x["remaining_days"])
-                if renewal_list:
-                    # data_dict["renewal_contracts"] = renewal_list
-                    data_dict["statement"] = self.create_renewal_statement(renewal_list, account_name)
-        except Exception as e:
-            print "Error in get_contract_renewal:\n", traceback.format_exc(), e
-        return data_dict
-
-    def create_renewal_statement(self, contracts_list, company_name):
-        asmi_statement = ""
-        valid_lines = []
-        try:
-            contract_statement = "The contract for {service_name} with {company_name} are up for renewal over the next {period}."
-            # bandwidth_statement = "The total bandwidth being supplied to {location_names} is {bandwidth} Mbps respectively"
-            service_statement = "We are providing unmanaged service to {company_name} at {location_names}, however we have the capability to provide managed services in these locations."
-            service_list = list(set(filter(None,map(lambda x:x["service_type"], contracts_list))))
-            unmanaged_services = filter(lambda x:re.match(r"unmanaged",x["service_option"],flags=re.I),contracts_list)
-            if service_list:
-                period_line = "6-12 months."
-                considering_services = service_list[:4]
-                remaining_days = map(lambda x:x["remaining_days"], filter(lambda x:x["service_type"] in considering_services, contracts_list))
-                if remaining_days:
-                    near, far = min(remaining_days), max(remaining_days)
-                    if near != far:
-                        period_line = self.days_to_string(near) + " to " + self.days_to_string(far)
-                        match = re.search(r'\d+\s(?P<time>months?|days?|weeks?)\sto\s\d+\s(\1)', period_line, flags=re.I)
-                        if match and match.groupdict().get("time"):
-                            time_val = match.groupdict()["time"]
-                            period_line = re.sub(r' ' + time_val + r' to ',"-", period_line)
-                    else:
-                        period_line = self.days_to_string(near)
-                service_names = self.join_list(considering_services)
-                valid_lines.append(contract_statement.format(service_name=service_names, company_name=company_name, period=period_line))
-            if unmanaged_services:
-                location_names = list(set(map(lambda x:x["a_end_city"].strip().title(), unmanaged_services)))
-                location_names = self.join_list(location_names[:4])
-                if location_names:
-                    valid_lines.append(service_statement.format(location_names=location_names, company_name=company_name))
-            asmi_statement = " ".join(valid_lines)
-        except Exception as e:
-            print "Error in create_renewal_statement:\n", traceback.format_exc(), e
-        return asmi_statement
-
-    def days_to_string(self, day_num):
-        day_str = str(day_num) + " days"
-        if day_num in range(7,30):
-            day_str = str(day_num/7) + " weeks"
-        elif day_num >= 30:
-            day_str = str(day_num/30) + " months"
-        return day_str
-
     def get_chase_content(self, data_dict):
         chase_content = []
         try:
@@ -498,16 +400,6 @@ class Opportunity(object):
         except Exception as e:
             print "Error in clean_html:\n", traceback.format_exc(), e
         return clean_statement
-
-    def join_list(self, str_list):
-        plain_str = ""
-        str_list = map(lambda x:' '.join([w.title() if w.islower() else w for w in str(x).split()]),str_list)
-        if len(str_list)>2:
-            plain_str = ", ".join(str_list[:len(str_list)-2]) + ", " + " and ".join(str_list[len(str_list)-2:])
-        else:
-            plain_str = " and ".join(str_list)
-        plain_str = plain_str.replace("_"," ")
-        return plain_str.strip()
 
 if __name__ == '__main__':
     obj = Opportunity()

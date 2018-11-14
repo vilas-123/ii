@@ -612,23 +612,6 @@ class GeoInsights(object):
             print "Error in get_geo_insights:\n", traceback.format_exc(), e
         return valid_data
 
-    def save_geo_insights(self, data_dict, company_dict, product_name):
-        try:
-            data_to_save = {
-                "account_id": company_dict['SFAccounts_Id'],
-                "account_name": company_dict["SFAccounts_Name"],
-                "insights_data":{
-                    "company_locations": data_dict["company_locations"],
-                    "contract_expiry_data": data_dict["contract_expiry_data"],
-                    "inventory_data": data_dict["inventory_data"],
-                    "pop_info": data_dict["pop_info"],
-                    "similar_companies":{product_name: data_dict["similar_companies"]},
-                    "feasible_product_locations":{product_name: data_dict["feasible_product_locations"]}
-                    }
-                }
-        except Exception as e:
-            print "Error in save_geo_insights:\n", traceback.format_exc(), e
-
     def main(self, gjob, gdata):
         print "call received.."
         json_data = json.loads(gdata.data)

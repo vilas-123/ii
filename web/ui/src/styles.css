@@ -1999,10 +1999,12 @@ ul.ui.list li:last-child {
     height: 69px;
     background: rgba(251, 250, 252, 0.19);
     top: -3px;
-    right: -16px;
+    right: -20%;
     position: absolute;
 }
-
+.ui.dimmer{
+    border-radius: 4px !important;
+}
 .LOBTooltip {
     left: 0px;
     top: 116%;
@@ -3459,6 +3461,9 @@ button {
 }
 .questions-list li:before{
     color: #212121 !important;
+}
+.moreThenOneLOB-block .ui.selection.dropdown{
+    min-width: auto !important; 
 }
 /*----------------------end comanyinfo css ------------------*/
 

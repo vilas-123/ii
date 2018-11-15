@@ -71,10 +71,10 @@
                           </div>
                           <ng-template #moreThenOneLOB>
                             <div class="moreThenOneLOB-block">
-                              <div class="d-table m-auto">
+                              <div class="d-table m-auto w-100">
                                 <div class="chart-select w-100 relative">
                                     <div class="W-100 CustomlabelField" style="color:#8caaf8">Select LOB</div>
-                                    <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0 color-fff-imp" (selectedOptionChange)="LOBchanged($event)"
+                                    <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0 color-fff-imp  w-100" (selectedOptionChange)="LOBchanged($event)"
                                                   [(ngModel)]="product_lob"
                                                   [options]="LOBArr"
                                                   [isSearchable]="false"

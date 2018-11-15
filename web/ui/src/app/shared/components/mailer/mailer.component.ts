@@ -117,21 +117,21 @@ export class MailerComponent implements OnInit, OnChanges {
   }
 
   check_email(e){
-    console.log('sssss ==========',e);
+    // console.log('sssss ==========',e);
   }
 
   to_add(event: MatChipInputEvent): void {
     const input = event.input;
     const value = event.value;
 
-    console.log('value ===',value);
+    // console.log('value ===',value);
 
     // Add our to_email
     if ((value !== '')) {
       this.to_email.push(value);
     }
 
-    console.log('to_email ===',this.to_email);
+    // console.log('to_email ===',this.to_email);
 
     // Reset the input value
     if (input) {
@@ -141,12 +141,12 @@ export class MailerComponent implements OnInit, OnChanges {
 
   to_remove(email:any): void {
     const index = this.to_email.indexOf(email);
-    console.log('value ===',email);
+    // console.log('value ===',email);
 
     if (index >= 0) {
       this.to_email.splice(index, 1);
     }
-    console.log('to_email ===',this.to_email);
+    // console.log('to_email ===',this.to_email);
   }
 
 
@@ -155,14 +155,14 @@ export class MailerComponent implements OnInit, OnChanges {
     const input = event.input;
     const value = event.value;
 
-    console.log('value ===',value);
+    // console.log('value ===',value);
 
     // Add our fruit
     if ((value !== '')) {
       this.cc_email.push(value);
     }
 
-    console.log('cc_email ===',this.cc_email);
+    // console.log('cc_email ===',this.cc_email);
 
     // Reset the input value
     if (input) {
@@ -172,12 +172,12 @@ export class MailerComponent implements OnInit, OnChanges {
 
   cc_remove(email:any): void {
     const index = this.cc_email.indexOf(email);
-    console.log('value ===',email);
+    // console.log('value ===',email);
 
     if (index >= 0) {
       this.cc_email.splice(index, 1);
     }
-    console.log('cc_email ===',this.cc_email);
+    // console.log('cc_email ===',this.cc_email);
   }
 
 
@@ -190,15 +190,15 @@ export class MailerComponent implements OnInit, OnChanges {
           .onApprove(result => {
               this.saveEmailer("send");
               this.hideMailerPopup();
-              console.log("result----------", result);
+              // console.log("result----------", result);
           })
-          .onDeny(result => console.log("---------deny", result));
+          // .onDeny(result => console.log("---------deny", result));
     }
 
   ngOnChanges(){
 
     if (!this.common.isEmpty(this.emailer)) {
-        console.log('==emailer ',this.emailer);
+        // console.log('==emailer ',this.emailer);
         if (!this.common.isEmpty(this.emailer.widgets)) {
           this.widgetsValue =  Object.assign([], this.emailer.widgets);
         }
@@ -238,7 +238,7 @@ export class MailerComponent implements OnInit, OnChanges {
     if(flag == 'send') {
       data['send'] = true;
     }
-    console.log('cesdcecec ced=c==c=ed',data)
+    // console.log('cesdcecec ced=c==c=ed',data)
     this.opService.setEmailerData(data);
     // this.child.op
 

@@ -20,8 +20,9 @@ export class PdfViewerComponent implements OnInit , OnDestroy{
     constructor() { }
     
     ngOnChanges(changes: SimpleChanges): void{
-      this.path =  '../../'+this.PData.path;
-      console.log('path',this.path)
+      // this.page = this.PData.page_num;
+      this.path = '../../' + this.PData.path;
+      console.log(this.path);
     }
 
     ngOnInit() {
@@ -29,12 +30,12 @@ export class PdfViewerComponent implements OnInit , OnDestroy{
     }
 
     afterLoadComplete(pdfData: any) {
-      console.log('pdfData',pdfData)
+      // console.log('pdfData',pdfData)
       this.totalPages = pdfData.numPages;
       this.isLoaded = true;
       setTimeout(() => {
         this.page = this.PData.page_num;
-        console.log('timeeeeeeeeeeeeeeee');
+        // console.log('timeeeeeeeeeeeeeeee');
         this.pdfloader =  false;
       }, 1000);
     }

@@ -12,6 +12,25 @@
 
     </div>
 
+<<<<<<< HEAD
+=======
+    <!-- <div *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
+        <label style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;">{{filters | titlecase}}</label>
+        <sui-select style="padding-left: 12px !important;background: #eef7fe !important;border: 1px solid #3765dd !important;"
+         class="selection ui primary button chart-btn m-0"
+                (selectedOptionChange)="changedMainValue($event, filters)"
+                [(ngModel)]="filterValueList[i]"
+                [options]="fitersObj[filters]"
+                [isSearchable]="false"
+                [isDisabled]="false"
+                #selectCat>
+            <sui-select-option *ngFor="let option1 of selectCat.filteredOptions"
+                                [value]="option1">
+            </sui-select-option>
+        </sui-select>
+    </div> -->
+
+>>>>>>> 13437b9ea45ba38ca0cce9460c2f77e5bd0fa04e
     <div class="chart-select relative"  *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
         <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;top: 0px !important;">{{filters | titlecase}}</div>
 

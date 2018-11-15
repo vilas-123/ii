@@ -1685,6 +1685,15 @@ socket.on("connected", function(data) {
       }
     });
 
+    // event to record user inputs such as analyst recommendations, data requests
+    socket.on('save_tracking_info', function(data){
+      if(data && socket.request.session.user_id) {
+        data['userId'] = socket.request.session.user_id;
+        getStore.userdb.setTrackingLog(data, function(){});
+        // sendCallToEmailer(data);
+      }
+    });
+
     // event to handle filters on relationship_analysis widget at backend
     socket.on('get_relationship_filter_data', function(data){
         if(data) {

@@ -35,7 +35,7 @@
                             </mat-select>
                           </mat-form-field>
                         </form>
-                    </div> 
+                    </div>
                   </div>
                   <div class="five wide column text-center" id="custom-padd">
                       <div class="total-mrc mrc-com-padd">
@@ -56,14 +56,14 @@
                       <div class="w-100 d-table h-100">
                         <div class="d-table-cell w-100" >
 
-                            <div class="ForOneLOB-block w-100">
+                            <!-- <div class="ForOneLOB-block w-100">
                               <div class="d-table m-auto">
                                 <div class="grading-list-head color-fff">{{product_lob}}</div>
                                 <div class="grading-list-subhead color-light-blue">LOB</div>
                               </div>
-                            </div>
+                            </div> -->
 
-                          <!-- <div class="ForOneLOB-block w-100" *ngIf="LOBArr.length < 0 ;else moreThenOneLOB">
+                          <div class="ForOneLOB-block w-100" *ngIf="LOBArr.length == 1 ;else moreThenOneLOB">
                             <div class="d-table m-auto">
                               <div class="grading-list-head color-fff">{{product_lob | titlecase}}</div>
                               <div class="grading-list-subhead color-light-blue">LOB</div>
@@ -75,7 +75,7 @@
                                 <div class="chart-select w-100 relative">
                                     <div class="W-100 CustomlabelField" style="color:#8caaf8">Select LOB</div>
                                     <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0 color-fff-imp" (selectedOptionChange)="LOBchanged($event)"
-                                                  [(ngModel)]="selectedOption"
+                                                  [(ngModel)]="product_lob"
                                                   [options]="LOBArr"
                                                   [isSearchable]="false"
                                                   [isDisabled]="false"
@@ -87,7 +87,7 @@
                                 </div>
                               </div>
                             </div>
-                          </ng-template> -->
+                          </ng-template>
                         </div>
                       </div>
                     </div>
@@ -284,7 +284,23 @@
                       </thead>
                       <tbody>
                         <tr *ngFor="let item of icp_data">
-                          <td>{{item.product_name}}</td>
+                          <td>
+                            {{item.product_name}}
+
+                            <!--display insights-->
+                            <span class="icon-block pointer" *ngIf="item.insights.length" suiPopup [popupTemplate]="popupProductInsightTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></span>
+
+                            <ng-template let-popup #popupProductInsightTemplate>
+                              <div class="content" style="width:350px">
+                                  <ol class="ui list bloack">
+                                    <li class="item" *ngFor="let insight of item.insights">
+                                      {{insight}}
+                                    </li>
+                                  </ol>
+                              </div>
+                            </ng-template>
+                          </td>
+
                           <td>{{item.score}}</td>
                         </tr>
                       </tbody>
@@ -425,7 +441,7 @@
                           </li>
                           <li *ngIf="region_question" class="ng-star-inserted pointer color-fff" style="margin-bottom:8px !important;" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)">
                             {{region_question_statement}}
-                        
+
                           </li>
                         </ul>
                     </div>
@@ -482,24 +498,24 @@
                                                                   [value]="option">
                                             </sui-select-option>
                                           </sui-select>
-      
+
                                         </div>
-      
+
                                       </div>
-      
-      
-      
+
+
+
                                       <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                                         <div class="w-100" *ngIf="companiesArr">
                                           <div class="w-100 Topics-head">Companies</div>
-      
+
                                             <button class="{{company.class}}" *ngFor="let company of companiesArr" (click)="competitorCompanyFilter(company, selectedOption)">
                                               <span  class="h-100 w-100 d-block">{{company.name}}</span>
                                             </button>
-      
+
                                         </div>
                                       </div>
-      
+
                                       <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 74%;float: left;" [ngClass]="{makefull: gertnerReports.length == 0}">
                                           <div class="w-100">
                                             <table class="ui celled table" *ngIf="compatitorCompaniesArr.length">
@@ -529,7 +545,7 @@
                                             </table>
                                           </div>
                                       </div>
-      
+
                                       <div class="four wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 26%;float: left;" *ngIf="gertnerReports.length">
                                           <div class="w-100" style="padding-left: 0 !important;">
                                             <div class="w-100 inner-side-tiles">
@@ -576,7 +592,7 @@
                           </div>
                         </sui-accordion-panel>
                       </sui-accordion>
-                        
+
                       <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" *ngIf="region_question">
                         <sui-accordion-panel [(isOpen)]="panelOpen3" [isDisabled]="true" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)">
                             <div title class="custom-title">
@@ -592,7 +608,7 @@
                             </div>
                           </sui-accordion-panel>
                         </sui-accordion>
-                        
+
                         </div>
                     </div>
                 </div>

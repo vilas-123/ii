@@ -9,6 +9,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { RecommendationService } from '../../../shared/services/recommendation/recommendation.service';
 import { ElementRef } from '@angular/core';
 import { ViewChild } from '@angular/core';
+import { ScrollToService } from 'ng2-scroll-to-el';
 
 @Component({
   selector: 'app-companyinfo',
@@ -74,12 +75,13 @@ export class CompanyinfoComponent implements OnInit {
 
   mapData : any = {};//to show map
   tabName: string = "";
+  sourceFlag : string = "";
 
   @ViewChild('expandtag') expandtag: ElementRef;
   @ViewChild('Revenuetag') Revenuetag: ElementRef;
   @ViewChild('newstag') newstag: ElementRef;
 
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService, private recommendationService: RecommendationService) {
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService, private recommendationService: RecommendationService, private scrollService: ScrollToService) {
    }
 
   ngOnInit() {
@@ -103,6 +105,7 @@ export class CompanyinfoComponent implements OnInit {
         this.accId = params['id'];
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
+        this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
 
         // this.opSubscription = this.opService.getInit().subscribe(
         //     (msg: any)  => {
@@ -351,6 +354,23 @@ export class CompanyinfoComponent implements OnInit {
     }
   }
 
+  scrollToTop(element) {
+      this.scrollService.scrollTo(element,600,-100);
+  }
+
+  sendTrackStatus(tagName){
+      let data = {};
+      data['tabname'] = tagName;
+      data['page'] = 'company_info';
+      data['opportunityId'] = '';
+      data['accountId'] = this.accId;
+      data['source'] = this.sourceFlag;
+      this.opService.saveTrcking(data)
+      if(this.sourceFlag != 'web'){
+        this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
+      }
+
+  }
 
   public expandanim(expandtag, type, tagName) {
 
@@ -367,6 +387,8 @@ export class CompanyinfoComponent implements OnInit {
           expandtag.children[0].lastChild.classList.remove('slidehide');
           expandtag.children[0].lastChild.classList.add('slideshow');
          }, 300);
+         this.scrollToTop(expandtag);
+         this.sendTrackStatus(tagName);
       }, 300);
     }
 

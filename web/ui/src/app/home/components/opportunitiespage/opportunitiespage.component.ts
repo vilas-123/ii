@@ -1134,10 +1134,16 @@ export class OpportunitiespageComponent implements OnInit {
   sendTrackStatus(tagName){
       let data = {};
       data['tabname'] = tagName;
+      data['page'] = 'opportunity_page';
       data['opportunityId'] = this.opportunityId;
       data['accountId'] = this.accId;
       data['source'] = this.sourceFlag;
       this.opService.saveTrcking(data)
+
+      if(this.sourceFlag != 'web'){
+        this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
+      }
+
   }
   public expandanim(expandtag, type, tagName) {
 
@@ -1157,7 +1163,7 @@ export class OpportunitiespageComponent implements OnInit {
           expandtag.children[0].lastChild.classList.add('slideshow');
          }, 300);
          this.scrollToTop(expandtag);
-
+         this.sendTrackStatus(tagName);
       }, 300);
     }
 

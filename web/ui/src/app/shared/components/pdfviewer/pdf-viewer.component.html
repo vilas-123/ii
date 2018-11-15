@@ -25,7 +25,7 @@
                 <div class="results"></div>
             </div>
         </div>
-        <pdf-viewer src="../../assets/CI_Scan_Live.pdf" [show-all]="false" 
+        <pdf-viewer [src]="path" [show-all]="false" 
             (after-load-complete)="afterLoadComplete($event)" [page]="page"></pdf-viewer>
 
 </div>

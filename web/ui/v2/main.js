@@ -1261,6 +1261,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _services_company_details_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../services/company-details.service */ "./src/app/company-details/services/company-details.service.ts");
 /* harmony import */ var _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../shared/services/opportunities-service/opportunities.service */ "./src/app/shared/services/opportunities-service/opportunities.service.ts");
 /* harmony import */ var _shared_services_recommendation_recommendation_service__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../shared/services/recommendation/recommendation.service */ "./src/app/shared/services/recommendation/recommendation.service.ts");
+/* harmony import */ var ng2_scroll_to_el__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ng2-scroll-to-el */ "./node_modules/ng2-scroll-to-el/index.js");
 var __decorate = (undefined && undefined.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -1279,14 +1280,16 @@ var __metadata = (undefined && undefined.__metadata) || function (k, v) {
 
 
 
+
 var CompanyinfoComponent = /** @class */ (function () {
-    function CompanyinfoComponent(route, companyDetailsService, router, common, opService, recommendationService) {
+    function CompanyinfoComponent(route, companyDetailsService, router, common, opService, recommendationService, scrollService) {
         this.route = route;
         this.companyDetailsService = companyDetailsService;
         this.router = router;
         this.common = common;
         this.opService = opService;
         this.recommendationService = recommendationService;
+        this.scrollService = scrollService;
         this.accId = 0;
         this.animationState = 'out';
         this.aboutCompany = "";
@@ -1325,6 +1328,7 @@ var CompanyinfoComponent = /** @class */ (function () {
         this.opportunityId = ""; //to redirect show opportunity page
         this.mapData = {}; //to show map
         this.tabName = "";
+        this.sourceFlag = "";
     }
     CompanyinfoComponent.prototype.ngOnInit = function () {
         var _this = this;
@@ -1347,6 +1351,7 @@ var CompanyinfoComponent = /** @class */ (function () {
                 _this.accId = params['id'];
                 _this.companyDetailsService.sendInit({ "query": "", "account_id": params['id'] });
                 _this.tabName = _this.route.snapshot.queryParamMap.get("tabname");
+                _this.sourceFlag = _this.route.snapshot.queryParamMap.get("source") ? _this.route.snapshot.queryParamMap.get("source") : "web";
                 // this.opSubscription = this.opService.getInit().subscribe(
                 //     (msg: any)  => {
                 //           this.common.showloader = false;
@@ -1567,7 +1572,23 @@ var CompanyinfoComponent = /** @class */ (function () {
             this.animationState = this.animationState === 'out' ? 'in' : 'out';
         }
     };
+    CompanyinfoComponent.prototype.scrollToTop = function (element) {
+        this.scrollService.scrollTo(element, 600, -100);
+    };
+    CompanyinfoComponent.prototype.sendTrackStatus = function (tagName) {
+        var data = {};
+        data['tabname'] = tagName;
+        data['page'] = 'company_info';
+        data['opportunityId'] = '';
+        data['accountId'] = this.accId;
+        data['source'] = this.sourceFlag;
+        this.opService.saveTrcking(data);
+        if (this.sourceFlag != 'web') {
+            this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
+        }
+    };
     CompanyinfoComponent.prototype.expandanim = function (expandtag, type, tagName) {
+        var _this = this;
         if (type === 'open') {
             expandtag.id = 'makefull';
             setTimeout(function () {
@@ -1581,6 +1602,8 @@ var CompanyinfoComponent = /** @class */ (function () {
                     expandtag.children[0].lastChild.classList.remove('slidehide');
                     expandtag.children[0].lastChild.classList.add('slideshow');
                 }, 300);
+                _this.scrollToTop(expandtag);
+                _this.sendTrackStatus(tagName);
             }, 300);
         }
         if (type === 'close') {
@@ -1661,7 +1684,7 @@ var CompanyinfoComponent = /** @class */ (function () {
             template: __webpack_require__(/*! ./companyinfo.component.html */ "./src/app/company-details/components/companyinfo/companyinfo.component.html"),
             animations: [_animations_animations__WEBPACK_IMPORTED_MODULE_2__["SlideInOutAnimation"]]
         }),
-        __metadata("design:paramtypes", [_angular_router__WEBPACK_IMPORTED_MODULE_3__["ActivatedRoute"], _services_company_details_service__WEBPACK_IMPORTED_MODULE_4__["CompanyDetailsService"], _angular_router__WEBPACK_IMPORTED_MODULE_3__["Router"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"], _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_5__["OpportunitiesService"], _shared_services_recommendation_recommendation_service__WEBPACK_IMPORTED_MODULE_6__["RecommendationService"]])
+        __metadata("design:paramtypes", [_angular_router__WEBPACK_IMPORTED_MODULE_3__["ActivatedRoute"], _services_company_details_service__WEBPACK_IMPORTED_MODULE_4__["CompanyDetailsService"], _angular_router__WEBPACK_IMPORTED_MODULE_3__["Router"], _shared_services_common_common_service_service__WEBPACK_IMPORTED_MODULE_1__["CommonServiceService"], _shared_services_opportunities_service_opportunities_service__WEBPACK_IMPORTED_MODULE_5__["OpportunitiesService"], _shared_services_recommendation_recommendation_service__WEBPACK_IMPORTED_MODULE_6__["RecommendationService"], ng2_scroll_to_el__WEBPACK_IMPORTED_MODULE_7__["ScrollToService"]])
     ], CompanyinfoComponent);
     return CompanyinfoComponent;
 }());
@@ -4552,10 +4575,14 @@ var OpportunitiespageComponent = /** @class */ (function () {
     OpportunitiespageComponent.prototype.sendTrackStatus = function (tagName) {
         var data = {};
         data['tabname'] = tagName;
+        data['page'] = 'opportunity_page';
         data['opportunityId'] = this.opportunityId;
         data['accountId'] = this.accId;
         data['source'] = this.sourceFlag;
         this.opService.saveTrcking(data);
+        if (this.sourceFlag != 'web') {
+            this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
+        }
     };
     OpportunitiespageComponent.prototype.expandanim = function (expandtag, type, tagName) {
         var _this = this;
@@ -4574,6 +4601,7 @@ var OpportunitiespageComponent = /** @class */ (function () {
                     expandtag.children[0].lastChild.classList.add('slideshow');
                 }, 300);
                 _this.scrollToTop(expandtag);
+                _this.sendTrackStatus(tagName);
             }, 300);
         }
         if (type === 'close') {

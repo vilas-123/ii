@@ -188,7 +188,7 @@ class Opportunity(object):
         for each in data_dict["product_info_list"]:
             product_dict = dict(filter(lambda x:x[1], each.items()))
             mapped_lob = self.get_updated_lob(product_dict)
-            if not mapped_lob: mapped_lob = "unidentied_lob"
+            if not mapped_lob: mapped_lob = "unidentified_lob"
             lob_products_dict.setdefault(mapped_lob,[]).append(product_dict.get("Product_Type__c",""),)
 
         if lob_products_dict:

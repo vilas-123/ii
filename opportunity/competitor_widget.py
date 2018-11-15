@@ -38,7 +38,7 @@ class Competitor(object):
                             "input": {"$filter": {
                                         "input": "$market_movements_questions",
                                         "as": "item",
-                                        "cond": {"$eq": ["$$item.Region","India"]}
+                                        "cond": {"$eq": ["$$item.Region",opp_data["region"]]}
                                         }},
                             "as": "q_doc",
                             "in": {"file_path":self.ppt_path, "question": "$$q_doc.Questions","page_num": "$$q_doc.Slide Number"}
@@ -110,7 +110,7 @@ class Competitor(object):
         try:
             current_lob = data_dict["updated_lob"]
             lob_products_mapping = data_dict["lob_products_mapping"]
-            all_product_names = lob_products_mapping.get(current_lob,[]) + lob_products_mapping.get("unidentied_lob",[]) if current_lob else data_dict["product_names"]
+            all_product_names = lob_products_mapping.get(current_lob,[]) + lob_products_mapping.get("unidentified_lob",[]) if current_lob else data_dict["product_names"]
         except Exception as e:
             print "Error in get_current_lob_products:\n", traceback.format_exc(), e
         return all_product_names

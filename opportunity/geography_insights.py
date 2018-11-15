@@ -15,6 +15,7 @@ from datetime import datetime, timedelta
 from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.platform_redis import PlatfromCacheDb
+from opportunity.competitor_widget import Competitor
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -29,6 +30,7 @@ class GeoInsights(object):
             client = MongoClient()
         self.cache_obj = PlatfromCacheDb()
         self.platform_obj = InitialPlatform()
+        self.competitor_obj = Competitor()
         sfdc_db = client.tata_sfdc_data
         self.sfdeals_collection = sfdc_db.SFDeals
         self.sfaccounts_collection = sfdc_db.SFAccounts
@@ -154,7 +156,7 @@ class GeoInsights(object):
         return inventory_data
 
 
-    def get_similar_comp_deployments(self, product, company_dict, geo_insights_data):
+    def get_similar_comp_deployments(self, product_names_list, company_dict, geo_insights_data):
         similar_deployments = {}
         try:
             deployment_locations = []
@@ -164,7 +166,6 @@ class GeoInsights(object):
                 'Account_Manager_Region__c': account['Account_Manager_Region__c']
                 })
             similar_accounts = {acc['Id']: (acc['Name'], acc['Industry']) for acc in similar_accounts}
-
             res = self.sfdeals_collection.aggregate([
                 {'$match': {
                     'AccountId': {'$in': list(similar_accounts.keys())},
@@ -175,7 +176,8 @@ class GeoInsights(object):
                         'input': '$Service_Records__r.records',
                         'as': 'item',
                         'cond': {'$and': [
-                            {'$eq': ['$$item.Type_of_Service__c', product]},
+                            # {'$eq': ['$$item.Type_of_Service__c', product]},
+                            {'$in': ["$$item.Type_of_Service__c",product_names_list]},
                             {'$not': {'$eq': ['$$item.A_End_City__c', None]}},
                             {'$not': {'$eq': ['$$item.Product_Type__c', None]}}
                             ]}
@@ -209,9 +211,10 @@ class GeoInsights(object):
                         deployment_locations.append(_record)
 
             if deployment_locations:
+                deployed_products = self.join_with_others(list(set(map(lambda x:x['product'], deployment_locations))), "product")
                 similar_deployments["locations"] = deployment_locations
                 similar_deployments["add_checkbox"] = ["company_locations"] if geo_insights_data.get("company_locations",[]) else []
-                similar_deployments["heading"] = "See the deployment of {product_name} in customers like {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
+                similar_deployments["heading"] = "See the deployment of {product_names} in customers like {company_name}".format(product_names=deployed_products, company_name=company_dict["SFAccounts_Name"])
                 similar_deployments["statement"] = ""
                 similar_deployments["filters"] = {
                     "opportunity owner region": list(set(map(lambda x: x["opportunity owner region"], deployment_locations))),
@@ -260,9 +263,7 @@ class GeoInsights(object):
             print "Error in get_lat_long:\n", traceback.format_exc(), e
         return country_code, country_name, latitude, longitude
 
-# Possible locations where <product> can be deployed for
-# <company>
-    def get_feasible_product_locations(self, product, company_dict, geo_insights_data):
+    def get_feasible_product_locations(self, company_dict, geo_insights_data):
         feasible_data = {}
         try:
             product_locations = []
@@ -300,9 +301,10 @@ class GeoInsights(object):
                             product_locations.append(f_product)
 
             if product_locations:
+                deployed_products = self.join_with_others(list(set(map(lambda x:x['product'], product_locations))), "product")
                 feasible_data["locations"] = product_locations
                 feasible_data["add_checkbox"] = ["pop_info"] if geo_insights_data.get("pop_info",[]) else []
-                feasible_data["heading"] = "See the locations where we can deploy {product_name} for {company_name}".format(product_name=product, company_name=company_dict["SFAccounts_Name"])
+                feasible_data["heading"] = "See the locations where we can deploy {product_names} for {company_name}".format(product_names=deployed_products, company_name=company_dict["SFAccounts_Name"])
                 feasible_data["statement"] = "We are providing {product} service to {other_company} at {location_name} which presents a case to position this services to {company_name} as well".format(
                     product=product_locations[0]["product"],
                     other_company=product_locations[0]["account_name"],
@@ -483,6 +485,14 @@ class GeoInsights(object):
         plain_str = plain_str.replace("_", " ")
         return plain_str.strip()
 
+    def join_with_others(self, str_list, content):
+        modified_list = str_list[:2]
+        if len(str_list)>3:
+            other_length = len(str_list)-2
+            other_str = str(other_length) + " other " + (content if other_length==1 else content + "s")
+            modified_list.append(other_str)
+        return self.join_list(modified_list)
+
     def get_pop_info(self):
         pop_info = []
         res = self.pop_info_collection.aggregate([
@@ -618,14 +628,17 @@ class GeoInsights(object):
         geo_insights_data = {}
         try:
             company_dict = json_data['company_dict']
-            product_name = json_data.get('opportunity_page_data',{}).get('product_type',"")
+            current_lob = json_data.get('opportunity_page_data',{}).get("updated_lob","")
+            # product_names_list = json_data.get('opportunity_page_data',{}).get('product_names',"")
+            product_names_list = self.competitor_obj.get_current_lob_products(json_data.get('opportunity_page_data',{}))
+
             opportunity_id = json_data.get('opportunity_page_data',{}).get('opportunity_id',"")
             geo_insights_data['company_locations'] = self.get_company_locations(json_data)
             geo_insights_data['pop_info'] = self.get_pop_info()
             #NOTE: Order is important
             geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict, geo_insights_data)
-            geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_name, company_dict, geo_insights_data)
-            geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(product_name, company_dict, geo_insights_data)
+            geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_names_list, company_dict, geo_insights_data)
+            geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(company_dict, geo_insights_data)
             geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
 
             geo_insights_data["products_sold_data"] = self.get_products_sold(geo_insights_data["inventory_data"])

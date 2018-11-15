@@ -17,7 +17,8 @@ class Competitor(object):
         region_questions = {"India":5,"APAC":18,"Europe":35,"Americas":51}
         try:
             data_doc = {}
-            for product in opp_data["product_names"]:
+            all_product_names = self.get_current_lob_products(opp_data)
+            for product in all_product_names:
                 mongo_mapping = self.competitor_helper_collection.find_one({},{"product_names_mapping":{"$elemMatch":{"sfdc_product":{"$regex":"^" + re.escape(product) + "$","$options":"i"}}}})
                 if mongo_mapping and mongo_mapping.get("product_names_mapping",[]):
                     product_name = mongo_mapping["product_names_mapping"][0]["competitor_product"]
@@ -103,3 +104,13 @@ class Competitor(object):
         except Exception as e:
             print "Error in competitor_comparison:\n", traceback.format_exc(),e
         return comparison_doc
+
+    def get_current_lob_products(self, data_dict):
+        all_product_names = []
+        try:
+            current_lob = data_dict["updated_lob"]
+            lob_products_mapping = data_dict["lob_products_mapping"]
+            all_product_names = lob_products_mapping.get(current_lob,[]) + lob_products_mapping.get("unidentied_lob",[]) if current_lob else data_dict["product_names"]
+        except Exception as e:
+            print "Error in get_current_lob_products:\n", traceback.format_exc(), e
+        return all_product_names

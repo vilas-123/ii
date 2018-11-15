@@ -3,7 +3,6 @@ import json
 import traceback
 from copy import deepcopy
 from bs4 import BeautifulSoup
-from datetime import datetime
 from pymongo import MongoClient
 from unidecode import unidecode
 from initial_platform import InitialPlatform
@@ -48,12 +47,13 @@ class Opportunity(object):
         try:
             email_id = json_data["email_id"]
             account_id = json_data["account_id"]
+            selected_lob = json_data.get("selected_lob","")
             account_name = self.sfaccounts_collection.find_one({"Id":account_id},{"Name":1,"_id":0})["Name"]
             opportunity_id = json_data.get("opportunity_id","")
             account_opportunities = self.get_opportunities(account_id, email_id, opportunity_id)
             if not opportunity_id:
                 opportunity_id = account_opportunities[0]["opportunity_id"]
-            opp_data = self.get_opp_data(opportunity_id)
+            opp_data = self.get_opp_data(opportunity_id, selected_lob)
             opp_data["opportunities_list"] = account_opportunities
             opp_data["opportunity_id"] = opportunity_id
             opp_data["account_id"] = account_id
@@ -65,7 +65,7 @@ class Opportunity(object):
             opp_data["competitors_data"] = self.competitor_obj.get_competitors(opp_data)
             opp_data["data_requests"] = self.add_data_requests(json_data)
             ########## widget section ends ################
-            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data","competitors_data", "data_requests"]}, indent=4)
+            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data","competitors_data", "data_requests", "case_studies"]}, indent=4)
             self.call_workers(json_data, account_id, opp_data)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
@@ -153,24 +153,23 @@ class Opportunity(object):
             print "Error in get_opportunities:\n", traceback.format_exc(), e
         return opportunity_list
 
-    def get_opp_data(self, opportunity_id):
-        product_info_list = []
+    def get_opp_data(self, opportunity_id, selected_lob=""):
         deals_data = self.sfdeals_collection.aggregate([
-                {"$match":{"Id":opportunity_id}},
-                {"$project":{
-                    "bid_category": {"$ifNull":["$Order_Category__c",""]},
-                    "db_region": {"$ifNull":["$Opportunity_Owner_s_Region__c",""]},
-                    "db_stage_name": {"$ifNull":["$StageName",""]},
-                    "owner_name": {"$ifNull":["$Opportunity_Owner_Name__c",""]},
-                    "owner_email": {"$ifNull":["$Opportunity_Owner_Email__c",""]},
-                    "total_mrc": {"$ifNull":["$Total_MRC__c",0]},
-                    "opportunity_name": {"$ifNull":["$Name",""]},
-                    "campaign": {"$ifNull":[{"$arrayElemAt":["$Campaign.records.Name",0]},""]},
-                    "product_info_list":{"$ifNull": ["$Products_Services__r.records",[]]},
-                    "service_info_list":{"$ifNull": ["$Service_Records__r.records",[]]},
-                    "copf_info_list":{"$ifNull": ["$COPF_ID__r.records",[]]},
-                    "_id":0
-                    }
+            {"$match":{"Id":opportunity_id}},
+            {"$project":{
+                "bid_category": {"$ifNull":["$Order_Category__c",""]},
+                "db_region": {"$ifNull":["$Opportunity_Owner_s_Region__c",""]},
+                "db_stage_name": {"$ifNull":["$StageName",""]},
+                "owner_name": {"$ifNull":["$Opportunity_Owner_Name__c",""]},
+                "owner_email": {"$ifNull":["$Opportunity_Owner_Email__c",""]},
+                "total_mrc": {"$ifNull":["$Total_MRC__c",0]},
+                "opportunity_name": {"$ifNull":["$Name",""]},
+                "campaign": {"$ifNull":[{"$arrayElemAt":["$Campaign.records.Name",0]},""]},
+                "product_info_list":{"$ifNull": ["$Products_Services__r.records",[]]},
+                "service_info_list":{"$ifNull": ["$Service_Records__r.records",[]]},
+                "copf_info_list":{"$ifNull": ["$COPF_ID__r.records",[]]},
+                "_id":0
+                }
                 }
             ])
         data_dict = list(deals_data)[0]
@@ -181,21 +180,28 @@ class Opportunity(object):
             "stage_name": self.get_clean_stagename(data_dict["db_stage_name"]),
             "product_names":[],
             "product_type": "",
-            "product_lob": "",
-            "service_type": "",
-            "updated_lob": ""
+            "updated_lob": "",
+            "lob_names": [],
+            "lob_products_mapping":{}
             })
+        lob_products_dict = {}
         for each in data_dict["product_info_list"]:
             product_dict = dict(filter(lambda x:x[1], each.items()))
-            product_info_list.append({
-                "product_type": product_dict.get("Product_Type__c",""),
-                "product_lob": product_dict.get("Product_Line_of_Business__c",""),
-                "service_type": product_dict.get("Service_Type__c",""),
-                "updated_lob":self.get_updated_lob(product_dict)
-                })
-        if product_info_list:
-            data_dict["product_names"] = map(lambda x:x["product_type"], product_info_list)
-            data_dict.update(product_info_list[0])
+            mapped_lob = self.get_updated_lob(product_dict)
+            if not mapped_lob: mapped_lob = "unidentied_lob"
+            lob_products_dict.setdefault(mapped_lob,[]).append(product_dict.get("Product_Type__c",""),)
+
+        if lob_products_dict:
+            data_dict["lob_products_mapping"] = lob_products_dict
+            filtered_lob_products_dict = dict(filter(lambda x:x[0] != "unidentified_lob",lob_products_dict.items()))
+            all_products = list(set(sum(lob_products_dict.values(),[])))
+            default_lob = selected_lob if selected_lob else (sorted(filtered_lob_products_dict.items(),key=lambda x:len(x[1]), reverse=True)[0][0] if filtered_lob_products_dict else "")
+            data_dict["lob_names"] = filtered_lob_products_dict.keys()
+            data_dict["product_names"] = all_products
+
+            data_dict["updated_lob"] = default_lob
+            data_dict["product_type"] = filtered_lob_products_dict[default_lob][0] if default_lob else all_products[0]
+
         del data_dict["product_info_list"]
         del data_dict["service_info_list"]
         del data_dict["copf_info_list"]
@@ -279,17 +285,18 @@ class Opportunity(object):
     def get_chase_content(self, data_dict):
         chase_content = []
         try:
-            product_type = data_dict["product_type"]
-            stage_name = data_dict["stage_name"]
-            db_content = self.chase_content_collection.find_one({"$or":[
-                    {"product":{"$regex":r"^" + re.escape(product_type) + r"$", "$options":"i"}},
-                    {"sfdc_product":{"$regex":r"^" + re.escape(product_type) + r"$", "$options":"i"}}
-                ]},{"_id":0})
-            if db_content:
-                db_content = {k.strip().lower():v for k,v in db_content.items()}
-                db_content = db_content[stage_name]
-                db_content = filter(lambda x:x.get("link",""), db_content)
-                chase_content.extend(db_content)
+            all_product_names = self.competitor_obj.get_current_lob_products(data_dict)
+            for product_name in all_product_names:
+                stage_name = data_dict["stage_name"]
+                db_content = self.chase_content_collection.find_one({"$or":[
+                        {"product":{"$regex":r"^" + re.escape(product_name) + r"$", "$options":"i"}},
+                        {"sfdc_product":{"$regex":r"^" + re.escape(product_name) + r"$", "$options":"i"}}
+                    ]},{"_id":0})
+                if db_content:
+                    db_content = {k.strip().lower():v for k,v in db_content.items()}
+                    db_content = db_content[stage_name]
+                    db_content = filter(lambda x:x.get("link",""), db_content)
+                    chase_content.extend(db_content)
         except Exception as e:
             print "Error in get_chase_content:\n", traceback.format_exc(),e
         return chase_content
@@ -297,11 +304,12 @@ class Opportunity(object):
     def get_case_studies(self, data_dict):
         case_studies = []
         try:
-            if data_dict["region"] and data_dict["product_type"]:
+            all_product_names = self.competitor_obj.get_current_lob_products(data_dict)
+            for product_name in all_product_names:
                 mongo_docs = list(self.cust_reference_collection.aggregate([
                     {"$match":{
                         'Region': {'$options': 'i', '$regex': '^'+ re.escape(data_dict["region"]) + r'$'},
-                        'Products': {'$options': 'i', '$regex': '^'+ re.escape(data_dict["product_type"]) + r'$'},
+                        'Products': {'$options': 'i', '$regex': '^'+ re.escape(product_name) + r'$'},
                         'Links to case studies / testimonials':{"$ne":[]}
                         }},
                     {"$project":{

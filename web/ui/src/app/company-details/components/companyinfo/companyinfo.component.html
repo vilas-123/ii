@@ -167,7 +167,7 @@
       <div class="four wide computer eight wide tablet sixteen wide mobile column commonTransition expandstyle minht-180"
           data-title="ICT Expense Data Not Found" #expandtag  id="custom-padd">
         <div class="ui segment h-100 w-100 green-bg icon-in-bg expense full-bg" [ngClass]="{loading: !showICT}">
-            <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(expandtag,'open')">
+            <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(expandtag,'open', 'expandtag')">
               <div class="card-header color-fff head-common-padd  toanim">
                 <sui-checkbox [(ngModel)]= "checked" class="report-checkBox" *ngIf="showcheckBox"></sui-checkbox>ICT Expense
               </div>
@@ -190,7 +190,7 @@
               </div>
             </div>
             <div id="slideSection" class="slidehide">
-              <div class="close pointer color-fff absolute top-right" (click)="expandanim(expandtag,'close')">&times;</div>
+              <div class="close pointer color-fff absolute top-right" (click)="expandanim(expandtag,'close', 'expandtag')">&times;</div>
               <app-ict [ictDatas] = "ictData"></app-ict>
             </div>
         </div>
@@ -215,7 +215,7 @@
           #Revenuetag  id="custom-padd" >
         <div class="ui segment h-100 w-100 blue-bg icon-in-bg million arrow-space full-bg" [ngClass]="{loading: !showRevenue}">
 
-          <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(Revenuetag,'open')">
+          <div id="slideClick" class="pointer thumbnailShow h-100" (click)="expandanim(Revenuetag,'open', 'Revenuetag')">
             <div class="card-header color-fff head-common-padd  toanim"><sui-checkbox [(ngModel)]= "checked"  class="report-checkBox" *ngIf="showcheckBox"></sui-checkbox>Total Revenue</div>
             <div class="card-count color-fff  toanim">
               {{ TotalfinanceData | currency : 'USD'}}
@@ -238,7 +238,7 @@
             </div>
           </div>
           <div id="slideSection" class="slidehide">
-            <div class="close pointer color-fff absolute top-right" style="top:0" (click)="expandanim(Revenuetag,'close')">&times;</div>
+            <div class="close pointer color-fff absolute top-right" style="top:0" (click)="expandanim(Revenuetag,'close', 'Revenuetag')">&times;</div>
             <app-total-revenue [revenueR]="financeData" *ngIf="financeData"></app-total-revenue>
           </div>
         </div>
@@ -322,7 +322,7 @@
                 </ul>
               </div>
               <!-- <div class="menu-icon absolute forexpamd-top-right white"><i></i></div> -->
-              <div class="arrow bottom-left-0 absolute white pointer" (click)="expandanim(newstag,'open')">
+              <div class="arrow bottom-left-0 absolute white pointer" (click)="expandanim(newstag,'open', 'newstag')">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                   <defs>
                     <style>
@@ -337,7 +337,7 @@
               </div>
           </div>
           <div id="slideSection" class="slidehide">
-            <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(newstag,'close')">&times;</div>
+            <div class="close pointer color-fff absolute top-right" style="top: 0;" (click)="expandanim(newstag,'close', 'newstag')">&times;</div>
             <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news>
           </div>
         </div>

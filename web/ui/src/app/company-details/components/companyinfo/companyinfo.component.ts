@@ -7,6 +7,8 @@ import { Subscription } from 'rxjs';
 import { OpportunitiesService } from "../../../shared/services/opportunities-service/opportunities.service";
 import { Pipe, PipeTransform } from '@angular/core';
 import { RecommendationService } from '../../../shared/services/recommendation/recommendation.service';
+import { ElementRef } from '@angular/core';
+import { ViewChild } from '@angular/core';
 
 @Component({
   selector: 'app-companyinfo',
@@ -71,6 +73,11 @@ export class CompanyinfoComponent implements OnInit {
   opportunityId = "" //to redirect show opportunity page
 
   mapData : any = {};//to show map
+  tabName: string = "";
+
+  @ViewChild('expandtag') expandtag: ElementRef;
+  @ViewChild('Revenuetag') Revenuetag: ElementRef;
+  @ViewChild('newstag') newstag: ElementRef;
 
   constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService, private recommendationService: RecommendationService) {
    }
@@ -95,7 +102,7 @@ export class CompanyinfoComponent implements OnInit {
       if(params['id']){
         this.accId = params['id'];
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
-
+        this.tabName = this.route.snapshot.queryParamMap.get("tabname");
 
         // this.opSubscription = this.opService.getInit().subscribe(
         //     (msg: any)  => {
@@ -286,12 +293,38 @@ export class CompanyinfoComponent implements OnInit {
                }
             );
 
+            this.setDefaultTab();
+
       } else {
         this.router.navigate(['/']);
       }
     })
 
   }
+
+
+  setDefaultTab(){
+    switch (this.tabName) {
+        case "newstag":
+          if(!this.newHasData) {
+              this.expandanim(this.newstag.nativeElement, 'open',this.tabName);
+          }
+        break;
+        case "Revenuetag":
+          if(!this.Revenuehasdata) {
+              this.expandanim(this.Revenuetag.nativeElement, 'open', this.tabName);
+            }
+        break;
+        case "expandtag":
+          if(!this.ICThasdata) {
+              this.expandanim(this.expandtag.nativeElement, 'open', this.tabName);
+            }
+        break;
+      default:
+        break;
+    }
+  }
+
 
   public sendDataReq(tag){
     tag.innerText = "Requesting...";
@@ -319,7 +352,7 @@ export class CompanyinfoComponent implements OnInit {
   }
 
 
-  public expandanim(expandtag, type) {
+  public expandanim(expandtag, type, tagName) {
 
     if (type === 'open') {
       expandtag.id = 'makefull';

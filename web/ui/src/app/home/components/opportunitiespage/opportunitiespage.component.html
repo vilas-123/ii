@@ -417,10 +417,10 @@
                     <!--===================list===============-->
                     <div class="news-list">
                        <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
-                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="expandanim(competitorTag,'open','competitorTag')">
+                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="expandanim(competitorTag,'open','competitorTag');openPanel('detailed_view')">
                             {{detailed_view_statement}}
                           </li>
-                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="expandanim(competitorTag,'open','competitorTag')">
+                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="expandanim(competitorTag,'open','competitorTag');openPanel('market_movements_questions')">
                             {{market_movements_questions_statement}}
                           </li>
                           <li *ngIf="region_question" class="ng-star-inserted pointer color-fff" style="margin-bottom:8px !important;" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)">
@@ -443,8 +443,8 @@
                       </svg>
                     </div>
                 </div>
-                <div id="slideSection" class="slidehide">
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close', 'competitorTag')">&times;</div>
+                <div id="slideSection" class="slidehide" >
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close', 'competitorTag');">&times;</div>
 
                   <div class="ui one column grid">
                       <div class="column">
@@ -457,16 +457,16 @@
                           <app-recommendation [recommendations] = 'recommendationData["competitors_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                         </div>
 
-                        <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" *ngIf="detailed_view">
-                          <sui-accordion-panel [(isOpen)]="panelOpen1" [isDisabled]="false">
+                        <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" [ngClass]="{activePanel: detailed_view_panel}"  *ngIf="detailed_view" (click)="openPanel('detailed_view')">
+                          <sui-accordion-panel [(isOpen)]="detailed_view_panel" [isDisabled]="false">
                               <div title class="custom-title">
-                                  <i class="dropdown icon" (click)="panelOpen1 = !panelOpen1"></i>
+                                  <i class="dropdown icon"></i>
                                   {{detailed_view_statement}}
                               </div>
                               <div content>
                                   <!-- {{relationshipDataTable}} -->
                                   <div class="ui one column grid">
-                                    <div class="column" >
+                                    <div class="column" style="padding-left: 38px !important;">
                                       <div class="w-100" id="custom-padd">
 
                                         <div class="chart-select relative" style="margin-bottom: 12px !important;">
@@ -552,10 +552,10 @@
                           </sui-accordion-panel>
                       </sui-accordion>
 
-                      <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" *ngIf="market_movements_questions">
-                      <sui-accordion-panel [(isOpen)]="panelOpen2" [isDisabled]="false">
+                      <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" [ngClass]="{activePanel: market_movements_questions_panel}" *ngIf="market_movements_questions" (click)="openPanel('market_movements_questions')">
+                      <sui-accordion-panel [(isOpen)]="market_movements_questions_panel" [isDisabled]="false">
                           <div title class="custom-title">
-                              <i class="dropdown icon" (click)="panelOpen2 = !panelOpen2"></i>
+                              <i class="dropdown icon" ></i>
                               {{market_movements_questions_statement}}
                           </div>
                           <div content>
@@ -576,25 +576,16 @@
                           </div>
                         </sui-accordion-panel>
                       </sui-accordion>
+            
                         
-                      <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" *ngIf="region_question">
-                        <sui-accordion-panel [(isOpen)]="panelOpen3" [isDisabled]="true" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)">
-                            <div title class="custom-title">
-                                <i class="dropdown icon" (click)="panelOpen3 = !panelOpen3"></i>
-                                {{region_question_statement}}
-                            </div>
-                            <div content>
-                                <!-- {{relationshipDataTable}} -->
-                                <div class="ui one column grid">
-                                  <div class="column" >
-                                  </div>
-                                </div>
-                            </div>
-                          </sui-accordion-panel>
-                        </sui-accordion>
-                        
+                      <div class="ui styled fluid accordion custom-panel in" *ngIf="region_question">
+                        <div class="title custom-title" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)" >
+                          {{region_question_statement}}
                         </div>
+                      </div>
+
                     </div>
+                  </div>
                 </div>
               </div>
 
@@ -607,7 +598,7 @@
                 <div class="ui segment h-100 white-bg in">
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="closepdf()">&times;</div>
                   <div class="card-header color-fff head-common-padd"><span class="color-light-red">Competitor Analysis</span></div>
-                    <app-pdf-viewer [PData]="pdfdata" ></app-pdf-viewer>
+                    <app-pdf-viewer [PData]="pdfdata" class="h-100 w-100"></app-pdf-viewer>
                 </div>
               </div>
             </div>
@@ -705,13 +696,6 @@
                             <div >
                               <table class="ui small table headsticky" >
                                 <thead>
-                                  <tr style="background: #f9fafb;">
-                                    <th bind-attr.colspan="contractsKeySelected.length">
-                                      <div class="ui header card-header">
-                                        <span style="font-size: 18px;font-weight: 600;font-family: semibold-font;">{{item | removeUnderscore | titlecase}}</span>
-                                      </div>
-                                    </th>
-                                  </tr>
                                   <tr>
                                     <th *ngFor="let heading of contractHeadings[item];">
                                         <h5>{{heading}}</h5>

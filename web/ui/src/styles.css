@@ -3454,7 +3454,7 @@ button {
     top: 112%;
     left: 5px;
 }
-.custom-panel-hover-non:hover{
+.custom-panel-hover-non:hover,.custom-panel-hover-non{
     background:none !important;
 }
 .questions-list li:before{

@@ -38,10 +38,11 @@ class StrategyAnnualReportCrawler(object):
         with open("./strategy/pid.json") as pidfile:
             self.json_dict = json.load(pidfile)
         self.dataExtractorFilter = KeyMapper()
-        self.comp_names = json.load(open('strategy/10-k-name.json'))
-        self.form_10k = json.load(open('strategy/10-k.json'))
+        # self.comp_names = json.load(open('strategy/10-k-name.json'))
+        # self.form_10k = json.load(open('strategy/10-k.json'))
         self.swot_keys = ["strength", "weakness", "opportunity", "threat", "strategy"]
         self.clients = ["swot","strategy"]
+        print "LOADED"
 
     def accumulator(self,gearman_job,gearman_data):
         try:
@@ -77,51 +78,47 @@ class StrategyAnnualReportCrawler(object):
 
         return json.dumps({})
 
-    def sourceDecider(self, company_name):
+    def cursorHandling(self, cursor, company_name, flow_key):
+        link = ""
         try:
-            input_name = unidecode(company_name.lower())
-            print "Input company :: ", input_name
-            regexp = re.compile(r'^the\b|^a\b|^an\b',re.I)
-            input_name_without_det = re.sub(regexp,"",input_name)
-            # output = {"information on the company":[], "risk factors": [],"business":[]}
-            output = {}
-            company_name = list(map(lambda x : (x,fuzz.ratio(input_name,x)), self.comp_names[input_name[0].lower()]))
-            company_name = sorted(company_name, key = lambda x: x[1], reverse = True)[0]
-            # print company_name, "direct match"
-            company_name_without_det = list(map(lambda x : (x,fuzz.ratio(input_name_without_det,x)), self.comp_names[input_name_without_det[0].lower()]))
-            company_name_without_det = sorted(company_name_without_det, key = lambda x: x[1], reverse = True)[0]
-            url = ""
-            # if company_name[0][1] >= 90:
-            #     url = self.form_10k[company_name[0][0]]
-            if company_name[1] >= 90:
-                url = self.form_10k[company_name[0]]
-            elif company_name_without_det[1] >= 90:
-                url = self.form_10k[company_name_without_det[0]]
-            else:
-                flag = True
-                country_flag = False
-                input_name_clean = self.cleaner_obj.synonymsMatch(input_name,flag, country_flag)
-                comp_names = self.comp_names[input_name[0]]
-                comp_names_clean =  list(map(lambda x : self.cleaner_obj.synonymsMatch(x,flag, country_flag), comp_names))
-                # company_name = process.extract(input_name_clean, comp_names_clean, limit=5)
-                company_name = list(map(lambda x : (x,fuzz.ratio(input_name_clean,x)), comp_names_clean))
-                # print company_name
-                company_name = sorted(company_name, key = lambda x: x[1], reverse = True)[:5]
-                print company_name
-                # print "clean company_name", company_name
-                # print company_name
-                if company_name[0][1] >= 90:
-                    company_name = filter(lambda x: x[1] == company_name[0][1],company_name)
-                    # print "clean input :: " , input_name_clean, "clean company_name ::", company_name
-                    company_name_index = [comp_names_clean.index(x) for x in comp_names_clean if x in [data[0] for data in company_name]]
-                    not_clean_comp = [comp_names[i] for i in company_name_index]
-                    print not_clean_comp
-                    if len(not_clean_comp)>1:
-                        company_name = process.extractOne(input_name, not_clean_comp)
-                        url = self.form_10k[company_name[0]]
-                    else:
+            if cursor and cursor.count() >= 1:
+                record = cursor.next()
+                if flow_key != "search_term":
+                    link = record['link']
+                elif company_name == record['stripped_name']:
+                    link = record["link"]
+        except Exception:
+            print traceback.format_exc()
+        return link
 
-                        url = self.form_10k[not_clean_comp[0]]
+    def get10KLinks(self, stripped_name, search_term, company_name):
+        link = ""
+        try:
+            print "stripped_name :{}, search_term:{} , company_name:{}".format(stripped_name,search_term,company_name)
+            print "LOOKING AT SEC SOURCE"
+            cursor = self.mongo_obj.getSecPdfLink({"company_name": company_name})
+            link = self.cursorHandling(cursor, company_name, "company_name")
+
+            if not link:
+                print"not found with direct match!trying with stripped name.."
+                cursor = self.mongo_obj.getSecPdfLink({"stripped_name": stripped_name})
+                link = self.cursorHandling(cursor, stripped_name, "stripped_name")
+            if not link and search_term:
+                print"not found!!trying with search term"
+                cursor = self.mongo_obj.getSecPdfLink({"stripped_name": search_term})
+                link = self.cursorHandling(cursor, search_term, "search_term")
+            if link:
+                print "10K Link : ",link
+        except Exception:
+            print traceback.format_exc()
+        return link
+
+
+
+    def sourceDecider(self,company_name, stripped_name, search_term):
+        try:
+            url =  self.get10KLinks(stripped_name, search_term, company_name)
+            print url
             if url:
                 source_name = "sec"
             else:
@@ -159,7 +156,6 @@ class StrategyAnnualReportCrawler(object):
         try:
             print "\n----Inside main of StrategyAnnualReportCrawler-----"
             filtered_data_dict = {}
-
             data_dict = data_for_crawlers
             data_dict["data"] = {}
             company_id = data_dict.get("id","")
@@ -172,11 +168,13 @@ class StrategyAnnualReportCrawler(object):
 
             if company_dict:
                 company_dict = company_dict[0]
-                company_name = company_dict["company_name"]
+                company_name = company_dict.get("company_name","")
                 stripped_comp_name = company_dict["stripped_name"]
                 company_stripped_url = company_dict["stripped_url"]
                 company_url = company_dict["company_url"]
-                crawler_source_name, url = self.sourceDecider(company_name)
+                search_term = data_dict.get("query","")
+                crawler_source_name, url = self.sourceDecider(company_name, stripped_comp_name, search_term)
+                print url
                 link = ""
                 download_path =""
                 download_flag = False

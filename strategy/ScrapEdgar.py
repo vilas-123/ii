@@ -16,6 +16,8 @@ import csv
 import many_stop_words
 import time
 from common.get_proxy import GetProxyClass
+from common.mongo_get_store import MongoGetStore
+
 
 class ScrapEdgar(object):
 
@@ -30,6 +32,13 @@ class ScrapEdgar(object):
             "properties" : ["description of property"],
 
         }
+        with open("./web/config.json") as filename:
+            self.config = json.load(filename)
+        with open("./common/worker_name.config") as worker_names:
+            self.worker_names = json.load(worker_names)
+        with open("./web/ui_config.json") as ui_file:
+            self.ui_config = json.load(ui_file)
+        self.mongo_obj = MongoGetStore()
         self.url_prefix = "https://www.sec.gov"
         self.business_headings = ['strategi', 'competit', 'research', 'develop', 'market', 'distribut', 'futur', 'enhanc','polici','strateg']
         self.stemmer = PorterStemmer()
@@ -271,113 +280,114 @@ class ScrapEdgar(object):
         bold_list_merge_sorted = [data[0] for data in bold_list_merge_sorted]
         return bold_list_merge_sorted
 
-    def extract_tags(self, input_name,timestamp,source_name):
-        input_name = unidecode(input_name.lower())
-        print "Input company :: ", input_name
-        regexp = re.compile(r'^the\b|^a\b|^an\b',re.I)
-        input_name_without_det = re.sub(regexp,"",input_name)
-        output = {"information on the company":[], "risk factors": [],"business":[]}
-        # output = {}
-        company_name = list(map(lambda x : (x,fuzz.ratio(input_name,x)), self.comp_names[input_name[0].lower()]))
-        company_name = sorted(company_name, key = lambda x: x[1], reverse = True)[0]
-        # print company_name, "direct match"
-        company_name_without_det = list(map(lambda x : (x,fuzz.ratio(input_name_without_det,x)), self.comp_names[input_name_without_det[0].lower()]))
-        company_name_without_det = sorted(company_name_without_det, key = lambda x: x[1], reverse = True)[0]
-        url = ""
-        # if company_name[0][1] >= 90:
-        #     url = self.form_10k[company_name[0][0]]
-        if company_name[1] >= 90:
-            url = self.form_10k[company_name[0]]
-        elif company_name_without_det[1] >= 90:
-            url = self.form_10k[company_name_without_det[0]]
-        else:
-            flag = True
-            country_flag = False
-            input_name_clean = self.cleaner_obj.synonymsMatch(input_name,flag, country_flag)
-            comp_names = self.comp_names[input_name[0]]
-            comp_names_clean =  list(map(lambda x : self.cleaner_obj.synonymsMatch(x,flag, country_flag), comp_names))
-            # company_name = process.extract(input_name_clean, comp_names_clean, limit=5)
-            company_name = list(map(lambda x : (x,fuzz.ratio(input_name_clean,x)), comp_names_clean))
-            # print company_name
-            company_name = sorted(company_name, key = lambda x: x[1], reverse = True)[:5]
-            print company_name
-            # print "clean company_name", company_name
-            # print company_name
-            if company_name[0][1] >= 90:
-                company_name = filter(lambda x: x[1] == company_name[0][1],company_name)
-                # print "clean input :: " , input_name_clean, "clean company_name ::", company_name
-                company_name_index = [comp_names_clean.index(x) for x in comp_names_clean if x in [data[0] for data in company_name]]
-                not_clean_comp = [comp_names[i] for i in company_name_index]
-                print not_clean_comp
-                if len(not_clean_comp)>1:
-                    company_name = process.extractOne(input_name, not_clean_comp)
-                    url = self.form_10k[company_name[0]]
-                else:
-
-                    url = self.form_10k[not_clean_comp[0]]
+    def cursorHandling(self, cursor, company_name, flow_key):
+        link = ""
         try:
-            print url
-            resp = requests.get(url, proxies = self.proxy_dict, timeout = 10)
-            soup = bs(resp.content,"lxml")
-            rows = soup.find("table", {"class":"tableFile"}).find_all("tr")
-            url = rows[1].find("a")["href"]
+            if cursor and cursor.count() >= 1:
+                record = cursor.next()
+                if flow_key != "search_term":
+                    link = record['link']
+                elif company_name == record['stripped_name']:
+                    link = record["link"]
+        except Exception:
+            print traceback.format_exc()
+        return link
+
+    def get10KLinks(self, stripped_name, search_term, company_name):
+        link = ""
+        try:
+            print "stripped_name :{}, search_term:{} , company_name:{}".format(stripped_name,search_term,company_name)
+            print "LOOKING AT SEC SOURCE"
+            cursor = self.mongo_obj.getSecPdfLink({"company_name": company_name})
+            link = self.cursorHandling(cursor, company_name, "company_name")
+
+            if not link:
+                print"not found with direct match!trying with stripped name.."
+                cursor = self.mongo_obj.getSecPdfLink({"stripped_name": stripped_name})
+                link = self.cursorHandling(cursor, stripped_name, "stripped_name")
+            if not link and search_term:
+                print"not found!!trying with search term"
+                cursor = self.mongo_obj.getSecPdfLink({"stripped_name": search_term})
+                link = self.cursorHandling(cursor, search_term, "search_term")
+            if link:
+                print "10K Link : ",link
+        except Exception:
+            print traceback.format_exc()
+        return link
+
+#change this function
+    def extract_tags(self, input_name,timestamp,source_name,stripped_name,search_term):
+        temp_url =  self.get10KLinks(stripped_name, search_term, input_name)
+        output = {}
+        url = ""
+        try:
+            print temp_url
+            if temp_url:
+                resp = requests.get(temp_url, proxies = self.proxy_dict, timeout = 10)
+                soup = bs(resp.content,"lxml")
+                rows = soup.find("table", {"class":"tableFile"}).find_all("tr")
+                url = rows[1].find("a")["href"]
         except Exception as e:
             print "Problem while fetching data from sec.gov"
         if url:
             url =  self.url_prefix + url
-        try:
-            resp = requests.get(url,proxies = self.proxy_dict, timeout = 10)
-            soup = bs(resp.content,"lxml")
-            soup = self.cleanTables(soup)
-            comments=soup.find_all(string=lambda text:isinstance(text,Comment))
-            for c in comments:
-                c.extract()
-            all_bold_tags =  soup.find_all(style = re.compile(r"bold",re.I))
-            # print "all_bold_tags : : : ",all_bold_tags
-            # extend the list for bold and strong tags
-            other_bold_tags = soup.find_all("b")
-            if all(list(map(lambda x : bool(x),[all_bold_tags, other_bold_tags]))):
-                all_bold_tags = self.merge_bold_tags(str(soup),list(set(all_bold_tags)), list(set(other_bold_tags)))
-            else:
-                all_bold_tags = other_bold_tags if not all_bold_tags else all_bold_tags
 
-            all_bold_tags = [ data for data in all_bold_tags if unidecode(data.text).translate(None, string.punctuation).lower().strip() != "" ]
-            # print all_bold_tags
-            headings_subheadings_ending = self.split_list(all_bold_tags)
-            for heading in headings_subheadings_ending:
-                 headings_subheadings_ending[heading] = self.remove_nested_bold(headings_subheadings_ending[heading])
-
-            headings_subheadings_ending = self.getHeadings(headings_subheadings_ending)
-            # print headings_subheadings_ending.keys()
-            for heading in headings_subheadings_ending:
-                if heading == "risk factors":
-                    sub_head = [ data.text for data in headings_subheadings_ending['risk factors'] if unidecode(data.text).strip()[-1] == "." and not data.text.strip().split()[-1].istitle()]
-                    output[heading] = list(map(lambda  x: unidecode(x).replace('\n', " "), sub_head))
-                    output[heading] = list(map(lambda  x: self.check_text(x), output["risk factors"]))
-                    output[heading] = list(set([data for data in output["risk factors"] if data]))
+            try:
+                resp = requests.get(url,proxies = self.proxy_dict, timeout = 10)
+                soup = bs(resp.content,"lxml")
+                soup = self.cleanTables(soup)
+                comments=soup.find_all(string=lambda text:isinstance(text,Comment))
+                for c in comments:
+                    c.extract()
+                all_bold_tags =  soup.find_all(style = re.compile(r"bold",re.I))
+                # print "all_bold_tags : : : ",all_bold_tags
+                # extend the list for bold and strong tags
+                other_bold_tags = soup.find_all("b")
+                if all(list(map(lambda x : bool(x),[all_bold_tags, other_bold_tags]))):
+                    all_bold_tags = self.merge_bold_tags(str(soup),list(set(all_bold_tags)), list(set(other_bold_tags)))
                 else:
-                    # print heading,"-=-=-=-=-  -=-=-=-=-",headings_subheadings_ending[heading]
-                    list_of_things = list(map(lambda x: self.extract_info(x[0],x[1]), headings_subheadings_ending[heading]))
-                    #=-=-=-=-=-=-=-=-=-=-=-=-=-=- DONE SOMETHING
-                    list_of_things = [data for data in list_of_things if data]
-                    # print list_of_things
-                    temp_keys = []
-                    temp = []
-                    for data in list_of_things:
-                        if data["heading"] in temp_keys:
-                            continue
-                        else:
-                            temp.append(data)
-                            temp_keys.append(data["heading"])
-                    list_of_things = temp
-                    output[heading] = list_of_things
-        except Exception as e:
-            print "Error in extract_tags",e
-        output =  self.format_changer(output,timestamp,source_name)
+                    all_bold_tags = other_bold_tags if not all_bold_tags else all_bold_tags
+
+                all_bold_tags = [ data for data in all_bold_tags if unidecode(data.text).translate(None, string.punctuation).lower().strip() != "" ]
+                # print all_bold_tags
+                headings_subheadings_ending = self.split_list(all_bold_tags)
+                for heading in headings_subheadings_ending:
+                     headings_subheadings_ending[heading] = self.remove_nested_bold(headings_subheadings_ending[heading])
+
+                headings_subheadings_ending = self.getHeadings(headings_subheadings_ending)
+                # print headings_subheadings_ending.keys()
+
+                for heading in headings_subheadings_ending:
+                    if heading == "risk factors":
+                        sub_head = [ data.text for data in headings_subheadings_ending['risk factors'] if unidecode(data.text).strip()[-1] == "." and not data.text.strip().split()[-1].istitle()]
+                        output[heading] = list(map(lambda  x: unidecode(x).replace('\n', " "), sub_head))
+                        output[heading] = list(map(lambda  x: self.check_text(x), output["risk factors"]))
+                        output[heading] = list(set([data for data in output["risk factors"] if data]))
+                    else:
+                        # print heading,"-=-=-=-=-  -=-=-=-=-",headings_subheadings_ending[heading]
+                        list_of_things = list(map(lambda x: self.extract_info(x[0],x[1]), headings_subheadings_ending[heading]))
+                        #=-=-=-=-=-=-=-=-=-=-=-=-=-=- DONE SOMETHING
+                        list_of_things = [data for data in list_of_things if data]
+                        # print list_of_things
+                        temp_keys = []
+                        temp = []
+                        for data in list_of_things:
+                            if data["heading"] in temp_keys:
+                                continue
+                            else:
+                                temp.append(data)
+                                temp_keys.append(data["heading"])
+                        list_of_things = temp
+                        output[heading] = list_of_things
+            except Exception as e:
+                print "Error in extract_tags",e
+            output =  self.format_changer(output,timestamp,source_name)
+        output_dict = {}
         # if output :
         output_dict = {"data":output,"source_link":[url]}
         if not output:
-            output_dict["source_link"] = []
+            output_dict = {"data":output,"source_link":[]}
+            # output_dict["source_link"] = []
         return output_dict
 
     def create_sub_text(self,key, list_of_data_dict):
@@ -416,7 +426,7 @@ class ScrapEdgar(object):
             "sub_heading": sub_heading
         }
         return output
-    
+
     def contd_format(self, key, list_of_data_dict,vote_string,timestamp,source_name):
 
         len_of_list = len(list_of_data_dict)
@@ -435,7 +445,7 @@ class ScrapEdgar(object):
             }
         ]
         return data_template
-    
+
     def format_changer(self, output_dict,timestamp,source_name):
 
         diff_format_output = []
@@ -448,7 +458,7 @@ class ScrapEdgar(object):
         #     key_seq = new_key_seq
         # print key_seq
         for i,key in enumerate(key_seq):
-            if not output_dict[key]:
+            if not output_dict.get(key,""):
                 continue
             else:
                 list_of_data_dict = output_dict[key]

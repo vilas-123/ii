@@ -5467,7 +5467,7 @@ window.global = window;
 
 /***/ }),
 
-/***/ 2:
+/***/ 6:
 /*!********************************!*\
   !*** multi ./src/polyfills.ts ***!
   \********************************/
@@ -5479,5 +5479,5 @@ module.exports = __webpack_require__(/*! /home/ratan/projects/tata/web/ui/src/po
 
 /***/ })
 
-},[[2,"runtime"]]]);
+},[[6,"runtime"]]]);
 //# sourceMappingURL=polyfills.js.map

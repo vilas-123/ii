@@ -1101,7 +1101,6 @@ function autocomplete(query, cb){
 
 
 app.get('/autocomplete', function(req, res) {
- console.log(req.query);
     if (req.query.query) {
      autocomplete(req.query.query, function(err, data){
         if(err){
@@ -1585,6 +1584,9 @@ socket.on("connected", function(data) {
             }
             if (data.opportunity_id){
                 query_obj["opportunity_id"] = data.opportunity_id
+            }
+            if (data.selected_lob){
+                query_obj["selected_lob"] = data.selected_lob
             }
             sendCallToPlatform(query_obj);
 

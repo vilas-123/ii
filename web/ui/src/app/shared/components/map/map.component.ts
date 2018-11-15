@@ -27,6 +27,7 @@ export class MapComponent implements OnInit , OnChanges{
     fffff;
     lastKey: any ="";
     filterSub: Subscription;
+    selectedLob = "";
     @Input() locationData: any;
     constructor(
       private common : CommonServiceService,
@@ -43,6 +44,9 @@ export class MapComponent implements OnInit , OnChanges{
 
     ngOnChanges(changes: SimpleChanges){
         if(!this.common.isEmpty(this.locationData) && !this.common.isEmpty(this.locationData.data)) {
+
+            this.selectedLob = this.locationData.selected_lob;
+
             //if key present then create filters for opportunity page ow show location
             if(!this.common.isEmpty(this.locationData.key)){
               this.createFilters(this.locationData.data[this.locationData.key], "first call");
@@ -172,10 +176,9 @@ export class MapComponent implements OnInit , OnChanges{
     }
 
     changedMainValue(value, filterValue) {
-
       if(!this.common.isEmpty(this.locationData.data[this.locationData.key]) && !this.common.isEmpty(this.locationData.data[this.locationData.key].locations)) {
         // console.log("hererere");
-        
+
         let loc = [];
         this.lastData = [];
         this.lastKey = "";
@@ -189,8 +192,9 @@ export class MapComponent implements OnInit , OnChanges{
               data['opportunity_id'] = this.common.opportunityId;
               data['add_checkbox'] = this.getaddtionalFilters();
               data['key'] = this.locationData.key;
+              data['selected_lob'] = this.selectedLob;
               // console.log("again hererer");
-              
+              console.log("ddddd",data);
               this.opService.requestRelationshipFilterData(data);
 
               this.opService.getRelationshipFilterData().subscribe((msg: any)  => {
@@ -277,7 +281,7 @@ export class MapComponent implements OnInit , OnChanges{
                 }
             }
             // console.log("addtional data", addtionalData);
-            
+
             this.lastData =  this.lastData.concat(addtionalData);
             // let filData = this.getFilteredData(allData);
             // console.log("asd sadsad assdsa hhhhhhh",allData);
@@ -316,23 +320,23 @@ export class MapComponent implements OnInit , OnChanges{
             .style("position", "absolute")
             .style("opacity", 0)
             .style('z-index','99999');
-       
+
     function getTooltipHtml(data,city_country_name){
         let htmlContent ="";
         let keysArr = [];
         let valuesArr = [];
         let country_name = "";
-      
+
         if(data.country_name){
           country_name = data.country_name;
         }else {
           country_name = '-'
-        } 
+        }
         if(country_name === '-'){
           country_name = city_country_name;
         }
         console.log('mao data===',data);
-        
+
 
         htmlContent += '<div class="min-wt-table"><table class="ui celled striped table maptooltip"><thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ country_name +'</span></th></thead>';
 
@@ -357,7 +361,7 @@ export class MapComponent implements OnInit , OnChanges{
                 valuesArr.push(data[key])
               }
             }
-            
+
           }
         }
 
@@ -393,9 +397,9 @@ export class MapComponent implements OnInit , OnChanges{
                 let cityname = '';
                 let countryname ='';
                 let comma = '';
-                
+
                 console.log('full data====',d);
-                
+
                 if(d.city){
                   cityname = d.city;
                 }
@@ -428,7 +432,7 @@ export class MapComponent implements OnInit , OnChanges{
                   .style("left", (d3.event.pageX + 15) + "px")
                   .style("top", (d3.event.pageY - 10) + "px");
               })
-          
+
          .attr("r", 4)
          .style("fill",
                function(d:any){

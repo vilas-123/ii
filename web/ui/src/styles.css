@@ -2125,12 +2125,13 @@ ul.ui.list li:last-child {
 ul.m-0.p-0.legend-list li{
     list-style-type: none;
     float: left;
-    padding: 2px 16px;
+    padding: 1px 10px;
     background: #dfe0e0;
     margin-right: 10px;
     margin-top: 7px;
-    border-radius: 2px;
+    border-radius: 4px;
     color: #212121;
+    font-size: 12px;
 }
 ul.m-0.p-0.legend-list li.Focusing{
     color: #fff;
@@ -2171,7 +2172,7 @@ ul.m-0.p-0.legend-list li.Researching{
     color: #333 !important;
     font-size: 12px !important;
     font-weight: 400 !important;
-    border-radius: 2px !important;
+    border-radius: 4px !important;
     width: 100%;
 }
 
@@ -3453,7 +3454,12 @@ button {
     top: 112%;
     left: 5px;
 }
-
+.custom-panel-hover-non:hover,.custom-panel-hover-non{
+    background:none !important;
+}
+.questions-list li:before{
+    color: #212121 !important;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

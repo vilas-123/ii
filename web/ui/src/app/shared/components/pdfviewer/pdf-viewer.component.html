@@ -1,31 +1,38 @@
 
-<div class="relative">
-    <div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;" *ngIf="pdfloader">
+<div class="relative h-100">
+    <div class="ui active dimmer absolute h-100 w-100 top-right"
+        style="position: fixed !important;" *ngIf="pdfloader">
         <div class="ui active dimmer">
             <div class="ui text loader">PPT Loading...</div>
         </div>
     </div>
 
     <div *ngIf="isLoaded" style="text-align: right;margin-bottom: 12px">
-            <button class="ui button" (click)="prevPage()" [disabled]="page === 1">
-                <i class="angle left icon"></i>
-                Prev</button>
-            <span>{{ page }} / {{ totalPages }}</span>
-            <button class="ui button" (click)="nextPage()" [disabled]="page ===
-                totalPages">Next
-                <i class="angle right icon"></i>
-            </button>
-            <div class="ui category search float" style="display:inline-block">
-                <div class="ui icon input">
-                    <input type="number" #searchNumber id='searchBox' name="page"
-                        [value]='page' placeholder="Page" [(ngModel)]="page"
-                        (input)="NumberNotFound($event.target.value)">
-                    <i class="search icon"></i>
-                </div>
-                <div class="results"></div>
+        <button class="ui button" (click)="prevPage()" [disabled]="page === 1">
+            <i class="angle left icon"></i>
+            Prev</button>
+        <span>{{ page }} / {{ totalPages }}</span>
+        <button class="ui button" (click)="nextPage()" [disabled]="page ===
+            totalPages">Next
+            <i class="angle right icon"></i>
+        </button>
+        <div class="ui category search float" style="display:inline-block">
+            <div class="ui icon input">
+                <input type="number" #searchNumber id='searchBox' name="page"
+                    [value]='page' placeholder="Page" [(ngModel)]="page"
+                    (input)="NumberNotFound($event.target.value)">
+                <i class="search icon"></i>
             </div>
+            <div class="results"></div>
         </div>
-        <pdf-viewer [src]="path" [show-all]="false" 
-            (after-load-complete)="afterLoadComplete($event)" [page]="page"></pdf-viewer>
+    </div>
+    <pdf-viewer 
+        [src]="path"
+        [show-all]="false"
+        (after-load-complete)="afterLoadComplete($event)"
+        [page]="page"
+        >
+    </pdf-viewer>
+
 
 </div>

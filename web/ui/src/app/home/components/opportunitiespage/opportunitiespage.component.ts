@@ -162,6 +162,8 @@ export class OpportunitiespageComponent implements OnInit {
   haspdf:boolean = false;
   tabName: string = "";
   sourceFlag : string = "";
+  detailed_view_panel: boolean = false;
+  market_movements_questions_panel: boolean = false;
 
   // added for open div by url
   @ViewChild('contactsTag') contactsTag: ElementRef;
@@ -630,9 +632,22 @@ export class OpportunitiespageComponent implements OnInit {
     this.pdfdata = {'path':path ,'page_num': page_num}
     console.log('pdfdata: ',this.pdfdata);
   }
+  
+  openPanel(type) {
+    if(type == 'detailed_view'){
+      this.detailed_view_panel= true;
+      this.market_movements_questions_panel= false;
+    }
+    if(type == 'market_movements_questions'){
+      this.detailed_view_panel= false;
+      this.market_movements_questions_panel= true;
+    }
+  }
 
   closepdf(){
     this.haspdf = false;
+    this.detailed_view_panel= false;
+    this.market_movements_questions_panel= false;
   }
   public setDefaultTab(){
     switch (this.tabName) {

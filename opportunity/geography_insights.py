@@ -477,11 +477,16 @@ class GeoInsights(object):
 
     def join_list(self, str_list):
         plain_str = ""
-        str_list = map(lambda x: ' '.join([w.title() if w.islower() else w for w in str(x).split()]),str_list)
-        if len(str_list) > 2:
-            plain_str = ", ".join(str_list[:len(str_list)-2]) + ", " + " and ".join(str_list[len(str_list)-2:])
-        else:
-            plain_str = " and ".join(str_list)
+        try:
+            str_list = map(lambda x:unidecode(x), str_list)
+            str_list = map(lambda x: ' '.join([w.title() if w.islower() else w for w in str(x).split()]),str_list)
+            if len(str_list) > 2:
+                plain_str = ", ".join(str_list[:len(str_list)-2]) + ", " + " and ".join(str_list[len(str_list)-2:])
+            else:
+                plain_str = " and ".join(str_list)
+        except Exception as e:
+            print "Error in join_list:\n", traceback.format_exc(), e
+            plain_str = "".join(str_list[:1])
         plain_str = plain_str.replace("_", " ")
         return plain_str.strip()
 
@@ -629,7 +634,6 @@ class GeoInsights(object):
         try:
             company_dict = json_data['company_dict']
             current_lob = json_data.get('opportunity_page_data',{}).get("updated_lob","")
-            # product_names_list = json_data.get('opportunity_page_data',{}).get('product_names',"")
             product_names_list = self.competitor_obj.get_current_lob_products(json_data.get('opportunity_page_data',{}))
 
             opportunity_id = json_data.get('opportunity_page_data',{}).get('opportunity_id',"")
@@ -645,7 +649,7 @@ class GeoInsights(object):
             self.make_ui_data(geo_insights_data)
             self.shelve_locations()
             if geo_insights_data and opportunity_id:
-                self.cache_obj.redis_obj.setex(opportunity_id + "_geography_insights", self.cache_obj.ttl, json.dumps(geo_insights_data))
+                self.cache_obj.redis_obj.setex(opportunity_id + "_geography_insights_" + current_lob.strip().lower(), self.cache_obj.ttl, json.dumps(geo_insights_data))
                 print "\tdata stored in redis to handle filters"
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
@@ -677,8 +681,9 @@ class GeoInsights(object):
         filters_inputs = dict(filter(lambda x:x[1] is not None,json_data["filters"].items()))
         filters_inputs = dict(filter(lambda x:x[1].strip().lower() != "all",filters_inputs.items()))
         result_data = {main_category:{}}
+        current_lob = json_data.get("selected_lob","")
         try:
-            geo_insights_data = json.loads(self.cache_obj.redis_obj.get(opportunity_id + "_geography_insights"))
+            geo_insights_data = json.loads(self.cache_obj.redis_obj.get(opportunity_id + "_geography_insights_" + current_lob.strip().lower()))
             data_dict = geo_insights_data[main_category]
             filter_locations = []
             for location in data_dict["locations"]:

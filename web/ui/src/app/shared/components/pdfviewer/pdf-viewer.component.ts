@@ -13,14 +13,15 @@ export class PdfViewerComponent implements OnInit , OnDestroy{
     page: number;
     totalPages: number;
     isLoaded: boolean = false;
-    path:string= '../../assets/CI_Scan_Live.pdf';
+    path:string;
     pdfloader:boolean = true;
     interval:any;
   
     constructor() { }
     
     ngOnChanges(changes: SimpleChanges): void{
-      // this.page = this.PData.page_num;
+      this.path =  '../../'+this.PData.path;
+      console.log('path',this.path)
     }
 
     ngOnInit() {

@@ -181,6 +181,9 @@ export class OpportunitiespageComponent implements OnInit {
   opportunitiesNamesArr = <any>[];
   opportunitiesIdsArr = <any>{};
 
+  loaderMsg = "";
+  loadOppMsg = "Analyzing and Setting best opportunity as default...";
+  loadLobMsg = "Loading opportunity data as per the selected LOB...";
 
   constructor(private route: ActivatedRoute,
     private companyDetailsService : CompanyDetailsService,
@@ -194,6 +197,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   LOBchanged(value){
+    this.loaderMsg = this.loadLobMsg;
     this.commonHasData = true;
     this.product_lob = value;
     this.getAllData(value);
@@ -209,6 +213,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.email = localData.email;
     this.username = localData.username;
 
+    this.loaderMsg = this.loadOppMsg;
     this.commonHasData = true;
     this.setDefaultClasses();
     this.winHT = window.innerHeight;
@@ -653,7 +658,7 @@ export class OpportunitiespageComponent implements OnInit {
     });
   }
 
-  
+
 
   openpdf(path,page_num) {
     this.haspdf = true;
@@ -717,6 +722,12 @@ export class OpportunitiespageComponent implements OnInit {
         case "competitorTag":
           if(!this.competitorsDataHasData) {
               this.expandanim(this.competitorTag.nativeElement,'open', this.tabName);
+            }
+        break;
+        case "relationshipTagTag":
+          if(!this.relationshipHasData) {
+              this.showpop();
+              // this.expandanim(this.relationshipTagTag.nativeElement,'open', this.tabName);
             }
         break;
       default:
@@ -838,7 +849,7 @@ export class OpportunitiespageComponent implements OnInit {
     tag.classList.remove('loading')
     if(!ArrData.length){
       let newObj = <any>{};
-      console.log('key ===========',item,'Arrlength');
+      // console.log('key ===========',item,'Arrlength');
 
       newObj['widget_key'] = item;
       this.recommendationService.sendInit({"request_call": newObj, "opportunity_id": this.opportunityId});
@@ -934,7 +945,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   public statementClick(type,i){
-    console.log("typeee",type,i);
+    // console.log("typeee",type,i);
     this.showpop();
     this.initMapData(type,i,'tileClick');
   }
@@ -1180,7 +1191,7 @@ export class OpportunitiespageComponent implements OnInit {
         oppId = key;
       }
     }
-
+    this.loaderMsg = this.loadOppMsg;
     this.commonHasData = true;
     this.router.navigate(['/show-opportunities/'+this.accId+'/'+oppId]);
   }

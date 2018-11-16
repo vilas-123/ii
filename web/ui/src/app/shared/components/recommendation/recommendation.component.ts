@@ -153,6 +153,12 @@ export class RecommendationComponent implements OnChanges {
     this.recommendationForm.reset();
   }
 
+  //reset form when open popup for add new recommendation
+  clearForm(){
+    this.operationFlag = "";
+    this.recommendationForm.reset();
+  }
+
   //delete recommendation
   deleteRecommendation(item){
     //remove from list

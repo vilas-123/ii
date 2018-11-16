@@ -22,7 +22,7 @@
 
             <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
 
-              <div class="ui segment blue-bg segment-mb"  [ngClass]="{loading: !selectOppHasData}" style="z-index: 99;">
+              <div class="ui segment blue-bg segment-mb"  [ngClass]="{loading: !selectOppHasData}" style="z-index: 9;">
                 <div class="ui grid" >
                   <div class="eleven wide column" id="custom-padd">
                     <div class="w-100 mrc-com-padd ">
@@ -45,9 +45,9 @@
                   </div>
                 </div>
               </div>
+ 
 
-
-              <div class="ui segment blue-bg segment-mt segment-min-ht relative" style="z-index: 9;">
+              <div class="ui segment blue-bg segment-mt segment-min-ht relative">
                 <div class="ui four column grid m-0 stat-padd" >
 
                   <!-- =================== LOB UI ================= -->
@@ -362,7 +362,7 @@
                   <div class="column">
                       <div class="card-header color-black head-common-padd">
                         <span class="color-light-red">Contact List</span>
-                        <a href="{{excel_link}}" class="ui basic button pull-right Download-file" id="hover-eff-id" suiPopup popupText="Download File" popupPlacement="left" target="_blank">
+                        <a href="{{excel_link}}" class="ui basic button pull-right Download-file" [ngClass]="{Downloadfilenormalus: userType == 'normal' }" id="hover-eff-id" suiPopup popupText="Download File" popupPlacement="left" target="_blank">
                           <i class="download icon"></i>
                         </a>
                       </div>
@@ -515,7 +515,7 @@
 
                                       <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                                         <div class="w-100" *ngIf="companiesArr">
-                                          <div class="w-100 Topics-head">Companies (Select from a company below to see how we stack up against them)</div>
+                                          <div class="w-100 Topics-head">Companies<span style="text-transform: capitalize;"> (Select from a company below to see how we stack up against them)</span></div>
 
                                             <button class="{{company.class}}" *ngFor="let company of companiesArr" (click)="competitorCompanyFilter(company, selectedOption)">
                                               <span  class="h-100 w-100 d-block">{{company.name}}</span>
@@ -703,7 +703,7 @@
                         </ul>
                       </div>
                 </div>
-                <div id="slideSection" class="slidehide" id="custom-padd">
+                <div id="slideSection" class="slidehide ICTAddRecommendation" id="custom-padd">
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: -6px;" (click)="expandanim(contracts_info_dataTag,'close', 'contracts_info_dataTag')">&times;</div>
                     <!-- ================ See Software Install ================= -->
                     <div class="ui one column grid" *ngIf="ICTContracts">
@@ -958,16 +958,16 @@
                       <table class="ui celled table">
                         <thead>
                           <tr>
-                            <th width="30%">
+                            <th width="10%">
                                 <h5>Customer Name</h5>
                             </th>
-                            <th width="20%">
+                            <th width="15%">
                                 <h5>Case studies Links</h5>
                             </th>
-                            <th width="20%">
+                            <th width="15%">
                                 <h5>Chase Links</h5>
                             </th>
-                            <th width="30%">
+                            <th width="60%">
                                 <h5>Text Quote</h5>
                             </th>
                           </tr>
@@ -978,18 +978,21 @@
                                 {{item.customer_name}}
                             </td>
                             <td>
-                                <ul class="ui list">
-                                  <li *ngFor="let link of item.case_studies_links">
-                                    <a [href]="link" target="_blank" style="word-break: break-all;">{{link}}</a>
-                                  </li>
-                                </ul>
+                              <a *ngFor="let link of item.case_studies_links; let j=index;" class="CaseStudies-btn ui button" [href]="link" title="{{link}}" target="_blank" style="word-break: break-all;">
+                                <span *ngIf="j>0;else Casetemplate">Case Study-{{j}}</span>
+                                <ng-template #Casetemplate>
+                                  Case Study
+                                </ng-template>
+                              </a>
                             </td>
                             <td>
-                                <ul class="ui list">
-                                  <li class="ng-star-inserted" *ngFor="let link of item.chase_links">
-                                    <a [href]="link" target="_blank" style="word-break: break-all;">{{link}}</a>
-                                  </li>
-                                </ul>
+                               <a *ngFor="let link of item.chase_links; let k=index;" class="CaseStudies-btn ui button" [href]="link" title="{{link}}" target="_blank" style="word-break: break-all;">
+                               
+                                <span *ngIf="k>0;else Assettemplate"> Asset-{{k}}</span>
+                                <ng-template #Assettemplate>
+                                  Asset
+                                </ng-template>
+                              </a>
                             </td>
                             <td>
                                 {{item.text_quote}}

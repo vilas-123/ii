@@ -892,18 +892,19 @@ ul.ui.list li:before {
 }
 
 .menu-icon {
-    width: 10px;
+    width: 8px;
     z-index: 2;
     cursor: pointer;
-    height: 30px;
+    height: 22px;
+    display: inline-block;
 }
 
 .menu-icon i {
-    color: #fff;
+    color: #291f5c;
     width: 5px;
     height: 5px;
     display: block;
-    background: #fff;
+    background: #291f5c;
     border-radius: 50%;
     position: absolute;
     top: 50%;
@@ -917,7 +918,7 @@ ul.ui.list li:before {
     width: 5px;
     height: 5px;
     display: block;
-    background: #fff;
+    background: #291f5c;
     border-radius: 50%;
     top: -8px;
     left: auto;
@@ -930,7 +931,7 @@ ul.ui.list li:before {
     width: 5px;
     height: 5px;
     display: block;
-    background: #fff;
+    background: #291f5c;
     border-radius: 50%;
     bottom: -8px;
     left: auto;
@@ -2018,6 +2019,9 @@ ul.ui.list li:last-child {
     box-shadow: none !important;
     color: #1c3f9a !important;
 }
+.Downloadfilenormalus{
+    margin-right: 10px !important; 
+}
 
 .Download-file i {
     color: #1c3f9a !important;
@@ -2407,6 +2411,7 @@ ul.m-0.p-0.legend-list li.Researching .legend-bg{
 
 .select-box-section {
     padding-right: 20px;
+    margin-top: 2px !important;
 }
 
 .transparent-select-box {
@@ -2854,12 +2859,15 @@ li {
     background: transparent;
     border: 0;
     color: #c0c8dc;
-    margin-top: 23px;
+    margin-top: 14px;
     padding: 7px;
     position: relative;
     width: 38px;
     height: 38px;
 }
+/* .chart-select .ng-select .ng-select div, .ng-select input, .ng-select span{
+    color: #fff;
+} */
 
 .CategoryclearFilters {
     position: absolute;
@@ -3318,7 +3326,8 @@ i.icon {
     box-shadow: none !important;
     border: none !important;
     box-shadow: none !important;
-    background: transparent !important;
+    background: rgba(136, 135, 135, 0.05) !important;
+    border-radius: 50%;
 }
 
 .ManageCompetitors img {
@@ -3450,12 +3459,12 @@ button {
     text-transform: initial !important;
 }
 .LOBTooltip {
-    left: -10px;
+    left: -8px;
     top: -28px;
     background: #110938;
     border-radius: 4px;
-    font-size: 12px;
-    padding: 5px 10px;
+    font-size: 10px;
+    padding: 2px 9px;
     z-index: 9;
     width: 284px;
     opacity: 0;
@@ -3465,23 +3474,23 @@ button {
 }
 .showLOBmsgClass{
     opacity: 1;
-    top: -37px;
+    top: -27px;
 }
 .lob-icon.relative:hover .LOBTooltip.absolute.arrow-up.arrow-down{
     opacity: 1;
-    top: -37px;
+    top: -27px;
 }
 
 .LOBTooltip .close {
     color: #fff;
     padding: 0;
-    top: 6px;
+    top: 4px;
     right: 6px;
-    height: 18px;
+    height: 16px;
     background: rgba(255, 255, 255, 0.11);
-    width: 18px;
+    width: 16px;
     position: absolute;
-    line-height: 18px;
+    line-height: 16px;
     border-radius: 2px;
     font-size: 17px;
 }
@@ -3500,9 +3509,9 @@ button {
 .arrow-up::before {
     width: 0;
     height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-bottom: 9px solid #110938;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-bottom: 7px solid #110938;
     display: block;
     position: absolute;
     top: -9px;
@@ -3561,7 +3570,19 @@ button {
 .ui.popup.transition.visible.right ol{
     margin-top: 6px !important;
     margin-bottom: 6px !important;
-}   
+}  
+.CaseStudies-btn{
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+} 
+.companyinfo-news .AddRecommendation{
+    top: 0px;
+    right: 41px;
+}
+.ICTAddRecommendation .AddRecommendation{
+    top: -5px;
+    right: 41px;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

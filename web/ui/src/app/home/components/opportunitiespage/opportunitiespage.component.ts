@@ -126,7 +126,7 @@ export class OpportunitiespageComponent implements OnInit {
   opportunityId = 0;
   toRequestSentDataArr= [];
 
-  userType = "";
+  userType = ""; 
   email = "";
   username = "";
   starpath:any ;
@@ -338,7 +338,7 @@ export class OpportunitiespageComponent implements OnInit {
           // to get Region data
           if(!this.common.isEmpty(msg.opportunity_data.region)){
             this.region = msg.opportunity_data.region;
-          }
+          } 
           // to get Owner Name data
           if(!this.common.isEmpty(msg.opportunity_data.owner_name)){
             this.owner_name = msg.opportunity_data.owner_name;

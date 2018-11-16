@@ -3252,7 +3252,7 @@ i.icon {
     padding-right: 14px;
 }
 
-/*
+/* 
   .cc-section .mat-chip-list-wrapper{
     min-height: 40px !important;
   }
@@ -3428,7 +3428,7 @@ button {
     color: #212121 !important;
 }
 .moreThenOneLOB-block .ui.selection.dropdown{
-    min-width: auto !important;
+    min-width: auto !important; 
 }
 .lob-icon{
     display: inline-block;
@@ -3491,7 +3491,7 @@ button {
     letter-spacing: 1px;
     color: #e8e7eb;
     padding-right: 10px;
-}
+}    
 
 
 .arrow-up::before {

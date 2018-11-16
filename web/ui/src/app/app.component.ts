@@ -8,7 +8,7 @@ import { CommonServiceService } from './shared/services/common/common-service.se
 })
 export class AppComponent {
   title = 'app';
-  test = "";
+
   constructor(public common: CommonServiceService ){
 
   }

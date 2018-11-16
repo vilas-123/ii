@@ -1,5 +1,5 @@
 
-<div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace">
+<div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" [formGroup]="emailForm">
   <div class="ui doubling stackable grid container"  id="container">
     <div class="ui active dimmer" *ngIf="mainLoader">
         <div class="ui text loader">Loading</div>
@@ -35,7 +35,7 @@
 
               </div>
               <div class="half-col cc-section">
-                  <!-- <mat-form-field class="example-chip-list relative w-100">
+                  <mat-form-field class="example-chip-list relative w-100">
                       <mat-chip-list #chipList>
                         <mat-chip *ngFor="let email of cc_email" [selectable]="selectable"
                                  [removable]="removable" (removed)="cc_remove(email)">
@@ -49,8 +49,7 @@
                                (matChipInputTokenEnd)="cc_add($event)">
                         <mat-error *ngIf="emailForm.controls['ccEmail'].invalid && (emailForm.controls['ccEmail'].dirty || emailForm.controls['ccEmail'].touched)">Please enter valid email.</mat-error>
                       </mat-chip-list>
-                    </mat-form-field> -->
-
+                    </mat-form-field>
 
                     <!-- <div class="ui error message" *ngIf="emailForm.controls['ccEmail'].invalid && (emailForm.controls['ccEmail'].dirty || emailForm.controls['ccEmail'].touched)">
                       <div class="header">Action Forbidden</div>

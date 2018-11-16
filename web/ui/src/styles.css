@@ -1360,7 +1360,8 @@ ul.ui.list li:before {
 }
 
 .mrc-com-padd.input-block::after {
-    bottom: 12px !important;
+    padding: 0 !important;
+    padding-top: 8px !important;
 }
 
 .input-block:focus-within::after {
@@ -2081,7 +2082,7 @@ ul.ui.list li:last-child {
 .pointing-cutom-css {
     margin-left: 8% !important;
     position: relative;
-    top: -7px;
+    top: 0px;
     width: 75%;
 }
 
@@ -3519,7 +3520,48 @@ button {
     text-align: justify;
     padding-right: 10px !important;
 }
-
+.legendHeading{
+    font-size: 16px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-family: semibold-font;
+}
+.legenddislist-ht{
+    max-height: 360px;
+    overflow-y: auto;
+    padding-left: 18px !important;
+}
+.legenddis ol li::before {
+    color: #343434 !important;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: semibold-font;
+}
+.legenddis ol li ol li::before{
+    font-size: 12px;
+    font-weight: 400;
+    font-family: semibold-font;
+}
+.legenddis ol li ol{
+    margin-left: 15px !important;
+}
+.Opportunityselect{
+    width: 100% !important;
+    margin: 0 !important;
+    padding-top: 0 !important;
+}
+.ui.popup.transition.visible.right,.ui.popup.transition.visible.right li{
+    font-size: 12px !important;
+    padding-bottom: 4px !important;
+}
+.ui.popup.transition.visible.right li:last-child{
+    padding-bottom: 0px !important;
+    font-size: 12px !important;
+}
+.ui.popup.transition.visible.right ol{
+    margin-top: 6px !important;
+    margin-bottom: 6px !important;
+}   
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

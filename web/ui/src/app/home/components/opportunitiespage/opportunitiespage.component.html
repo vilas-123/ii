@@ -26,19 +26,8 @@
                 <div class="ui grid" >
                   <div class="eleven wide column" id="custom-padd">
                     <div class="w-100 mrc-com-padd ">
-                      <!-- <form class="w-100">
-                          <mat-form-field class="w-100">
-                            <mat-select class="w-100" placeholder="Opportunity" [(value)]="opportunity_id"  (selectionChange)="selectOpp($event.value)">
-                              <mat-option *ngFor="let opprotunity of opportunitiesArr" [value]="opprotunity.opportunity_id">
-                                {{opprotunity.opportunity_name}}
-                              </mat-option>
-                            </mat-select>
-                          </mat-form-field>
-
-                        </form> -->
-                        <div class="chart-select pull-left relative select-box-section">
+                        <div class="chart-select pull-left relative select-box-section W-100 Opportunityselect">
                           <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px;">Opportunity</div>
-
                           <ng-select class="W-100 color-fff-imp" [items]="opportunitiesNamesArr"
                             [virtualScroll]="true"
                             [(ngModel)]="selectedName"
@@ -46,7 +35,6 @@
                             [ngModelOptions]="{standalone: true}">
                           </ng-select>
                         </div>
-
                     </div>
                   </div>
                   <div class="five wide column text-center" id="custom-padd">

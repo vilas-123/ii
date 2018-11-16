@@ -265,7 +265,6 @@ app.use('/js',express.static('../web/js'));
 
 
 function ensureAuthenticated(req, res, next) {
-    console.log("==?>",  req.path, req.originalUrl);
     if (req.path.indexOf('/bot') !== -1 || req.path.indexOf('/platform') !== -1  || req.path.indexOf('/ui/v2') !== -1){
       req.session.prev_path = req.originalUrl;
       if(req.query.tUrl) {
@@ -865,6 +864,9 @@ app.get('/ui/v2',ensureAuthenticated, function(req,res){
         req.session.type = "analyst"
         req.session.user_id = 1;
         req.session.time_for_login = Math.floor((new Date()).getTime() / 1000);
+    }
+    if (req.session.email.toLowerCase() == "sanjeev.nair2@tatacommunications.com"){
+        req.session.email = "vineet.anshuman@tatacommunications.com"
     }
       if (req.session.username && req.session.type ) {
         //if (req.session.type == "analyst") {
@@ -1573,9 +1575,6 @@ socket.on("connected", function(data) {
       var input_timestamp = date.getTime();
       if (socket.request.session.user_id && socket.request.session.email) {
             var query_obj = {'query':data.query, "uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id,'email_id':socket.request.session.email.toLowerCase() , 'timestamp':input_timestamp, 'user_type':socket.request.session.type, 'username': socket.request.session.username};
-            if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
-                query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
-            }
             if (data.account_id){
                 query_obj["account_id"] = data.account_id
             }
@@ -1601,9 +1600,6 @@ socket.on("connected", function(data) {
       var input_timestamp = date.getTime();
        if (socket.request.session.user_id && socket.request.session.email) {
             var query_obj =  {"uId": socket.id, "channel": "ui", user_id:socket.request.session.user_id, 'email_id':socket.request.session.email.toLowerCase(), 'user_type':socket.request.session.type, 'username': socket.request.session.username};
-            if (query_obj["email_id"] == "sanjeev.nair2@tatacommunications.com"){
-                query_obj["email_id"] = "vineet.anshuman@tatacommunications.com"
-            }
             if (data.filters){
                 query_obj["filters"] = data["filters"]
             }
@@ -1691,8 +1687,7 @@ socket.on("connected", function(data) {
     socket.on('save_tracking_info', function(data){
       if(data && socket.request.session.user_id) {
         data['userId'] = socket.request.session.user_id;
-        getStore.userdb.setTrackingLog(data, function(){});
-        // sendCallToEmailer(data);
+        getStore.userDb.setTrackingLog(data, function(){});
       }
     });
 

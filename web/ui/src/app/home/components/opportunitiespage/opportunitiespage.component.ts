@@ -175,6 +175,10 @@ export class OpportunitiespageComponent implements OnInit {
   @ViewChild('icptag') icptag: ElementRef;
   @ViewChild('competitorTag') competitorTag: ElementRef;
 
+  selectedName = "";
+  opportunitiesNamesArr = <any>[];
+  opportunitiesIdsArr = <any>{};
+
 
   constructor(private route: ActivatedRoute,
     private companyDetailsService : CompanyDetailsService,
@@ -231,6 +235,7 @@ export class OpportunitiespageComponent implements OnInit {
   }
 
   getAllData(selectedLob = ""){
+    this.allNewsData = {};
 
     this.recommendationData['predictive_data'] = {};
     this.recommendationData['predictive_data']['recommendations'] = [];
@@ -290,6 +295,19 @@ export class OpportunitiespageComponent implements OnInit {
           // to get opportunities data list
           if(!this.common.isEmpty(msg.opportunity_data.opportunities_list)){
             this.opportunitiesArr = msg.opportunity_data.opportunities_list;
+
+            if(this.opportunitiesArr){
+              this.opportunitiesArr.forEach(element => {
+                this.opportunitiesNamesArr.push(element.opportunity_name);
+
+                if(this.opportunityId == element.opportunity_id){
+                  this.selectedName = element.opportunity_name;
+                }
+
+                this.opportunitiesIdsArr[element.opportunity_id] = element.opportunity_name;
+              });
+            }
+
             this.selectOppHasData = true;
           }
 
@@ -632,7 +650,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.pdfdata = {'path':path ,'page_num': page_num}
     console.log('pdfdata: ',this.pdfdata);
   }
-  
+
   openPanel(type) {
     if(type == 'detailed_view'){
       this.detailed_view_panel= true;
@@ -723,6 +741,8 @@ export class OpportunitiespageComponent implements OnInit {
     this.haspdf = false
 
     this.opportunitiesArr = [];
+    this.opportunitiesNamesArr = [];
+    this.opportunitiesIdsArr = {};
     this.stepArr = [];
     this.stepClassArr = [];
     this.products = [];
@@ -1139,8 +1159,15 @@ export class OpportunitiespageComponent implements OnInit {
 
   selectOpp(value){
     // this.companyDetailsService.sendInit({"query": "", "account_id": this.accId, "opportunity_flag": true, "opportunity_id": value});
+    let oppId = "";
+    for(let key in this.opportunitiesIdsArr){
+      if(this.opportunitiesIdsArr[key] === value){
+        oppId = key;
+      }
+    }
+
     this.commonHasData = true;
-    this.router.navigate(['/show-opportunities/'+this.accId+'/'+value]);
+    this.router.navigate(['/show-opportunities/'+this.accId+'/'+oppId]);
   }
 
   scrollToTop(element) {

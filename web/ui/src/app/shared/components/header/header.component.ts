@@ -42,8 +42,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   mainBtnClases: any = [];
   mainLoader: boolean = true;
   prviewReqFlag : boolean = false;
-  public url = 'http://35.230.19.148:7054/autocomplete';
-
+  // public url = 'http://35.230.19.148:7054/autocomplete';
+  public url = 'https://asmiuat.com/autocomplete';
    public search = '';
 
     public size:ModalSize = ModalSize.Normal;

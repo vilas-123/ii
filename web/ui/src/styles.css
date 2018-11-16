@@ -3460,7 +3460,11 @@ button {
     z-index: 99;
     cursor: pointer;
 }
-.showLOBmsgClass,.lob-icon .exclamation:hover .LOBTooltip{
+.showLOBmsgClass{
+    opacity: 1;
+    top: -37px;
+}
+.lob-icon.relative:hover .LOBTooltip.absolute.arrow-up.arrow-down{
     opacity: 1;
     top: -37px;
 }

@@ -148,8 +148,8 @@ class GeoInsights(object):
                     geo_insights_data['pop_info'],
                     geo_insights_data['company_locations'])
                 inventory_data["filters"] = {
-                    "opportunity owner region": list(set(map(lambda x: x["opportunity owner region"], temp_set))),
-                    "product": list(set(map(lambda x: x["product"], temp_set)))
+                    "opportunity owner region": filter(None,list(set(map(lambda x: x["opportunity owner region"], temp_set)))),
+                    "product": filter(None,list(set(map(lambda x: x["product"], temp_set))))
                     }
         except Exception as e:
             print "Error in get_customer_inventory:\n", traceback.format_exc(),e
@@ -217,9 +217,9 @@ class GeoInsights(object):
                 similar_deployments["heading"] = "See the deployment of {product_names} in customers like {company_name}".format(product_names=deployed_products, company_name=company_dict["SFAccounts_Name"])
                 similar_deployments["statement"] = ""
                 similar_deployments["filters"] = {
-                    "opportunity owner region": list(set(map(lambda x: x["opportunity owner region"], deployment_locations))),
-                    "product": list(set(map(lambda x: x["product"], deployment_locations))),
-                    "industry": list(set(map(lambda x: x["industry"], deployment_locations)))
+                    "opportunity owner region": filter(None,list(set(map(lambda x: x["opportunity owner region"], deployment_locations)))),
+                    "product": filter(None,list(set(map(lambda x: x["product"], deployment_locations)))),
+                    "industry": filter(None,list(set(map(lambda x: x["industry"], deployment_locations))))
                     }
         except Exception as e:
             print "Error in get_similar_comp_deployments:\n", traceback.format_exc(), e
@@ -312,7 +312,7 @@ class GeoInsights(object):
                     company_name=company_dict["SFAccounts_Name"]
                     )
                 feasible_data["filters"] = {
-                    "product": list(set(map(lambda x: x["product"], product_locations)))
+                    "product": filter(None,list(set(map(lambda x: x["product"], product_locations))))
                     }
         except Exception as e:
             print "Error in feasible_prod_deployment_loc:\n", traceback.format_exc(),e
@@ -324,8 +324,9 @@ class GeoInsights(object):
             company_name = company_dict["SFAccounts_Name"]
             account_id = company_dict["SFAccounts_Id"]
             res = self.sfdeals_collection.aggregate([
-                {'$match': {'AccountId': account_id,
-                'Opportunity_Owner_s_Region__c':{'$exists':True}}},
+                {'$match': {
+                    'AccountId': account_id,
+                    'Opportunity_Owner_s_Region__c':{'$exists':True}}},
                 {'$project': {
                     'response': {
                         '$filter': {
@@ -380,8 +381,8 @@ class GeoInsights(object):
                 contract_data["statement"] = self.create_renewal_statement(res_list, company_name)
                 contract_data["heading"] = "See the contracts expiring within a year"
                 contract_data["filters"] = {
-                    "opportunity owner region": list(set(map(lambda x: x["opportunity owner region"], contract_data["locations"]))),
-                    "product": list(set(map(lambda x: x["product"], contract_data["locations"])))
+                    "opportunity owner region": filter(None,list(set(map(lambda x: x["opportunity owner region"], contract_data["locations"])))),
+                    "product": filter(None,list(set(map(lambda x: x["product"], contract_data["locations"]))))
                     }
         except Exception as e:
             print "Error in get_contract_list:\n", traceback.format_exc(), e

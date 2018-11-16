@@ -69,7 +69,10 @@ class Receiver(object):
     def get_session(self,source_name):
         session_info = self.get_saved_session(source_name)
         try:
-            if bool(self.current_milli_time() - int(session_info["timestamp"]) >= 1770000):
+            session_timeout = 1770000 
+            if source_name in ["kable"]:
+                session_timeout = 270000
+            if bool(self.current_milli_time() - int(session_info["timestamp"]) >= session_timeout):
                 session_active = self.session_verifier(session_info,source_name)
                 if not session_active:
                     print "Session Expired" if session_info["timestamp"] else "First Time" ,":::",source_name

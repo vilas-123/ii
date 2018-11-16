@@ -43,7 +43,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
 
   ngOnInit() {
-
+    
   }
 
   ngOnChanges(){
@@ -53,13 +53,10 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       if(!this.common.isEmpty(this.chartData.intent_data)){
         this.createChartData(this.chartData.intent_data);
       }
-
-
       this.recommendationData ={};
       this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
       this.recommendationData['widget_key'] = "blended_intent";
       this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
-
     }
   }
 
@@ -432,7 +429,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 }
 
  public chartinIt (dataSet, labels, type) {
-   let barPercentage = (dataSet[0].data.length > 3) ? 0.2000 : 0.2000;
+   let barPercentage = (dataSet[0].data.length >= 3) ? 0.2 : 0.1;
    let divId = "";
    let chartObject: Chart;
 
@@ -511,7 +508,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
                     zeroLineColor: "#fff",
                     zeroLineWidth: 0
                 },
-                barPercentage: 0.4,
+                barPercentage: barPercentage,
                 ticks: {
                     fontFamily: "'Open Sans Bold', sans-serif",
                     fontSize:11
@@ -522,7 +519,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         legend:{
             display:false
         },
-
+        responsive: true,
         pointLabelFontFamily : "Quadon Extra Bold",
         scaleFontFamily : "Quadon Extra Bold",
     };

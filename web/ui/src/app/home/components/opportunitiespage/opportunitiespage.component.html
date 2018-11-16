@@ -1,7 +1,7 @@
 
 <div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;" *ngIf="commonHasData">
   <div class="ui active dimmer">
-    <div class="ui text loader">Analyzing and Setting best opportunity as default...</div>
+    <div class="ui text loader">{{loaderMsg}}</div>
   </div>
 </div>
 
@@ -17,7 +17,7 @@
                   <img class="comanyinfo-logo absolute" [src]="logo_path">
                 </div>
               </a>
-            </div>
+            </div> 
 
 
             <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
@@ -26,19 +26,8 @@
                 <div class="ui grid" >
                   <div class="eleven wide column" id="custom-padd">
                     <div class="w-100 mrc-com-padd ">
-                      <!-- <form class="w-100">
-                          <mat-form-field class="w-100">
-                            <mat-select class="w-100" placeholder="Opportunity" [(value)]="opportunity_id"  (selectionChange)="selectOpp($event.value)">
-                              <mat-option *ngFor="let opprotunity of opportunitiesArr" [value]="opprotunity.opportunity_id">
-                                {{opprotunity.opportunity_name}}
-                              </mat-option>
-                            </mat-select>
-                          </mat-form-field>
-
-                        </form> -->
-                        <div class="chart-select pull-left relative select-box-section">
+                        <div class="chart-select pull-left relative select-box-section W-100 Opportunityselect">
                           <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px;">Opportunity</div>
-
                           <ng-select class="W-100 color-fff-imp" [items]="opportunitiesNamesArr"
                             [virtualScroll]="true"
                             [(ngModel)]="selectedName"
@@ -46,7 +35,6 @@
                             [ngModelOptions]="{standalone: true}">
                           </ng-select>
                         </div>
-
                     </div>
                   </div>
                   <div class="five wide column text-center" id="custom-padd">
@@ -111,7 +99,7 @@
                           </ng-template>
                         </div>
 
-                        
+
 
                       </div>
                     </div>
@@ -150,7 +138,7 @@
                     </div>
                 </div>
 
-                
+
 
               </div>
 
@@ -527,7 +515,7 @@
 
                                       <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                                         <div class="w-100" *ngIf="companiesArr">
-                                          <div class="w-100 Topics-head">Companies</div>
+                                          <div class="w-100 Topics-head">Companies (Select from a company below to see how we stack up against them)</div>
 
                                             <button class="{{company.class}}" *ngFor="let company of companiesArr" (click)="competitorCompanyFilter(company, selectedOption)">
                                               <span  class="h-100 w-100 d-block">{{company.name}}</span>
@@ -535,6 +523,10 @@
 
                                         </div>
                                       </div>
+
+                                      <!-- <div class="chart-select relative" style="">
+                                        <app-manage-competitor [competitors] = 'competitorsList'></app-manage-competitor>
+                                      </div> -->
 
                                       <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 74%;float: left;" [ngClass]="{makefull: gertnerReports.length == 0}">
                                           <div class="w-100">
@@ -1167,7 +1159,7 @@
                                                     <h5>Regions</h5>
                                                 </th>
                                                 <th width="20%">
-                                                    <h5>mrc</h5>
+                                                    <h5>MRC</h5>
                                                 </th>
                                               </tr>
                                             </thead>

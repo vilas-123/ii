@@ -41,8 +41,8 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   activeClassForSort = "pull-left item active";
   classForSort = "pull-left item";
   sortByArray = [
-    {"name": "Show Newest", "class": this.activeClassForSort, "flag": "desc"},
-    {"name": "Show Oldest", "class": this.classForSort, "flag": "asc"}
+    {"name": "Newest", "class": this.activeClassForSort, "flag": "desc"},
+    {"name": "Oldest", "class": this.classForSort, "flag": "asc"}
   ];
 
   //classes & data for pagination
@@ -85,7 +85,7 @@ export class AnalystPageComponent implements OnInit, OnDestroy {
   trackByIndex(index: number, obj: any): any {
     return index;
   }
-  
+
   //set active category
   setActiveCategory(item, index){
     // this.selectedFilters = {};

@@ -33,7 +33,7 @@
 
       <div class="ui secondary pointing  pull-left pointing-cutom-css
         relative">
-        <div class="W-100 CustomlabelField">Actions Recommended</div>
+        <div class="W-100 CustomlabelField">Status</div>
         <!-- <a tab class="pull-left"
           [ngClass]="menuClasses[i]"
           (click)="catCount[i]> 0 && changedValue(cat, i)"
@@ -60,53 +60,11 @@
           (click)="legendAction(i)"
           [ngStyle]="topicClasses[i]">
             <span >{{legend}}</span>
-
-            <!-- <div class="icon-block pull-right pointer" *ngIf="productResponse[i]" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div>
-
-            <ng-template let-popup #popupProductTemplate>
-              <div class="content" style="width:350px">
-                <div>
-                  <ol class="ui list">
-                    <li *ngIf="productResponse[i].supporting_action">
-                      <div>
-                        <div class="dotlist-msg">Supporting Action</div>
-                        <div class="dotlist-detail">
-                          <span class="dotlisted-name">
-                            {{productResponse[i].supporting_action}}
-                          </span>
-                        </div>
-                      </div>
-                    </li>
-                    <li *ngIf="productResponse[i].description">
-                      <div class="dotlist-div">
-                        <div class="dotlist-msg">Description</div>
-                        <div class="dotlist-detail">
-                          <span class="dotlisted-name">
-                            {{productResponse[i].description}}
-                          </span>
-                        </div>
-                      </div>
-                    </li>
-                    <li *ngIf="productResponse[i].primary_action">
-                      <div class="dotlist-div">
-                        <div class="dotlist-msg">Primary Action</div>
-                        <div class="dotlist-detail">
-                          <span class="dotlisted-name">
-                            {{productResponse[i].primary_action}}
-                          </span>
-                        </div>
-                      </div>
-                    </li>
-                  </ol>
-                </div>
-              </div>
-            </ng-template> -->
-
         </button>
       </div>
     </div>
 
-    <div class="ten wide computer sixteen wide tablet sixteen wide mobile
+    <div class="nine wide computer sixteen wide tablet sixteen wide mobile
       column" id="custom-padd">
       <div class="ui segment h-100 box-shadow-0 in">
         <div class="h-100 w-100">
@@ -114,17 +72,16 @@
         </div>
       </div>
     </div>
-    <div class="six wide computer sixteen wide tablet sixteen wide mobile
+    <div class="seven wide computer sixteen wide tablet sixteen wide mobile
       column" id="custom-padd">
-      <div class="ui segment h-100 box-shadow-0 in">
-        <div class="h-100 w-100">
-          <div
+      <div class="ui segment h-100 box-shadow-0 in legenddis">
+        <ol class="h-100 w-100 m-0 ui list legenddislist-ht">
+          <li
           *ngFor="let legend of legends; let i=index;"
-          (click)="legendAction(i)"
           [ngStyle]="topicClasses[i]">
-            <div>{{legend}}</div>
+            <div class="legendHeading">{{legend}}</div>
 
-            <div class="content" style="width:350px">
+            <div class="content">
               <div>
                 <ol class="ui list">
                   <li *ngIf="productResponse[i].supporting_action">
@@ -160,18 +117,9 @@
                 </ol>
               </div>
             </div>
-          </div>
-        </div>
+          </li>
+        </ol>
       </div>
     </div>
-
-
-    <!-- <div class="eight wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
-      <div class="ui segment h-100 box-shadow-0 in">
-        <div class="h-100 w-100">
-          <canvas id="third_chart"></canvas>
-        </div>
-      </div>
-    </div> -->
   </div>
 </div>

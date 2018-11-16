@@ -2092,36 +2092,47 @@ ul.ui.list li:last-child {
 ul.m-0.p-0.legend-list li{
     list-style-type: none;
     float: left;
-    padding: 1px 10px;
-    background: #dfe0e0;
+    padding: 0px 9px;
+    background: transparent;
     margin-right: 10px;
     margin-top: 7px;
     border-radius: 4px;
+    line-height: 16px;
     color: #212121;
-    font-size: 12px;
+    font-size: 14px;
+    padding-left: 20px;
+    position: relative
 }
-ul.m-0.p-0.legend-list li.Focusing{
-    color: #fff;
+ul.m-0.p-0.legend-list li.Focusing .legend-bg{
     background: #cb2d21;
 }
-ul.m-0.p-0.legend-list li.Engaging{
-    color: #fff;
+ul.m-0.p-0.legend-list li.Engaging .legend-bg{
     background: #47995a;
 }
-ul.m-0.p-0.legend-list li.Qualifying{
-    color: #fff;
+ul.m-0.p-0.legend-list li.Qualifying .legend-bg{
     background: #3f86ed;
 }
 
-ul.m-0.p-0.legend-list li.Researching{
-    color: #fff;
+ul.m-0.p-0.legend-list li.Researching .legend-bg{
     background: #de8246;
 }
+
+.legend-bg {
+    display: inline-block;
+    height: 14px;
+    width: 14px;
+    border-radius: 2px;
+    position: absolute;
+    top: 42%;
+    transform: translateY(-50%);
+    left: 1px;
+}
+
 
 .button-list {
     margin-bottom: 6px;
     cursor: pointer;
-    display: block;
+    display: inline-block;
     min-height: 1em;
     outline: 0;
     text-transform: none;
@@ -2134,13 +2145,14 @@ ul.m-0.p-0.legend-list li.Researching{
     -webkit-tap-highlight-color: transparent;
     transition: all .3s ease-in-out;
     background: transparent !important;
-    border: 1px solid #6b6565 !important;
-    padding: 8px 6px !important;
-    color: #333 !important;
+    border: 1px solid rgba(107, 101, 101, 0.73) !important;
+    padding: 8px 20px !important;
+    color: rgba(51, 51, 51, 0.9) !important;
     font-size: 12px !important;
     font-weight: 400 !important;
     border-radius: 4px !important;
-    width: 100%;
+    width: auto;
+    margin-right: 10px;
 }
 
 .CustomlabelField {
@@ -2215,16 +2227,6 @@ ul.m-0.p-0.legend-list li.Researching{
     text-transform: uppercase;
 }
 
-.legend-bg {
-    display: inline-block;
-    height: 14px;
-    width: 14px;
-    border-radius: 2px;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    left: 1px;
-}
 
 .weekly::before {
     bottom: 10%;
@@ -3508,6 +3510,14 @@ button {
 .arrow-down::before {
     top: 100%;
     transform: rotate(180deg);
+}
+.inner-ht-auto{
+    min-height: 155px;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-y: auto;
+    text-align: justify;
+    padding-right: 10px !important;
 }
 
 /*----------------------end comanyinfo css ------------------*/

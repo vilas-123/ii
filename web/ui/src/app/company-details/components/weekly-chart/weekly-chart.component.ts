@@ -129,7 +129,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               break;
           }
         }
-
+ 
       }
     }
 
@@ -432,7 +432,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 }
 
  public chartinIt (dataSet, labels, type) {
-   let barPercentage = (dataSet[0].data.length > 3) ? 0.5 : 0.2;
+   let barPercentage = (dataSet[0].data.length > 3) ? 0.2000 : 0.2000;
    let divId = "";
    let chartObject: Chart;
 
@@ -511,7 +511,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
                     zeroLineColor: "#fff",
                     zeroLineWidth: 0
                 },
-                barPercentage: barPercentage,
+                barPercentage: 0.4,
                 ticks: {
                     fontFamily: "'Open Sans Bold', sans-serif",
                     fontSize:11

@@ -416,7 +416,7 @@
                 <div id="slideClick" class=" thumbnailShow">
                     <div class="card-header color-fff head-common-padd">ICT Insights</div>
                     <div class="news-list color-fff" *ngIf="ict_data">
-                      <ol class="ui list list-inner-ht ICTExpense">
+                      <ol class="ui list list-inner-ht inner-ht-auto">
                         <li class="description" style="color:#fff" *ngIf="ict_data.statement">{{ict_data.statement}}</li>
                         <li class="description" style="color:#fff" *ngIf="ict_data.statement_predictive">{{ict_data.statement_predictive}}</li>
                       </ol>
@@ -431,7 +431,7 @@
             <div  class="four wide computer eight wide tablet sixteen wide mobile column" *ngIf="!competitorsDataHasData" id="custom-padd"  #competitorTag>
               <div class="ui segment  h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
                 <div id="slideClick " class=" thumbnailShow h-100">
-                    <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
+                    <div class="card-header  head-common-padd" style="padding-bottom: 23px;">
                         <span class=" lh-28 color-fff">Competitor Analysis</span>
                     </div>
 
@@ -453,7 +453,7 @@
                           </li>
                         </ul>
                     </div>
-                    <div class="arrow forexpamd-bottom-left absolute white" (click)="expandanim(competitorTag,'open','competitorTag')">
+                    <div class="arrow forexpamd-bottom-left absolute white pointer" (click)="expandanim(competitorTag,'open','competitorTag')">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                         <defs>
                           <style>
@@ -634,8 +634,8 @@
             <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht" *ngIf="!chaseoppHasData"  id="custom-padd">
                 <div class="ui segment h-100 dark-blue-bg in" >
                   <div class="card-header color-black head-common-padd"><span class="color-fff">Chase content</span></div>
-                  <div class="recommendations-list dotlist">
-                    <ol class="ui list color-fff list-inner-ht">
+                  <div class="recommendations-list dotlist" style="padding-bottom:0 !important">
+                    <ol class="ui list color-fff list-inner-ht inner-ht-auto">
                       <li *ngFor="let chase of chaseArr">
                         <div class="dotlist-div">
                           <div class="dotlist-msg">{{chase.title}}</div>

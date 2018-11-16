@@ -265,7 +265,6 @@ app.use('/js',express.static('../web/js'));
 
 
 function ensureAuthenticated(req, res, next) {
-    console.log("==?>",  req.path, req.originalUrl);
     if (req.path.indexOf('/bot') !== -1 || req.path.indexOf('/platform') !== -1  || req.path.indexOf('/ui/v2') !== -1){
       req.session.prev_path = req.originalUrl;
       if(req.query.tUrl) {

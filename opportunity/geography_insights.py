@@ -685,6 +685,8 @@ class GeoInsights(object):
         try:
             geo_insights_data = json.loads(self.cache_obj.redis_obj.get(opportunity_id + "_geography_insights_" + current_lob.strip().lower()))
             data_dict = geo_insights_data[main_category]
+            data_dict["filters"] = self.update_filters(data_dict, filters_inputs)
+
             filter_locations = []
             for location in data_dict["locations"]:
                 lat_long_info = dict(filter(lambda x:x[0] not in ["label_info"], location.items()))
@@ -695,8 +697,6 @@ class GeoInsights(object):
                 if lat_long_info.get("label_info",[]):
                     filter_locations.append(lat_long_info)
 
-            all_filtered_info = sum(map(lambda x:x['label_info'],filter_locations),[])
-            data_dict["filters"] = {k:list(set(map(lambda x:x[k],all_filtered_info))) for k in data_dict["filters"].keys()}
             data_dict["locations"] = filter_locations
             data_dict["selected_filters"] = filters_inputs
             data_dict["selected_checkbox"] = json_data.get("add_checkbox",{})
@@ -713,6 +713,23 @@ class GeoInsights(object):
         print "filter call sent..!!"
         print "------"*15
         return json.dumps({})
+
+    def update_filters(self, data_dict, filters_inputs):
+        # all_filtered_info = sum(map(lambda x:x['label_info'],filter_locations),[])
+        # {k:list(set(map(lambda x:x[k],all_filtered_info))) for k in data_dict["filters"].keys()}
+        filter_dict = {}
+        for each_key in data_dict["filters"].keys():
+            filtered_items = []
+            match_condition = self.filter_keys(each_key, filters_inputs)
+            for location in data_dict["locations"]:
+                for info in location["label_info"]:
+                    if all([x in info.items() for x in match_condition.items()]):
+                        filtered_items.append(info)
+            filter_dict[each_key] = list(set(map(lambda x:x[each_key],filtered_items)))
+        return filter_dict
+
+    def filter_keys(self, key_name, filters_inputs):
+        return dict(filter(lambda x:x[0] != key_name, filters_inputs.items()))
 
 if __name__ == '__main__':
     # sample_data = {}

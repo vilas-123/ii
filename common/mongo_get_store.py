@@ -488,7 +488,7 @@ class MongoGetStore(object):
     def save_company_dict(self,company_data):
         try:
             ## need to  change collection
-	    company_dict = deepcopy(company_data)
+            company_dict = deepcopy(company_data)
             index_name = "sfdc_account_id"
             collection_name = "tata_company_search_sfdc"
             collection = self.source_db[collection_name]

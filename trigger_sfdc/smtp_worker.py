@@ -12,12 +12,12 @@ class SMTPWorker(object):
     def __init__(self):
         self.gm_worker = gearman.GearmanWorker(["localhost:4730"])
         self.gm_worker.register_task("smtp_mailer_worker", self.main)
-        
+
         # Switch fromaddr on Tata Server
         self.fromaddr = "asmi.marketing.insights@gmail.com"
         # self.fromaddr = "no-reply@tatacommunications.com"
 
-    
+
     def login(self):
         try:
             # Switch SMTP relay on Tata Server
@@ -34,7 +34,7 @@ class SMTPWorker(object):
             print "LOGOUT"
         except Exception:
             print "FAILED TO LOGOUT",traceback.format_exc()
-    
+
     def reLoginStatus(self):
         try:
             status = self.server.noop()[0]
@@ -45,7 +45,6 @@ class SMTPWorker(object):
             else: print "ACTIVE SESSION"
         except Exception:
             print '\n\n """IMPORTANT""" Error on Sending'
-            self.telegramAlert(str(traceback.format_exc()))
 
     def mailStructure(self, toaddrs_dict, mailer, subject):
         text = ""
@@ -62,10 +61,12 @@ class SMTPWorker(object):
             except Exception:
                 print "Error in Mail Struture : ",traceback.format_exc()
         return text
-    
+
     def mailNewsletter(self,email_id,text):
         status = False
         try:
+            if isinstance(email_id,list) and email_id and isinstance(email_id[0],list):
+                email_id = sum(filter(None, email_id),[])
             if email_id and text:
                 print "Notified to : ",email_id
                 self.reLoginStatus()
@@ -79,10 +80,9 @@ class SMTPWorker(object):
                 status = True
         except Exception as e :
             status = True
-            print traceback.format_exc()
-            self.telegramAlert(str(traceback.format_exc()))
+            print "Error in mailNewsletter:\n", traceback.format_exc()
         return status
-    
+
     def main(self,g_j,g_d):
         data = {"html_txt": "", "toaddrs_dict": {}, "subject": ""}
         data = json.loads(g_d.data)
@@ -103,4 +103,3 @@ class SMTPWorker(object):
 if __name__ == '__main__':
     obj = SMTPWorker()
     obj.gm_worker.work()
-    

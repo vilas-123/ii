@@ -32,7 +32,10 @@ class Helper(object):
         login_obj = {}
         if self.redis_obj_sessions.exists("LOGIN_REQ_OBJECTS"+"_"+str(source_name.upper())):
             login_obj = json.loads(self.redis_obj_sessions.get("LOGIN_REQ_OBJECTS"+"_"+str(source_name.upper())))
-        if (not login_obj) or (login_obj and self.current_milli_time() - int(login_obj["timestamp"]) >= 870000):
+        session_timeout = 1770000 
+        if source_name and source_name in ["kable"]:
+            session_timeout = 270000
+        if (not login_obj) or (login_obj and self.current_milli_time() - int(login_obj["timestamp"]) >= session_timeout):
             try:
                 login_job = self.gm_client.submit_job(str(self.config["login_request"]), json.dumps(source_name),priority=PRIORITY_HIGH)
                 login_obj = json.loads(login_job.result)

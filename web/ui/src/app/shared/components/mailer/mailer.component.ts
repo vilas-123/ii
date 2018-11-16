@@ -15,6 +15,7 @@ import { FormControl, ValidatorFn } from '@angular/forms';
 import { AbstractControl } from '@angular/forms';
 import { FormGroup } from '@angular/forms';
 import { FormBuilder } from '@angular/forms';
+import { Validators } from '@angular/forms';
 
 
 @Component({
@@ -94,7 +95,7 @@ export class MailerComponent implements OnInit, OnChanges {
   ngOnInit() {
 
     this.emailForm = this.fb.group({
-      toEmail: ['', [this.emailValidator()]],
+      toEmail: ['', [Validators.required,this.emailValidator()]],
       ccEmail: ['',[this.emailValidator()]]
     });
 

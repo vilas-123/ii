@@ -489,6 +489,33 @@ module.exports = function(connection) {
               getResult(sql, params,0, cb);
 
           },
+          setTrackingLog : function(data, cb) {
+              var starttime;
+              starttime = moment().utc().unix();
+              var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?, ?)';
+
+              var params = [
+                "trackv2_logs",
+                "user_id",
+                "tabname",
+                "opportunityId",
+                "accountId",
+                "source",
+                "page",
+                "createdOn",
+                data.userId,
+                data.tabname,
+                data.opportunityId,
+                data.accountId,
+                data.source,
+                data.page,
+                starttime,
+
+              ];
+
+              getResult(sql, params,0, cb);
+
+          },
           /*update session log*/
           updateSessionLog : function(data, cb) {
 

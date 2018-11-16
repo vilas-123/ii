@@ -13,6 +13,7 @@ import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 import { ModalPopupComponent } from '../shared/components/modal-popup/modal-popup.component';
 import { MailerComponent } from '../shared/components/mailer/mailer.component';
 import { ManageCompetitorComponent } from './components/manage-competitor/manage-competitor.component';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @NgModule({
   imports: [
@@ -22,7 +23,8 @@ import { ManageCompetitorComponent } from './components/manage-competitor/manage
     SuiModule,
     FormsModule,
     ReactiveFormsModule,
-    MatSelectModule
+    MatSelectModule,
+    NgSelectModule
   ],
   declarations: [AccountNameComponent, HomeComponent, OpportunitiespageComponent, ManageCompetitorComponent],
   entryComponents: [ModalPopupComponent, MailerComponent]

@@ -43,27 +43,25 @@
           {{cat}} - <span style="color:#6a6e73"> ({{catCount[i]}}) </span>
         </a> -->
         <ul class="m-0 p-0 legend-list">
-          <li class="Focusing">Focusing</li>
-          <li class="Engaging">Engaging</li>
-          <li class="Qualifying">Qualifying</li>
-          <li class="Researching">Researching</li>
+          <li class="Focusing"><span class="legend-bg"></span>Focusing</li>
+          <li class="Engaging"><span class="legend-bg"></span>Engaging</li>
+          <li class="Qualifying"><span class="legend-bg"></span>Qualifying</li>
+          <li class="Researching"><span class="legend-bg"></span>Researching</li> 
         </ul>
       </div>
     </div>
 
-    <div class="four wide computer sixteen wide tablet sixteen wide mobile
+    <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile
       column" id="custom-padd">
       <div class="ui segment h-100 box-shadow-0 in">
         <div class="w-100 Topics-head">Topics</div>
         <button class="button-list"
           *ngFor="let legend of legends; let i=index;"
-
+          (click)="legendAction(i)"
           [ngStyle]="topicClasses[i]">
-          <!-- <span class="legend-bg" [ngStyle]="{'background':
-            dynamicColosrArr[i]}"></span>{{legend}} -->
-            <span (click)="legendAction(i)">{{legend}}</span>
+            <span >{{legend}}</span>
 
-            <div class="icon-block pull-right pointer" *ngIf="productResponse[i]" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div>
+            <!-- <div class="icon-block pull-right pointer" *ngIf="productResponse[i]" suiPopup [popupTemplate]="popupProductTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></div>
 
             <ng-template let-popup #popupProductTemplate>
               <div class="content" style="width:350px">
@@ -102,13 +100,13 @@
                   </ol>
                 </div>
               </div>
-            </ng-template>
+            </ng-template> -->
 
         </button>
       </div>
     </div>
 
-    <div class="twelve wide computer sixteen wide tablet sixteen wide mobile
+    <div class="ten wide computer sixteen wide tablet sixteen wide mobile
       column" id="custom-padd">
       <div class="ui segment h-100 box-shadow-0 in">
         <div class="h-100 w-100">
@@ -116,6 +114,57 @@
         </div>
       </div>
     </div>
+    <div class="six wide computer sixteen wide tablet sixteen wide mobile
+      column" id="custom-padd">
+      <div class="ui segment h-100 box-shadow-0 in">
+        <div class="h-100 w-100">
+          <div
+          *ngFor="let legend of legends; let i=index;"
+          (click)="legendAction(i)"
+          [ngStyle]="topicClasses[i]">
+            <div>{{legend}}</div>
+
+            <div class="content" style="width:350px">
+              <div>
+                <ol class="ui list">
+                  <li *ngIf="productResponse[i].supporting_action">
+                    <div>
+                      <div class="dotlist-msg">Supporting Action</div>
+                      <div class="dotlist-detail">
+                        <span class="dotlisted-name">
+                          {{productResponse[i].supporting_action}}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                  <li *ngIf="productResponse[i].description">
+                    <div class="dotlist-div">
+                      <div class="dotlist-msg">Description</div>
+                      <div class="dotlist-detail">
+                        <span class="dotlisted-name">
+                          {{productResponse[i].description}}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                  <li *ngIf="productResponse[i].primary_action">
+                    <div class="dotlist-div">
+                      <div class="dotlist-msg">Primary Action</div>
+                      <div class="dotlist-detail">
+                        <span class="dotlisted-name">
+                          {{productResponse[i].primary_action}}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
 
     <!-- <div class="eight wide computer eight wide tablet sixteen wide mobile column" id="custom-padd">
       <div class="ui segment h-100 box-shadow-0 in">

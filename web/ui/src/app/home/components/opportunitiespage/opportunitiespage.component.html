@@ -22,11 +22,11 @@
 
             <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
 
-              <div class="ui segment blue-bg segment-mb"  [ngClass]="{loading: !selectOppHasData}">
+              <div class="ui segment blue-bg segment-mb"  [ngClass]="{loading: !selectOppHasData}" style="z-index: 99;">
                 <div class="ui grid" >
                   <div class="eleven wide column" id="custom-padd">
                     <div class="w-100 mrc-com-padd ">
-                      <form class="w-100">
+                      <!-- <form class="w-100">
                           <mat-form-field class="w-100">
                             <mat-select class="w-100" placeholder="Opportunity" [(value)]="opportunity_id"  (selectionChange)="selectOpp($event.value)">
                               <mat-option *ngFor="let opprotunity of opportunitiesArr" [value]="opprotunity.opportunity_id">
@@ -34,8 +34,20 @@
                               </mat-option>
                             </mat-select>
                           </mat-form-field>
-                        </form>
-                    </div> 
+
+                        </form> -->
+                        <div class="chart-select pull-left relative select-box-section">
+                          <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px;">Opportunity</div>
+
+                          <ng-select class="W-100 color-fff-imp" [items]="opportunitiesNamesArr"
+                            [virtualScroll]="true"
+                            [(ngModel)]="selectedName"
+                            (change)="selectOpp($event)"
+                            [ngModelOptions]="{standalone: true}">
+                          </ng-select>
+                        </div>
+
+                    </div>
                   </div>
                   <div class="five wide column text-center" id="custom-padd">
                       <div class="total-mrc mrc-com-padd">
@@ -53,17 +65,17 @@
                   <!-- =================== LOB UI ================= -->
 
                     <div class="column p-0 h-100" *ngIf="product_lob">
-                      <div class="w-100 d-table h-100">
+                      <div class="w-100 d-table h-100 relative">
                         <div class="d-table-cell w-100" >
 
-                            <div class="ForOneLOB-block w-100">
+                            <!-- <div class="ForOneLOB-block w-100">
                               <div class="d-table m-auto">
                                 <div class="grading-list-head color-fff">{{product_lob}}</div>
                                 <div class="grading-list-subhead color-light-blue">LOB</div>
                               </div>
-                            </div>
+                            </div> -->
 
-                          <!-- <div class="ForOneLOB-block w-100" *ngIf="LOBArr.length < 0 ;else moreThenOneLOB">
+                          <div class="ForOneLOB-block w-100" *ngIf="LOBArr.length == 1 ;else moreThenOneLOB">
                             <div class="d-table m-auto">
                               <div class="grading-list-head color-fff">{{product_lob | titlecase}}</div>
                               <div class="grading-list-subhead color-light-blue">LOB</div>
@@ -71,11 +83,20 @@
                           </div>
                           <ng-template #moreThenOneLOB>
                             <div class="moreThenOneLOB-block">
-                              <div class="d-table m-auto">
+                              <div class="d-table m-auto w-100">
                                 <div class="chart-select w-100 relative">
-                                    <div class="W-100 CustomlabelField" style="color:#8caaf8">Select LOB</div>
-                                    <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0 color-fff-imp" (selectedOptionChange)="LOBchanged($event)"
-                                                  [(ngModel)]="selectedOption"
+                                    <div class="W-100 CustomlabelField" style="color:#8caaf8">Select LOB
+                                      <div class="lob-icon relative">
+                                        <i class="exclamation circle icon pointer" *ngIf="LOBArr.length > 1"></i>
+                                        <div class="LOBTooltip absolute arrow-up arrow-down"  [ngClass]="{showLOBmsgClass: showLOBmsg}">
+                                            <!-- <div class="pull-left" style="position: absolute;left: 8px;top: 2px;"><i class="exclamation circle icon" style="color: #b7b6c3;"></i></div> -->
+                                            <p class="pull-left m-0 LOBTooltip-text">This opportunity has multiple LOB's.</p>
+                                            <div class="pull-left close pointer color-fff" (click)="closeLOBpopUp()">×</div>
+                                          </div>
+                                      </div>
+                                    </div>
+                                    <sui-select style="padding-left: 2px !important;" class="selection ui primary button chart-btn m-0 color-fff-imp  w-100" (selectedOptionChange)="LOBchanged($event)"
+                                                  [(ngModel)]="product_lob"
                                                   [options]="LOBArr"
                                                   [isSearchable]="false"
                                                   [isDisabled]="false"
@@ -87,8 +108,11 @@
                                 </div>
                               </div>
                             </div>
-                          </ng-template> -->
+                          </ng-template>
                         </div>
+
+                        
+
                       </div>
                     </div>
 
@@ -126,11 +150,7 @@
                     </div>
                 </div>
 
-                <!-- <div class="LOBTooltip absolute arrow-up">
-                  <div class="pull-left"><i class="exclamation circle icon" style="color: #b7b6c3;"></i></div>
-                  <p class="pull-left m-0 LOBTooltip-text">This opportunity has multiple LOB's. Please select to see my insigths</p>
-                  <div class="pull-left close pointer color-fff">×</div>
-                </div> -->
+                
 
               </div>
 
@@ -284,7 +304,23 @@
                       </thead>
                       <tbody>
                         <tr *ngFor="let item of icp_data">
-                          <td>{{item.product_name}}</td>
+                          <td>
+                            {{item.product_name}}
+
+                            <!--display insights-->
+                            <span class="icon-block pointer" *ngIf="item.insights.length" suiPopup [popupTemplate]="popupProductInsightTemplate" popupPlacement="right" popupTrigger="outsideClick"><i class="exclamation circle icon" style="color: #1c3f9a;   font-size: 16px;opacity: 1;left: 5px;top: 1px;"></i></span>
+
+                            <ng-template let-popup #popupProductInsightTemplate>
+                              <div class="content" style="width:350px">
+                                  <ol class="ui list bloack">
+                                    <li class="item" *ngFor="let insight of item.insights">
+                                      {{insight}}
+                                    </li>
+                                  </ol>
+                              </div>
+                            </ng-template>
+                          </td>
+
                           <td>{{item.score}}</td>
                         </tr>
                       </tbody>
@@ -392,7 +428,7 @@
                 <div id="slideClick" class=" thumbnailShow">
                     <div class="card-header color-fff head-common-padd">ICT Insights</div>
                     <div class="news-list color-fff" *ngIf="ict_data">
-                      <ol class="ui list list-inner-ht ICTExpense">
+                      <ol class="ui list list-inner-ht inner-ht-auto">
                         <li class="description" style="color:#fff" *ngIf="ict_data.statement">{{ict_data.statement}}</li>
                         <li class="description" style="color:#fff" *ngIf="ict_data.statement_predictive">{{ict_data.statement_predictive}}</li>
                       </ol>
@@ -407,7 +443,7 @@
             <div  class="four wide computer eight wide tablet sixteen wide mobile column" *ngIf="!competitorsDataHasData" id="custom-padd"  #competitorTag>
               <div class="ui segment  h-100 dark-blue-bg full-bg in"  style="overflow:hidden">
                 <div id="slideClick " class=" thumbnailShow h-100">
-                    <div class="card-header  head-common-padd" style="padding-bottom: 20px;">
+                    <div class="card-header  head-common-padd" style="padding-bottom: 23px;">
                         <span class=" lh-28 color-fff">Competitor Analysis</span>
                     </div>
 
@@ -417,19 +453,19 @@
                     <!--===================list===============-->
                     <div class="news-list">
                        <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
-                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="expandanim(competitorTag,'open','competitorTag')">
+                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="expandanim(competitorTag,'open','competitorTag');openPanel('detailed_view')">
                             {{detailed_view_statement}}
                           </li>
-                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="expandanim(competitorTag,'open','competitorTag')">
+                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="expandanim(competitorTag,'open','competitorTag');openPanel('market_movements_questions')">
                             {{market_movements_questions_statement}}
                           </li>
                           <li *ngIf="region_question" class="ng-star-inserted pointer color-fff" style="margin-bottom:8px !important;" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)">
                             {{region_question_statement}}
-                        
+
                           </li>
                         </ul>
                     </div>
-                    <div class="arrow forexpamd-bottom-left absolute white" (click)="expandanim(competitorTag,'open','competitorTag')">
+                    <div class="arrow forexpamd-bottom-left absolute white pointer" (click)="expandanim(competitorTag,'open','competitorTag')">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                         <defs>
                           <style>
@@ -443,8 +479,8 @@
                       </svg>
                     </div>
                 </div>
-                <div id="slideSection" class="slidehide">
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close', 'competitorTag')">&times;</div>
+                <div id="slideSection" class="slidehide" >
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close', 'competitorTag');">&times;</div>
 
                   <div class="ui one column grid">
                       <div class="column">
@@ -457,16 +493,16 @@
                           <app-recommendation [recommendations] = 'recommendationData["competitors_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                         </div>
 
-                        <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" *ngIf="detailed_view">
-                          <sui-accordion-panel [(isOpen)]="panelOpen1" [isDisabled]="false">
+                        <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" [ngClass]="{activePanel: detailed_view_panel}"  *ngIf="detailed_view" (click)="openPanel('detailed_view')">
+                          <sui-accordion-panel [(isOpen)]="detailed_view_panel" [isDisabled]="false">
                               <div title class="custom-title">
-                                  <i class="dropdown icon" (click)="panelOpen1 = !panelOpen1"></i>
+                                  <i class="dropdown icon"></i>
                                   {{detailed_view_statement}}
                               </div>
                               <div content>
                                   <!-- {{relationshipDataTable}} -->
                                   <div class="ui one column grid">
-                                    <div class="column" >
+                                    <div class="column" style="padding-left: 38px !important;">
                                       <div class="w-100" id="custom-padd">
 
                                         <div class="chart-select relative" style="margin-bottom: 12px !important;">
@@ -482,24 +518,24 @@
                                                                   [value]="option">
                                             </sui-select-option>
                                           </sui-select>
-      
+
                                         </div>
-      
+
                                       </div>
-      
-      
-      
+
+
+
                                       <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                                         <div class="w-100" *ngIf="companiesArr">
                                           <div class="w-100 Topics-head">Companies</div>
-      
+
                                             <button class="{{company.class}}" *ngFor="let company of companiesArr" (click)="competitorCompanyFilter(company, selectedOption)">
                                               <span  class="h-100 w-100 d-block">{{company.name}}</span>
                                             </button>
-      
+
                                         </div>
                                       </div>
-      
+
                                       <div class="twelve wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 74%;float: left;" [ngClass]="{makefull: gertnerReports.length == 0}">
                                           <div class="w-100">
                                             <table class="ui celled table" *ngIf="compatitorCompaniesArr.length">
@@ -529,7 +565,7 @@
                                             </table>
                                           </div>
                                       </div>
-      
+
                                       <div class="four wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd" style="width: 26%;float: left;" *ngIf="gertnerReports.length">
                                           <div class="w-100" style="padding-left: 0 !important;">
                                             <div class="w-100 inner-side-tiles">
@@ -552,10 +588,10 @@
                           </sui-accordion-panel>
                       </sui-accordion>
 
-                      <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" *ngIf="market_movements_questions">
-                      <sui-accordion-panel [(isOpen)]="panelOpen2" [isDisabled]="false">
+                      <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" [ngClass]="{activePanel: market_movements_questions_panel}" *ngIf="market_movements_questions" (click)="openPanel('market_movements_questions')">
+                      <sui-accordion-panel [(isOpen)]="market_movements_questions_panel" [isDisabled]="false">
                           <div title class="custom-title">
-                              <i class="dropdown icon" (click)="panelOpen2 = !panelOpen2"></i>
+                              <i class="dropdown icon" ></i>
                               {{market_movements_questions_statement}}
                           </div>
                           <div content>
@@ -576,25 +612,15 @@
                           </div>
                         </sui-accordion-panel>
                       </sui-accordion>
-                        
-                      <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" *ngIf="region_question">
-                        <sui-accordion-panel [(isOpen)]="panelOpen3" [isDisabled]="true" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)">
-                            <div title class="custom-title">
-                                <i class="dropdown icon" (click)="panelOpen3 = !panelOpen3"></i>
-                                {{region_question_statement}}
-                            </div>
-                            <div content>
-                                <!-- {{relationshipDataTable}} -->
-                                <div class="ui one column grid">
-                                  <div class="column" >
-                                  </div>
-                                </div>
-                            </div>
-                          </sui-accordion-panel>
-                        </sui-accordion>
-                        
+
+                      <div class="ui styled fluid accordion custom-panel in" *ngIf="region_question">
+                        <div class="title custom-title" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)" >
+                          {{region_question_statement}}
                         </div>
+                      </div>
+
                     </div>
+                  </div>
                 </div>
               </div>
 
@@ -607,7 +633,7 @@
                 <div class="ui segment h-100 white-bg in">
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="closepdf()">&times;</div>
                   <div class="card-header color-fff head-common-padd"><span class="color-light-red">Competitor Analysis</span></div>
-                    <app-pdf-viewer [PData]="pdfdata" ></app-pdf-viewer>
+                    <app-pdf-viewer [PData]="pdfdata" class="h-100 w-100"></app-pdf-viewer>
                 </div>
               </div>
             </div>
@@ -620,8 +646,8 @@
             <div class="four wide computer eight wide tablet sixteen wide mobile column tile-minht" *ngIf="!chaseoppHasData"  id="custom-padd">
                 <div class="ui segment h-100 dark-blue-bg in" >
                   <div class="card-header color-black head-common-padd"><span class="color-fff">Chase content</span></div>
-                  <div class="recommendations-list dotlist">
-                    <ol class="ui list color-fff list-inner-ht">
+                  <div class="recommendations-list dotlist" style="padding-bottom:0 !important">
+                    <ol class="ui list color-fff list-inner-ht inner-ht-auto">
                       <li *ngFor="let chase of chaseArr">
                         <div class="dotlist-div">
                           <div class="dotlist-msg">{{chase.title}}</div>
@@ -705,13 +731,6 @@
                             <div >
                               <table class="ui small table headsticky" >
                                 <thead>
-                                  <tr style="background: #f9fafb;">
-                                    <th bind-attr.colspan="contractsKeySelected.length">
-                                      <div class="ui header card-header">
-                                        <span style="font-size: 18px;font-weight: 600;font-family: semibold-font;">{{item | removeUnderscore | titlecase}}</span>
-                                      </div>
-                                    </th>
-                                  </tr>
                                   <tr>
                                     <th *ngFor="let heading of contractHeadings[item];">
                                         <h5>{{heading}}</h5>

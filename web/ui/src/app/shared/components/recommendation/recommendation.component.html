@@ -5,7 +5,7 @@
     </span>
     <span class="insights-head" *ngIf="recommendationsList.length">Analyst Recommendations</span>
 
-    <button class="AddRecommendation" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;" *ngIf="(userType === 'analyst')">
+    <button class="AddRecommendation" suiPopup [popupTemplate]="popupTemplate" popupPlacement="left" popupTrigger="outsideClick" style="float:right;" *ngIf="(userType === 'analyst')" (click)="clearForm();">
       <span suiPopup popupText="Add a recommendation" style="width:100%;display: block" popupPlacement="left"><img style="width:100%" [src]="topicimg"></span>
     </button>
 

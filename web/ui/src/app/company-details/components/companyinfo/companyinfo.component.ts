@@ -7,6 +7,9 @@ import { Subscription } from 'rxjs';
 import { OpportunitiesService } from "../../../shared/services/opportunities-service/opportunities.service";
 import { Pipe, PipeTransform } from '@angular/core';
 import { RecommendationService } from '../../../shared/services/recommendation/recommendation.service';
+import { ElementRef } from '@angular/core';
+import { ViewChild } from '@angular/core';
+import { ScrollToService } from 'ng2-scroll-to-el';
 
 @Component({
   selector: 'app-companyinfo',
@@ -71,8 +74,14 @@ export class CompanyinfoComponent implements OnInit {
   opportunityId = "" //to redirect show opportunity page
 
   mapData : any = {};//to show map
+  tabName: string = "";
+  sourceFlag : string = "";
 
-  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService, private recommendationService: RecommendationService) {
+  @ViewChild('expandtag') expandtag: ElementRef;
+  @ViewChild('Revenuetag') Revenuetag: ElementRef;
+  @ViewChild('newstag') newstag: ElementRef;
+
+  constructor(private route: ActivatedRoute, private companyDetailsService : CompanyDetailsService, private router: Router, private common : CommonServiceService, private opService: OpportunitiesService, private recommendationService: RecommendationService, private scrollService: ScrollToService) {
    }
 
   ngOnInit() {
@@ -95,7 +104,8 @@ export class CompanyinfoComponent implements OnInit {
       if(params['id']){
         this.accId = params['id'];
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
-
+        this.tabName = this.route.snapshot.queryParamMap.get("tabname");
+        this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
 
         // this.opSubscription = this.opService.getInit().subscribe(
         //     (msg: any)  => {
@@ -286,12 +296,38 @@ export class CompanyinfoComponent implements OnInit {
                }
             );
 
+            this.setDefaultTab();
+
       } else {
         this.router.navigate(['/']);
       }
     })
 
   }
+
+
+  setDefaultTab(){
+    switch (this.tabName) {
+        case "newstag":
+          if(!this.newHasData) {
+              this.expandanim(this.newstag.nativeElement, 'open',this.tabName);
+          }
+        break;
+        case "Revenuetag":
+          if(!this.Revenuehasdata) {
+              this.expandanim(this.Revenuetag.nativeElement, 'open', this.tabName);
+            }
+        break;
+        case "expandtag":
+          if(!this.ICThasdata) {
+              this.expandanim(this.expandtag.nativeElement, 'open', this.tabName);
+            }
+        break;
+      default:
+        break;
+    }
+  }
+
 
   public sendDataReq(tag){
     tag.innerText = "Requesting...";
@@ -318,8 +354,25 @@ export class CompanyinfoComponent implements OnInit {
     }
   }
 
+  scrollToTop(element) {
+      this.scrollService.scrollTo(element,600,-100);
+  }
 
-  public expandanim(expandtag, type) {
+  sendTrackStatus(tagName){
+      let data = {};
+      data['tabname'] = tagName;
+      data['page'] = 'company_info';
+      data['opportunityId'] = '';
+      data['accountId'] = this.accId;
+      data['source'] = this.sourceFlag;
+      this.opService.saveTrcking(data)
+      if(this.sourceFlag != 'web'){
+        this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
+      }
+
+  }
+
+  public expandanim(expandtag, type, tagName) {
 
     if (type === 'open') {
       expandtag.id = 'makefull';
@@ -334,6 +387,8 @@ export class CompanyinfoComponent implements OnInit {
           expandtag.children[0].lastChild.classList.remove('slidehide');
           expandtag.children[0].lastChild.classList.add('slideshow');
          }, 300);
+         this.scrollToTop(expandtag);
+         this.sendTrackStatus(tagName);
       }, 300);
     }
 

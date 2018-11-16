@@ -44,7 +44,8 @@ class UserInputs(object):
             "Products With Potential Sell": "icptag",
             "Contracts": "contracts_info_dataTag",
             "Vendor landscape": "contracts_info_dataTag",
-            "Competitor Analysis": "competitorTag"
+            "Competitor Analysis": "competitorTag",
+            "Relationship analysis": "relationshipTagTag"
             }
         self.widget_key_mapping = {
             "recent_news": "newstag",
@@ -54,7 +55,8 @@ class UserInputs(object):
             "predictive_data": "icptag",
             "contracts_info": "contracts_info_dataTag",
             "vendor_data": "contracts_info_dataTag",
-            "competitors_data": "competitorTag"
+            "competitors_data": "competitorTag",
+            "relationship_analysis": "relationshipTagTag"
             }
         self.server_path = "https://asmiuat.com"
         self.specific_widget_redirect = "{server_path}/ui/v2/?tUrl={actual_link}?tabname={tab_key}&source=email"
@@ -166,7 +168,7 @@ class UserInputs(object):
                         specific_redirect = self.specific_widget_redirect.format(server_path=self.server_path, actual_link=default_redirect, tab_key=self.widget_name_mapping[item]) if item in self.widget_name_mapping else ""
                         modified_data.append({"name": item, "redirection_link": specific_redirect if specific_redirect else default_redirect})
                     if key in ["asmi_statements", "analyst_recommendations"]:
-                        specific_redirect = self.specific_widget_redirect.format(server_path=self.server_path, actual_link=default_redirect, tab_key=self.widget_name_mapping[item.get("widget_key","")]) if item.get("widget_key","") in self.widget_key_mapping else ""
+                        specific_redirect = self.specific_widget_redirect.format(server_path=self.server_path, actual_link=default_redirect, tab_key=self.widget_key_mapping[item.get("widget_key","")]) if item.get("widget_key","") in self.widget_key_mapping else ""
                         data_to_add = {
                             "statement": item["statement"],
                             "widget_name": item.get("widget_name",""),
@@ -213,9 +215,7 @@ class UserInputs(object):
             data_for_preview["analyst_email"] = json_data["email"]
             data_for_preview["call_type"] = "send" if json_data.get("send", False) else "preview"
             if json_data.get("send", False):
-                address_dict = {"to":json_data["to_email"]}
-                if json_data["cc_email"]: address_dict["cc"] = json_data["cc_email"]
-                data_for_preview["toaddrs_dict"] = address_dict
+                data_for_preview["toaddrs_dict"] = {"to":json_data["to_email"], "cc":json_data["cc_email"]}
             preview_html = self.mail_obj.main(data_for_preview)
         except Exception as e:
             print "Error in save_emailer:\n", traceback.format_exc(), e

@@ -32,6 +32,7 @@ class Opportunity(object):
         self.cust_reference_collection = mongo_conn["tata_sfdc_data"]["CustomerRefrences"]
         self.maroon_scores_collections = mongo_conn["tata_sfdc_data"]["maroonScore"]
         self.user_inputs_collection = mongo_conn["tata_sfdc_data"]["opportunity_user_inputs"]
+        self.unidentified_lob_collection = mongo_conn["tata_sfdc_data"]["unidentified_lob"]
 
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
@@ -53,6 +54,11 @@ class Opportunity(object):
             account_opportunities = self.get_opportunities(account_id, email_id, opportunity_id)
             if not opportunity_id:
                 opportunity_id = account_opportunities[0]["opportunity_id"]
+
+            print "\taccount_id: ", account_id
+            print "\topportunity_id: ", opportunity_id
+            if selected_lob: print "\tselected_lob: ", selected_lob
+
             opp_data = self.get_opp_data(opportunity_id, selected_lob)
             opp_data["opportunities_list"] = account_opportunities
             opp_data["opportunity_id"] = opportunity_id
@@ -65,7 +71,7 @@ class Opportunity(object):
             opp_data["competitors_data"] = self.competitor_obj.get_competitors(opp_data)
             opp_data["data_requests"] = self.add_data_requests(json_data)
             ########## widget section ends ################
-            print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data","competitors_data", "data_requests", "case_studies"]}, indent=4)
+            # print json.dumps({x: opp_data[x] for x in opp_data if x not in ["opportunities_list","contacts","contracts_info","predictive_data","competitors_data", "data_requests", "case_studies"]}, indent=4)
             self.call_workers(json_data, account_id, opp_data)
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
@@ -230,9 +236,18 @@ class Opportunity(object):
                 lob_name = partial_match["updated_lob"]
             else:
                 print "####### LOB NOT FOUND", product_type, product_lob
+                self.track_missing_lob(product_type, product_lob)
         except Exception as e:
             print "Error in get_updated_lob:\n", traceback.format_exc(), e
         return lob_name
+
+    def track_missing_lob(self, product_type, product_lob):
+        try:
+            mongo_doc = self.unidentified_lob_collection.find_one({"product_type":product_type,"product_lob":product_lob})
+            if not mongo_doc:
+                self.unidentified_lob_collection.insert({"product_type":product_type,"product_lob":product_lob})
+        except Exception as e:
+            print "Error in track_missing_lob:\n", traceback.format_exc(),e
 
     def get_contacts(self,account_id, account_name):
         contacts_data = {}

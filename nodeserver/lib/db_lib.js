@@ -490,13 +490,9 @@ module.exports = function(connection) {
 
           },
           setTrackingLog : function(data, cb) {
-
-
               var starttime;
-
               starttime = moment().utc().unix();
-
-              var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE ?? = VALUES(??)';
+              var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?, ?)';
 
               var params = [
                 "trackv2_logs",
@@ -507,7 +503,7 @@ module.exports = function(connection) {
                 "source",
                 "page",
                 "createdOn",
-                data.user_id,
+                data.userId,
                 data.tabname,
                 data.opportunityId,
                 data.accountId,

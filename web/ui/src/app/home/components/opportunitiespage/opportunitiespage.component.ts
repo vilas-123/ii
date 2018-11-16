@@ -164,6 +164,7 @@ export class OpportunitiespageComponent implements OnInit {
   sourceFlag : string = "";
   detailed_view_panel: boolean = false;
   market_movements_questions_panel: boolean = false;
+  pdfdata:any = {}
 
   // added for open div by url
   @ViewChild('contactsTag') contactsTag: ElementRef;
@@ -174,6 +175,7 @@ export class OpportunitiespageComponent implements OnInit {
   @ViewChild('relationshipTagTag') relationshipTagTag: ElementRef;
   @ViewChild('icptag') icptag: ElementRef;
   @ViewChild('competitorTag') competitorTag: ElementRef;
+  showLOBmsg: boolean = false
 
   selectedName = "";
   opportunitiesNamesArr = <any>[];
@@ -319,6 +321,14 @@ export class OpportunitiespageComponent implements OnInit {
           if(!this.common.isEmpty(msg.opportunity_data.updated_lob)){
             this.product_lob = msg.opportunity_data.updated_lob;
             this.LOBArr = msg.opportunity_data.lob_names;
+            if(this.LOBArr.length > 1){
+              setTimeout(()=>{
+                this.showLOBmsg = true;
+              },3000)
+              setTimeout(()=>{
+                this.showLOBmsg = false;
+              },10000)
+            }
           }
           // to get Region data
           if(!this.common.isEmpty(msg.opportunity_data.region)){
@@ -643,7 +653,7 @@ export class OpportunitiespageComponent implements OnInit {
     });
   }
 
-  pdfdata:any = {}
+  
 
   openpdf(path,page_num) {
     this.haspdf = true;
@@ -660,6 +670,10 @@ export class OpportunitiespageComponent implements OnInit {
       this.detailed_view_panel= false;
       this.market_movements_questions_panel= true;
     }
+  }
+
+  closeLOBpopUp(){
+    this.showLOBmsg = false;
   }
 
   closepdf(){
@@ -772,6 +786,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.relationshipData = {};
     this.vendorData = {};
     this.competitorsDataObj = {};
+    this.pdfdata = {}
 
     this.product_lob = "";
     this.bid_category = "";

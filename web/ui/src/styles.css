@@ -1999,46 +1999,13 @@ ul.ui.list li:last-child {
     height: 69px;
     background: rgba(251, 250, 252, 0.19);
     top: -3px;
-    right: -16px;
+    right: -20%;
     position: absolute;
 }
-
-.LOBTooltip {
-    left: 0px;
-    top: 116%;
-    background: #110938;
-    border-radius: 4px;
-    font-size: 14px;
-    padding: 5px 10px;
-    z-index: 9;
+.ui.dimmer{
+    border-radius: 4px !important;
 }
 
-.LOBTooltip .close {
-    color: #5d5877;
-    font-size: 24px;
-    padding-left: 30px;
-}
-
-.LOBTooltip-text {
-    line-height: 24px;
-    padding: 0 6px;
-    font-family: regular-font;
-    font-weight: 600;
-    letter-spacing: 1px;
-    color: #e8e7eb;
-}
-
-.arrow-up::before {
-    width: 0;
-    height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-bottom: 9px solid #110938;
-    display: block;
-    position: absolute;
-    top: -9px;
-    content: "";
-}
 
 .Download-file {
     font-size: 14px !important;
@@ -2125,36 +2092,47 @@ ul.ui.list li:last-child {
 ul.m-0.p-0.legend-list li{
     list-style-type: none;
     float: left;
-    padding: 1px 10px;
-    background: #dfe0e0;
+    padding: 0px 9px;
+    background: transparent;
     margin-right: 10px;
     margin-top: 7px;
     border-radius: 4px;
+    line-height: 16px;
     color: #212121;
-    font-size: 12px;
+    font-size: 14px;
+    padding-left: 20px;
+    position: relative
 }
-ul.m-0.p-0.legend-list li.Focusing{
-    color: #fff;
+ul.m-0.p-0.legend-list li.Focusing .legend-bg{
     background: #cb2d21;
 }
-ul.m-0.p-0.legend-list li.Engaging{
-    color: #fff;
+ul.m-0.p-0.legend-list li.Engaging .legend-bg{
     background: #47995a;
 }
-ul.m-0.p-0.legend-list li.Qualifying{
-    color: #fff;
+ul.m-0.p-0.legend-list li.Qualifying .legend-bg{
     background: #3f86ed;
 }
 
-ul.m-0.p-0.legend-list li.Researching{
-    color: #fff;
+ul.m-0.p-0.legend-list li.Researching .legend-bg{
     background: #de8246;
 }
+
+.legend-bg {
+    display: inline-block;
+    height: 14px;
+    width: 14px;
+    border-radius: 2px;
+    position: absolute;
+    top: 42%;
+    transform: translateY(-50%);
+    left: 1px;
+}
+
 
 .button-list {
     margin-bottom: 6px;
     cursor: pointer;
-    display: block;
+    display: inline-block;
     min-height: 1em;
     outline: 0;
     text-transform: none;
@@ -2167,13 +2145,14 @@ ul.m-0.p-0.legend-list li.Researching{
     -webkit-tap-highlight-color: transparent;
     transition: all .3s ease-in-out;
     background: transparent !important;
-    border: 1px solid #6b6565 !important;
-    padding: 8px 6px !important;
-    color: #333 !important;
+    border: 1px solid rgba(107, 101, 101, 0.73) !important;
+    padding: 8px 20px !important;
+    color: rgba(51, 51, 51, 0.9) !important;
     font-size: 12px !important;
     font-weight: 400 !important;
     border-radius: 4px !important;
-    width: 100%;
+    width: auto;
+    margin-right: 10px;
 }
 
 .CustomlabelField {
@@ -2248,16 +2227,6 @@ ul.m-0.p-0.legend-list li.Researching{
     text-transform: uppercase;
 }
 
-.legend-bg {
-    display: inline-block;
-    height: 14px;
-    width: 14px;
-    border-radius: 2px;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    left: 1px;
-}
 
 .weekly::before {
     bottom: 10%;
@@ -3460,6 +3429,97 @@ button {
 .questions-list li:before{
     color: #212121 !important;
 }
+.moreThenOneLOB-block .ui.selection.dropdown{
+    min-width: auto !important; 
+}
+.lob-icon{
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    position: relative;
+}
+.lob-icon i{
+    color: #f3c306 !important;
+    font-size: 14px !important;
+    position: relative;
+    top: 1px;
+}
+.LOBTooltip-text{
+    text-transform: initial !important;
+}
+.LOBTooltip {
+    left: -10px;
+    top: -28px;
+    background: #110938;
+    border-radius: 4px;
+    font-size: 12px;
+    padding: 5px 10px;
+    z-index: 9;
+    width: 284px;
+    opacity: 0;
+    transition: all .4s ease-out;
+    z-index: 99;
+    cursor: pointer;
+}
+.showLOBmsgClass{
+    opacity: 1;
+    top: -37px;
+}
+.lob-icon.relative:hover .LOBTooltip.absolute.arrow-up.arrow-down{
+    opacity: 1;
+    top: -37px;
+}
+
+.LOBTooltip .close {
+    color: #fff;
+    padding: 0;
+    top: 6px;
+    right: 6px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.11);
+    width: 18px;
+    position: absolute;
+    line-height: 18px;
+    border-radius: 2px;
+    font-size: 17px;
+}
+
+.LOBTooltip-text {
+    line-height: 14px;
+    padding: 3px 0px;
+    font-family: regular-font;
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: #e8e7eb;
+    padding-right: 10px;
+}    
+
+
+.arrow-up::before {
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 9px solid #110938;
+    display: block;
+    position: absolute;
+    top: -9px;
+    content: "";
+}
+.arrow-down::before {
+    top: 100%;
+    transform: rotate(180deg);
+}
+.inner-ht-auto{
+    min-height: 155px;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-y: auto;
+    text-align: justify;
+    padding-right: 10px !important;
+}
+
 /*----------------------end comanyinfo css ------------------*/
 
 @media only screen and (max-width: 768px) {

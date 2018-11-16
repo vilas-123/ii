@@ -43,7 +43,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   constructor(private elementRef: ElementRef, private common : CommonServiceService) { }
 
   ngOnInit() {
-    
+
   }
 
   ngOnChanges(){
@@ -87,6 +87,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       dataset[i] = {};
       dataset[i]['data'] = [];
       dataset[i]['backgroundColor'] = [];
+      dataset[i]['label'] = [];
       for(let j=0; j<productCount; j++){
         dataset[i]['data'].push(10);
       }
@@ -126,7 +127,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               break;
           }
         }
- 
+
       }
     }
 
@@ -138,14 +139,19 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     let dataset = data;
     if(weekValue == ""){
       dataset[key]['backgroundColor'].push("#dfe0e0");
+      dataset[key]['label'].push("-");
     } else if(weekValue == "E"){
       dataset[key]['backgroundColor'].push("#489954");
+      dataset[key]['label'].push("Engaging");
     } else if(weekValue == "R"){
       dataset[key]['backgroundColor'].push("#dd8447");
+      dataset[key]['label'].push("Researching");
     } else if(weekValue == "Q"){
       dataset[key]['backgroundColor'].push("#3b88ed");
+      dataset[key]['label'].push("Qualifying");
     } else if(weekValue == "F"){
       dataset[key]['backgroundColor'].push("#cb2d21");
+      dataset[key]['label'].push("Focusing");
     }
     return dataset;
   }
@@ -454,7 +460,12 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
     const el = <HTMLCanvasElement> document.getElementById(divId);
     var barOptions_stacked = {
         tooltips: {
-            enabled: false
+            enabled: true,
+            callbacks: {
+                label: function(tooltipItem) {
+                    return dataSet[tooltipItem.datasetIndex]['label'][tooltipItem.index];
+                }
+            }
         },
         hover :{
             animationDuration:0

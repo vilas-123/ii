@@ -37,7 +37,27 @@ class UserInputs(object):
             "save_emailer": "send_emailer_preview"
             }
         self.widget_name_mapping = {
-        }
+            "Recent news": "newstag",
+            "Contact": "contactsTag",
+            "Intent": "weeklyTag",
+            "Case Studies": "casestudiesTag",
+            "Products With Potential Sell": "icptag",
+            "Contracts": "contracts_info_dataTag",
+            "Vendor landscape": "contracts_info_dataTag",
+            "Competitor Analysis": "competitorTag"
+            }
+        self.widget_key_mapping = {
+            "recent_news": "newstag",
+            "contacts": "contactsTag",
+            "blended_intent": "weeklyTag",
+            "case_studies": "casestudiesTag",
+            "predictive_data": "icptag",
+            "contracts_info": "contracts_info_dataTag",
+            "vendor_data": "contracts_info_dataTag",
+            "competitors_data": "competitorTag"
+            }
+        self.server_path = "https://asmiuat.com"
+        self.specific_widget_redirect = "{server_path}/ui/v2/?tUrl={actual_link}?tabname={tab_key}&source=email"
 
     def send_emailer_list(self, json_data):
         print "\tcall for emailer_list"
@@ -138,17 +158,19 @@ class UserInputs(object):
             opportunity_id = json_data["opportunityId"]
             filtered_data = dict(filter(lambda x:x[0] in ["analyst_recommendations","asmi_statements","widgets"], json_data.items()))
             account_id = self.sfdeals_collection.find_one({"Id": opportunity_id})["AccountId"]
-            redirection_link = "https://asmiuat.com/ui/v2/#/show-opportunities/{account_id}/{opportunity_id}".format(account_id=account_id, opportunity_id=opportunity_id)
+            default_redirect = self.server_path + "/ui/v2/#/show-opportunities/{account_id}/{opportunity_id}".format(account_id=account_id, opportunity_id=opportunity_id)
             for key, data_list in filtered_data.items():
                 modified_data = []
                 for item in data_list:
                     if key == "widgets":
-                        modified_data.append({"name": item, "redirection_link": redirection_link})
+                        specific_redirect = self.specific_widget_redirect.format(server_path=self.server_path, actual_link=default_redirect, tab_key=self.widget_name_mapping[item]) if item in self.widget_name_mapping else ""
+                        modified_data.append({"name": item, "redirection_link": specific_redirect if specific_redirect else default_redirect})
                     if key in ["asmi_statements", "analyst_recommendations"]:
+                        specific_redirect = self.specific_widget_redirect.format(server_path=self.server_path, actual_link=default_redirect, tab_key=self.widget_name_mapping[item.get("widget_key","")]) if item.get("widget_key","") in self.widget_key_mapping else ""
                         data_to_add = {
                             "statement": item["statement"],
                             "widget_name": item.get("widget_name",""),
-                            "redirection_link":redirection_link
+                            "redirection_link":specific_redirect if specific_redirect else default_redirect
                             }
                         if key == "analyst_recommendations":
                             data_to_add.update({
@@ -191,7 +213,9 @@ class UserInputs(object):
             data_for_preview["analyst_email"] = json_data["email"]
             data_for_preview["call_type"] = "send" if json_data.get("send", False) else "preview"
             if json_data.get("send", False):
-                data_for_preview["toaddrs_dict"] = {"to":json_data["to_email"],"cc":json_data["cc_email"]}
+                address_dict = {"to":json_data["to_email"]}
+                if json_data["cc_email"]: address_dict["cc"] = json_data["cc_email"]
+                data_for_preview["toaddrs_dict"] = address_dict
             preview_html = self.mail_obj.main(data_for_preview)
         except Exception as e:
             print "Error in save_emailer:\n", traceback.format_exc(), e

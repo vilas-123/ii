@@ -166,7 +166,7 @@ class OpportunityMailer(object):
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
             <td align="left" valign="middle" class="py-10" width="100%">
               <p style="font-weight: 400;color: #fff" class="py-10 m-0">
-                <span style="font-weight: 600">Hi """+ owner_name +""",</span><br>
+                <span style="font-weight: 600">Hey,</span><br>
                 <span>You have an update for the following opportunity.</span>
               </p>
             </td>

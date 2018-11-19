@@ -153,7 +153,7 @@ class OpportunityMailer(object):
              <img src="./img/tata.png" alt="" width="100px">
             </td>
             <td align="center" valign="middle" class="py-14">
-              <span style="font-weight: 600;font-size: 14px;letter-spacing: 0.4px">ASMI OPPORTUNITY-UPDATES</span><br><span style="font-size: 12px;line-height: 14px;">"""+ date_txt +"""</span>
+              <span style="font-weight: 600;font-size: 14px;letter-spacing: 0.4px">ASMI OPPORTUNITY INSIGHTS</span><br><span style="font-size: 12px;line-height: 14px;">"""+ date_txt +"""</span>
             </td>
             <td align="center" valign="middle" class="py-14">
               <img src="./img/asmi-logo.png" alt="" width="100px">
@@ -345,6 +345,12 @@ class OpportunityMailer(object):
         self.cursor.execute(query)
         self.db.commit()
 
+    def getDummyData(self):
+        data = {}
+        with open("emailer_sample_data.json", "r") as f:
+            data = json.load(f)
+        return data
+
     def main(self, data):
         mailer_details = {}
         mailer_details["id"] = self.getNewID()
@@ -366,7 +372,7 @@ class OpportunityMailer(object):
             mailer_details["data_received"] = data
             # mailer_details["toaddrs_dict"] = {"to": [data["opp_owner_email"]], "cc" : [data["analyst_email"]]}
             mailer_details["toaddrs_dict"] = data["toaddrs_dict"]
-            mailer_details["subject"] = "ASMI Opportunity Update!"
+            mailer_details["subject"] = "Opportunity Insights for " + data["opportunity_name"] + "|" + data["account_name"]
             self.saveOpportunityMailer(mailer_details)
 
             self.updateEmailTrackerDB(mailer_details["id"])
@@ -377,7 +383,7 @@ class OpportunityMailer(object):
                 "subject": mailer_details["subject"]
                 }
 
-            send_dict["toaddrs_dict"] = {'cc': ['sanjeev.nair2@tatacommunications.com', 'mahesh@lightinfosys.com'], 'to': ['shashank@lightinfosys.com']}
+            #send_dict["toaddrs_dict"] = {'cc': ['sanjeev.nair2@tatacommunications.com', 'mahesh@lightinfosys.com'], 'to': ['shashank@lightinfosys.com']}
             print "Mail sent: ", send_dict["toaddrs_dict"]
             job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict), background=True)
         return html_text
@@ -385,3 +391,5 @@ class OpportunityMailer(object):
 if __name__ == '__main__':
     obj = OpportunityMailer()
     obj.main()
+    # data = obj.getDummyData()
+    # obj.main(data)

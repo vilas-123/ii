@@ -962,6 +962,7 @@ export class OpportunitiespageComponent implements OnInit {
             this.hotTipClickArr.push(obj);
             this.relationshipInsightsArr.push(insights);
           }
+          
           this.relationshipHeadArr.push({'type':type,'heading': head,'insights': insights})
           this.pannelClass.push('ui styled fluid accordion custom-panel in');
           relationShipIndex++;
@@ -969,8 +970,12 @@ export class OpportunitiespageComponent implements OnInit {
       }
 
     }
+    console.log('==================')
     this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel activePanel in';
-    this.initMapData(this.relationshipHeadArr[0].type,0);
+    if(!this.common.isEmpty(this.relationshipHeadArr[0])){
+      console.log('+++++++++++++++++',this.relationshipHeadArr[0])
+      this.initMapData(this.relationshipHeadArr[0].type,0);
+    }
   }
 
   public statementClick(type,i){

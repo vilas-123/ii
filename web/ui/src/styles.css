@@ -3590,6 +3590,13 @@ button {
 .ui.page.dimmer {
     z-index: 9999 !important;
 }
+.questionsActive{
+    color: #2d53b8 !important;
+}
+.questions-list .questionsActive::before{
+    color: #2d53b8 !important;
+}
+
 /*----------------------end comanyinfo css ------------------*/
 
 

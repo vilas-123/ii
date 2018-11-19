@@ -601,7 +601,7 @@
                                 <div class="column" >
                                     <div class="recommendations-list" *ngIf="market_movements_questions_data">
                                         <ol class="ui list questions-list" style="padding-left: 24px !important;">
-                                          <li *ngFor="let questions of market_movements_questions_data; let i=index" [ngClass]="{'active':isClicked[i]}">
+                                          <li *ngFor="let questions of market_movements_questions_data; let i=index" [ngClass]="{'questionsActive':isClicked[i]}">
                                             <div class="dotlist-div pointer">
                                               <div class="dotlist-msg" (click)='setQustion(questions.file_path,questions.page_num, i)'>{{questions.question}}</div>
                                             </div>

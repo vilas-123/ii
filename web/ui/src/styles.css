@@ -3583,7 +3583,17 @@ button {
     top: -5px;
     right: 41px;
 }
+.color-fff-imp span.ng-value-label {
+    color: #fff;
+}
+
+.ui.page.dimmer {
+    z-index: 9999 !important;
+}
 /*----------------------end comanyinfo css ------------------*/
+
+
+
 
 @media only screen and (max-width: 768px) {
     .search-result-block {

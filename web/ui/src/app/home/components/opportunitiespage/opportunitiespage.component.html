@@ -281,7 +281,7 @@
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
 
                     <!--for recommendation-->
-                    <app-recommendation [recommendations] = 'recommendationData["predictive_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
+                    <!-- <app-recommendation [recommendations] = 'recommendationData["predictive_data"]' (valueChange)="displayHotTip($event)"></app-recommendation> -->
 
                     <table class="ui selectable celled table" style="margin-top: 0 !important;">
                       <thead>
@@ -441,19 +441,19 @@
                     <!--===================list===============-->
                     <div class="news-list">
                        <ul class="ui list list-inner-ht" style="padding-bottom: 20px;">
-                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="expandanim(competitorTag,'open','competitorTag');openPanel('detailed_view')">
+                          <li  *ngIf="detailed_view" class="ng-star-inserted pointer  color-fff" style="margin-bottom:8px !important" (click)="openpdf();openPanel('detailed_view')">
                             {{detailed_view_statement}}
                           </li>
-                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="expandanim(competitorTag,'open','competitorTag');openPanel('market_movements_questions')">
+                          <li *ngIf="market_movements_questions" class="ng-star-inserted pointer color-fff" style="margin-bottom: 8px !important" (click)="openpdf();openPanel('market_movements_questions')">
                             {{market_movements_questions_statement}}
                           </li>
-                          <li *ngIf="region_question" class="ng-star-inserted pointer color-fff" style="margin-bottom:8px !important;" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)">
+                          <li *ngIf="region_question" class="ng-star-inserted pointer color-fff" style="margin-bottom:8px !important;" (click)="setQustion(region_question_data.file_path,region_question_data.page_num)">
                             {{region_question_statement}}
 
                           </li>
                         </ul>
                     </div>
-                    <div class="arrow forexpamd-bottom-left absolute white pointer" (click)="expandanim(competitorTag,'open','competitorTag')">
+                    <div class="arrow forexpamd-bottom-left absolute white pointer" (click)="openpdf()">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
                         <defs>
                           <style>
@@ -467,10 +467,19 @@
                       </svg>
                     </div>
                 </div>
-                <div id="slideSection" class="slidehide" >
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" (click)="expandanim(competitorTag,'close', 'competitorTag');">&times;</div>
+                
+              </div>
 
-                  <div class="ui one column grid">
+          </div>
+               <!-- ======================= pdf popup ================ -->
+
+          <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="haspdf">
+            <div class="ui doubling stackable grid container"  id="container">
+              <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
+                <div class="ui segment h-100 white-bg in">
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 18px;right: 16px;" (click)="closepdf()">&times;</div>
+                    
+                          <div class="ui one column grid">
                       <div class="column">
                         <div class="card-header color-black head-common-padd">
                           <span  class="color-light-red">Competitor Analysis</span>
@@ -515,7 +524,7 @@
 
                                       <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                                         <div class="w-100" *ngIf="companiesArr">
-                                          <div class="w-100 Topics-head">Companies<span style="text-transform: capitalize;"> (Select from a company below to see how we stack up against them)</span></div>
+                                          <div class="w-100 Topics-head">Companies<span style="text-transform: capitalize;">  (Select from a company below to see how we stack up against them)</span></div>
 
                                             <button class="{{company.class}}" *ngFor="let company of companiesArr" (click)="competitorCompanyFilter(company, selectedOption)">
                                               <span  class="h-100 w-100 d-block">{{company.name}}</span>
@@ -580,7 +589,7 @@
                           </sui-accordion-panel>
                       </sui-accordion>
 
-                      <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" [ngClass]="{activePanel: market_movements_questions_panel}" *ngIf="market_movements_questions" (click)="openPanel('market_movements_questions')">
+                      <sui-accordion  class="styled fluid custom-panel custom-panel-hover-non" [ngClass]="{activePanel: market_movements_questions_panel}" *ngIf="market_movements_questions" (click)="openPanel('market_movements_questions')">
                       <sui-accordion-panel [(isOpen)]="market_movements_questions_panel" [isDisabled]="false">
                           <div title class="custom-title">
                               <i class="dropdown icon" ></i>
@@ -591,10 +600,10 @@
                               <div class="ui one column grid">
                                 <div class="column" >
                                     <div class="recommendations-list" *ngIf="market_movements_questions_data">
-                                        <ol class="ui list questions-list">
-                                          <li *ngFor="let questions of market_movements_questions_data">
+                                        <ol class="ui list questions-list" style="padding-left: 24px !important;">
+                                          <li *ngFor="let questions of market_movements_questions_data; let i=index" [ngClass]="{'active':isClicked[i]}">
                                             <div class="dotlist-div pointer">
-                                              <div class="dotlist-msg" (click)='openpdf(questions.file_path,questions.page_num)'>{{questions.question}}</div>
+                                              <div class="dotlist-msg" (click)='setQustion(questions.file_path,questions.page_num, i)'>{{questions.question}}</div>
                                             </div>
                                           </li>
                                         </ol>
@@ -605,26 +614,27 @@
                         </sui-accordion-panel>
                       </sui-accordion>
 
-                      <div class="ui styled fluid accordion custom-panel in" *ngIf="region_question">
-                        <div class="title custom-title" (click)="openpdf(region_question_data.file_path,region_question_data.page_num)" >
+
+
+                      <div class="ui styled fluid accordion custom-panel in" [ngClass]="{activePanel: region_question_panel}" *ngIf="region_question">
+                        <div class="title custom-title" (click)="setQustion(region_question_data.file_path,region_question_data.page_num);openPanel('region_question')" >
                           {{region_question_statement}}
                         </div>
                       </div>
 
                     </div>
                   </div>
+                    <!-- /////////////////////////////////////////////////// -->
                 </div>
               </div>
-
+            </div>
           </div>
-               <!-- ======================= pdf popup ================ -->
 
-          <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="haspdf">
+          <div class="comanyinfo-section w-100 analysisPopup"  [style.top.px]="headSpace" *ngIf="pdflayout">
             <div class="ui doubling stackable grid container"  id="container">
               <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
                 <div class="ui segment h-100 white-bg in">
-                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="closepdf()">&times;</div>
-                  <div class="card-header color-fff head-common-padd"><span class="color-light-red">Competitor Analysis</span></div>
+                  <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 0.9rem;right: 0.8rem;" (click)="closeQustion()">&times;</div>
                     <app-pdf-viewer [PData]="pdfdata" class="h-100 w-100"></app-pdf-viewer>
                 </div>
               </div>

@@ -164,7 +164,9 @@ export class OpportunitiespageComponent implements OnInit {
   sourceFlag : string = "";
   detailed_view_panel: boolean = false;
   market_movements_questions_panel: boolean = false;
-  pdfdata:any = {}
+  pdfdata:any = {};
+  pdflayout:boolean = false;
+  region_question_panel:boolean = false;
 
   // added for open div by url
   @ViewChild('contactsTag') contactsTag: ElementRef;
@@ -184,6 +186,8 @@ export class OpportunitiespageComponent implements OnInit {
   loaderMsg = "";
   loadOppMsg = "Analyzing and Setting best opportunity as default...";
   loadLobMsg = "Loading opportunity data as per the selected LOB...";
+
+  isClicked = [];
 
   constructor(private route: ActivatedRoute,
     private companyDetailsService : CompanyDetailsService,
@@ -660,25 +664,26 @@ export class OpportunitiespageComponent implements OnInit {
 
 
 
-  openpdf(path,page_num) {
+  openpdf() {
     this.haspdf = true;
-    this.pdfdata = {'path':path ,'page_num': page_num}
-    console.log('pdfdata: ',this.pdfdata);
   }
 
   openPanel(type) {
     if(type == 'detailed_view'){
       this.detailed_view_panel= true;
       this.market_movements_questions_panel= false;
+      this.region_question_panel = false;
     }
     if(type == 'market_movements_questions'){
       this.detailed_view_panel= false;
       this.market_movements_questions_panel= true;
+      this.region_question_panel = false;
     }
-  }
-
-  closeLOBpopUp(){
-    this.showLOBmsg = false;
+    if(type == 'region_question'){
+      this.region_question_panel = true;
+      this.market_movements_questions_panel= false;
+      this.detailed_view_panel= false;
+    }
   }
 
   closepdf(){
@@ -686,6 +691,30 @@ export class OpportunitiespageComponent implements OnInit {
     this.detailed_view_panel= false;
     this.market_movements_questions_panel= false;
   }
+
+  setQustion(path,page_num, index=-1) {
+    //add active class
+    if(index != -1){
+      this.isClicked = [];
+      this.isClicked[index] = true;
+    }
+    this.pdfdata = {};
+    this.pdflayout = true;
+    this.pdfdata = {'path':path ,'page_num': page_num};
+    console.log('pdfdata: ',this.pdfdata);
+  }
+
+  closeQustion() {
+    this.pdflayout = false;
+    this.pdfdata= {}
+  }
+
+  closeLOBpopUp(){
+    this.showLOBmsg = false;
+  }
+
+
+
   public setDefaultTab(){
     switch (this.tabName) {
         case "newstag":

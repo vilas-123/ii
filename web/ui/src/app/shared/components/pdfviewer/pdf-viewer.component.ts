@@ -22,6 +22,8 @@ export class PdfViewerComponent implements OnInit , OnDestroy{
     ngOnChanges(changes: SimpleChanges): void{
       // this.page = this.PData.page_num;
       this.path = '../../' + this.PData.path;
+      // this.path = 'assets/CI_Scan_Live.pdf';
+
       console.log(this.path);
     }
 

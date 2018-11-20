@@ -19,8 +19,8 @@ class OpportunityMailer(object):
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
         self.server_path = 'https://asmiuat.com/'
         self.server_path = 'http://115.110.89.110:7054/'
-        self.asmi_logo_path = self.server_path + "images/asmi_logo_small.png"
-        self.tata_logo_path = self.server_path +"images/tata_logo.png"
+        self.asmi_logo_path = self.server_path + "images/opportunityMailer/asmiLogo.png"
+        self.tata_logo_path = self.server_path + "images/opportunityMailer/tataLogo.png"
         self.id_count = 0
 
     def getHeaderHtml(self, owner_name, logo_link, account_name, opportunity_name):

@@ -23,8 +23,8 @@ export class ManageCompetitorComponent implements OnInit {
   email = "";
   username = "";
   Managecompetitiorimg:string = '/assets/images/Manage-competitior.png'
-
-  competitorsList = [];
+ 
+  competitorsList = []; 
 
   constructor(private fb: FormBuilder, private recommendationService: RecommendationService, private common : CommonServiceService) { }
 

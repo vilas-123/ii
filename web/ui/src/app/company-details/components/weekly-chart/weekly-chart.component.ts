@@ -36,6 +36,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   mainCatCount: any = {};
   dynamicColosrArr:any[] = [];
   recommendationData = {};
+  selectedOption_Intent = 'All';
 
   weekObj = <any>{};
   deleteProductObj = <any>{}; //for delete product
@@ -58,6 +59,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       this.recommendationData['opportunity_id'] = this.chartData.opportunity_id;
       this.recommendationData['widget_key'] = "blended_intent";
       this.recommendationData['recommendations'] = this.chartData.analyst_recommendations;
+      this.selectedOption_Intent = this.chartData.default_filter_value;
+      this.changedMainValue(this.selectedOption_Intent);
     }
   }
 

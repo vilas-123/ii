@@ -76,6 +76,7 @@ export class CompanyinfoComponent implements OnInit {
   mapData : any = {};//to show map
   tabName: string = "";
   sourceFlag : string = "";
+  emailerId : string = "";
 
   @ViewChild('expandtag') expandtag: ElementRef;
   @ViewChild('Revenuetag') Revenuetag: ElementRef;
@@ -106,6 +107,8 @@ export class CompanyinfoComponent implements OnInit {
         this.companyDetailsService.sendInit({"query": "", "account_id": params['id']});
         this.tabName = this.route.snapshot.queryParamMap.get("tabname");
         this.sourceFlag = this.route.snapshot.queryParamMap.get("source") ? this.route.snapshot.queryParamMap.get("source") : "web";
+        this.emailerId = this.route.snapshot.queryParamMap.get("emailerId") ? this.route.snapshot.queryParamMap.get("emailerId") : "";
+
 
         // this.opSubscription = this.opService.getInit().subscribe(
         //     (msg: any)  => {
@@ -365,10 +368,13 @@ export class CompanyinfoComponent implements OnInit {
       data['opportunityId'] = '';
       data['accountId'] = this.accId;
       data['source'] = this.sourceFlag;
+      data['emailerId'] = this.emailerId;
+
       this.opService.saveTrcking(data)
       if(this.sourceFlag != 'web'){
         this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
       }
+      this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
 
   }
 

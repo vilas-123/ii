@@ -33,11 +33,11 @@
             <td>{{item.time | date: 'mediumDate'}}</td>
           </tr>
 
-        </tbody>
+        </tbody> 
       </table>
     </div>
   </ng-template>
-  <button class="absolute top-right ManageCompetitors" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="left">
+  <button class="absolute top-right ManageCompetitors"  suiPopup #popup="suiPopup" [popupTemplate]="popupTemplate" popupTrigger="outsideClick" popupPlacement="bottom right">
     <!-- <img  suiPopup popupText="Manage competitior" popupPlacement="left" [src]="Managecompetitiorimg" alt=""> -->
     <div class="menu-icon relative" suiPopup popupText="Manage competitior" popupPlacement="left"><i></i></div>
   </button>
@@ -47,22 +47,22 @@
   <div class="content" style="width:420px !important;">
     <form class="ui form error" [formGroup]="competitorForm" (submit)='saveCompetitorRequest()'>
       <h4 class="ui pink header">Add Competitor</h4>
-      <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute" style="font-size: 32px;padding: 6px;top: -3px;right: -5px" (click)="popup.close()">&times;</div>
+      <div suiPopup popupText="close"  class="close pointer absolute" style="font-size: 32px;padding: 6px;top: -3px;right: -5px" (click)="popup.close()">&times;</div>
+
         <div class="field">
           <input matInput formControlName="name" placeholder="Competitor Name">
+            <mat-error _ngcontent-c2="" class="mat-error ng-star-inserted" role="alert" *ngIf="competitorForm.controls['name'].invalid && (competitorForm.controls['name'].dirty || competitorForm.controls['name'].touched)">
+              Please enter compatitor name.
+            </mat-error>
         </div>
 
-        <div class="ui error message"  *ngIf="competitorForm.controls['name'].invalid && (competitorForm.controls['name'].dirty || competitorForm.controls['name'].touched)">
-          <div class="header">Action Forbidden</div>
-          <p>Please enter compatitor name.</p>
+        <div class="field">
+          <textarea formControlName="requestInfo" placeholder="request"></textarea>
         </div>
-
-      <div class="field">
-        <textarea formControlName="requestInfo" placeholder="request"></textarea>
-      </div>
-      <button class="ui primary basic button " (click)="popup.close()" [disabled]="competitorForm.pristine || competitorForm.invalid">
-        Submit
-      </button>
+        
+        <button class="ui primary basic button " (click)="popup.close()" [disabled]="competitorForm.pristine || competitorForm.invalid">
+          Submit
+        </button>
 
     </form>
   </div>

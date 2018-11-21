@@ -489,7 +489,7 @@
                         <div class="w-100" >
                           <app-recommendation [recommendations] = 'recommendationData["competitors_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                         </div>
-
+ 
                         <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" [ngClass]="{activePanel: detailed_view_panel}"  *ngIf="detailed_view" (click)="openPanel('detailed_view')">
                           <sui-accordion-panel [(isOpen)]="detailed_view_panel" [isDisabled]="false">
                               <div title class="custom-title">
@@ -499,7 +499,7 @@
                               <div content>
                                   <!-- {{relationshipDataTable}} -->
                                   <div class="ui one column grid">
-                                    <div class="column" style="padding-left: 38px !important;">
+                                    <div class="column">
                                       <div class="w-100" id="custom-padd">
 
                                         <div class="chart-select relative" style="margin-bottom: 12px !important;">
@@ -524,7 +524,7 @@
 
                                       <div class="sixteen wide computer sixteen wide tablet sixteen wide mobile column" id="custom-padd">
                                         <div class="w-100" *ngIf="companiesArr">
-                                          <div class="w-100 Topics-head">Companies<span style="text-transform: capitalize;">  (Select from a company below to see how we stack up against them)</span></div>
+                                          <div class="w-100 Topics-head">Companies<span style="text-transform: lowercase;">  (Select from a company below to see how we stack up against them)</span></div>
 
                                             <button class="{{company.class}}" *ngFor="let company of companiesArr" (click)="competitorCompanyFilter(company, selectedOption)">
                                               <span  class="h-100 w-100 d-block">{{company.name}}</span>
@@ -585,7 +585,7 @@
                                       </div>
                                     </div>
                                   </div>
-                              </div>
+                              </div> 
                           </sui-accordion-panel>
                       </sui-accordion>
 
@@ -611,7 +611,7 @@
                                 </div>
                               </div>
                           </div>
-                        </sui-accordion-panel>
+                        </sui-accordion-panel> 
                       </sui-accordion>
 
 
@@ -785,7 +785,7 @@
                             <div class="chart-select pull-left relative"  style="margin-top: 10px;margin-bottom: 16px;">
                                 <div class="W-100 CustomlabelField" style="top: -27px;">LOB</div>
                                 <sui-select style="padding-left: 0px !important;" class="selection ui primary button chart-btn m-0" (selectedOptionChange)="changedvendersValue($event)"
-                                              [(ngModel)]="selectedOption"
+                                              [(ngModel)]="selectedOption_venders"
                                               [options]="vendersFiltertArr"
                                               [isSearchable]="false"
                                               [isDisabled]="false"

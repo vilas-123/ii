@@ -492,7 +492,7 @@ module.exports = function(connection) {
           setTrackingLog : function(data, cb) {
               var starttime;
               starttime = moment().utc().unix();
-              var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?, ?)';
+              var sql = 'INSERT INTO ?? (??, ??, ??, ??, ??, ??, ??, ??) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
 
               var params = [
                 "trackv2_logs",
@@ -502,6 +502,7 @@ module.exports = function(connection) {
                 "accountId",
                 "source",
                 "page",
+                "emailerId",
                 "createdOn",
                 data.userId,
                 data.tabname,
@@ -509,11 +510,16 @@ module.exports = function(connection) {
                 data.accountId,
                 data.source,
                 data.page,
+                data.emailerId,
                 starttime,
 
               ];
-
               getResult(sql, params,0, cb);
+              if (data.source == "email" && data.emailerId){
+                    var email_open_sql = "UPDATE emailTracker SET status = 'yes', timeStamp = from_unixtime(?), channel = 'redirection' WHERE id = ? AND status = 'no'"
+                    email_open_params = [starttime, data.emailerId]
+                    getResult(email_open_sql, email_open_params,0, cb);
+              }
 
           },
           /*update session log*/

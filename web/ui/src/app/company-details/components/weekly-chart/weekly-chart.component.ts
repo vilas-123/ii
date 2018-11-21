@@ -31,6 +31,7 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   selectedTopic: any;
   menuClasses: any = {};
   topicClasses: any = {};
+  legendClasses: any = {};
   catCount: any = {};
   mainCatCount: any = {};
   dynamicColosrArr:any[] = [];
@@ -168,7 +169,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
         if(!this.common.isEmpty(productData[key][0]) && !this.common.isEmpty(productData[key][0]['Response'])){
           this.productResponse.push(productData[key][0]['Response']);
         }
-        this.topicClasses[index] = {'text-decoration': 'none'};
+        this.topicClasses[index] = {'text-decoration': 'none','opacity':'1'};
+        this.legendClasses[index] = {'display':'block'};
         index++;
       }
 
@@ -331,8 +333,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
               let fst_score = intentList.map(x => { return x.f_score; });
               let flag = false;
                 this.topicClasses[i] = {
-                  'text-decoration': 'none'
+                  'text-decoration': 'none','opacity':'1'
               }
+              this.legendClasses[i] = {'display':'block'};
               let tDataFirst = this.createDataset(data, fst_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               let tDataThird = this.createDataset(data, thrd_score, this.topicList[i],this.dynamicColosrArr[i],flag);
               dataSetFirst.push(tDataFirst);
@@ -384,8 +387,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
       // }
       if(this.topicClasses[index]['text-decoration'] != 'line-through'){
         this.topicClasses[index] = {
-          'text-decoration': 'line-through',
+          'text-decoration': 'line-through','opacity':'0.6'
         };
+        this.legendClasses[index] = {'display':'none'};
 
         //hide product from chart
         if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) == -1){
@@ -394,8 +398,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
 
       }else{
         this.topicClasses[index] = {
-          'text-decoration': 'none'
+          'text-decoration': 'none','opacity':'1'
         };
+        this.legendClasses[index] = {'display':'block'};
 
         //for display product on chart
         if(this.deleteProductObj[this.selectedOption].indexOf(deleteKey) !== -1){

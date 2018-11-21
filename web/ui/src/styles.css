@@ -2137,7 +2137,7 @@ ul.m-0.p-0.legend-list li.Researching .legend-bg{
 .button-list {
     margin-bottom: 6px;
     cursor: pointer;
-    display: inline-block;
+    display: inline-block !important;
     min-height: 1em;
     outline: 0;
     text-transform: none;
@@ -3531,7 +3531,7 @@ button {
 }
 .legendHeading{
     font-size: 16px;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     font-weight: 600;
     font-family: semibold-font;
 }
@@ -3597,6 +3597,11 @@ button {
     color: #2d53b8 !important;
 }
 
+.legendlistpadd{
+    padding: 2px 0px;
+    line-height: 17px;
+    font-size: 13px;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 

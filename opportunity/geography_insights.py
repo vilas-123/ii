@@ -4,6 +4,7 @@ import shelve
 import signal
 import pycountry
 import traceback
+from tqdm import tqdm
 from time import sleep
 from copy import deepcopy
 from random import shuffle
@@ -86,7 +87,7 @@ class GeoInsights(object):
         inventory_data = {}
         try:
             temp_set = []
-            res = self.sfdeals_collection.aggregate([
+            res = list(self.sfdeals_collection.aggregate([
                 {'$match': {
                     'AccountId': company_dict["SFAccounts_Id"],
                     'Products_Services__r.records.Product_Type__c': {'$in': self.distinct_products},
@@ -108,9 +109,9 @@ class GeoInsights(object):
                     'StageName':1
                     }},
                 {'$match': {'response': {'$nin': [[], None]}}}
-                ])
+                ]))
 
-            for doc in res:
+            for doc in tqdm(res, desc="\tinventory_data", ncols=100):
                 mrc_dict = {}
                 for record in doc['Products_Services__r']['records']:
                     if record['Product_Type__c'] not in mrc_dict:
@@ -166,7 +167,7 @@ class GeoInsights(object):
                 'Account_Manager_Region__c': account['Account_Manager_Region__c']
                 })
             similar_accounts = {acc['Id']: (acc['Name'], acc['Industry']) for acc in similar_accounts}
-            res = self.sfdeals_collection.aggregate([
+            res = list(self.sfdeals_collection.aggregate([
                 {'$match': {
                     'AccountId': {'$in': list(similar_accounts.keys())},
                     'Opportunity_Owner_s_Region__c':{'$exists':True}
@@ -186,8 +187,9 @@ class GeoInsights(object):
                     'AccountId': 1
                     }},
                 {'$match': {'response': {'$nin': [[], None]}}},
-                ])
-            for doc in res:
+                ]))
+
+            for doc in tqdm(res, desc="\tsimilar_companies", ncols=100):
                 for record in doc['response']:
                     _record = {
                         'city': record['A_End_City__c'].title(),
@@ -323,7 +325,7 @@ class GeoInsights(object):
         try:
             company_name = company_dict["SFAccounts_Name"]
             account_id = company_dict["SFAccounts_Id"]
-            res = self.sfdeals_collection.aggregate([
+            res = list(self.sfdeals_collection.aggregate([
                 {'$match': {
                     'AccountId': account_id,
                     'Opportunity_Owner_s_Region__c':{'$exists':True}}},
@@ -342,13 +344,13 @@ class GeoInsights(object):
                     'Opportunity_Owner_s_Region__c': 1
                 }},
                 {'$match': {'response': {'$nin': [[], None]}}},
-            ])
+            ]))
 
             today = datetime.today()
             # from_date = today + timedelta(180)  # from 6 months
             to_date = today + timedelta(365)  # to 12 months
             res_list = []
-            for doc in res:
+            for doc in tqdm(res, desc="\tcontract_expiry_data", ncols=100):
                 for record in doc['response']:
                     expiry_date = datetime.strptime(record['Contract_Expiry_Date__c'], '%Y-%m-%d')
                     days_diff = (expiry_date - datetime.today()).days
@@ -501,7 +503,7 @@ class GeoInsights(object):
 
     def get_pop_info(self):
         pop_info = []
-        res = self.pop_info_collection.aggregate([
+        res = list(self.pop_info_collection.aggregate([
             # {'$match': {'country_code': {'$in': company_locs}}},
             {'$group': {
                 '_id': '$country_code',
@@ -534,8 +536,8 @@ class GeoInsights(object):
                     }},
                 '_id': 0
                 }}
-            ])
-        for each in res:
+            ]))
+        for each in tqdm(res, desc="\tpop_info", ncols=100):
             country_code, country_name, latitude, longitude = self.get_lat_long(each["country_code"])
             if latitude and longitude:
                 pop_data = {
@@ -558,7 +560,7 @@ class GeoInsights(object):
             if "source_link" in geo_presence: del geo_presence["source_link"]
             geo_presence = sum(geo_presence.values(),[])
             # print "Geo presence: ", geo_presence[:2]
-            for each in geo_presence:
+            for each in tqdm(geo_presence, desc="\tcompany_locations", ncols=100):
                 if each.get("count","") and address_details.get(each["code"],{}):
                     for city_name, address_list in address_details[each["code"]].items():
                         city_data = {
@@ -633,25 +635,30 @@ class GeoInsights(object):
         json_data = json.loads(gdata.data)
         geo_insights_data = {}
         try:
-            company_dict = json_data['company_dict']
             current_lob = json_data.get('opportunity_page_data',{}).get("updated_lob","")
-            product_names_list = self.competitor_obj.get_current_lob_products(json_data.get('opportunity_page_data',{}))
-
             opportunity_id = json_data.get('opportunity_page_data',{}).get('opportunity_id',"")
-            geo_insights_data['company_locations'] = self.get_company_locations(json_data)
-            geo_insights_data['pop_info'] = self.get_pop_info()
-            #NOTE: Order is important
-            geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict, geo_insights_data)
-            geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_names_list, company_dict, geo_insights_data)
-            geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(company_dict, geo_insights_data)
-            geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
+            redis_key = opportunity_id + "_geography_insights_" + current_lob.strip().lower()
+            if redis_key in self.cache_obj.redis_obj.keys():
+                redis_data = json.loads(self.cache_obj.redis_obj.get(redis_key))
+                geo_insights_data = deepcopy(redis_data)
+                print "\tData found in redis..!!"
+            else:
+                company_dict = json_data['company_dict']
+                product_names_list = self.competitor_obj.get_current_lob_products(json_data.get('opportunity_page_data',{}))
+                geo_insights_data['company_locations'] = self.get_company_locations(json_data)
+                geo_insights_data['pop_info'] = self.get_pop_info()
+                #NOTE: Order is important
+                geo_insights_data["inventory_data"] = self.get_customer_inventory(company_dict, geo_insights_data)
+                geo_insights_data['similar_companies'] = self.get_similar_comp_deployments(product_names_list, company_dict, geo_insights_data)
+                geo_insights_data['feasible_product_locations'] = self.get_feasible_product_locations(company_dict, geo_insights_data)
+                geo_insights_data["contract_expiry_data"] = self.get_contract_list(company_dict)
 
-            geo_insights_data["products_sold_data"] = self.get_products_sold(geo_insights_data["inventory_data"])
-            self.make_ui_data(geo_insights_data)
-            self.shelve_locations()
-            if geo_insights_data and opportunity_id:
-                self.cache_obj.redis_obj.setex(opportunity_id + "_geography_insights_" + current_lob.strip().lower(), self.cache_obj.ttl, json.dumps(geo_insights_data))
-                print "\tdata stored in redis to handle filters"
+                geo_insights_data["products_sold_data"] = self.get_products_sold(geo_insights_data["inventory_data"])
+                self.make_ui_data(geo_insights_data)
+                self.shelve_locations()
+                if geo_insights_data and opportunity_id:
+                    self.cache_obj.redis_obj.setex(opportunity_id + "_geography_insights_" + current_lob.strip().lower(), self.cache_obj.ttl, json.dumps(geo_insights_data))
+                    print "\tdata stored in redis to handle filters"
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(), e
         data_exists = filter(lambda x: x[0] not in ["pop_info","company_locations"] and x[1], geo_insights_data.items())

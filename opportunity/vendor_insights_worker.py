@@ -32,6 +32,7 @@ class VendorInsights(object):
 
     def get_vendor_data(self,json_data):
         final_vendor_dict = {}
+        lob_mapping_dict = {"NWS":"Network Services", "Cloud & MHS":"Cloud and DC", "UCC":"UCC", "MSS":"MSS"}
         try:
             if json_data["company_data"]:
                 SFAccounts_Name = json_data["company_data"][0].get("SFAccounts_Name","")
@@ -77,7 +78,8 @@ class VendorInsights(object):
                 pre_vendor_dict["product_categories"] = list(set(map(lambda y:y.get("category_name",""),sum(map(lambda x:x.get("products_list",[]),vendor_pre_list),[]))))
 
                 final_vendor_dict[key] = pre_vendor_dict
-
+            if final_vendor_dict and json_data.get('opportunity_page_data',{}).get('updated_lob',"") in lob_mapping_dict:
+                final_vendor_dict["default_filter_value"] = lob_mapping_dict[json_data['opportunity_page_data']['updated_lob']]
         except Exception as e:
             print " Error in VendorInsights", traceback.format_exc(),e
         return final_vendor_dict

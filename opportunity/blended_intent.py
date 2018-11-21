@@ -22,7 +22,7 @@ class IntentData(object):
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("get_blended_intent",self.main)
-     
+
 
     def get_matched_company_name(self, company_dict):
         valid_name = ""
@@ -67,17 +67,25 @@ class IntentData(object):
         except Exception as e:
             print "Error in get_matched_company_name:\n", traceback.format_exc(), e
         return valid_name
-    
+
     def delId(self,record,mongo_list):
         if '_id' in record:
             del record['_id']
-        mongo_list.append(record)    
+        mongo_list.append(record)
         return mongo_list
 
     def main(self, gjob, gdata):
         print "Call received..!!"
         json_data = json.loads(gdata.data)
         intent_data = {}
+        lob_mapping_dict = {
+            "Cloud & MHS": "Cloud & Hosting",
+            "NWS": "Network",
+            "UCC": "UCC",
+            "Mobility": "Mobility",
+            "Security": "Security",
+            "Voice": "Media"
+        }
         try:
             mongo_list = []
             blended_dict = {}
@@ -91,14 +99,16 @@ class IntentData(object):
                         print "\tMatched Name: ", comp_name
                         matched_docs = list(self.blended_intent_collection.find({"Account_Name": {"$regex": r"^" + re.escape(comp_name) + r"$", "$options":"i"}}))
                 if matched_docs:
-                    map(lambda d: self.delId(d,mongo_list),matched_docs)               
+                    map(lambda d: self.delId(d,mongo_list),matched_docs)
                     result = [a[0] for a in itertools.groupby(mongo_list)]
                     mongo_list = result
                     for d in mongo_list:
                         blended_dict.setdefault(d['Intent_Category'],{}).setdefault(d['Intent_Topic'],[]).append(d)
-            
+
             intent_data['intent_data'] = blended_dict
-        
+            if blended_dict and json_data.get('opportunity_page_data',{}).get('updated_lob',"") in lob_mapping_dict:
+                intent_data["default_filter_value"] = lob_mapping_dict[json_data['opportunity_page_data']['updated_lob']]
+
         except Exception as e:
             print "Error in main:\n", traceback.format_exc(),e
         data_for_opportunity = {
@@ -106,7 +116,7 @@ class IntentData(object):
             "uId":json_data['socket_id'],
             "opportunity_data":{"blended_intent":intent_data}
             }
-        
+
         self.gm_client.submit_job("opportunity_page_accumulator", json.dumps(data_for_opportunity), background=True)
         print "Call to opportunity accumulator"
         print "-----"*15

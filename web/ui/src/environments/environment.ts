@@ -4,9 +4,11 @@
 
 export const environment = {
   production: false,
-  ws_url: "https://asmiuat.com" // asmiuat patha
-  // ws_url: "http://35.230.19.148:8054" // server patha
+  // ws_url: "https://asmiuat.com" // asmiuat path
+  ws_url: "http://115.110.89.110:8054" // tata production path
+  // ws_url: "http://35.230.19.148:8054" // staging path
   // ws_url: "http://192.168.1.186:8054" // shashank path
+  // ws_url: "http://192.168.1.127:8054" // pawan path 
   // ws_url: "http://localhost:8054"
 };
 
@@ -17,3 +19,4 @@ export const environment = {
  * because it will have performance impact when throw error
  */
 // import 'zone.js/dist/zone-error';  // Included with Angular CLI.
+  

@@ -152,7 +152,7 @@ class Opportunity(object):
             opportunity_list = map(lambda x:dict(filter(lambda x:x[0] in ["opportunity_id","opportunity_name"], x.items())),opportunity_list)
             all_opp_ids = map(lambda x:x["opportunity_id"], opportunity_list)
             if current_opp_id and current_opp_id not in all_opp_ids:
-                opportunity_list.append({
+                opportunity_list.insert(0, {
                     "opportunity_id":current_opp_id,
                     "opportunity_name":self.sfdeals_collection.find_one({"Id":current_opp_id})["Name"]
                     })

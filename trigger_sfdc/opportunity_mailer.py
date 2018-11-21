@@ -17,8 +17,8 @@ class OpportunityMailer(object):
         self.db.ping(True)
         self.cursor = self.db.cursor()
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
-        self.server_path = 'https://asmiuat.com/'
         self.server_path = 'http://115.110.89.110:7054/'
+        self.server_path = 'https://asmiuat.com/'
         self.asmi_logo_path = self.server_path + "images/opportunityMailer/asmiLogo.png"
         self.tata_logo_path = self.server_path + "images/opportunityMailer/tataLogo.png"
         self.id_count = 0
@@ -272,7 +272,8 @@ font-family: regular-font;">
 
     def main(self, data):
         mailer_details = {}
-        mailer_details["id"] = self.getNewID()
+        # mailer_details["id"] = self.getNewID()
+        mailer_details["id"] = data["id"]
         logo_link = self.server_path + data["logo_path"]
         html_text = self.getHeaderHtml(data["opp_owner_name"], logo_link, data["account_name"],data["opportunity_name"])
         if "asmi_statements" in data and data["asmi_statements"]:

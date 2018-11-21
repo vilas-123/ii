@@ -59,6 +59,7 @@ class UserInputs(object):
             "relationship_analysis": "relationshipTagTag"
             }
         self.server_path = "https://asmiuat.com"
+        self.server_path = 'http://115.110.89.110:7054/'
         self.specific_widget_redirect = "{server_path}/ui/v2/?tUrl={actual_link}?tabname={tab_key}&source=email"
 
     def send_emailer_list(self, json_data):

@@ -125,8 +125,8 @@ class DiscoverSourceLogin(object):
         return session_active
 
     def get_auth_headers(self):
-        old_dennisNerdy_chrome = "18dc47414f8bc1332ddff39b4ca9ce07"
-        dennisNerdy_cookie = {"chrome":"0c0efa0b315700ef2c162834bb912416","firefox":"4ea71f26522bb7eedfe1e200a19f37fa"}
+        # old_dennisNerdy_chrome = "0c0efa0b315700ef2c162834bb912416" #expired - checked on 20nov2018
+        dennisNerdy_cookie = {"chrome":"0afbd8c2f55f1eaf23f087e3fe0f23cc","firefox":"4ea71f26522bb7eedfe1e200a19f37fa"}
         headers = {
             "accept-encoding":"gzip, deflate, br",
             "accept-language":"en-GB,en-US;q=0.9,en;q=0.8",
@@ -154,27 +154,31 @@ class DiscoverSourceLogin(object):
                 diary["login_status"]["attempts"] = 0
                 diary["login_status"]["repeated_alert_count"] = 0
             auth, headers = self.get_auth_headers()
+            cookie_string = headers["cookie"]
             while diary["login_status"]["attempts"] < self.threshold:
                 session = requests.Session()
                 status_valid = False
                 diary["timeout"] = diary["login_status"]["attempts"] * 30 + 60
                 try:
                     resp = session.post(self.base_url, headers=headers, params = auth, proxies = self.proxy_dict,timeout=60)
+                    if "cookie" in headers: del headers["cookie"]
+                    headers["x-xsrf-token"] = dict(session.cookies)["XSRF-TOKEN"]
+                    session.headers.update(headers)
                     if resp.status_code == 200: #and resp.json().get("browserRegistered", False):
                         browser_resp = session.get("https://go.discoverydb.com/eui/api/rest/registeredbrowsers", proxies = self.proxy_dict)
                         if browser_resp.status_code == 200:
                             reg_browser = sorted(browser_resp.json(), key=lambda x:x["lastLogin"], reverse=True)
                             renamed_browser = filter(lambda x:x['browserName'] == browser_name,reg_browser)
                             if not renamed_browser:
-                                cookie_string = headers["cookie"] + "; " + "; ".join([str(x)+"="+str(y) for x,y in dict(session.cookies).items()])
+                                cookie_string = cookie_string + "; " + "; ".join([str(x)+"="+str(y) for x,y in dict(session.cookies).items()])
                                 headers["cookie"] = cookie_string
                                 headers["content-type"] = "application/json;charset=UTF-8"
                                 reg_browser[0]["browserName"] = browser_name
-                                requests.post("https://go.discoverydb.com/eui/api/rest/registeredbrowsers", headers=headers, data=json.dumps(reg_browser[0]), proxies = self.proxy_dict)
+                                requests.post("https://go.discoverydb.com/eui/api/rest/registeredbrowsers", cookies=dict(session.cookies), headers=headers, data=json.dumps(reg_browser[0]), proxies = self.proxy_dict)
                                 print "\tNew browser registered..!! ==>", reg_browser[0]
                                 alert = {
                                     "alert":"ALERT ::: New browser has been registered for Discover.<br>Details : {0}.".format(json.dumps(reg_browser[0])),
-                                    "recipients" : ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com"]
+                                    "recipients": ["vishwvir@lightinfosys.com","chinmaya@lightinfosys.com","shashank@lightinfosys.com"]
                                     }
                                 self.gm_client.submit_job("alert_about_issues", json.dumps(alert), background=True)
                             else:

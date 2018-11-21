@@ -408,17 +408,19 @@ export class OpportunitiespageComponent implements OnInit {
             this.chaseoppHasData = true;
             this.toRequestSentDataArrFun({name:'Chase Content',key:'chase_content'});
           }
+
           // to get Contracts data
-          if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
-            this.contractStatement = msg.opportunity_data.contracts_renewal.statement
-            this.hotTipArr.push(this.contractStatement);
-            this.hotTipClickArr.push({});
-            this.contractHasData = false;
-          } else {
-            this.contractHasData = true;
-            // this.toRequestSentDataArrFun('Contracts');
-          }
+          // if(!this.common.isEmpty(msg.opportunity_data.contracts_renewal)){
+          //   this.contractStatement = msg.opportunity_data.contracts_renewal.statement
+          //   this.hotTipArr.push(this.contractStatement);
+          //   this.hotTipClickArr.push({});
+          //   this.contractHasData = false;
+          // } else {
+          //   this.contractHasData = true;
+          //   // this.toRequestSentDataArrFun('Contracts');
+          // }
           // to get contacts data
+
           if(!this.common.isEmpty(msg.opportunity_data.contacts)){
             // let excel_path = "samplepath.pdf"
             this.contactStatement = msg.opportunity_data.contacts.statement
@@ -447,7 +449,9 @@ export class OpportunitiespageComponent implements OnInit {
           //   this.toRequestSentDataArrFun({name:'Contacts',key:'contacts'});
           // }
           // to get Intent chart data
-          if (!this.common.isEmpty(msg.opportunity_data.blended_intent)) {
+          if (!this.common.isEmpty(msg.opportunity_data.blended_intent)
+              && ( !this.common.isEmpty(msg.opportunity_data.blended_intent.analyst_recommendations) 
+              || !this.common.isEmpty(msg.opportunity_data.blended_intent.intent_data) )) {
             this.intentChart = msg.opportunity_data.blended_intent;
             this.weeklyHasData = false;
             this.setDataStatus("Intent");
@@ -523,7 +527,7 @@ export class OpportunitiespageComponent implements OnInit {
           && (!this.common.isEmpty(msg.opportunity_data.contracts_info.iot_deployment) || !this.common.isEmpty(msg.opportunity_data.contracts_info.contracts)) ) {
             this.contracts_info_data = msg.opportunity_data.contracts_info;
             this.createContractTable(this.contracts_info_data);
-            // console.log('contracts_info_data ===========',this.contracts_info_data);
+            console.log('contracts_info_data ===========',this.contracts_info_data);
             this.setDataStatus("Contracts");
             this.hidecontractict = false;
             this.contractsinfoHasData = false;
@@ -970,10 +974,9 @@ export class OpportunitiespageComponent implements OnInit {
       }
 
     }
-    console.log('==================')
     this.pannelClass[this.activeIndex] = 'ui styled fluid accordion custom-panel activePanel in';
     if(!this.common.isEmpty(this.relationshipHeadArr[0])){
-      console.log('+++++++++++++++++',this.relationshipHeadArr[0])
+      console.log('+++++++++++++++++');
       this.initMapData(this.relationshipHeadArr[0].type,0);
     }
   }
@@ -1083,6 +1086,7 @@ export class OpportunitiespageComponent implements OnInit {
     // console.log('xsaxsxs value',e);
     this.changeProductCategaryArr(e);
   }
+  // public selectedOptionLOB:any = 'All';
 
   changeProductCategaryArr(value){
     this.productCategaryArr = [];

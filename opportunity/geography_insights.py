@@ -53,7 +53,7 @@ class GeoInsights(object):
                 'inventory_data': ['product', 'opportunity owner region', 'stage_name', 'total_mrc'],
                 'similar_companies': ['account_id', 'account_name', 'product', 'opportunity owner region', 'industry'],
                 'feasible_product_locations': ['account_name', 'product'],
-                'contract_expiry_data': ['address', 'contract_id', 'expiry_date', 'product', 'opportunity owner region', 'remaining_days', 'service_option']
+                'contract_expiry_data': ['address', 'contract_id', 'expiry_date', 'product', 'opportunity owner region', 'days_remaining', 'service_option']
                 }
 
         for label in label_info_keys:
@@ -362,7 +362,7 @@ class GeoInsights(object):
                             'opportunity owner region': doc['Opportunity_Owner_s_Region__c'],
                             'service_option': record['Service_Option__c'] if record['Service_Option__c'] else "",
                             'bandwidth': record['Port_Bandwidth__c'],
-                            'remaining_days': days_diff
+                            'days_remaining': days_diff
                             }
 
                         country_code, country_name, latitude, longitude = self.get_lat_long(_record['city'])
@@ -445,9 +445,9 @@ class GeoInsights(object):
             if service_list:
                 period_line = "6-12 months."
                 considering_services = service_list[:4]
-                remaining_days = map(lambda x:x["remaining_days"], filter(lambda x:x["product"] in considering_services, contracts_list))
-                if remaining_days:
-                    near, far = min(remaining_days), max(remaining_days)
+                days_remaining = map(lambda x:x["days_remaining"], filter(lambda x:x["product"] in considering_services, contracts_list))
+                if days_remaining:
+                    near, far = min(days_remaining), max(days_remaining)
                     if near != far:
                         period_line = self.days_to_string(near) + " to " + self.days_to_string(far)
                         match = re.search(r'\d+\s(?P<time>months?|days?|weeks?)\sto\s\d+\s(\1)', period_line, flags=re.I)

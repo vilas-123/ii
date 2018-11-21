@@ -58,9 +58,9 @@ class UserInputs(object):
             "competitors_data": "competitorTag",
             "relationship_analysis": "relationshipTagTag"
             }
+        # self.server_path = 'http://115.110.89.110:7054/'
         self.server_path = "https://asmiuat.com"
-        self.server_path = 'http://115.110.89.110:7054/'
-        self.specific_widget_redirect = "{server_path}/ui/v2/?tUrl={actual_link}?tabname={tab_key}&source=email"
+        self.specific_widget_redirect = "{server_path}/ui/v2/?tUrl={actual_link}?tabname={tab_key}&source=email&emailerId={emailer_id}"
 
     def send_emailer_list(self, json_data):
         print "\tcall for emailer_list"
@@ -161,15 +161,17 @@ class UserInputs(object):
             opportunity_id = json_data["opportunityId"]
             filtered_data = dict(filter(lambda x:x[0] in ["analyst_recommendations","asmi_statements","widgets"], json_data.items()))
             account_id = self.sfdeals_collection.find_one({"Id": opportunity_id})["AccountId"]
+            data_for_preview["id"] = self.mail_obj.getNewID()
+
             default_redirect = self.server_path + "/ui/v2/#/show-opportunities/{account_id}/{opportunity_id}".format(account_id=account_id, opportunity_id=opportunity_id)
             for key, data_list in filtered_data.items():
                 modified_data = []
                 for item in data_list:
                     if key == "widgets":
-                        specific_redirect = self.specific_widget_redirect.format(server_path=self.server_path, actual_link=default_redirect, tab_key=self.widget_name_mapping[item]) if item in self.widget_name_mapping else ""
+                        specific_redirect = self.specific_widget_redirect.format(server_path=self.server_path, actual_link=default_redirect, tab_key=self.widget_name_mapping[item], emailer_id=data_for_preview["id"]) if item in self.widget_name_mapping else ""
                         modified_data.append({"name": item, "redirection_link": specific_redirect if specific_redirect else default_redirect})
                     if key in ["asmi_statements", "analyst_recommendations"]:
-                        specific_redirect = self.specific_widget_redirect.format(server_path=self.server_path, actual_link=default_redirect, tab_key=self.widget_key_mapping[item.get("widget_key","")]) if item.get("widget_key","") in self.widget_key_mapping else ""
+                        specific_redirect = self.specific_widget_redirect.format(server_path=self.server_path, actual_link=default_redirect, tab_key=self.widget_key_mapping[item["widget_key"]], emailer_id=data_for_preview["id"]) if item.get("widget_key","") in self.widget_key_mapping else ""
                         data_to_add = {
                             "statement": item["statement"],
                             "widget_name": item.get("widget_name",""),
@@ -211,7 +213,7 @@ class UserInputs(object):
             data_for_preview.update(mongo_doc[0])
             company_dict = self.mongo_obj.get_company_dict(data_for_preview["account_id"])
             company_logo = self.logo_crawler.get_image_link(company_dict) if company_dict else ""
-            data_for_preview["logo_path"] = company_logo if company_logo else "logo_images/company.jpg"
+            data_for_preview["logo_path"] = "../../" + (company_logo if company_logo else "logo_images/company.jpg")
             data_for_preview["analyst_name"] = json_data["username"]
             data_for_preview["analyst_email"] = json_data["email"]
             data_for_preview["call_type"] = "send" if json_data.get("send", False) else "preview"
@@ -224,7 +226,7 @@ class UserInputs(object):
             emailer_data = {
                 "socket_id": json_data["uId"],
                 "data": {
-                    "emailer_id": "abc",
+                    "emailer_id": data_for_preview.get("id",""),
                     "html": preview_html
                     }
                 }

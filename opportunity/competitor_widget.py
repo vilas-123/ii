@@ -1,6 +1,7 @@
 import re
 import json
 import traceback
+from datetime import datetime
 from pymongo import MongoClient
 
 class Competitor(object):
@@ -80,6 +81,7 @@ class Competitor(object):
                     }}]))
             if mongo_list and mongo_list[0].get("competitors_list",[]):
                 new_competitors = filter(lambda x:not x.get("cleared_by",{}), mongo_list[0]["competitors_list"])
+            new_competitors = sorted(new_competitors, key=lambda x:datetime.utcfromtimestamp(x["time"] / 1000), reverse=True)
         except Exception as e:
             print "Error in get_new_competitors:\n", traceback.format_exc(),e
         return new_competitors

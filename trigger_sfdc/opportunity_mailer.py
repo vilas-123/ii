@@ -22,9 +22,10 @@ class OpportunityMailer(object):
     def getHeaderHtml(self, data):
         # owner_name = data["opp_owner_name"]
         server_path = data["server_path"] + "/"
-        logo_link = server_path + data["logo_path"]
-        asmi_logo_path = server_path + "images/opportunityMailer/asmiLogo.png"
-        tata_logo_path = server_path + "images/opportunityMailer/tataLogo.png"
+        logo_link = "cid:company_logo" if data.get("call_type","") == "send" else (server_path + data["logo_path"])
+        asmi_logo_path = "cid:asmi_logo" if data.get("call_type","") == "send" else (server_path + "images/opportunityMailer/asmiLogo.png")
+        tata_logo_path = "cid:tata_communications_logo" if data.get("call_type","") == "send" else (server_path + "images/opportunityMailer/tataLogo.png")
+
         account_name = data["account_name"]
         opportunity_name = data["opportunity_name"]
         opportunity_redirection = data["opportunity_redirection"]
@@ -64,7 +65,7 @@ font-family: regular-font;">
           <tr>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;">
-             <img src=" """ + tata_logo_path + """ " alt="tata_communications_logo" width="100px">
+             <img src=""" + tata_logo_path + """  alt="tata_communications_logo" width="100px">
             </td>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;"">
@@ -72,7 +73,7 @@ font-family: regular-font;">
             </td>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;">
-              <img src=" """ + asmi_logo_path + """ " alt="asmi_logo" width="100px">
+              <img src=""" + asmi_logo_path + """ alt="asmi_logo" width="100px">
             </td>
           </tr>
         </table>
@@ -99,7 +100,7 @@ font-family: regular-font;">
               <a style="text-decoration:none;" href=" """ + opportunity_redirection + """ " traget="_blank">
               <div style="width:100%;background: #fff;float: left;padding: 18px 0;border-radius: 4px;" float="left">
                 <div float="left" style="float: left; padding-left: 10px">
-                  <img src=" """ + logo_link + """ " alt="company logo" width="100px">
+                  <img src=""" + logo_link + """  alt="company_logo" width="100px">
                 </div>
                 <div float="left" style="float:left;padding-left: 14px">
                   <p  style="padding-bottom: 12px;margin: 0;padding:0">""" + account_name + """</p>
@@ -301,14 +302,19 @@ font-family: regular-font;">
             self.saveOpportunityMailer(mailer_details)
 
             self.updateEmailTrackerDB(mailer_details["id"])
-
+            image_dict = {
+                "asmi_logo": "web/images/opportunityMailer/asmiLogo.png",
+                "tata_communications_logo": "web/images/opportunityMailer/tataLogo.png",
+                "company_logo": "web/" + data["logo_path"]
+                }
             send_dict = {
                 "html_txt": mailer_details["html_text"],
                 "toaddrs_dict": mailer_details["toaddrs_dict"],
-                "subject": mailer_details["subject"]
+                "subject": mailer_details["subject"],
+                "image_dict": image_dict
                 }
 
-            #send_dict["toaddrs_dict"] = {'cc': ['sanjeev.nair2@tatacommunications.com', 'mahesh@lightinfosys.com'], 'to': ['shashank@lightinfosys.com']}
+            # send_dict["toaddrs_dict"] = {'cc': ['sanjeev.nair2@tatacommunications.com'], 'to': ['shashank@lightinfosys.com']}
             print "Mail sent: ", send_dict["toaddrs_dict"]
             job = self.gm_client.submit_job('smtp_mailer_worker', json.dumps(send_dict), background=True)
         return html_text

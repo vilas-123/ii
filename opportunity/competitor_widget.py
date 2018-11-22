@@ -58,8 +58,17 @@ class Competitor(object):
                     "page_num": region_questions[opp_data["region"]],
                     "file_path":self.ppt_path
                     }
+            competitors_data["competitors_list"] = self.get_new_competitors(opp_data["opportunity_id"])
+        except Exception as e:
+            print "Error in get_competitors:\n", traceback.format_exc(), e
+        # print json.dumps(competitors_data, indent=4)
+        return competitors_data
+
+    def get_new_competitors(self, opportunity_id):
+        new_competitors = []
+        try:
             mongo_list = list(self.user_inputs_collection.aggregate([
-                {"$match":{"opportunity_id": opp_data["opportunity_id"]}},
+                {"$match":{"opportunity_id": opportunity_id}},
                 {"$project":{
                     "competitors_list":{
                         '$filter': {
@@ -70,11 +79,10 @@ class Competitor(object):
                         }
                     }}]))
             if mongo_list and mongo_list[0].get("competitors_list",[]):
-                competitors_data["competitors_list"] = mongo_list[0]["competitors_list"]
+                new_competitors = filter(lambda x:not x.get("cleared_by",{}), mongo_list[0]["competitors_list"])
         except Exception as e:
-            print "Error in get_competitors:\n", traceback.format_exc(), e
-        # print json.dumps(competitors_data, indent=4)
-        return competitors_data
+            print "Error in get_new_competitors:\n", traceback.format_exc(),e
+        return new_competitors
 
     def competitor_comparison(self, data_dict):
         comparison_doc = {}

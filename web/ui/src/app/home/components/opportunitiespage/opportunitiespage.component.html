@@ -17,7 +17,7 @@
                   <img class="comanyinfo-logo absolute" [src]="logo_path">
                 </div>
               </a>
-            </div> 
+            </div>
 
 
             <div class="ten wide computer twelve wide tablet sixteen wide mobile column box-shadow-none"  id="custom-padd">
@@ -45,7 +45,7 @@
                   </div>
                 </div>
               </div>
- 
+
 
               <div class="ui segment blue-bg segment-mt segment-min-ht relative">
                 <div class="ui four column grid m-0 stat-padd" >
@@ -281,7 +281,7 @@
                     <div class="card-header color-black head-common-padd"><span class="color-light-red">Products with potential to sell</span></div>
 
                     <!--for recommendation-->
-                    <!-- <app-recommendation [recommendations] = 'recommendationData["predictive_data"]' (valueChange)="displayHotTip($event)"></app-recommendation> -->
+                    <app-recommendation [recommendations] = 'recommendationData["predictive_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
 
                     <table class="ui selectable celled table" style="margin-top: 0 !important;">
                       <thead>
@@ -467,7 +467,7 @@
                       </svg>
                     </div>
                 </div>
-                
+
               </div>
 
           </div>
@@ -478,7 +478,7 @@
               <div class="sixteen wide computer eight wide tablet sixteen wide mobile column" id="custom-padd" #relationshipTagTag>
                 <div class="ui segment h-100 white-bg in">
                   <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="top: 18px;right: 16px;" (click)="closepdf()">&times;</div>
-                    
+
                           <div class="ui one column grid">
                       <div class="column">
                         <div class="card-header color-black head-common-padd">
@@ -489,7 +489,7 @@
                         <div class="w-100" >
                           <app-recommendation [recommendations] = 'recommendationData["competitors_data"]' (valueChange)="displayHotTip($event)"></app-recommendation>
                         </div>
- 
+
                         <sui-accordion class="styled fluid custom-panel custom-panel-hover-non" [ngClass]="{activePanel: detailed_view_panel}"  *ngIf="detailed_view" (click)="openPanel('detailed_view')">
                           <sui-accordion-panel [(isOpen)]="detailed_view_panel" [isDisabled]="false">
                               <div title class="custom-title">
@@ -585,7 +585,7 @@
                                       </div>
                                     </div>
                                   </div>
-                              </div> 
+                              </div>
                           </sui-accordion-panel>
                       </sui-accordion>
 
@@ -611,7 +611,7 @@
                                 </div>
                               </div>
                           </div>
-                        </sui-accordion-panel> 
+                        </sui-accordion-panel>
                       </sui-accordion>
 
 
@@ -730,7 +730,7 @@
                             <!-- <div class="card-header color-black head-common-padd" style="padding-top:10px">
                               <span class="color-light-red">{{item | removeUnderscore | titlecase}}</span>
                             </div> -->
-                            <div >
+                            <div>
                               <table class="ui small table headsticky" >
                                 <thead>
                                   <tr>
@@ -917,7 +917,7 @@
               <div id="slideSection" class="slidehide newstagsty">
                 <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right " style="top:-6px" (click)="expandanim(newstag,'close', 'newstag')">&times;</div>
                 <app-news [newsData]="allNewsData" *ngIf="allNewsData" (hottipChange)="displayHotTip($event)" style="margin-top:20px"></app-news>
-              </div> 
+              </div>
             </div>
 
           </div>
@@ -997,7 +997,7 @@
                             </td>
                             <td>
                                <a *ngFor="let link of item.chase_links; let k=index;" class="CaseStudies-btn ui button" [href]="link" title="{{link}}" target="_blank" style="word-break: break-all;">
-                               
+
                                 <span *ngIf="k>0;else Assettemplate"> Asset-{{k}}</span>
                                 <ng-template #Assettemplate>
                                   Asset

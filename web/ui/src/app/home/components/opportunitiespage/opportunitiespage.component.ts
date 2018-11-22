@@ -1027,7 +1027,7 @@ export class OpportunitiespageComponent implements OnInit {
   public createContractTable(object){
     // console.log('contracts_info_data',object);
     for (const key in object) {
-      if (object.hasOwnProperty(key)) {
+      if (object.hasOwnProperty(key) && (key != "analyst_recommendations")) {
         const keyValue = key;
         this.contractsKey.push(keyValue);
         this.contractHeadings[keyValue] = [];
@@ -1267,7 +1267,12 @@ export class OpportunitiespageComponent implements OnInit {
       if(this.sourceFlag != 'web'){
         this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
       }
-      this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
+
+      if(!this.common.isEmpty(this.emailerId))
+      {
+        this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
+      }
+
 
   }
   public expandanim(expandtag, type, tagName) {

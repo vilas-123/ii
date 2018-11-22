@@ -126,7 +126,7 @@ export class OpportunitiespageComponent implements OnInit {
   opportunityId = 0;
   toRequestSentDataArr= [];
 
-  userType = ""; 
+  userType = "";
   email = "";
   username = "";
   starpath:any ;
@@ -220,7 +220,7 @@ export class OpportunitiespageComponent implements OnInit {
     this.username = localData.username;
 
     this.loaderMsg = this.loadOppMsg;
-    this.commonHasData = true; 
+    this.commonHasData = true;
     this.setDefaultClasses();
     this.winHT = window.innerHeight;
     this.winWT = window.innerWidth;
@@ -243,6 +243,11 @@ export class OpportunitiespageComponent implements OnInit {
         this.opportunityId = params['oppId'];
 
         this.getAllData();
+
+        if(this.common.isEmpty(this.tabName))
+        {
+          this.sendTrackStatus("");
+        }
 
       }
     });
@@ -345,7 +350,7 @@ export class OpportunitiespageComponent implements OnInit {
           // to get Region data
           if(!this.common.isEmpty(msg.opportunity_data.region)){
             this.region = msg.opportunity_data.region;
-          } 
+          }
           // to get Owner Name data
           if(!this.common.isEmpty(msg.opportunity_data.owner_name)){
             this.owner_name = msg.opportunity_data.owner_name;
@@ -453,9 +458,9 @@ export class OpportunitiespageComponent implements OnInit {
           // }
           // to get Intent chart data
           if (!this.common.isEmpty(msg.opportunity_data.blended_intent)
-              && ( !this.common.isEmpty(msg.opportunity_data.blended_intent.analyst_recommendations) 
+              && ( !this.common.isEmpty(msg.opportunity_data.blended_intent.analyst_recommendations)
               || !this.common.isEmpty(msg.opportunity_data.blended_intent.intent_data) )) {
-                
+
               this.intentChart = msg.opportunity_data.blended_intent;
               this.weeklyHasData = false;
               this.setDataStatus("Intent");
@@ -605,7 +610,7 @@ export class OpportunitiespageComponent implements OnInit {
               for(let key in this.competitorsDataObj.detailed_view.data){
                 this.productObj[key] = this.competitorsDataObj.detailed_view.data[key];
               }
-              
+
 
               //create product array
               if(!this.common.isEmpty(this.productObj)){
@@ -695,7 +700,7 @@ export class OpportunitiespageComponent implements OnInit {
       this.detailed_view_panel= false;
     }
   }
- 
+
   closepdf(){
     this.haspdf = false;
     this.detailed_view_panel= false;
@@ -972,7 +977,7 @@ export class OpportunitiespageComponent implements OnInit {
             this.hotTipClickArr.push(obj);
             this.relationshipInsightsArr.push(insights);
           }
-          
+
           this.relationshipHeadArr.push({'type':type,'heading': head,'insights': insights})
           this.pannelClass.push('ui styled fluid accordion custom-panel in');
           relationShipIndex++;
@@ -1022,7 +1027,7 @@ export class OpportunitiespageComponent implements OnInit {
   public createContractTable(object){
     // console.log('contracts_info_data',object);
     for (const key in object) {
-      if (object.hasOwnProperty(key)) {
+      if (object.hasOwnProperty(key) && (key != "analyst_recommendations")) {
         const keyValue = key;
         this.contractsKey.push(keyValue);
         this.contractHeadings[keyValue] = [];
@@ -1066,7 +1071,7 @@ export class OpportunitiespageComponent implements OnInit {
   companiesArr:any = [{"name": "Legend1", "class": this.activeProductCategory}, {"name": "Legend2", "class": this.activeProductCategory}];
 
   setVendorData(object,flag) {
-    
+
     this.vendersFiltertArr = ['All'];
     this.productCategaryArr = [];
     this.accountsInfoArr = [];
@@ -1262,7 +1267,12 @@ export class OpportunitiespageComponent implements OnInit {
       if(this.sourceFlag != 'web'){
         this.router.navigate([], { queryParams: { source: 'web' }, queryParamsHandling: 'merge' });
       }
-      this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
+
+      if(!this.common.isEmpty(this.emailerId))
+      {
+        this.router.navigate([], { queryParams: { emailerId: '' }, queryParamsHandling: 'merge' });
+      }
+
 
   }
   public expandanim(expandtag, type, tagName) {

@@ -218,7 +218,7 @@ class UserInputs(object):
             data_for_preview.update(mongo_doc[0])
             company_dict = self.mongo_obj.get_company_dict(data_for_preview["account_id"])
             company_logo = self.logo_crawler.get_image_link(company_dict) if company_dict else ""
-            data_for_preview["logo_path"] = "../../" + (company_logo if company_logo else "logo_images/company.jpg")
+            data_for_preview["logo_path"] = company_logo if company_logo else "logo_images/company.jpg"
             data_for_preview["analyst_name"] = json_data["username"]
             data_for_preview["analyst_email"] = json_data["email"]
             data_for_preview["call_type"] = "send" if json_data.get("send", False) else "preview"

@@ -287,7 +287,12 @@ class UserInputs(object):
                 "time": int(time.time() * 1000)
                 }
             if call_type == "clear_data":
-                self.user_inputs_collection.update({"opportunity_id": opportunity_id},{"$set":{"competitors":[]}}, upsert=True)
+                analyst_dict = dict(filter(lambda x:x[0] in ["email", "username", "time"], data_to_save.items()))
+                new_competitors = self.competitor_obj.get_new_competitors(opportunity_id)
+                for each in new_competitors:
+                    self.user_inputs_collection.update(
+                        {"opportunity_id": opportunity_id, "competitors": {"$elemMatch": each}},
+                        {"$set":{"competitors.$.cleared_by":analyst_dict}})
                 print "All competitors cleared by ", json_data["email"], json_data["username"], " for ", opportunity_id
             elif call_type == "get_data":
                 comparison_block = self.competitor_obj.competitor_comparison(data_dict)

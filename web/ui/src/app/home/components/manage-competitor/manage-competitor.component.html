@@ -75,7 +75,7 @@
           <div class="field fieldAnim disField" #disInputtab>
             <label class="fieldAnimLable">Briefly describe what you would like to know about this company</label>
             <div class="relative fieldAnimInputparent"> 
-              <textarea formControlName="requestInfo" #textareabox  placeholder="Comments" class="fieldAnimInput" (keydown.backspace)='inputfun(nameInputtab,disInputtab,buttontab,"dis","back")' ></textarea>
+              <textarea formControlName="requestInfo" #textareabox  placeholder="Comments" class="fieldAnimInput" (keydown.enter)='inputfun(nameInputtab,disInputtab,buttontab,"dis","next");saveCompetitorRequest(popup)' ></textarea>
             </div>
             <div class="chevronarrow left pointer" (click)='inputfun(nameInputtab,disInputtab,buttontab,"dis","back")'>
                 <div class="">
@@ -92,7 +92,7 @@
                     </svg>
                   </div>
             </div>
-            <span class="ui primary basic button buttonright" (click)='inputfun(nameInputtab,disInputtab,buttontab,"dis","next");saveCompetitorRequest(popup);'>
+            <span class="ui primary basic button buttonright" (click)='inputfun(nameInputtab,disInputtab,buttontab,"dis","next");saveCompetitorRequest(popup)'>
                 Submit
             </span>
           </div>

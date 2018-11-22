@@ -69,7 +69,7 @@ export class MailerComponent implements OnInit, OnChanges {
   emailValidator(): ValidatorFn {
     return (control: AbstractControl): {[key: string]: any}  | null => {
       const forbidden = control.value;
-      let reg = /^[_a-z0-9]+(\.[_a-z0-9]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,4})$/;
+      let reg = /^[_a-zA-Z0-9]+(\.[_a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*(\.[a-zA-Z]{2,4})$/;
       let flag = true;
 
       // for(let i=0; i <forbidden.length; i++){

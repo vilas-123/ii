@@ -337,7 +337,7 @@ export class MapComponent implements OnInit , OnChanges{
         }
         var days_remaining_key = "";
         var days_remaining_Value = "";
-
+        var days_Value = "";
         htmlContent += '<div class="min-wt-table"><table class="ui celled striped table maptooltip"><thead><th colspan="2"><span class="reddot"></span><span class="cityText">'+ country_name +'</span></th></thead>';
 
         for(let key in data){
@@ -347,7 +347,7 @@ export class MapComponent implements OnInit , OnChanges{
             let newKey = key.split('_').join(' ');
 
             if(key === 'days_remaining'){
-              
+              days_Value = key;
               days_remaining_key = '<b style="color:#f13770!important">'+newKey.charAt(0).toUpperCase() + newKey.slice(1)+'</b>';
               if(Array.isArray(data[key])){
                 days_remaining_Value = '<b style="color:#f13770!important">'+data[key].toString()+'</b>';
@@ -365,9 +365,10 @@ export class MapComponent implements OnInit , OnChanges{
 
           }
         }
-
-        keysArr.unshift(days_remaining_key);
-        valuesArr.unshift(days_remaining_Value);
+        if(days_Value){
+          keysArr.unshift(days_remaining_key);
+          valuesArr.unshift(days_remaining_Value);
+        }
 
         if(keysArr.length){
           htmlContent += '<tbody>';

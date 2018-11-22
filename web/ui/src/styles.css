@@ -3526,7 +3526,7 @@ button {
     max-width: 100%;
     overflow: hidden;
     overflow-y: auto;
-    text-align: justify;
+    text-align: left;
     padding-right: 10px !important;
 }
 .legendHeading{

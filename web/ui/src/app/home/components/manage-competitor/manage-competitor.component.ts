@@ -14,7 +14,7 @@ import { IPopup } from 'ng2-semantic-ui';
 export class ManageCompetitorComponent implements OnInit {
 
   btnClases: any = [];
-  mainBtnClases: any = [];
+  mainBtnClases: any = []; 
   @Input() competitors: any;
   competitorForm: FormGroup;
   opportunityId = 0;

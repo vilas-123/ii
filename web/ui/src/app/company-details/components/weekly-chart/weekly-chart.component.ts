@@ -67,15 +67,31 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
   //create chart data
   createChartData(data)
   {
-    let list1 =[];
+    let list1 =['All'];
     for(let key in data){
       list1.push(key);
     }
     this.mainCatList = list1;
     this.selectedOption = this.mainCatList[0];
+    if(this.selectedOption == "All"){
 
-    this.createProductList(data[this.selectedOption]);
-    this.createGraph(data[this.selectedOption]);
+      let newObj = {};
+      for(let key in data){
+        if(!this.common.isEmpty(data[key])){
+          for(let subKey in data[key]){
+            newObj[subKey] = data[key][subKey];
+          }
+        }
+      }
+
+      this.createProductList(newObj);
+      this.createGraph(newObj);
+
+    }else {
+      this.createProductList(data[this.selectedOption]);
+      this.createGraph(data[this.selectedOption]);
+    }
+
   }
 
   //generate graph
@@ -233,8 +249,28 @@ export class WeeklyChartComponent implements OnChanges, OnInit {
           // need to add call here
           // this.createMainList(this.chartData, e)
           this.selectedOption = e;
-          this.createProductList(this.chartData.intent_data[this.selectedOption]);
-          this.createGraph(this.chartData.intent_data[this.selectedOption]);
+          if(this.selectedOption == "All"){
+
+            let newObj = {};
+            for(let key in this.chartData.intent_data){
+              if(!this.common.isEmpty(this.chartData.intent_data[key])){
+                for(let subKey in this.chartData.intent_data[key]){
+                  newObj[subKey] = this.chartData.intent_data[key][subKey];
+                }
+              }
+            }
+
+            this.createProductList(newObj);
+            this.createGraph(newObj);
+
+          } else {
+            this.createProductList(this.chartData.intent_data[this.selectedOption]);
+            this.createGraph(this.chartData.intent_data[this.selectedOption]);
+          }
+
+
+          // this.createProductList(this.chartData.intent_data[this.selectedOption]);
+          // this.createGraph(this.chartData.intent_data[this.selectedOption]);
       }
   }
 

@@ -17,13 +17,17 @@ class OpportunityMailer(object):
         self.db.ping(True)
         self.cursor = self.db.cursor()
         self.gm_client = gearman.GearmanClient(["localhost:4730"])
-        self.server_path = 'http://115.110.89.110:7054/'
-        self.server_path = 'https://asmiuat.com/'
-        self.asmi_logo_path = self.server_path + "images/opportunityMailer/asmiLogo.png"
-        self.tata_logo_path = self.server_path + "images/opportunityMailer/tataLogo.png"
         self.id_count = 0
 
-    def getHeaderHtml(self, owner_name, logo_link, account_name, opportunity_name):
+    def getHeaderHtml(self, data):
+        # owner_name = data["opp_owner_name"]
+        server_path = data["server_path"] + "/"
+        logo_link = server_path + data["logo_path"]
+        asmi_logo_path = server_path + "images/opportunityMailer/asmiLogo.png"
+        tata_logo_path = server_path + "images/opportunityMailer/tataLogo.png"
+        account_name = data["account_name"]
+        opportunity_name = data["opportunity_name"]
+        opportunity_redirection = data["opportunity_redirection"]
         now = datetime.datetime.now()
         date_txt = now.strftime("%a") +", " + str(now.day) + " "+ now.strftime("%b") + " "+ str(now.year)
 
@@ -60,7 +64,7 @@ font-family: regular-font;">
           <tr>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;">
-             <img src=" """ + self.tata_logo_path + """ " alt="tata_communications_logo" width="100px">
+             <img src=" """ + tata_logo_path + """ " alt="tata_communications_logo" width="100px">
             </td>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;"">
@@ -68,7 +72,7 @@ font-family: regular-font;">
             </td>
             <td align="center" valign="middle" style="padding-bottom: 14px;
             padding-top: 14px;">
-              <img src=" """ + self.asmi_logo_path + """ " alt="asmi_logo" width="100px">
+              <img src=" """ + asmi_logo_path + """ " alt="asmi_logo" width="100px">
             </td>
           </tr>
         </table>
@@ -92,15 +96,16 @@ font-family: regular-font;">
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
             <td align="left" valign="middle" width="95%" style="padding: 10px;
              padding-top: 10px;background: #fff;">
+              <a style="text-decoration:none;" href=" """ + opportunity_redirection + """ " traget="_blank">
               <div style="width:100%;background: #fff;float: left;padding: 18px 0;border-radius: 4px;" float="left">
                 <div float="left" style="float: left; padding-left: 10px">
-                  <img src=" """+ logo_link +""" " alt="company logo" width="100px">
+                  <img src=" """ + logo_link + """ " alt="company logo" width="100px">
                 </div>
                 <div float="left" style="float:left;padding-left: 14px">
-                  <p  style="padding-bottom: 12px;margin: 0;padding:0">"""+ account_name +"""</p>
+                  <p  style="padding-bottom: 12px;margin: 0;padding:0">""" + account_name + """</p>
                   <p style="margin: 0;padding:0">
                     <span style="font-size: 14px;font-weight: 400;color: #908c8c;line-height: 10px;padding-bottom: 2px;display: inline-block;">Opportunity Name</span><br>
-                    <span>"""+ opportunity_name +"""</span>
+                    <span>""" + opportunity_name + """</span>
                   </p>
                 </div>
               </div>
@@ -209,12 +214,13 @@ font-family: regular-font;">
 
         return html_text
 
-    def getFooterHtml(self, mail_id=""):
+    def getFooterHtml(self, data, mail_id=""):
+        server_path = data["server_path"]
         html_text = """
         <tr>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
             <td align="center" valign="middle" width="100%">
-              <p style="color:#fff;margin: 14px 0;font-weight: 300;font-size: 14px">For more informtion please visit :<a href="https://asmiuat.com/ui/v2" style="color:#6170b2">&nbsp;ASMI&nbsp;</a></p>
+              <p style="color:#fff;margin: 14px 0;font-weight: 300;font-size: 14px">For more informtion please visit :<a href='""" + server_path + """/ui/v2' style="color:#6170b2">&nbsp;ASMI&nbsp;</a></p>
             </td>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
           </tr>
@@ -274,8 +280,7 @@ font-family: regular-font;">
         mailer_details = {}
         # mailer_details["id"] = self.getNewID()
         mailer_details["id"] = data["id"]
-        logo_link = self.server_path + data["logo_path"]
-        html_text = self.getHeaderHtml(data["opp_owner_name"], logo_link, data["account_name"],data["opportunity_name"])
+        html_text = self.getHeaderHtml(data)
         if "asmi_statements" in data and data["asmi_statements"]:
             html_text += self.getRecommendationHtml("asmi", data["asmi_statements"], str(data.get("asmi_statement_count", "")))
         if "analyst_recommendations" in data and data["analyst_recommendations"]:
@@ -283,9 +288,9 @@ font-family: regular-font;">
         if "widgets" in data and data["widgets"]:
             html_text += self.getWidgetHtml(data["widgets"])
         if data["call_type"] == "send":
-            html_text += self.getFooterHtml(mailer_details["id"])
+            html_text += self.getFooterHtml(data, mailer_details["id"])
         else:
-            html_text += self.getFooterHtml()
+            html_text += self.getFooterHtml(data)
 
         if data["call_type"] == "send":
             mailer_details["html_text"] = html_text

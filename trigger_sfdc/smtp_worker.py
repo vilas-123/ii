@@ -6,6 +6,7 @@ import traceback
 from email.header import Header
 from email.utils import formataddr
 from email.MIMEText import MIMEText
+from email.MIMEImage import MIMEImage
 from email.MIMEMultipart import MIMEMultipart
 
 class SMTPWorker(object):
@@ -46,7 +47,7 @@ class SMTPWorker(object):
         except Exception:
             print '\n\n """IMPORTANT""" Error on Sending'
 
-    def mailStructure(self, toaddrs_dict, mailer, subject):
+    def mailStructure(self, toaddrs_dict, mailer, subject, image_dict):
         text = ""
         if mailer:
             try:
@@ -57,6 +58,14 @@ class SMTPWorker(object):
                     msg["cc"] = ", ".join(toaddrs_dict["cc"])
                 msg['Subject'] = subject
                 msg.attach(MIMEText(mailer, 'html'))
+                if image_dict:
+                    for k,v in image_dict.iteritems():
+                        fp = open(v, 'rb')
+                        msgImage = MIMEImage(fp.read())
+                        fp.close()
+                        # Define the image's ID as referenced above
+                        msgImage.add_header('Content-ID', '<'+k+'>')
+                        msg.attach(msgImage)
                 text = msg.as_string()
             except Exception:
                 print "Error in Mail Struture : ",traceback.format_exc()
@@ -86,11 +95,14 @@ class SMTPWorker(object):
     def main(self,g_j,g_d):
         data = {"html_txt": "", "toaddrs_dict": {}, "subject": ""}
         data = json.loads(g_d.data)
+        image_dict = {}
+        if "image_dict" in data:
+            image_dict = data["image_dict"]
         print "SUBSCRIBED NEWSLETTER REQUEST.........."
         self.login()
         try:
             if data["html_txt"]:
-                text = self.mailStructure(data["toaddrs_dict"],data["html_txt"], data["subject"])
+                text = self.mailStructure(data["toaddrs_dict"],data["html_txt"], data["subject"], image_dict)
                 miss_newsletter = self.mailNewsletter([data["toaddrs_dict"]["to"],data["toaddrs_dict"]["cc"]],text)
                 if miss_newsletter:
                     print "MISSED TO NOTIFY :",str(data["toaddrs_dict"])

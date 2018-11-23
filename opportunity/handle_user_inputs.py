@@ -1,3 +1,4 @@
+import re
 import json
 import time
 import MySQLdb
@@ -59,7 +60,7 @@ class UserInputs(object):
             "relationship_analysis": "relationshipTagTag"
             }
         if self.config["production_server"]:
-            # self.server_path = 'http://115.110.89.110:7054/'
+            # self.server_path = 'http://115.110.89.110:7054'
             self.server_path = "https://asmiuat.com"
         else:
             self.server_path = "http://localhost:7054"
@@ -227,6 +228,9 @@ class UserInputs(object):
             data_for_preview["server_path"] = self.server_path
             data_for_preview["opportunity_redirection"] = default_redirect
             preview_html = self.mail_obj.main(data_for_preview)
+
+            #to remove all links for preview
+            preview_html = re.sub(r"href=(?:\"|\').+?(?:\"|\')"," ", preview_html)
         except Exception as e:
             print "Error in save_emailer:\n", traceback.format_exc(), e
         if not json_data.get("send", False):

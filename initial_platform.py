@@ -37,6 +37,8 @@ class InitialPlatform(object):
         person_email = json_data["email_id"]
         insights_data = {}
         try:
+            print "Email: ", person_email
+            print "Type: ", json_data["user_type"]
             if json_data["user_type"] == "analyst":
                 filters = json_data.get("filters",{})
                 self.get_analyst_page(json_data, filters)
@@ -96,7 +98,7 @@ class InitialPlatform(object):
                          i["logo_path"] = "logo_images/company.jpg"
                      i["logo_path"] = "../../../" + i["logo_path"]
                 socketIO.emit('landing_page_data', insights_data)
-                print json.dumps(insights_data, indent=4)
+                # print json.dumps(insights_data, indent=4)
                 print "Landing page data emitted..!!"
                 print "-------"*10
         except Exception as e:
@@ -204,6 +206,7 @@ class InitialPlatform(object):
                     "account_id": comp_dict["account_id"]
                     })
                 self.gm_client.submit_job("tata_chat_worker", json.dumps(data_to_send), background=True)
+                print "\tbackground call to generate company dict"
         except Exception as e:
             print "Error in save_missing_comp_dicts:\n", traceback.format_exc(), e
 

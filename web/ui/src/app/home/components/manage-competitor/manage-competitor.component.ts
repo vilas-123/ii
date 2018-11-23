@@ -76,7 +76,8 @@ export class ManageCompetitorComponent implements OnInit {
         setTimeout(() => {
           this.textareaField.nativeElement.focus();
           this.nameField.nativeElement.blur();
-        }, 300);
+        }, 400);
+        disInputtab.classList.add('addanm');
       }
       if(blockType == 'dis' && clicktype == 'back'){
         nameInputtab.style['transform']='translateX(0%)';
@@ -137,10 +138,10 @@ export class ManageCompetitorComponent implements OnInit {
     setTimeout(() => {
       this.nameField.nativeElement.focus();
       this.textareaField.nativeElement.blur();
-    }, 300);
+    }, 400);
   }
 
-  saveCompetitorRequest(popup:IPopup){
+  saveCompetitorRequest(popup:IPopup){ 
  
       let competitorFormRequest = this.competitorForm.value;
       let competitor_request = {};
@@ -157,7 +158,7 @@ export class ManageCompetitorComponent implements OnInit {
       this.competitorForm.reset();
       setTimeout(() => {
         popup.close();
-      }, 2200);
+      }, 4000);
   }
 
   //to clear all list

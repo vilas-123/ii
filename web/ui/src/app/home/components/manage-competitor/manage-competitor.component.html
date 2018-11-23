@@ -47,14 +47,14 @@
         <div class="relative h-100 w-100 fieldSection">
 
           <div class="field fieldAnim nameField" #nameInputtab>
-            <label class="fieldAnimLable">Who are competitors that you are up against?</label>
+            <label class="fieldAnimLable anim-text">Who are competitors that you are up against?</label>
             <div class="relative fieldAnimInputparent"> 
-                <input matInput formControlName="name" #name placeholder="Competitor Name" class="fieldAnimInput" (input)='inputVal(name)' (keydown)='nameEnter(nameInputtab,disInputtab,buttontab,"name","next",$event,name)' >
+                <input matInput formControlName="name" #name placeholder="Competitor Name" class="fieldAnimInput anim-input" (input)='inputVal(name)' (keydown)='nameEnter(nameInputtab,disInputtab,buttontab,"name","next",$event,name)' >
                 <mat-error _ngcontent-c2="" class="mat-error ng-star-inserted" role="alert" [ngClass]="{showerroe: showerroe}" >
                   Please enter compatitor name.
                 </mat-error>
             </div>
-              
+               
               <div class="chevronarrow right pointer"  (click)='inputfun(nameInputtab,disInputtab,buttontab,"name","next");'>
                   <div class="">
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="13" viewBox="0 0 18 13">
@@ -73,9 +73,9 @@
           </div>
   
           <div class="field fieldAnim disField" #disInputtab>
-            <label class="fieldAnimLable">Briefly describe what you would like to know about this company</label>
+            <label class="fieldAnimLable next-text">Briefly describe what you would like to know about this company</label>
             <div class="relative fieldAnimInputparent"> 
-              <textarea formControlName="requestInfo" #textareabox  placeholder="Comments" class="fieldAnimInput" (keydown.enter)='inputfun(nameInputtab,disInputtab,buttontab,"dis","next");saveCompetitorRequest(popup)' ></textarea>
+              <textarea formControlName="requestInfo" #textareabox  placeholder="Comments" class="fieldAnimInput next-input" (keydown.enter)='inputfun(nameInputtab,disInputtab,buttontab,"dis","next");saveCompetitorRequest(popup)' ></textarea>
             </div>
             <div class="chevronarrow left pointer" (click)='inputfun(nameInputtab,disInputtab,buttontab,"dis","back")'>
                 <div class="">

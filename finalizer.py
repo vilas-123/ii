@@ -127,6 +127,7 @@ class Finalizer(object):
             sfdc_companies = filter(lambda x:x.get("SFAccounts_Id"), results)
             for each in sfdc_companies:
                 each["logo_path"] = self.logo_crawler.get_image_link(each)
+
             if (json_data.get("account_id","") and sfdc_companies):
                 json_data["company_dict"] = sfdc_companies[0]
                 self.loadrunner(json_data)
@@ -186,7 +187,7 @@ class Finalizer(object):
                         "logo_path": company.get("logo_path",""),
                         "account_id": company["SFAccounts_Id"],
                         "account_name": company["SFAccounts_Name"],
-                        "opportunity_page_flag": self.opportunity_obj.platform_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
+                        "opportunity_page_flag": self.opportunity_obj.get_opportunity_page_flag(company["SFAccounts_Id"])
                         })
 
             for i in landing_page_companies:
@@ -447,7 +448,7 @@ class Finalizer(object):
                 "logo_path": company_dict.get("logo_path",""),
                 "opportunities_in_pipelines": 0,
                 "mrc":0,
-                "opportunity_page_flag": self.opportunity_obj.platform_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"])
+                "opportunity_page_flag": self.opportunity_obj.get_opportunity_page_flag(company_dict["SFAccounts_Id"])
                 }
             if data_to_send["opportunity_page_flag"]:
                 opportunities = self.opportunity_obj.get_opportunities(company_dict["SFAccounts_Id"], json_data["email_id"])

@@ -52,7 +52,6 @@ export class MailerComponent implements OnInit, OnChanges {
   removable = true;
   addOnBlur = true;
   readonly separatorKeysCodes: number[] = [ENTER, COMMA];
-  disableSubmit = false; //disable submit button
   // fruits:any = [
   //   {name: 'Lemon'},
   //   {name: 'Lime'},
@@ -81,8 +80,6 @@ export class MailerComponent implements OnInit, OnChanges {
       // }
 
       flag = (forbidden == "" || reg.test(forbidden)) ? true : false;
-
-      this.disableSubmit = (flag) ? false : true; //disable submit button
 
       return flag ? null : {'emailValidator': {value: false}};
     };

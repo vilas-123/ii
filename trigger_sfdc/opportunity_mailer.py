@@ -97,19 +97,31 @@ font-family: regular-font;">
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
             <td align="left" valign="middle" width="95%" style="padding: 10px;
              padding-top: 10px;background: #fff;">
-              <a style="text-decoration:none;" href=" """ + opportunity_redirection + """ " traget="_blank">
-              <div style="width:100%;background: #fff;float: left;padding: 18px 0;border-radius: 4px;" float="left">
-                <div float="left" style="float: left; padding-left: 10px">
-                  <img src=""" + logo_link + """  alt="company_logo" width="100px">
-                </div>
-                <div float="left" style="float:left;padding-left: 14px">
-                  <p  style="padding-bottom: 12px;margin: 0;padding:0">""" + account_name + """</p>
-                  <p style="margin: 0;padding:0">
-                    <span style="font-size: 14px;font-weight: 400;color: #908c8c;line-height: 10px;padding-bottom: 2px;display: inline-block;">Opportunity Name</span><br>
-                    <span>""" + opportunity_name + """</span>
-                  </p>
-                </div>
-              </div>
+
+              <table style="width:100%;background: #fff;float: left;padding: 18px 0;border-radius: 4px;" float="left">
+              <tbody>
+              <tr>
+                <td width="132px">
+                    <a style="text-decoration:none;" href=" """ + opportunity_redirection + """ " traget="_blank">
+                    <div float="left" style="float: left; padding-left: 10px">
+                      <img src=""" + logo_link + """  alt="company_logo" width="128px" height="128px">
+                    </div>
+                    </a>
+                </td>
+                <td>
+                    <a style="text-decoration:none;" href=" """ + opportunity_redirection + """ " traget="_blank">
+                    <div float="left" style="float:left;padding-left: 14px">
+                      <p  style="padding-bottom: 12px;margin: 0;padding:0; color:#212121">""" + account_name + """</p>
+                      <p style="margin: 0;padding:0">
+                        <span style="font-size: 14px;font-weight: 400;color: #908c8c;line-height: 10px;padding-bottom: 2px;display: inline-block;">Opportunity Name</span><br>
+                        <span style="color:#212121;">""" + opportunity_name + """</span>
+                      </p>
+                    </div>
+                    </a>
+                </td>
+              </tr>
+              </tbody>
+              </table>
             </td>
             <td width="10px" style="font-size:10px; line-height:10px;padding: 0 4px">&nbsp;</td>
           </tr>

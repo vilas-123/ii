@@ -408,11 +408,9 @@ html {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 999;
+    z-index: 99999;
     width: 100%;
-}
-
-.header-section {
+    min-height: 76px;
     background: #262d7d;
     background: linear-gradient(to left, #262d7d, #5c368d);
 }
@@ -701,7 +699,7 @@ td h5 {
 }
 
 .bottom-left-0 {
-    bottom: 0em;
+    bottom: -0.4em;
     left: 0em;
 }
 
@@ -721,7 +719,7 @@ td h5 {
 }
 
 .forexpamd-bottom-left {
-    bottom: 0;
+    bottom: -0.4em;
     left: 0;
 }
 
@@ -2009,6 +2007,7 @@ ul.ui.list li:last-child {
 }
 
 
+
 .Download-file {
     font-size: 14px !important;
     margin-right: 46px !important;
@@ -2922,7 +2921,7 @@ li {
 }
 
 .list-inner-ht {
-    max-height: 134px;
+    height: 140px;
     overflow-y: auto;
     padding-left: 1.25rem !important;
     margin-left: 0 !important;
@@ -2930,7 +2929,7 @@ li {
 }
 
 .ICTExpense.list-inner-ht {
-    max-height: 150px;
+    height: 150px;
 }
 
 ol.bloack.ui.list li:before {
@@ -3318,7 +3317,7 @@ i.icon {
 .ManageCompetitors {
     z-index: 2;
     top: 9px;
-    right: 95px;
+    right: 46px;
     width: 36px;
     height: 36px;
     padding: 6px !important;
@@ -3522,7 +3521,7 @@ button {
     transform: rotate(180deg);
 }
 .inner-ht-auto{
-    min-height: 155px;
+    height: 150px;
     max-width: 100%;
     overflow: hidden;
     overflow-y: auto;
@@ -3601,6 +3600,10 @@ button {
     padding: 2px 0px;
     line-height: 17px;
     font-size: 13px;
+}
+
+.mrc-com-padd .ng-dropdown-panel.ng-select-bottom {
+    top: 100% !important;
 }
 
 /*----------------------end comanyinfo css ------------------*/

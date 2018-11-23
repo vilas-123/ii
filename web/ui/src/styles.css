@@ -3605,7 +3605,9 @@ button {
 .mrc-com-padd .ng-dropdown-panel.ng-select-bottom {
     top: 100% !important;
 }
-
+.CompetitorAnalysisrecommendation .AddRecommendation{
+    right: 90px !important;
+}
 /*----------------------end comanyinfo css ------------------*/
 
 

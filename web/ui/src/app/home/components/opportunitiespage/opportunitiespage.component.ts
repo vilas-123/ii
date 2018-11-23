@@ -765,13 +765,15 @@ export class OpportunitiespageComponent implements OnInit {
         break;
         case "competitorTag":
           if(!this.competitorsDataHasData) {
-              this.expandanim(this.competitorTag.nativeElement,'open', this.tabName);
+              this.openpdf();
+              this.sendTrackStatus(this.tabName);
+              // this.expandanim(this.competitorTag.nativeElement,'open', this.tabName);
             }
         break;
         case "relationshipTagTag":
           if(!this.relationshipHasData) {
               this.showpop();
-              // this.expandanim(this.relationshipTagTag.nativeElement,'open', this.tabName);
+              this.sendTrackStatus(this.tabName);
             }
         break;
       default:

@@ -31,7 +31,7 @@
     <div class="chart-select relative"  *ngFor="let filters of filterList; let i = index; trackBy:trackByIndex;">
         <div class="W-100 CustomlabelField" style="color: #525356;font-family: regular-font;padding-bottom: 5px; display: block;top: 0px !important;">{{filters | titlecase}}</div>
 
-        <ng-select class="W-100 color-fff-imp" [items]="fitersObj[filters]"
+        <ng-select class="W-100" [items]="fitersObj[filters]"
           [virtualScroll]="true"
           [(ngModel)]="filterValueList[i]"
           (change)="changedMainValue('second call', filters)">

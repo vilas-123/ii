@@ -5,7 +5,6 @@ from copy import deepcopy
 from bs4 import BeautifulSoup
 from pymongo import MongoClient
 from unidecode import unidecode
-from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.mongo_get_store import MongoGetStore
 from opportunity.competitor_widget import Competitor
@@ -22,7 +21,6 @@ class Opportunity(object):
             mongo_conn = MongoClient("mongodb://tata_editor:24#XqzjqGmUdudTgpuqy_Qhh1!@127.0.0.1:27017/?authSource=users_db")
         else:
             mongo_conn = MongoClient()
-        self.platform_obj = InitialPlatform()
         self.mongo_obj = MongoGetStore()
         self.competitor_obj = Competitor()
         self.sfdeals_collection = mongo_conn["tata_sfdc_data"]["SFDeals"]
@@ -37,6 +35,23 @@ class Opportunity(object):
         self.gm_client = GearmanClient([str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"])])
         self.gm_worker = GearmanWorker([ str(self.config["gearmanip"]) + ":" + str(self.config["gearmanport"]) ])
         self.gm_worker.register_task("opportunity_page_call",self.main)
+        self.stage_mapping = {
+            'qualified opportunity': 'opportunities in pipelines',
+            'closed duplicate': 'closed duplicate',
+            'closed dropped': 'closed dropped',
+            'short listed': 'opportunities in pipelines',
+            'identified opportunity': 'opportunities in pipelines',
+            'verbal agreement': 'opportunities in pipelines',
+            'proposal sent': 'opportunities in pipelines',
+            'closed won - order accepted': 'closed won',
+            'closed lost': 'closed dropped',
+            'closed won- cof received': 'closed won',
+            'closed won - order accepted': 'closed won',
+            'closed won - cof received': 'closed won',
+            'closed won - order processing': 'closed won',
+            'shortlisted': 'opportunities in pipelines',
+            'closed drop': 'closed dropped',
+            }
         with open("opportunity/region_mapping.json") as f:
             self.region_mapping = json.load(f)
 
@@ -114,6 +129,31 @@ class Opportunity(object):
         except Exception as e:
             print "Error in call_workers:\n", traceback.format_exc(),e
 
+    def get_updated_stage(self, stagename):
+        stagename = unidecode(stagename.strip().lower())
+        stagename = self.stage_mapping[stagename]
+        stagename = stagename.replace(" ","_")
+        return stagename
+
+    def get_opportunity_page_flag(self, account_id):
+        # Used in initial_platform.py and finalizer.py
+        flag_val = False
+        try:
+            account_deals_count = list(self.sfdeals_collection.aggregate([
+                {"$match": {"AccountId":account_id}},
+                {"$group": {
+                    "_id": {"stage_name":"$StageName"},
+                    "stage_name":{"$first":"$StageName"},
+                    "count": {"$sum":1}
+                    }
+                }
+                ]))
+            vaild_opps = filter(lambda x:self.get_updated_stage(x["stage_name"]) == "opportunities_in_pipelines", account_deals_count)
+            flag_val = bool(sum(map(lambda x:x['count'],vaild_opps)))
+        except Exception as e:
+            print "Error in get_opportunity_page_flag:\n", traceback.format_exc(), e
+        return flag_val
+
     def get_opportunities(self, account_id, email_id, current_opp_id=""):
         opportunity_list = []
         user_opportunities = []
@@ -134,7 +174,7 @@ class Opportunity(object):
                     }
                 ]))
             for each in account_deals:
-                each["stage_name"] = self.platform_obj.get_updated_stage(each["stage_name"])
+                each["stage_name"] = self.get_updated_stage(each["stage_name"])
                 if each["owner_email"] == email_id:
                     user_opportunities.append(each)
                 else:
@@ -183,7 +223,7 @@ class Opportunity(object):
         data_dict["total_mrc"] = round(data_dict["total_mrc"]/1000000,4)
         data_dict.update({
             "region":self.region_mapping[data_dict["db_region"]],
-            "stage_name_updated": self.platform_obj.get_updated_stage(data_dict["db_stage_name"]),
+            "stage_name_updated": self.get_updated_stage(data_dict["db_stage_name"]),
             "stage_name": self.get_clean_stagename(data_dict["db_stage_name"]),
             "product_names":[],
             "product_type": "",
@@ -215,7 +255,7 @@ class Opportunity(object):
         return data_dict
 
     def get_clean_stagename(self, stagename):
-        clean_stagename = self.platform_obj.get_updated_stage(stagename)
+        clean_stagename = self.get_updated_stage(stagename)
         if clean_stagename == "opportunities_in_pipelines":
             if stagename.strip().lower() == "short listed":
                 stagename = "shortlisted"

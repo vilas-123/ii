@@ -13,10 +13,10 @@ from pymongo import MongoClient
 from collections import defaultdict
 from geopy.geocoders import Nominatim
 from datetime import datetime, timedelta
-from initial_platform import InitialPlatform
 from gearman import GearmanClient, GearmanWorker
 from common.platform_redis import PlatfromCacheDb
 from opportunity.competitor_widget import Competitor
+from opportunity.opportunity_worker import Opportunity
 from socketIO_client import SocketIO
 socketIO = SocketIO('localhost', 9054, transports=['websocket'])
 
@@ -30,7 +30,7 @@ class GeoInsights(object):
         else:
             client = MongoClient()
         self.cache_obj = PlatfromCacheDb()
-        self.platform_obj = InitialPlatform()
+        self.opportunity_obj = Opportunity()
         self.competitor_obj = Competitor()
         sfdc_db = client.tata_sfdc_data
         self.sfdeals_collection = sfdc_db.SFDeals
@@ -77,7 +77,8 @@ class GeoInsights(object):
                     if rec not in res[key]['label_info']:
                         res[key]['label_info'].append(rec)
 
-            geo_insights_data[label]['locations'] = list(res.values())
+            if list(res.values()):
+                geo_insights_data[label]['locations'] = list(res.values())
 
         for each_pop in geo_insights_data.get('pop_info',[]):
             each_pop["IZO_info"] = list(set(sum(each_pop.get("IZO_info",[]),[])))
@@ -588,7 +589,7 @@ class GeoInsights(object):
         try:
             product_dict = {}
             for product_info in inventory_data.get("locations",[]):
-                updated_stage_name = self.platform_obj.get_updated_stage(product_info["stage_name"])
+                updated_stage_name = self.opportunity_obj.get_updated_stage(product_info["stage_name"])
                 if updated_stage_name == "closed_won":
                     product_dict.setdefault(product_info["product"],{})
                     product_dict[product_info["product"]].setdefault(product_info["opportunity owner region"],0)
